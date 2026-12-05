@@ -24,6 +24,14 @@ frame.addEventListener("load", () => {
     const set = (id,value) => {$(id).value=value;$(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
     check(!$("vehicle-canvas").hidden,"Canvas enhancement");
     check($("vehicle-canvas").width>0,"Canvas rendered");
+    check($("vehicle-scene").dataset.renderer==="webgl","Actual WebGL renderer");
+    check($("lab-fallback").hidden,"Single visible vehicle");
+    check(!d.querySelector("#vehicle-viewport svg"),"No duplicate SVG vehicle");
+    check(d.querySelectorAll("[data-bus]").length===5,"Communication filters");
+    click('[data-bus="can"]');check(!pressed('[data-bus="can"]'),"CAN filter");
+    click('[data-bus="can"]');
+    click('[data-lab-mode="flow"]');check($("vehicle-scene").dataset.labMode==="flow","Data flow mode");
+    click('[data-lab-mode="architecture"]');
     check(!$("model-controls").hidden,"Model controls");
     click('[data-view="left"]');click('[data-view="zoom-in"]');
     click('[data-view="cutaway"]');check(!pressed('[data-view="cutaway"]'),"Cutaway toggles");
@@ -80,11 +88,11 @@ def main() -> None:
     thread.start()
     try:
         completed = subprocess.run(
-            [chrome, "--headless", "--no-sandbox", "--disable-gpu",
-             "--disable-dev-shm-usage", "--virtual-time-budget=7000",
+            [chrome, "--headless", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+             "--disable-dev-shm-usage", "--virtual-time-budget=10000",
              "--window-size=1280,950", "--dump-dom",
              f"http://127.0.0.1:{server.server_port}/{harness.name}"],
-            text=True, capture_output=True, timeout=45, check=True,
+            text=True, capture_output=True, timeout=90, check=True,
         )
         expected = '<pre id="result">PASS: vehicle, profiles, adoption, waterfall and mobile layout</pre>'
         if expected not in completed.stdout:
