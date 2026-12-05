@@ -127,44 +127,6 @@ VEHICLE = """
   <g font-family="system-ui,sans-serif" font-size="11" fill="#c1d9e7"><text x="26" y="39">P-ZONAL / P-HPC · CONCEPT</text><text x="614" y="39" text-anchor="end">NOT LIVE</text><text x="320" y="316" text-anchor="middle">Product owns vehicle-level safety and security decisions</text></g>
 </svg>"""
 
-# Original vector illustration: illustrative, no real vehicle control or telemetry.
-CAR = """
-<svg class="vehicle" viewBox="0 0 760 420" role="img" aria-labelledby="vehicle-title vehicle-desc">
-<title id="vehicle-title">Concept vehicle with selectable distributed, zonal and central compute architecture</title>
-<desc id="vehicle-desc">A side-view concept car with illustrative controllers and animated signal paths. Not a real vehicle or live telemetry.</desc>
-<defs>
- <linearGradient id="bodypaint" x1="0" y1="0" x2="0.2" y2="1"><stop stop-color="#b0d7e8"/><stop offset=".35" stop-color="#284e66"/><stop offset=".65" stop-color="#0d2032"/><stop offset="1" stop-color="#08101d"/></linearGradient>
- <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#345e77"/><stop offset=".5" stop-color="#101c30"/><stop offset="1" stop-color="#0a1220"/></linearGradient>
- <radialGradient id="rim"><stop stop-color="#b7d6e5"/><stop offset=".28" stop-color="#425e74"/><stop offset=".7" stop-color="#172b3b"/><stop offset="1" stop-color="#617f92"/></radialGradient>
- <radialGradient id="halo"><stop stop-color="#2ce8dc" stop-opacity=".24"/><stop offset="1" stop-color="#2ce8dc" stop-opacity="0"/></radialGradient>
- <pattern id="gridfloor" width="32" height="22" patternUnits="userSpaceOnUse"><path d="M32 0H0V22" fill="none" stroke="#1b4255" stroke-width=".6"/></pattern>
-</defs>
-<ellipse cx="382" cy="298" rx="340" ry="118" fill="url(#halo)"/>
-<path d="M0 315H760V416H0Z" fill="url(#gridfloor)" opacity=".55"/>
-<ellipse cx="385" cy="335" rx="310" ry="22" fill="#030912" opacity=".8"/>
-<g class="road-lines" stroke="#31eee0" fill="none" opacity=".55"><path d="M18 367H160M206 367H350M397 367H540M587 367H736"/><path d="M44 390H210M256 390H422M468 390H634"/></g>
-<g fill="#07101b" stroke="#50677d" stroke-width="2"><circle cx="180" cy="284" r="67"/><circle cx="592" cy="284" r="67"/></g>
-<path d="M53 264 64 216Q73 192 127 180L215 162 290 95Q316 77 363 77H451Q502 79 537 114L588 159 671 181Q706 192 718 218L725 267 692 291H659Q655 223 593 218 530 218 526 294H247Q243 219 180 218 118 218 113 292H77Z" fill="url(#bodypaint)" stroke="#82b4cd" stroke-width="2"/>
-<path d="M226 161 300 103Q324 89 366 89H399L394 163ZM410 89H451Q490 90 524 121L565 163H407Z" fill="url(#glass)" stroke="#73a5bd" stroke-width="1.6"/>
-<path d="M399 90V286M567 167 551 219M217 172 230 215M252 277H523" fill="none" stroke="#7793a9" stroke-opacity=".55"/>
-<path d="M75 219Q115 187 215 174L581 173Q660 180 709 215" fill="none" stroke="#c3e3ed" stroke-opacity=".8" stroke-width="2"/>
-<path d="M72 225 127 211 137 224 80 239" fill="#a5fffa" stroke="#e1fffc" stroke-width="2"/><path d="M665 206 708 221 713 234 672 225" fill="#ff647f"/>
-<path d="M262 287H505" stroke="#31eee0" stroke-width="2" opacity=".8"/>
-<g class="wheel" transform="translate(180 284)"><circle r="53" fill="url(#rim)" stroke="#8eb2c7"/><circle r="42" fill="#10212e"/><g stroke="#91b0c1" stroke-width="7"><path d="M0 -39V39M-39 0H39M-27 -27 27 27M27 -27 -27 27"/></g><circle r="11" fill="#bfd6df"/></g>
-<g class="wheel" transform="translate(592 284)"><circle r="53" fill="url(#rim)" stroke="#8eb2c7"/><circle r="42" fill="#10212e"/><g stroke="#91b0c1" stroke-width="7"><path d="M0 -39V39M-39 0H39M-27 -27 27 27M27 -27 -27 27"/></g><circle r="11" fill="#bfd6df"/></g>
-<g class="topo topo-distributed" fill="#102e42" stroke="#69c8d8" stroke-width="2">
- <path class="signal" d="M121 205 245 190 350 211 482 190 637 204" fill="none"/><g><rect x="101" y="188" width="40" height="30" rx="5"/><rect x="225" y="174" width="40" height="30" rx="5"/><rect x="330" y="196" width="40" height="30" rx="5"/><rect x="462" y="174" width="40" height="30" rx="5"/><rect x="617" y="188" width="40" height="30" rx="5"/></g>
-</g>
-<g class="topo topo-zonal" stroke="#33efde" stroke-width="2.5" fill="#103b4a">
- <path class="signal" d="M132 202H289L350 233 485 202H636" fill="none"/><path class="signal" d="M350 233V145" fill="none"/><rect x="108" y="181" width="56" height="42" rx="8"/><rect x="608" y="181" width="56" height="42" rx="8"/><rect x="306" y="211" width="88" height="44" rx="8"/><rect x="309" y="125" width="82" height="34" rx="7"/><g fill="#d9fffa" stroke="none" font-size="12" font-weight="700" text-anchor="middle"><text x="136" y="207">ZONE</text><text x="636" y="207">ZONE</text><text x="350" y="238">GATEWAY</text><text x="350" y="146">HOST</text></g>
-</g>
-<g class="topo topo-central" fill="#103b4a" stroke="#33efde" stroke-width="2.5">
- <path class="signal" d="M131 201 365 191 634 201M365 191V75" fill="none"/><rect x="110" y="185" width="42" height="32" rx="5"/><rect x="613" y="185" width="42" height="32" rx="5"/><rect x="306" y="162" width="118" height="59" rx="9"/><rect x="303" y="41" width="124" height="34" rx="6"/><g fill="#d9fffa" stroke="none" text-anchor="middle" font-weight="700" font-size="12"><text x="365" y="187">CENTRAL HPC</text><text x="365" y="205">CPU / GPU / NPU</text><text x="365" y="62">EXTERNAL CLOUD</text></g>
-</g>
-<g class="zarc-overlay"><path d="M350 255V307H491" fill="none" stroke="#32efde" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="491" y="293" width="156" height="30" rx="7" fill="#092832" stroke="#32efde"/><text x="569" y="312" text-anchor="middle" fill="#a3fff7" font-size="12" font-weight="700">OPTIONAL ZARC</text></g>
-</svg>"""
-
-
 def automotive_home(site: Site) -> str:
     count = site.counts
     profile_count = sum(len(rows) for _, rows in PROFILES)
@@ -174,21 +136,27 @@ def automotive_home(site: Site) -> str:
 <title>ZARC | Open automotive engineering architecture</title>
 <meta name="description" content="Different platforms. Shared contracts. Verifiable evidence. Explore the optional ZARC architecture for automotive engineering.">
 <link rel="canonical" href="{public_url('')}"><link rel="alternate" hreflang="de" href="{public_url('de/index.html')}"><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script><script defer src="experience.js"></script></head>
+<meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script><script defer src="experience.js"></script><script defer src="vendor/three.min.js"></script><script defer src="lab.js"></script></head>
 <body class="executive"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="frame nav"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a>
 <nav aria-label="Primary"><a href="#position">Welcome</a><a href="#architecture-overview">Architecture</a><a href="#ecosystem">Profiles</a><a href="#future">Future mobility</a><a href="#value">Business value</a><a href="#journey">Roadmap</a></nav>
 <a class="button small outline" href="{REPO}">GitHub ↗</a></div></header>
 <main id="main">
-<section class="hero frame" id="position"><div class="hero-copy"><p class="eyebrow"><span class="dot"></span> OPEN ENGINEERING / AUTOMOTIVE</p>
-<h1>Different platforms.<br>Shared contracts.<br><em>Verifiable evidence.</em></h1>
-<p class="lead">Open automotive engineering. Keep your tools. Adopt selectively. Exchange verifiable evidence.</p>
-<div class="actions"><a class="button" href="#architecture-overview">Explore ZARC ↓</a><a class="button outline" href="#value">Explore business value</a></div>
-<div class="status">{status_tags(site)}</div></div>
-<figure class="hero-art" id="vehicle-scene" data-topology="zonal" data-zarc="on"><div class="art-label"><span>01 / VEHICLE EXPLORER</span><span>CONCEPT · NOT LIVE</span></div><div class="vehicle-viewport" id="vehicle-viewport">{CAR}<canvas id="vehicle-canvas" hidden role="img" aria-label="Rotatable conceptual vehicle showing selected electronic topology. Use the rotate, zoom and topology controls."></canvas></div>
-<div class="scene-controls model-controls" id="model-controls" hidden role="group" aria-label="3D vehicle controls"><button type="button" data-view="left" aria-label="Rotate left">↶ Rotate</button><button type="button" data-view="right" aria-label="Rotate right">Rotate ↷</button><button type="button" data-view="zoom-in" aria-label="Zoom in">＋</button><button type="button" data-view="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button><button type="button" data-view="reset">Reset</button></div>
-<div class="scene-controls" role="group" aria-label="Illustrative vehicle topology"><button type="button" data-topology-button="distributed" aria-pressed="false">Distributed</button><button type="button" data-topology-button="zonal" aria-pressed="true">Zonal</button><button type="button" data-topology-button="central" aria-pressed="false">Central + AI</button></div>
-<div id="component-controls" class="scene-controls component-controls" hidden role="group" aria-label="Vehicle components"></div><p id="component-info" class="component-info" hidden aria-live="polite"></p><div class="scene-meta"><button type="button" id="zarc-toggle" aria-pressed="true">ZARC option: on</button><button type="button" id="motion-toggle" aria-pressed="false">Pause animation</button></div><figcaption id="topology-caption">Zone controllers and optional host. ZARC adoption is conceptual; no live telemetry.</figcaption></figure></section>
+<section class="hero frame lab-hero" id="position"><div class="hero-copy"><p class="eyebrow"><span class="dot"></span> OPEN ENGINEERING / AUTOMOTIVE</p>
+<h1><em>ZARC</em> in a modern software-defined vehicle.</h1>
+<p class="lead">Different platforms. Shared contracts. Verifiable evidence.</p>
+</div>
+<figure class="hero-art lab-art" id="vehicle-scene" data-topology="zonal" data-zarc="on" data-lab-mode="architecture">
+<div class="lab-header"><div><p class="eyebrow"><span class="dot"></span> ZARC INNOVATION LAB</p><h2>SDV architecture explorer</h2></div><div class="lab-status"><span>CONCEPT SIMULATION</span><strong>NOT LIVE</strong></div></div>
+<div class="lab-toolbar scene-controls" id="lab-mode-controls" role="group" aria-label="Vehicle exploration mode">
+<button type="button" data-lab-mode="architecture" aria-pressed="true">Architecture</button><button type="button" data-lab-mode="buses" aria-pressed="false">Bus topology</button><button type="button" data-lab-mode="flow" aria-pressed="false">Data flow</button><button type="button" data-lab-mode="zones" aria-pressed="false">Zones</button><button type="button" data-lab-mode="services" aria-pressed="false">Services</button></div>
+<div class="lab-scene-layout"><div class="vehicle-viewport lab-viewport" id="vehicle-viewport"><canvas id="vehicle-canvas" hidden role="img" aria-label="Interactive three-dimensional sedan on a laboratory display platform. Rotate and zoom using the provided controls. Conceptual component placements and simulated bus activity."></canvas><div id="lab-fallback" class="lab-fallback"><strong>3D laboratory viewer</strong><p>WebGL or JavaScript is unavailable. The architecture and all profiles remain available below.</p><a href="#architecture-overview">Explore the complete stack ↓</a></div><div id="lab-hotspots" class="lab-hotspots" hidden></div><div id="lab-overlay" class="lab-overlay" hidden><span id="lab-zarc-state">OPTIONAL ZARC · ON</span><span id="lab-view-label">TRANSPARENT VIEW</span></div></div>
+<aside class="lab-side"><h3>Communication</h3><div class="bus-legend" role="group" aria-label="Illustrative communication layer filters"><button type="button" data-bus="ethernet" aria-pressed="true"><i class="swatch ethernet"></i><span>Automotive Ethernet<small>Backbone</small></span></button><button type="button" data-bus="service" aria-pressed="true"><i class="swatch service"></i><span>SOME/IP<small>Candidate service overlay</small></span></button><button type="button" data-bus="can" aria-pressed="true"><i class="swatch can"></i><span>CAN / CAN FD<small>Local control network</small></span></button><button type="button" data-bus="lin" aria-pressed="true"><i class="swatch lin"></i><span>LIN<small>External illustrative link</small></span></button><button type="button" data-bus="ipc" aria-pressed="true"><i class="swatch ipc"></i><span>IPC<small>Local processor boundary</small></span></button></div><div class="lab-boundary"><h3>Authority boundary</h3><p>Local control remains product-owned. Host and cloud are optional. AI proposals are advisory.</p></div><div class="lab-selection"><p class="overline">SELECTED COMPONENT</p><strong id="lab-selected">Zone controllers</strong><p id="component-info" aria-live="polite">Select a component or network to inspect the conceptual placement.</p></div><p class="lab-note">Illustrative routes and packets only; no physical wiring or timing claim.</p></aside></div>
+<div class="lab-control-dock"><div class="scene-controls model-controls" id="model-controls" hidden role="group" aria-label="3D camera and vehicle material controls"><button type="button" data-view="left" aria-label="Rotate left">↶</button><button type="button" data-view="right" aria-label="Rotate right">↷</button><button type="button" data-view="up" aria-label="Raise camera">↑</button><button type="button" data-view="down" aria-label="Lower camera">↓</button><button type="button" data-view="zoom-in" aria-label="Zoom in">＋</button><button type="button" data-view="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button><button type="button" data-view="reset">Reset</button></div>
+<div class="scene-controls" role="group" aria-label="Illustrative vehicle topology"><button type="button" data-topology-button="distributed" aria-pressed="false">Distributed</button><button type="button" data-topology-button="zonal" aria-pressed="true">Zonal</button><button type="button" data-topology-button="central" aria-pressed="false">Central + AI</button></div><div class="scene-meta"><button type="button" id="zarc-toggle" aria-pressed="true">ZARC option: on</button><button type="button" id="motion-toggle" aria-pressed="false">Pause animation</button></div></div>
+<div id="component-controls" class="scene-controls component-controls" hidden role="group" aria-label="Vehicle components"></div>
+<figcaption id="topology-caption">Zone controllers and optional host. ZARC adoption is conceptual; no live telemetry.</figcaption></figure><div class="lab-after"><div class="actions"><a class="button" href="#architecture-overview">Explore ZARC ↓</a><a class="button outline" href="#value">Explore business value</a></div>
+<div class="status">{status_tags(site)}</div></div></section>
 <div class="frame metrics"><div><strong>{profile_count}</strong><span>Draft deployment profiles</span></div><div><strong>{count['requirements']}</strong><span>Controlled requirements</span></div><div><strong>{count['components']}</strong><span>Draft architecture components</span></div><div><strong>MIT</strong><span>Open source licence</span></div></div>
 <section class="frame section" id="architecture-overview"><div class="section-head"><p class="eyebrow">01 / THE ARCHITECTURE</p><h2>One specification.<br>Two complementary paths.</h2><p>Three adoption paths. No mandatory platform replacement.</p></div>
 <div class="ecosystem"><div class="ecosystem-top"><span>OEMs</span><span>Tier 1 / Tier 2</span><span>Tool &amp; silicon providers</span><span>Independent assessors</span></div><div class="spec"><strong>ZARC open specification</strong><span>Versioned contracts · profiles · governance · evidence</span></div>

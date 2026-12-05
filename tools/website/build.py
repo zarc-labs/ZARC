@@ -68,6 +68,9 @@ DOWNLOADS = [
     (ROOT / "website/executive.css", "executive.css"),
     (ROOT / "website/executive.js", "executive.js"),
     (ROOT / "website/experience.js", "experience.js"),
+    (ROOT / "website/lab.js", "lab.js"),
+    (ROOT / "website/vendor/three.min.js", "vendor/three.min.js"),
+    (ROOT / "website/vendor/three-license.txt", "vendor/three-license.txt"),
 ]
 
 

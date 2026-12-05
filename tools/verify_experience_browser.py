@@ -24,9 +24,22 @@ frame.addEventListener("load", () => {
     const set = (id,value) => {$(id).value=value;$(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
     check(!$("vehicle-canvas").hidden,"Canvas enhancement");
     check($("vehicle-canvas").width>0,"Canvas rendered");
+    check($("vehicle-scene").dataset.renderer==="webgl","Actual WebGL renderer");
+    check(Number($("vehicle-scene").dataset.triangles)>10000,"Detailed 3D geometry");
+    check(Number($("vehicle-scene").dataset.visibleRoutes)>0,"Visible communication routes");
+    check($("lab-fallback").hidden,"Single visible vehicle");
+    check(!d.querySelector("#vehicle-viewport svg"),"No duplicate SVG vehicle");
+    check(d.querySelectorAll("[data-bus]").length===5,"Communication filters");
+    const beforeRoutes=Number($("vehicle-scene").dataset.visibleRoutes);
+    click('[data-bus="can"]');check(!pressed('[data-bus="can"]'),"CAN filter");
+    check(Number($("vehicle-scene").dataset.visibleRoutes)<beforeRoutes,"CAN routes hidden");
+    click('[data-bus="can"]');
+    click('[data-lab-mode="flow"]');check($("vehicle-scene").dataset.labMode==="flow","Data flow mode");
+    click('[data-lab-mode="architecture"]');
     check(!$("model-controls").hidden,"Model controls");
     click('[data-view="left"]');click('[data-view="zoom-in"]');
     click('[data-view="cutaway"]');check(!pressed('[data-view="cutaway"]'),"Cutaway toggles");
+    check(Number($("vehicle-scene").dataset.visibleRoutes)===0,"Exterior hides internal routes");
     click('[data-view="reset"]');check(pressed('[data-view="cutaway"]'),"Reset");
     click('[data-topology-button="central"]');check($("vehicle-scene").dataset.topology==="central","Central topology");
     click("#zarc-toggle");check($("vehicle-scene").dataset.zarc==="off","Optional overlay");
@@ -47,6 +60,7 @@ frame.addEventListener("load", () => {
         const hpc=Array.from($("component-controls").children).find(b=>b.textContent==="HPC");
         check(hpc,"Central component buttons");hpc.click();
         check($("component-info").textContent.includes("advisory"),"Component boundary");
+        check($("lab-zarc-state").textContent.includes("ZARC OFF"),"Optional overlay visual state");
         frame.width=390;
         w.setTimeout(()=>{
           try{
@@ -64,7 +78,9 @@ frame.addEventListener("load", () => {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
-    root = parser.parse_args().site.resolve()
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    root = args.site.resolve()
     chrome = next((path for name in ("google-chrome", "chromium", "chromium-browser")
                    if (path := shutil.which(name))), None)
     if not chrome:
@@ -80,16 +96,29 @@ def main() -> None:
     thread.start()
     try:
         completed = subprocess.run(
-            [chrome, "--headless", "--no-sandbox", "--disable-gpu",
-             "--disable-dev-shm-usage", "--virtual-time-budget=7000",
+            [chrome, "--headless", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+             "--disable-dev-shm-usage", "--virtual-time-budget=10000",
              "--window-size=1280,950", "--dump-dom",
              f"http://127.0.0.1:{server.server_port}/{harness.name}"],
-            text=True, capture_output=True, timeout=45, check=True,
+            text=True, capture_output=True, timeout=90, check=True,
         )
         expected = '<pre id="result">PASS: vehicle, profiles, adoption, waterfall and mobile layout</pre>'
         if expected not in completed.stdout:
             raise SystemExit("Browser smoke test failed:\n" + completed.stdout[-2500:] + "\n" + completed.stderr[-1500:])
         print("PASS: vehicle, profiles, adoption, waterfall and mobile layout")
+        if args.screenshots:
+            args.screenshots.mkdir(parents=True, exist_ok=True)
+            for label, dimensions in (("desktop", "1440,1120"), ("mobile", "390,1000")):
+                destination = args.screenshots.resolve() / f"{label}.png"
+                subprocess.run([chrome, "--headless", "--no-sandbox", "--use-gl=angle",
+                                "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+                                "--disable-dev-shm-usage", "--force-prefers-reduced-motion",
+                                "--virtual-time-budget=3000", f"--window-size={dimensions}",
+                                f"--screenshot={destination}",
+                                f"http://127.0.0.1:{server.server_port}/index.html"],
+                               check=True, capture_output=True, timeout=90)
+                if not destination.is_file() or destination.stat().st_size < 1000:
+                    raise SystemExit(f"Screenshot was not generated: {label}")
     finally:
         server.shutdown()
         server.server_close()
