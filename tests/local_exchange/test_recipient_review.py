@@ -1,9 +1,12 @@
 """Synthetic importer negative and positive checks."""
 import copy
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 
 from engineering.local_exchange.one_to_many import FIXTURES, PROFILES, _profiles, run_demo
-from engineering.local_exchange.recipient_review import review_record
+from engineering.local_exchange.recipient_review import review_against_workspace, review_record
 from engineering.local_exchange.serialization import load_json, sha256_object
 
 
@@ -64,6 +67,41 @@ class RecipientReviewTests(unittest.TestCase):
         altered["record_sha256"] = sha256_object(altered["record"])
         with self.assertRaisesRegex(ValueError, "unexpected recipient"):
             self.review(altered)
+
+    def test_source_backed_review_for_every_recipient(self):
+        for recipient, envelope in self.records.items():
+            with self.subTest(recipient=recipient):
+                result = review_against_workspace(
+                    envelope, self.profiles[recipient], envelope["record_sha256"],
+                    self.source, FIXTURES / "supplier-workspace")
+                self.assertEqual(result["reference_equivalence"], "MATCHED LOCAL SYNTHETIC SOURCE")
+                self.assertTrue(result["source_unchanged"])
+                self.assertEqual(result["network_attempts"], 0)
+                self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_resealed_but_source_inconsistent_value_refused(self):
+        envelope = copy.deepcopy(self.records["OEM-B"])
+        observation = envelope["record"]["checks"][0]["observation"]
+        observation["record"]["observed"] = 280
+        observation["record_sha256"] = sha256_object(observation["record"])
+        envelope["record_sha256"] = sha256_object(envelope["record"])
+        # Correct relative to the recipient limit, but inconsistent with source.
+        self.assertEqual(self.review(envelope)["review_checks"], "PASS")
+        with self.assertRaisesRegex(ValueError, "differs from local source"):
+            review_against_workspace(envelope, self.profiles["OEM-B"],
+                                     envelope["record_sha256"], self.source,
+                                     FIXTURES / "supplier-workspace")
+
+    def test_local_source_tampering_refused(self):
+        envelope = self.records["OEM-B"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "workspace"
+            shutil.copytree(FIXTURES / "supplier-workspace", root)
+            changed = root / "inventory.rev2.json"
+            changed.write_bytes(changed.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "local source validation failed"):
+                review_against_workspace(envelope, self.profiles["OEM-B"],
+                                         envelope["record_sha256"], self.source, root)
 
 
 if __name__ == "__main__":

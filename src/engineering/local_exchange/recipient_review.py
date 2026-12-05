@@ -8,10 +8,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 from .one_to_many import CHECKS, PROFILES, _profiles, verify_record
-from .serialization import load_json, sha256_object, write_json
+from .model import compare_snapshots, fact_key, load_workspace, take_snapshot
+from .offline import network_blocked
+from .permissions import build_view
+from .serialization import load_json, sha256_file, sha256_object
+from .validate import validate_workspace
 
 RECORD_KEYS = {
     "recipient_id", "configuration_id", "profile_sha256",
@@ -113,6 +118,7 @@ def review_record(envelope: dict, profile: dict, expected_record_sha256: str,
                      "reexecuted observation revision mismatch")
         else:
             raise ValueError("unknown check action")
+        _require(type(row["matches_full_reference"]) is bool, "invalid reference comparison flag")
         findings.append({"check_id": spec[0], "declared_result": active["result"],
                          "action": row["action"]})
     return {
@@ -134,6 +140,93 @@ def review_record(envelope: dict, profile: dict, expected_record_sha256: str,
     }
 
 
+def _allowed_facts(workspace, revision):
+    selected = replace(workspace, manifest={**workspace.manifest, "active_revision": revision})
+    view, _ = build_view(selected, "supplier-export")
+    return {fact_key(fact): fact for fact in view["facts"]}
+
+
+def _source_expectation(spec, fact, profile):
+    """Independently recompute from the permitted source declaration."""
+    _, _, unit, field, direction = spec
+    projection = None if fact is None else {
+        k: fact.get(k) for k in ("subject_id", "attribute", "value", "unit",
+                                "value_type", "authority", "authority_kind",
+                                "optional_status", "sensitivity")
+    }
+    value = None if fact is None else fact.get("value")
+    valid = (
+        fact is not None
+        and fact.get("authority_kind") == "source"
+        and fact.get("optional_status", "verified") == "verified"
+        and fact.get("unit") == unit
+        and fact.get("value_type") in {"integer", "number"}
+        and type(value) in (int, float)
+        and math.isfinite(value)
+        and value > 0
+        and (unit != "ratio" or value <= 1)
+    )
+    if not valid:
+        value, verdict = None, "UNRESOLVED"
+    elif direction == "max":
+        verdict = "FAIL" if value > profile[field] else "PASS"
+    else:
+        verdict = "FAIL" if value < profile[field] else "PASS"
+    return (sha256_object(projection), None if fact is None else fact.get("fact_id"),
+            value, verdict)
+
+
+def review_against_workspace(envelope, profile, expected_record_sha256,
+                             expected_source_sha256, workspace_root):
+    """Recheck permitted facts against an authorized, pinned synthetic workspace.
+
+    This proves consistency with these local inputs, not measurement validity
+    or independent organization participation.
+    """
+    result = review_record(envelope, profile, expected_record_sha256,
+                           expected_source_sha256)
+    root = Path(workspace_root).resolve()
+    before = take_snapshot(root)
+    with network_blocked() as network:
+        _require(sha256_file(root / "workspace.json") == expected_source_sha256,
+                 "local source manifest pin mismatch")
+        workspace = load_workspace(root)
+        _require(validate_workspace(workspace).verdict == "PASS",
+                 "local source validation failed")
+        record = envelope["record"]
+        _require(record["baseline_revision"] == workspace.manifest["baseline_revision"]
+                 and record["active_revision"] == workspace.manifest["active_revision"],
+                 "local source revision mismatch")
+        old_facts = _allowed_facts(workspace, record["baseline_revision"])
+        new_facts = _allowed_facts(workspace, record["active_revision"])
+        for row, spec in zip(record["checks"], CHECKS):
+            key = spec[1]
+            old = _source_expectation(spec, old_facts.get(key), profile)
+            new = _source_expectation(spec, new_facts.get(key), profile)
+            baseline = row["baseline"]["record"]
+            observation = row["observation"]["record"]
+            _require((baseline["dependency_sha256"], baseline["fact_id"],
+                      baseline["observed"], baseline["result"]) == old,
+                     "baseline observation differs from local source")
+            _require(row["active_fact_id"] == new[1],
+                     "active fact identity differs from local source")
+            _require((observation["dependency_sha256"], observation["observed"],
+                      observation["result"]) == (new[0], new[2], new[3]),
+                     "active observation differs from local source")
+            if row["action"] == "RETAIN_SYNTHETIC_OBSERVATION":
+                _require(old[0] == new[0] and old[2:] == new[2:] and old[3] == "PASS",
+                         "retained observation no longer valid for local source")
+            _require(row["matches_full_reference"] is True,
+                     "producer reported reference mismatch")
+    _require(not compare_snapshots(before, take_snapshot(root))
+             and network["network_attempts"] == 0,
+             "local source changed or network activity detected")
+    result["reference_equivalence"] = "MATCHED LOCAL SYNTHETIC SOURCE"
+    result["source_unchanged"] = True
+    result["network_attempts"] = 0
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", type=Path, required=True)
@@ -141,13 +234,19 @@ def main():
     parser.add_argument("--expected-record-sha256", required=True)
     parser.add_argument("--expected-source-sha256", required=True)
     parser.add_argument("--profiles", type=Path, default=PROFILES)
+    parser.add_argument("--workspace", type=Path, help="authorized synthetic source workspace for local recomputation")
     args = parser.parse_args()
     try:
         profiles = _profiles(load_json(args.profiles))
         profile = next((p for p in profiles if p["recipient_id"] == args.recipient), None)
         _require(profile is not None, "unknown recipient")
-        result = review_record(load_json(args.record), profile,
-                               args.expected_record_sha256, args.expected_source_sha256)
+        envelope = load_json(args.record)
+        if args.workspace is None:
+            result = review_record(envelope, profile, args.expected_record_sha256,
+                                   args.expected_source_sha256)
+        else:
+            result = review_against_workspace(envelope, profile, args.expected_record_sha256,
+                                              args.expected_source_sha256, args.workspace)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.exit(2, f"recipient review refused: {exc}\n")
     print(json.dumps(result, indent=2, sort_keys=True))

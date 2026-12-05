@@ -73,3 +73,26 @@ pin native tool and execution identities, compare the real incumbent workflow
 on equal obligations, validate independent H1 handoff, and separately admit
 any Renode, QEMU, SIL Kit or physical configuration. No simulation or runtime
 telemetry integration is claimed by this slice.
+
+## Offline recipient review (synthetic)
+
+Run `python -m engineering.local_exchange.recipient_review --help` for the
+recipient-side CLI. Supply an independently obtained expected record digest
+and source manifest digest, the recipient identifier and the local synthetic
+profile file. A digest pin is not a signature; do not derive trust merely from
+the delivered envelope. The importer refuses inconsistent scope, nested
+digests, unexpected fields, comparisons and producer-authored acceptance.
+
+With an authorized copy of the synthetic supplier workspace, pass
+`--workspace tests/fixtures/local-engineering/supplier-workspace` to independently
+recompute the declared values and dependency projections for each check in
+both revisions. This uses the existing read-only validation and permission
+processing; it cannot establish authenticity, a physical result or independent
+organization participation. A retained observation must match the active
+dependency projection and the original passing result. Without the workspace,
+reference equivalence remains explicitly unverified.
+
+Run `python -m unittest tests.local_exchange.test_recipient_review -v` for the
+positive and negative importer cases. The review record keeps recipient
+acceptance NOT RUN and conformance C0. This is a local synthetic instrument,
+not H1 admission, a real authorization system, or a data-loss prevention tool.
