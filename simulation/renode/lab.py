@@ -140,6 +140,11 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
             run_command([sys.executable, "simulation/renode/twin.py",
                          str(evidence / "integrated-a.uart"), str(evidence / "integrated-b.uart"),
                          str(evidence)], checkout, env, log, timeout)
+        elif case.startswith("vehicle-"):
+            run_command([sys.executable, "-m", "simulation.vehicle.lab_replay",
+                         str(evidence), case.removeprefix("vehicle-")],
+                        checkout, env, log, timeout)
+            result["replay_sha256"] = digest(evidence / "lab-replay.json")
         result["status"] = "PASS"
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, ET.ParseError) as error:
         result["error"] = str(error)
