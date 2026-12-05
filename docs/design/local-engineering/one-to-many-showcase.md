@@ -96,3 +96,38 @@ Run `python -m unittest tests.local_exchange.test_recipient_review -v` for the
 positive and negative importer cases. The review record keeps recipient
 acceptance NOT RUN and conformance C0. This is a local synthetic instrument,
 not H1 admission, a real authorization system, or a data-loss prevention tool.
+
+## Repeated local exchange campaign
+
+```sh
+python -m engineering.local_exchange.one_to_many_campaign --repeats 3
+python -m unittest tests.local_exchange.test_one_to_many_campaign -v
+```
+
+The campaign executes the producer and full reference, then recomputes each
+recipient's permitted observations from the pinned local workspace. It refuses
+non-deterministic evidence, missing recipient coverage and changed input pins.
+It binds the source, profile, case and three executing module file digests.
+It writes a deterministic, digest-bound report, recipient review records and a
+separate volatile timing report under `build/one-to-many-campaign`.
+
+The loopback uses pins acquired locally from the synthetic input and output;
+it is not independent delivery authorization. Repeated check counts and
+minimum/median/maximum timings are reported without converting them into
+money or extrapolating them to a real tool workflow. A complete loopback
+includes the full reference computation and is not a selective-only latency
+measurement. The timing report binds the campaign digest; neither is a
+signature or an approval.
+
+### Candidate verification links
+
+| Requirement | Candidate implementation | Test |
+| --- | --- | --- |
+| ZARC-ENG-007, ZARC-ENG-008, ZARC-VER-021 | one_to_many.py and existing H0 impact engine | test_one_to_many.py |
+| ZARC-ENG-009, ZARC-R3-VE-04 | recipient_review.py | test_recipient_review.py |
+| ZARC-ENG-018, ZARC-INT-002.1 | recipient_review.py and H0 disclosure processor | test_recipient_review.py |
+| ZARC-R3-EC-01, ZARC-R3-EC-03 | one_to_many_campaign.py | test_one_to_many_campaign.py |
+
+These links describe developer test intent, not requirement acceptance or
+coverage closure. The independent H1 recipient and incumbent-tool comparison
+remain external obligations.
