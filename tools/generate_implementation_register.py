@@ -2,15 +2,81 @@
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 import argparse
+import ast
 import csv
 import json
 import subprocess
 from collections import Counter
 from pathlib import Path
-from generate_independent_review_pack import pack, read, ARC, ROOT
+if __package__:
+    from .generate_independent_review_pack import ARC, ROOT, pack, read
+else:
+    from generate_independent_review_pack import ARC, ROOT, pack, read
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]
+
+def validated_unit_test_ids(root, link):
+    """Validate selectors without importing tests or executing discovery."""
+    ids = link.get("unit_test_ids", [])
+    if not isinstance(ids, list) or any(not isinstance(case, str) for case in ids):
+        raise ValueError(f"{link['requirement_id']}: invalid unit test selector list")
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{link['requirement_id']}: duplicate unit test selector")
+    for case in ids:
+        parts = case.split(".")
+        if (len(parts) < 4 or parts[0] != "tests"
+                or any(not part.isidentifier() for part in parts)
+                or not parts[-1].startswith("test_")):
+            raise ValueError(f"invalid unit test selector: {case}")
+        module, class_name, method = parts[:-2], parts[-2], parts[-1]
+        path = "/".join(module) + ".py"
+        if path not in link["test_paths"]:
+            raise ValueError(f"unit test selector outside linked test files: {case}")
+        tree = ast.parse((root / path).read_text(encoding="utf-8-sig"), filename=path)
+        if not any(isinstance(cls, ast.ClassDef) and cls.name == class_name
+                   and any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                           and node.name == method for node in cls.body)
+                   for cls in tree.body):
+            raise ValueError(f"unit test selector does not exist: {case}")
+    return ids
+
+
+def make_test_trace(register):
+    rows = []
+    for item in register["rows"]:
+        candidate = item["candidate"] or {}
+        link = candidate.get("additional_links", {})
+        case_ids = link.get("unit_test_ids", [])
+        state = ("CASE_LINKED" if case_ids else "CANDIDATE_REFERENCE" if candidate else "NOT ASSESSED")
+        rows.append({
+            "requirement_id": item["id"],
+            "kind": item["kind"],
+            "parent_id": item["parent_id"],
+            "scope": item["scope"],
+            "interface_ids": item["interfaces"],
+            "source_paths": candidate.get("paths", []),
+            "test_paths": link.get("test_paths", []),
+            "unit_test_ids": case_ids,
+            "test_reference": candidate.get("test_reference") if not case_ids else None,
+            "candidate_scope": link.get("scope", candidate.get("scope")),
+            "workflow": link.get("workflow"),
+            "trace_state": state,
+            "acceptance": item["acceptance"],
+        })
+    return {
+        "schema": "zarc.requirement-test-trace/1",
+        "source_commit": register["source_commit"],
+        "requirements_manifest_sha256": register["requirements_manifest_sha256"],
+        "summary": dict(Counter(row["trace_state"] for row in rows)),
+        "rows": rows,
+        "limitations": [
+            "Candidate links describe supported sub-behavior. Test outcomes are retained by their workflows.",
+            "A parent requirement link does not provide a test link for its clauses.",
+            "Unassessed items and linked tests require independent semantic disposition.",
+        ],
+    }
+
 
 def make(root):
     source=pack(root)
@@ -68,6 +134,7 @@ def make(root):
         for rel in [link["design"], link["workflow"], *link["source_paths"], *link["test_paths"]]:
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
+        validated_unit_test_ids(root, link)
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
                                "test_reference": "; ".join(link["test_paths"]),
@@ -126,6 +193,9 @@ def main():
     result=make(ROOT)
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/"implementation-register.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    trace = make_test_trace(result)
+    (args.out / "requirement-test-trace.json").write_text(
+        json.dumps(trace, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",
             "interfaces","adrs","verification_strategy","candidate","implementation_state",
             "verification_state","semantic_review","acceptance","review_finding","reviewer","actual_evidence"]

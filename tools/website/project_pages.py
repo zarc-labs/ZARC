@@ -256,9 +256,9 @@ def documentation(site: Site) -> str:
     requirement_rows = [
         ["5.0.0 register README", "Authority, scope, change and verification", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/README.md', "documentation.html"],
         ["requirements.csv", "Canonical requirement records", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/requirements.csv', "downloads/requirements.csv"],
-        ["clauses.csv", "46 independently scoped clauses", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/clauses.csv', "downloads/clauses.csv"],
-        ["needs.csv", "54 reviewed stakeholder needs", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/needs.csv', "downloads/needs.csv"],
-        ["vocabulary.csv", "111 activation conditions, 20 qualifiers", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/vocabulary.csv', "downloads/vocabulary.csv"],
+        ["clauses.csv", f"{site.counts['clauses']} independently scoped clauses", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/clauses.csv', "downloads/clauses.csv"],
+        ["needs.csv", f"{site.counts['needs']} reviewed stakeholder needs", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/needs.csv', "downloads/needs.csv"],
+        ["vocabulary.csv", f"{site.counts['activation']} activation conditions, {site.counts['qualifiers']} qualifiers", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/vocabulary.csv', "downloads/vocabulary.csv"],
         ["trace.csv", "One stable verification identity per requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/trace.csv', "downloads/trace.csv"],
         ["mapping-1.0.0-to-5.0.0.csv", "Historical mapping of every v1.0.0 requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv', "downloads/mapping-1.0.0-to-5.0.0.csv"],
         ["approval.json", "Approval decision and scope", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json', "downloads/approval.json"],
@@ -277,8 +277,8 @@ def documentation(site: Site) -> str:
         ["Roadmap", "roadmap.html", "Scopes, gates, readiness, risks"],
         ["Requirements", "requirements.html", f"Search and filter {site.counts['requirements']} records"],
         ["Requirement records", "requirements/", "One page per requirement"],
-        ["Needs", "needs.html", "54 needs mapped to requirements"],
-        ["Clauses", "clauses.html", "46 scoped clauses"],
+        ["Needs", "needs.html", f"{site.counts['needs']} needs mapped to requirements"],
+        ["Clauses", "clauses.html", f"{site.counts['clauses']} scoped clauses"],
         ["Glossary", "glossary.html", "Applicability vocabulary"],
         ["Architecture", "architecture.html", f"{site.counts['views']} views and registers"],
         ["Decisions", "decisions.html", f"{site.counts['adrs']} ADRs"],
@@ -513,8 +513,8 @@ def releases(site: Site) -> str:
     ]
     body = hero(
         eyebrow="Release",
-        title="A active requirements revision—not a product release.",
-        lead="The active requirements revision binds its register and publications to a pending decision. The previous signed release is historical. Candidate implementation and development tests remain separate from product acceptance.",
+        title="The active requirements revision and its records.",
+        lead=f"The active requirements revision is {site.requirements_status}. Its decision record binds the register and publications. The previous signed release is historical. Candidate implementation and development tests remain separate from product acceptance.",
         tags=status_tags(site),
         actions=f'<a class="btn primary" href="{REPO}/releases/tag/{TAG}" rel="external noopener">Open the previous signed release</a><a class="btn ghost" href="#approval">Approval record</a>',
         visual="",
@@ -544,7 +544,7 @@ def releases(site: Site) -> str:
     return page(
         site,
         title="Release",
-        description="The active ZARC requirements revision, pending approval, bound publications and historical tags. No product release exists.",
+        description=f"The active ZARC requirements revision is {site.requirements_status}. See the bound publications and historical tags.",
         path="releases.html",
         body=body,
         nav="library",
@@ -552,8 +552,10 @@ def releases(site: Site) -> str:
 
 
 def german(site: Site) -> str:
+    approval = site.approval["decision"]["status"]
+    approval_label = "Genehmigt" if approval == "APPROVED" else "Genehmigung ausstehend"
     tags = (
-        '<span class="status-chip status-draft">Anforderungen: Genehmigung ausstehend</span>'
+        f'<span class="status-chip status-{"approved" if approval == "APPROVED" else "draft"}">Anforderungen: {approval_label}</span>'
         '<span class="status-chip status-draft">Architektur Entwurf</span>'
         '<span class="status-chip status-draft">Kandidatenumsetzung</span>'
         '<span class="status-chip status-notrun">Abnahme nicht durchgeführt</span>'
@@ -568,7 +570,7 @@ def german(site: Site) -> str:
     )
     body += section(
         "Verbindlichkeit",
-        callout("warning", "Die englischen Dokumente sind maßgeblich", "<p>Diese Seite ist eine Zusammenfassung, keine Übersetzung des Registers. Verbindlich sind die englischen Anforderungen, die Architekturunterlagen und die genehmigte Baseline.</p>"),
+        callout("warning", "Die englischen Dokumente sind maßgeblich", "<p>Diese Seite ist eine Zusammenfassung, keine Übersetzung des Registers. Die englischen Register und Entscheidungsnachweise dokumentieren den jeweiligen Stand.</p>"),
         anchor="verbindlich",
         kicker="Hinweis",
     )
@@ -576,11 +578,11 @@ def german(site: Site) -> str:
         "Status",
         f"""
 <div class="grid cols-3">
-  {stat(site.counts['requirements'], 'Anforderungen', 'intern genehmigt')}
+  {stat(site.counts['requirements'], 'Anforderungen', approval_label)}
   {stat(site.counts['clauses'], 'Klauseln', 'eigene Abnahmekriterien')}
   {stat(site.counts['needs'], 'Stakeholder-Bedarfe', 'geprüfte Grundlage')}
 </div>
-<p>Die aktuelle Anforderungsrevision wartet auf Genehmigung. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
+<p>Anforderungsrevision: {approval_label}. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
         anchor="status",
         kicker="Heute",
     )
@@ -631,7 +633,7 @@ def german(site: Site) -> str:
     return page(
         site,
         title="Überblick auf Deutsch",
-        description="Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen: Genehmigung ausstehend, Architektur Entwurf, Abnahme nicht durchgeführt.",
+        description=f"Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen: {approval_label}. Architekturentwurf. Abnahme nicht durchgeführt.",
         path="de/index.html",
         body=body,
         nav="home",

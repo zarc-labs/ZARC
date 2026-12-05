@@ -73,7 +73,7 @@ def prototype(site: Site) -> str:
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
         ("Concept and feasibility", "Initial assessment completed; limited repository/tool experiments only."),
-        ("System requirements", "5.0.0 terminology revision pending approval; product acceptance NOT RUN."),
+        ("System requirements", f"5.0.0 terminology revision {site.requirements_status}. Product acceptance {site.approval['decision']['acceptance_evidence']}."),
         ("System architecture", "Draft; independent review pending."),
         ("Software architecture", "Draft; independent review pending."),
         ("Detailed design", "Draft DD-001–010 are available; independent review is pending."),

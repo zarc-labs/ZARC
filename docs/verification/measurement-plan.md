@@ -7,6 +7,8 @@ Status: candidate; quality and verification owners must approve thresholds for s
 | Python structural coverage | Executed statements and branch opportunities / measured opportunities from pinned coverage.py JSON; missing lines/branches retained | Software verification | Every required verify run |
 | Native host coverage | GCC gcov line and branch report of portable C core host fixture; separate from native target | Platform verification | Every native-core host run |
 | Requirement implementation links | Number of distinct requirement/clauses with candidate links / all 426; distinguish assessed and accepted | Quality | Every implementation-register run |
+| Requirement-to-test trace | Exact test-case links, broader candidate references and unassessed rows from requirement-test-trace.json | Software verification | Every implementation-register run |
+| Interface observations | Scoped per-ID results and raw artifact digests for the baseline and revised native SIL fixture | Integration verification | Each native vehicle workflow run |
 | Need linkage | Number of needs with at least one linked requirement / all 54; not semantic coverage | Requirements owner | Each validation-plan generation |
 | Test execution | Passed, failed, skipped, canceled and not-run cases per exact configuration, report counts separately | Verification | Every applicable CI run |
 | Terminology and review | Tracked files scanned, prohibited/direct/context matches, extraction errors, accountable dispositions / tracked files | Documentation and Quality | Every audit |
@@ -24,3 +26,12 @@ Use the actual subsequent coverage reports for trends; do not aggregate differin
 The required verify job uses a provisional 75% combined statement/branch development regression floor, below the measured 78% baseline. This is a conservative developer regression guard chosen for the current host suite, not an approved safety assurance threshold. Raise it as reviewed tests improve; never lower it silently to pass a failure.
 
 The required host coverage job pins the CPython patch version, uses hash-verified coverage installation and retains tool-versions.txt with the coverage JSON. Hosted runner image identity and installed Poppler package versions are recorded, not claimed immutable. The aggregate development result is a separate revision-bound workflow record.
+
+
+## Trace and observation review
+
+The implementation-register workflow emits a trace row for each of the 380 requirements and 46 clauses. `CASE_LINKED` identifies an explicit Python unit test selector. `CANDIDATE_REFERENCE` identifies a broader test or design reference. `NOT ASSESSED` awaits a reviewed link. The generator rejects a missing selector or one outside its declared test files. Clause links are assessed separately. The test outcomes and measured code coverage remain in their exact-revision CI records.
+
+The native vehicle workflow retains `interface-observations.json` in each variant's test report bundle. The report binds the commit and variant to source provenance, raw UART and stream digests, and scoped SIL observations for `INT-016`, `INT-017`, and `INT-025`. Review the stated fixture limits before relying on a result. Independent peer verification, approved interface conformance, physical correlation, and assessment of the other interfaces remain open.
+
+Record uncovered code with the exact source and coverage revision. The independent verification owner must distinguish test gaps, justified exclusions and unreachable code, and approve any assurance threshold before use at a product gate.
