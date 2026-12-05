@@ -1,6 +1,7 @@
-"""Check PDF requirement/clauses text against the active controlled register."""
+"""Compare active PDF publication records and labels with controlled source data."""
 # SPDX-License-Identifier: MIT
 import csv
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -60,22 +61,85 @@ def pdf_record_errors(text, requirements, clauses):
     return errors
 
 
+def pdf_authority_errors(text, needs, vocabulary, decision):
+    # Raw PDF reading order keeps each cell's wrapped lines together, unlike
+    # layout extraction, which can read the start of the next row first.
+    furniture = re.compile(
+        r"ZARC 5\.0\.0 \| Software Requirements Specification|"
+        r"Pre-freeze review \| Page \d+"
+    )
+    lines = [line for line in text.splitlines() if not furniture.fullmatch(line.strip())]
+    section_text = "\n".join(lines)
+
+    def between(start, end):
+        match = re.search(
+            rf"^{re.escape(start)}\s*$\n(.*?)^{re.escape(end)}\s*$",
+            section_text,
+            re.M | re.S,
+        )
+        return match.group(1).strip() if match else ""
+
+    def table_records(start, end, header):
+        lines = between(start, end).splitlines()
+        header_pattern = re.compile(r"\s*".join(map(re.escape, header.split())))
+        first = next((index for index, line in enumerate(lines) if header_pattern.fullmatch(line.strip())), None)
+        if first is None:
+            return ""
+        return "\n".join(line for line in lines[first + 1:] if not header_pattern.fullmatch(line.strip()))
+
+    errors = []
+    actual_vocabulary = table_records("7.1 Applicability vocabulary", "7.2 Roles and decision authority", "Term Meaning")
+    expected_vocabulary = " ".join(
+        f"{row['Condition']} {row['Meaning']}" for row in vocabulary
+    )
+    if not actual_vocabulary or compact(actual_vocabulary) != compact(expected_vocabulary):
+        errors.append("PDF applicability vocabulary differs from the controlled vocabulary")
+    actual_needs = table_records("7.3 Stakeholder needs", "7.4 External obligations", "Need Engineering problem to address")
+    expected_needs = " ".join(f"{row['ID']} {row['Need']}" for row in needs)
+    if not actual_needs or compact(actual_needs) != compact(expected_needs):
+        errors.append("PDF stakeholder needs differ from the controlled needs register")
+
+    cover = text.split("\f", 1)[0]
+    review_status = re.search(r"^Review status\s+(.+?)^Purpose\s+", cover, re.M | re.S)
+    pending_text = "Terminology revision; requirements approval is pending. Product acceptance is not run."
+    # This edition's cover is for the pending terminology revision. A new
+    # approval or acceptance record requires regenerating the cover.
+    if (decision["status"], decision["acceptance_evidence"]) != ("PENDING", "NOT RUN"):
+        errors.append("PDF cover must be updated for the changed approval or acceptance state")
+    elif (not re.search(r"^Terminology revision\s*\u00b7\s*pending approval\s*$", cover, re.M)
+          or not review_status or compact(review_status.group(1)) != compact(pending_text)):
+        errors.append("PDF review status differs from the pending approval record")
+    if not re.search(r"^Document identity\s+ZARC-SRS-5\.0\.0\s*$", cover, re.M):
+        errors.append("PDF cover has an unexpected document identity")
+    return errors
+
+
 def read_rows(name):
     with (REQ / name).open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 def main():
-    text = subprocess.check_output(
-        ["pdftotext", "-layout", "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
-        text=True, encoding="utf-8")
+    def extract(mode):
+        return subprocess.check_output(
+            ["pdftotext", mode, "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
+            text=True,
+            encoding="utf-8",
+        )
+
     requirements, clauses = read_rows("requirements.csv"), read_rows("clauses.csv")
-    errors = pdf_record_errors(text, requirements, clauses)
+    needs, vocabulary = read_rows("needs.csv"), read_rows("vocabulary.csv")
+    decision = json.loads((REQ / "approval.json").read_text(encoding="utf-8"))["decision"]
+    errors = pdf_record_errors(extract("-layout"), requirements, clauses)
+    errors.extend(pdf_authority_errors(extract("-raw"), needs, vocabulary, decision))
     for error in errors:
         print(error)
     if errors:
         return 1
-    print(f"PASS: PDF normative text and allocation for {len(requirements)} requirements and {len(clauses)} clauses")
+    print(
+        f"PASS: PDF records for {len(requirements)} requirements, {len(clauses)} clauses, "
+        f"{len(needs)} needs, {len(vocabulary)} vocabulary entries and the approval label"
+    )
     print("Limits: typography, diagrams and other tables require separate inspection.")
     return 0
 

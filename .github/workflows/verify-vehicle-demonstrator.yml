@@ -105,6 +105,7 @@ jobs:
           python -m simulation.vehicle.verify_multi_stream "$VARIANT" build/vehicle-evidence
           python -m simulation.vehicle.provenance "$VARIANT" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode"
           python -m simulation.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
+          python -m simulation.vehicle.interface_observations "$VARIANT" "$(git rev-parse HEAD)" build/vehicle-evidence
       - name: Retain native artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

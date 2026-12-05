@@ -43,14 +43,14 @@ def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
         ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
-        ["Architecture 5.0.0", badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
-        ["Application implementation", badge("CANDIDATE", "draft"), "Host prototype, native runtime and virtual ECU tests", "No production release, physical validation or product acceptance."],
-        ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a>', "Host and virtual tests cover declared candidate configurations."],
+        [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
+        ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],
+        ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Host and virtual tests cover declared candidate configurations."],
         ["Physical validation", badge("NOT RUN", "notrun"), "Physical correlation and qualification remain outstanding", "Virtual results apply to the configurations tested."],
         ["Independent acceptance", badge(decision["acceptance_evidence"], "notrun"), f"{site.counts['evidence_run']} of {site.counts['requirements']} evidence records run", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
     ]
-    return table(["Area", "State", "What exists", "What it does not mean"], rows, caption="Project status generated from the controlled registers")
+    return table(["Area", "State", "What exists", "What it does not mean"], rows, caption="Project status and evidence sources at the build revision")
 
 
 def architecture(site: Site) -> str:
@@ -204,7 +204,7 @@ def decisions(site: Site) -> str:
     return page(
         site,
         title="Decision register",
-        description="The 20 draft ZARC architecture decision records, with primary requirements, rejected alternatives and the explicit statement that merge is not approval.",
+        description=f"The {site.counts['adrs']} draft ZARC architecture decision records, with primary requirements, rejected alternatives and the explicit statement that merge is not approval.",
         path="decisions.html",
         body=body,
         nav="architecture",
@@ -349,7 +349,7 @@ python tools/verify_site.py build/requirements-site"""
         f"""
 <div class="grid cols-2">
   <div class="card"><h3>Current requirements status</h3><ul class="checklist">
-    <li>The active revision contains {site.counts["requirements"]} requirements and {site.counts["clauses"]} clauses. Requirements approval is {e(site.approval["decision"]["status"].lower())}. The previous signed tag is historical.</li>
+    <li>The active revision contains {site.counts["requirements"]} requirements and {site.counts["clauses"]} clauses. The revision is {site.requirements_status}. The previous signed tag is historical.</li>
     <li>The controlled files and publications are bound by digest</li>
     <li>A change requires a recorded change request and a new baseline</li>
     <li>The scope is explicitly requirements-only</li>
@@ -424,7 +424,7 @@ python tools/verify_site.py build/requirements-site"""
     return page(
         site,
         title="Transparency",
-        description="The ZARC project status: requirements pending approval, architecture draft, candidate implementation exists; product acceptance not run, with risks and readiness criteria.",
+        description=f"ZARC requirements are {site.requirements_status}. Review the draft architecture, candidate implementation, development tests, physical validation and independent acceptance status.",
         path="transparency.html",
         body=body,
         nav="transparency",

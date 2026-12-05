@@ -3,19 +3,35 @@
 from __future__ import annotations
 
 import argparse
-import csv
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+if __package__:
+    from .website.architecture_sections import TOPICS, url
+    from .website.data import load
+else:
+    from website.architecture_sections import TOPICS, url
+    from website.data import load
+
 SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
+CURRENT_APPROVAL_WHILE_PENDING = re.compile(
+    r"\b(?:"
+    r"(?:active|current) (?:requirements|register|baseline)(?: (?:revision|baseline|register))? "
+    r"(?:is |are )?(?:signed|approved|frozen)"
+    r"|start from (?:the |a )?signed (?:requirements|register|baseline)"
+    r"|intern genehmigt"
+    r"|Anforderungen\s*:\s*genehmigt"
+    r")\b", re.I,
+)
 
 FORBIDDEN = [
     (re.compile(r"\bno requirement has been verified\b", re.I), "stale development verification claim"),
+    (re.compile(r"\b(?:development verification|virtual integration) (?:has not (?:started|run)|not run)\b", re.I),
+     "stale development verification claim"),
     (re.compile(r"\bno (?:runtime(?: source)?|candidate implementation) exists\b", re.I), "stale implementation claim"),
     (re.compile(r"\b(?:iso|iso/sae)\s*26262[^.]{0,40}\b(?:certified|compliant|conformant)\b", re.I),
      "ISO 26262 certification or conformity claim"),
@@ -47,6 +63,7 @@ class Page(HTMLParser):
         self.svgs: list[tuple[str, str, str]] = []
         self.title = ""
         self.description = ""
+        self.publication_metadata: dict[str, list[str]] = {}
         self.canonical = ""
         self.csp = ""
         self.viewport = ""
@@ -76,6 +93,8 @@ class Page(HTMLParser):
             name = attributes.get("name", "").lower()
             if name == "description":
                 self.description = attributes.get("content", "")
+            if name.startswith("zarc-"):
+                self.publication_metadata.setdefault(name, []).append(attributes.get("content", ""))
             if name == "viewport":
                 self.viewport = attributes.get("content", "")
             if "charset" in attributes:
@@ -149,7 +168,20 @@ def _target(output: Path, current: Path, path: str) -> Path:
     return (output / relative).resolve()
 
 
+def publication_claim_errors(page: Page, expected: dict[str, str]) -> list[str]:
+    errors = [
+        f"{page.relative}: incorrect or missing publication metadata {name}"
+        for name, value in expected.items() if page.publication_metadata.get(name) != [value]
+    ]
+    if expected["zarc-requirements-approval"] == "PENDING":
+        if CURRENT_APPROVAL_WHILE_PENDING.search(f"{page.text} {page.description}"):
+            errors.append(f"{page.relative}: active requirements approval claim conflicts with the decision")
+    return errors
+
+
 def verify(output: Path) -> list[str]:
+    site = load()
+    expected_metadata = site.publication_metadata
     errors: list[str] = []
     pages: dict[str, Page] = {}
     for path in sorted(output.rglob("*.html")):
@@ -212,7 +244,9 @@ def verify(output: Path) -> list[str]:
             if role == "img" and not (label.strip() or labelledby.strip()):
                 errors.append(f"{relative}: svg role=img without an accessible name")
 
-        lowered = page.text.lower()
+        errors.extend(publication_claim_errors(page, expected_metadata))
+
+        lowered = f"{page.text} {page.description}".lower()
         for pattern, description in FORBIDDEN:
             if pattern.search(lowered):
                 errors.append(f"{relative}: forbidden {description}")
@@ -267,15 +301,28 @@ def verify(output: Path) -> list[str]:
         for extra in sorted(listed - expected):
             errors.append(f"sitemap: unknown page {extra}")
 
-    register = ROOT / "docs/requirements/5.0.0/requirements.csv"
-    with register.open(encoding="utf-8-sig", newline="") as stream:
-        count = sum(1 for _row in csv.DictReader(stream))
-    detail = list((output / "requirements").glob("*.html"))
-    if len(detail) != count:
-        errors.append(f"requirement pages: {len(detail)} generated for {count} records")
-    explorer = pages.get("requirements.html")
-    if explorer and f"{count} requirements" not in explorer.text:
-        errors.append("requirements.html does not state the generated requirement count")
+    counts = site.counts
+    detail = {path.stem for path in (output / "requirements").glob("*.html")}
+    expected_details = set(site.requirement_by_id)
+    if detail != expected_details:
+        errors.append(
+            f"requirement pages differ from the register: missing {sorted(expected_details - detail)}, "
+            f"unexpected {sorted(detail - expected_details)}"
+        )
+
+    public_counts = {
+        "requirements.html": [f"{counts['requirements']} requirements", f"Browse {counts['clauses']} clauses"],
+        "architecture.html": [f"{counts['views']} rendered views", f"{counts['capabilities']} capabilities"],
+        "decisions.html": [f"{counts['adrs']} draft ZARC architecture decision records"],
+        "de/index.html": [f"{counts['requirements']} Datensätze, {counts['clauses']} Klauseln, {counts['needs']} Bedarfe."],
+    }
+    for relative, expected_counts in public_counts.items():
+        page = pages.get(relative)
+        if page:
+            content = f"{page.text} {page.description}"
+            for expected in expected_counts:
+                if expected not in content:
+                    errors.append(f"{relative}: missing register-derived count: {expected}")
 
     for relative in ("transparency.html", "architecture.html", "partners.html"):
         page = pages.get(relative)
@@ -283,14 +330,12 @@ def verify(output: Path) -> list[str]:
             errors.append(f"{relative}: missing an explicit NOT RUN boundary")
 
     # Architecture explorers must expose every registered identity and every topic.
-    from website.architecture_sections import TOPICS, url
     for key, *_ in TOPICS:
         if url(key) not in pages:
             errors.append(f"architecture atlas: missing {url(key)}")
-    for filename, field, key in (("components.csv", "Component_ID", "components"), ("interfaces.csv", "Interface_ID", "interfaces")):
-        source = ROOT / "docs/architecture/5.0.0" / filename
-        with source.open(encoding="utf-8-sig", newline="") as stream:
-            expected_ids = {row[field] for row in csv.DictReader(stream)}
+    for rows, field, key in ((site.components, "Component_ID", "components"),
+                             (site.interfaces, "Interface_ID", "interfaces")):
+        expected_ids = {row[field] for row in rows}
         explorer_page = pages.get(url(key))
         if explorer_page:
             missing = expected_ids - set(explorer_page.ids)
@@ -310,8 +355,7 @@ def verify(output: Path) -> list[str]:
             errors.append(f"prototype plan: missing anchors {sorted(missing)}")
         if "not run" not in plan.text.lower():
             errors.append("prototype plan: missing NOT RUN boundary")
-        with register.open(encoding="utf-8-sig", newline="") as stream:
-            h0_links = {f"requirements/{row['ID']}.html" for row in csv.DictReader(stream) if row["Scope"] == "H0"}
+        h0_links = {f"requirements/{row['ID']}.html" for row in site.requirements if row["Scope"] == "H0"}
         if h0_links - set(plan.links):
             errors.append("prototype plan: missing H0 requirement links")
 

@@ -1,10 +1,11 @@
 """Regression tests for PDF normative text comparison."""
 # SPDX-License-Identifier: MIT
+import json
 import unittest
 import subprocess
 import shutil
 
-from tools.verify_publications import REQ, read_rows, pdf_record_errors
+from tools.verify_publications import REQ, pdf_authority_errors, pdf_record_errors, read_rows
 
 
 class PublicationTests(unittest.TestCase):
@@ -69,3 +70,30 @@ Stakeholder need N01 · N02
         self.assertIn(anchor, text)
         mutated = text.replace(anchor, "Unexpected normative obligation.\n" + anchor, 1)
         self.assertTrue(any(first in error for error in pdf_record_errors(mutated, rows, clauses)))
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "Poppler is required for PDF extraction")
+    def test_committed_pdf_authority_tables_and_mutations(self):
+        text = subprocess.check_output(
+            ["pdftotext", "-raw", "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
+            text=True,
+            encoding="utf-8",
+        )
+        needs, vocabulary = read_rows("needs.csv"), read_rows("vocabulary.csv")
+        decision = json.loads((REQ / "approval.json").read_text(encoding="utf-8"))["decision"]
+        self.assertEqual(pdf_authority_errors(text, needs, vocabulary, decision), [])
+        mutations = (
+            ("Repeated non-differentiating software work", "Invented software obligation", "stakeholder needs"),
+            ("Every approved profile in the assigned scope.", "Every profile is approved.", "vocabulary"),
+            ("requirements approval is pending", "requirements approval is complete", "approval record"),
+            ("Terminology revision \u00b7 pending approval", "Terminology revision \u00b7 approved", "approval record"),
+            ("Term Meaning", "Term Meaning\nUNEXPECTED Improper first entry.", "vocabulary"),
+            ("Document identity ZARC-SRS-5.0.0", "Document identity ZARC-SRS-4.0.0", "document identity"),
+        )
+        for before, after, expected in mutations:
+            with self.subTest(expected=expected):
+                mutated = text.replace(before, after, 1)
+                self.assertNotEqual(mutated, text)
+                errors = pdf_authority_errors(mutated, needs, vocabulary, decision)
+                self.assertTrue(any(expected in error for error in errors), errors)
+        changed = dict(decision, status="APPROVED")
+        self.assertTrue(any("changed approval" in error for error in pdf_authority_errors(text, needs, vocabulary, changed)))
