@@ -11,6 +11,11 @@ import re
 import sys
 from pathlib import Path
 
+if __package__:
+    from .verify_architecture_views import diagram_errors
+else:
+    from verify_architecture_views import diagram_errors
+
 ROOT = Path(__file__).resolve().parent.parent
 ARCH = ROOT / "docs" / "architecture" / "5.0.0"
 REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
@@ -261,6 +266,9 @@ for v in views:
     if not svg.exists() or svg.stat().st_size < 1000:
         err(f"{svg.name}: missing or implausibly small")
     text = read_text(v)
+    if svg.is_file():
+        for difference in diagram_errors(text, read_text(svg)):
+            err(f"{svg.name}: {difference}")
     for ref in set(re.findall(r"\bCMP-\d{3}\b", text)):
         if ref not in comp_set:
             err(f"{v.name}: unknown component {ref}")

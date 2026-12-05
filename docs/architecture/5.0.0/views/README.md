@@ -8,16 +8,20 @@ The `.mmd` source is normative. The `.svg` is a rendered artifact and must not b
 
 ## 2. Render command
 
-Mermaid CLI is not committed. Install it into an untracked build directory and render:
+Use the digest-pinned [Mermaid CLI container](https://github.com/mermaid-js/mermaid-cli) for new renders. The image includes Mermaid CLI 11.12.0 and its renderer dependencies.
 
 ```sh
-npm install --prefix build/mermaid @mermaid-js/mermaid-cli
-for f in docs/architecture/5.0.0/views/VIEW-*.mmd; do
-  build/mermaid/node_modules/.bin/mmdc -i "$f" -o "${f%.mmd}.svg" -b transparent
+views="$PWD/docs/architecture/5.0.0/views"
+renderer=ghcr.io/mermaid-js/mermaid-cli/mermaid-cli@sha256:bad64c9d9ad917c8dfbe9d9e9c162b96f6615ff019b37058638d16eb27ce7783
+for source in "$views"/VIEW-*.mmd; do
+  file=${source##*/}
+  docker run --rm --network none -u "$(id -u):$(id -g)" -v "$views:/data" "$renderer" \
+    -i "$file" -o "${file%.mmd}.svg" -b transparent
 done
+python tools/verify_architecture.py
 ```
 
-Rendering requires the Chromium binary downloaded by puppeteer during install. In an offline environment, provide the browser path explicitly or pre-seed the puppeteer cache.
+Run the command from the repository root in a POSIX shell. Pull the digest before going offline.
 
 ## 3. View register
 
@@ -56,4 +60,4 @@ Rendering requires the Chromium binary downloaded by puppeteer during install. I
 4. No view renames an element or implies authority ZARC does not have.
 5. Simulated and physical paths are labelled in the view text.
 
-The architecture validator checks files and identifiers; visual quality requires human review.
+The architecture validator compares the source and rendered label inventories for each view. It checks flowchart endpoints and marker styles, sequence message and state transition counts, and SVG fragment links. This comparison permits renderer-dependent coordinates and IDs. Review the rendered arrangement, readability, and the endpoints and directions of sequence messages and state transitions visually before recording an approval.

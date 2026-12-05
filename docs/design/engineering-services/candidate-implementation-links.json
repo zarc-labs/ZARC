@@ -168,7 +168,11 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open."
+      "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-002",
@@ -180,7 +184,11 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open."
+      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-006",
@@ -192,7 +200,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Host composition rejects missing required features and invalid configuration; controller readiness integration remains open."
+      "scope": "Host composition rejects missing required features and invalid configuration; controller readiness integration remains open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+      ]
     },
     {
       "requirement_id": "ZARC-VER-023",
@@ -204,7 +215,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles."
+      "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-032",
@@ -216,7 +230,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open."
+      "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-008",
@@ -228,7 +245,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open."
+      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-054",
@@ -240,7 +260,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Advisory gate never returns execution authority and rejects unauthorized/stale proposals; provider failure and deterministic physical budgets remain open."
+      "scope": "Advisory gate never returns execution authority and rejects unauthorized/stale proposals; provider failure and deterministic physical budgets remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.PolicyTests.test_no_authority"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-059",
@@ -252,7 +275,10 @@
         "tests/engineering_services/test_services.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Versioned proposal lineage, validity and confidence checked in host model; full provider restart, quality and schema coverage remain open."
+      "scope": "Versioned proposal lineage, validity and confidence checked in host model; full provider restart, quality and schema coverage remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.PolicyTests.test_no_authority"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-006",
@@ -266,7 +292,10 @@
         "tests/engineering_services/test_signed_evidence.py"
       ],
       "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open."
+      "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-007",
@@ -279,7 +308,10 @@
         "tests/engineering_services/test_signed_evidence.py"
       ],
       "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open."
+      "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-017",
@@ -292,7 +324,10 @@
         "tests/engineering_services/test_signed_evidence.py"
       ],
       "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open."
+      "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-019",
@@ -322,7 +357,13 @@
         "simulation/vehicle/verify_stream.py"
       ],
       "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance."
+      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance.",
+      "unit_test_ids": [
+        "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
+        "tests.simulation.test_multi_telemetry.MultiTests.test_wrong_variant_or_missing_role_fails",
+        "tests.simulation.test_multi_telemetry.MultiTests.test_delayed_partial_gateway_capture",
+        "tests.simulation.test_multi_telemetry.MultiTests.test_incomplete_capture_reports_role"
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-014",
@@ -336,7 +377,11 @@
         "tests/simulation/test_telemetry.py"
       ],
       "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-      "scope": "Read-only local observation identities and terminal state clearing; fleet configuration, data policy, authenticated peer and buffering acceptance remain open."
+      "scope": "Read-only local observation identities and terminal state clearing; fleet configuration, data policy, authenticated peer and buffering acceptance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
+        "tests.simulation.test_telemetry.TelemetryTests.test_display_clears_live_state_on_all_terminal_events"
+      ]
     },
     {
       "requirement_id": "ZARC-VER-014",
