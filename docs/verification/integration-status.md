@@ -37,3 +37,27 @@ branch retains the exact payload and native reboot criteria.
 ## Exact-revision development checks
 
 Every merge to main triggers the development verification workflows, including requirements, architecture, full host unit tests, local exchange, native core and CAN FD, Renode smoke and peripherals, QEMU, SIL Kit, synchronized clock, virtual vehicle, signed records, and review-register preparation. Pull requests retain targeted checks for changed paths. Each push run checks out the triggering commit. The aggregate verification workflow records the 18 development workflow names, run IDs, attempts and actual conclusions for that exact commit in verification-summary.json. PASS requires every expected development workflow to succeed. FAIL identifies a failed workflow; missing, canceled, skipped or unfinished workflows are INCOMPLETE. Pages deployment and independent acceptance are separate. A failed or incomplete aggregate is a failed job and durable investigation record; the Quality owner must link it to #391 or a corrective issue, identify affected scope and record root cause, correction or rerun and exact-revision evidence before a readiness claim. Never promote another revision's result. The first aggregate result is not yet available on this candidate. Heavy development jobs use revision-specific concurrency groups to avoid cross-commit cancellation. Full main verification is separate from required pre-merge checks and cannot establish independent or physical acceptance. See issue #375 and the Actions results for the exact revision.
+
+## Remediation freeze
+
+The owner paused feature work on 2026-12-05 at development revision
+[4c7e98a](https://github.com/zarc-labs/ZARC/commit/4c7e98a27eb5244634dc4a9d8881d0908549175e).
+The freeze permits issue fixes and their verification. The existing requirements
+tag retains its historical identity. Architecture and product states advance
+when their documented evidence and authorized decisions are recorded.
+
+The [repository consistency tracker](https://github.com/zarc-labs/ZARC/issues/379)
+and the issue-specific exit criteria govern closure. The initial freeze inventory
+contained 39 issues.
+
+| Issues | Exit evidence |
+| --- | --- |
+| #389, #390, #391, #392 | Native baseline and revised captures, complete PDF record comparisons, an exact-revision aggregate and recorded CI tool identities. |
+| #375, #376, #377, #378 | Revision-bound verification, review and check enforcement, status reconciliation and requirement-level test traceability. |
+| #345, #381, #382, #383, #384, #385 | Semantic terminology review, generated portal status, API and schema review, clean development commands, publication equivalence and exact-revision coverage. |
+| #318, #319 | Independent architecture review and authorized H1 handoff with participant evidence. |
+| #353, #354, #355, #356, #357, #358 | Stakeholder and requirement dispositions, system design review, integration and qualification evidence. |
+| #359, #360, #361, #362, #363 | Software architecture, construction, unit, integration and qualification records. |
+| #364, #365, #366, #367, #368, #369, #370 | Quality, configuration, problem, change, planning, risk and measurement evidence with accountable owners. |
+| #371, #372, #373, #374 | Stakeholder validation, dependency obligations, release evidence and independent safety and security review. |
+| #379 | Reconcile the linked work and retain the evidence for each disposition. |

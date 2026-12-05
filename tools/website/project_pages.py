@@ -275,13 +275,13 @@ def documentation(site: Site) -> str:
         ["Ecosystem", "ecosystem.html", "Technology relationships and non-claims"],
         ["Evolution", "evolution.html", "Historical baseline to 5.0.0"],
         ["Roadmap", "roadmap.html", "Scopes, gates, readiness, risks"],
-        ["Requirements", "requirements.html", "Search and filter 380 records"],
+        ["Requirements", "requirements.html", f"Search and filter {site.counts['requirements']} records"],
         ["Requirement records", "requirements/", "One page per requirement"],
         ["Needs", "needs.html", "54 needs mapped to requirements"],
         ["Clauses", "clauses.html", "46 scoped clauses"],
         ["Glossary", "glossary.html", "Applicability vocabulary"],
-        ["Architecture", "architecture.html", "24 views and registers"],
-        ["Decisions", "decisions.html", "20 ADRs"],
+        ["Architecture", "architecture.html", f"{site.counts['views']} views and registers"],
+        ["Decisions", "decisions.html", f"{site.counts['adrs']} ADRs"],
         ["Demonstration", "demonstration.html", "Labelled conceptual walkthrough"],
         ["Transparency", "transparency.html", "Project status, risks, AI policy"],
         ["Commercial", "commercial.html", "Hypotheses and falsifiers"],
@@ -439,14 +439,14 @@ def qa(site: Site, page_count: int) -> str:
     body += section("Build facts", table(["Fact", "Value"], facts, caption="Deterministic build facts; no build clock is embedded"), anchor="facts", kicker="Reproducibility")
     body += section(
         "Checks",
-        """
+        f"""
 <div class="grid cols-2">
   <div class="card"><h3>Build gates</h3><ul class="checklist">
     <li>Active requirements integrity and approval-state verification</li>
     <li>Exact tag comparison for an approved release; pending revision explicitly labelled</li>
     <li>Register and architecture file parsing with count assertions</li>
     <li>One requirement page generated per requirement record</li>
-    <li>All 24 rendered architecture views copied</li>
+    <li>All {site.counts["views"]} rendered architecture views copied</li>
   </ul></div>
   <div class="card"><h3>Site verifier</h3><ul class="checklist">
     <li>Internal links and fragment anchors resolve</li>
@@ -616,10 +616,10 @@ def german(site: Site) -> str:
     )
     body += section(
         "Weiterlesen",
-        """
+        f"""
 <div class="grid cols-3">
-  <a class="card card-link" href="../requirements.html"><h3>Anforderungen</h3><p>380 Datensätze, 46 Klauseln, 54 Bedarfe.</p></a>
-  <a class="card card-link" href="../architecture.html"><h3>Architektur</h3><p>24 Ansichten, 23 Fähigkeiten, 30 Komponenten.</p></a>
+  <a class="card card-link" href="../requirements.html"><h3>Anforderungen</h3><p>{site.counts["requirements"]} Datensätze, {site.counts["clauses"]} Klauseln, {site.counts["needs"]} Bedarfe.</p></a>
+  <a class="card card-link" href="../architecture.html"><h3>Architektur</h3><p>{site.counts["views"]} Ansichten, {site.counts["capabilities"]} Fähigkeiten, {site.counts["components"]} Komponenten.</p></a>
   <a class="card card-link" href="../transparency.html"><h3>Transparenz</h3><p>Was existiert, was Entwurf ist und was fehlt.</p></a>
   <a class="card card-link" href="../industry.html"><h3>Umfeld</h3><p>Quellen zu Software, Sicherheit und Updates.</p></a>
   <a class="card card-link" href="../participate.html"><h3>Mitwirken</h3><p>Review, Änderungsvorschlag und Prüfdesign.</p></a>
