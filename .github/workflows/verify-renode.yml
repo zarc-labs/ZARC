@@ -69,6 +69,26 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Execute isolated virtual hardware lab smoke
+        run: |
+          python simulation/renode/lab.py --case smoke \
+            --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" \
+            --renode "$RUNNER_TEMP/renode" \
+            --sdk "$ZEPHYR_SDK_INSTALL_DIR" \
+            --output "$RUNNER_TEMP/virtual-hardware-lab"
+      - name: Preserve virtual hardware lab results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: virtual-hardware-lab-smoke
+          path: |
+            ${{ runner.temp }}/virtual-hardware-lab/summary.json
+            ${{ runner.temp }}/virtual-hardware-lab/smoke/result.json
+            ${{ runner.temp }}/virtual-hardware-lab/smoke/console.log
+            ${{ runner.temp }}/virtual-hardware-lab/smoke/checkout/robot_output.xml
+            ${{ runner.temp }}/virtual-hardware-lab/smoke/checkout/build/renode-evidence/
+            ${{ runner.temp }}/virtual-hardware-lab/smoke/checkout/build/renode/zephyr/zephyr.elf
+          if-no-files-found: warn
       - name: Preserve virtual evidence including failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

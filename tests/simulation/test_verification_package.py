@@ -8,6 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from engineering.local_exchange.serialization import sha256_file, write_json
 from engineering.simulation.verification_package import build, verify
+from engineering.simulation.vehicle_presentation import export, presentation, render
+from engineering.simulation.vehicle_scene import export as export_scene
 from engineering.simulation.provider import ROLES, VARIANTS
 from tests.simulation.test_provider import synthetic
 from engineering.simulation.telemetry import events
@@ -47,7 +49,38 @@ class BundleTests(unittest.TestCase):
             out=root/"bundle"
             digest=build(root/"h0/package",evidence,scenario,out)
             self.assertEqual(verify(out,digest)["verdict"],"PASS")
+            data = presentation(out, digest)
+            self.assertEqual(data["mode"], "RECORDED_REPLAY")
+            self.assertEqual(data["acceptance"], "NOT RUN")
+            self.assertEqual(data["variants"]["baseline"]["runs"]["first"]["body"]["events"][1]["duty"], 50)
+            self.assertEqual(data["variants"]["revised"]["runs"]["second"]["body"]["events"][1]["duty"], 25)
+            self.assertEqual(data["impact"]["unchanged_image_hashes"], ["sensor", "gateway", "observer"])
+            output = root / "presentation.html"
+            export(out, digest, output)
+            self.assertEqual(output.read_text(), render(data))
+            self.assertIn("Product acceptance: NOT RUN", output.read_text())
+            self.assertIn("No physical power or savings claim", output.read_text())
+            scene = root / "vehicle.gltf"
+            export_scene(out, digest, "revised", "first", scene)
+            asset = json.loads(scene.read_text())
+            self.assertEqual(asset["extras"]["manifest_sha256"], digest)
+            self.assertEqual(asset["extras"]["source_commit"], "a"*40)
+            self.assertEqual(asset["extras"]["environment"], "SIL")
+            self.assertEqual(asset["extras"]["acceptance"], "NOT RUN")
+            self.assertEqual(len(asset["extras"]["observations"]), 18)
+            with self.assertRaises(FileExistsError):
+                export_scene(out, digest, "revised", "first", scene)
+            with self.assertRaises(ValueError):
+                export_scene(out, "0"*64, "baseline", "first", root / "wrong-digest.gltf")
+            self.assertFalse((root / "wrong-digest.gltf").exists())
+            with self.assertRaises(FileExistsError): export(out, digest, output)
+            with self.assertRaises(ValueError): presentation(out, "0"*64)
             with self.assertRaises(ValueError): verify(out,"0"*64)
             with self.assertRaises(ValueError): build(root/"h0/package",evidence,scenario,out)
             (out/"revised/elfs/body.elf").write_bytes(b"altered")
             with self.assertRaises(ValueError): verify(out,digest)
+            with self.assertRaises(ValueError): export(out, digest, root / "invalid.html")
+            self.assertFalse((root / "invalid.html").exists())
+            with self.assertRaises(ValueError):
+                export_scene(out, digest, "baseline", "first", root / "tampered.gltf")
+            self.assertFalse((root / "tampered.gltf").exists())

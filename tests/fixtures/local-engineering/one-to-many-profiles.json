@@ -1,0 +1,23 @@
+{
+  "schema": "synthetic.one-to-many-profiles/1",
+  "profiles": [
+    {
+      "recipient_id": "OEM-A",
+      "configuration_id": "CFG-DEMO-SEDAN",
+      "max_charge_current_a": 300,
+      "min_efficiency": 0.95
+    },
+    {
+      "recipient_id": "OEM-B",
+      "configuration_id": "CFG-DEMO-SUV",
+      "max_charge_current_a": 260,
+      "min_efficiency": 0.96
+    },
+    {
+      "recipient_id": "OEM-C",
+      "configuration_id": "CFG-DEMO-VAN",
+      "max_charge_current_a": 275,
+      "min_efficiency": 0.97
+    }
+  ]
+}
