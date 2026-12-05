@@ -8,6 +8,10 @@
   const root=$("vehicle-scene"), canvas=$("vehicle-canvas"), viewport=$("vehicle-viewport");
   const fallback=$("lab-fallback"), hotspots=$("lab-hotspots"), controls=$("model-controls");
   if(!T||!canvas||!root)return;
+  const poster=$("r35-poster"), loadButton=$("r35-load"), r35Views=$("r35-views");
+  const exterior=()=>root.dataset.r35View==="exterior";
+  const cameraTarget=new T.Vector3(0,1.03,0);
+  let r35Model, loadingR35=false;
   const V=(x,y,z)=>new T.Vector3(x,y,z), TAU=Math.PI*2;
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const colors={ethernet:0x18e5ff,service:0xdc65ff,can:0xffcf37,lin:0x37f09b,ipc:0x458fff};
@@ -460,6 +464,10 @@
   function selectNode(id){
     if(!nodeMap.has(id))return;selected=selected===id?null:id;
     const n=selected?nodeMap.get(selected):null;
+    cameraTarget.set(0,1.03,0);
+    if(n&&poster&&n.kind!=="cloud"){
+      cameraTarget.lerp(n.loc.clone().add(car.position),.38);
+    }
     $("lab-selected").textContent=n?n.name:"Vehicle architecture";
     $("component-info").textContent=n?n.info:"Select a component or network to inspect the conceptual placement.";
     for(const item of labels)item.button.setAttribute("aria-pressed",String(item.id===selected));
@@ -474,7 +482,7 @@
   }
   function rebuild(){
     const mode=root.dataset.topology;if(activeTopology===mode)return;
-    activeTopology=mode;selected=null;destroyNetwork();
+    activeTopology=mode;selected=null;cameraTarget.set(0,1.03,0);destroyNetwork();
     definitions(mode).forEach(makeNode);connections(mode);componentButtons();
     $("lab-selected").textContent=mode==="distributed"?"Distributed ECUs":mode==="central"?"Central compute + local RT":"Zone controllers";
     $("component-info").textContent="Select a component or network to inspect the conceptual placement.";
@@ -531,18 +539,18 @@
     materialRoof.opacity=cutaway?.43:1;materialRoof.transparent=cutaway;materialRoof.depthWrite=!cutaway;
     materialGlass.opacity=cutaway?.25:.63;
     materialBody.needsUpdate=true;materialRoof.needsUpdate=true;
-    $("lab-view-label").textContent=cutaway?"TRANSPARENT VIEW":"METALLIC EXTERIOR";
+    $("lab-view-label").textContent=exterior()?"GT-R R35 EXTERIOR":cutaway?"TRANSPARENT VIEW":"METALLIC EXTERIOR";
     const b=document.querySelector('[data-view="cutaway"]');b.setAttribute("aria-pressed",String(cutaway));b.textContent=cutaway?"Cutaway":"Exterior";
   }
   function updateCamera(){
     // Portrait displays pull back to retain the complete sedan and turntable.
     const fit=clamp(1.48/(modelWidth/modelHeight),.80,1.85);
     const r=distance*fit;
-    camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*r,1.03+Math.sin(elevation)*r,Math.cos(azimuth)*Math.cos(elevation)*r);
-    camera.lookAt(0,1.03,0);camera.updateMatrixWorld();
+    camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*r,Math.sin(elevation)*r,Math.cos(azimuth)*Math.cos(elevation)*r).add(cameraTarget);
+    camera.lookAt(cameraTarget);camera.updateMatrixWorld();
   }
   function paint(time,advance){
-    if(!renderer||!modelWidth||!modelHeight)return;
+    if(!renderer||!modelWidth||!modelHeight||(poster&&exterior()&&!r35Model))return;
     if(advance){const dt=Math.min(.07,Math.max(0,(time-lastPaint)/1000));phase=(phase+dt*.66)%1;}lastPaint=time;
     updateCamera();
     const mode=root.dataset.labMode,zarc=root.dataset.zarc==="on";
@@ -567,25 +575,76 @@
     network.visible=cutaway;
     root.classList.toggle("zarc-active",zarc);hotspots.hidden=!cutaway;
     renderer.render(scene,camera);updateLabels();
+    if(!root.dataset.triangles)root.dataset.triangles=String(renderer.info.render.triangles);
   }
   function animate(time){
-    frame=0;if(!visible||document.hidden||reduced.matches||root.dataset.paused==="true")return;
+    frame=0;if(exterior()||!visible||document.hidden||reduced.matches||root.dataset.paused==="true")return;
     if(time-lastPaint>32)paint(time,true);frame=requestAnimationFrame(animate);
   }
   function refresh(){
     if(!renderer||root.dataset.renderer==="unavailable")return;rebuild();paint(performance.now(),false);
-    if(frame&&(reduced.matches||root.dataset.paused==="true"||!visible)){cancelAnimationFrame(frame);frame=0;}
-    if(!frame&&visible&&!document.hidden&&!reduced.matches&&root.dataset.paused!=="true")frame=requestAnimationFrame(animate);
+    if(frame&&(exterior()||reduced.matches||root.dataset.paused==="true"||!visible)){cancelAnimationFrame(frame);frame=0;}
+    if(!frame&&!exterior()&&visible&&!document.hidden&&!reduced.matches&&root.dataset.paused!=="true")frame=requestAnimationFrame(animate);
   }
   function resize(){
     const rect=viewport.getBoundingClientRect();modelWidth=Math.max(1,Math.floor(rect.width));modelHeight=Math.max(1,Math.floor(rect.height));
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,modelWidth<650?1.25:1.55));
     renderer.setSize(modelWidth,modelHeight,false);camera.aspect=modelWidth/modelHeight;camera.updateProjectionMatrix();refresh();
   }
+  function setR35View(view){
+    root.dataset.r35View=view;
+    const showExterior=exterior();
+    cutaway=!showExterior;
+    cameraTarget.set(0,1.03,0);
+    car.visible=!showExterior;
+    if(r35Model)r35Model.visible=showExterior;
+    poster.hidden=!showExterior||Boolean(r35Model);
+    canvas.hidden=showExterior&&!r35Model;
+    controls.hidden=canvas.hidden;
+    $("lab-overlay").hidden=canvas.hidden;
+    hotspots.hidden=showExterior;
+    $("component-controls").hidden=showExterior;
+    canvas.setAttribute("aria-label",showExterior
+      ?"Interactive Nissan GT-R R35 exterior. Rotate and zoom using the camera controls."
+      :"Conceptual ZARC architecture with illustrative component placements and simulated bus activity.");
+    for(const button of r35Views.querySelectorAll("button")){
+      button.setAttribute("aria-pressed",String(button.dataset.r35View===view));
+    }
+    setMaterials();
+    refresh();
+  }
+  async function loadR35(){
+    if(loadingR35||r35Model)return;
+    const status=$("r35-status");
+    loadingR35=true;
+    loadButton.disabled=true;
+    status.textContent="Loading the GT-R R35...";
+    try{
+      const {GLTFLoader}=await import("./vendor/gltf-loader.min.js");
+      const {scene:model}=await new GLTFLoader().loadAsync(poster.dataset.model);
+      if(root.dataset.renderer!=="webgl")return;
+      const bounds=new T.Box3().setFromObject(model);
+      const center=bounds.getCenter(new T.Vector3());
+      model.position.set(-center.x,.46-bounds.min.y,-center.z);
+      r35Model=new T.Group();
+      r35Model.add(model);
+      scene.add(r35Model);
+      setR35View(root.dataset.r35View);
+      if(exterior())r35Views.querySelector('[data-r35-view="exterior"]').focus();
+      status.textContent="";
+    }catch(error){
+      status.textContent="Unable to load the 3D model. Try again or open Architecture.";
+      console.error("R35 exterior:",error);
+    }finally{
+      loadingR35=false;
+      loadButton.disabled=false;
+    }
+  }
   function fail(error){
     if(frame)cancelAnimationFrame(frame);
     root.dataset.renderer="unavailable";canvas.hidden=true;controls.hidden=true;hotspots.hidden=true;$("lab-overlay").hidden=true;fallback.hidden=false;
     $("component-controls").hidden=true;
+    if(poster){poster.hidden=false;loadButton.hidden=true;r35Views.hidden=true;fallback.hidden=true;}
     fallback.querySelector("p").textContent="The WebGL laboratory is unavailable on this device. The complete architecture and profile explorer remain accessible below.";
     console.error("ZARC laboratory:",error);
   }
@@ -600,7 +659,17 @@
       const light=new T.DirectionalLight(color,intensity);light.position.copy(V(...pos));scene.add(light);
     }
     lab();createCar();setMaterials();rebuild();canvas.hidden=false;fallback.hidden=true;controls.hidden=false;$("lab-overlay").hidden=false;
-    resize();root.dataset.renderer="webgl";root.dataset.triangles=String(renderer.info.render.triangles);
+    root.dataset.renderer="webgl";
+    if(poster){
+      document.querySelector('[data-view="cutaway"]').hidden=true;
+      for(const name of ["front","rear"])document.querySelector('[data-view="'+name+'"]').hidden=false;
+      loadButton.hidden=false;
+      r35Views.hidden=false;
+      loadButton.addEventListener("click",loadR35);
+      r35Views.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>setR35View(button.dataset.r35View)));
+      setR35View("exterior");
+    }
+    resize();
     canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();fail("context lost");});
     if("ResizeObserver" in window)new ResizeObserver(()=>{if(root.dataset.renderer==="webgl")resize();}).observe(viewport);
     else window.addEventListener("resize",resize);
@@ -616,7 +685,9 @@
         case "up":elevation=clamp(elevation+.12,.08,1.25);break;case "down":elevation=clamp(elevation-.12,.08,1.25);break;
         case "zoom-in":distance=clamp(distance-.6,4.7,12);break;case "zoom-out":distance=clamp(distance+.6,4.7,12);break;
         case "cutaway":cutaway=!cutaway;setMaterials();break;
-        case "reset":azimuth=1.05;distance=7.35;elevation=.23;cutaway=true;setMaterials();break;
+        case "front":azimuth=0;elevation=.16;break;
+        case "rear":azimuth=Math.PI;elevation=.16;break;
+        case "reset":azimuth=1.05;distance=7.35;elevation=.23;cameraTarget.set(0,1.03,0);if(!poster){cutaway=true;setMaterials();}break;
       }refresh();
     }));
     document.querySelectorAll("[data-lab-mode]").forEach(b=>{

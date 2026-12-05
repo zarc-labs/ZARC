@@ -46,3 +46,18 @@
 @media(min-width:1200px){.lab-viewport{height:clamp(505px,43vw,685px)}}
 @media(max-width:800px){.lab-hero{padding-top:1rem}.lab-hero .hero-copy{margin-bottom:.65rem}.lab-hero .hero-copy .eyebrow{font-size:.65rem}.lab-hero h1{font-size:clamp(1.65rem,5.1vw,2.3rem)}.lab-after{display:grid}.lab-after .actions{display:flex;gap:.4rem;flex-wrap:wrap}.lab-after .actions .button{width:auto}.lab-header{padding:.65rem}.lab-header h2{font-size:1.1rem}.nav nav{scrollbar-width:none}.nav nav::-webkit-scrollbar{display:none}}
 @media(max-width:480px){.lab-hero .lead{font-size:.83rem}.lab-header .eyebrow{font-size:.56rem}.lab-header h2{font-size:1rem}.lab-toolbar{padding:.4rem .55rem}.lab-viewport,.lab-viewport canvas{height:325px;min-height:325px}.lab-after .status{margin-top:.25rem}}
+
+/* The studio still also serves as the exterior fallback without WebGL. */
+.r35-views{justify-content:flex-start;padding:.6rem 1.2rem;border-bottom:1px solid #273c4d}
+.r35-poster{position:absolute;inset:0;display:grid;place-items:center;background:#202934}
+.r35-poster img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.r35-poster-actions{position:absolute;inset:1rem 1rem auto auto;display:grid;justify-items:end;gap:.45rem;max-width:min(23rem,calc(100% - 2rem))}
+.r35-poster-actions p{margin:0;color:#e8f4fc;font-size:.81rem;text-align:left;background:#0b1420;padding:.4rem .55rem;border-radius:4px}
+.r35-poster-actions p:empty{display:none}
+.r35-poster-actions:has(button[hidden]){display:none}
+[data-r35-view="exterior"] .lab-toolbar,[data-r35-view="exterior"] .lab-side,[data-r35-view="exterior"] #lab-zarc-state{display:none}
+[data-r35-view="exterior"] .lab-scene-layout{grid-template-columns:minmax(0,1fr)}
+[data-r35-view="exterior"] .lab-control-dock>div:not(#model-controls){display:none}
+[data-r35-view="exterior"] .lab-control-dock:has(#model-controls[hidden]){display:none}
+@media(max-width:800px){.r35-poster img{object-fit:contain}}
+@media(max-width:800px){.r35-poster img{object-fit:contain}}
