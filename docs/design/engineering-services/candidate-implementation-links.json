@@ -239,15 +239,24 @@
       "requirement_id": "ZARC-ENG-008",
       "design": "docs/design/engineering-services/engineering-control.md",
       "source_paths": [
-        "src/engineering/services/planner.py"
+        "src/engineering/services/planner.py",
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/one_to_many_campaign.py",
+        "src/engineering/local_exchange/native_recipient_review.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_services.py"
+        "tests/engineering_services/test_services.py",
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_one_to_many_campaign.py",
+        "tests/local_exchange/test_native_recipient_review.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open.",
+      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open. Additional candidate: Matched synthetic declaration recomputation and operation counts; native recipient adapter evaluates all recorded checks without skipping mandatory tests. Approved reference set, missed-impact analysis over multiple change classes, and reduction authorization remain open.",
       "unit_test_ids": [
-        "tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests"
+        "tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests",
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_matched_reference_and_actual_operation_counts",
+        "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign",
+        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope"
       ]
     },
     {
@@ -422,6 +431,154 @@
       ],
       "workflow": ".github/workflows/verify-native-binding.yml",
       "scope": "Isolated CAN FD request/response admission, bounded errors and local diagnostic fixture; full transport lifecycle and conformance remain open."
+    },
+    {
+      "requirement_id": "ZARC-ENG-007",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "scope": "Synthetic unknown/missing/wrong-unit or derived declarations remain unresolved; H0 applicability classifications and local source comparison are preserved. General acceptance-gate integration and independent assessment remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-ENG-009",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/recipient_review.py",
+        "src/engineering/local_exchange/recipient_decision.py",
+        "src/engineering/local_exchange/native_recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_recipient_decision.py",
+        "tests/local_exchange/test_native_recipient_review.py"
+      ],
+      "scope": "Producer record and recipient review action have separate digests and scoped synthetic signature checks; producer cannot assert acceptance. Actual authorized recipient accept/reject/defer workflow and independent authority remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_producer_cannot_self_accept",
+        "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_signed_review_action_and_file_verification",
+        "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_even_valid_signature_cannot_record_product_acceptance"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-VER-021",
+      "design": "docs/design/local-engineering/native-recipient-review.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/native_recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_native_recipient_review.py"
+      ],
+      "scope": "H0 controlled change assessment and native fixture body-image/recorded command differences are surfaced without broadening old evidence scope. Complete upstream/downstream trace and release gate remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved",
+        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-EVD-002",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/recipient_review.py",
+        "src/engineering/local_exchange/recipient_decision.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_recipient_decision.py"
+      ],
+      "scope": "Synthetic record pin, recipient scope, source-backed recomputation and separate signed development action are candidate controls; no real two-organization H1 exchange, production key authority or reuse permission established.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
+        "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_wrong_trust_scope_and_modified_record_refused"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-03",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many_campaign.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many_campaign.py"
+      ],
+      "scope": "Repeats a synthetic full/selected computation and checks report equivalence, timing variability and operation counts without commercial claims. Matched incumbent workflow, agreed thresholds and engineering effort remain unmeasured.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-VE-04",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/recipient_review.py",
+        "src/engineering/local_exchange/recipient_decision.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_recipient_decision.py"
+      ],
+      "scope": "Synthetic PASS, FAIL and UNRESOLVED comparisons stay separate from recipient decision and acceptance. Complete round-trip fixtures for skipped, unavailable and partial execution states and loss reporting remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_recipient_specific_limit_regression_and_boundary",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_correct_recipient_flags_failed_comparison",
+        "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_even_valid_signature_cannot_record_product_acceptance"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-ENG-018",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "scope": "Synthetic disclosure view filters known protected fields and importer refuses unexpected fields. Authenticated organization-level authorization, metadata policy and independent role separation remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_digest_and_disclosure",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+    },
+    {
+      "requirement_id": "ZARC-INT-002.1",
+      "design": "docs/design/local-engineering/one-to-many-showcase.md",
+      "source_paths": [
+        "src/engineering/local_exchange/one_to_many.py",
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_one_to_many.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "scope": "Synthetic comparisons refuse unsupported unit, type or unresolved declaration; importer checks record shape and declared-limit consistency. Full H1 schema/version/domain admission and swapped-field reference fixtures remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_false_verdict_refused"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
     }
   ]
 }
