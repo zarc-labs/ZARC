@@ -17,8 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install version-pinned PDF text extractor
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils=24.02.0-1ubuntu9.11 libpoppler134=24.02.0-1ubuntu9.11 poppler-data=0.4.12-1 && pdftotext -v
+      - run: python3 tools/verify_workflow_actions.py
+      - name: Install checksum-verified PDF text extractor
+        run: bash tools/install-verification-poppler.sh
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.8"
@@ -28,7 +29,20 @@ jobs:
       - name: Run unit tests with structural coverage
         run: |
           mkdir -p build/coverage
-          { python --version; python -m pip --version; python -m coverage --version; python -m pip freeze --all; pdftotext -v; dpkg-query -W poppler-utils; printf 'runner_image=%s\nrunner_version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"; } > build/coverage/tool-versions.txt 2>&1
+          {
+            printf 'runner_image=%s\nrunner_version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            python --version
+            python -m pip --version
+            python -m coverage --version
+            python -m pip freeze --all
+            pdftotext -v
+            dpkg-query -W poppler-utils libpoppler134 poppler-data
+            sha256sum "$(command -v pdftotext)" tools/verification-poppler-lock.txt tools/verification-requirements.txt
+            openssl version
+            node --version
+            browser=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+            "$browser" --version
+          } > build/coverage/tool-versions.txt 2>&1
           python -m coverage run --data-file=build/coverage/.coverage -m unittest discover -s tests -t . -v
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json

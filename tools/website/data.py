@@ -164,6 +164,9 @@ class Site:
     tag_commit: str
     approval: dict
     manifest: dict
+    historical_counts: dict
+    architecture_baseline: dict
+    candidate_links_by_id: dict
     requirements: list[dict]
     clauses: list[dict]
     needs: list[dict]
@@ -215,6 +218,21 @@ class Site:
         self.profile_counts = Counter(row["Profile"] for row in self.requirements)
         self.method_counts = Counter(row["Verification_method"] for row in self.requirements)
         self.disposition_counts = Counter(row["Disposition"] for row in self.allocations)
+
+    @property
+    def requirements_status(self) -> str:
+        return "approved" if self.approval["decision"]["status"] == "APPROVED" else "pending approval"
+
+    @property
+    def publication_metadata(self) -> dict[str, str]:
+        decision = self.approval["decision"]
+        return {
+            "zarc-source-revision": self.checkout,
+            "zarc-requirements-revision": decision["baseline"],
+            "zarc-requirements-approval": decision["status"],
+            "zarc-architecture-revision": self.architecture_baseline["architecture_baseline"],
+            "zarc-independent-acceptance": decision["acceptance_evidence"],
+        }
 
     @property
     def counts(self) -> dict:
@@ -412,12 +430,19 @@ def _merge_facts() -> tuple[str, str]:
 def load() -> Site:
     approval = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))
     manifest = json.loads((BASELINE / "manifest.json").read_text(encoding="utf-8"))
+    historical_manifest = json.loads(_git("show", f"{TAG}:docs/requirements/5.0.0/manifest.json"))
+    architecture_baseline = json.loads((ARCH / "baseline.json").read_text(encoding="utf-8"))
+    candidate_register = ROOT / "docs/design/engineering-services/candidate-implementation-links.json"
+    candidate_links = json.loads(candidate_register.read_text(encoding="utf-8"))
     site = Site(
         checkout=_git("rev-parse", "HEAD"),
         commit_date=_git("show", "-s", "--format=%cs", "HEAD"),
         tag_commit=_git("rev-parse", f"{TAG}^{{commit}}"),
         approval=approval,
         manifest=manifest,
+        historical_counts=historical_manifest["counts"],
+        architecture_baseline=architecture_baseline,
+        candidate_links_by_id={link["requirement_id"]: link for link in candidate_links["links"]},
         requirements=_read_csv(BASELINE / "requirements.csv"),
         clauses=_read_csv(BASELINE / "clauses.csv"),
         needs=_read_csv(BASELINE / "needs.csv"),
@@ -451,16 +476,31 @@ def _check(site: Site) -> None:
         raise ValueError("invalid requirements approval state")
     if decision.get("acceptance_evidence") != "NOT RUN":
         raise ValueError("acceptance evidence state changed; review the portal claims")
-    if len(site.requirements) != 380 or len(site.clauses) != 46:
-        raise ValueError("the active catalog size changed")
+    manifest_counts = {"requirements": "requirements", "clauses": "clauses", "needs": "needs",
+                       "activation_conditions": "activation", "scope_qualifiers": "qualifiers"}
+    counts = site.counts
+    if any(site.manifest["counts"][key] != counts[count] for key, count in manifest_counts.items()):
+        raise ValueError("the active catalog differs from the controlled manifest")
+    architecture_requirements = site.architecture_baseline["requirements_baseline"]
+    if (architecture_requirements["approval_decision"] != decision["status"]
+            or architecture_requirements["acceptance_evidence"] != decision["acceptance_evidence"]
+            or not architecture_requirements["version"]
+            or decision["baseline"] != f'requirements-v{architecture_requirements["version"]}'):
+        raise ValueError("architecture and requirements baseline status records differ")
+    if "-draft." not in site.architecture_baseline["architecture_baseline"]:
+        raise ValueError("architecture revision changed maturity; review the portal claims")
     if {row["Scope"] for row in site.requirements} != set(SCOPES):
         raise ValueError("the catalog and the portal scope labels differ")
     if set(site.requirement_by_id) != set(site.allocation_by_id):
         raise ValueError("architecture allocation does not cover the register exactly")
-    if len(site.views) != 24 or len(site.adrs) != 20:
-        raise ValueError("the architecture view or ADR set changed")
-    if len(site.risks) != 23:
-        raise ValueError("the risk register size changed")
+    inventories = {
+        "view": [view.view_id for view in site.views],
+        "decision": [adr.adr_id for adr in site.adrs],
+        "risk": [risk.risk_id for risk in site.risks],
+    }
+    for kind, identities in inventories.items():
+        if not identities or len(set(identities)) != len(identities):
+            raise ValueError(f"{kind} register is empty or contains duplicate identities")
     for view in site.views:
         if not (ARCH / "views" / view.svg).exists():
             raise ValueError(f"rendered view missing: {view.svg}")
