@@ -250,7 +250,7 @@
         "tests/local_exchange/test_one_to_many_campaign.py",
         "tests/local_exchange/test_native_recipient_review.py"
       ],
-      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "workflow": ".github/workflows/verify.yml",
       "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open. Additional candidate: Matched synthetic declaration recomputation and operation counts; native recipient adapter evaluates all recorded checks without skipping mandatory tests. Approved reference set, missed-impact analysis over multiple change classes, and reduction authorization remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests",
@@ -448,7 +448,7 @@
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-ENG-009",
@@ -469,7 +469,7 @@
         "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_signed_review_action_and_file_verification",
         "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_even_valid_signature_cannot_record_product_acceptance"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-VER-021",
@@ -487,7 +487,7 @@
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved",
         "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-EVD-002",
@@ -506,7 +506,7 @@
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
         "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_wrong_trust_scope_and_modified_record_refused"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-R3-EC-03",
@@ -521,7 +521,7 @@
       "unit_test_ids": [
         "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-R3-VE-04",
@@ -542,7 +542,7 @@
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_correct_recipient_flags_failed_comparison",
         "tests.local_exchange.test_recipient_decision.RecipientDecisionTests.test_even_valid_signature_cannot_record_product_acceptance"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-ENG-018",
@@ -560,7 +560,7 @@
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_digest_and_disclosure",
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     },
     {
       "requirement_id": "ZARC-INT-002.1",
@@ -578,7 +578,7 @@
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_false_verdict_refused"
       ],
-      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml"
+      "workflow": ".github/workflows/verify.yml"
     }
   ]
 }
