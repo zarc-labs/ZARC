@@ -32,7 +32,7 @@ jobs:
           gcov -b -c -o build/core-coverage-core.gcno src/runtime/core/src/core.c | tee build/core-evidence/coverage.txt
           cp core.c.gcov build/core-evidence/
           git rev-parse HEAD > build/core-evidence/commit.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: core-host-evidence
@@ -79,7 +79,7 @@ jobs:
           sha256sum build/native-core/zephyr/zephyr.elf > build/core-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/native-core/zephyr/zephyr.elf > build/core-evidence/sections.txt
           renode-test --results-dir build/core-results simulation/renode/core.robot | tee build/core-evidence/native.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: core-native-evidence

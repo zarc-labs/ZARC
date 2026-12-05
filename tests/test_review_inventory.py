@@ -1,0 +1,55 @@
+"""Regression tests for incomplete or stale review inventories."""
+# SPDX-License-Identifier: MIT
+import copy
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from tools.verify_review_inventory import validate
+
+
+class ReviewInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "example.md").write_text("sample", encoding="utf-8")
+        sha = hashlib.sha256(b"sample").hexdigest()
+        members = [["docs/example.md", sha]]
+        directory_sha = hashlib.sha256(json.dumps(members, ensure_ascii=False,
+                                                  separators=(",", ":")).encode("utf-8")).hexdigest()
+        self.report = {"commit": "commit-a", "files": [{"path": "docs/example.md", "sha256": sha}],
+                       "directory_records": [{"path": "docs", "sha256": directory_sha, "member_count": 1}],
+                       "findings": [], "semantic_review_complete": False, "errors": []}
+
+    def check(self, report):
+        with patch("tools.verify_review_inventory.tracked_paths", return_value=["docs/example.md"]), \
+             patch("tools.verify_review_inventory.subprocess.check_output", return_value="commit-a\n"):
+            return validate(self.root, report)
+
+    def test_exact_inventory(self):
+        self.assertEqual(self.check(self.report), [])
+
+    def test_missing_file_or_directory(self):
+        for field in ("files", "directory_records"):
+            report = copy.deepcopy(self.report)
+            report[field] = []
+            self.assertTrue(self.check(report))
+
+    def test_changed_bytes(self):
+        (self.root / "docs" / "example.md").write_text("changed", encoding="utf-8")
+        self.assertTrue(self.check(self.report))
+
+    def test_false_completion(self):
+        report = copy.deepcopy(self.report)
+        report["semantic_review_complete"] = True
+        self.assertTrue(self.check(report))
+
+    def test_wrong_commit(self):
+        report = copy.deepcopy(self.report)
+        report["commit"] = "commit-b"
+        self.assertTrue(self.check(report))

@@ -8,11 +8,11 @@ Status: Draft.
 | --- | --- |
 | Python | 3.10 or newer (CI uses 3.12); CPython |
 | Runtime dependencies | none beyond the standard library |
-| Development dependencies | none; `unittest` is the test framework |
+| Development dependencies | H0 standalone tests use `unittest` and the standard library; the repository CI additionally requires the locked coverage tool, version-pinned Poppler and OpenSSL |
 | Operating systems | Candidate Windows, Linux or macOS; Ubuntu CI feasibility evidence on PR #316; supported-host qualification remains open |
 | Network | not required; external network isolation required for qualification |
 
-No package manager, virtual environment or lock file is required for the checkout-based workflow. Standalone wheel installation is not supported: schemas, demonstration fixtures and requirements data currently live in the repository. Run from the repository root using the source path shown below. The package metadata and H0 CLI use candidate software version 0.1.0; requirements version 5.0.0 is a separate document identity.
+No package manager, virtual environment or lock file is required for the H0 checkout commands alone. The broader CI verification job pins CPython 3.12.8 and the Linux x86-64 coverage wheel in tools/verification-requirements.txt; it installs the Poppler packages at the exact versions observed in the successful Ubuntu 24.04 verification run (24.02.0-1ubuntu9.11 and poppler-data 0.4.12-1). The apt repository remains mutable; unavailable versions fail the check rather than silently selecting replacements. Exact runner, Python, pip, package and Poppler versions are recorded. The hosted runner image is not an immutable toolchain; complete environment qualification remains open. Standalone wheel installation is not supported: schemas, demonstration fixtures and requirements data currently live in the repository. Run from the repository root using the source path shown below. The package metadata and H0 CLI use candidate software version 0.1.0; requirements version 5.0.0 is a separate document identity.
 
 ## 2. Repository layout used by H0
 

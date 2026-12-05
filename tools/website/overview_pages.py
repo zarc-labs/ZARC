@@ -47,15 +47,15 @@ def _scope_badge(scope: str) -> str:
     return badge(labels.get(scope, scope), "scope")
 
 
-def _journey(current: str) -> str:
+def _journey(site: Site, current: str) -> str:
     steps = [
-        ("needs", "Stakeholder needs", "54 reviewed needs"),
-        ("requirements", "Requirements", "380 · pending approval"),
+        ("needs", "Stakeholder needs", f"{site.counts['needs']} recorded needs"),
+        ("requirements", "Requirements", f"{site.counts['requirements']} · {site.approval['decision']['status'].lower()}"),
         ("architecture", "Architecture", "draft 5.0.0-draft.1"),
         ("design", "Detailed design", "draft"),
         ("implementation", "Implementation", "candidate"),
-        ("verification", "Verification", "NOT RUN"),
-        ("acceptance", "Independent acceptance", "NOT RUN"),
+        ("verification", "Development verification", "scoped tests executed"),
+        ("acceptance", "Independent acceptance", site.approval["decision"]["acceptance_evidence"]),
         ("pilots", "Pilots", "none"),
         ("ecosystem", "Ecosystem adoption", "none"),
     ]
@@ -592,7 +592,7 @@ def roadmap(site: Site) -> str:
         anchor="gates",
         kicker="Gates",
     )
-    body += section("Current position", _journey("architecture") + '<p class="note">Requirements approval is pending. Architecture is draft. Candidate detailed design and implementation exist. Product acceptance has not run.</p>', anchor="position", kicker="Where we are")
+    body += section("Current position", _journey(site, "architecture") + '<p class="note">Requirements approval is pending. Architecture is draft. Candidate detailed design and implementation exist. Product acceptance has not run.</p>', anchor="position", kicker="Where we are")
     body += section(
         "Readiness and freeze criteria",
         table(["#", "Criterion", "Evidence required", "Status"], freeze_rows, caption="Architecture readiness from ARC-027; merge is not approval") if freeze_rows else "<p>Readiness table unavailable.</p>",
@@ -687,8 +687,8 @@ def requirements_index(site: Site) -> str:
         tags=status_tags(site),
         actions=(
             '<a class="btn primary" href="#filters">Filter the register</a>'
-            '<a class="btn ghost" href="clauses.html">Browse 46 clauses</a>'
-            '<a class="btn ghost" href="needs.html">Map 54 needs</a>'
+            f'<a class="btn ghost" href="clauses.html">Browse {site.counts["clauses"]} clauses</a>'
+            f'<a class="btn ghost" href="needs.html">Map {site.counts["needs"]} needs</a>'
         ),
         visual="",
     )
@@ -931,7 +931,7 @@ def clauses_index(site: Site) -> str:
     return page(
         site,
         title="Scoped clauses",
-        description="The 46 scoped ZARC 5.0.0 clauses, each with a separate activation condition, acceptance criterion and parent requirement.",
+        description=f"The {site.counts['clauses']} scoped ZARC 5.0.0 clauses, each with a separate activation condition, acceptance criterion and parent requirement.",
         path="clauses.html",
         body=body,
         nav="requirements",

@@ -33,7 +33,7 @@ jobs:
       - run: python3 tools/generate_independent_review_pack.py --out build/independent-review-repeat && diff -qr build/independent-review build/independent-review-repeat
       - run: python3 tools/generate_validation_plan.py --out build/validation-plan
       - run: python3 tools/generate_validation_plan.py --out build/validation-plan-repeat && diff -qr build/validation-plan build/validation-plan-repeat
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: independent-review-inputs
           path: |

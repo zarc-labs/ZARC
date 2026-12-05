@@ -9,8 +9,8 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency:
-  group: renode-peripherals-${{ github.ref }}
-  cancel-in-progress: true
+  group: renode-peripherals-${{ github.sha }}
+  cancel-in-progress: false
 permissions:
   contents: read
 env:
@@ -27,7 +27,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -101,7 +101,7 @@ jobs:
           done
       - name: Preserve evidence and failures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: renode-${{ matrix.scenario }}-${{ github.run_id }}
           path: |

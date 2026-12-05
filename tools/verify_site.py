@@ -15,6 +15,8 @@ SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
 
 FORBIDDEN = [
+    (re.compile(r"\bno requirement has been verified\b", re.I), "stale development verification claim"),
+    (re.compile(r"\bno (?:runtime(?: source)?|candidate implementation) exists\b", re.I), "stale implementation claim"),
     (re.compile(r"\b(?:iso|iso/sae)\s*26262[^.]{0,40}\b(?:certified|compliant|conformant)\b", re.I),
      "ISO 26262 certification or conformity claim"),
     (re.compile(r"\b(?:asil[- ]?[a-d]|autosar)[^.]{0,40}\b(?:certified|compliant|conformant)\b", re.I),

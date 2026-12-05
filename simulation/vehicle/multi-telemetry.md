@@ -18,3 +18,5 @@ python -m engineering.simulation.multi_telemetry build/vehicle-evidence/a baseli
 Open http://127.0.0.1:8767/. Remove --live for explicitly recorded replay.
 The view is a bounded laboratory visualization, not a complete vehicle
 digital twin, authenticated production endpoint, or physical measurement.
+
+Live capture delivery is buffered per ECU: a complete validated role capture must be stable across successive reads before delivery. This is not immediate per-line streaming or a synchronized clock. Incomplete captures are retried within a bounded deadline; semantic failures are logged and surfaced as typed error events, and the final files must still match delivered observations. The independent stream verifier reports producer failure reasons. Native verification must pass on the combined revision before any development success claim.

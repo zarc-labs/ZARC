@@ -12,6 +12,12 @@ def verify(folder,variant):
     for block in raw.split("\n\n"):
         if not block:continue
         if block=="event: done\ndata: {}":done+=1;continue
+        if block.startswith("event: invalid\ndata: "):
+            try:
+                reason = json.loads(block.split("\ndata: ",1)[1]).get("reason","unspecified producer failure")
+            except (ValueError, AttributeError):
+                reason = "malformed producer error"
+            raise ValueError(f"capture producer failed: {reason}")
         if done or not block.startswith("data: "):raise ValueError("invalid SSE sequence")
         row=json.loads(block[6:])
         if type(row) is not dict:raise ValueError("SSE payload must be an object")

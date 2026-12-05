@@ -1,8 +1,10 @@
 """Regression tests for PDF normative text comparison."""
 # SPDX-License-Identifier: MIT
 import unittest
+import subprocess
+import shutil
 
-from tools.verify_publications import pdf_record_errors
+from tools.verify_publications import REQ, read_rows, pdf_record_errors
 
 
 class PublicationTests(unittest.TestCase):
@@ -42,3 +44,28 @@ Stakeholder need N01 · N02
     def test_missing_heading_is_rejected(self):
         text, rows, clauses = self.records()
         self.assertTrue(pdf_record_errors(text.replace("ZARC-TEST-001\n", ""), rows, clauses))
+
+    def test_unexpected_trailing_normative_text_is_rejected(self):
+        text, rows, clauses = self.records()
+        self.assertTrue(pdf_record_errors(text + "Requirement An additional obligation.\n", rows, clauses))
+
+    def test_duplicate_clause_is_rejected(self):
+        text, rows, clauses = self.records()
+        self.assertTrue(pdf_record_errors(text + "ZARC-TEST-001.1 · H1 Verify independently.\nClause acceptance Record verdict.\n", rows, clauses))
+
+    def test_reordered_fields_are_rejected(self):
+        text, rows, clauses = self.records()
+        self.assertTrue(pdf_record_errors(text.replace("Verification Test\nStakeholder need N01 · N02", "Stakeholder need N01 · N02\nVerification Test"), rows, clauses))
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "Poppler is required for PDF extraction")
+    def test_committed_pdf_and_altered_extracted_records(self):
+        text = subprocess.check_output(
+            ["pdftotext", "-layout", "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
+            text=True, encoding="utf-8")
+        rows, clauses = read_rows("requirements.csv"), read_rows("clauses.csv")
+        self.assertEqual(pdf_record_errors(text, rows, clauses), [])
+        first = rows[0]["ID"]
+        anchor = rows[1]["ID"] + "\nAllocation "
+        self.assertIn(anchor, text)
+        mutated = text.replace(anchor, "Unexpected normative obligation.\n" + anchor, 1)
+        self.assertTrue(any(first in error for error in pdf_record_errors(mutated, rows, clauses)))

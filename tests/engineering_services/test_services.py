@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from engineering.local_exchange.serialization import load_json,write_json,sha256_file
-from engineering.services.composition import resolve
-from engineering.services.planner import plan,observe,RecordedRenodeProvider
+from engineering.services.composition import resolve_service_configuration
+from engineering.services.planner import create_change_plan,observe,RecordedRenodeProvider
 from engineering.services.policy import gate
 from engineering.services.deployment import State,stage,activate,health
 from engineering.services.evidence import record,verify
@@ -14,12 +14,18 @@ def fixture(): return load_json(Path("tests/fixtures/engineering-services/compos
 class CompositionTests(unittest.TestCase):
     def test_exact_budget_and_order(self):
         m=fixture();m["budgets"]={"ram_bytes":512,"flash_bytes":2048,"cpu_permille":200}
-        a=resolve(m);self.assertEqual(a["start_order"],["sensor","body"])
+        a=resolve_service_configuration(m);self.assertEqual(a["start_order"],["sensor","body"])
         self.assertEqual(a["totals"],m["budgets"])
-        self.assertEqual(a,resolve(copy.deepcopy(m)))
+        self.assertEqual(a,resolve_service_configuration(copy.deepcopy(m)))
         for key in m["budgets"]:
             c=copy.deepcopy(m);c["budgets"][key]-=1
-            with self.assertRaises(ValueError): resolve(c)
+            with self.assertRaises(ValueError): resolve_service_configuration(c)
+    def test_obsolete_configuration_schema_is_rejected(self):
+        manifest = fixture()
+        manifest["schema"] = "zarc.alpha-composition/1"
+        with self.assertRaises(ValueError):
+            resolve_service_configuration(manifest)
+
     def test_invalid_fixtures(self):
         for mutation in (lambda m:m["services"][0]["dependencies"].append("body"),
                          lambda m:m["services"][0]["dependencies"].append("missing"),
@@ -30,16 +36,16 @@ class CompositionTests(unittest.TestCase):
                          lambda m:m["services"][0]["allocation"].update(ram_bytes=True),
                          lambda m:m.update(execution_mode="isolated-host")):
             m=fixture();mutation(m)
-            with self.assertRaises(ValueError): resolve(m)
+            with self.assertRaises(ValueError): resolve_service_configuration(m)
     def test_change_plan_keeps_mandatory_tests(self):
         graph={"sensor":[],"body":["sensor"],"build":["body"],"body-test":["build"],"base-check":[],"other":[]}
-        result=plan(fixture(),["body"],graph,["base-check"])
+        result=create_change_plan(fixture(),["body"],graph,["base-check"])
         self.assertEqual(result["affected"],["body","build","body-test"])
         self.assertIn("base-check",result["scheduled"])
         self.assertIn("sensor",result["scheduled"])
         self.assertEqual(result["reuse_candidates"],["other"])
         self.assertEqual(result["acceptance"],"NOT RUN")
-        with self.assertRaises(ValueError): plan(fixture(),["unknown"],graph,[])
+        with self.assertRaises(ValueError): create_change_plan(fixture(),["unknown"],graph,[])
     def test_provider_rejects_unsupported(self):
         with self.assertRaises(ValueError): observe(RecordedRenodeProvider(),"unknown","baseline",Path("."))
 class PolicyTests(unittest.TestCase):
@@ -75,7 +81,7 @@ class EvidenceTests(unittest.TestCase):
     def test_integrity_does_not_change_source_verdict(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);(root/"raw.txt").write_text("failed fixture")
-            data=record(root,identity="case1",configuration=resolve(fixture()),observations=["raw.txt"],
+            data=record(root,identity="case1",configuration=resolve_service_configuration(fixture()),observations=["raw.txt"],
                         source_commit="a"*40,environment="SYNTHETIC_HOST",state="FAIL")
             write_json(root/"record.json",data);digest=sha256_file(root/"record.json")
             verdict=verify(root,digest);self.assertEqual(verdict["integrity"],"PASS")

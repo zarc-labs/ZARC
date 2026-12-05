@@ -35,7 +35,7 @@ class SignatureTests(unittest.TestCase):
         with self.assertRaises(ValueError):verify_signed(folder,p,self.public,self.anchor)
     def test_signed_update_scope_and_recovery(self):
         artifact=b"candidate non-executable bench bytes"
-        m={"schema":"zarc.alpha-update/1","target":"bench","configuration_sha256":"a"*64,
+        m={"schema":"zarc.signed-update/1","target":"bench","configuration_sha256":"a"*64,
            "artifact_sha256":sha256_bytes(artifact),"counter":2}
         data=canonical_bytes(m);sig=sign_development(data,self.key)
         initial=State("b"*64,1)

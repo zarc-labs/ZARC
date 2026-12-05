@@ -28,7 +28,7 @@ jobs:
       - run: python3 tools/verify_architecture.py
       - run: python3 tools/generate_implementation_register.py --out build/alpha-register
       - run: python3 tools/generate_implementation_register.py --out build/alpha-register-repeat && diff -qr build/alpha-register build/alpha-register-repeat
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alpha-implementation-register
           path: build/alpha-register/

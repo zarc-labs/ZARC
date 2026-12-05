@@ -54,7 +54,7 @@ jobs:
           sha256sum build/qemu/zephyr/zephyr.elf > build/qemu-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/qemu/zephyr/zephyr.elf > build/qemu-evidence/sections.txt
           python simulation/providers/qemu/run.py "$qemu" build/qemu/zephyr/zephyr.elf build/qemu-evidence/uart.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: qemu-logical-evidence
@@ -86,7 +86,7 @@ jobs:
           kill -0 "$pid"
           timeout 40s build/time/zarc-time-grants | tee build/time-evidence/grants.txt
           grep -Fx 'ZARC-TIME COORDINATED GRANTS PASS' build/time-evidence/grants.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: silkit-coordinated-time-evidence
@@ -109,7 +109,7 @@ jobs:
           "$RUNNER_TEMP/vss-venv/bin/vspec" export json -u "$RUNNER_TEMP/vss/spec/units.yaml" --strict -s "$RUNNER_TEMP/vss/spec/VehicleSignalSpecification.vspec" -o build/vss-evidence/catalog.json
           python3 -m simulation.providers.verify_vss build/vss-evidence/catalog.json | tee build/vss-evidence/result.txt
           sha256sum build/vss-evidence/catalog.json > build/vss-evidence/catalog.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: vss-mapping-evidence

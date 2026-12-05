@@ -35,6 +35,16 @@ def pdf_record_errors(text, requirements, clauses):
         if row is None:
             continue
         stop = headings[pos + 1].start() if pos + 1 < len(headings) else len(text)
+        record = text[heading.start():stop]
+        # Only declared document section boundaries are outside the record.
+        if pos + 1 < len(headings):
+            record = re.sub(
+                r"\n[ \t]*6\.[2-7][ \t]+(?:Independent supplier handoff|Independent supplier exchange|Stable specification|Embedded reference|Selected deployment profiles|Portfolio outcomes|Formal recognition)[ \t]*\s*\Z",
+                "", record)
+        else:
+            boundary = re.search(r"^7\. Definitions and authority[ \t]*$", record, re.M)
+            if boundary:
+                record = record[:boundary.start()]
         fields = [rid, "Allocation", row["Scope"], "·", row["Gate"], "·", row["Owner"],
                   "·", row["Profile"], "Applicability", row["Applicability"], ". Claim scope: ",
                   row["Claim_scope"], ".", "Requirement", row["Requirement"],
@@ -45,8 +55,8 @@ def pdf_record_errors(text, requirements, clauses):
                                "Clause acceptance", clause["Acceptance"]))
         fields.extend(("Verification", row["Verification_method"], "Stakeholder need",
                        row["Stakeholder_needs"].replace(";", " · ")))
-        if not compact(text[heading.start():stop]).startswith(compact(" ".join(fields))):
-            errors.append(f"{rid}: PDF requirement, allocation, acceptance or clause text differs")
+        if compact(record) != compact(" ".join(fields)):
+            errors.append(f"{rid}: PDF complete requirement record, allocation, acceptance or clause text differs")
     return errors
 
 

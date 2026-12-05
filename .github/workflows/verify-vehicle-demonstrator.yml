@@ -14,8 +14,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: vehicle-demonstrator-${{ github.ref }}
-  cancel-in-progress: true
+  group: vehicle-demonstrator-${{ github.sha }}
+  cancel-in-progress: false
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
@@ -107,14 +107,14 @@ jobs:
           python -m simulation.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
       - name: Retain native artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-${{ matrix.variant }}
           path: build/vehicle-evidence/
           if-no-files-found: error
       - name: Retain diagnostic output
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-debug-${{ matrix.variant }}
           path: |
@@ -130,11 +130,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: vehicle-baseline
           path: build/captures/baseline
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: vehicle-revised
           path: build/captures/revised
@@ -150,7 +150,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo unshare --net runuser -u "$(id -un)" -- env PYTHONPATH="$GITHUB_WORKSPACE/src:$GITHUB_WORKSPACE" "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-engineering-exchange
           path: |

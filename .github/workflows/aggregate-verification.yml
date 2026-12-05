@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+name: Aggregate exact-main verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aggregate-verification-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  exact-main-verification:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record exact-revision result
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/aggregate_verification.py --out build/verification-summary.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-main-verification
+          path: build/verification-summary.json
+          if-no-files-found: error

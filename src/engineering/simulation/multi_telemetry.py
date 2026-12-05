@@ -7,64 +7,71 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from .provider import ROLES, VARIANTS, MAX_CAPTURE, parse_event, parse_capture, read_capture
+from .provider import ROLES, VARIANTS, parse_capture, read_capture
 
 def stream(capture: Path, variant: str, live: bool, idle_timeout=45):
     if variant not in VARIANTS: raise ValueError("unknown scenario variant")
     if capture.is_symlink(): raise ValueError("invalid capture directory")
-    handles={}; sequence=dict.fromkeys(ROLES,0); ticks=dict.fromkeys(ROLES,-1)
-    ready=set(); done=set(); rejected=False
-    deadline=time.monotonic()+idle_timeout
-    try:
-        while len(done)<len(ROLES):
-            progress=False
-            for role in ROLES:
-                if role in done: continue
-                path=capture/f"{role}.uart"
-                if role not in handles:
-                    if not path.exists(): continue
-                    if path.is_symlink() or not path.is_file(): raise ValueError("invalid UART file")
-                    handles[role]=path.open("rb")
-                h=handles[role];pos=h.tell();raw=h.readline(4097)
-                if len(raw)>4096: raise ValueError("oversized UART line")
-                if not raw.endswith(b"\n"):
-                    h.seek(pos);continue
-                if h.tell()>MAX_CAPTURE: raise ValueError("capture limit exceeded")
-                progress=True
-                line=raw.decode("utf-8").strip()
-                if not line.startswith("ZARC-VEH "): continue
-                lifecycle=None;data=None
-                if line==f"ZARC-VEH READY {role}" and role not in ready and sequence[role]==0:
-                    ready.add(role);lifecycle="READY"
-                elif line=="ZARC-VEH REJECT gateway malformed" and role=="gateway" and role in ready and not rejected and sequence[role]==0:
-                    rejected=True;lifecycle="REJECTED_MALFORMED_FIXTURE"
-                elif line==f"ZARC-VEH DONE {role}" and role in ready and sequence[role]==3:
-                    done.add(role);lifecycle="DONE"
-                else:
-                    e=parse_event(line,role)
-                    if role not in ready or e["sequence"]!=sequence[role] or e["device_uptime_ms"]<=ticks[role]:
-                        raise ValueError("native event ordering mismatch")
-                    expected_button=(sequence[role]==1)
-                    expected_duty=VARIANTS[variant] if role=="body" and expected_button else 0
-                    if e["button"]!=expected_button or e["duty"]!=expected_duty:
-                        raise ValueError("native logical observation mismatch")
-                    if role=="gateway" and not rejected: raise ValueError("missing rejection marker")
-                    sequence[role]+=1;ticks[role]=e["device_uptime_ms"];data=e
-                yield {"schema":"zarc.multi-ecu-observation/1","role":role,
-                       "lifecycle":lifecycle,"observation":data,"variant":variant,
-                       "environment":"SIL","quality":"UNVERIFIED_OBSERVATION",
-                       "mode":"LIVE_CAPTURE" if live else "RECORDED_REPLAY",
-                       "clock_domain":f"{role}.device-uptime",
-                       "host_observed_utc":datetime.now(timezone.utc).isoformat(),
-                       "acceptance":"NOT RUN","reverse_authority":False}
-            if progress: deadline=time.monotonic()+idle_timeout
-            elif not live or time.monotonic()>=deadline: raise ValueError("capture incomplete or idle")
-            else: time.sleep(.025)
-        # Re-evaluate the exact complete raw files; trailing invalid markers fail.
+    if idle_timeout <= 0:
+        raise ValueError("idle timeout must be positive")
+    # FileBackend writes concurrently. Buffer each role until a complete,
+    # stable, independently validated capture is available.
+    pending = set(ROLES)
+    previous = {}
+    failures = {}
+    complete = {}
+    deadline = time.monotonic() + idle_timeout
+    while pending:
         for role in ROLES:
-            parse_capture(read_capture(capture/f"{role}.uart"),role,variant)
-    finally:
-        for h in handles.values(): h.close()
+            if role not in pending:
+                continue
+            path = capture / f"{role}.uart"
+            if path.is_symlink():
+                raise ValueError(f"{role}: invalid UART file")
+            try:
+                raw = read_capture(path)
+                if not raw.endswith(b"\n"):
+                    raise ValueError("incomplete UART line")
+                if any(len(line) > 4096 for line in raw.splitlines()):
+                    raise ValueError("oversized UART line")
+                parsed = parse_capture(raw, role, variant)
+            except (ValueError, OSError) as exc:
+                failures[role] = str(exc)
+                previous.pop(role, None)
+                if not live:
+                    raise ValueError(f"{role}: {exc}") from exc
+                continue
+            if live and previous.get(role) != raw:
+                previous[role] = raw
+                failures[role] = "waiting for stable complete capture"
+                continue
+            complete[role] = raw
+            pending.remove(role)
+            failures.pop(role, None)
+            for lifecycle, observation in (
+                [("READY", None)]
+                + ([("REJECTED_MALFORMED_FIXTURE", None)] if role == "gateway" else [])
+                + [(None, event) for event in parsed["events"]]
+                + [("DONE", None)]
+            ):
+                yield {"schema": "zarc.multi-ecu-observation/1", "role": role,
+                       "lifecycle": lifecycle, "observation": observation, "variant": variant,
+                       "environment": "SIL", "quality": "UNVERIFIED_OBSERVATION",
+                       "mode": "LIVE_CAPTURE" if live else "RECORDED_REPLAY",
+                       "clock_domain": f"{role}.device-uptime",
+                       "host_observed_utc": datetime.now(timezone.utc).isoformat(),
+                       "acceptance": "NOT RUN", "reverse_authority": False}
+        if pending:
+            if not live or time.monotonic() >= deadline:
+                details = "; ".join(f"{role}: {failures.get(role, 'capture unavailable')}" for role in ROLES if role in pending)
+                raise ValueError(f"capture incomplete or invalid: {details}")
+            time.sleep(.025)
+    # Reject trailing or rewritten data rather than accepting a stale snapshot.
+    for role, raw in complete.items():
+        final = read_capture(capture / f"{role}.uart")
+        if final != raw:
+            raise ValueError(f"{role}: capture changed after validation")
+        parse_capture(final, role, variant)
 
 PAGE="""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -120,7 +127,7 @@ function finish(message){
 }
 source.onmessage=event=>{const d=JSON.parse(event.data);if(roles.includes(d.role)){status.textContent=d.mode+' | '+d.variant+' | '+d.quality;render(d.role,d);}};
 source.addEventListener('done',()=>finish('Capture complete; displayed records are historical'));
-source.addEventListener('invalid',()=>finish('Invalid or incomplete capture; no live claim'));
+source.addEventListener('invalid',event=>finish('Invalid capture: '+JSON.parse(event.data).reason));
 source.onerror=()=>finish('Disconnected; values are stale');
 </script></html>"""
 
@@ -140,9 +147,17 @@ def handler(capture,variant,live):
                         self.wfile.write(("data: "+json.dumps(row,separators=(",",":"))+"\n\n").encode())
                         self.wfile.flush()
                     self.wfile.write(b"event: done\ndata: {}\n\n")
-                except (ValueError,OSError):
-                    try:self.wfile.write(b"event: invalid\ndata: {}\n\n")
-                    except OSError:pass
+                except (BrokenPipeError, ConnectionResetError) as exc:
+                    self.log_error("capture client disconnected: %s", exc)
+                except (ValueError, OSError) as exc:
+                    self.log_error("capture failed: %s", exc)
+                    payload = json.dumps({"reason": str(exc)}, separators=(",", ":"))
+                    try:
+                        self.wfile.write(("event: invalid\ndata: " + payload + "\n\n").encode())
+                        self.wfile.flush()
+                    except OSError:
+                        self.log_error("could not deliver capture failure")
+                    raise SystemExit(1)
             else:self.send_error(404)
     return Handler
 

@@ -3,6 +3,7 @@ name: Verify architecture clause review inventory
 on:
   pull_request:
     paths:
+      - '.github/workflows/verify.yml'
       - 'docs/architecture/5.0.0/**'
       - 'docs/requirements/5.0.0/**'
       - 'tools/verify_clause_review.py'

@@ -1,0 +1,2 @@
+# Coverage.py 7.6.12 CPython 3.12 Linux x86_64 wheel; PyPI release SHA-256.
+coverage==7.6.12 --hash=sha256:bda1c5f347550c359f841d6614fb8ca42ae5cb0b74d39f8a1e204815ebe25750

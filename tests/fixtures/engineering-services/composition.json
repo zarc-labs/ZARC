@@ -1,5 +1,5 @@
 {
-  "schema": "zarc.alpha-composition/1",
+  "schema": "zarc.service-composition/1",
   "target": "candidate-h743zi",
   "environment": "SIL",
   "execution_mode": "native-sil",

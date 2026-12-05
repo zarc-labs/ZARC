@@ -191,7 +191,10 @@ def scan(root):
             kind, lines = extract(path)
             record = {"path": rel, "sha256": hashlib.sha256(data).hexdigest(),
                       "content_kind": kind, "lines_scanned": len(lines),
-                      "semantic_review": "PENDING"}
+                      "semantic_review": "PENDING",
+                      "review_method": "Automated extraction and naming/terminology scan only",
+                      "reviewer": None, "review_date": None,
+                      "limitations": "Semantic and visual review not recorded"}
             files.append(record)
             if path.suffix == ".py":
                 for number, name, preferred in python_identifier_issues("\n".join(lines)):
@@ -232,11 +235,28 @@ def scan(root):
         if re.search(r"(?:^|/)pages\d+\.py$", rel):
             findings.append({"path": rel, "line": 0, "term": "numbered page module",
                              "preferred": "descriptive module name", "action": "avoid"})
+    by_path = {record["path"]: record for record in files}
+    for finding in findings:
+        record = by_path.get(finding["path"])
+        if record:
+            finding["file_sha256"] = record["sha256"]
+        if finding["action"] == "context-review":
+            finding.update(disposition="UNRESOLVED", rationale="Context requires accountable semantic review", reviewer=None, review_date=None)
+    directory_records = []
+    for rel in directories:
+        members = [(name, by_path[name]["sha256"]) for name in paths
+                   if name.startswith(rel + "/") and name in by_path]
+        digest = hashlib.sha256(json.dumps(members, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+        directory_records.append({"path": rel, "sha256": digest, "member_count": len(members),
+                                  "semantic_review": "PENDING", "reviewer": None, "review_date": None,
+                                  "review_method": "Automated path and descendant inventory",
+                                  "limitations": "Semantic organization not reviewed"})
     counts = {kind: sum(item["action"] == kind for item in findings)
               for kind in ("avoid", "review", "context-review")}
     return {"schema": 1, "commit": subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
         "tracked_files": len(paths), "tracked_directories": directories,
+        "directory_records": directory_records,
         "scanned_files": len(files), "scanned_lines": sum(f["lines_scanned"] for f in files),
         "files": files, "findings": findings, "counts": counts, "errors": errors,
         "context_counts": dict(sorted(Counter(f["term"] for f in findings

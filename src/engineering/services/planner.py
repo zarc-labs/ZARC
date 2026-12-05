@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Protocol
 from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.provider import RenodeArtifactProvider, compare_replays, VARIANTS
-from .composition import topo, resolve
+from .composition import sort_dependencies, resolve_service_configuration
 
 @dataclass(frozen=True)
 class ProviderCapability:
@@ -32,11 +32,11 @@ class RecordedRenodeProvider:
         return {"source":"recorded native SIL","variant":variant,"first":a,"second":b,
                 "replay":compare_replays(a,b),"acceptance":"NOT RUN"}
 
-def plan(manifest, changes, dependency_graph, mandatory_tests):
-    resolved=resolve(manifest)
+def create_change_plan(manifest, changes, dependency_graph, mandatory_tests):
+    resolved=resolve_service_configuration(manifest)
     if not isinstance(dependency_graph,dict) or len(dependency_graph)>256:
         raise ValueError("invalid dependency graph")
-    order=topo(dependency_graph)
+    order=sort_dependencies(dependency_graph)
     if not changes or not set(changes)<=set(order) or not set(mandatory_tests)<=set(order):
         raise ValueError("unknown change or mandatory test")
     affected=set(changes)
@@ -46,7 +46,7 @@ def plan(manifest, changes, dependency_graph, mandatory_tests):
     # All selected tasks also need their prerequisites.
     for node in reversed(order):
         if node in selected: selected.update(dependency_graph[node])
-    result={"schema":"zarc.alpha-plan/1","configuration":resolved,
+    result={"schema":"zarc.change-plan/1","configuration":resolved,
             "affected":[n for n in order if n in affected],
             "scheduled":[n for n in order if n in selected],
             "reuse_candidates":[n for n in order if n not in selected],

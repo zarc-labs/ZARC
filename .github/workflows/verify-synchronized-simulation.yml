@@ -73,7 +73,7 @@ jobs:
             ip link set lo up
             runuser -u "$1" -- env "PATH=$2" "REGISTRY=$3" "LD_LIBRARY_PATH=$4" bash simulation/providers/lockstep/run-isolated.sh
           ' _ "$(id -un)" "$PATH" "$REGISTRY" "$LD_LIBRARY_PATH"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: renode-silkit-clock-evidence

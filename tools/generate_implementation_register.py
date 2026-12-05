@@ -109,7 +109,7 @@ def make(root):
              "authentication_and_authority":None,"compatibility_and_test_vectors":None}})
     if len(rows)!=426 or len({r["id"] for r in rows})!=426:
         raise ValueError("incomplete register")
-    return {"schema":"zarc.alpha-implementation-register/1","source_commit":source["source_commit"],
+    return {"schema":"zarc.implementation-register/1","source_commit":source["source_commit"],
             "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_tag":source["previous_requirements_tag"],"acceptance":"NOT RUN",
             "summary":dict(Counter(r["implementation_state"] for r in rows)),
             "rows":rows,"component_worklists":component_work,"interface_worklists":icds,

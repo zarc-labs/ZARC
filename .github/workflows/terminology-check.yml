@@ -16,10 +16,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils=24.02.0-1ubuntu9.11 libpoppler134=24.02.0-1ubuntu9.11 poppler-data=0.4.12-1 && pdftotext -v
       - run: python3 -m unittest tests.test_repository_naming -v
       - run: python3 tools/check_terminology.py --enforce
-      - uses: actions/upload-artifact@v4
+      - run: python3 -m tools.verify_review_inventory build/terminology-audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: terminology-audit

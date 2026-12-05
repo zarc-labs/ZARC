@@ -45,8 +45,9 @@ def _project_status(site: Site) -> str:
         ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
         ["Architecture 5.0.0", badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("CANDIDATE", "draft"), "Host prototype, native runtime and virtual ECU tests", "No production release, physical validation or product acceptance."],
-        ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "All acceptance records are NOT RUN", "Plans are not results. No test evidence has been accepted."],
-        ["Independent acceptance", badge("NOT RUN", "notrun"), "No verdict exists", "No profile, product or claim has been accepted."],
+        ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a>', "Host and virtual tests cover declared candidate configurations."],
+        ["Physical validation", badge("NOT RUN", "notrun"), "Physical correlation and qualification remain outstanding", "Virtual results apply to the configurations tested."],
+        ["Independent acceptance", badge(decision["acceptance_evidence"], "notrun"), f"{site.counts['evidence_run']} of {site.counts['requirements']} evidence records run", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
     ]
     return table(["Area", "State", "What exists", "What it does not mean"], rows, caption="Project status generated from the controlled registers")
@@ -54,6 +55,7 @@ def _project_status(site: Site) -> str:
 
 def architecture(site: Site) -> str:
     c = site.counts
+    unassigned_components = sum(not row["Component_ID"].strip() for row in site.allocations)
     view_figures = []
     for view in site.views:
         view_figures.append(
@@ -97,7 +99,7 @@ def architecture(site: Site) -> str:
         visual="",
     )
     body += atlas.hub()
-    body += section("From architecture to prototype", '<p>Prepare the scoped H0 detailed design before implementing the first local workflow; laboratory experiments depend on architecture approval.</p><p><a class="btn primary" href="prototype.html">Open the prototype plan</a></p>', anchor="prototype-plan", kicker="Next engineering phase")
+    body += section("From architecture to prototype", '<p>The H0 detailed design and local workflow exist as candidates. Laboratory acceptance depends on architecture approval and configuration-specific evidence.</p><p><a class="btn primary" href="prototype.html">Open the prototype plan</a></p>', anchor="prototype-plan", kicker="Next engineering phase")
     body += section(
         "What “draft” means",
         f"""
@@ -106,12 +108,12 @@ def architecture(site: Site) -> str:
   {stat(c['components'], 'components', 'CMP-001..030')}
   {stat(c['interfaces'], 'interfaces', 'INT-001..028')}
 </div>
-{callout("warning", "No independent approval or product acceptance", "<p>Allocation is complete at the structure level: 380/380 requirements and 46/46 clauses. That is a traceability result, not a design acceptance. Independent human review has not been performed, candidate implementation exists but no profile has been accepted.</p>")}
+{callout("warning", "No independent approval or product acceptance", f"<p>The draft allocates {c['allocated']}/{c['requirements']} requirements and records {c['clauses']} separately scoped clauses. Candidate implementation exists. Independent design review and profile acceptance remain outstanding.</p>")}
 <p class="tiny muted">Recorded against commit <span class="mono">{e(site.merge_commit or 'see package')}</span>; merged in draft state{' as PR #' + e(site.merge_pr) if site.merge_pr else ''}. Merge is not approval.</p>""",
         anchor="draft",
         kicker="Status",
     )
-    body += section("Architecture views", f'<div class="view-grid">{"".join(view_figures)}</div><p class="tiny muted">The Mermaid source is normative; the SVG is a rendered artifact. Views are draft and require human visual review.</p>', anchor="views", kicker="24 rendered views")
+    body += section("Architecture views", f'<div class="view-grid">{"".join(view_figures)}</div><p class="tiny muted">The Mermaid source is normative; the SVG is a rendered artifact. Views are draft and require human visual review.</p>', anchor="views", kicker=f"{c['views']} rendered views")
     body += section(
         "Cross-cutting concerns",
         f"""
@@ -141,11 +143,11 @@ def architecture(site: Site) -> str:
         f"""
 <div class="stat-band">
   {stat(c['allocated'], 'of ' + str(c['requirements']) + ' allocated', 'requirements')}
-  {stat('46/46', 'clauses allocated', 'separate scope')}
+  {stat(c['clauses'], 'scoped clauses', 'separate scope')}
   {stat(len(site.disposition_counts), 'disposition classes', 'component · process · document · outcome')}
 </div>
 {table(["Disposition", "Rows"], disposition_rows, caption="Allocation disposition classes in the draft traceability register")}
-<p>The architecture generator validates 380/380 allocations and 46/46 clauses. Nineteen rows have no component because they allocate to a process, document or outcome. <a href="downloads/architecture/traceability.csv">Download the register</a>.</p>""",
+<p>The architecture generator validates the requirement allocations and clause scope records. {unassigned_components} rows have no component because they allocate to a process, document or outcome. <a href="downloads/architecture/traceability.csv">Download the register</a>.</p>""",
         anchor="traceability",
         kicker="ARC-019",
     )
@@ -291,7 +293,7 @@ def demonstration(site: Site) -> str:
         "What is deliberately absent",
         """
 <div class="grid cols-3">
-  <div class="card"><h3>No live telemetry</h3><p>The site does not stream, simulate or imply a running system.</p></div>
+  <div class="card"><h3>No live telemetry</h3><p>The walkthrough illustrates a handoff. The laboratory explorer animates conceptual data flow.</p></div>
   <div class="card"><h3>No acceptance verdict</h3><p>Scoped development tests exist separately; acceptance cases are plans, not independent verdicts.</p></div>
   <div class="card"><h3>No hardware claim</h3><p>No board, bus, ECU or lab configuration is admitted.</p></div>
 </div>""",
@@ -343,18 +345,18 @@ python tools/verify_site.py build/requirements-site"""
     )
     body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"])}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"])}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
     body += section(
-        "Approval is not acceptance",
-        """
+        "Requirements approval and product acceptance",
+        f"""
 <div class="grid cols-2">
   <div class="card"><h3>Current requirements status</h3><ul class="checklist">
-    <li>The active 380 requirements and 46 clauses are pending approval; the previous signed tag is historical</li>
+    <li>The active revision contains {site.counts["requirements"]} requirements and {site.counts["clauses"]} clauses. Requirements approval is {e(site.approval["decision"]["status"].lower())}. The previous signed tag is historical.</li>
     <li>The controlled files and publications are bound by digest</li>
     <li>A change requires a recorded change request and a new baseline</li>
     <li>The scope is explicitly requirements-only</li>
   </ul></div>
   <div class="card"><h3>What it does not mean</h3><ul class="crosslist">
     <li>No product, runtime, board or profile is accepted</li>
-    <li>No requirement has been verified</li>
+    <li>Candidate development tests cover declared scopes. Independent acceptance remains {e(site.approval["decision"]["acceptance_evidence"])}.</li>
     <li>No certification, conformity or market approval exists</li>
     <li>No sponsor, partner or customer has endorsed ZARC</li>
   </ul></div>
@@ -366,10 +368,10 @@ python tools/verify_site.py build/requirements-site"""
     body += section("Freeze criteria", table(["#", "Criterion", "Status"], freeze_rows, caption="Draft architecture freeze criteria; F14 independent review is not met") if freeze_rows else "<p class=\"muted\">Freeze table unavailable.</p>", anchor="freeze", kicker="F1–F15")
     body += section(
         "Risk register",
-        table(["ID", "Risk", "P/I", "Mitigation", "Owner", "Anchor"], risk_rows, caption="Twenty-three draft architecture risks; none accepted or closed", cls="risk-table")
+        table(["ID", "Risk", "P/I", "Mitigation", "Owner", "Anchor"], risk_rows, caption="Risk register from the draft architecture", cls="risk-table")
         + '<p class="tiny muted">Probability and impact are qualitative classes, not a numeric score. Closure requires evidence, not elapsed time.</p>',
         anchor="risks",
-        kicker="23 open risks",
+        kicker=f"{site.counts['risks']} draft risks",
     )
     body += section(
         "AI-assisted engineering policy",

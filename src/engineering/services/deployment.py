@@ -1,7 +1,7 @@
 """Pure candidate deployment/recovery state machine; no flashing or external device access."""
 # SPDX-License-Identifier: MIT
 from dataclasses import dataclass, replace
-from .composition import integer
+from .composition import is_bounded_integer
 
 @dataclass(frozen=True)
 class State:
@@ -20,7 +20,7 @@ def stage(state, digest, counter, *, signature_verified, compatible, maintenance
     # Signature verification is an external provider precondition, not implemented here.
     if state.phase!="READY" or not all(x is True for x in (signature_verified,compatible,maintenance_authorized)):
         raise ValueError("update not admitted")
-    if not valid_digest(digest) or not integer(counter) or counter<=state.active_counter:
+    if not valid_digest(digest) or not is_bounded_integer(counter) or counter<=state.active_counter:
         raise ValueError("invalid digest or rollback counter")
     return replace(state,pending_digest=digest,pending_counter=counter,phase="STAGED")
 

@@ -23,7 +23,7 @@ def report(root):
     for role,raw in (("client",a),("receiver",b)):
         match=re.search(r"ZARC-BIND MAIN STACK UNUSED (\d+)",raw)
         stacks[role]=int(match[1]) if match else None
-    return {"schema":"zarc.alpha-binding-metrics/1","environment":"SIL","acceptance":"NOT RUN",
+    return {"schema":"zarc.binding-metrics/1","environment":"SIL","acceptance":"NOT RUN",
             "sample_count":len(rows),"max_roundtrip_virtual_ms":max(r[3] for r in rows),
             "roundtrip_samples_virtual_ms":[r[3] for r in rows],
             "main_stack_unused_bytes":stacks,"audit_high_water":8,"audit_capacity":8,
