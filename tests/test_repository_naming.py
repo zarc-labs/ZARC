@@ -1,10 +1,11 @@
 """Tests for the repository-wide path naming conventions."""
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 
 from tools.check_terminology import (
-    python_identifier_issues, schema_property_issues, valid_directory, valid_filename,
+    glb_text, webp_text, python_identifier_issues, schema_property_issues, valid_directory, valid_filename,
 )
 
 
@@ -65,3 +66,19 @@ class Other:
                                                                  "bad-key": {}}}}}
         self.assertEqual([name for _, name in schema_property_issues(document)],
                          ["vehicleState", "bad-key"])
+
+    def test_glb_metadata_is_scanned(self):
+        payload = b'{"asset":{"version":"2.0","generator":"Test model"}} '
+        header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(payload), len(payload), b"JSON")
+        self.assertIn('    "generator": "Test model"', glb_text(header + payload))
+        with self.assertRaises(ValueError):
+            glb_text(header + payload[:-1])
+
+    def test_webp_xmp_is_scanned(self):
+        image = b"VP8 " + struct.pack("<I", 2) + b"\x00\x00"
+        xmp = b"XMP " + struct.pack("<I", 4) + b"test"
+        body = b"WEBP" + image + xmp
+        data = b"RIFF" + struct.pack("<I", len(body)) + body
+        self.assertEqual(webp_text(data), ["test"])
+        with self.assertRaises(ValueError):
+            webp_text(data[:-1])

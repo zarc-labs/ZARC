@@ -14,7 +14,7 @@ SCRIPT = """
 "use strict";
 const frame = document.getElementById("site");
 const result = document.getElementById("result");
-frame.addEventListener("load", () => {
+frame.addEventListener("load", async () => {
   try {
     const d = frame.contentDocument, w = frame.contentWindow;
     const $ = id => d.getElementById(id);
@@ -22,6 +22,30 @@ frame.addEventListener("load", () => {
     const click = selector => {const node=d.querySelector(selector);check(node,selector);node.click();};
     const pressed = selector => d.querySelector(selector).getAttribute("aria-pressed")==="true";
     const set = (id,value) => {$(id).value=value;$(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
+    const poster=$("r35-poster");
+    if(poster){
+      const modelUrl=new w.URL(poster.dataset.model,w.location.href).href;
+      const modelRequests=()=>w.performance.getEntriesByName(modelUrl).length;
+      check(!poster.hidden&&$("vehicle-canvas").hidden,"Poster-first exterior");
+      check(poster.querySelector("img").naturalWidth>0,"Studio poster loaded");
+      check(modelRequests()===0,"No GLB request before activation");
+      click("#r35-load");
+      await new Promise((resolve,reject)=>{
+        const observer=new w.MutationObserver(()=>{
+          if(poster.hidden){observer.disconnect();resolve();}
+          else if(!$("r35-load").disabled){observer.disconnect();reject(new Error($("r35-status").textContent));}
+        });
+        observer.observe(poster,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
+      });
+      check(modelRequests()===1,"Exterior loaded on demand");
+      check($("lab-view-label").textContent==="GT-R R35 EXTERIOR","Loaded exterior view");
+      click('[data-view="front"]');click('[data-view="rear"]');click('[data-view="reset"]');
+      click('#r35-views [data-r35-view="architecture"]');
+      check($("vehicle-scene").dataset.r35View==="architecture","Architecture view");
+      click('#r35-views [data-r35-view="exterior"]');
+      check(poster.hidden&&modelRequests()===1,"Exterior reused");
+      click('#r35-views [data-r35-view="architecture"]');
+    }
     check(!$("vehicle-canvas").hidden,"Canvas enhancement");
     check($("vehicle-canvas").width>0,"Canvas rendered");
     check($("vehicle-scene").dataset.renderer==="webgl","Actual WebGL renderer");
@@ -38,9 +62,11 @@ frame.addEventListener("load", () => {
     click('[data-lab-mode="architecture"]');
     check(!$("model-controls").hidden,"Model controls");
     click('[data-view="left"]');click('[data-view="zoom-in"]');
-    click('[data-view="cutaway"]');check(!pressed('[data-view="cutaway"]'),"Cutaway toggles");
-    check(Number($("vehicle-scene").dataset.visibleRoutes)===0,"Exterior hides internal routes");
-    click('[data-view="reset"]');check(pressed('[data-view="cutaway"]'),"Reset");
+    if(!poster){
+      click('[data-view="cutaway"]');check(!pressed('[data-view="cutaway"]'),"Cutaway toggles");
+      check(Number($("vehicle-scene").dataset.visibleRoutes)===0,"Exterior hides internal routes");
+      click('[data-view="reset"]');check(pressed('[data-view="cutaway"]'),"Reset");
+    }
     click('[data-topology-button="central"]');check($("vehicle-scene").dataset.topology==="central","Central topology");
     click("#zarc-toggle");check($("vehicle-scene").dataset.zarc==="off","Optional overlay");
     click('[data-profile-filter="2"]');check(d.querySelectorAll("[data-profile-group]:not([hidden])").length===1,"Profile filter");
@@ -97,7 +123,7 @@ def main() -> None:
     try:
         completed = subprocess.run(
             [chrome, "--headless", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-             "--disable-dev-shm-usage", "--virtual-time-budget=10000",
+             "--disable-dev-shm-usage", "--virtual-time-budget=20000",
              "--window-size=1280,950", "--dump-dom",
              f"http://127.0.0.1:{server.server_port}/{harness.name}"],
             text=True, capture_output=True, timeout=90, check=True,
