@@ -21,11 +21,11 @@
   };
   const enabled=Object.fromEntries(Object.keys(colors).map(k=>[k,true]));
   let renderer,scene,camera,car,network,envMap,materialBody,materialRoof,materialGlass;
-  let azimuth=1.00,elevation=.28,distance=7.8,cutaway=true,selected=null;
+  let azimuth=1.00,elevation=.28,distance=7.5,cutaway=true,selected=null;
   let modelWidth=1,modelHeight=1,visible=true,frame=0,lastPaint=0,phase=0,activeTopology="";
   let nodeMap=new Map(),routes=[],packets=[],labels=[],nodeMeshes=[];
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const opaque=[],transparent=[],geometryCache=new Map();
+  
   const mat=(color,metalness=0,roughness=.5,extra={})=>new T.MeshStandardMaterial({color,metalness,roughness,...extra});
   const physical=(color,metalness,roughness,extra={})=>new T.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:.65,clearcoatRoughness:.16,...extra});
   const glow=(color,intensity=2)=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,metalness:.15,roughness:.28});
@@ -45,7 +45,9 @@
     return mesh(g,m,parent,x,y,z);
   }
   function tube(points,r,m,parent=scene,closed=false){
-    const curve=new T.CatmullRomCurve3(points.map(p=>p.isVector3?p:V(...p)),closed,"centripetal");
+    const pts=points.map(p=>p.isVector3?p:V(...p)).filter((p,i,a)=>!i||p.distanceTo(a[i-1])>.0001);
+    if(closed&&pts[0].distanceTo(pts[pts.length-1])<.0001)pts.pop();
+    const curve=new T.CatmullRomCurve3(pts,closed,"centripetal");
     const g=new T.TubeGeometry(curve,Math.max(12,points.length*7),r,6,closed);
     return mesh(g,m,parent);
   }
@@ -395,7 +397,7 @@
     group.userData.node=id;
     const button=document.createElement("button");button.type="button";button.className="lab-hotspot";button.textContent=name;button.setAttribute("aria-label","Inspect "+name);button.setAttribute("aria-pressed","false");
     button.addEventListener("click",()=>selectNode(id));hotspots.append(button);
-    const p={id,name,info,loc,kind,form,group,button};
+    const p={id,name,info,loc,kind,form,group,button,em,color};
     nodeMap.set(id,p);labels.push(p);nodeMeshes.push(group);
   }
   function addRoute(a,b,bus){
@@ -506,11 +508,13 @@
       if(!show||p.z< -1||p.z>1||x<20||x>modelWidth-20||y<30||y>modelHeight-22)continue;
       if(modelWidth<520&&labelPriority(n)<60)continue;
       if(root.dataset.labMode==="architecture"&&labelPriority(n)<40)continue;
-      const bw=Math.max(42,n.name.length*(modelWidth<520?5:6.3)+12),bh=22;
+      const optional=root.dataset.zarc==="on"&&["core","zone","edge"].includes(n.kind);
+      const text=n.name+(optional?" · ZARC opt.":"");
+      const bw=Math.max(42,text.length*(modelWidth<520?4.7:5.8)+12),bh=22;
       const box=[x-bw/2,y-bh-7,x+bw/2,y-7];
       if(occupied.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))continue;
       occupied.push(box);n.button.hidden=false;n.button.style.transform="translate("+x+"px,"+(y-8)+"px) translate(-50%,-100%)";
-      const optional=root.dataset.zarc==="on"&&["core","zone","edge"].includes(n.kind);
+      n.button.textContent=text;
       n.button.classList.toggle("zarc-node",optional);
       n.button.setAttribute("aria-label","Inspect "+n.name+(optional?", optional ZARC integration":""));
     }
@@ -525,7 +529,7 @@
   }
   function updateCamera(){
     // Portrait displays pull back to retain the complete sedan and turntable.
-    const fit=Math.max(1,1.34/(modelWidth/modelHeight));
+    const fit=clamp(1.48/(modelWidth/modelHeight),.80,1.85);
     const r=distance*fit;
     camera.position.set(Math.sin(azimuth)*Math.cos(elevation)*r,1.03+Math.sin(elevation)*r,Math.cos(azimuth)*Math.cos(elevation)*r);
     camera.lookAt(0,1.03,0);camera.updateMatrixWorld();
@@ -545,7 +549,14 @@
         if(p.dot.visible){const pt=r.curve.getPointAt((phase+p.offset)%1);p.dot.position.copy(pt);p.aura.position.copy(pt);}
       }
     }
-    for(const n of nodeMap.values()){n.group.visible=nodeVisible(n);}
+    for(const n of nodeMap.values()){
+      n.group.visible=nodeVisible(n);
+      const candidate=["core","zone","edge"].includes(n.kind);
+      if(candidate){n.em.color.setHex(zarc?n.color:0x9caebd);n.em.emissive.setHex(zarc?n.color:0x6a8292);}
+    }
+    $("lab-zarc-state").textContent=zarc?"OPTIONAL ZARC · ON":"EXISTING STACK · ZARC OFF";
+    root.dataset.visibleRoutes=String(routes.filter(routeVisible).length);
+    root.dataset.packetPhase=phase.toFixed(3);
     network.visible=cutaway;
     root.classList.toggle("zarc-active",zarc);hotspots.hidden=!cutaway;
     renderer.render(scene,camera);updateLabels();
@@ -555,7 +566,7 @@
     if(time-lastPaint>32)paint(time,true);frame=requestAnimationFrame(animate);
   }
   function refresh(){
-    if(!renderer)return;rebuild();paint(performance.now(),false);
+    if(!renderer||root.dataset.renderer==="unavailable")return;rebuild();paint(performance.now(),false);
     if(frame&&(reduced.matches||root.dataset.paused==="true"||!visible)){cancelAnimationFrame(frame);frame=0;}
     if(!frame&&visible&&!document.hidden&&!reduced.matches&&root.dataset.paused!=="true")frame=requestAnimationFrame(animate);
   }
@@ -598,7 +609,7 @@
         case "up":elevation=clamp(elevation+.12,.08,1.25);break;case "down":elevation=clamp(elevation-.12,.08,1.25);break;
         case "zoom-in":distance=clamp(distance-.6,4.7,12);break;case "zoom-out":distance=clamp(distance+.6,4.7,12);break;
         case "cutaway":cutaway=!cutaway;setMaterials();break;
-        case "reset":azimuth=1;distance=7.8;elevation=.28;cutaway=true;setMaterials();break;
+        case "reset":azimuth=1;distance=7.5;elevation=.28;cutaway=true;setMaterials();break;
       }refresh();
     }));
     document.querySelectorAll("[data-lab-mode]").forEach(b=>{
