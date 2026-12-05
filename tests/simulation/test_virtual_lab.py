@@ -5,6 +5,9 @@ import unittest
 from pathlib import Path
 
 from simulation.renode.lab import CASES, case_plan, digest, robot_result
+from simulation.vehicle.lab_replay import replay
+from engineering.simulation.provider import ROLES
+from tests.simulation.test_provider import synthetic
 
 
 class VirtualLabTests(unittest.TestCase):
@@ -44,3 +47,17 @@ class VirtualLabTests(unittest.TestCase):
             original = digest(report)
             report.write_text("changed")
             self.assertNotEqual(digest(report), original)
+
+    def test_vehicle_replay_requires_both_native_capture_sets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for run in ("a", "b"):
+                (folder / run).mkdir()
+                for role in ROLES:
+                    (folder / run / f"{role}.uart").write_bytes(synthetic(role))
+            report = replay(folder, "baseline")
+            self.assertEqual(report["comparison"]["logical_state"], "MATCH")
+            self.assertEqual(report["acceptance"], "NOT RUN")
+            (folder / "b" / "body.uart").write_bytes(synthetic("body", duty=25))
+            with self.assertRaises(ValueError):
+                replay(folder, "baseline")
