@@ -9,12 +9,17 @@ import shutil
 import subprocess
 from threading import Thread
 
-HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Experience smoke test</title></head><body><pre id="result">PENDING</pre><iframe id="site" src="index.html" width="1150" height="850" title="Site under test"></iframe><script src="experience-smoke-test.js"></script></body></html>"""
+HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Experience smoke test</title></head><body><pre id="result">PENDING</pre><iframe id="site" data-src="index.html" width="1150" height="850" title="Site under test"></iframe><script src="experience-smoke-test.js"></script></body></html>"""
 SCRIPT = """
 "use strict";
 const frame = document.getElementById("site");
 const result = document.getElementById("result");
+let started = false;
 frame.addEventListener("load", async () => {
+  // The initial empty iframe can load before navigation to the test page.
+  if (started || !frame.contentDocument || frame.contentDocument.URL === "about:blank") return;
+  started = true;
+  result.textContent = "RUNNING: page loaded";
   try {
     const d = frame.contentDocument, w = frame.contentWindow;
     const $ = id => d.getElementById(id);
@@ -29,13 +34,26 @@ frame.addEventListener("load", async () => {
       check(!poster.hidden&&$("vehicle-canvas").hidden,"Poster-first exterior");
       check(poster.querySelector("img").naturalWidth>0,"Studio poster loaded");
       check(modelRequests()===0,"No GLB request before activation");
-      click("#r35-load");
+      result.textContent="RUNNING: exterior model load";
       await new Promise((resolve,reject)=>{
-        const observer=new w.MutationObserver(()=>{
-          if(poster.hidden){observer.disconnect();resolve();}
-          else if(!$("r35-load").disabled){observer.disconnect();reject(new Error($("r35-status").textContent));}
-        });
+        const button=$("r35-load");
+        let timer, finished=false;
+        const finish=error=>{
+          if(finished)return;
+          finished=true;
+          observer.disconnect();
+          w.clearTimeout(timer);
+          if(error)reject(error);else resolve();
+        };
+        const inspect=()=>{
+          if(poster.hidden)finish();
+          else if(!button.disabled)finish(new Error($("r35-status").textContent||"Exterior loader stopped without displaying model"));
+        };
+        // Observe before activation; also check immediate completion or refusal.
+        const observer=new w.MutationObserver(inspect);
         observer.observe(poster,{subtree:true,attributes:true,attributeFilter:["hidden","disabled"]});
+        timer=w.setTimeout(()=>finish(new Error("Exterior load timed out")),45000);
+        try{click("#r35-load");inspect();}catch(error){finish(error);}
       });
       check(modelRequests()===1,"Exterior loaded on demand");
       check($("lab-view-label").textContent==="GT-R R35 EXTERIOR","Loaded exterior view");
@@ -46,6 +64,7 @@ frame.addEventListener("load", async () => {
       check(poster.hidden&&modelRequests()===1,"Exterior reused");
       click('#r35-views [data-r35-view="architecture"]');
     }
+    result.textContent="RUNNING: vehicle and interaction checks";
     check(!$("vehicle-canvas").hidden,"Canvas enhancement");
     check($("vehicle-canvas").width>0,"Canvas rendered");
     check($("vehicle-scene").dataset.renderer==="webgl","Actual WebGL renderer");
@@ -98,6 +117,9 @@ frame.addEventListener("load", async () => {
     },100);
   }catch(error){result.textContent="FAIL: "+error.message;}
 });
+// Register the listener before starting navigation; do not rely on catching
+// an iframe load that may already have completed while the script was fetched.
+frame.src = frame.dataset.src;
 """
 
 
@@ -123,7 +145,7 @@ def main() -> None:
     try:
         completed = subprocess.run(
             [chrome, "--headless", "--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-             "--disable-dev-shm-usage", "--virtual-time-budget=20000",
+             "--disable-dev-shm-usage", "--virtual-time-budget=60000",
              "--window-size=1280,950", "--dump-dom",
              f"http://127.0.0.1:{server.server_port}/{harness.name}"],
             text=True, capture_output=True, timeout=90, check=True,
