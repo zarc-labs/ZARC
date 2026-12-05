@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from simulation.renode.lab import CASES, case_plan, digest, robot_result
+from simulation.renode.lab import CASES, case_plan, digest, robot_case_names, robot_result
 from simulation.vehicle.lab_replay import replay
 from engineering.simulation.provider import ROLES
 from tests.simulation.test_provider import synthetic
@@ -61,3 +61,19 @@ class VirtualLabTests(unittest.TestCase):
             (folder / "b" / "body.uart").write_bytes(synthetic("body", duty=25))
             with self.assertRaises(ValueError):
                 replay(folder, "baseline")
+
+    def test_native_report_must_cover_declared_tests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            suite = folder / "test.robot"
+            suite.write_text("*** Settings ***\n*** Test Cases ***\nFirst Case\n    No Operation\nSecond Case\n    No Operation\n")
+            names = robot_case_names(suite)
+            self.assertEqual(names, ["First Case", "Second Case"])
+            report = folder / "robot.xml"
+            report.write_text('<robot><suite><test name="First Case"><status status="PASS"/></test><status status="PASS"/></suite></robot>')
+            with self.assertRaises(ValueError):
+                robot_result(report, names)
+            report.write_text('<robot><suite><test name="First Case"><status status="PASS"/></test><test name="Second Case"><status status="PASS"/></test><status status="PASS"/></suite></robot>')
+            self.assertEqual(robot_result(report, names), 2)
+            with self.assertRaises(ValueError):
+                robot_result(report, list(reversed(names)))

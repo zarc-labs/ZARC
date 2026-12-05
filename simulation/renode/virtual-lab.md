@@ -35,14 +35,14 @@ The lab retains the worktrees for inspection. After copying the desired results,
 | Memory and reset | flash, watchdog | Erase/write/read and native reboot |
 | Embedded buses | i2c, spi | Controlled mock response |
 | Vehicle communications | can, can-network, canfd, canfd-peer, ethernet | Native loopback or isolated peer exchange |
-| Integrated node | integrated | Repeated native UART and GPIO observations, offline visualization |
+| Integrated node | integrated | Repeated native UART and GPIO observations, analog stimulus sweep, offline visualization |
 | Four-node vehicle | vehicle-baseline, vehicle-revised | Sensor, gateway, body and observer; malformed frame rejection; 50% versus 25% bench duty command |
 
 A separate existing SIL Kit job verifies an isolated virtual CAN exchange with external tooling; it is deliberately excluded from the local runner because it requires privileged Linux setup and dependency provisioning. The separate time-grant experiment remains available under [provider lockstep](../providers/lockstep/README.md). Neither establishes a synchronized cross-provider message contract.
 
 ## Results and limitations
 
-The top-level summary identifies the source commit, selected cases, native results and tool versions. Each case retains the console log, exact firmware and model digests, resolved workspace identity, Robot report and raw outputs under its isolated checkout. Missing native reports, failed assertions, build failures or timeouts prevent PASS. An interrupted campaign retains INCOMPLETE in its summary. The lab records only the selected run and does not infer a result for unselected cases.
+The top-level summary identifies the source commit, selected cases, native results and tool versions. Each case retains the console log, exact firmware and model digests, resolved workspace identity, Robot report and raw outputs under its isolated checkout. Missing native reports, missing or reordered declared test cases, failed assertions, build failures or timeouts prevent PASS. Compiler identity and ELF section reports are retained for static footprint comparison; they are not dynamic memory measurements. An interrupted campaign retains INCOMPLETE in its summary. The lab records only the selected run and does not infer a result for unselected cases.
 
 The GPIO and integrated cases also generate the existing offline replays; the four-node cases validate both complete native UART capture sets, compare logical replay, and retain a digest-bound lab-replay.json report for subsequent use with the existing telemetry tools. The local lab does not reproduce the CI-only live-stream comparison and engineering exchange package; use the [vehicle workflow](../../.github/workflows/verify-vehicle-demonstrator.yml) for those checks.
 

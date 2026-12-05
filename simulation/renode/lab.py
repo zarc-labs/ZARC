@@ -62,7 +62,21 @@ def _digest_stream(stream):
     return result.hexdigest()
 
 
-def robot_result(path):
+def robot_case_names(path):
+    """Read the explicit test names in a local Robot fixture."""
+    section = False
+    names = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("***"):
+            section = line.strip() == "*** Test Cases ***"
+        elif section and line and not line[0].isspace() and not line.startswith("#"):
+            names.append(line.strip())
+    if not names or len(set(names)) != len(names):
+        raise ValueError("Missing or duplicate declared Robot tests")
+    return names
+
+
+def robot_result(path, expected=None):
     """Require a nonempty native report with all tests and suite passing."""
     if path.is_symlink() or not path.is_file():
         raise ValueError("Native Robot report missing")
@@ -74,6 +88,8 @@ def robot_result(path):
     states = [node.find("./status") for node in [suites[0], *tests]]
     if any(state is None or state.get("status") != "PASS" for state in states):
         raise ValueError("Native Robot report contains a non-passing test or suite")
+    if expected is not None and [test.get("name") for test in tests] != expected:
+        raise ValueError("Native Robot report does not match the declared test inventory")
     return len(tests)
 
 
@@ -126,11 +142,23 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
             models.append(checkout / "simulation/renode/peripherals/spi-extension.repl")
         result["model_sha256"] = {path.name: digest(path) for path in models}
         result["suite_sha256"] = digest(checkout / suite)
+        result["compiler_version"] = subprocess.check_output(
+            [str(sdk / "arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc"), "--version"],
+            env=env, text=True, timeout=timeout).splitlines()[0]
+        result["section_report_sha256"] = {}
+        for name in images:
+            section_report = (checkout / name).with_suffix(".sections.txt")
+            with section_report.open("wb") as stream:
+                subprocess.run([str(sdk / "arm-zephyr-eabi/bin/arm-zephyr-eabi-size"),
+                                "-A", str(checkout / name)], stdout=stream, stderr=subprocess.PIPE,
+                               env=env, check=True, timeout=timeout)
+            result["section_report_sha256"][name] = digest(section_report)
         result["workspace_sha256"] = digest(evidence / "west-checkouts.tsv")
         run_command(["renode-test", "--results-dir", "build/lab-results",
                      *variables, suite], checkout, env, log, timeout)
         native_report = checkout / "robot_output.xml"
-        result["tests"] = robot_result(native_report)
+        result["declared_tests"] = robot_case_names(checkout / suite)
+        result["tests"] = robot_result(native_report, result["declared_tests"])
         result["robot_sha256"] = digest(native_report)
         if case == "gpio":
             run_command([sys.executable, "simulation/renode/replay.py",
