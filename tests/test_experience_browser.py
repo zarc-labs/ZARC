@@ -1,14 +1,56 @@
 """Browser harness lifecycle regression checks without a site build."""
-from pathlib import Path
 import shutil
 import subprocess
-import tempfile
 import unittest
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from threading import Thread
 
 from tools.verify_experience_browser import HARNESS, SCRIPT
+
+
+NODE_FIXTURE = r"""
+const vm = require("node:vm");
+const fs = require("node:fs");
+const result = {textContent: "PENDING"};
+const button = {disabled: false, click() {}};
+const poster = {hidden: false, dataset: {model: "never.glb"},
+                querySelector() {return {naturalWidth: 1};}};
+const nodes = {"r35-poster": poster, "r35-load": button,
+               "r35-status": {textContent: "Fixture loader refused"},
+               "vehicle-canvas": {hidden: true}};
+const page = {URL: "about:blank", getElementById(id) {return nodes[id];},
+              querySelector(selector) {return nodes[selector.slice(1)];}};
+class Observer {
+  constructor(callback) {this.callback = callback;}
+  observe() {}
+  disconnect() {}
+}
+let load;
+const frame = {
+  dataset: {src: "index.html"},
+  contentDocument: page,
+  contentWindow: {URL, location: {href: "http://localhost/index.html"},
+                  performance: {getEntriesByName() {return [];}},
+                  MutationObserver: Observer, setTimeout, clearTimeout},
+  addEventListener(event, callback) {
+    if (event !== "load") throw new Error("unexpected event");
+    load = callback;
+    // An initial empty iframe load must not start the assertions.
+    callback();
+  },
+  set src(value) {
+    if (value !== "index.html" || !load) throw new Error("navigation before listener");
+    page.URL = "http://localhost/index.html";
+    load();
+  }
+};
+const document = {getElementById(id) {return id === "site" ? frame : result;}};
+vm.runInNewContext(fs.readFileSync(0, "utf8"), {document});
+setImmediate(() => {
+  if (result.textContent !== "FAIL: Fixture loader refused") {
+    console.error(result.textContent);
+    process.exitCode = 1;
+  }
+});
+"""
 
 
 class BrowserHarnessTests(unittest.TestCase):
@@ -25,42 +67,14 @@ class BrowserHarnessTests(unittest.TestCase):
         self.assertIn("Exterior load timed out", SCRIPT)
 
     def test_immediate_loader_refusal_is_reported(self):
-        # A tiny real browser fixture exercises the exact smoke script up to
-        # model activation. It intentionally lacks a working model loader.
-        browser = next((path for name in ("google-chrome", "chromium", "chromium-browser")
-                        if (path := shutil.which(name))), None)
-        if browser is None:
-            self.skipTest("Chrome/Chromium not installed; full smoke test requires it")
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "experience-smoke-test.html").write_text(HARNESS, encoding="utf-8")
-            (root / "experience-smoke-test.js").write_text(SCRIPT, encoding="utf-8")
-            # A local 1x1 SVG image makes naturalWidth positive, without
-            # accessing a remote resource or the production model.
-            (root / "poster.svg").write_text(
-                '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
-                encoding="utf-8")
-            (root / "index.html").write_text(
-                '<!doctype html><div id="r35-poster" data-model="never.glb">'
-                '<img src="poster.svg"><button id="r35-load">Load</button>'
-                '<span id="r35-status">Fixture loader refused</span></div>'
-                '<canvas id="vehicle-canvas" hidden></canvas>',
-                encoding="utf-8")
-            server = ThreadingHTTPServer(("127.0.0.1", 0),
-                                         partial(SimpleHTTPRequestHandler, directory=root))
-            thread = Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            try:
-                completed = subprocess.run(
-                    [browser, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
-                     "--virtual-time-budget=10000", "--dump-dom",
-                     f"http://127.0.0.1:{server.server_port}/experience-smoke-test.html"],
-                    text=True, capture_output=True, timeout=30, check=True)
-                self.assertIn('id="result">FAIL: Fixture loader refused</pre>', completed.stdout)
-            finally:
-                server.shutdown()
-                server.server_close()
-                thread.join(timeout=5)
+        # Execute the real harness script against a minimal Node DOM double.
+        # The separate required full-site smoke test uses Chromium.
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node not installed")
+        completed = subprocess.run([node, "-e", NODE_FIXTURE], input=SCRIPT,
+                                   text=True, capture_output=True, timeout=10)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
 
 if __name__ == "__main__":
