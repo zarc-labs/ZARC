@@ -157,6 +157,17 @@ jobs:
           python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation.html
           python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation-repeat.html
           cmp build/vehicle-presentation.html build/vehicle-presentation-repeat.html
+      - name: Export evidence-bound portable vehicle scenes
+        run: |
+          set -euo pipefail
+          for variant in baseline revised; do
+            for run in first second; do
+              output="build/vehicle-$variant-$run.gltf"
+              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output"
+              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output.repeat"
+              cmp "$output" "$output.repeat"
+            done
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-engineering-exchange
@@ -165,4 +176,5 @@ jobs:
             build/vehicle-exchange.sha256
             build/vehicle-verify.json
             build/vehicle-presentation.html
+            build/vehicle-*.gltf
           if-no-files-found: error
