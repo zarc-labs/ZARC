@@ -131,3 +131,22 @@ signature or an approval.
 These links describe developer test intent, not requirement acceptance or
 coverage closure. The independent H1 recipient and incumbent-tool comparison
 remain external obligations.
+
+## Separate signed synthetic review action
+
+`recipient_decision.py` prepares an explicit reviewer-authored synthetic
+action (defer, retest required, or complete the local synthetic review).
+The action is separate from the producer and recipient observation records.
+The existing engineering-services Ed25519 trust provider signs and verifies
+canonical bytes; an externally selected public-key digest, expected recipient,
+reviewer and review digest are required for verification. A valid signature
+does not by itself prove actual organizational authority. Review completion
+is refused if any declared result is unresolved or the local source has not
+been matched. Product acceptance is never an available action.
+
+The tests use ephemeral OpenSSL development keys in temporary directories.
+No private key, real supplier data, credential or approval is stored in the
+repository. Run `python -m unittest tests.local_exchange.test_recipient_decision -v`
+with the same OpenSSL provider used by the existing signed-record tests.
+Candidate relationship: ZARC-ENG-009, ZARC-EVD-002 and ZARC-R3-VE-04; independent
+organizations and production authorization remain outside this synthetic scope.
