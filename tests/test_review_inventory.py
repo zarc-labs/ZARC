@@ -3,12 +3,13 @@
 import copy
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.verify_review_inventory import compare_scan, validate
+from tools.verify_review_inventory import checkout_identity_errors, compare_scan, validate
 
 
 class ReviewInventoryTests(unittest.TestCase):
@@ -28,7 +29,7 @@ class ReviewInventoryTests(unittest.TestCase):
 
     def check(self, report):
         with patch("tools.verify_review_inventory.tracked_paths", return_value=["docs/example.md"]), \
-             patch("tools.verify_review_inventory.subprocess.check_output", return_value="commit-a\n"):
+             patch("tools.verify_review_inventory.subprocess.check_output", side_effect=["commit-a\n", ""]):
             return validate(self.root, report)
 
     def test_exact_inventory(self):
@@ -68,3 +69,29 @@ class ReviewInventoryTests(unittest.TestCase):
         self.assertTrue(compare_scan(report, expected))
         del report["counts"]
         self.assertEqual(len(compare_scan(report, expected)), 2)
+
+    def test_checkout_identity_rejects_tracked_changes(self):
+        def git(*args):
+            return subprocess.check_output(
+                ["git", *args], cwd=self.root, text=True, stderr=subprocess.STDOUT
+            ).strip()
+
+        git("init", "--quiet")
+        git("add", "docs/example.md")
+        git("-c", "user.name=Inventory Test", "-c", "user.email=inventory@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "initial")
+        commit = git("rev-parse", "HEAD")
+        self.assertEqual(checkout_identity_errors(self.root, commit), [])
+        (self.root / "untracked.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(checkout_identity_errors(self.root, commit), [])
+        path = self.root / "docs" / "example.md"
+        path.write_text("changed", encoding="utf-8")
+        self.assertTrue(checkout_identity_errors(self.root, commit))
+        git("add", "docs/example.md")
+        self.assertTrue(checkout_identity_errors(self.root, commit))
+        # Restore the worktree only; a staged change must still be rejected.
+        path.write_text("sample", encoding="utf-8")
+        self.assertTrue(checkout_identity_errors(self.root, commit))
+        git("reset", "--hard", "--quiet", "HEAD")
+        self.assertEqual(checkout_identity_errors(self.root, commit), [])
+        self.assertTrue(checkout_identity_errors(self.root, "different-revision"))

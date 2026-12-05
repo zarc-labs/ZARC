@@ -9,11 +9,23 @@ import subprocess
 from tools.check_terminology import ROOT, scan, tracked_paths
 
 
-def validate(root, report):
+def checkout_identity_errors(root, expected_commit):
+    """Reject tracked changes before claiming a review of a Git revision."""
     errors = []
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    if report["commit"] != commit:
+    if expected_commit != commit:
         errors.append("inventory is not for the current commit")
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=none"],
+        cwd=root, text=True,
+    )
+    if status:
+        errors.append("tracked working tree or index differs from HEAD")
+    return errors
+
+
+def validate(root, report):
+    errors = checkout_identity_errors(root, report["commit"])
     paths = tracked_paths(root)
     records = {row["path"]: row for row in report["files"]}
     if len(records) != len(report["files"]) or set(records) != set(paths):
@@ -71,6 +83,7 @@ def main():
     report = json.loads(args.report.read_text(encoding="utf-8"))
     errors = validate(ROOT, report)
     errors.extend(compare_scan(report, scan(ROOT)))
+    errors.extend(checkout_identity_errors(ROOT, report["commit"]))
     for error in errors:
         print(error)
     if errors:
