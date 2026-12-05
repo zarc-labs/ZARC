@@ -6,6 +6,7 @@ on:
       - 'simulation/providers/**'
       - 'simulation/vehicle/firmware/**'
       - 'src/engineering/simulation/vss.py'
+      - 'src/engineering/simulation/cross_provider.py'
       - '.github/workflows/verify-simulator-readiness.yml'
   push:
     branches: [main]
@@ -54,6 +55,21 @@ jobs:
           sha256sum build/qemu/zephyr/zephyr.elf > build/qemu-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/qemu/zephyr/zephyr.elf > build/qemu-evidence/sections.txt
           python simulation/providers/qemu/run.py "$qemu" build/qemu/zephyr/zephyr.elf build/qemu-evidence/uart.txt
+          python - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          record = {
+              "schema": "zarc.qemu-logical-capture/1",
+              "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "uart_sha256": digest("build/qemu-evidence/uart.txt"),
+              "elf_sha256": digest("build/qemu/zephyr/zephyr.elf"),
+          }
+          path = Path("build/qemu-evidence/provenance.json")
+          path.write_text(json.dumps(record, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          sha256sum build/qemu-evidence/provenance.json > build/qemu-evidence/provenance.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
