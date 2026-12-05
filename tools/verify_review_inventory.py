@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from tools.check_terminology import ROOT, tracked_paths
+from tools.check_terminology import ROOT, scan, tracked_paths
 
 
 def validate(root, report):
@@ -52,16 +52,30 @@ def validate(root, report):
     return errors
 
 
+def compare_scan(report, expected):
+    """Check completeness against a fresh automated scan of the same tree."""
+    keys = (
+        "schema", "commit", "tracked_files", "tracked_directories",
+        "directory_records", "scanned_files", "scanned_lines", "files",
+        "findings", "counts", "errors", "context_counts",
+        "semantic_review_complete", "limitations",
+    )
+    return [f"{key}: inventory differs from fresh scan" for key in keys
+            if key not in report or report[key] != expected[key]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     args = parser.parse_args()
-    errors = validate(ROOT, json.loads(args.report.read_text(encoding="utf-8")))
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    errors = validate(ROOT, report)
+    errors.extend(compare_scan(report, scan(ROOT)))
     for error in errors:
         print(error)
     if errors:
         return 1
-    print("PASS: exact revision, file and directory digests, contextual finding identity; review remains unresolved")
+    print("PASS: exact revision, file and directory digests, complete scan and contextual finding identity; review remains unresolved")
     return 0
 
 
