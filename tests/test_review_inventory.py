@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.verify_review_inventory import validate
+from tools.verify_review_inventory import compare_scan, validate
 
 
 class ReviewInventoryTests(unittest.TestCase):
@@ -53,3 +53,18 @@ class ReviewInventoryTests(unittest.TestCase):
         report = copy.deepcopy(self.report)
         report["commit"] = "commit-b"
         self.assertTrue(self.check(report))
+
+    def test_removed_contextual_finding_detected_by_fresh_scan(self):
+        expected = {key: None for key in (
+            "schema", "commit", "tracked_files", "tracked_directories",
+            "directory_records", "scanned_files", "scanned_lines", "files",
+            "findings", "counts", "errors", "context_counts",
+            "semantic_review_complete", "limitations",
+        )}
+        expected["findings"] = [{"path": "docs/example.md", "line": 1}]
+        report = copy.deepcopy(expected)
+        self.assertEqual(compare_scan(report, expected), [])
+        report["findings"] = []
+        self.assertTrue(compare_scan(report, expected))
+        del report["counts"]
+        self.assertEqual(len(compare_scan(report, expected)), 2)
