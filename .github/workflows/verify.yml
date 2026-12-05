@@ -49,7 +49,7 @@ jobs:
       - run: python tools/verify_site.py build/requirements-site
       - run: node --check website/executive.js && node --check website/experience.js && node --check website/lab.js
       - run: python tools/verify_experience_browser.py build/requirements-site --screenshots build/site-review
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: sdv-lab-visual-review
