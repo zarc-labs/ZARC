@@ -1,6 +1,7 @@
 """Regression tests for PDF normative text comparison."""
 # SPDX-License-Identifier: MIT
 import json
+import re
 import unittest
 import subprocess
 import shutil
@@ -89,9 +90,30 @@ Stakeholder need N01 · N02
             ("Term Meaning", "Term Meaning\nUNEXPECTED Improper first entry.", "vocabulary"),
             ("Document identity ZARC-SRS-5.0.0", "Document identity ZARC-SRS-4.0.0", "document identity"),
         )
+        vocabulary_section = re.search(
+            r"^7\.1 Applicability vocabulary\s*$\n(.*?)^7\.2 Roles and decision authority\s*$",
+            text, re.M | re.S,
+        )
+        self.assertIsNotNone(vocabulary_section)
         for before, after, expected in mutations:
-            with self.subTest(expected=expected):
-                mutated = text.replace(before, after, 1)
+            with self.subTest(expected=expected, mutation=before):
+                if expected == "vocabulary":
+                    # The same wording can occur outside the controlled table.
+                    # Mutate the table itself, not the first global occurrence.
+                    original = vocabulary_section.group(1)
+                    if before == "Term Meaning":
+                        changed_section = re.sub(
+                            r"^([ \t]*Term[ \t]*Meaning[ \t]*)$",
+                            r"\1\nUNEXPECTED Improper first entry.",
+                            original, count=1, flags=re.M,
+                        )
+                    else:
+                        changed_section = original.replace(before, after, 1)
+                    self.assertNotEqual(changed_section, original)
+                    mutated = (text[:vocabulary_section.start(1)] + changed_section
+                               + text[vocabulary_section.end(1):])
+                else:
+                    mutated = text.replace(before, after, 1)
                 self.assertNotEqual(mutated, text)
                 errors = pdf_authority_errors(mutated, needs, vocabulary, decision)
                 self.assertTrue(any(expected in error for error in errors), errors)
