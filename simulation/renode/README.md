@@ -1,5 +1,7 @@
 # Renode virtual prototype — candidate SIL test
 
+Start the [virtual hardware lab](virtual-lab.md) to run isolated native smoke, peripheral and four-node vehicle campaigns from one command.
+
 Status: proposed virtual-only feasibility increment; acceptance NOT RUN, C0 unchanged.
 The candidate physical target in DD-009 is STM32H743ZI Nucleo-144. This increment
 uses Zephyr's exact `nucleo_h743zi` target with Renode's upstream STM32H743 SoC
