@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 import subprocess
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
@@ -21,6 +22,42 @@ WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 def tracked_paths(root):
     raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
     return sorted(set(raw.decode("utf-8").split("\0")) - {""})
+
+
+def glb_text(data):
+    if len(data) < 20:
+        raise ValueError("truncated GLB header")
+    magic, version, length, size, kind = struct.unpack_from("<4sIII4s", data)
+    if (magic, version, length, kind) != (b"glTF", 2, len(data), b"JSON") or size > length - 20:
+        raise ValueError("invalid GLB 2.0 JSON chunk")
+    document = json.loads(data[20:20 + size])
+    return json.dumps(document, indent=2, ensure_ascii=False).splitlines()
+
+
+def webp_text(data):
+    if len(data) < 12:
+        raise ValueError("truncated WebP header")
+    magic, length, kind = struct.unpack_from("<4sI4s", data)
+    if (magic, length + 8, kind) != (b"RIFF", len(data), b"WEBP"):
+        raise ValueError("invalid WebP container")
+    lines = []
+    offset = 12
+    has_image = False
+    while offset + 8 <= len(data):
+        kind, size = struct.unpack_from("<4sI", data, offset)
+        start = offset + 8
+        offset = start + size + size % 2
+        if offset > len(data):
+            raise ValueError("truncated WebP chunk")
+        if kind == b"XMP ":
+            lines.extend(data[start:start + size].decode("utf-8-sig").splitlines())
+        elif kind in {b"VP8 ", b"VP8L"}:
+            has_image = True
+        elif kind not in {b"VP8X", b"ICCP", b"ALPH"}:
+            raise ValueError(f"WebP chunk {kind!r} needs an explicit content extractor")
+    if offset != len(data) or not has_image:
+        raise ValueError("missing or incomplete WebP image")
+    return lines
 
 
 def extract(path):
@@ -43,6 +80,10 @@ def extract(path):
             raise ValueError("no PDF text extracted")
         return "pdf-text-lines", lines
     data = path.read_bytes()
+    if path.suffix.lower() == ".glb":
+        return "gltf-json-lines", glb_text(data)
+    if path.suffix.lower() == ".webp":
+        return "webp-metadata-lines", webp_text(data)
     if b"\0" in data:
         raise ValueError("binary format needs an explicit content extractor")
     return "text-lines", data.decode("utf-8-sig").splitlines()
@@ -222,7 +263,7 @@ def scan(root):
                                             if f["action"] == "context-review").items())),
         "semantic_review_complete": False,
         "limitations": ["Automated line matching is not semantic or visual review.",
-                        "PDF text extraction does not establish image-text coverage.",
+                        "Image pixels and raster text are not scanned by metadata or document text extraction.",
                         "Line 0 refers to a path or a structured record identified by location.",
                         "Identifier checks cover Python declarations and project JSON Schema properties; other source identifiers require review."]}
 

@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan
+from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -65,6 +65,13 @@ DOWNLOADS = [
     (ARCH / "baseline.json", "downloads/architecture/baseline.json"),
     (ROOT / "website/style.css", "style.css"),
     (ROOT / "website/app.js", "app.js"),
+    (ROOT / "website/executive.css", "executive.css"),
+    (ROOT / "website/executive.js", "executive.js"),
+    (ROOT / "website/experience.js", "experience.js"),
+    (ROOT / "website/lab.js", "lab.js"),
+    (ROOT / "website/vendor/three.min.js", "vendor/three.min.js"),
+    (ROOT / "website/vendor/gltf-loader.min.js", "vendor/gltf-loader.min.js"),
+    (ROOT / "website/vendor/three-license.txt", "vendor/three-license.txt"),
 ]
 
 
@@ -138,6 +145,10 @@ def build(output: Path) -> dict:
         if not source.exists():
             raise SystemExit(f"missing source asset: {source}")
         _copy(source, output / relative)
+
+    if (assets := overview.r35_assets()) is not None:
+        for name in overview.R35_FILES:
+            _copy(assets / name, output / "assets" / "r35" / name)
 
     for view in site.views:
         _copy(ARCH / "views" / view.svg, output / "architecture" / "views" / view.svg)
