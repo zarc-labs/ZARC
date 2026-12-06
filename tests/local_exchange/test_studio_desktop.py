@@ -1,0 +1,93 @@
+"""Scoped local Studio application service regression tests (no GUI or native run)."""
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from engineering.local_exchange import studio_project as studio
+from engineering.local_exchange.studio_desktop import functional_run, twin_view, write_new, export_twin, exchange_view
+
+
+class StudioDesktopTests(unittest.TestCase):
+    def setUp(self):
+        self.ecus = [{"id": "body", "isa": "arm", "memory_bytes": 1024,
+                      "peripherals": {"lamp": "gpio"}}]
+        self.events = [{"tick": 1, "ecu": "body", "port": "lamp", "value": 1},
+                       {"tick": 2, "ecu": "body", "port": "lamp", "value": 0}]
+        self.project = {"schema": studio.SCHEMA, "name": "local", "source_commit": "a" * 40,
+                        "cases": ["smoke"], "timeout": 20}
+
+    def test_functional_execution_deterministic(self):
+        value = functional_run(self.ecus, self.events)
+        self.assertEqual(value, functional_run(self.ecus, self.events))
+        self.assertEqual(value, studio.seal(value["record"]))
+        self.assertEqual(value["record"]["final"]["values"]["body"]["lamp"], 0)
+        self.assertEqual([x["tick"] for x in value["record"]["events"]], [1, 2])
+        self.assertEqual(value["record"]["native_execution"], "NOT RUN")
+
+    def test_functional_result_does_not_alias_input(self):
+        value = functional_run(self.ecus, self.events)
+        self.ecus[0]["id"] = "changed"
+        self.assertEqual(value, studio.seal(value["record"]))
+        self.assertEqual(value["record"]["configuration"][0]["id"], "body")
+
+    def test_functional_input_bounds(self):
+        for events in ([dict(self.events[0], value=2)], [dict(self.events[0], port="unknown")],
+                       [dict(self.events[0], tick=0)], self.events * 513, {"wrong": 1}):
+            with self.subTest(events_type=type(events)), self.assertRaises(ValueError):
+                functional_run(self.ecus, events)
+
+    @patch("engineering.local_exchange.studio_desktop.presentation")
+    def test_twin_refuses_wrong_revision(self, presentation):
+        presentation.return_value = {"source_commit": "b" * 40}
+        with self.assertRaisesRegex(ValueError, "different project revision"):
+            twin_view(self.project, Path("unused"), "c" * 64, "baseline", "first")
+        with self.assertRaises(ValueError):
+            twin_view(self.project, Path("unused"), "not a pin", "baseline", "first")
+        self.assertEqual(presentation.call_count, 1)
+
+    @patch("engineering.local_exchange.studio_desktop.make_scene", return_value={"scene": 0})
+    @patch("engineering.local_exchange.studio_desktop.presentation")
+    def test_twin_delegates_to_existing_verified_projection(self, presentation, scene):
+        data = {"source_commit": "a" * 40}
+        presentation.return_value = data
+        self.assertEqual(twin_view(self.project, Path("bundle"), "c" * 64, "revised", "second"),
+                         (data, {"scene": 0}))
+        presentation.assert_called_once_with(Path("bundle"), "c" * 64)
+        scene.assert_called_once_with(data, "revised", "second")
+
+    @patch("engineering.local_exchange.studio_desktop.verify_record", return_value=True)
+    @patch("engineering.local_exchange.studio_desktop.build_preview")
+    def test_exchange_scope_separate(self, preview, _verify):
+        overview = {"record": {"scope": "SYNTHETIC_HOST_LOCAL_LOOPBACK", "acceptance": "NOT RUN",
+                               "conformance": "C0", "reuse_authorized": False}}
+        preview.return_value = {"overview": overview, "deliveries": {"internal": "not projected"}}
+        self.assertEqual(exchange_view(2), overview)
+        overview["record"]["reuse_authorized"] = True
+        with self.assertRaises(ValueError):
+            exchange_view(2)
+        with self.assertRaises(ValueError):
+            exchange_view(11)
+
+    def test_new_only_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "project.json"
+            write_new(path, self.project)
+            self.assertEqual(studio.read(path), self.project)
+            with self.assertRaises(FileExistsError):
+                write_new(path, {})
+
+    @patch("engineering.local_exchange.studio_desktop.render", return_value="<html>fixture</html>")
+    def test_twin_export_new_only(self, _render):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "twin"
+            page = export_twin(folder, {"scope": "test fixture"}, {"scene": 0})
+            self.assertEqual(page.read_text(), "<html>fixture</html>")
+            self.assertEqual(studio.read(folder / "scene.gltf"), {"scene": 0})
+            with self.assertRaises(FileExistsError):
+                export_twin(folder, {}, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
