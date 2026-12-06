@@ -17,7 +17,7 @@ assertion that every existing artifact has been independently reverified.
 | 13 | SOME/IP, SD | Open: pinned middleware, service IDs, discovery and independent peers. |
 | 14 | DDS, ROS 2 | Open: pinned middleware, QoS and independent peers. |
 | 15 | Zenoh, uProtocol | Open: pinned middleware and independent peers. |
-| 16 | Internet and fleet transport | Actual HTTP/SSE and local gRPC fixture tests; MQTT, HTTPS, general REST API and QUIC remain open. |
+| 16 | Internet and fleet transport | Actual HTTP/SSE, read-only HTTPS resource and local gRPC fixture tests; MQTT, QUIC, general REST API and production trust remain open. |
 | 17 | Live telemetry and IPC | Actual SSE, WebSocket (including Node.js client), OS shared memory with a separate process; existing multi_telemetry.py provides a separate recorded/live native capture path. Connecting native data to this console, browser verification and integrated regression remain open. |
 
 Optional dependencies tested for this candidate: websockets 16.0, grpcio
