@@ -1,0 +1,30 @@
+# Technical implementation assessment
+
+The existing implementation register and unit execution reconciler are the source
+of the generated assessment. The controlled assessment records are in
+`implementation-assessments.json`. Each record identifies the exact requirement
+and acceptance text, candidate link, reviewed file identities, reviewed base,
+technical disposition, finding and review method. The initial 15 records retain
+the scoped source and test reviews incorporated by PR #416. They are partial,
+not independent approvals or complete requirement acceptance.
+
+Run from a clean checkout after the existing unit execution command:
+
+```sh
+python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
+```
+
+The report contains 426 rows, explicit review status, exact-revision unit
+outcomes, design/source/test references and next actions. Unreviewed and
+stale records remain open. A changed requirement, acceptance criterion,
+candidate link or reviewed file identity invalidates the affected review.
+The optional `--require-complete` flag fails when reviews remain pending; it
+does not establish product acceptance. The development workflow generates
+the report without this flag during the staged assessment.
+
+Generated files include the technical assessment JSON, traceability CSV,
+open acceptance worklist, 30 component design worklists, 28 interface design
+worklists and a summary report. These worklists are not completed detailed
+designs or approved ICDs. Each requires actual engineering decisions, review
+and relevant verification. No parent assessment is inherited by a clause.
+The independent and physical evidence gates remain unchanged.
