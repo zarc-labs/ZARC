@@ -13,10 +13,22 @@ TRACE = Path("docs/architecture/5.0.0/traceability")
 
 def read(root, rel, key):
     with (root / rel).open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    data = {row[key]: row for row in rows}
-    if len(data) != len(rows):
-        raise ValueError(f"{rel}: duplicate {key}")
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames or []
+        if key not in fields or len(fields) != len(set(fields)):
+            raise ValueError(f"{rel}: invalid header for {key}")
+        data = {}
+        for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{rel}: malformed row")
+            identifier = row[key]
+            if not identifier or identifier != identifier.strip():
+                raise ValueError(f"{rel}: invalid {key}")
+            if identifier in data:
+                raise ValueError(f"{rel}: duplicate {key}")
+            data[identifier] = row
+    if not data:
+        raise ValueError(f"{rel}: empty register")
     return data
 
 
@@ -34,6 +46,8 @@ def build(root):
         ids = row["Stakeholder_needs"].split(";")
         if not ids or len(ids) != len(set(ids)) or not set(ids) <= set(needs):
             raise ValueError(f"{rid}: missing, duplicate or unknown need")
+        if row["Parent"] != ids[0]:
+            raise ValueError(f"{rid}: primary need differs from ordered links")
         for nid in ids:
             need_links[nid].append(rid)
         alloc = allocations[rid]
@@ -70,15 +84,29 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def clean_checkout_commit(root):
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    changes = subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=none"],
+        cwd=root, text=True,
+    )
+    if changes:
+        raise ValueError("tracked working tree or index differs from HEAD")
+    return commit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    commit = clean_checkout_commit(ROOT)
     validation, verification = build(ROOT)
+    if clean_checkout_commit(ROOT) != commit:
+        raise ValueError("checkout changed during validation plan generation")
     args.out.mkdir(parents=True, exist_ok=True)
     write_csv(args.out / "need-validation.csv", validation)
     write_csv(args.out / "qualification-plan.csv", verification)
-    summary = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+    summary = {"commit": commit,
                "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
                "qualification_records": len(verification), "independently_accepted": 0,
                "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}
