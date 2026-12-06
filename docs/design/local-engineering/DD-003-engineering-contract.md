@@ -218,3 +218,19 @@ schema error solely because it is missing or nonpassing. No source result is
 promoted to acceptance. This is bounded H0 structural support for ZARC-VER-001,
 not full implementation allocation or independent review. Tests:
 `tests.local_exchange.test_trace_integrity`.
+
+## 12. Evidence package correspondence (candidate)
+
+The local offline verifier validates the manifest against its installed
+supported exchange-package schema and requires the packaged schema bytes to
+match. Every registered schema identifier must correspond to exactly one
+parsed schema artifact and its actual byte digest. Duplicate schema and
+evidence identities are rejected; every evidence record, claimed or not,
+references a declared artifact. The conformance document must be declared in
+the manifest with its conformance role and agree with the package configuration,
+requirement set, declaration identity, level, evidence references and verdicts.
+A missing or failed package verification does not report claims as PASS.
+These checks establish bounded structural correspondence, not authenticated
+provenance, independent verification, resolved licensing or acceptance.
+The existing package generator and schema version are unchanged. Tests:
+`tests.local_exchange.test_package_integrity`.

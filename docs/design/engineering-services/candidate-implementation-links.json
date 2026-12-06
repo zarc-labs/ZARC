@@ -1069,20 +1069,30 @@
       "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
       "source_paths": [
         "src/engineering/local_exchange/package.py",
-        "src/engineering/local_exchange/verify_package.py"
+        "src/engineering/local_exchange/verify_package.py",
+        "src/engineering/local_exchange/package_integrity.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_package.py"
+        "tests/local_exchange/test_package.py",
+        "tests/local_exchange/test_package_integrity.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic package manifest, integrity, missing and undeclared artifact handling; actual build provenance, licensing, dependency and independent review remain open.",
+      "scope": "Synthetic package manifest, integrity, missing and undeclared artifact handling; actual build provenance, licensing, dependency and independent review remain open. Additional candidate schema/evidence/conformance correspondence checks; build provenance, licensing, trusted recipient verification and independent acceptance remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_package.PackageTests.test_artifacts_are_declared_and_match_digests",
         "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
         "tests.local_exchange.test_package.PackageTests.test_tampered_artifact_fails_verification",
         "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing",
         "tests.local_exchange.test_package.PackageTests.test_manifest_digest_tamper_is_refused",
-        "tests.local_exchange.test_package.PackageTests.test_undeclared_file_is_refused"
+        "tests.local_exchange.test_package.PackageTests.test_undeclared_file_is_refused",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_exact_correspondence_and_order_independence",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_schema_identity_digest_correspondence",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_duplicate_registry_id",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_duplicate_or_invalid_schema_artifact_id",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_missing_and_unregistered_schema_artifacts",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_evidence_identity_and_artifact_binding",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_artifact_binding",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_scope_correspondence"
       ]
     },
     {
