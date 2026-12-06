@@ -1,8 +1,9 @@
 """Negative regressions for detailed-design trace section parsing."""
 # SPDX-License-Identifier: MIT
 import unittest
+from copy import deepcopy
 
-from tools.check_detailed_design_trace import sections, ids, index
+from tools.check_detailed_design_trace import sections, ids, index, check
 
 
 class DetailedDesignTraceTests(unittest.TestCase):
@@ -29,6 +30,53 @@ class DetailedDesignTraceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             index([{"id": "a"}, {"id": "a"}], "id")
         self.assertEqual(ids("-"), set())
+
+
+    def test_full_baseline_shape_and_drift(self):
+        requirements = [{"ID": f"ZARC-X-{i:03d}"} for i in range(1, 381)]
+        clauses = [{"Clause_ID": f"ZARC-X-{i:03d}.1", "Parent_ID": f"ZARC-X-{i:03d}"}
+                   for i in range(1, 47)]
+        components = [{"Component_ID": f"CMP-{i:03d}", "Interface_IDs": f"INT-{i:03d}" if i <= 28 else "-",
+                       "Subsystem": "SYS-X", "Decision": "ADR-0001", "Applicable_Profiles": "D", "Responsibility": "Own fixture."}
+                      for i in range(1, 31)]
+        interfaces = [{"Interface_ID": f"INT-{i:03d}", "ICD_Ref": f"ICD-{i:03d}", "Provider": f"CMP-{i:03d}",
+                       "Consumer": "Fixture", "Purpose": "Test", "Data_Content": "ID", "Protocol_Binding": "JSON",
+                       "Interaction_Pattern": "Request", "Requirements": "ZARC-X-001"} for i in range(1, 29)]
+        def allocate(row, field):
+            number = (int(row[field].split("-")[-1].split(".")[0]) - 1) % 30 + 1
+            return {**row, "Component_ID": f"CMP-{number:03d}", "Interface_IDs": f"INT-{number:03d}" if number <= 28 else "-"}
+        rt = [allocate({"Requirement_ID": row["ID"]}, "Requirement_ID") for row in requirements]
+        ct = [allocate(row, "Clause_ID") for row in clauses]
+        def allocations(field, key):
+            return [r.get("Requirement_ID", r.get("Clause_ID")) for r in rt + ct if r[field] == key]
+        comp_doc = ""
+        for c in components:
+            key = c["Component_ID"]
+            refs = allocations("Component_ID", key)
+            members = c["Interface_IDs"] if c["Interface_IDs"] != "-" else "None (controlled records)"
+            comp_doc += (f"## {key} — Fixture\nArchitecture: SYS-X; ADR-0001. Profiles: D. Interfaces: {members}.\n"
+                         f"Responsibility: Own fixture.\nAllocated entries ({len(refs)}): {', '.join(refs)}.\n")
+        icd_doc = ""
+        for x in interfaces:
+            key = x["Interface_ID"]
+            refs = allocations("Interface_IDs", key)
+            icd_doc += (f"## {x['ICD_Ref']} — {key}: Fixture\nProvider: {x['Provider']}. Consumer: Fixture.\n"
+                        "Purpose: Test.\n**Architecture data fields:** ID.\n**Selected binding and pattern:** JSON; Request.\n"
+                        f"**Catalog anchors:** ZARC-X-001.\n**Primary allocation ({len(refs)}):** {', '.join(refs)}.\n")
+        args = [requirements, clauses, rt, ct, components, interfaces, comp_doc, icd_doc, set()]
+        self.assertEqual(check(*args)["structural_verdict"], "PASS")
+        for index_, replacement in [(6, comp_doc.replace("Own fixture.", "Wrong owner.", 1)),
+                                    (7, icd_doc.replace("JSON; Request.", "XML; Request.", 1)),
+                                    (6, comp_doc + "`src/missing.py`\n"),
+                                    (6, comp_doc.replace("ZARC-X-001,", "ZARC-X-002,", 1))]:
+            changed = list(args)
+            changed[index_] = replacement
+            with self.subTest(index=index_), self.assertRaises(ValueError):
+                check(*changed)
+        changed = deepcopy(args)
+        changed[3][0]["Parent_ID"] = "ZARC-X-002"
+        with self.assertRaises(ValueError):
+            check(*changed)
 
 
 if __name__ == "__main__":

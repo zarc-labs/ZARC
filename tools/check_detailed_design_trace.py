@@ -56,7 +56,7 @@ def sections(document, kind):
         if len(refs) != int(count) or len(set(refs)) != len(refs):
             raise ValueError(f"invalid allocation count: {key}")
         paths = set(re.findall(r"\x60((?:src|tests|tools|simulation|docs|interfaces|\.github)/[^\x60]+)\x60", section))
-        result[key] = (set(refs), paths)
+        result[key] = (set(refs), paths, section)
     return result
 
 
@@ -101,7 +101,27 @@ def check(requirements, clauses, requirement_trace, clause_trace, components,
         actual = sections(document, kind)
         if actual.keys() != allocation.keys():
             raise ValueError(f"{kind} design identity set differs")
-        for key, (refs, paths) in actual.items():
+        for key, (refs, paths, section) in actual.items():
+            if kind == "component":
+                row = cmp[key]
+                member_text = (", ".join(row["Interface_IDs"].split(";"))
+                               if row["Interface_IDs"] != "-" else "None (controlled records)")
+                fields = {
+                    "Architecture:": f"Architecture: {row['Subsystem']}; {row['Decision']}. Profiles: {row['Applicable_Profiles']}. Interfaces: {member_text}.",
+                    "Responsibility:": "Responsibility: " + row["Responsibility"],
+                }
+            else:
+                row = itf[key]
+                fields = {
+                    "Provider:": f"Provider: {row['Provider']}. Consumer: {row['Consumer']}.",
+                    "Purpose:": f"Purpose: {row['Purpose']}.",
+                    "**Architecture data fields:": f"**Architecture data fields:** {row['Data_Content']}.",
+                    "**Selected binding and pattern:": f"**Selected binding and pattern:** {row['Protocol_Binding']}; {row['Interaction_Pattern']}.",
+                    "**Catalog anchors:": f"**Catalog anchors:** {row['Requirements']}.",
+                }
+            for prefix, expected_line in fields.items():
+                if [line for line in section.splitlines() if line.startswith(prefix)] != [expected_line]:
+                    raise ValueError(f"{key} catalog/design drift: {prefix}")
             if refs != allocation[key]:
                 raise ValueError(f"{key} allocation mismatch: missing={sorted(allocation[key]-refs)}, extra={sorted(refs-allocation[key])}")
             if paths - tracked:
