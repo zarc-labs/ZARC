@@ -21,6 +21,8 @@ int main(void) {
     assert(storage);
     assert(!zarc_exec_create(storage,size-1,&limits));
     zarc_exec *e=zarc_exec_create(storage,size,&limits); assert(e);
+    assert(zarc_exec_set_policy(e,0,1,0)==ZARC_EXEC_INVALID);
+    assert(zarc_exec_set_policy(e,7,1,0)==ZARC_EXEC_OK);
     struct peer a={0},b={0};
     struct zarc_exec_callbacks c={ZARC_EXEC_ABI,ZARC_EXEC_CAP_ABSOLUTE_STEP,&a,config,init,receive,step,reset,stop};
     assert(zarc_exec_register(e,1,1,&c,0,0,0)==ZARC_EXEC_UNAVAILABLE);
