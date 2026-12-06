@@ -6,6 +6,29 @@ Four native H743ZI Zephyr nodes share an isolated virtual CAN FD hub. Sensor rea
 
 The evidence contract and host verifier will bind raw captures, provenance and an unchanged H0 synthetic exchange package; neither H0 nor SIL evidence is reclassified as physical or independently accepted. A separate local, read-only telemetry view may display bench values, never issue ECU commands. Standard vehicle-catalog semantics, synchronization across providers, physical correlation, full product runtime and independent review remain separate work.
 
+## Native provider control
+
+The planner exposes `NativeRenodeProvider` for actual local execution, in addition to the recorded-capture provider. It builds the four Zephyr node images, runs the existing two-pass Renode Robot scenario, validates both retained capture sets through the strict artifact adapter, and writes a machine-readable report with firmware and capture hashes. Execution is bounded to 15 minutes per build/run step and records each command log. It uses no shell expansion and does not infer physical timing or acceptance.
+
+The caller supplies the ZARC checkout, an initialized Zephyr west workspace with `ZEPHYR_BASE`, and a new output directory outside both trees. `west` and `renode-test` must be on `PATH`. Python entry point:
+
+```python
+from pathlib import Path
+from engineering.services.planner import NativeRenodeProvider, execute_native
+
+report = execute_native(
+    NativeRenodeProvider(),
+    scenario="DEMO-LIGHT-001",
+    variant="baseline",
+    source_root=Path("/path/to/ZARC"),
+    zephyr_workspace=Path("/path/to/zephyrproject"),
+    output_dir=Path("/tmp/zarc-native-baseline-run"),
+)
+print(report["execution_sha256"])
+```
+
+The output directory must not already exist. The report remains labelled SIL with acceptance `NOT RUN`; simulator execution does not authorize or substantiate physical-device claims.
+
 ## Execution and transfer
 
 The new workflow runs baseline and revised four-node campaigns concurrently with
