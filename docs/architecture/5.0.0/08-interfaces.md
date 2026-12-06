@@ -20,7 +20,7 @@ Status: draft. Machine-readable inventory: `interfaces.csv` (28 interfaces).
 | Provenance | INT-024 | CMP-029 |
 | Network bindings | INT-025, INT-026 | CMP-010, CMP-011 |
 
-Every interface record contains: ID, name, provider, consumer, purpose, data content, protocol/binding, interaction pattern, timing, error behaviour, security, compatibility, availability, verification and requirements. The CSV is the authoritative summary; ICDs elaborate it.
+Every interface record contains: ID, name, provider, consumer, purpose, data content, protocol/binding, interaction pattern, timing, error behaviour, security, compatibility, availability, verification and requirements. The CSV is the authoritative interface summary; ICDs elaborate it. The Requirements column lists representative primary and cross-cutting requirement anchors, not an exhaustive allocation list. The generated requirement/clause traceability registers own primary allocations. Each catalog anchor outside its primary allocation requires an explicit secondary rationale in the controlled interface anchor reconciliation record under engineering services design. Secondary anchors do not change component responsibility or acceptance.
 
 ## 2. Interface rules
 

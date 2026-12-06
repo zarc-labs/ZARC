@@ -15,6 +15,7 @@ from .record_unit_execution import checkout_identity
 from .reconcile_completion import reconcile
 
 ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
+ANCHOR_PATH = Path("docs/design/engineering-services/interface-anchor-reconciliation.json")
 ALLOCATION_FIELDS = ("kind", "parent_id", "scope", "gate", "component", "interfaces", "adrs", "verification_strategy")
 REVIEW_STATES = {"PARTIAL", "NOT_DEMONSTRATED", "EXTERNAL_GATE", "PHYSICAL_GATE",
                  "CONDITIONAL", "NOT_VERIFIED", "NOT_APPLICABLE", "IMPLEMENTED"}
@@ -39,6 +40,35 @@ def tracked_blobs(root):
 def allocation_identity(item):
     """Snapshot row-level allocation, including verification and applicability scope."""
     return {key: item[key] for key in ALLOCATION_FIELDS}
+
+
+def check_interface_anchors(register, decisions):
+    """Require a reason for catalog anchors that are not primary allocations."""
+    if decisions.get("schema") != "zarc.interface-anchor-reconciliation/1":
+        raise ValueError("unsupported interface anchor reconciliation")
+    if not re.fullmatch(r"[a-f0-9]{40}", decisions.get("reviewed_base", "")):
+        raise ValueError("invalid interface anchor review revision")
+    rows = {r["id"]: r for r in register["rows"]}
+    expected = set()
+    for entry in register["interface_worklists"]:
+        iid = entry["id"]
+        declared = entry["architecture"]["Requirements"]
+        for rid in (v.strip() for v in declared.split(";")):
+            if not rid or rid == "-":
+                continue
+            if rid not in rows:
+                raise ValueError("unknown catalog requirement: " + rid)
+            if iid not in rows[rid]["interfaces"]:
+                expected.add((iid, rid))
+    recorded = set()
+    for item in decisions["secondary_anchors"]:
+        key = (item["interface_id"], item["requirement_id"])
+        if key in recorded or not isinstance(item["finding"], str) or not item["finding"].strip():
+            raise ValueError("duplicate or empty interface anchor disposition")
+        recorded.add(key)
+    if expected != recorded:
+        raise ValueError("interface anchor dispositions differ from current allocations")
+    return {"secondary_anchor_count": len(recorded), "acceptance": "NOT RUN"}
 
 
 def reviewed_rows(register, reviews, blobs):
@@ -215,10 +245,13 @@ def main():
     if not out.is_relative_to(root / "build"):
         parser.error("output must be under build/")
     revision = checkout_identity(root)
-    report = assess(make(root), json.loads(args.execution.read_text(encoding="utf-8")),
+    register = make(root)
+    anchor_summary = check_interface_anchors(register, json.loads((root / ANCHOR_PATH).read_text(encoding="utf-8")))
+    report = assess(register, json.loads(args.execution.read_text(encoding="utf-8")),
                     json.loads((root / ASSESSMENT_PATH).read_text(encoding="utf-8")), tracked_blobs(root))
     if report["source_commit"] != revision or checkout_identity(root) != revision:
         raise ValueError("checkout changed during assessment")
+    report["interface_anchor_reconciliation"] = anchor_summary
     write_reports(report, out)
     print(json.dumps({"recorded_reviews": report["recorded_reviews"],
                       "pending_reviews": report["pending_reviews"],

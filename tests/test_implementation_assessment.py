@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.assess_implementation import allocation_identity, assess, reviewed_rows, write_reports
+from tools.assess_implementation import allocation_identity, assess, check_interface_anchors, reviewed_rows, write_reports
 from tools.generate_implementation_register import make_test_trace
 from tools.record_unit_execution import join_outcomes
 
@@ -81,6 +81,18 @@ class ImplementationAssessmentTests(unittest.TestCase):
             register["rows"][0][field] = value
             result = reviewed_rows(register, reviews, blobs)
             self.assertEqual(result["REQ-0"]["stale_reasons"], ["ALLOCATION_CHANGED"])
+
+    def test_secondary_anchor_disposition_must_match(self):
+        register, _, _, _ = fixture()
+        register["interface_worklists"] = [
+            {"id": "INT-002", "architecture": {"Requirements": "REQ-0"}}]
+        decisions = {"schema": "zarc.interface-anchor-reconciliation/1", "reviewed_base": "a" * 40,
+                     "secondary_anchors": [{"interface_id": "INT-002", "requirement_id": "REQ-0",
+                                            "finding": "Cross-cutting evidence dependency"}]}
+        self.assertEqual(check_interface_anchors(register, decisions)["secondary_anchor_count"], 1)
+        register["rows"][0]["interfaces"].append("INT-002")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            check_interface_anchors(register, decisions)
 
     def test_duplicate_and_unknown_reviews_refused(self):
         register, _, reviews, blobs = fixture()
