@@ -1013,16 +1013,26 @@
       "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
       "source_paths": [
         "src/engineering/local_exchange/validate.py",
-        "src/engineering/local_exchange/cases.py"
+        "src/engineering/local_exchange/cases.py",
+        "src/engineering/local_exchange/change_reconciliation.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_workspace_validation.py"
+        "tests/local_exchange/test_workspace_validation.py",
+        "tests/local_exchange/test_change_reconciliation.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic conflicting fact and mismatched change declaration are refused. Independent supplier change sets, compatible merge and accountable resolution remain open.",
+      "scope": "Synthetic conflicting fact and mismatched change declaration are refused. Independent supplier change sets, compatible merge and accountable resolution remain open. Candidate two-source baseline-bound compatible/conflicting change proposal, exact conflict disposition and hold semantics. Local pure API only; authenticated accountable decisions and actual authorized workspace admission remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_conflicting_revision_is_refused",
-        "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_change_declaration_must_match_observation"
+        "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_change_declaration_must_match_observation",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_conflict_blocks_and_compatible_edits_retained",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_exact_disposition_enables_review_not_admission",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_equal_edits_not_conflicts",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_stale_baseline_and_same_source_refused",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_unknown_stale_and_incomplete_dispositions_refused",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_delete_versus_update_conflicts_and_delete_is_preserved",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_invalid_noop_and_typed_value_refused",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_deterministic_and_report_copies_inputs"
       ]
     },
     {

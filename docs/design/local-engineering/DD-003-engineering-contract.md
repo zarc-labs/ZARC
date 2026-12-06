@@ -177,3 +177,27 @@ normal workspace validator records the scoped verdict and count, not the entire
 local report. It neither authenticates source declarations nor authorizes onward
 disclosure. Independent ownership confirmation, conflict resolution and full
 ZARC-ENG-001 acceptance remain open. Tests: `tests.local_exchange.test_provenance`.
+
+## 10. Two-source change reconciliation (candidate)
+
+The local pure reconciliation API uses a canonical baseline digest and two
+explicit source/revision declarations. Each proposal maps a stable fact key
+to a typed value/unit record or null for a deletion. A missing edit is not
+a deletion. No-op edits, stale baseline pins, invalid value types and duplicate
+declared source identities are refused. Identical concurrent edits and
+nonoverlapping edits remain compatible. Differing concurrent edits generate
+conflict identities over the baseline, fact key and both source revisions and
+values. Each conflict must have a disposition bound to its exact digest with
+a declared actor, rationale and selection of left, right or baseline. Unknown
+or stale disposition identifiers are refused.
+
+The returned local report preserves both proposals and compatible keys without
+mutating input objects. If any conflict is unresolved, no candidate inventory
+is returned. A resolved proposal is only READY FOR REVIEW; authentication,
+actual workspace admission and acceptance remain NOT VERIFIED or NOT RUN.
+The report contains engineering values and is not a recipient-filtered export.
+The caller must enforce appropriate data-access policy and independently
+verify the actor's authority before using any disposition for admission.
+This supports a bounded synthetic portion of ZARC-ENG-002, not an authorized
+supplier workflow or full acceptance. Tests:
+`tests.local_exchange.test_change_reconciliation`.
