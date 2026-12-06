@@ -32,7 +32,7 @@ the existing DiagnosticSessions API; no actual authentication is added by the
 desktop. The export contains scoped historical records, not live health,
 physical DTCs or write operations. Do not select real customer records.
 
-Recorded digital twin: select a verified vehicle evidence bundle and expected
+Recorded digital twin: select a verified vehicle evidence package and expected
 manifest digest obtained separately, variant and run. The existing verifier
 checks the evidence, and the project revision must match. Export new-only
 offline HTML, presentation JSON and an illustrative glTF scene. The HTML

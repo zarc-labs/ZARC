@@ -14,7 +14,7 @@ lighting, physical geometry or full WebGL rendering.
 Functional example:
 `from engineering.simulation.twin_viewer import functional_viewer`
 then call with the existing scenario and check dictionaries and write the
-returned HTML to a new file. Recorded mode accepts the existing evidence bundle,
+returned HTML to a new file. Recorded mode accepts the existing evidence package,
 expected digest, variant and run. Browser test uses an optional locally
 provisioned Chromium/Playwright; no external network or website changes.
 Candidate partial trace ZARC-ADOPT-046/047. No acceptance or physical claims.

@@ -403,7 +403,7 @@ class Desktop:
     def make_twin(self):
         frame = self.twin_tab
         self.ttk.Label(frame, text="Verified recorded vehicle evidence; no live actuation").pack(anchor="w")
-        self.bundle = self.field(frame, "Evidence bundle", picker="dir")
+        self.bundle = self.field(frame, "Evidence package", picker="dir")
         self.pin = self.field(frame, "Expected manifest SHA-256")
         self.twin_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
         self.twin_run = self.field(frame, "Run", RUNS[0], RUNS)
