@@ -1336,6 +1336,263 @@
           "scope": "Bounded QEMU logical fixture completion; not an actual paired comparison"
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-015",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_events.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic host event manager covers configured fixture codes, debounce, aging, saturated failure counter, freeze-frame capture, volatile reset and explicitly digest-pinned history restore. Full occurrence-counter saturation, admitted product policy, durable persistence and complete qualification remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_debounce_freeze_and_aging",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_bounded_counters",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_retention_and_tamper",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_refusals_and_copy",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_stale_gap_restarts_qualification"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-025",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_events.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic enable and storage controls preserve measured failure and retained history in the selected regression. Full transition matrix and independently required evidence retention across admitted configurations remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_enable_and_storage"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-026",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_events.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic configured dependency policy distinguishes inhibited, available and stale or unknown state; an unrelated function remains available in the tested case. Approved product inhibit policies, complete golden combinations and integration with actual function enforcement remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_availability_stale_unknown_and_reset"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-016",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_session.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_session.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_expiration_and_concurrency",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_closed_and_clock_invalid",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_audit_limit",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-034",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/interoperability.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_interoperability.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local versioned fixture reports distinguish data semantics, unsupported fields and untested peer dimensions. No pinned native-versus-independent external peer comparison or protocol conformance established.",
+      "unit_test_ids": [
+        "tests.platform.test_interoperability.InteroperabilityTests.test_all_ecosystems_use_only_local_contract",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_link_loss_recovery_and_version_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-CO-05",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/interoperability.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_interoperability.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local fixture preserves separate compatibility dimensions and prevents aggregate PASS when other dimensions are untested or fields are unavailable. Mixed incompatible runtime cases, per-dimension evidence identifiers and approved applicability remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_interoperability.InteroperabilityTests.test_all_ecosystems_use_only_local_contract",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-006",
+      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "source_paths": [
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_change_refused_by_expected_pin",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_but_source_inconsistent_value_refused",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-011",
+      "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/permissions.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_impact_trace_permissions.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-004",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/vhal_observation.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_vhal_observation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status; rejects unsupported property and release. Power/readiness mappings, admitted VHAL backend/interface and native peer verification remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_vhal_observation.VhalObservationTests.test_signed_speed_preserved",
+        "tests.platform.test_vhal_observation.VhalObservationTests.test_odometer",
+        "tests.platform.test_vhal_observation.VhalObservationTests.test_unavailable_and_error",
+        "tests.platform.test_vhal_observation.VhalObservationTests.test_unsupported_properties_and_shapes"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-008",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_session.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_session.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-028",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_session.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_session.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Read-only local recorded diagnostic view limits observations by declared principal/role and marks live and health data unavailable or unknown. Full system object catalog, approved authorization and all resource/interface/deployment visibility limits remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-006",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/arxml_inventory.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_arxml_inventory.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded read-only ARXML package and selected element-name inventory reports unsupported elements and source digest; duplicate and invalid inputs refused. Full authorized semantic migration, validated native configuration output, reference and property semantics, rights and version review remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_selected_package_inventory",
+        "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_nested_packages",
+        "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-029",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/ecu_resources.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_ecu_resources.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-033",
+      "design": "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md",
+      "source_paths": [
+        "src/engineering/platform/update_review.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_update_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Isolated virtual image lifecycle distinguishes staging, trial, commit and rollback using supplied health outcome and revision identity; acceptance remains NOT RUN. Separate approved post-activation health/compatibility decisions per deployment unit, durable recovery and actual authority remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_update_review.UpdateReviewTests.test_integrity_scope",
+        "tests.platform.test_update_review.UpdateReviewTests.test_trial_and_rollback",
+        "tests.platform.test_update_review.UpdateReviewTests.test_interruption_and_order"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-056",
+      "design": "docs/architecture/5.0.0/15-ai.md",
+      "source_paths": [
+        "src/engineering/platform/virtual_mobility.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_virtual_mobility.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_evaluation",
+        "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals"
+      ]
     }
   ]
 }
