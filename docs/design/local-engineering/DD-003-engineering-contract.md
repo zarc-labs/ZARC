@@ -138,3 +138,24 @@ but never the value.
   rather than migrated automatically.
 - The package schema version is independent of the workspace schema versions; the
   package manifest lists both so a verifier can bind them.
+
+## 8. Inventory-reference comparison and inspection integrity (candidate)
+
+For H0-01, the reference may carry explanatory metadata outside the compared
+inventory fields. Workspace, configuration and active-revision identities are
+required. File records are keyed by path and fact records by fact ID within
+an explicitly present revision. Record ordering does not affect the result;
+missing revisions (including empty ones), duplicate identities, invalid
+record structures and differing canonical records are refused. Difference
+messages identify records without including their fact values. Invalid or
+unreadable reference JSON yields a failed inspection comparison.
+
+The inspection verdict requires unchanged source snapshots and zero counted
+network attempts even when no reference is supplied. Without a reference,
+`oracle_match` remains null; a successful inspection is not evidence that an
+independent semantic comparison has passed. The application socket guard is
+not an operating-system isolation boundary. The separately configured
+read-only mount and isolated network namespace remain required for the
+applicable H0 evidence. This change supports ZARC-R3-AD-01 and ZARC-INT-002
+only in the candidate synthetic scope; no H1 clause or product acceptance is
+recorded. Tests: `tests.local_exchange.test_inspection_integrity`.

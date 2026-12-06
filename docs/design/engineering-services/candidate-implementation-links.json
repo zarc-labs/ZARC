@@ -1095,15 +1095,18 @@
       "test_paths": [
         "tests/local_exchange/test_inspect.py",
         "tests/local_exchange/test_workspace_validation.py",
-        ".github/workflows/verify-local-engineering.yml"
+        ".github/workflows/verify-local-engineering.yml",
+        "tests/local_exchange/test_inspection_integrity.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic read-only offline inspection and actual externally isolated CI fixture. Real authorized supplier export, separate recipient and exact selected configuration remain open.",
+      "scope": "Synthetic read-only offline inspection and actual externally isolated CI fixture. Real authorized supplier export, separate recipient and exact selected configuration remain open. Additional candidate: strict reference record comparison and inspection integrity regression tests; full native-format evidence remains open.",
       "unit_test_ids": [
         "tests.local_exchange.test_inspect.InspectionTests.test_inspection_matches_independent_oracle",
         "tests.local_exchange.test_inspect.InspectionTests.test_inspection_does_not_write_to_workspace",
         "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_loading_does_not_modify_sources",
-        "tests.local_exchange.test_inspect.OfflineGuardTests.test_network_is_blocked_and_counted"
+        "tests.local_exchange.test_inspect.OfflineGuardTests.test_network_is_blocked_and_counted",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_no_reference_still_checks_integrity",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_unreadable_or_malformed_reference_is_not_a_pass"
       ],
       "workflow_test_refs": [
         {
@@ -1212,15 +1215,22 @@
       "test_paths": [
         "tests/local_exchange/test_inspect.py",
         "tests/local_exchange/test_workspace_validation.py",
-        "tests/local_exchange/test_package.py"
+        "tests/local_exchange/test_package.py",
+        "tests/local_exchange/test_inspection_integrity.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic JSON inventory semantic comparison, schema mismatch and offline package check. Full selected-format round-trip, loss reports and independently supplied golden data remain open.",
+      "scope": "Synthetic JSON inventory semantic comparison, schema mismatch and offline package check. Full selected-format round-trip, loss reports and independently supplied golden data remain open. Additional candidate: strict reference record comparison and inspection integrity regression tests; full native-format evidence remains open.",
       "unit_test_ids": [
         "tests.local_exchange.test_inspect.InspectionTests.test_inspection_matches_independent_oracle",
         "tests.local_exchange.test_inspect.InspectionTests.test_oracle_difference_is_reported",
         "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_schema_declaration_mismatch_is_detected",
-        "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies"
+        "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_order_and_oracle_metadata_are_not_semantic_differences",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_duplicate_identity_is_refused_on_either_side",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_missing_empty_revision_and_required_fields_are_refused",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_typed_values_compared_by_canonical_bytes",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_malformed_reference_is_refused",
+        "tests.local_exchange.test_inspection_integrity.InspectionIntegrityTests.test_difference_report_omits_fact_values"
       ]
     },
     {
