@@ -242,21 +242,25 @@
         "src/engineering/services/planner.py",
         "src/engineering/local_exchange/one_to_many.py",
         "src/engineering/local_exchange/one_to_many_campaign.py",
-        "src/engineering/local_exchange/native_recipient_review.py"
+        "src/engineering/local_exchange/native_recipient_review.py",
+        "src/engineering/local_exchange/evidence_validity.py"
       ],
       "test_paths": [
         "tests/engineering_services/test_services.py",
         "tests/local_exchange/test_one_to_many.py",
         "tests/local_exchange/test_one_to_many_campaign.py",
-        "tests/local_exchange/test_native_recipient_review.py"
+        "tests/local_exchange/test_native_recipient_review.py",
+        "tests/local_exchange/test_evidence_validity.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open. Additional candidate: Matched synthetic declaration recomputation and operation counts; native recipient adapter evaluates all recorded checks without skipping mandatory tests. Approved reference set, missed-impact analysis over multiple change classes, and reduction authorization remain open.",
+      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open. Additional candidate: Matched synthetic declaration recomputation and operation counts; native recipient adapter evaluates all recorded checks without skipping mandatory tests. Approved reference set, missed-impact analysis over multiple change classes, and reduction authorization remain open. Follow-on candidate: Eight synthetic dependency classes and explicit missed/extra proposed checks. Reference approval, actual native source dependency extraction and reduction permission remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests",
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_matched_reference_and_actual_operation_counts",
         "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign",
-        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope"
+        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
       ]
     },
     {
@@ -397,13 +401,21 @@
       "design": "simulation/providers/lockstep/README.md",
       "source_paths": [
         "simulation/providers/lockstep/main.cpp",
-        "simulation/providers/lockstep/run-isolated.sh"
+        "simulation/providers/lockstep/run-isolated.sh",
+        "simulation/providers/lockstep/data_exchange.cpp",
+        "src/engineering/simulation/synchronized_data.py"
       ],
       "test_paths": [
-        "simulation/providers/lockstep/lockstep.robot"
+        "simulation/providers/lockstep/lockstep.robot",
+        "simulation/providers/lockstep/data-exchange.robot",
+        "tests/simulation/test_synchronized_data.py"
       ],
-      "workflow": ".github/workflows/verify-synchronized-simulation.yml",
-      "scope": "Isolated synchronized clock experiment; no full synchronized data exchange, selected FMI profile or independent tolerance verdict."
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Isolated synchronized clock experiment; no full synchronized data exchange, selected FMI profile or independent tolerance verdict. Follow-on candidate: Candidate bounded classic-CAN payload exchange using coordinated SIL Kit data topics and native Renode external CAN API; independent native tolerance comparison, full transport/provider support and physical timing remain open. Native workflow verify-synchronized-simulation.yml separately required.",
+      "unit_test_ids": [
+        "tests.simulation.test_synchronized_data.SynchronizedDataTests.test_exact_grants_and_payloads",
+        "tests.simulation.test_synchronized_data.SynchronizedDataTests.test_late_missing_wrong_or_duplicate_observation_refused"
+      ]
     },
     {
       "requirement_id": "ZARC-PL-002",
@@ -437,16 +449,22 @@
       "design": "docs/design/local-engineering/one-to-many-showcase.md",
       "source_paths": [
         "src/engineering/local_exchange/one_to_many.py",
-        "src/engineering/local_exchange/recipient_review.py"
+        "src/engineering/local_exchange/recipient_review.py",
+        "src/engineering/local_exchange/change_impact.py",
+        "src/engineering/local_exchange/evidence_validity.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_one_to_many.py",
-        "tests/local_exchange/test_recipient_review.py"
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_impact_trace_permissions.py",
+        "tests/local_exchange/test_evidence_validity.py"
       ],
-      "scope": "Synthetic unknown/missing/wrong-unit or derived declarations remain unresolved; H0 applicability classifications and local source comparison are preserved. General acceptance-gate integration and independent assessment remain open.",
+      "scope": "Synthetic unknown/missing/wrong-unit or derived declarations remain unresolved; H0 applicability classifications and local source comparison are preserved. General acceptance-gate integration and independent assessment remain open. Follow-on candidate: Conservative missing dependency/verification handling and unknown-pin shadow classifications; actual full graph and independent scope remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
-        "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved"
+        "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved",
+        "tests.local_exchange.test_impact_trace_permissions.ImpactTests.test_unknown_dependency_and_missing_verification_hold",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed"
       ],
       "workflow": ".github/workflows/verify.yml"
     },
@@ -476,16 +494,22 @@
       "design": "docs/design/local-engineering/native-recipient-review.md",
       "source_paths": [
         "src/engineering/local_exchange/one_to_many.py",
-        "src/engineering/local_exchange/native_recipient_review.py"
+        "src/engineering/local_exchange/native_recipient_review.py",
+        "src/engineering/local_exchange/change_impact.py",
+        "src/engineering/local_exchange/evidence_validity.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_one_to_many.py",
-        "tests/local_exchange/test_native_recipient_review.py"
+        "tests/local_exchange/test_native_recipient_review.py",
+        "tests/local_exchange/test_impact_trace_permissions.py",
+        "tests/local_exchange/test_evidence_validity.py"
       ],
-      "scope": "H0 controlled change assessment and native fixture body-image/recorded command differences are surfaced without broadening old evidence scope. Complete upstream/downstream trace and release gate remain open.",
+      "scope": "H0 controlled change assessment and native fixture body-image/recorded command differences are surfaced without broadening old evidence scope. Complete upstream/downstream trace and release gate remain open. Follow-on candidate: Conservative aggregation of shared evidence and configuration-bound shadow classification; complete architecture/interface trace and release control remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_h0_scope_and_independent_decision_are_preserved",
-        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope"
+        "tests.local_exchange.test_native_recipient_review.NativeRecipientReviewTests.test_recipient_regression_and_scope",
+        "tests.local_exchange.test_impact_trace_permissions.ImpactTests.test_shared_evidence_invalidation_is_order_independent",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result"
       ],
       "workflow": ".github/workflows/verify.yml"
     },
@@ -512,14 +536,17 @@
       "requirement_id": "ZARC-R3-EC-03",
       "design": "docs/design/local-engineering/one-to-many-showcase.md",
       "source_paths": [
-        "src/engineering/local_exchange/one_to_many_campaign.py"
+        "src/engineering/local_exchange/one_to_many_campaign.py",
+        "src/engineering/local_exchange/benchmark_compare.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_one_to_many_campaign.py"
+        "tests/local_exchange/test_one_to_many_campaign.py",
+        "tests/local_exchange/test_matched_benchmark.py"
       ],
-      "scope": "Repeats a synthetic full/selected computation and checks report equivalence, timing variability and operation counts without commercial claims. Matched incumbent workflow, agreed thresholds and engineering effort remain unmeasured.",
+      "scope": "Repeats a synthetic full/selected computation and checks report equivalence, timing variability and operation counts without commercial claims. Matched incumbent workflow, agreed thresholds and engineering effort remain unmeasured. Follow-on candidate: Complete declared paired measurement inventory and scope pins; real matched tasks, agreed thresholds, uncertainty and independent results remain open.",
       "unit_test_ids": [
-        "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign"
+        "tests.local_exchange.test_one_to_many_campaign.OneToManyCampaignTests.test_repeat_campaign",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused"
       ],
       "workflow": ".github/workflows/verify.yml"
     },
@@ -567,18 +594,186 @@
       "design": "docs/design/local-engineering/one-to-many-showcase.md",
       "source_paths": [
         "src/engineering/local_exchange/one_to_many.py",
-        "src/engineering/local_exchange/recipient_review.py"
+        "src/engineering/local_exchange/recipient_review.py",
+        "tools/exchange_recipient_verifier.py",
+        "src/engineering/local_exchange/engineering_studio.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_one_to_many.py",
-        "tests/local_exchange/test_recipient_review.py"
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_engineering_studio.py"
       ],
-      "scope": "Synthetic comparisons refuse unsupported unit, type or unresolved declaration; importer checks record shape and declared-limit consistency. Full H1 schema/version/domain admission and swapped-field reference fixtures remain open.",
+      "scope": "Synthetic comparisons refuse unsupported unit, type or unresolved declaration; importer checks record shape and declared-limit consistency. Full H1 schema/version/domain admission and swapped-field reference fixtures remain open. Follow-on candidate: Standalone declared record checking, strict fields/version and numeric comparisons; full missing-information and independent golden reference remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_one_to_many.OneToManyTests.test_unavailable_unknown_and_wrong_unit_fail_closed",
-        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_false_verdict_refused"
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_false_verdict_refused",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_contract_version_and_unknown_capability_refused",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_resealed_false_result_and_wrong_pin_refused",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_duplicate_keys_and_invalid_values_refused"
       ],
       "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-VER-021.1",
+      "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+      "source_paths": [
+        "src/engineering/local_exchange/evidence_validity.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_evidence_validity.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result"
+      ],
+      "scope": "Synthetic shadow reference for controlled changes; actual independent H1 handoff and justified reuse remain open.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-CO-01",
+      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "source_paths": [
+        "tools/exchange_recipient_verifier.py",
+        "interfaces/schemas/engineering-exchange/delivery.json",
+        "src/engineering/local_exchange/engineering_studio.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_engineering_studio.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_actual_campaign_output_verifies_without_producer_import",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_portable_cli_runs_without_checkout"
+      ],
+      "scope": "Public candidate local-file schema and separately executable stdlib reader; no independent organization, admitted final conformance kit or cross-language canonicalization claim.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-CO-02",
+      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "source_paths": [
+        "tools/exchange_recipient_verifier.py",
+        "interfaces/schemas/engineering-exchange/delivery.json"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_engineering_studio.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_contract_version_and_unknown_capability_refused"
+      ],
+      "scope": "Candidate supports exact version 1 only; refuses unsupported mandatory capabilities. Additional version pairs, extension namespaces, optional fields and approved deprecation policy remain open.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-01",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial"
+      ],
+      "scope": "Candidate matched measurement arithmetic and per-party totals on synthetic unit inputs. No actual first-use, recurring or exit costs established.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-02",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
+      ],
+      "scope": "Per-party budget overrun and increased cost explicitly unresolved; actual party-approved limits and cost transfer decisions remain open.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-VER-017",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused"
+      ],
+      "scope": "Candidate calculator checks declared scope equivalence. Actual legally accessible Zephyr/AUTOSAR comparisons, measured effort, repeat verification and independent equivalence remain open.",
+      "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-012",
+      "design": "simulation/providers/lin-reference.md",
+      "source_paths": [
+        "src/engineering/simulation/lin.py",
+        "src/engineering/simulation/lin_cluster.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_lin.py",
+        "tests/simulation/test_lin_cluster.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded host LIN functional reference for selected frame, checksum and logical schedule cases; native controller/responder, LDF, sleep/wake, independent physical peer and timing qualification remain open. Abstract in-process publisher/subscriber allocation, logical timeouts and sleep/wake clearing of pending data; actual native and independent peer behavior remains open.",
+      "unit_test_ids": [
+        "tests.simulation.test_lin.LinReferenceTests.test_known_identifiers_and_parity",
+        "tests.simulation.test_lin.LinReferenceTests.test_known_checksum_vectors",
+        "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+        "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery",
+        "tests.simulation.test_lin.LinReferenceTests.test_invalid_schedule_rejected",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_publisher_and_subscriber_roles",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_late_response_consumed_and_next_slot_recovers",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_sleep_wake_discards_pending",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_configuration_rejects_duplicate_and_unknown_nodes",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-INT-001",
+      "design": "simulation/providers/lin-reference.md",
+      "source_paths": [
+        "src/engineering/simulation/lin.py",
+        "src/engineering/simulation/lin_cluster.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_lin.py",
+        "tests/simulation/test_lin_cluster.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate functional LIN binding and negative/missing/late slot behavior; independent admitted network fixture, versioned external peer and authority lifecycle remain open. Abstract in-process publisher/subscriber allocation, logical timeouts and sleep/wake clearing of pending data; actual native and independent peer behavior remains open.",
+      "unit_test_ids": [
+        "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+        "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_publisher_and_subscriber_roles",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_late_response_consumed_and_next_slot_recovers",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_sleep_wake_discards_pending",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_configuration_rejects_duplicate_and_unknown_nodes",
+        "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-012",
+      "design": "simulation/vehicle/ecu-resources.md",
+      "source_paths": [
+        "src/engineering/simulation/ecu_resources.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_ecu_resources.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Static program-header range measurement of verified fixture ELF images only. No approved G1-C-LAB memory budget, full linker allocation, runtime high-water or 20 percent headroom claim.",
+      "unit_test_ids": [
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+      ]
     }
   ]
 }

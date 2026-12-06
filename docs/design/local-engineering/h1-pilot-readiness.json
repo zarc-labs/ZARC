@@ -1,0 +1,65 @@
+{
+  "schema": "zarc.h1-pilot-preparation/1",
+  "status": "NOT RUN",
+  "scope": "One local file exchange contract and one independent recipient; synthetic fixtures are preparation only.",
+  "gates": [
+    {
+      "id": "PILOT-01",
+      "obligation": "Named supplier and separate recipient organizations, actual reviewers and independence declarations",
+      "owner_role": "Program Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-02",
+      "obligation": "Dated lawful export, tool access, IP and disclosure permission; named data authority",
+      "owner_role": "Data Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-03",
+      "obligation": "Approved exact requirements and architecture scope; H0 findings disposed",
+      "owner_role": "Architecture Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-04",
+      "obligation": "Pinned contract, exact peer/version, semantic subset, compatibility, negative vectors and trust process",
+      "owner_role": "Tooling Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-05",
+      "obligation": "Independent recipient verifies package without producer internals and records scoped decision",
+      "owner_role": "Quality Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-06",
+      "obligation": "Controlled change, scoped evidence invalidation and approved reuse reference, no waived mandatory tests",
+      "owner_role": "Verification Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-07",
+      "obligation": "Matched incumbent/ZARC task, per-party approved limits and actual measurements",
+      "owner_role": "Program Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-08",
+      "obligation": "Tool substitution, independent exit and retained native workflow, prior export readability",
+      "owner_role": "Recipient Owner",
+      "evidence": null
+    },
+    {
+      "id": "PILOT-09",
+      "obligation": "Actual participant decisions, independent verdict and evidence links, negative findings, authorized release scope",
+      "owner_role": "Release Owner",
+      "evidence": null
+    }
+  ],
+  "external_participants": [],
+  "commercial_benefit": "NOT MEASURED",
+  "acceptance": "NOT RUN",
+  "conformance": "C0"
+}

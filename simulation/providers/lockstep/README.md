@@ -24,3 +24,29 @@ with GCC maybe-uninitialized diagnostics promoted to errors by upstream flags.
 Use Debug for this isolated feasibility build and preserve all upstream -Werror
 flags. This is not a disposition of possible upstream defects or optimized
 production admission; execution and dependency review remain required.
+
+## Candidate synchronized data increment
+
+The separate data-exchange executable retains the time-only experiment and
+reuses the existing native classic-CAN echo firmware. The pinned external
+CAN endpoint receives the actual native request while Renode advances by a
+SIL Kit grant. It publishes the identifier and bytes through a SIL Kit data
+topic inside that grant. The peer consumes the prior-grant data and computes
+the reply. The bridge consumes the prior-grant response, injects it through
+the external CAN API, and advances the native ECU. The firmware must verify
+the transformed bytes and emit the existing native success marker.
+
+The two topics transport one fixture's classic-CAN payload, not a general
+SIL Kit CAN network adapter, arbitration, CAN FD, or physical timing model.
+Both clocks, native request timestamp, peer grant, response timestamp,
+injection grant, raw UART and firmware digest are retained. Exactly one
+request and reply are required in ten 50 ms steps. No same-grant receipt is
+assumed. Missing, additional, wrong or late messages fail the experiment;
+the external API remains inside the isolated network namespace.
+
+Pinned sources: Renode v1.17.1 external control include/renode_api.h and
+tests/external-control/external-control.robot; SIL Kit v5.0.8 PubSubDatatypes
+and the synchronized simulation time semantics described at
+https://vectorgrp.github.io/sil-kit-docs/simulation/simulation.html.
+Native execution NOT RUN at authoring. Full synchronized provider support,
+distributed CAN FD, independent acceptance and physical correlation remain open.

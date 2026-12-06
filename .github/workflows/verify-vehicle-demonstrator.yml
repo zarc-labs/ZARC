@@ -168,6 +168,12 @@ jobs:
           done
           cmp build/native-recipient-review.json build/native-recipient-review-repeat.json
           python -B -m engineering.local_exchange.one_to_many_campaign --repeats 3
+      - name: Generate per-ECU fixture coverage inventory from verified native evidence
+        run: |
+          python -B -m engineering.simulation.ecu_coverage --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/ecu-coverage.json
+      - name: Measure static load ranges of every verified ECU image
+        run: |
+          python -B -m engineering.simulation.ecu_resources --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/ecu-resources.json
       - name: Export evidence-bound portable vehicle scenes
         run: |
           set -euo pipefail
@@ -189,5 +195,7 @@ jobs:
             build/vehicle-presentation.html
             build/vehicle-*.gltf
             build/native-recipient-review.json
+            build/ecu-coverage.json
+            build/ecu-resources.json
             build/one-to-many-campaign/
           if-no-files-found: error

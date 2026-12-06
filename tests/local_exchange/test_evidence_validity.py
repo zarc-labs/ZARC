@@ -1,0 +1,81 @@
+"""Broader synthetic change classes and conservative evidence rules."""
+# SPDX-License-Identifier: MIT
+import copy
+import unittest
+
+from engineering.local_exchange.evidence_validity import assess_dependency_change, compare_reference
+from engineering.local_exchange.one_to_many import FIXTURES
+from engineering.local_exchange.serialization import load_json, sha256_object
+
+
+class EvidenceValidityTests(unittest.TestCase):
+    def setUp(self):
+        self.cases = load_json(FIXTURES / "dependency-impact-cases.json")["cases"]
+        self.baseline = {"configuration_sha256": "a" * 64, "dependencies": {
+            case["change"]: {"kind": case["kind"], "semantic_sha256": sha256_object(case["id"])}
+            for case in self.cases}}
+        self.checks = [
+            {"check_id": "BODY", "dependencies": ["implementation.body", "requirement.body",
+              "interface.gateway", "timing.body", "resource.body", "toolchain.common",
+              "configuration.profile"], "mandatory": True, "source_result": "PASS",
+             "source_configuration_sha256": "a" * 64, "source_evidence_sha256": "b" * 64},
+            {"check_id": "GATEWAY", "dependencies": ["interface.gateway", "toolchain.common",
+              "authority.gateway", "configuration.profile"], "mandatory": False,
+             "source_result": "PASS", "source_configuration_sha256": "a" * 64,
+             "source_evidence_sha256": "c" * 64},
+        ]
+
+    def test_reference_set_all_change_classes(self):
+        for case in self.cases:
+            with self.subTest(case=case["id"]):
+                active = copy.deepcopy(self.baseline)
+                active["dependencies"][case["change"]]["semantic_sha256"] = "d" * 64
+                result = assess_dependency_change(self.baseline, active, self.checks)
+                comparison = compare_reference(result, case["expected"])
+                self.assertTrue(comparison["reference_matches"], comparison)
+                self.assertEqual(result["required_execution"], ["BODY", "GATEWAY"])
+                self.assertFalse(result["reduction_allowed"])
+                self.assertFalse(result["reuse_authorized"])
+                self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_unknown_and_missing_dependencies_fail_closed(self):
+        active = copy.deepcopy(self.baseline)
+        active["dependencies"]["resource.body"]["semantic_sha256"] = None
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        self.assertEqual(result["checks"][0]["state"], "HELD")
+        del active["dependencies"]["interface.gateway"]
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        self.assertEqual(result["proposed_recheck"], ["BODY", "GATEWAY"])
+        self.assertFalse(result["reuse_authorized"])
+
+    def test_configuration_scope_and_source_result(self):
+        active = copy.deepcopy(self.baseline)
+        active["configuration_sha256"] = "f" * 64
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        self.assertEqual([r["state"] for r in result["checks"]], ["INVALIDATED"] * 2)
+        self.checks[0]["source_result"] = "FAIL"
+        result = assess_dependency_change(self.baseline, self.baseline, self.checks)
+        self.assertEqual(result["checks"][0]["state"], "HELD")
+        self.assertEqual(result["checks"][0]["source_result"], "FAIL")
+
+    def test_reference_reports_missed_and_extra_without_waiver(self):
+        result = assess_dependency_change(self.baseline, self.baseline, self.checks)
+        comparison = compare_reference(result, ["BODY"])
+        self.assertEqual(comparison["missed_affected_checks"], ["BODY"])
+        self.assertFalse(comparison["reference_matches"])
+        self.assertFalse(comparison["reduction_allowed"])
+        active = copy.deepcopy(self.baseline)
+        active["configuration_sha256"] = "f" * 64
+        result = assess_dependency_change(self.baseline, active, self.checks)
+        self.assertEqual(compare_reference(result, ["BODY"])["unnecessary_rechecks"], ["GATEWAY"])
+
+    def test_duplicate_checks_and_unbound_source_refused(self):
+        with self.assertRaises(ValueError):
+            assess_dependency_change(self.baseline, self.baseline, self.checks + self.checks[:1])
+        self.checks[0]["source_configuration_sha256"] = "invalid"
+        with self.assertRaises(ValueError):
+            assess_dependency_change(self.baseline, self.baseline, self.checks)
+
+
+if __name__ == "__main__":
+    unittest.main()

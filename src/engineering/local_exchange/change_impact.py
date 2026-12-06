@@ -14,6 +14,9 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
     declared_signatures = {change_signature(item) for item in declared}
     declaration_matches = observed_signatures == declared_signatures
     changed_keys = {fact_key(change) for change in observed}
+    old_keys = {fact_key(fact) for fact in workspace.facts_by_revision(workspace.manifest.get("baseline_revision"))}
+    new_keys = {fact_key(fact) for fact in workspace.facts_by_revision(workspace.manifest.get("active_revision"))}
+    known_keys = old_keys | new_keys
 
     requirements = [
         requirement
@@ -42,7 +45,7 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
         evidence_ids = list(verification.get("evidence_ids", []))
         reasons: list[str] = []
         status = "UNAFFECTED"
-        if verification.get("applicability") == "UNKNOWN":
+        if verification.get("applicability") not in {"KNOWN", "NOT_APPLICABLE"}:
             status = "UNRESOLVED"
             reasons.append("APPLICABILITY_UNKNOWN")
         elif verification.get("applicability") == "NOT_APPLICABLE":
@@ -51,6 +54,9 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
         elif not dependencies:
             status = "UNRESOLVED"
             reasons.append("NO_DEPENDENCY_DECLARED")
+        elif dependencies - known_keys:
+            status = "UNRESOLVED"
+            reasons.append("DEPENDENCY_UNKNOWN")
         elif not evidence_ids:
             status = "UNRESOLVED"
             reasons.append("MISSING_EVIDENCE")
@@ -80,7 +86,7 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
             for verification_id in requirement.get("verification_ids", [])
             if verification_id in verification_status
         ]
-        if not linked:
+        if not linked or len(linked) != len(requirement.get("verification_ids", [])):
             status, reasons = "UNRESOLVED", ["NO_VERIFICATION_LINK"]
         elif any(item["status"] == "UNRESOLVED" for item in linked):
             status = "UNRESOLVED"
@@ -100,34 +106,45 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
             "verification_ids": requirement.get("verification_ids", []),
         }
 
+    # Evidence may be referenced by several checks. Retention cannot depend
+    # on the traversal order: any changed dependency invalidates the item,
+    # and any unresolved applicability prevents otherwise eligible retention.
     evidence_status: list[dict] = []
-    seen_evidence: set[str] = set()
-    for verification_id, item in verification_status.items():
+    references: dict[str, list[dict]] = {}
+    for item in verification_status.values():
         for evidence_id in item["evidence_ids"]:
-            if evidence_id in seen_evidence:
-                continue
-            seen_evidence.add(evidence_id)
-            record = evidence.get(evidence_id)
-            if record is None:
-                state, reason = "HELD", "MISSING_EVIDENCE"
-            elif item["status"] == "AFFECTED":
-                state, reason = "INVALIDATED", "DEPENDS_ON_CHANGED_FACT"
-            elif item["status"] == "UNRESOLVED":
-                state, reason = "HELD", item["reasons"][0] if item["reasons"] else "UNRESOLVED"
-            else:
-                state, reason = "RETAINED", ""
-            evidence_status.append(
-                {
-                    "evidence_id": evidence_id,
-                    "verification_id": verification_id,
-                    "state": state,
-                    "reason": reason,
-                    "source_verdict": record.get("source_verdict") if record else None,
-                    "source_verdict_unchanged": True,
-                    "artifact_sha256": record.get("artifact_sha256") if record else None,
-                    "identity_preserved": record is not None,
-                }
-            )
+            references.setdefault(evidence_id, []).append(item)
+    for evidence_id, items in sorted(references.items()):
+        record = evidence.get(evidence_id)
+        affected = sorted((item for item in items if item["status"] == "AFFECTED"),
+                          key=lambda item: item["verification_id"])
+        unresolved = sorted((item for item in items if item["status"] == "UNRESOLVED"),
+                            key=lambda item: item["verification_id"])
+        chosen = min(items, key=lambda item: item["verification_id"])
+        if record is None:
+            state, reason = "HELD", "MISSING_EVIDENCE"
+        elif record.get("invalidated"):
+            state, reason = "HELD", "INVALIDATED_EVIDENCE"
+        elif affected:
+            chosen = affected[0]
+            state, reason = "INVALIDATED", "DEPENDS_ON_CHANGED_FACT"
+        elif unresolved:
+            chosen = unresolved[0]
+            state, reason = "HELD", chosen["reasons"][0] if chosen["reasons"] else "UNRESOLVED"
+        elif record.get("result_state") != "PASS":
+            state, reason = "HELD", "SOURCE_RESULT_NOT_PASS"
+        else:
+            state, reason = "RETAINED", ""
+        evidence_status.append({
+            "evidence_id": evidence_id,
+            "verification_id": chosen["verification_id"],
+            "state": state,
+            "reason": reason,
+            "source_verdict": record.get("source_verdict") if record else None,
+            "source_verdict_unchanged": True,
+            "artifact_sha256": record.get("artifact_sha256") if record else None,
+            "identity_preserved": record is not None,
+        })
 
     affected_requirements = sorted(
         rid for rid, item in requirement_status.items() if item["status"] == "AFFECTED"

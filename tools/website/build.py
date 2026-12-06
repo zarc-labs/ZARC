@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
 
-from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan
+from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -88,7 +89,7 @@ def _copy(source: Path, destination: Path) -> None:
 
 def _sitemap(site) -> str:
     urls = [path for path, _renderer in MAIN_PAGES if path != "404.html"]
-    urls.append("qa.html")
+    urls.extend(["qa.html", "engineering-evidence.html"])
     urls.extend(f"requirements/{row['ID']}.html" for row in site.requirements)
     seen = []
     for url in urls:
@@ -133,6 +134,9 @@ def build(output: Path) -> dict:
         f"requirements/{row['ID']}.html": overview_pages.requirement_detail(site, row, index)
         for index, row in enumerate(site.requirements)
     }
+    projection = engineering_evidence.project(site)
+    main["engineering-evidence.html"] = engineering_evidence.evidence(site, projection)
+    _write(output, "downloads/engineering-evidence.json", json.dumps(projection, sort_keys=True, indent=2) + "\n")
     page_count = len(main) + 1 + len(detail)
     main["qa.html"] = project_pages.qa(site, page_count)
 

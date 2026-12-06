@@ -38,6 +38,10 @@ def commercial(site: Site) -> str:
         anchor="position",
         kicker="Claim boundary",
     )
+    body += section("Reproducible local demonstration",
+                    '<p><a href="engineering-evidence.html">Inspect the exact-checkout synthetic campaign evidence</a>. '
+                    'This page reports measured computation counts and limitations, not industrial savings.</p>',
+                    anchor="engineering-evidence", kicker="Development results")
     body += section("Value hypotheses", table(["Hypothesis", "Who benefits", "Test", "Requirement"], [[e(a), e(b), e(c), e(d)] for a, b, c, d in hypotheses], caption="Four hypotheses from ARC-026; none has a result"), anchor="hypotheses", kicker="To be tested")
     body += section(
         "Cost drivers: known categories, unknown magnitudes",

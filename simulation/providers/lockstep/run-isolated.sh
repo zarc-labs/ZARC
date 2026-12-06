@@ -12,3 +12,5 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 sleep 2
 kill -0 "$pid"
 renode-test --results-dir build/lockstep-results simulation/providers/lockstep/lockstep.robot | tee build/lockstep-evidence/console.log
+
+renode-test --results-dir build/lockstep-data-results simulation/providers/lockstep/data-exchange.robot | tee build/lockstep-evidence/data-console.log

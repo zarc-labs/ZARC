@@ -1,0 +1,275 @@
+{
+  "schema": "zarc.fixture-ecu-coverage/1",
+  "scenario": "DEMO-LIGHT-001",
+  "target": "nucleo_h743zi",
+  "provider": "renode-1.17.1",
+  "firmware": "simulation/vehicle/firmware/src/main.c",
+  "model": "simulation/renode/nucleo_h743zi.repl",
+  "scope": "Four existing fixture roles only. Not a complete product ECU catalog or admitted deployment profile.",
+  "capabilities": [
+    {
+      "capability": "boot",
+      "description": "Native firmware ready/completion markers",
+      "roles": [
+        "sensor",
+        "gateway",
+        "body",
+        "observer"
+      ],
+      "model_boundary": "native fixture lifecycle",
+      "board_cases": [
+        "smoke"
+      ],
+      "remaining": "Boot markers only; reset and recovery separately untested."
+    },
+    {
+      "capability": "timebase",
+      "description": "Monotonic local uptime",
+      "roles": [
+        "sensor",
+        "gateway",
+        "body",
+        "observer"
+      ],
+      "model_boundary": "native local clock observation",
+      "board_cases": [
+        "smoke"
+      ],
+      "remaining": "No deadline, latency budget, synchronized device time or timer precision claim."
+    },
+    {
+      "capability": "canfd",
+      "description": "CAN FD fixture traffic",
+      "roles": [
+        "sensor",
+        "gateway",
+        "body",
+        "observer"
+      ],
+      "model_boundary": "native firmware and isolated bus model",
+      "board_cases": [
+        "canfd",
+        "canfd-peer"
+      ],
+      "remaining": "Eight-byte scenario; not full frame size, arbitration or physical bus qualification for each ECU."
+    },
+    {
+      "capability": "uart",
+      "description": "Raw UART capture",
+      "roles": [
+        "sensor",
+        "gateway",
+        "body",
+        "observer"
+      ],
+      "model_boundary": "native firmware capture",
+      "board_cases": [
+        "smoke",
+        "integrated"
+      ],
+      "remaining": "Fixture output only; UART fault and flow-control tests unallocated."
+    },
+    {
+      "capability": "gpio-input",
+      "description": "Button stimulus and observed input",
+      "roles": [
+        "sensor"
+      ],
+      "model_boundary": "native input and model stimulus",
+      "board_cases": [
+        "gpio",
+        "integrated"
+      ],
+      "remaining": "Only sensor button; no electrical fidelity or other pins."
+    },
+    {
+      "capability": "gpio-output",
+      "description": "LED state assertion",
+      "roles": [
+        "body"
+      ],
+      "model_boundary": "native output and Robot model assertion",
+      "board_cases": [
+        "gpio",
+        "integrated"
+      ],
+      "remaining": "Only body bench LED; no physical load."
+    },
+    {
+      "capability": "pwm-command",
+      "description": "PWM command",
+      "roles": [
+        "body"
+      ],
+      "model_boundary": "native driver command observation",
+      "board_cases": [
+        "pwm",
+        "pwm-duty"
+      ],
+      "remaining": "Command only; no per-ECU duty/frequency measurement."
+    },
+    {
+      "capability": "malformed-frame",
+      "description": "Malformed first frame refusal",
+      "roles": [
+        "gateway"
+      ],
+      "model_boundary": "native rejection marker",
+      "board_cases": [
+        "can-network"
+      ],
+      "remaining": "One malformed fixture; not comprehensive negative protocol tests."
+    },
+    {
+      "capability": "adc",
+      "description": "Analog conversion",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "adc",
+        "adc-voltage",
+        "integrated"
+      ],
+      "remaining": "Required allocation and sensor limits need selected configuration."
+    },
+    {
+      "capability": "spi",
+      "description": "SPI transfer",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "spi"
+      ],
+      "remaining": "Separate extension and mock only."
+    },
+    {
+      "capability": "i2c",
+      "description": "I2C transfer",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "i2c"
+      ],
+      "remaining": "Separate mock only."
+    },
+    {
+      "capability": "flash",
+      "description": "Flash persistence",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "flash"
+      ],
+      "remaining": "Separate erase/write/read fixture only."
+    },
+    {
+      "capability": "watchdog-reset",
+      "description": "Watchdog and reset recovery",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "watchdog"
+      ],
+      "remaining": "Separate watchdog fixture; no node-specific reboot/recovery."
+    },
+    {
+      "capability": "can-classic",
+      "description": "Classic CAN",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "can",
+        "can-network",
+        "silkit"
+      ],
+      "remaining": "Separate board and synchronized data experiment; not the four ECU images."
+    },
+    {
+      "capability": "ethernet",
+      "description": "Ethernet",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "ethernet"
+      ],
+      "remaining": "Separate model peer fixture."
+    },
+    {
+      "capability": "lin",
+      "description": "LIN",
+      "roles": [],
+      "model_boundary": "unsupported or unallocated",
+      "board_cases": [],
+      "remaining": "Select LIN model and native reference where required."
+    },
+    {
+      "capability": "sent-psi5",
+      "description": "SENT or PSI5",
+      "roles": [],
+      "model_boundary": "unsupported or unallocated",
+      "board_cases": [],
+      "remaining": "Select exact required profile and model."
+    },
+    {
+      "capability": "interrupt-timer",
+      "description": "Interrupt and timer behavior",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "smoke"
+      ],
+      "remaining": "Wakeup smoke is not per-ECU interrupt/timer coverage."
+    },
+    {
+      "capability": "dma-cache",
+      "description": "DMA/cache/MPU interference",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [],
+      "remaining": "Requires selected target and negative isolation/resource tests."
+    },
+    {
+      "capability": "resource-budget",
+      "description": "Static and dynamic memory/resource budgets",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [],
+      "remaining": "ELF section inventory is not dynamic headroom or accepted budget."
+    },
+    {
+      "capability": "power-wake",
+      "description": "Power, wake and sleep behavior",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [],
+      "remaining": "Selected board and power-domain semantics pending."
+    },
+    {
+      "capability": "bus-concurrency",
+      "description": "Concurrent traffic, arbitration and capacity",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [
+        "can-network",
+        "canfd-peer"
+      ],
+      "remaining": "No per-role workload or queue-budget evidence."
+    },
+    {
+      "capability": "fault-recovery",
+      "description": "Loss, delay and recovery",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [],
+      "remaining": "Malformed frame fixture is not loss/delay/recovery coverage."
+    },
+    {
+      "capability": "cross-provider",
+      "description": "Synchronized cross-provider message exchange",
+      "roles": [],
+      "model_boundary": "no per-ECU observation",
+      "board_cases": [],
+      "remaining": "Separate classic-CAN data increment does not cover these ECU instances."
+    }
+  ]
+}
