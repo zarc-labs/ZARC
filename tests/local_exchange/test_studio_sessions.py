@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from engineering.local_exchange import studio_sessions as sessions
+from engineering.local_exchange.studio_capture_view import ROLES
 
 
 class StudioSessionTests(unittest.TestCase):
@@ -47,16 +48,30 @@ class StudioSessionTests(unittest.TestCase):
             "capture": Path("capture"), "variant": "baseline", "expected_digests": {"pins": 3}})
 
     def test_capture_is_provisional_until_complete(self):
-        row = {"reverse_authority": False, "quality": "UNVERIFIED_OBSERVATION",
-               "acceptance": "NOT RUN", "role": "body"}
+        def row(role, marker, event=None):
+            return {"schema": "zarc.multi-ecu-observation/1", "mode": "LIVE_CAPTURE",
+                    "variant": "baseline", "environment": "SIL", "role": role,
+                    "clock_domain": role + ".device-uptime", "reverse_authority": False,
+                    "quality": "UNVERIFIED_OBSERVATION", "acceptance": "NOT RUN",
+                    "lifecycle": marker, "observation": event}
+        first = row("body", "READY")
         seen = []
         def broken(*args):
-            yield row
+            yield first
             raise ValueError("capture changed")
         with patch.object(sessions, "stream", broken), self.assertRaises(ValueError):
             sessions.capture_observations("capture", "baseline", True, seen.append)
-        self.assertEqual(seen, [row])
-        with patch.object(sessions, "stream", return_value=iter([row])):
+        self.assertEqual(seen, [first])
+        complete = []
+        for role in ROLES:
+            complete.append(row(role, "READY"))
+            if role == "gateway":
+                complete.append(row(role, "REJECTED_MALFORMED_FIXTURE"))
+            complete.extend(row(role, None, {"role": role, "sequence": i,
+                "device_uptime_ms": i+1, "button": i == 1, "duty": 50 if role == "body" and i == 1 else 0})
+                for i in range(3))
+            complete.append(row(role, "DONE"))
+        with patch.object(sessions, "stream", return_value=iter(complete)):
             result = sessions.capture_observations("capture", "baseline", True)
         self.assertEqual(result["record"]["source_authentication"], "NOT VERIFIED")
         self.assertEqual(result["record"]["native_execution"], "NOT RUN")

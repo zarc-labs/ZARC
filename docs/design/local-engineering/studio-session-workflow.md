@@ -26,3 +26,7 @@ native capture and integrated replay journeys must be checked on a provisioned h
 ## Browser functional workspace
 
 The browser edits the existing `zarc.studio-functional-workspace/1` schema and exports it for the desktop Functional ECU lab. It supports add/remove, explicit revision-bound local drafts, JSON import/export and interactive 3D ECU inspection. Browser integers are restricted to safe JavaScript integers; the local Python model supports a larger logical-tick range. The build validates the existing native fixture topology before exposing a read-only CAN FD view; no arbitrary native network editing or live browser execution is admitted. No WebGL is needed to inspect component details.
+
+## Desktop architecture and local tools
+
+Architecture is the initial desktop tab. The admitted four-ECU CAN FD topology is a schematic projection of the validated fixture, not a physical vehicle. The monitor renders actual provider stream rows as provisional, per-ECU observations and a separate device-uptime command chart; completed records are historical and incomplete captures are stale. The UI does not synchronize clocks or verify provenance. The native QEMU batch delegates to the existing admitted board provider after explicit local confirmation. The local tool report discovers executable paths only. Verified recorded scenes can be exported as GLB; arbitrary glTF/GLB imports are limited to read-only inventory inspection with no external resource resolution or geometry validation. No new native or hosted authority is introduced.

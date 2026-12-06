@@ -97,7 +97,7 @@
   const mode=$('workspace-view-mode'), selection=$('workspace-selection'), details=$('workspace-details');
   const canvas=$('workspace-canvas'), exportButton=$('workspace-export');
   const yaw=$('workspace-yaw'), zoom=$('workspace-zoom');
-  let renderer=null, scene=null, camera=null, meshes=[], layout=null;
+  let renderer=null, scene=null, camera=null, meshes=[], layout=null, contextLost=false;
   function current(){
     return validate({schema,source_commit:revision,configuration:JSON.parse(configuration.value),
       events:JSON.parse(events.value)},revision);
@@ -118,7 +118,7 @@
   }
   function draw(){
     const T=window.THREE;
-    if(!T||!layout){canvas.hidden=true;viewStatus.textContent='3D unavailable; ECU details remain accessible.';return;}
+    if(!T||!layout||contextLost){canvas.hidden=true;viewStatus.textContent='3D unavailable; ECU details remain accessible.';return;}
     try{
       if(!renderer){
         renderer=new T.WebGLRenderer({canvas,antialias:true});
@@ -214,7 +214,7 @@
   selection.addEventListener('change',inspect);
   yaw.addEventListener('input',draw);zoom.addEventListener('input',draw);
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();canvas.hidden=true;viewStatus.textContent='3D context lost; reload or use component details.';
+    event.preventDefault();contextLost=true;canvas.hidden=true;viewStatus.textContent='3D context lost; reload or use component details.';
   });
   canvas.addEventListener('click',event=>{
     if(!renderer||!layout||!window.THREE)return;

@@ -1,13 +1,19 @@
 """Local Studio workflow adapters; delegate execution and observation to existing providers."""
 # SPDX-License-Identifier: MIT
 from pathlib import Path
+import platform
+import shutil
+import sys
 
 from . import studio_project as studio
+from .studio_capture_view import CaptureView
 from engineering.simulation.provider_session import ProviderSession
 from engineering.simulation.multi_telemetry import stream
 from engineering.simulation.diagnostic_session import DiagnosticSessions
 from engineering.simulation import diagnostic_dashboard
 from engineering.simulation.twin_viewer import render_viewer, functional_viewer
+from engineering.simulation.interchange import inspect_gltf, MAX_BYTES
+from engineering.simulation.twin_assets import to_glb
 
 
 def functional_session(workspace, revision):
@@ -46,15 +52,14 @@ def capture_observations(capture, variant, live, notify=lambda row: None):
     if type(live) is not bool:
         raise ValueError("Capture mode must be explicit")
     rows = []
+    view = CaptureView("LIVE_CAPTURE" if live else "RECORDED_REPLAY", variant)
     for row in stream(Path(capture), variant, live):
-        if (row.get("reverse_authority") is not False
-                or row.get("quality") != "UNVERIFIED_OBSERVATION"
-                or row.get("acceptance") != "NOT RUN" or len(rows) >= 32):
-            raise ValueError("Unexpected capture row or inventory")
+        if len(rows) >= 32:
+            raise ValueError("Unexpected capture inventory")
+        view.append(row)
         rows.append(row)
         notify(row)
-    if not rows:
-        raise ValueError("No capture observations")
+    view.finish(True)
     return studio.seal({"schema": "zarc.studio-capture/1",
                         "mode": "LIVE_CAPTURE" if live else "RECORDED_REPLAY",
                         "observations": rows, "source_authentication": "NOT VERIFIED",
@@ -93,3 +98,40 @@ def scenario_replay(scenario, checks, output):
     with Path(output).open("x", encoding="utf-8") as file:
         file.write(page)
     return campaign
+
+
+def qemu_batch(project, root, workspace, sdk, binary, output, board):
+    p = studio.project(project)
+    if studio.git_head(root) != p["source_commit"]:
+        raise ValueError("Project revision differs from checkout")
+    session = ProviderSession()
+    session.configure("qemu-native", {
+        "source_root": root, "source_commit": p["source_commit"],
+        "zephyr_workspace": workspace, "sdk": sdk, "binary": binary,
+        "output": output, "board": board})
+    return session.run_batch()
+
+
+def inspect_asset(path):
+    path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Select a regular local asset")
+    with path.open("rb") as file:
+        data = file.read(MAX_BYTES + 1)
+    return inspect_gltf(data)
+
+
+def export_glb(output, scene):
+    data = to_glb(scene)
+    with Path(output).open("xb") as file:
+        file.write(data)
+
+
+def host_readiness():
+    """Path discovery only; not a native toolchain admission or execution test."""
+    return {"schema": "zarc.studio-host-readiness/1", "os": platform.system(),
+            "python": platform.python_version(), "interpreter": sys.executable,
+            "tools": {name: shutil.which(name) for name in (
+                "git", "west", "cmake", "ninja", "qemu-system-arm", "qemu-system-riscv32", "renode")},
+            "toolchain_compatibility": "NOT VERIFIED", "native_execution": "NOT RUN",
+            "acceptance": "NOT RUN"}

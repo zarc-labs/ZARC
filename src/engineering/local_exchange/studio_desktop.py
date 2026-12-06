@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import queue
 import threading
@@ -11,6 +12,7 @@ import webbrowser
 
 from . import studio_project as studio
 from . import studio_sessions as sessions
+from .studio_capture_view import CaptureView
 from .engineering_studio import build_preview
 from .one_to_many import FIXTURES, PROFILES, verify_record
 from engineering.simulation.virtual_lab import FunctionalVehicleLab, LIMITS
@@ -19,6 +21,7 @@ from engineering.simulation.vehicle_presentation import presentation, render
 from engineering.simulation.vehicle_scene import make_scene
 from engineering.simulation.topology import validate_topology
 from engineering.simulation.ecu_resources import measure_bundle
+from engineering.simulation.qemu_provider import BOARDS
 
 ROLES = ("sensor", "gateway", "body", "observer")
 VARIANTS = ("baseline", "revised")
@@ -154,6 +157,8 @@ class Desktop:
         self.pending = queue.Queue()
         self.progress = queue.Queue()
         self.session = None
+        self.capture_view = None
+        self.capture_active = False
         self.busy = False
         self.last = None
         window.title("ZARC Engineering Studio — local virtual development")
@@ -164,10 +169,12 @@ class Desktop:
         ttk.Label(window, textvariable=self.status, wraplength=950).pack(fill="x", padx=12)
         tabs = ttk.Notebook(window)
         tabs.pack(fill="both", expand=True, padx=10, pady=8)
-        self.project_tab = self.tab(tabs, "Project and native lab")
+        self.architecture_tab = self.tab(tabs, "Architecture")
+        self.project_tab = self.tab(tabs, "Project")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
-        self.scenario_tab = self.tab(tabs, "Scenario replay")
+        self.scenario_tab = self.tab(tabs, "Scenario")
+        self.tools_tab = self.tab(tabs, "Local tools")
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
         self.twin_tab = self.tab(tabs, "Recorded digital twin")
         self.exchange_tab = self.tab(tabs, "Supplier exchange")
@@ -180,13 +187,16 @@ class Desktop:
         self.button(results, "Export displayed JSON (new file)", self.save_evidence)
         self.tabs = tabs
         self.results_tab = results
+        self.make_architecture()
         self.make_project()
         self.make_functional()
         self.make_sessions()
         self.make_scenario()
+        self.make_tools()
         self.make_diagnostic()
         self.make_twin()
         self.make_exchange()
+        self.tabs.select(self.architecture_tab)
 
     def tab(self, tabs, label):
         frame = self.ttk.Frame(tabs, padding=10)
@@ -237,37 +247,53 @@ class Desktop:
         threading.Thread(target=worker, daemon=False).start()
         self.window.after(100, self.poll)
 
-    def poll(self):
+    def drain_progress(self):
+        changed = False
         while True:
             try:
                 row = self.progress.get_nowait()
             except queue.Empty:
                 break
+            if self.capture_view is not None:
+                self.capture_view.append(row)
+                changed = True
             self.status.set("Provisional capture: " + str(row.get("role")) + " | "
                             + str(row.get("lifecycle") or "observation") + " | UNVERIFIED")
             self.results.configure(state="normal")
             self.results.insert("end", json.dumps(row, ensure_ascii=True) + "\n")
             self.results.see("end")
             self.results.configure(state="disabled")
+        if changed:
+            self.draw_architecture()
+
+    def poll(self):
+        self.drain_progress()
         try:
             ok, value = self.pending.get_nowait()
         except queue.Empty:
             self.window.after(100, self.poll)
             return
+        self.drain_progress()
         self.busy = False
+        capture = self.capture_active
+        if capture:
+            self.capture_active = False
+            self.capture_view.finish(ok)
+            self.draw_architecture()
         if ok:
-            self.display(value)
+            self.display(value, select=not capture)
         else:
             self.status.set("Refused or failed — no new passing evidence")
             self.message.showerror("Studio", value)
 
-    def display(self, value):
+    def display(self, value, select=True):
         self.last = value
         self.results.configure(state="normal")
         self.results.delete("1.0", "end")
         self.results.insert("1.0", json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False))
         self.results.configure(state="disabled")
-        self.tabs.select(self.results_tab)
+        if select:
+            self.tabs.select(self.results_tab)
         record = value.get("record", value)
         self.status.set("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
                         + " | Acceptance NOT RUN")
@@ -278,6 +304,113 @@ class Desktop:
         filename = self.dialog.asksaveasfilename(defaultextension=".json")
         if filename:
             write_new(filename, self.last)
+
+    def make_architecture(self):
+        frame = self.architecture_tab
+        self.architecture_status = self.tk.StringVar(value="Loading reference architecture...")
+        self.ttk.Label(frame, textvariable=self.architecture_status, wraplength=850).pack(anchor="w")
+        self.capture_topology = None
+        try:
+            topology = studio.read(self.root / "simulation/vehicle/topology-reference.json")
+            coverage = studio.read(self.root / "simulation/vehicle/coverage-matrix.json")
+            validate_topology(topology, coverage)
+            self.capture_topology = topology
+        except (ValueError, OSError) as error:
+            self.architecture_status.set("Architecture unavailable: " + str(error))
+        self.architecture_canvas = self.tk.Canvas(frame, height=230, background="#17283c",
+                                                  highlightthickness=0)
+        self.architecture_canvas.pack(fill="both", expand=True)
+        self.architecture_canvas.bind("<Configure>", lambda event: self.draw_architecture())
+        self.yaw = self.tk.DoubleVar(value=35)
+        self.ttk.Label(frame, text="Architecture rotation (schematic)").pack(anchor="w")
+        self.ttk.Scale(frame, from_=-180, to=180, variable=self.yaw,
+                       command=lambda value: self.draw_architecture()).pack(fill="x")
+        cols = ("role", "state", "sequence", "uptime", "button", "duty")
+        self.capture_table = self.ttk.Treeview(frame, columns=cols, show="headings", height=4)
+        for key, title in zip(cols, ("ECU", "Lifecycle", "Sequence", "ECU uptime (ms)", "Button", "PWM command (%)")):
+            self.capture_table.heading(key, text=title)
+            self.capture_table.column(key, width=120, anchor="center")
+        self.capture_table.pack(fill="x")
+        self.capture_role = self.field(frame, "Per-ECU signal chart", ROLES[2], ROLES)
+        self.capture_role.trace_add("write", lambda *_: self.draw_architecture())
+        self.capture_chart = self.tk.Canvas(frame, height=125, background="#17283c", highlightthickness=0)
+        self.capture_chart.pack(fill="x")
+        self.capture_chart.bind("<Configure>", lambda event: self.draw_architecture())
+        self.ttk.Label(frame, text="Schematic placement; per-role device clocks; no physical timing or raw bus frame claim.",
+                       wraplength=850).pack(anchor="w")
+        self.draw_architecture()
+
+    def draw_architecture(self):
+        if not hasattr(self, "capture_chart") or not hasattr(self, "capture_table"):
+            return
+        canvas = self.architecture_canvas
+        canvas.delete("all")
+        chart = self.capture_chart
+        chart.delete("all")
+        for item in self.capture_table.get_children():
+            self.capture_table.delete(item)
+        if self.capture_topology is None:
+            canvas.create_text(15, 25, anchor="w", fill="white", text="Validated architecture unavailable")
+            return
+        snapshot = self.capture_view.snapshot() if self.capture_view is not None else None
+        nodes = snapshot["nodes"] if snapshot else {}
+        freshness = snapshot["freshness"] if snapshot else "NOT RUN"
+        self.architecture_status.set("Validated native CAN FD fixture | " + freshness
+            + " | " + (snapshot["mode"] if snapshot else "no capture")
+            + " | unverified provenance; acceptance NOT RUN")
+        width, height = max(canvas.winfo_width(), 280), max(canvas.winfo_height(), 180)
+        angle = math.radians(self.yaw.get())
+        co, si = math.cos(angle), math.sin(angle)
+        scale = min(width / 7, height / 3.6)
+        def project(x, y, z):
+            return (width / 2 + scale * (x * co - z * si),
+                    height / 2 + scale * ((x * si + z * co) * .43 - y))
+        locations = dict(zip(ROLES, ((-1.6, 0, -1), (1.6, 0, -1), (-1.6, 0, 1), (1.6, 0, 1))))
+        bus = project(0, 0, 0)
+        for role in self.capture_topology["networks"][0]["members"]:
+            canvas.create_line(*bus, *project(*locations[role]), fill="#52c2c2", width=3)
+        canvas.create_oval(bus[0]-7, bus[1]-7, bus[0]+7, bus[1]+7, fill="#52c2c2", outline="")
+        canvas.create_text(bus[0], bus[1]-14, fill="white", text="CAN FD")
+        order = sorted(ROLES, key=lambda role: locations[role][0]*si+locations[role][2]*co)
+        for role in order:
+            x, _, z = locations[role]
+            node = nodes.get(role, {"lifecycle": "UNAVAILABLE", "observations": []})
+            observations = node["observations"]
+            event = observations[-1] if observations else None
+            color = "#52677e"
+            if freshness == "PROVISIONAL" and event is not None:
+                color = "#edae49" if role == "body" and event["duty"] else "#427d9e"
+            bottom = [project(x+dx, 0, z+dz) for dx,dz in ((-.4,-.3),(.4,-.3),(.4,.3),(-.4,.3))]
+            top = [project(x+dx, .5, z+dz) for dx,dz in ((-.4,-.3),(.4,-.3),(.4,.3),(-.4,.3))]
+            for i in range(4):
+                face = [bottom[i], bottom[(i+1)%4], top[(i+1)%4], top[i]]
+                canvas.create_polygon(*[v for point in face for v in point], fill=color, outline="#a7bed6")
+            canvas.create_polygon(*[v for point in top for v in point], fill=color, outline="#d0e3f5")
+            tx, ty = project(x, .75, z)
+            canvas.create_text(tx, ty, text=role.upper(), fill="white")
+        for role in ROLES:
+            node = nodes.get(role, {"lifecycle": "UNAVAILABLE", "observations": []})
+            event = node["observations"][-1] if node["observations"] else {}
+            self.capture_table.insert("", "end", values=(role, node["lifecycle"],
+                event.get("sequence", "—"), event.get("device_uptime_ms", "—"),
+                event.get("button", "—"), event.get("duty", "—")))
+        role = self.capture_role.get()
+        observations = nodes.get(role, {}).get("observations", [])
+        chart.create_text(12, 12, anchor="w", fill="white", text=role + " PWM command | " + freshness)
+        if not observations:
+            chart.create_text(12, 40, anchor="w", fill="white", text="No observations")
+            return
+        cw, ch = max(chart.winfo_width(), 280), max(chart.winfo_height(), 100)
+        t0, t1 = observations[0]["device_uptime_ms"], observations[-1]["device_uptime_ms"]
+        points = [(45 + (event["device_uptime_ms"]-t0)/max(1,t1-t0)*(cw-85),
+                   ch-25-event["duty"]*(ch-55)/100) for event in observations]
+        if len(points) > 1:
+            chart.create_line(*[v for point in points for v in point], fill="#74d9d4", width=2)
+        for (x,y), event in zip(points, observations):
+            chart.create_oval(x-3,y-3,x+3,y+3,fill="#74d9d4",outline="")
+            chart.create_text(x,y-10,fill="white",text=str(event["duty"])+"%")
+        chart.create_text(12,ch-10,anchor="w",fill="white",
+                          text=str(t0)+"–"+str(t1)+" ms, this ECU only")
 
     def make_project(self):
         frame = self.project_tab
@@ -484,7 +617,10 @@ class Desktop:
         self.results.configure(state="normal")
         self.results.delete("1.0", "end")
         self.results.configure(state="disabled")
-        self.tabs.select(self.results_tab)
+        self.capture_view = CaptureView("LIVE_CAPTURE" if mode == "live" else "RECORDED_REPLAY", variant)
+        self.capture_active = True
+        self.tabs.select(self.architecture_tab)
+        self.draw_architecture()
         self.background(lambda: sessions.capture_observations(
             capture, variant, mode == "live", self.progress.put))
 
@@ -502,6 +638,28 @@ class Desktop:
         scenario, checks, output = self.required(self.scenario_file, self.check_file, self.scenario_output)
         if self.message.askyesno("Functional scenario", "Execute the local functional and host C++ comparison?"):
             self.background(lambda: sessions.scenario_replay(scenario, checks, output))
+
+    def make_tools(self):
+        frame = self.tools_tab
+        self.ttk.Label(frame, text="QEMU native fixture batch only; uses the selected local Zephyr workspace and SDK "
+                       "from Project. No step-wise QEMU lifecycle is asserted.", wraplength=850).pack(anchor="w")
+        self.qemu_board = self.field(frame, "Admitted QEMU board", BOARDS[0], BOARDS)
+        self.qemu_binary = self.field(frame, "Local QEMU binary", picker="file")
+        self.qemu_output = self.field(frame, "New QEMU output directory")
+        self.button(frame, "Run selected QEMU fixture locally", self.run_qemu)
+        self.button(frame, "Inspect host tool discovery (not compatibility)", lambda: self.display(sessions.host_readiness()))
+        self.ttk.Label(frame, text="Source launcher: python tools/install_studio.py NEW_DIRECTORY. "
+                       "Offline snapshot: python tools/studio_portable.py build NEW_ARCHIVE. "
+                       "Python/Tk, Git and native SDKs are separate dependencies.",
+                       wraplength=850).pack(anchor="w")
+
+    def run_qemu(self):
+        p = self.current_project()
+        workspace, sdk, binary, output, board = self.required(
+            self.workspace, self.sdk, self.qemu_binary, self.qemu_output, self.qemu_board)
+        if self.message.askyesno("QEMU native SIL", "Build and run the fixed local QEMU fixture?"):
+            self.background(lambda: sessions.qemu_batch(
+                p, self.root, workspace, sdk, binary, output, board))
 
     def make_diagnostic(self):
         frame = self.diagnostic_tab
@@ -541,6 +699,8 @@ class Desktop:
         self.button(frame, "Verify and export twin + glTF", self.run_twin)
         self.button(frame, "Open exported offline twin", self.open_twin)
         self.button(frame, "Export verified interactive 3D replay HTML", self.run_replay_view)
+        self.button(frame, "Export verified scene as GLB", self.run_glb)
+        self.button(frame, "Inspect local glTF / GLB inventory (read-only)", self.inspect_asset)
         self.button(frame, "Inspect verified static ECU resources", self.run_resources)
 
     def run_twin(self):
@@ -565,6 +725,24 @@ class Desktop:
             sessions.write_replay(output, scene)
             return data
         self.background(task)
+
+    def run_glb(self):
+        p = self.current_project()
+        bundle, pin, variant, run = self.required(
+            self.bundle, self.pin, self.twin_variant, self.twin_run)
+        output = self.dialog.asksaveasfilename(defaultextension=".glb")
+        if not output:
+            return
+        def task():
+            data, scene = twin_view(p, bundle, pin, variant, run)
+            sessions.export_glb(output, scene)
+            return data
+        self.background(task)
+
+    def inspect_asset(self):
+        path = self.dialog.askopenfilename(filetypes=[("glTF or GLB", "*.gltf *.glb")])
+        if path:
+            self.background(lambda: sessions.inspect_asset(path))
 
     def run_resources(self):
         p = self.current_project()

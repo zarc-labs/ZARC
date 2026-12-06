@@ -38,7 +38,6 @@ def studio(site):
         '<button class="tool" id="studio-clear" type="button">Clear saved draft</button>'
         '<p id="studio-storage-status" role="status" aria-live="polite"></p></fieldset>'
         '<pre id="studio-output" aria-label="Project JSON preview"></pre></form>')
-    body += section("Project configuration", editor, anchor="project")
     topology = json.loads((ROOT / "simulation/vehicle/topology-reference.json").read_text(encoding="utf-8"))
     coverage = json.loads((ROOT / "simulation/vehicle/coverage-matrix.json").read_text(encoding="utf-8"))
     validate_topology(topology, coverage)
@@ -46,6 +45,16 @@ def studio(site):
         '<p>Edit functional ECU allocations and stimuli for the existing local Studio workspace schema. '
         'This page does not run firmware. Native topology is a fixed, validated reference; arbitrary native networks are not admitted.</p>'
         f'<form id="workspace-editor" data-revision="{e(site.checkout)}" data-native-topology="{e(json.dumps(topology))}">'
+        '<fieldset><legend>Architecture</legend><p><label for="workspace-view-mode">View</label> '
+        '<select id="workspace-view-mode"><option value="functional">Functional ECU architecture</option>'
+        '<option value="native">Fixed native CAN FD fixture</option></select></p>'
+        '<p id="workspace-view-status" role="status" aria-live="polite">Loading 3D architecture when JavaScript is available.</p>'
+        '<canvas id="workspace-canvas" class="studio-canvas" width="800" height="424" hidden role="img" '
+        'aria-label="Interactive ECU architecture. Use component selection and camera controls below."></canvas>'
+        '<p><label for="workspace-yaw">Rotation</label> <input id="workspace-yaw" type="range" min="-180" max="180" value="35"> '
+        '<label for="workspace-zoom">Zoom</label> <input id="workspace-zoom" type="range" min=".6" max="1.5" step=".1" value="1"></p>'
+        '<p><label for="workspace-selection">Select component</label> <select id="workspace-selection"></select></p>'
+        '<pre id="workspace-details" aria-label="Selected component details"></pre></fieldset>'
         '<p><label for="workspace-ecus">ECU allocation JSON</label></p>'
         '<textarea id="workspace-ecus" rows="10" cols="60" class="studio-json"></textarea>'
         '<p><label for="workspace-events">Stimulus JSON</label></p>'
@@ -66,17 +75,9 @@ def studio(site):
         '<button class="tool" id="workspace-restore" type="button">Restore draft</button> '
         '<button class="tool" id="workspace-clear" type="button">Clear draft</button>'
         '<p id="workspace-storage-status" role="status" aria-live="polite"></p></fieldset>'
-        '<fieldset><legend>Architecture</legend><p><label for="workspace-view-mode">View</label> '
-        '<select id="workspace-view-mode"><option value="functional">Functional ECU architecture</option>'
-        '<option value="native">Fixed native CAN FD fixture</option></select></p>'
-        '<p id="workspace-view-status" role="status" aria-live="polite">Loading 3D architecture when JavaScript is available.</p>'
-        '<canvas id="workspace-canvas" class="studio-canvas" width="800" height="424" hidden role="img" '
-        'aria-label="Interactive ECU architecture. Use component selection and camera controls below."></canvas>'
-        '<p><label for="workspace-yaw">Rotation</label> <input id="workspace-yaw" type="range" min="-180" max="180" value="35"> '
-        '<label for="workspace-zoom">Zoom</label> <input id="workspace-zoom" type="range" min=".6" max="1.5" step=".1" value="1"></p>'
-        '<p><label for="workspace-selection">Select component</label> <select id="workspace-selection"></select></p>'
-        '<pre id="workspace-details" aria-label="Selected component details"></pre></fieldset></form>')
-    body += section("Functional ECU workspace and 3D architecture", workspace, anchor="workspace")
+        '</form>')
+    body += section("Architecture and functional ECU workspace", workspace, anchor="workspace")
+    body += section("Project configuration", editor, anchor="project")
     rows = []
     for case in CASES:
         _, suite, _, images, _ = case_plan(case)
