@@ -1,0 +1,73 @@
+{
+  "schema": "synthetic.dependency-impact-cases/1",
+  "scope": "Author-defined reference cases; not independently approved.",
+  "cases": [
+    {
+      "id": "VALUE-CHANGE",
+      "change": "implementation.body",
+      "kind": "implementation",
+      "expected": [
+        "BODY"
+      ]
+    },
+    {
+      "id": "REQUIREMENT-CHANGE",
+      "change": "requirement.body",
+      "kind": "requirement",
+      "expected": [
+        "BODY"
+      ]
+    },
+    {
+      "id": "INTERFACE-CHANGE",
+      "change": "interface.gateway",
+      "kind": "interface",
+      "expected": [
+        "BODY",
+        "GATEWAY"
+      ]
+    },
+    {
+      "id": "TIMING-CHANGE",
+      "change": "timing.body",
+      "kind": "timing",
+      "expected": [
+        "BODY"
+      ]
+    },
+    {
+      "id": "RESOURCE-CHANGE",
+      "change": "resource.body",
+      "kind": "resource",
+      "expected": [
+        "BODY"
+      ]
+    },
+    {
+      "id": "TOOLCHAIN-CHANGE",
+      "change": "toolchain.common",
+      "kind": "toolchain",
+      "expected": [
+        "BODY",
+        "GATEWAY"
+      ]
+    },
+    {
+      "id": "AUTHORITY-CHANGE",
+      "change": "authority.gateway",
+      "kind": "authority",
+      "expected": [
+        "GATEWAY"
+      ]
+    },
+    {
+      "id": "CONFIGURATION-CHANGE",
+      "change": "configuration.profile",
+      "kind": "configuration",
+      "expected": [
+        "BODY",
+        "GATEWAY"
+      ]
+    }
+  ]
+}
