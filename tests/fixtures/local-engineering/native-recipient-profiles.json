@@ -1,0 +1,23 @@
+{
+  "schema": "synthetic.vehicle-recipient-profiles/1",
+  "profiles": [
+    {
+      "recipient_id": "OEM-A",
+      "configuration_id": "CFG-LIGHT-SEDAN",
+      "minimum_command_percent": 20,
+      "maximum_command_percent": 60
+    },
+    {
+      "recipient_id": "OEM-B",
+      "configuration_id": "CFG-LIGHT-SUV",
+      "minimum_command_percent": 40,
+      "maximum_command_percent": 60
+    },
+    {
+      "recipient_id": "OEM-C",
+      "configuration_id": "CFG-LIGHT-VAN",
+      "minimum_command_percent": 25,
+      "maximum_command_percent": 50
+    }
+  ]
+}

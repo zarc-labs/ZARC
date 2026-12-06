@@ -5,6 +5,9 @@ on:
     paths:
       - 'simulation/vehicle/**'
       - 'src/engineering/simulation/**'
+      - 'src/engineering/local_exchange/**'
+      - 'tests/fixtures/local-engineering/**'
+      - 'tests/local_exchange/**'
       - 'tests/simulation/**'
       - '.github/workflows/verify-vehicle-demonstrator.yml'
       - 'simulation/renode/nucleo_h743zi.repl'
@@ -151,6 +154,31 @@ jobs:
         run: |
           set -euo pipefail
           sudo unshare --net runuser -u "$(id -un)" -- env PYTHONPATH="$GITHUB_WORKSPACE/src:$GITHUB_WORKSPACE" "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
+      - name: Generate deterministic offline presentation from verified evidence
+        run: |
+          set -euo pipefail
+          python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation.html
+          python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation-repeat.html
+          cmp build/vehicle-presentation.html build/vehicle-presentation-repeat.html
+      - name: Assess recipient contracts against verified native evidence
+        run: |
+          set -euo pipefail
+          for output in build/native-recipient-review.json build/native-recipient-review-repeat.json; do
+            python -B -m engineering.local_exchange.native_recipient_review --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --expected-source-commit "$(git rev-parse HEAD)" --profiles tests/fixtures/local-engineering/native-recipient-profiles.json --output "$output"
+          done
+          cmp build/native-recipient-review.json build/native-recipient-review-repeat.json
+          python -B -m engineering.local_exchange.one_to_many_campaign --repeats 3
+      - name: Export evidence-bound portable vehicle scenes
+        run: |
+          set -euo pipefail
+          for variant in baseline revised; do
+            for run in first second; do
+              output="build/vehicle-$variant-$run.gltf"
+              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output"
+              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output.repeat"
+              cmp "$output" "$output.repeat"
+            done
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-engineering-exchange
@@ -158,4 +186,8 @@ jobs:
             build/vehicle-exchange/
             build/vehicle-exchange.sha256
             build/vehicle-verify.json
+            build/vehicle-presentation.html
+            build/vehicle-*.gltf
+            build/native-recipient-review.json
+            build/one-to-many-campaign/
           if-no-files-found: error

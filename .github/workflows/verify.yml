@@ -43,7 +43,7 @@ jobs:
             browser=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
             "$browser" --version
           } > build/coverage/tool-versions.txt 2>&1
-          python -m coverage run --data-file=build/coverage/.coverage -m unittest discover -s tests -t . -v
+          python -m coverage run --data-file=build/coverage/.coverage -m tools.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt

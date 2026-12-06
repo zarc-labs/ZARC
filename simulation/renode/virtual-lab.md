@@ -1,0 +1,49 @@
+# ZARC virtual hardware lab
+
+This lab combines existing native Zephyr/Renode fixtures in one revision-bound development campaign. It uses the STM32H743ZI board model and the same target firmware configuration intended for later board comparison. It is not a physical board substitute, a production vehicle runtime or independent qualification. All results retain SIL scope and requirement acceptance NOT RUN.
+
+## Run the lab
+
+Use a Linux host or Linux virtual machine, a clean Git checkout, the Zephyr v4.2.0 workspace, SDK 0.17.2 (arm-zephyr-eabi), and the Renode 1.17.1 portable distribution with its Robot dependencies installed. Follow the pinned installation in [the smoke workflow](../../.github/workflows/verify-renode.yml). Use paths without spaces. The runner does not provision external dependencies, use sudo, flash devices or connect to a physical vehicle.
+
+List the cases:
+
+```sh
+python simulation/renode/lab.py --list
+```
+
+Execute the first native smoke test, replacing the example paths with your installed tool directories:
+
+```sh
+python simulation/renode/lab.py --case smoke \
+  --zephyr-workspace /opt/zephyr-workspace \
+  --renode /opt/renode \
+  --sdk /opt/zephyr-sdk \
+  --output /tmp/zarc-lab-smoke
+```
+
+Use repeated `--case` options for a selected campaign or `--all` for all 18 local cases. Each selected case gets a separate detached Git worktree in the new output directory, so ELF files, Robot logs and variant outputs cannot overwrite a preceding case. Local runs execute sequentially to avoid conflicts in emulator ports and shared Zephyr tooling; the existing CI peripheral and vehicle matrices execute independent jobs in parallel.
+
+The lab retains the worktrees for inspection. After copying the desired results, remove each with `git worktree remove --force /tmp/zarc-lab-smoke/smoke/checkout` (this removes generated files in that worktree). Never use that command on a working tree containing your own edits.
+
+## Prototype inventory
+
+| Subsystem | Local cases | Observable |
+| --- | --- | --- |
+| CPU and Zephyr | smoke | Boot, codec, scheduled wakeups |
+| Digital and analog I/O | gpio, pwm, adc, adc-voltage, pwm-duty | Native driver results, simulated input and output |
+| Memory and reset | flash, watchdog | Erase/write/read and native reboot |
+| Embedded buses | i2c, spi | Controlled mock response |
+| Vehicle communications | can, can-network, canfd, canfd-peer, ethernet | Native loopback or isolated peer exchange |
+| Integrated node | integrated | Repeated native UART and GPIO observations, analog stimulus sweep, offline visualization |
+| Four-node vehicle | vehicle-baseline, vehicle-revised | Sensor, gateway, body and observer; malformed frame rejection; 50% versus 25% bench duty command |
+
+A separate existing SIL Kit job verifies an isolated virtual CAN exchange with external tooling; it is deliberately excluded from the local runner because it requires privileged Linux setup and dependency provisioning. The separate time-grant experiment remains available under [provider lockstep](../providers/lockstep/README.md). Neither establishes a synchronized cross-provider message contract.
+
+## Results and limitations
+
+The top-level summary identifies the source commit, selected cases, native results and tool versions. Each case retains the console log, exact firmware and model digests, resolved workspace identity, Robot report and raw outputs under its isolated checkout. Missing native reports, missing or reordered declared test cases, failed assertions, build failures or timeouts prevent PASS. Compiler identity and ELF section reports are retained for static footprint comparison; they are not dynamic memory measurements. An interrupted campaign retains INCOMPLETE in its summary. The lab records only the selected run and does not infer a result for unselected cases.
+
+The GPIO and integrated cases also generate the existing offline replays; the four-node cases validate both complete native UART capture sets, compare logical replay, and retain a digest-bound lab-replay.json report for subsequent use with the existing telemetry tools. The local lab does not reproduce the CI-only live-stream comparison and engineering exchange package; use the [vehicle workflow](../../.github/workflows/verify-vehicle-demonstrator.yml) for those checks.
+
+Next extensions require explicit model and test implementation: LIN and additional ECU targets, DMA/cache interference, timing and memory measurements, richer sensor and actuator models, cross-provider message exchange with time authority, and physical correlation. Native model results do not prove electrical characteristics, physical timing, safety, security or production readiness. No physical procurement or deployment is part of this lab.

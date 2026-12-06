@@ -6,14 +6,26 @@ import json
 from pathlib import Path
 import subprocess
 
-from tools.check_terminology import ROOT, tracked_paths
+from tools.check_terminology import ROOT, scan, tracked_paths
+
+
+def checkout_identity_errors(root, expected_commit):
+    """Reject tracked changes before claiming a review of a Git revision."""
+    errors = []
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    if expected_commit != commit:
+        errors.append("inventory is not for the current commit")
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=none"],
+        cwd=root, text=True,
+    )
+    if status:
+        errors.append("tracked working tree or index differs from HEAD")
+    return errors
 
 
 def validate(root, report):
-    errors = []
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    if report["commit"] != commit:
-        errors.append("inventory is not for the current commit")
+    errors = checkout_identity_errors(root, report["commit"])
     paths = tracked_paths(root)
     records = {row["path"]: row for row in report["files"]}
     if len(records) != len(report["files"]) or set(records) != set(paths):
@@ -52,16 +64,31 @@ def validate(root, report):
     return errors
 
 
+def compare_scan(report, expected):
+    """Check completeness against a fresh automated scan of the same tree."""
+    keys = (
+        "schema", "commit", "tracked_files", "tracked_directories",
+        "directory_records", "scanned_files", "scanned_lines", "files",
+        "findings", "counts", "errors", "context_counts",
+        "semantic_review_complete", "limitations",
+    )
+    return [f"{key}: inventory differs from fresh scan" for key in keys
+            if key not in report or report[key] != expected[key]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     args = parser.parse_args()
-    errors = validate(ROOT, json.loads(args.report.read_text(encoding="utf-8")))
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    errors = validate(ROOT, report)
+    errors.extend(compare_scan(report, scan(ROOT)))
+    errors.extend(checkout_identity_errors(ROOT, report["commit"]))
     for error in errors:
         print(error)
     if errors:
         return 1
-    print("PASS: exact revision, file and directory digests, contextual finding identity; review remains unresolved")
+    print("PASS: exact revision, file and directory digests, complete scan and contextual finding identity; review remains unresolved")
     return 0
 
 
