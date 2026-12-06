@@ -26,6 +26,29 @@ jobs:
       - name: Install pinned development coverage tool
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/verification-requirements.txt
+      - name: Provision selected real Python verification peers
+        run: |
+          set -euo pipefail
+          mkdir -p build/coverage
+          # Direct test-runtime versions match the candidate fixtures; retain the resolved wheel provenance.
+          # Transitive lock and independent dependency admission remain separate release gates.
+          python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/native-verification-requirements.txt --report build/coverage/protobuf-install.json
+          python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: -r tools/platform-verification-requirements.txt --report build/coverage/platform-install.json
+          python -m pip --isolated install --index-url https://download.pytorch.org/whl/cpu --disable-pip-version-check --only-binary=:all: 'torch==2.10.0+cpu' --report build/coverage/torch-install.json
+          python -m pip check
+          python - <<'PY'
+          from importlib.metadata import version
+          import torch
+          from lxml import etree
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+          from google.protobuf import descriptor_pb2
+          from jsonschema import Draft202012Validator
+          expected = {'protobuf': '6.33.6', 'cryptography': '46.0.4', 'lxml': '6.1.1', 'jsonschema': '4.26.0', 'torch': '2.10.0+cpu'}
+          actual = {name: version(name) for name in expected}
+          if actual != expected or str(torch.__version__) != expected['torch']:
+              raise SystemExit(f'Unexpected peer versions: {actual}')
+          print(actual)
+          PY
       - name: Run unit tests with structural coverage
         run: |
           mkdir -p build/coverage
@@ -45,12 +68,35 @@ jobs:
           } > build/coverage/tool-versions.txt 2>&1
           python -m coverage run --data-file=build/coverage/.coverage -m tools.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('build/coverage/test-execution.json').read_text(encoding='utf-8'))
+          expected = {
+              'tests.platform.test_arxml_schema.ArxmlSchemaTests.test_actual_schema_validation',
+              'tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu',
+              'tests.platform.test_signed_campaign.SignedCampaignTests.test_signed_rollback_resume_and_completion',
+              'tests.platform.test_campaign_journal.CampaignJournalTests.test_persist_reload_replay_and_commit',
+              'tests.platform.test_inference_runtime.InferenceRuntimeTests.test_upstream_cpu_linear',
+              'tests.platform.test_signed_update_review.SignedUpdateReviewTests.test_signed_declaration_and_payload',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_actual_protobuf_golden_and_cross_binding',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_protobuf_refusals',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema',
+          }
+          outcomes = report['test_outcomes']
+          missing = {case: outcomes.get(case, 'NOT RUN') for case in sorted(expected) if outcomes.get(case) != 'PASS'}
+          if missing:
+              raise SystemExit(f'Selected real peer tests did not pass: {missing}')
+          print('Selected Python peer test evidence is present; no product acceptance.')
+          PY
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt
           python -m tools.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
           python -m tools.check_detailed_design_trace > build/coverage/detailed-design-trace.json
+          python -m tools.assess_stakeholder_needs --assessment build/coverage/implementation-assessment/implementation-assessment.json > build/coverage/stakeholder-assessment.json
+          python tools/check_need_review.py docs/design/engineering-services/need-review-candidate.json > build/coverage/need-review.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -88,6 +134,8 @@ jobs:
               raise SystemExit('Native execution test case failed or was skipped')
           print('All five expected host cases executed successfully; no target or acceptance verdict.')
           PY
+          config_sha=$(sha256sum build/native-execution/CMakeCache.txt | cut -d ' ' -f 1)
+          python -m tools.execution_benchmark_report build/native-execution/benchmark_execution --source-commit "$(git rev-parse HEAD)" --configuration-sha256 "$config_sha" --repeats 5 > build/native-execution-evidence/benchmark.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
