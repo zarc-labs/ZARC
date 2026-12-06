@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "source_blobs": {
+    "needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+    "requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
+  },
+  "reviews": [
+    {
+      "need_id": "N01",
+      "need": "Repeated non-differentiating software work",
+      "linked_requirement_ids": [
+        "ZARC-SUP-004",
+        "ZARC-TEC-002",
+        "ZARC-OUT-015",
+        "ZARC-SUP-015",
+        "ZARC-RT-001",
+        "ZARC-PRF-002",
+        "ZARC-OUT-001",
+        "ZARC-SYS-010"
+      ],
+      "status": "ADDRESSED_IN_REQUIREMENTS",
+      "rationale": "OUT-001 and TEC-002 directly require justified ownership and reuse of maintained alternatives; OUT-015 requires matched lifecycle comparison, SUP-004 assigns upkeep, and RT-001, PRF-002 and SYS-010 constrain duplicate runtime and optional features. SUP-015 requires a scoped external comparison. This is coverage in the normative text, not an observed reduction in work.",
+      "remaining_evidence": "Actual stakeholder elicitation, accepted equivalent workflow baselines, capability-level maintenance ownership and independent pilot measurements."
+    },
+    {
+      "need_id": "N02",
+      "need": "Hardware coupling and silicon migration",
+      "linked_requirement_ids": [
+        "ZARC-R3-CO-05",
+        "ZARC-RT-001",
+        "ZARC-PL-002",
+        "ZARC-PL-007",
+        "ZARC-PL-012",
+        "ZARC-TEC-001",
+        "ZARC-DX-002",
+        "ZARC-PL-023",
+        "ZARC-TEC-010",
+        "ZARC-OUT-002",
+        "ZARC-PL-006",
+        "ZARC-TEC-009"
+      ],
+      "status": "ADDRESSED_IN_REQUIREMENTS",
+      "rationale": "OUT-002 and TEC-001 require unchanged domain algorithms and portability; PL-002 confines native dependencies; PL-007, PL-012, PL-023, TEC-010 and R3-CO-05 distinguish supported target behavior and admission; DX-002, PL-006 and TEC-009 require reference ports, physical demonstration and measured migration effort. No physical or universal portability claim follows.",
+      "remaining_evidence": "Stakeholder-confirmed migration task, exact supported SDKs, virtual and physical target results under the applicable scope, independent supplier pilot and measured effort."
+    },
+    {
+      "need_id": "N03",
+      "need": "Architecture fragmentation",
+      "linked_requirement_ids": [
+        "ZARC-PL-007",
+        "ZARC-SYS-011",
+        "ZARC-SYS-014",
+        "ZARC-ENG-032",
+        "ZARC-NET-001",
+        "ZARC-SYS-012",
+        "ZARC-ADOPT-001",
+        "ZARC-ADOPT-022",
+        "ZARC-ADOPT-044",
+        "ZARC-ADOPT-074",
+        "ZARC-CON-021",
+        "ZARC-HOST-006",
+        "ZARC-ADOPT-020",
+        "ZARC-OUT-003"
+      ],
+      "status": "ADDRESSED_IN_REQUIREMENTS",
+      "rationale": "OUT-003, SYS-011, SYS-012 and SYS-014 address composition, placement and zonal description; ENG-032 requires rejection rationale; ADOPT-001/022/044/074 define portfolio, coexistence, migration and separation. PL-007 and the selected Ethernet, SOME/IP and S-CORE boundaries constrain interoperable scope. This is not a claim of compatibility across all OEMs or architectures.",
+      "remaining_evidence": "Stakeholder-confirmed topology and migration cases, independently reproduced placement, service and network behavior, and reviewed authority and resource limits."
+    }
+  ]
+}
