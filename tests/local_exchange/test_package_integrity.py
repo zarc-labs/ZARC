@@ -64,7 +64,7 @@ class PackageIntegrityTests(unittest.TestCase):
         args = fixture()
         args[0]["evidence"].append({"evidence_id": "EVD-TEST", "artifact_id": "absent", "claimed": False})
         self.assertIn("EVIDENCE_ID_DUPLICATE", self.codes(args))
-        self.assertIn("EVIDENCE_ARTIFACT_UNRESOLVED", self.codes(args))
+        self.assertIn("EVIDENCE_REFERENCE_UNRESOLVED", self.codes(args))
 
     def test_conformance_artifact_binding(self):
         args = fixture()

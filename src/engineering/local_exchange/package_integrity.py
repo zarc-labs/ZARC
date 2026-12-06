@@ -34,7 +34,7 @@ def check_correspondence(manifest, schema_records, declaration):
             fail("EVIDENCE_ID_DUPLICATE", "duplicate evidence identity")
         evidence_ids.add(eid)
         if row["artifact_id"] not in artifacts:
-            fail("EVIDENCE_ARTIFACT_UNRESOLVED", "evidence has no declared artifact")
+            fail("EVIDENCE_REFERENCE_UNRESOLVED", "evidence has no declared artifact")
 
     conformance = manifest["conformance"]
     path = conformance["declaration_artifact"]
