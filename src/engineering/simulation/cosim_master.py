@@ -1,0 +1,161 @@
+"""Bounded synchronous graph master; one clock, prior-output routing, no reverse authority."""
+# SPDX-License-Identifier: MIT
+from __future__ import annotations
+
+from copy import deepcopy
+import math
+from typing import Protocol
+
+from engineering.local_exchange.serialization import sha256_object
+
+SCHEMA = "zarc.cosim-graph/1"
+MAX_COMPONENTS = 32
+MAX_PORTS = 32
+MAX_STEPS = 1000
+
+
+class Participant(Protocol):
+    """Trusted, provisioned participant; outputs represent completed steps."""
+    def reset(self) -> dict: ...
+    def step(self, time_ms: int, step_ms: int, inputs: dict) -> dict: ...
+
+
+def _name(value):
+    if type(value) is not str or not 1 <= len(value) <= 128:
+        raise ValueError("invalid graph identity")
+    return value
+
+
+def _number(value):
+    if type(value) not in (int, float) or abs(value) > 10**12 or not math.isfinite(value):
+        raise ValueError("invalid finite scalar")
+    return value
+
+
+def _integer(value, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("invalid bounded integer")
+    return value
+
+
+def _ports(value):
+    if type(value) is not dict or len(value) > MAX_PORTS:
+        raise ValueError("invalid port inventory")
+    for name, unit in value.items():
+        _name(name)
+        _name(unit)
+    return value
+
+
+def validate_graph(graph):
+    if type(graph) is not dict or set(graph) != {"schema", "step_ms", "steps", "components", "connections"} or graph["schema"] != SCHEMA:
+        raise ValueError("unsupported graph schema")
+    _integer(graph["step_ms"], 1, 1000)
+    _integer(graph["steps"], 1, MAX_STEPS)
+    components = graph["components"]
+    if type(components) is not dict or not 1 <= len(components) <= MAX_COMPONENTS:
+        raise ValueError("invalid component inventory")
+    for name, component in components.items():
+        _name(name)
+        if type(component) is not dict or set(component) != {"model", "inputs", "outputs"}:
+            raise ValueError("invalid component declaration")
+        _name(component["model"])
+        _ports(component["inputs"])
+        if not _ports(component["outputs"]):
+            raise ValueError("participant requires an output")
+    links = graph["connections"]
+    if type(links) is not list or len(links) > MAX_COMPONENTS * MAX_PORTS:
+        raise ValueError("invalid connection inventory")
+    assigned = set()
+    for link in links:
+        if type(link) is not list or len(link) != 4 or any(type(v) is not str for v in link):
+            raise ValueError("invalid connection")
+        a, out, b, inp = link
+        if a not in components or b not in components:
+            raise ValueError("unresolved component")
+        source, target = components[a]["outputs"], components[b]["inputs"]
+        if out not in source or inp not in target or source[out] != target[inp] or (b, inp) in assigned:
+            raise ValueError("unresolved, unit-incompatible or multiply driven port")
+        assigned.add((b, inp))
+    return deepcopy(graph)
+
+
+class GraphMaster:
+    """Bounded scalar exchange. Cycles use one-step delay, never implicit iteration."""
+
+    def __init__(self, graph, participants):
+        self.graph = validate_graph(graph)
+        if type(participants) is not dict or set(participants) != set(self.graph["components"]):
+            raise ValueError("exact participant inventory required")
+        if len({id(p) for p in participants.values()}) != len(participants):
+            raise ValueError("each component requires its own participant")
+        self.participants = dict(participants)
+        self.identity = sha256_object(self.graph)
+        self.epoch = -1
+        self.reset()
+
+    def _outputs(self, name, value):
+        if type(value) is not dict or set(value) != set(self.graph["components"][name]["outputs"]):
+            raise ValueError("output inventory mismatch")
+        return {key: _number(item) for key, item in value.items()}
+
+    def reset(self):
+        self.state = "INVALID"
+        self.epoch += 1
+        self.index = 0
+        self.frames = []
+        self.prior = {}
+        for name in sorted(self.participants):
+            self.prior[name] = self._outputs(name, self.participants[name].reset())
+        self.state = "CONFIGURED"
+
+    def start(self):
+        if self.state != "CONFIGURED":
+            raise ValueError("reset before start")
+        self.state = "RUNNING"
+
+    def external_ports(self):
+        connected = {(b, inp) for _, _, b, inp in self.graph["connections"]}
+        return {name: sorted(set(component["inputs"]) - {p for n, p in connected if n == name})
+                for name, component in self.graph["components"].items()}
+
+    def step(self, external):
+        if self.state != "RUNNING":
+            raise ValueError("step requires a running graph")
+        expected = self.external_ports()
+        if type(external) is not dict or set(external) != set(expected):
+            raise ValueError("external component inventory mismatch")
+        inputs = {}
+        for name, ports in expected.items():
+            value = external[name]
+            if type(value) is not dict or set(value) != set(ports):
+                raise ValueError("external port inventory mismatch")
+            inputs[name] = {port: _number(v) for port, v in value.items()}
+        for a, out, b, inp in self.graph["connections"]:
+            inputs[b][inp] = self.prior[a][out]
+        time = self.index * self.graph["step_ms"]
+        # A participant may mutate itself before failing. Invalidate the whole
+        # run rather than retrying a partially completed grant.
+        self.state = "INVALID"
+        outputs = {}
+        for name in sorted(self.participants):
+            outputs[name] = self._outputs(name, self.participants[name].step(
+                time, self.graph["step_ms"], deepcopy(inputs[name])))
+        frame = {"sequence": self.index, "epoch": self.epoch, "start_ms": time,
+                 "end_ms": time + self.graph["step_ms"], "inputs": inputs,
+                 "outputs": outputs, "quality": "FUNCTIONAL_MODEL_OUTPUT",
+                 "reverse_authority": False}
+        self.prior = deepcopy(outputs)
+        self.frames.append(deepcopy(frame))
+        self.index += 1
+        self.state = "COMPLETED" if self.index == self.graph["steps"] else "RUNNING"
+        return deepcopy(frame)
+
+    def report(self):
+        if self.state != "COMPLETED":
+            raise ValueError("only a completed graph can produce a result")
+        record = {"schema": "zarc.cosim-graph-run/1", "graph_sha256": self.identity,
+                  "clock": "SINGLE_LOGICAL_AUTHORITY", "routing": "PRIOR_OUTPUT",
+                  "frames": deepcopy(self.frames), "scope": "FUNCTIONAL_GRAPH",
+                  "external_interoperability": "NOT RUN", "acceptance": "NOT RUN"}
+        return {"record": record, "record_sha256": sha256_object(record)}

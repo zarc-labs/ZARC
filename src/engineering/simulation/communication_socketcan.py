@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: MIT
+"""Linux SocketCAN ABI fixture restricted to an explicitly provisioned virtual bus."""
+import json
+import shutil
+import socket
+import subprocess
+from struct import Struct
+
+INTERFACE = 'vcan-zarc'
+FIXTURE_ID = 0x321
+CLASSIC = Struct('=IB3x8s')
+FD = Struct('=IBB2x64s')
+FD_LENGTHS = frozenset((*range(9), 12, 16, 20, 24, 32, 48, 64))
+
+
+def encode(payload, *, fd=False):
+    if type(payload) is not bytes or type(fd) is not bool:
+        raise ValueError('invalid fixture payload or mode')
+    if fd:
+        if len(payload) not in FD_LENGTHS:
+            raise ValueError('unsupported CAN FD payload length')
+        return FD.pack(FIXTURE_ID, len(payload), 0, payload)
+    if len(payload) > 8:
+        raise ValueError('classical CAN payload too long')
+    return CLASSIC.pack(FIXTURE_ID, len(payload), payload)
+
+
+def decode(frame):
+    if type(frame) is not bytes:
+        raise ValueError('invalid frame type')
+    if len(frame) == CLASSIC.size:
+        identifier, length, payload = CLASSIC.unpack(frame)
+        if identifier != FIXTURE_ID or length > 8:
+            raise ValueError('unsupported classical fixture frame')
+        return False, payload[:length]
+    if len(frame) == FD.size:
+        identifier, length, flags, payload = FD.unpack(frame)
+        # Linux may set CANFD_FDF (0x04) on receipt. No BRS/ESI profile here.
+        if identifier != FIXTURE_ID or length not in FD_LENGTHS or flags not in (0, 4):
+            raise ValueError('unsupported FD fixture frame')
+        return True, payload[:length]
+    raise ValueError('unsupported SocketCAN ABI size')
+
+
+def virtual_interface():
+    """Check link kind, not only its name; never create or modify any interface."""
+    ip = shutil.which('ip')
+    if not ip or not hasattr(socket, 'AF_CAN'):
+        raise RuntimeError('SocketCAN prerequisites unavailable')
+    result = subprocess.run([ip, '-details', '-json', 'link', 'show', 'dev', INTERFACE],
+                            capture_output=True, timeout=3)
+    if result.returncode:
+        raise RuntimeError('dedicated virtual interface unavailable')
+    records = json.loads(result.stdout)
+    if (len(records) != 1 or records[0].get('ifname') != INTERFACE
+            or records[0].get('linkinfo', {}).get('info_kind') != 'vcan'
+            or 'UP' not in records[0].get('flags', []) or records[0].get('mtu') != FD.size):
+        raise RuntimeError('dedicated CAN FD virtual interface required')
+    return records[0]['ifindex']
+
+
+def exchange():
+    """Two independent kernel sockets; fixed benign data on an isolated vcan only."""
+    index = virtual_interface()
+    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as sender, \
+            socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as receiver:
+        for peer in (sender, receiver):
+            peer.settimeout(2)
+            peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FD_FRAMES, 1)
+            peer.bind((INTERFACE,))
+        receiver.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+                            Struct('=II').pack(FIXTURE_ID, 0xffffffff))
+        if virtual_interface() != index:
+            raise RuntimeError('virtual interface changed during admission')
+        observations = []
+        for fd, payload in ((False, b'ZARC'), (True, bytes(range(12)))):
+            frame = encode(payload, fd=fd)
+            if sender.send(frame) != len(frame):
+                raise RuntimeError('incomplete fixture send')
+            if decode(receiver.recv(FD.size)) != (fd, payload):
+                raise RuntimeError('unexpected fixture observation')
+            observations.append({'fd': fd, 'payload_hex': payload.hex()})
+    return {'transport': 'LINUX_VCAN', 'observations': observations,
+            'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}
