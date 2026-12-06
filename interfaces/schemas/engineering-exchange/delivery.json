@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic one-to-many delivery version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "required_capabilities",
+    "record_envelope"
+  ],
+  "properties": {
+    "schema": {
+      "const": "synthetic.one-to-many-delivery/1"
+    },
+    "required_capabilities": {
+      "const": [
+        "declared-limit-check",
+        "sha256-pin",
+        "scoped-synthetic-observation"
+      ]
+    },
+    "record_envelope": {
+      "$ref": "#/$defs/recipient_envelope"
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check_id",
+        "configuration_id",
+        "configuration_sha256",
+        "dependency",
+        "dependency_sha256",
+        "fact_id",
+        "revision",
+        "observed",
+        "unit",
+        "limit",
+        "comparison",
+        "result",
+        "evidence_class"
+      ],
+      "properties": {
+        "check_id": {
+          "enum": [
+            "CHECK-CHARGE",
+            "CHECK-EFFICIENCY"
+          ]
+        },
+        "configuration_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "dependency": {
+          "enum": [
+            "ITM-BAT-001.max_charge_current",
+            "ITM-INV-001.peak_efficiency"
+          ]
+        },
+        "dependency_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "fact_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "observed": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "A",
+            "ratio"
+          ]
+        },
+        "limit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "comparison": {
+          "enum": [
+            "min",
+            "max"
+          ]
+        },
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNRESOLVED"
+          ]
+        },
+        "evidence_class": {
+          "const": "SYNTHETIC_HOST"
+        }
+      }
+    },
+    "observation_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "record_sha256"
+      ],
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/observation"
+        },
+        "record_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check_id",
+        "action",
+        "baseline",
+        "observation",
+        "active_fact_id",
+        "active_revision",
+        "matches_full_reference"
+      ],
+      "properties": {
+        "check_id": {
+          "enum": [
+            "CHECK-CHARGE",
+            "CHECK-EFFICIENCY"
+          ]
+        },
+        "action": {
+          "enum": [
+            "REEXECUTE",
+            "RETAIN_SYNTHETIC_OBSERVATION"
+          ]
+        },
+        "baseline": {
+          "$ref": "#/$defs/observation_envelope"
+        },
+        "observation": {
+          "$ref": "#/$defs/observation_envelope"
+        },
+        "active_fact_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "active_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "matches_full_reference": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipient_id",
+        "configuration_id",
+        "profile_sha256",
+        "source_manifest_sha256",
+        "profiles_file_sha256",
+        "change_case_sha256",
+        "engine_version",
+        "baseline_revision",
+        "active_revision",
+        "checks",
+        "recipient_decision",
+        "acceptance",
+        "conformance",
+        "limitation"
+      ],
+      "properties": {
+        "recipient_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "configuration_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profiles_file_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "change_case_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "engine_version": {
+          "type": "string",
+          "pattern": "^[0-9]{1,5}\\.[0-9]{1,5}\\.[0-9]{1,5}$"
+        },
+        "baseline_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "active_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "recipient_decision": {
+          "const": "NOT_RECORDED"
+        },
+        "acceptance": {
+          "const": "NOT RUN"
+        },
+        "conformance": {
+          "const": "C0"
+        },
+        "limitation": {
+          "const": "Synthetic declaration checks only; no physical, SIL, HIL or independent acceptance evidence."
+        }
+      }
+    },
+    "recipient_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "record_sha256"
+      ],
+      "properties": {
+        "record": {
+          "$ref": "#/$defs/recipient"
+        },
+        "record_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
