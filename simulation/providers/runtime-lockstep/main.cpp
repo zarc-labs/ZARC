@@ -23,6 +23,7 @@ class RenodeClock final : public zarc::Provider {
     renode_t* handle_{};
     std::uint64_t acknowledged_{};
 public:
+    std::uint32_t capabilities() const noexcept override { return zarc::cap_step; }
     ~RenodeClock() override { if (handle_) shutdown(); }
     bool configure(std::uint32_t id,std::uint64_t resources) noexcept override {
         return id==1 && resources==1 && !handle_ && ok(renode_connect("3344",&handle_));
@@ -56,6 +57,7 @@ int main() {
     try {
         RenodeClock emulator;
         zarc::Execution runtime({1,1,1,true});
+        if (runtime.set_policy({zarc::cap_step,false,false})!=zarc::Result::ok) return 1;
         if (runtime.add(1,1,emulator)!=zarc::Result::ok || runtime.start()!=zarc::Result::ok) return 1;
         auto cfg=SilKit::Config::ParticipantConfigurationFromString("{}");
         auto controller=SilKit::CreateParticipant(cfg,"ZarcRuntimeController","silkit://127.0.0.1:8501");

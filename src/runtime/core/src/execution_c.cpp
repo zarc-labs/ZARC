@@ -11,6 +11,7 @@ Message native(const zarc_exec_message& m) noexcept {
 }
 struct Adapter final : Provider {
     zarc_exec_callbacks c{};
+    std::uint32_t capabilities() const noexcept override { return c.capabilities; }
     bool configure(std::uint32_t id,std::uint64_t r) noexcept override { return c.configure(c.context,id,r)==0; }
     bool initialize() noexcept override { return c.initialize(c.context)==0; }
     bool receive(const Message& m) noexcept override {
@@ -49,13 +50,25 @@ int zarc_exec_register(zarc_exec *e,uint32_t id,uint64_t r,const zarc_exec_callb
                        const uint32_t *deps,size_t count,size_t pending) {
     if (!e || !c || c->abi!=ZARC_EXEC_ABI || !c->configure || !c->initialize ||
         !c->receive || !c->step || !c->reset || !c->shutdown) return ZARC_EXEC_INVALID;
-    constexpr uint32_t required=ZARC_EXEC_CAP_ABSOLUTE_STEP|ZARC_EXEC_CAP_RESET|ZARC_EXEC_CAP_MESSAGE;
-    if ((c->capabilities&required)!=required) return ZARC_EXEC_UNAVAILABLE;
     std::lock_guard<std::mutex> lock(e->registration);
     if (e->used==e->adapters.size()) return ZARC_EXEC_FULL;
     auto& a=e->adapters[e->used]; a.c=*c;
     auto result=e->execution.add(id,r,a,deps,count,pending);
     if (result==zarc::Result::ok) ++e->used;
+    return status(result);
+}
+int zarc_exec_set_policy(zarc_exec *e,uint32_t required,int routes,int reserve) {
+    if (!e || (routes!=0 && routes!=1) || (reserve!=0 && reserve!=1)) return ZARC_EXEC_INVALID;
+    return status(e->execution.set_policy({required,routes!=0,reserve!=0}));
+}
+int zarc_exec_allow_route(zarc_exec *e,uint32_t s,uint32_t d,uint64_t r) {
+    return e?status(e->execution.allow_route(s,d,r)):ZARC_EXEC_INVALID;
+}
+int zarc_exec_discover(zarc_exec *e,uint32_t id,zarc_exec_provider_info *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::ProviderInfo info{};
+    const auto result=e->execution.discover(id,info);
+    if (result==zarc::Result::ok) *out={info.id,info.capabilities,info.abi,info.resources,info.queue_limit,info.available?1:0};
     return status(result);
 }
 int zarc_exec_start(zarc_exec *e) { return e?status(e->execution.start()):ZARC_EXEC_INVALID; }

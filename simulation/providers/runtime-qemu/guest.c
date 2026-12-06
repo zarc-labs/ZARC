@@ -28,6 +28,12 @@ int zarc_qg_apply(struct zarc_qg_state *s,const uint8_t *in,uint8_t *out) {
             !get(p+20,8) || !get(p+28,4) || get(p+32,4)!=s->id) goto reject;
         s->epoch=epoch; s->seen=1; memcpy(s->retained,p,ZARC_QG_PAYLOAD); return 1;
     }
+    case 'T':
+        if (!s->seen || !zero(p,40)) goto reject;
+        memcpy(out+1,s->retained,ZARC_QG_PAYLOAD);
+        /* Selected native CAN echo transform: shift unsigned scalar by one byte. */
+        out[37]=0; out[38]=s->retained[36]; out[39]=s->retained[37]; out[40]=s->retained[38];
+        return 1;
     case 'O':
         if (!s->seen || !zero(p,40)) goto reject;
         memcpy(out+1,s->retained,ZARC_QG_PAYLOAD); return 1;

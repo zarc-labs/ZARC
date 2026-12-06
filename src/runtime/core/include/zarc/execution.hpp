@@ -19,8 +19,10 @@ struct Message {
     std::uint32_t source{}, destination{}, value{};
     std::uint64_t epoch{1};
 };
+inline constexpr std::uint32_t cap_step=1, cap_reset=2, cap_message=4, cap_all=7;
 struct Provider {
     virtual ~Provider() = default;
+    virtual std::uint32_t capabilities() const noexcept = 0;
     virtual bool configure(std::uint32_t id, std::uint64_t resources) noexcept = 0;
     virtual bool initialize() noexcept = 0;
     virtual bool receive(const Message&) noexcept = 0;
@@ -33,6 +35,16 @@ struct Limits {
     std::size_t providers, messages; std::uint64_t resources;
     bool require_seals{false};
     std::uint64_t callback_budget_ns{0}; // zero disables elapsed-time refusal
+};
+struct Policy {
+    std::uint32_t required{cap_all};
+    bool explicit_routes{}, reserved_queues{};
+};
+struct ProviderInfo {
+    std::uint32_t id{}, capabilities{}, abi{1};
+    std::uint64_t resources{};
+    std::size_t queue_limit{};
+    bool available{};
 };
 struct Health {
     State state{State::stopped};
@@ -50,8 +62,13 @@ class Execution final {
         std::array<std::uint32_t,max_providers> dependencies{};
         std::size_t dependency_count{}, max_pending{};
         bool attempted{};
+        std::uint32_t capabilities{};
     };
+    struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
     Limits limits_;
+    Policy policy_{};
+    std::array<Route,64> routes_{};
+    std::size_t route_count_{};
     mutable std::mutex mutex_;
     std::array<Slot, max_providers> slots_{};
     std::array<Message, max_messages> queue_{};
@@ -123,6 +140,32 @@ class Execution final {
     }
 public:
     explicit Execution(Limits limits) noexcept : limits_(limits) {}
+    Result set_policy(Policy policy) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy || health_.state!=State::stopped || health_.providers)
+            return reject(Result::conflict);
+        if (!(policy.required&cap_step) || (policy.required&~cap_all)) return reject(Result::invalid);
+        policy_=policy; return Result::ok;
+    }
+    Result allow_route(std::uint32_t source,std::uint32_t destination,std::uint64_t resource) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy || health_.state!=State::stopped) return reject(Result::conflict);
+        const auto* s=find(source); const auto* d=find(destination);
+        if (!s || !d || !resource || (resource&~s->resources)) return reject(Result::denied);
+        if (!(s->capabilities&cap_message) || !(d->capabilities&cap_message)) return reject(Result::unavailable);
+        for (std::size_t i=0;i<route_count_;++i)
+            if (routes_[i].source==source && routes_[i].destination==destination && routes_[i].resource==resource)
+                return reject(Result::conflict);
+        if (route_count_==routes_.size()) return reject(Result::full);
+        routes_[route_count_++]={source,destination,resource}; return Result::ok;
+    }
+    Result discover(std::uint32_t id,ProviderInfo& info) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto* s=find(id);
+        if (!s) return reject(Result::unavailable);
+        info={s->id,s->capabilities,1,s->resources,s->max_pending,
+              health_.state==State::ready && !health_.busy}; return Result::ok;
+    }
     // Adapter lifetimes must exceed the execution object and its explicit shutdown.
     Result add(std::uint32_t id, std::uint64_t resources, Provider& p,
                const std::uint32_t* dependencies=nullptr, std::size_t dependency_count=0,
@@ -138,13 +181,22 @@ public:
         }
         if (health_.busy || health_.state != State::stopped) return reject(Result::conflict);
         if (health_.providers == limits_.providers) return reject(Result::full);
+        // Metadata query is a local, immutable declaration; no remote I/O allowed.
+        const auto caps=p.capabilities();
+        if ((caps&policy_.required)!=policy_.required || (caps&~cap_all)) return reject(Result::unavailable);
+        if (policy_.reserved_queues) {
+            if (!max_pending) return reject(Result::invalid);
+            std::size_t sum=max_pending;
+            for (std::size_t j=0;j<health_.providers;++j) sum+=slots_[j].max_pending;
+            if (sum>limits_.messages) return reject(Result::full);
+        }
         for (std::size_t i=0; i<health_.providers; ++i)
             if (slots_[i].id == id || slots_[i].p == &p || (slots_[i].resources & resources))
                 return reject(Result::conflict);
         std::size_t i=health_.providers++;
         while (i && slots_[i-1].id > id) { slots_[i]=slots_[i-1]; --i; }
         slots_[i]=Slot{};
-        auto& slot=slots_[i]; slot.id=id; slot.resources=resources; slot.p=&p;
+        auto& slot=slots_[i]; slot.id=id; slot.resources=resources; slot.p=&p; slot.capabilities=caps;
         slot.dependency_count=dependency_count;
         slot.max_pending=max_pending ? max_pending : limits_.messages;
         for (std::size_t j=0;j<dependency_count;++j) slot.dependencies[j]=dependencies[j];
@@ -190,7 +242,17 @@ public:
         auto* s=find(source);
         if (!s || source != m.source || !resource || (resource & ~s->resources))
             return reject(Result::denied);
-        if (!find(m.destination) || m.epoch != health_.epoch || m.time <= health_.time ||
+        const auto* d=find(m.destination);
+        if (!d) return reject(Result::invalid);
+        if (!(s->capabilities&cap_message) || !(d->capabilities&cap_message)) return reject(Result::unavailable);
+        if (policy_.explicit_routes) {
+            bool allowed=false;
+            for (std::size_t i=0;i<route_count_;++i)
+                if (routes_[i].source==source && routes_[i].destination==m.destination && routes_[i].resource==resource)
+                    allowed=true;
+            if (!allowed) return reject(Result::denied);
+        }
+        if (m.epoch != health_.epoch || m.time <= health_.time ||
             m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
         if (health_.queued == limits_.messages) return reject(Result::full);
@@ -264,6 +326,8 @@ public:
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
         if (health_.state != State::ready) return reject(Result::unavailable);
+        for (std::size_t i=0;i<health_.providers;++i)
+            if (!(slots_[i].capabilities&cap_reset)) return reject(Result::unavailable);
         if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
         bool ok=true;

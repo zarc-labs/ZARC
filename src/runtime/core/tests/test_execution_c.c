@@ -28,7 +28,11 @@ int main(void) {
     assert(zarc_exec_register(e,1,1,&c,0,0,0)==ZARC_EXEC_OK);
     c.context=&b; uint32_t dep=1;
     assert(zarc_exec_register(e,2,2,&c,&dep,1,1)==ZARC_EXEC_OK);
+    struct zarc_exec_provider_info info;
+    assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && !info.available && info.queue_limit==1);
+    assert(zarc_exec_allow_route(e,1,2,1)==ZARC_EXEC_OK);
     assert(zarc_exec_start(e)==ZARC_EXEC_OK && a.live && b.live);
+    assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && info.available && info.capabilities==7);
     assert(zarc_exec_destroy(e)==ZARC_EXEC_CONFLICT);
     struct zarc_exec_message m={10,1,1,1,2,42}; uint8_t wire[ZARC_EXEC_WIRE_SIZE];
     assert(zarc_exec_encode(&m,wire,sizeof wire)==ZARC_EXEC_OK);

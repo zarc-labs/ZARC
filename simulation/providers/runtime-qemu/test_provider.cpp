@@ -9,6 +9,9 @@ static void run(const std::vector<std::string>& command) {
     assert(e.submit(1,1,{100,1,1,1,42,1})==Result::ok);
     assert(e.seal(1,1,100)==Result::ok && e.advance(100)==Result::ok);
     assert(e.health().time==100 && e.health().grants==1);
+    std::uint32_t transformed=0;
+    assert(guest.observe_transformed({100,1,1,1,42,1},transformed) && transformed==42u*256u);
+    assert(!guest.observe_transformed({100,2,1,1,42,1},transformed));
     assert(e.reset()==Result::ok && e.health().epoch==2);
     assert(e.submit(1,1,{100,1,1,1,43,1})==Result::invalid);
     assert(e.submit(1,1,{100,1,1,1,43,2})==Result::ok);
@@ -49,4 +52,23 @@ int main(int argc,char** argv) {
     assert(blocked.advance(100)==Result::fault && blocked.health().time==0);
     assert(std::chrono::steady_clock::now()-start<std::chrono::seconds(2));
     assert(blocked.shutdown()==Result::fault && blocked.shutdown()==Result::ok);
+    ProcessBudget budget{64u*1024u*1024u,1024u*1024u,2,32,4096};
+    QemuGuest limited({argv[1],"limits"},std::chrono::seconds(2),budget);
+    Execution allocated({1,2,1});
+    assert(allocated.add(1,1,limited)==Result::ok && allocated.start()==Result::ok);
+    assert(allocated.advance(1)==Result::ok && allocated.shutdown()==Result::ok);
+    const auto usage=limited.usage(); assert(usage.valid && usage.max_rss_kib>0);
+    budget.cpu_seconds=1;
+    QemuGuest cpu({argv[1],"cpu"},std::chrono::seconds(3),budget);
+    Execution bounded({1,2,1});
+    assert(bounded.add(1,1,cpu)==Result::ok && bounded.start()==Result::ok);
+    assert(bounded.advance(1)==Result::fault && bounded.health().time==0);
+    assert(bounded.shutdown()==Result::fault && bounded.shutdown()==Result::ok);
+    const auto consumed=cpu.usage(); assert(consumed.valid && WIFSIGNALED(consumed.wait_status));
+    assert(consumed.user_us+consumed.system_us>=500000);
+    ProcessBudget invalid{}; invalid.address_bytes=1;
+    QemuGuest denied({argv[1]},std::chrono::seconds(1),invalid);
+    Execution bad_budget({1,2,1});
+    assert(bad_budget.add(1,1,denied)==Result::ok && bad_budget.start()==Result::fault);
+    assert(bad_budget.shutdown()==Result::ok);
 }

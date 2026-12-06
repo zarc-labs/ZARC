@@ -35,3 +35,29 @@ clock, zero failure, peer predecessor check and all firmware oracles.
 Status at authoring: native SDK compilation and execution NOT RUN; missing
 local simulator dependencies. No physical timing, full data transport,
 QEMU synchronization, independent approval or product acceptance claim.
+
+## Selected three-provider data campaign
+
+`zarc-runtime-combined` uses the existing native CAN echo firmware, the same
+pinned SIL Kit coordinated time service and an actual QEMU guest built from
+`runtime-qemu/firmware`. The Renode callback records the native CAN request;
+SIL Kit forwards its versioned scalar envelope at prior-grant boundaries;
+the common runtime dispatches it to the QEMU guest, which computes the
+one-byte left shift and returns the typed observation. The runtime injects
+the transformed CAN bytes back into Renode at a later grant. Both source
+seals, explicit routes, exact Renode time, message identity and native UART
+oracle must pass. QEMU acknowledges logical guest time, NOT emulator clock
+or peripheral equivalence. The selected Renode data adapter lacks reset;
+capability admission explicitly prevents a reset in this composition.
+
+Build both guest images and the host executable in the pinned workspace
+as above and in `../runtime-qemu/README.md`. In the isolated registry
+namespace, export `QEMU_BINARY` to the absolute trusted QEMU path, create
+`build/runtime-combined-evidence`, then run:
+
+    renode-test --results-dir build/runtime-combined-results simulation/providers/runtime-lockstep/combined.robot
+
+Retain both ELF hashes, provider versions and binary digests, exact source,
+all logs and Robot output. Native SDK compilation and combined execution
+are NOT RUN at authoring. A host test of the guest transform is not evidence
+of three-provider execution. No physical or product acceptance is inferred.

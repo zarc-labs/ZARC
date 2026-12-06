@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
+#include <stdlib.h>
+#include <sys/resource.h>
 static int selftest(void) {
     struct zarc_qg_state s={0}; uint8_t in[ZARC_QG_PACKET]={0},out[ZARC_QG_PACKET];
     in[0]='G'; in[1]=1; assert(!zarc_qg_apply(&s,in,out) && out[0]=='E' && !s.time);
@@ -19,11 +21,24 @@ static int selftest(void) {
 }
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"selftest")) return selftest();
+    if (argc==2 && !strcmp(argv[1],"limits")) {
+        struct rlimit limit;
+        if (getrlimit(RLIMIT_AS,&limit) || limit.rlim_cur!=64u*1024u*1024u || limit.rlim_max!=limit.rlim_cur ||
+            getrlimit(RLIMIT_STACK,&limit) || limit.rlim_cur!=1024u*1024u ||
+            getrlimit(RLIMIT_CPU,&limit) || limit.rlim_cur!=2 ||
+            getrlimit(RLIMIT_NOFILE,&limit) || limit.rlim_cur!=32 ||
+            getrlimit(RLIMIT_FSIZE,&limit) || limit.rlim_cur!=4096 ||
+            getrlimit(RLIMIT_CORE,&limit) || limit.rlim_cur!=0) return 1;
+        volatile size_t size=128u*1024u*1024u;
+        void *allocation=malloc(size);
+        if (allocation) { free(allocation); return 1; }
+    }
     struct zarc_qg_state s={0}; uint8_t in[ZARC_QG_PACKET],out[ZARC_QG_PACKET];
     int bad=argc==2 && !strcmp(argv[1],"bad");
     int hang=argc==2 && !strcmp(argv[1],"hang");
     if (fwrite(ZARC_QG_READY,1,4,stdout)!=4 || fflush(stdout)) return 1;
     while (fread(in,1,sizeof in,stdin)==sizeof in) {
+        if (argc==2 && !strcmp(argv[1],"cpu") && in[0]=='G') { volatile unsigned x=0; for (;;) ++x; }
         if (hang && in[0]=='G') { while (fgetc(stdin)!=EOF) {} return 1; }
         zarc_qg_apply(&s,in,out);
         if (bad && in[0]=='G') out[0]='E';

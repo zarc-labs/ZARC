@@ -4,6 +4,7 @@
 #include <iostream>
 using namespace zarc;
 struct Peer : Provider {
+    std::uint32_t capabilities() const noexcept override { return cap_all; }
     bool configure(std::uint32_t,std::uint64_t) noexcept override { return true; }
     bool initialize() noexcept override { return true; }
     bool receive(const Message&) noexcept override { return true; }

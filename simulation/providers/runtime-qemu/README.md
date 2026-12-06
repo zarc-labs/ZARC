@@ -36,3 +36,15 @@ Retain source, toolchain, QEMU version/digest, ELF and test log; apply a
 campaign timeout. Native QEMU compilation and execution are NOT RUN at
 authoring; host subprocess tests are not native emulator evidence. No product
 acceptance or physical qualification claim.
+
+## Selected host process budget
+
+An optional all-fields Linux process profile admits a child only after the parent
+sets hard and soft RLIMIT_AS, STACK, CPU, NOFILE and FSIZE before exec. Core dumps
+are disabled even without the optional profile. Invalid or unapplied limits refuse
+startup. After reap, the owner can inspect max RSS, user/system CPU microseconds
+and wait status. The host regression verifies actual limits in a child, an
+over-budget allocation refusal and kernel CPU-limit termination. This is a
+per-process profile, not cgroup aggregate, device, syscall, DMA, or malicious-code
+isolation; inherited file descriptors and descendants are outside its claims.
+Choose actual QEMU budgets only after measuring the pinned binary and workload.

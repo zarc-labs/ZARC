@@ -5,6 +5,7 @@
 #include <thread>
 using namespace zarc;
 struct Peer : Provider {
+    std::uint32_t capabilities() const noexcept override { return cap_all; }
     std::array<Message,64> seen{};
     std::size_t n{};
     std::uint64_t time{};
@@ -122,4 +123,32 @@ int main() {
     release=true; worker.join();
     assert(overdue && monitor.health().deadline_misses==1 && !monitor.health().callback_active);
     assert(monitor.shutdown()==Result::ok);
+    struct ClockOnly : Peer {
+        std::uint32_t capabilities() const noexcept override { return cap_step; }
+    } clock;
+    Execution restricted({2,3,3});
+    assert(restricted.add(1,1,clock)==Result::unavailable);
+    assert(restricted.set_policy({cap_step,true,true})==Result::ok);
+    assert(restricted.add(1,1,clock,nullptr,0,1)==Result::ok);
+    assert(restricted.add(2,2,b,nullptr,0,3)==Result::full);
+    assert(restricted.add(2,2,b,nullptr,0,2)==Result::ok);
+    assert(restricted.allow_route(1,2,1)==Result::unavailable);
+    assert(restricted.allow_route(2,2,2)==Result::ok);
+    ProviderInfo info{}; assert(restricted.discover(1,info)==Result::ok && info.capabilities==cap_step && !info.available);
+    assert(restricted.start()==Result::ok && restricted.discover(1,info)==Result::ok && info.available);
+    assert(restricted.reset()==Result::unavailable && restricted.health().state==State::ready);
+    assert(restricted.submit(2,2,{1,1,2,1,3})==Result::unavailable);
+    assert(restricted.submit(2,2,{1,1,2,2,3})==Result::ok);
+    assert(restricted.advance(1)==Result::ok && restricted.shutdown()==Result::ok);
+    Execution routes({2,3,3});
+    assert(routes.set_policy({cap_all,true,true})==Result::ok);
+    assert(routes.add(1,1,a,nullptr,0,2)==Result::ok && routes.add(2,2,b,nullptr,0,1)==Result::ok);
+    assert(routes.allow_route(1,2,1)==Result::ok && routes.allow_route(2,1,2)==Result::ok);
+    assert(routes.start()==Result::ok);
+    assert(routes.submit(1,1,{1,1,1,1,5})==Result::denied);
+    assert(routes.submit(1,1,{1,1,1,2,6})==Result::ok);
+    assert(routes.submit(1,1,{2,2,1,2,7})==Result::ok);
+    assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
+    assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
+    assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
 }

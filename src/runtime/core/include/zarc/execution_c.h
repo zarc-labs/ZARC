@@ -45,12 +45,21 @@ struct zarc_exec_progress {
     uint64_t active_callback_ns;
     int callback_active, callback_overdue;
 };
+struct zarc_exec_provider_info {
+    uint32_t id, capabilities, abi;
+    uint64_t resources;
+    size_t queue_limit;
+    int available;
+};
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
 int zarc_exec_destroy(zarc_exec *); /* refuses until stopped */
 int zarc_exec_register(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_callbacks *,
                        const uint32_t *, size_t, size_t);
+int zarc_exec_set_policy(zarc_exec *, uint32_t required, int explicit_routes, int reserved_queues);
+int zarc_exec_allow_route(zarc_exec *, uint32_t, uint32_t, uint64_t);
+int zarc_exec_discover(zarc_exec *, uint32_t, struct zarc_exec_provider_info *);
 int zarc_exec_start(zarc_exec *);
 int zarc_exec_submit(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_message *);
 int zarc_exec_submit_wire(zarc_exec *, uint32_t, uint64_t, const uint8_t *, size_t);
