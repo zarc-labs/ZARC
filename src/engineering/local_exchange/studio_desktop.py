@@ -610,6 +610,7 @@ class Desktop:
         self.display(self.update_session_state())
 
     def monitor_capture(self):
+        self.current_project()
         capture, variant, mode = self.required(self.session_capture, self.session_variant, self.capture_mode)
         if mode not in ("recorded", "live"):
             raise ValueError("Unsupported capture mode")
@@ -782,8 +783,14 @@ class Desktop:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
-    import tkinter as tk
-    window = tk.Tk()
+    try:
+        import tkinter as tk
+    except ImportError as error:
+        parser.exit(2, f"Studio requires Python Tk: {error}\\n")
+    try:
+        window = tk.Tk()
+    except tk.TclError as error:
+        parser.exit(2, f"Studio requires an available graphical display: {error}\\n")
     Desktop(window, studio.ROOT)
     window.mainloop()
 
