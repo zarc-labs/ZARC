@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence
+from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence, studio_page
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -31,6 +31,7 @@ MAIN_PAGES = [
     ("evolution.html", overview_pages.evolution),
     ("roadmap.html", overview_pages.roadmap),
     ("prototype.html", prototype_plan.prototype),
+    ("engineering-studio.html", studio_page.studio),
     ("requirements.html", overview_pages.requirements_index),
     ("needs.html", overview_pages.needs_index),
     ("clauses.html", overview_pages.clauses_index),
@@ -70,6 +71,7 @@ DOWNLOADS = [
     (ROOT / "website/executive.js", "executive.js"),
     (ROOT / "website/experience.js", "experience.js"),
     (ROOT / "website/lab.js", "lab.js"),
+    (ROOT / "website/studio.js", "studio.js"),
     (ROOT / "website/vendor/three.min.js", "vendor/three.min.js"),
     (ROOT / "website/vendor/gltf-loader.min.js", "vendor/gltf-loader.min.js"),
     (ROOT / "website/vendor/three-license.txt", "vendor/three-license.txt"),
