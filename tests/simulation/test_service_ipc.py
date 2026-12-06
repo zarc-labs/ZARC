@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: MIT
+import multiprocessing as mp
+from importlib.metadata import PackageNotFoundError
+from pathlib import Path
+import socket
+import struct
+import tempfile
+import unittest
+from engineering.simulation.service_ipc import LocalAdapter, serve, MAX_EVENTS, MAX_SUBSCRIPTIONS, MAX_FRAME, MAX_SERVICES, Registry, receive, GrpcAdapter, serve_grpc, grpc_dependencies
+
+
+@unittest.skipUnless(hasattr(socket, 'AF_UNIX'), 'Unix sockets unavailable')
+class ServiceIPC(unittest.TestCase):
+    def test_registry_bounds(self):
+        registry = Registry()
+        for i in range(MAX_SERVICES):
+            registry.run(dict(wire=1, epoch=1, op='register', service=f's{i}', major=1, minor=0))
+        for service in ('s0', 'overflow'):
+            with self.assertRaises(ValueError):
+                registry.run(dict(wire=1, epoch=1, op='register', service=service, major=1, minor=0))
+        self.assertEqual(len(registry.services), MAX_SERVICES)
+        registry.run(dict(wire=1, epoch=1, op='advance', tick=5))
+        with self.assertRaises(ValueError):
+            registry.run(dict(wire=1, epoch=1, op='advance', tick=4))
+        self.assertEqual(registry.tick, 5)
+
+    def test_independent_process_service_lifecycle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / 'service.sock')
+            ctx = mp.get_context('spawn')
+            ready = ctx.Event()
+            server = ctx.Process(target=serve, args=(path, ready, 49))
+            server.start()
+            try:
+                self.assertTrue(ready.wait(5))
+                provider, consumer = LocalAdapter(path), LocalAdapter(path)
+                self.assertTrue(provider.reconnect()['ok'])
+                self.assertTrue(consumer.reconnect()['ok'])
+                spec = dict(service='speed', major=1, minor=2)
+                self.assertTrue(provider.request('register', **spec)['ok'])
+                self.assertEqual(consumer.request('discover')['services'], [spec])
+                self.assertFalse(consumer.request('call', **{**spec, 'major': 2}, method='echo', value=7)['ok'])
+                self.assertEqual(consumer.request('call', **{**spec, 'minor': 1}, method='echo', value=7)['value'], 7)
+                sub = consumer.request('subscribe', **spec, ttl=4)['subscription']
+                self.assertTrue(provider.request('advance', tick=2)['ok'])
+                for i in range(MAX_EVENTS + 1):
+                    self.assertTrue(provider.request('publish', **spec, value=i)['ok'])
+                poll = consumer.request('poll', subscription=sub)
+                self.assertTrue(poll['gap'])
+                self.assertEqual([e['value'] for e in poll['events']], list(range(1, MAX_EVENTS + 1)))
+                self.assertEqual(poll['events'][-1]['stamp'], dict(domain='fixture-logical-tick', epoch=1, tick=2, sequence=9))
+                self.assertTrue(provider.request('advance', tick=4)['ok'])
+                self.assertFalse(consumer.request('poll', subscription=sub)['ok'])
+                subs = [consumer.request('subscribe', **spec, ttl=5)['subscription'] for _ in range(MAX_SUBSCRIPTIONS)]
+                self.assertFalse(consumer.request('subscribe', **spec, ttl=5)['ok'])
+                self.assertTrue(consumer.request('unsubscribe', subscription=subs[0])['ok'])
+                self.assertTrue(provider.request('unregister', service='speed')['ok'])
+                self.assertFalse(consumer.request('poll', subscription=subs[1])['ok'])
+                self.assertTrue(provider.request('reset')['ok'])
+                self.assertFalse(consumer.request('discover')['ok'])
+                self.assertEqual(consumer.reconnect()['stamp']['epoch'], 2)
+                self.assertEqual(consumer.request('discover')['services'], [])
+                self.assertFalse(consumer.request('advance', tick=-1)['ok'])
+                # Independently encoded invalid wire frames, then a valid request.
+                for raw in (struct.pack('!I', MAX_FRAME + 1), b'\x00\x00\x00\x0b{"wire": 2}'):
+                    with socket.socket(socket.AF_UNIX) as peer:
+                        peer.settimeout(3)
+                        peer.connect(path)
+                        peer.sendall(raw)
+                        self.assertFalse(receive(peer)['ok'])
+                # Explicitly exhaust the finite fixture request budget.
+                for _ in range(2):
+                    self.assertTrue(consumer.request('discover')['ok'])
+                server.join(6)
+                self.assertEqual(server.exitcode, 0)
+            finally:
+                if server.is_alive():
+                    server.terminate()
+                server.join(3)
+
+
+class GrpcService(unittest.TestCase):
+    def test_independent_grpc_endpoint(self):
+        try:
+            grpc_dependencies()
+        except (ImportError, PackageNotFoundError, RuntimeError) as exc:
+            self.skipTest(str(exc))
+        ctx = mp.get_context('spawn')
+        ready, send = ctx.Pipe(duplex=False)
+        stop = ctx.Event()
+        server = ctx.Process(target=serve_grpc, args=(send, stop))
+        server.start()
+        send.close()
+        try:
+            self.assertTrue(ready.poll(10))
+            port = ready.recv()
+            producer, consumer = GrpcAdapter(port), GrpcAdapter(port)
+            producer.reconnect()
+            consumer.reconnect()
+            spec = dict(service='speed', major=1, minor=0)
+            self.assertTrue(producer.request('register', **spec)['ok'])
+            self.assertEqual(consumer.request('discover')['services'], [spec])
+            self.assertEqual(consumer.request('call', **spec, method='echo', value=42)['value'], 42)
+            sub = consumer.request('subscribe', **spec, ttl=3)['subscription']
+            self.assertTrue(producer.request('advance', tick=2)['ok'])
+            self.assertTrue(producer.request('publish', **spec, value=42)['ok'])
+            event, = consumer.request('poll', subscription=sub)['events']
+            self.assertEqual(event['value'], 42)
+            self.assertEqual(event['stamp']['tick'], 2)
+            self.assertTrue(producer.request('reset')['ok'])
+            self.assertFalse(consumer.request('discover')['ok'])
+            self.assertEqual(consumer.reconnect()['stamp']['epoch'], 2)
+        finally:
+            ready.close()
+            stop.set()
+            server.join(6)
+            if server.is_alive():
+                server.terminate()
+                server.join(3)
+        self.assertEqual(server.exitcode, 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

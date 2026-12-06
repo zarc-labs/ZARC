@@ -1,0 +1,205 @@
+"""Scoped state and real local stream regression."""
+import socket
+import unittest
+from engineering.simulation import typed_observation as wire
+from engineering.simulation.observation_receiver import Clock, Receiver, ReceiverError, Route, frame, receive_frame
+
+
+def record(producer="A", epoch=1, generation=0, tick=10, quality=1, value=42):
+    return dict(version=1, producer=producer, epoch=epoch, generation=generation, tick=tick, quality=quality, value=value)
+
+
+def clock(producer="A", sync=1, offset=0, uncertainty=0):
+    return Clock(producer, "host", sync, offset, uncertainty)
+
+
+class ObservationReceiverTests(unittest.TestCase):
+    def setUp(self):
+        self.r = Receiver([Route("a", "A", "A", "json", 10), Route("b", "B", "B", "cbor", 10)])
+        self.r.advance(10)
+        self.r.open("a", 1, 1, clock())
+        self.r.open("b", 1, 1, clock("B"))
+
+    def send(self, kind="snapshot", link="a", session=1, **fields):
+        producer, binding = ("A", "json") if link == "a" else ("B", "cbor")
+        return self.r.receive(link, session, kind, wire.encode(record(producer=producer, **fields), binding))
+
+    def test_epoch_session_and_link_isolation(self):
+        self.send(); self.send(link="b")
+        self.r.close("a", 1)
+        self.assertEqual(self.r.view("a")["status"], "LINK_DOWN")
+        self.assertIsNone(self.r.view("a")["value"])
+        self.assertEqual(self.r.view("b")["value"], 42)
+        self.r.open("a", 2, 1, clock(sync=2))
+        with self.assertRaises(ReceiverError):
+            self.send(session=1)
+        self.assertEqual(self.r.view("a")["status"], "SNAPSHOT_REQUIRED")
+        self.send(session=2)
+        self.assertEqual(self.r.view("a")["value"], 42)
+        self.r.close("a", 2)
+        self.r.open("a", 3, 2, clock(sync=3))
+        with self.assertRaises(ReceiverError):
+            self.send(session=3, epoch=1)
+        self.send(session=3, epoch=2, generation=0, value=5)
+        self.assertEqual(self.r.view("a")["value"], 5)
+        self.r.close("a", 3)
+        with self.assertRaises(ReceiverError):
+            self.r.open("a", 4, 1, clock(sync=4))
+
+    def test_gap_and_snapshot_handover(self):
+        self.assertEqual(self.send("event", generation=2), "SNAPSHOT_REQUIRED")
+        self.assertIsNone(self.r.view("a")["value"])
+        with self.assertRaises(ReceiverError):
+            self.send(generation=1)
+        self.send(generation=2)
+        self.assertEqual(self.send("event", generation=3), "ACCEPTED")
+        self.assertEqual(self.send("event", generation=3), "DUPLICATE")
+        self.assertEqual(self.send("event", generation=5), "SNAPSHOT_REQUIRED")
+        with self.assertRaises(ReceiverError):
+            self.send(generation=4)
+        self.send(generation=5)
+        self.assertEqual(self.r.view("a")["value"], 42)
+        with self.assertRaises(ReceiverError):
+            self.send("event", generation=5, value=999, tick=9)
+        self.assertEqual(self.r.view("a")["status"], "SNAPSHOT_REQUIRED")
+        with self.assertRaises(ReceiverError):
+            self.send(generation=5)
+        self.send(generation=6)
+        self.assertEqual(self.r.view("a")["value"], 42)
+
+    def test_age_uncertainty_quality_and_no_duplicate_refresh(self):
+        self.send()
+        self.r.advance(20)
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+        self.r.advance(21)
+        self.send("event")
+        self.assertEqual(self.r.view("a")["status"], "STALE")
+        self.r.set_clock("a", 1, clock(sync=2, offset=10, uncertainty=2))
+        self.send()
+        self.assertEqual(self.r.view("a")["status"], "TIME_UNCERTAIN")
+        self.r.advance(22)
+        self.assertEqual(self.r.view("a")["age_interval"], (0, 4))
+        self.assertEqual(self.r.view("a")["status"], "TIME_UNCERTAIN")
+        self.send()
+        self.assertEqual(self.r.view("a")["arrival_age_interval"], (0, 4))
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+        self.send("event", generation=1, quality=0)
+        self.assertEqual(self.r.view("a")["status"], "UNKNOWN_QUALITY")
+        self.send("event", generation=2, quality=2)
+        self.assertEqual(self.r.view("a")["status"], "INVALID_QUALITY")
+        self.assertIsNone(self.r.view("a")["value"])
+        self.r.lose_clock("a", 1)
+        self.assertEqual(self.r.view("a")["status"], "UNSYNCHRONIZED")
+        with self.assertRaises(ReceiverError):
+            self.r.set_clock("a", 1, clock(sync=2))
+        self.r.set_clock("a", 1, clock(sync=3))
+        self.assertEqual(self.r.view("a")["status"], "SNAPSHOT_REQUIRED")
+
+    def test_invalid_input_does_not_mutate_observation(self):
+        self.send()
+        old = self.r.view("a")
+        for bad in (b"{}", b"x" * 513, wire.encode(record(producer="B"), "json")):
+            with self.assertRaises(ValueError):
+                self.r.receive("a", 1, "event", bad)
+            self.assertEqual(self.r.view("a"), old)
+        with self.assertRaises(ReceiverError):
+            self.r.advance(9)
+        with self.assertRaises(ReceiverError):
+            self.r.set_clock("a", 1, clock("B", 2))
+        self.assertEqual(self.r.view("a"), old)
+        with self.assertRaises(ReceiverError):
+            self.send("event", generation=1, tick=9)
+        self.assertEqual(self.r.view("a"), old)
+
+    def test_capacity_and_configuration(self):
+        with self.assertRaises(ReceiverError):
+            Receiver([])
+        routes = [Route(str(i), str(i), str(i), "json", 1) for i in range(17)]
+        Receiver(routes[:16])
+        for bad in (routes, [routes[0], routes[0]], ["route"]):
+            with self.assertRaises(ReceiverError):
+                Receiver(bad)
+        for bad in (0, True, 2**32):
+            with self.assertRaises(ReceiverError):
+                Route("a", "A", "A", "json", bad)
+        with self.assertRaises(ReceiverError):
+            Clock("A", "host", 1, 2**32, 0)
+        with self.assertRaises(ReceiverError):
+            self.r.view("no-link")
+
+    def test_real_stream_frames_all_bindings(self):
+        bindings = ["json", "cbor"]
+        try:
+            wire.protobuf_class()
+        except ImportError:
+            pass
+        else:
+            bindings.append("protobuf")
+        for binding in bindings:
+            with self.subTest(binding=binding):
+                receiver = Receiver([Route("a", "A", "A", binding, 10)])
+                receiver.advance(10)
+                receiver.open("a", 1, 1, clock())
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    raw = frame("snapshot", wire.encode(record(), binding))
+                    raw += frame("event", wire.encode(record(generation=1, value=43), binding))
+                    tx.sendall(raw)
+                    self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                    self.assertEqual(receiver.view("a")["value"], 42)
+                    self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                    self.assertEqual(receiver.view("a")["value"], 43)
+                    self.assertIsNone(rx.gettimeout())
+
+    def test_stream_failure_and_recovery(self):
+        self.send()
+        for index, bad in enumerate((b"\x01\x02\x01", b"\x01\x00\x04x", b"\x03\x00\x01x", b""), 1):
+            if index > 1:
+                self.r.open("a", index, 1, clock(sync=index))
+                self.send(session=index)
+            tx, rx = socket.socketpair()
+            with tx, rx:
+                tx.sendall(bad)
+                tx.shutdown(socket.SHUT_WR)
+                with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
+                    receive_frame(rx, self.r, "a", index)
+            self.assertEqual(self.r.view("a")["status"], "LINK_DOWN")
+        self.r.open("a", 5, 1, clock(sync=5))
+        tx, rx = socket.socketpair()
+        with tx, rx:
+            with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
+                receive_frame(rx, self.r, "a", 5, timeout=0.01)
+        self.assertIsNone(self.r.view("a")["value"])
+        self.r.open("a", 6, 1, clock(sync=6))
+        self.send(session=6)
+        self.assertEqual(self.r.view("a")["value"], 42)
+
+    def test_application_refusal_does_not_break_framing(self):
+        tx, rx = socket.socketpair()
+        with tx, rx:
+            tx.sendall(frame("snapshot", b"{}") + frame("snapshot", wire.encode(record(), "json")))
+            with self.assertRaises(wire.ObservationError):
+                receive_frame(rx, self.r, "a", 1)
+            self.assertEqual(receive_frame(rx, self.r, "a", 1), "ACCEPTED")
+        self.assertEqual(self.r.view("a")["value"], 42)
+
+    def test_fragmented_stream_and_closed_socket(self):
+        import threading
+        import time
+        tx, rx = socket.socketpair()
+        raw = frame("snapshot", wire.encode(record(), "json"))
+        with tx, rx:
+            def send_fragments():
+                for chunk in (raw[:1], raw[1:3], raw[3:9], raw[9:]):
+                    tx.sendall(chunk)
+                    time.sleep(0.005)
+            worker = threading.Thread(target=send_fragments)
+            worker.start()
+            try:
+                self.assertEqual(receive_frame(rx, self.r, "a", 1), "ACCEPTED")
+            finally:
+                worker.join()
+            self.assertEqual(self.r.view("a")["value"], 42)
+        with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
+            receive_frame(rx, self.r, "a", 1)
+        self.assertEqual(self.r.view("a")["status"], "LINK_DOWN")
