@@ -27,6 +27,14 @@ def studio(site):
         '<input id="studio-import" type="file" accept=".json,application/json"></p>'
         '<p id="studio-status" role="status" aria-live="polite">JavaScript required for project authoring.</p>'
         '<button class="tool" id="studio-download" type="button" disabled>Download project JSON</button>'
+        '<fieldset><legend>Local browser draft</legend>'
+        '<p>Save explicitly in this browser for the exact source revision. Shared computers may expose saved drafts; '
+        'download JSON for a portable backup. Browser storage may be cleared or unavailable.</p>'
+        '<button class="tool" id="studio-new" type="button">New project</button> '
+        '<button class="tool" id="studio-save" type="button">Save draft (replace saved draft)</button> '
+        '<button class="tool" id="studio-restore" type="button">Restore saved draft</button> '
+        '<button class="tool" id="studio-clear" type="button">Clear saved draft</button>'
+        '<p id="studio-storage-status" role="status" aria-live="polite"></p></fieldset>'
         '<pre id="studio-output" aria-label="Project JSON preview"></pre></form>')
     body += section("Project configuration", editor, anchor="project")
     rows = []
@@ -42,7 +50,9 @@ def studio(site):
                     'Then execute <code>python PATH_OUTSIDE_CHECKOUT/launch.py</code>.</p>'
                     f'<p><a href="{REPO}/blob/{e(site.checkout)}/docs/design/local-engineering/studio-desktop.md">Desktop instructions</a> · '
                     '<a href="engineering-evidence.html">Synthetic engineering evidence</a> · '
-                    '<a href="prototype.html">Prototype and native lab plan</a></p>'
+                    '<a href="prototype.html">Prototype and native lab plan</a> · '
+                    '<a href="architecture.html">Architecture and traceability</a> · '
+                    '<a href="requirements.html">Controlled requirements</a></p>'
                     '<p>No live vehicle access, independent conformance, product acceptance or deployment is asserted.</p>',
                     anchor="local")
     return page(site, title="Engineering Studio", description="Local-only VDC native project authoring and Engineering Studio workflow.",
