@@ -164,7 +164,7 @@ def evidence(site):
         ("Detailed design and implementation","Source, configuration and hardware identities"),
         ("Verification","Method, environment, raw observations and result"),
         ("Independent recipient acceptance","Separate accountable decision"),
-    ],vertical=True),"Structural allocation is not approval; all requirement evidence remains NOT RUN.")
+    ],vertical=True),"Structural allocation is not approval; controlled requirement acceptance remains NOT RUN. Scoped development test results are recorded separately.")
     return section("Evidence and independent verification",diagram+bullets(["Bind every evidence item to producing organization, tool version, requirement and verification IDs.","Capture configuration digest, environment, raw observations, artifact digests and result state.","Record validity boundaries, invalidation triggers, disclosure scope and provenance.","Preserve skipped, failed, unavailable, partial and passed execution states independently from recipient acceptance."])+chapter(site,["10-data.md","21-vv-strategy.md","traceability/traceability-report.md"]),anchor="evidence-chain")
 
 def technology(site):
