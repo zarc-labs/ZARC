@@ -143,8 +143,8 @@
       "acceptance_criteria": "Independent benign diagnostic client verifies allowed and refused requests, session expiration and simultaneous client limits.",
       "disposition": "PARTIAL",
       "finding": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-016",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -165,7 +165,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
       },
@@ -191,8 +191,8 @@
       "acceptance_criteria": "For the selected engineering contract, compare the pinned native reference peer and the independent external peer over their documented common subset. Publish per-peer supported, untested and incompatible behavior. Two test fixtures maintained by one implementation may support a test plan but cannot establish independent implementation.",
       "disposition": "PARTIAL",
       "finding": "Local versioned fixture reports distinguish data semantics, unsupported fields and untested peer dimensions. No pinned native-versus-independent external peer comparison or protocol conformance established.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-034",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -211,7 +211,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
         "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
       },
@@ -237,8 +237,8 @@
       "acceptance_criteria": "Report correct, distinct verdicts for fixtures including compatible data with an incompatible runtime, unsupported fields and an unverified target. The report identifies the dimension, configuration, evidence identifier and verdict; no aggregate PASS is allowed where a dimension is FAIL, BLOCKED or NOT RUN.",
       "disposition": "PARTIAL",
       "finding": "Local fixture preserves separate compatibility dimensions and prevents aggregate PASS when other dimensions are untested or fields are unavailable. Mixed incompatible runtime cases, per-dimension evidence identifiers and approved applicability remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-R3-CO-05",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -257,7 +257,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
         "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
       },
@@ -331,8 +331,8 @@
       "acceptance_criteria": "For H1 demonstrate one authorized supplier evidence exchange, named IP and license boundaries, no disclosure outside approved scope, and trace to recipient decision. For a multi-customer deployment claim, separately build two controlled variants from common core without cross-customer data. Customer contractual acceptance uses the selected ZARC-SUP-017 allocation.",
       "disposition": "PARTIAL",
       "finding": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-011",
         "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
@@ -351,7 +351,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/design/local-engineering/DD-002-detailed-software-design.md": "d15dd7549c04a43e14869b9d13d5f3249980cc8f",
+        "docs/design/local-engineering/DD-002-detailed-software-design.md": "9944b103149cded99cad70cfa06e7a35429f706a",
         "src/engineering/local_exchange/permissions.py": "9d29738752ed91aa48fbc38201efdbef9b26f35a",
         "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f"
       },
@@ -377,8 +377,8 @@
       "acceptance_criteria": "Pinned AAOS property fixtures cover readiness and unavailable status. Record the pinned AAOS release or source revision, VHAL backend and interface revision, property IDs, access modes and availability states used by the fixtures. Exercise declared unavailable behavior and reject unsupported properties explicitly.",
       "disposition": "PARTIAL",
       "finding": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status; rejects unsupported property and release. Power/readiness mappings, admitted VHAL backend/interface and native peer verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-HOST-004",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -398,7 +398,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/vhal_observation.py": "90bc159075af013bac307681c4ed73441b91681d",
         "tests/platform/test_vhal_observation.py": "cf4655494e3d1eddc4e3ed5525b971011d303980"
       },
@@ -515,8 +515,8 @@
       "acceptance_criteria": "Use pinned synthetic or licensed fixtures, e.g. DBC, LDF, authorized ARXML or diagnostic descriptions for the selected format. Compare supported identifiers, types, units, scaling, directions, initial/invalid values and versions to expected output; ambiguous or unsupported mappings are explicitly reported and block unattended admission. Rights and version limitations recorded.",
       "disposition": "PARTIAL",
       "finding": "Bounded read-only ARXML package and selected element-name inventory reports unsupported elements and source digest; duplicate and invalid inputs refused. Full authorized semantic migration, validated native configuration output, reference and property semantics, rights and version review remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
+      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-006",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -535,7 +535,7 @@
         ]
       },
       "reviewed_files": {
-        "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/arxml_inventory.py": "9f7ad98b39d439ac7cd3b20b964683e3beda385e",
         "tests/platform/test_arxml_inventory.py": "672fbd86319671997721b742814a436fee1e4c1c"
       },
