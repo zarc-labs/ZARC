@@ -60,11 +60,11 @@ class PackageIntegrityTests(unittest.TestCase):
         args[1].append(("other", "b" * 64))
         self.assertIn("SCHEMA_CORRESPONDENCE", self.codes(args))
 
-    def test_evidence_identity_and_artifact_binding(self):
+    def test_evidence_identity_and_package_item_binding(self):
         args = fixture()
         args[0]["evidence"].append({"evidence_id": "EVD-TEST", "artifact_id": "absent", "claimed": False})
         self.assertIn("EVIDENCE_ID_DUPLICATE", self.codes(args))
-        self.assertIn("EVIDENCE_ARTIFACT_UNRESOLVED", self.codes(args))
+        self.assertIn("EVIDENCE_SOURCE_UNRESOLVED", self.codes(args))
 
     def test_conformance_artifact_binding(self):
         args = fixture()
