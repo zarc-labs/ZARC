@@ -1,0 +1,93 @@
+"""Synthetic fixture event manager regression tests."""
+# SPDX-License-Identifier: MIT
+import unittest
+from engineering.simulation.diagnostic_events import EventManager, EventPolicy, MAX_COUNT
+
+
+class DiagnosticEventsTests(unittest.TestCase):
+    def setUp(self):
+        self.code = "FIXTURE_LIGHT"
+        self.manager = EventManager([EventPolicy(self.code, 2, 2, 2, 10)],
+                                    {"lamp_indicator": [self.code], "independent": []})
+
+    def sample(self, now, failed, **conditions):
+        return self.manager.sample(self.code, now=now, failed=failed, measurement=7, **conditions)
+
+    def test_debounce_freeze_and_aging(self):
+        self.assertEqual(self.sample(1, True)["status"], "PENDING")
+        event = self.sample(2, True)
+        self.assertEqual(event["status"], "CONFIRMED")
+        self.assertEqual(event["occurrences"], 1)
+        self.assertEqual(event["freeze_frame"], {"fixture_time_ms": 2, "measurement": 7})
+        self.assertEqual(self.sample(3, True)["occurrences"], 1)
+        self.assertEqual(self.sample(4, False)["status"], "CONFIRMED")
+        self.assertEqual(self.sample(5, False)["status"], "PASSED")
+        self.assertTrue(self.sample(6, False)["freeze_frame"] is None)
+        self.assertEqual(self.sample(7, True)["status"], "PENDING")
+        self.assertEqual(self.sample(8, True)["occurrences"], 2)
+
+    def test_enable_and_storage(self):
+        self.sample(1, True, storage=False)
+        event = self.sample(2, True, storage=False)
+        self.assertEqual(event["status"], "CONFIRMED")
+        self.assertEqual(event["measured"], "FAILED")
+        self.assertFalse(event["stored"])
+        self.assertTrue(self.sample(3, True)["stored"])
+        event = self.sample(4, True, enabled=False, storage=False)
+        self.assertEqual(event["measured"], "FAILED")
+        self.assertEqual(event["status"], "UNKNOWN")
+        self.assertTrue(event["stored"])
+
+    def test_availability_stale_unknown_and_reset(self):
+        self.assertEqual(self.manager.observe(0)["availability"]["lamp_indicator"], "UNKNOWN")
+        self.sample(1, True)
+        self.sample(2, True)
+        state = self.manager.observe(3)
+        self.assertEqual(state["availability"], {"lamp_indicator": "INHIBITED", "independent": "AVAILABLE"})
+        self.assertEqual(self.manager.observe(12)["availability"]["lamp_indicator"], "UNKNOWN")
+        self.assertEqual(self.sample(13, None)["status"], "UNKNOWN")
+        reset = self.manager.reset(14)
+        self.assertEqual(reset["persistence"], "EXPLICIT_SNAPSHOT_ONLY")
+        self.assertEqual(reset["events"][self.code]["occurrences"], 0)
+
+    def test_refusals_and_copy(self):
+        self.sample(1, True)
+        for now in (0, 1):
+            with self.assertRaises(ValueError):
+                self.sample(now, True)
+        with self.assertRaises(ValueError):
+            self.manager.sample("REAL_CODE", failed=True, now=2, measurement=0)
+        with self.assertRaises(ValueError):
+            EventPolicy("P0001", 1, 1, 1, 1)
+        result = self.manager.observe(2)
+        result["events"][self.code]["status"] = "PASSED"
+        self.assertEqual(self.manager.observe(2)["events"][self.code]["status"], "PENDING")
+
+    def test_bounded_counters(self):
+        manager = EventManager([EventPolicy(self.code, 1, 1, 1, 10)], {})
+        for now in range(MAX_COUNT + 1):
+            event = manager.sample(self.code, now=now, failed=True, measurement=None)
+        self.assertEqual(event["failures"], MAX_COUNT)
+        self.assertEqual(event["occurrences"], 1)
+
+    def test_retention_and_tamper(self):
+        self.sample(1, True)
+        self.sample(2, True)
+        snapshot = self.manager.snapshot(3)
+        with self.assertRaisesRegex(ValueError, "reset required"):
+            self.manager.restore(snapshot["record"], snapshot["sha256"], 4)
+        self.manager.reset(4)
+        bad = self.manager.snapshot(4)["record"]
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            self.manager.restore(bad, snapshot["sha256"], 5)
+        restored = self.manager.restore(snapshot["record"], snapshot["sha256"], 5)
+        self.assertEqual(restored["events"][self.code]["occurrences"], 1)
+        self.assertTrue(restored["events"][self.code]["stored"])
+        self.assertEqual(restored["availability"]["lamp_indicator"], "UNKNOWN")
+        self.assertEqual(self.sample(6, True)["status"], "PENDING")
+        self.assertEqual(self.sample(7, True)["occurrences"], 2)
+
+    def test_stale_gap_restarts_qualification(self):
+        self.sample(1, True)
+        self.assertEqual(self.sample(11, True)["status"], "PENDING")
+        self.assertEqual(self.sample(12, True)["status"], "CONFIRMED")

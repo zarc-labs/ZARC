@@ -1,0 +1,470 @@
+"""Local interactive Engineering Studio; no hosted service or real vehicle access."""
+# SPDX-License-Identifier: MIT
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import queue
+import threading
+import webbrowser
+
+from . import studio_project as studio
+from .engineering_studio import build_preview
+from .one_to_many import FIXTURES, PROFILES, verify_record
+from engineering.simulation.virtual_lab import FunctionalVehicleLab, LIMITS
+from engineering.simulation.diagnostic_session import DiagnosticSessions
+from engineering.simulation.vehicle_presentation import presentation, render
+from engineering.simulation.vehicle_scene import make_scene
+from engineering.simulation.topology import validate_topology
+from engineering.simulation.ecu_resources import measure_bundle
+
+ROLES = ("sensor", "gateway", "body", "observer")
+VARIANTS = ("baseline", "revised")
+RUNS = ("first", "second")
+
+
+def functional_run(configuration, events):
+    """Run bounded logical stimuli, not firmware or physical behavior."""
+    if type(events) is not list or len(events) > 1024:
+        raise ValueError("Expected at most 1024 logical events")
+    lab = FunctionalVehicleLab()
+    lab.configure(configuration)
+    for event in events:
+        if type(event) is not dict or set(event) != {"tick", "ecu", "port", "value"}:
+            raise ValueError("Invalid stimulus fields")
+        lab.schedule(event["tick"], event["ecu"], event["port"], event["value"])
+    lab.start()
+    rows = []
+    while lab.observe()["pending"]:
+        item = lab.step()
+        rows.append({"tick": item["observation"]["tick"], "applied": item["applied"]})
+    final = lab.stop()
+    # Copy the caller-owned input before sealing and retain no per-step full snapshots.
+    configuration = json.loads(studio.canonical(configuration))
+    return studio.seal({"schema": "zarc.studio-functional/1", "configuration": configuration,
+                        "events": rows, "final": final, "native_execution": "NOT RUN",
+                        "acceptance": "NOT RUN", "conformance": "C0"})
+
+
+def native_topology_view(project, root):
+    p = studio.project(project)
+    root = Path(root)
+    if studio.git_head(root) != p["source_commit"]:
+        raise ValueError("Project revision differs from checkout")
+    topology = studio.read(root / "simulation/vehicle/topology-reference.json")
+    coverage = studio.read(root / "simulation/vehicle/coverage-matrix.json")
+    result = validate_topology(topology, coverage)
+    return studio.seal({"schema": "zarc.studio-native-topology/1", "source_commit": p["source_commit"],
+                        "topology": topology, "coverage": coverage, "configuration_check": result,
+                        "native_execution": "NOT RUN", "acceptance": "NOT RUN", "conformance": "C0"})
+
+
+def static_resource_view(project, bundle, pin):
+    p = studio.project(project)
+    if type(pin) is not str or not studio.HASH.fullmatch(pin):
+        raise ValueError("Invalid manifest pin")
+    return measure_bundle(Path(bundle), pin, p["source_commit"])
+
+
+def functional_workspace(value, revision):
+    """Validate a saved logical workspace using the same functional engine."""
+    if type(value) is not dict or set(value) != {"schema", "source_commit", "configuration", "events"}:
+        raise ValueError("Invalid functional workspace fields")
+    if (value["schema"] != "zarc.studio-functional-workspace/1"
+            or type(revision) is not str or not studio.SHA.fullmatch(revision)
+            or value["source_commit"] != revision):
+        raise ValueError("Functional workspace revision or schema mismatch")
+    functional_run(value["configuration"], value["events"])
+    return json.loads(studio.canonical(value))
+
+
+def diagnostic_view(root, capture, variant, pins, policy, principal, role):
+    """Trusted local caller selects a pre-existing policy and digest pins."""
+    policy_data = studio.read(policy)
+    if type(policy_data) is not dict or set(policy_data) != {
+            "grants", "max_sessions", "idle_ms", "lifetime_ms"}:
+        raise ValueError("Invalid trusted local policy fields")
+    root = Path(root)
+    api = DiagnosticSessions(
+        studio.read(root / "simulation/vehicle/topology-reference.json"),
+        studio.read(root / "simulation/vehicle/coverage-matrix.json"),
+        Path(capture), variant, studio.read(pins), **policy_data)
+    token = api.open(principal, role)
+    try:
+        for operation in ("catalog", "inventory", "observations", "events", "availability"):
+            api.request(principal, token, operation)
+        return api.request(principal, token, "export")
+    finally:
+        api.close(principal, token)
+
+
+def twin_view(project, bundle, pin, variant, run):
+    """Use the existing independent-of-UI evidence checker before projection."""
+    p = studio.project(project)
+    if type(pin) is not str or not studio.HASH.fullmatch(pin) or variant not in VARIANTS or run not in RUNS:
+        raise ValueError("Invalid twin selection or manifest pin")
+    data = presentation(Path(bundle), pin)
+    if data["source_commit"] != p["source_commit"]:
+        raise ValueError("Twin evidence belongs to a different project revision")
+    return data, make_scene(data, variant, run)
+
+
+def exchange_view(repeats):
+    """Expose the existing synthetic overview only, not internal recipient packages."""
+    if type(repeats) is not int or not 1 <= repeats <= 10:
+        raise ValueError("Select 1–10 synthetic repetitions")
+    result = build_preview(FIXTURES / "supplier-workspace", PROFILES,
+                           FIXTURES / "cases" / "H0-03.json", repeats)
+    overview = result["overview"]
+    if not verify_record(overview):
+        raise ValueError("Invalid exchange overview digest")
+    record = overview["record"]
+    if (record.get("scope") != "SYNTHETIC_HOST_LOCAL_LOOPBACK"
+            or record.get("acceptance") != "NOT RUN" or record.get("conformance") != "C0"
+            or record.get("reuse_authorized") is not False):
+        raise ValueError("Invalid exchange scope")
+    return overview
+
+
+def write_new(path, value):
+    with Path(path).open("xb") as stream:
+        stream.write(studio.canonical(value) + b"\n")
+
+
+def export_twin(folder, data, scene):
+    folder = Path(folder)
+    page = render(data)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+    write_new(folder / "presentation.json", data)
+    write_new(folder / "scene.gltf", scene)
+    with (folder / "index.html").open("x", encoding="utf-8") as file:
+        file.write(page)
+    return folder / "index.html"
+
+
+class Desktop:
+    def __init__(self, window, root):
+        import tkinter as tk
+        from tkinter import ttk, filedialog, messagebox
+        self.tk, self.ttk, self.dialog, self.message = tk, ttk, filedialog, messagebox
+        self.window, self.root = window, Path(root)
+        self.head = studio.git_head(root)
+        self.pending = queue.Queue()
+        self.busy = False
+        self.last = None
+        window.title("ZARC Engineering Studio — local virtual development")
+        window.geometry("1050x780")
+        window.protocol("WM_DELETE_WINDOW", self.close)
+        ttk.Label(window, text="Local Engineering Studio | Acceptance NOT RUN | C0").pack(pady=8)
+        self.status = tk.StringVar(value="Ready — no native execution performed")
+        ttk.Label(window, textvariable=self.status, wraplength=950).pack(fill="x", padx=12)
+        tabs = ttk.Notebook(window)
+        tabs.pack(fill="both", expand=True, padx=10, pady=8)
+        self.project_tab = self.tab(tabs, "Project and native lab")
+        self.functional_tab = self.tab(tabs, "Functional ECU lab")
+        self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
+        self.twin_tab = self.tab(tabs, "Recorded digital twin")
+        self.exchange_tab = self.tab(tabs, "Supplier exchange")
+        results = self.tab(tabs, "Evidence")
+        self.results = tk.Text(results, wrap="word", state="disabled")
+        scroll = ttk.Scrollbar(results, command=self.results.yview)
+        self.results.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.results.pack(fill="both", expand=True)
+        self.button(results, "Export displayed JSON (new file)", self.save_evidence)
+        self.tabs = tabs
+        self.results_tab = results
+        self.make_project()
+        self.make_functional()
+        self.make_diagnostic()
+        self.make_twin()
+        self.make_exchange()
+
+    def tab(self, tabs, label):
+        frame = self.ttk.Frame(tabs, padding=10)
+        tabs.add(frame, text=label)
+        return frame
+
+    def button(self, parent, label, action):
+        button = self.ttk.Button(parent, text=label, command=lambda: self.guard(action))
+        button.pack(anchor="w", pady=3)
+        return button
+
+    def field(self, parent, label, initial="", options=None, picker=None):
+        row = self.ttk.Frame(parent)
+        row.pack(fill="x", pady=3)
+        self.ttk.Label(row, text=label, width=25).pack(side="left")
+        variable = self.tk.StringVar(value=initial)
+        if options is None:
+            widget = self.ttk.Entry(row, textvariable=variable)
+        else:
+            widget = self.ttk.Combobox(row, textvariable=variable, values=options, state="readonly")
+        widget.pack(side="left", fill="x", expand=True)
+        if picker:
+            def choose():
+                value = self.dialog.askdirectory() if picker == "dir" else self.dialog.askopenfilename()
+                if value:
+                    variable.set(value)
+            self.ttk.Button(row, text="Browse", command=choose).pack(side="left")
+        return variable
+
+    def guard(self, action):
+        if self.busy:
+            self.message.showinfo("Studio", "A local operation is already running.")
+            return
+        try:
+            action()
+        except Exception as error:
+            self.status.set("Refused or failed — no new passing evidence")
+            self.message.showerror("Studio", str(error))
+
+    def background(self, task):
+        self.busy = True
+        self.status.set("Local operation running — wait for actual results")
+        def worker():
+            try:
+                self.pending.put((True, task()))
+            except Exception as error:
+                self.pending.put((False, str(error)))
+        threading.Thread(target=worker, daemon=False).start()
+        self.window.after(100, self.poll)
+
+    def poll(self):
+        try:
+            ok, value = self.pending.get_nowait()
+        except queue.Empty:
+            self.window.after(100, self.poll)
+            return
+        self.busy = False
+        if ok:
+            self.display(value)
+        else:
+            self.status.set("Refused or failed — no new passing evidence")
+            self.message.showerror("Studio", value)
+
+    def display(self, value):
+        self.last = value
+        self.results.configure(state="normal")
+        self.results.delete("1.0", "end")
+        self.results.insert("1.0", json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False))
+        self.results.configure(state="disabled")
+        self.tabs.select(self.results_tab)
+        record = value.get("record", value)
+        self.status.set("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
+                        + " | Acceptance NOT RUN")
+
+    def save_evidence(self):
+        if self.last is None:
+            raise ValueError("No displayed evidence")
+        filename = self.dialog.asksaveasfilename(defaultextension=".json")
+        if filename:
+            write_new(filename, self.last)
+
+    def make_project(self):
+        frame = self.project_tab
+        self.name = self.field(frame, "Project name", "Vehicle lab")
+        self.timeout = self.field(frame, "Command timeout (seconds)", "1800")
+        self.ttk.Label(frame, text="Checkout revision: " + self.head).pack(anchor="w")
+        self.ttk.Label(frame, text="Choose native lab cases (fixed fixture catalog)").pack(anchor="w")
+        self.cases = self.tk.Listbox(frame, selectmode="multiple", exportselection=False, height=6)
+        for case in studio.CASES:
+            self.cases.insert("end", case)
+        self.cases.selection_set(0)
+        self.cases.pack(fill="x")
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, fn in (("Open project", self.open_project), ("Save new project", self.save_project),
+                          ("Plan", lambda: self.display(studio.plan(self.current_project())))):
+            self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=4)
+        self.workspace = self.field(frame, "Zephyr workspace", picker="dir")
+        self.renode = self.field(frame, "Renode distribution", picker="dir")
+        self.sdk = self.field(frame, "Zephyr SDK", picker="dir")
+        self.output = self.field(frame, "New native output directory")
+        self.button(frame, "Inspect reference ECU topology and capabilities", self.run_topology)
+        self.button(frame, "Run selected native cases", self.run_native)
+        self.button(frame, "Inspect existing native output", self.inspect_native)
+
+    def current_project(self):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        return studio.project({"schema": studio.SCHEMA, "name": self.name.get(),
+                               "source_commit": self.head, "timeout": int(self.timeout.get()),
+                               "cases": [self.cases.get(i) for i in self.cases.curselection()]})
+
+    def open_project(self):
+        filename = self.dialog.askopenfilename(filetypes=[("JSON", "*.json")])
+        if not filename:
+            return
+        p = studio.project(studio.read(filename))
+        if p["source_commit"] != self.head:
+            raise ValueError("Project revision differs from checkout")
+        # Catalog order is explicit; do not silently reorder imported plans.
+        ordered = [case for case in studio.CASES if case in p["cases"]]
+        if ordered != p["cases"]:
+            raise ValueError("Desktop supports projects in catalog order; use CLI for custom order")
+        self.name.set(p["name"])
+        self.timeout.set(str(p["timeout"]))
+        self.cases.selection_clear(0, "end")
+        for i, case in enumerate(studio.CASES):
+            if case in p["cases"]:
+                self.cases.selection_set(i)
+
+    def save_project(self):
+        p = self.current_project()
+        filename = self.dialog.asksaveasfilename(defaultextension=".json")
+        if filename:
+            write_new(filename, p)
+
+    def required(self, *variables):
+        values = [variable.get().strip() for variable in variables]
+        if not all(values):
+            raise ValueError("Fill all required local paths and selections")
+        return values
+
+    def run_native(self):
+        p = self.current_project()
+        output, workspace, renode, sdk = self.required(self.output, self.workspace, self.renode, self.sdk)
+        if self.message.askyesno("Native SIL", "Run selected local native builds and tests? No physical target."):
+            self.background(lambda: studio.execute(p, self.root, output, workspace, renode, sdk))
+
+    def run_topology(self):
+        p = self.current_project()
+        self.background(lambda: native_topology_view(p, self.root))
+
+    def inspect_native(self):
+        p = self.current_project()
+        output, = self.required(self.output)
+        self.background(lambda: studio.verify_native(p, output, self.root))
+
+    def make_functional(self):
+        frame = self.functional_tab
+        self.ttk.Label(frame, text="Editable logical ECU allocation — no CPU emulation").pack(anchor="w")
+        self.configuration = self.tk.Text(frame, height=9)
+        self.configuration.insert("1.0", json.dumps([{"id": "body", "isa": "arm",
+            "memory_bytes": 65536, "peripherals": {"lamp": "gpio"}}], indent=2))
+        self.configuration.pack(fill="both", expand=True)
+        self.ttk.Label(frame, text="Logical stimuli (supported types: " + ", ".join(LIMITS) + ")").pack(anchor="w")
+        self.events = self.tk.Text(frame, height=8)
+        self.events.insert("1.0", json.dumps([{"tick": 1, "ecu": "body", "port": "lamp", "value": 1}], indent=2))
+        self.events.pack(fill="both", expand=True)
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, fn in (("Open workspace", self.open_functional), ("Save new workspace", self.save_functional)):
+            self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=4)
+        self.button(frame, "Run functional model", self.run_functional)
+
+    def functional_input(self):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        return {"schema": "zarc.studio-functional-workspace/1", "source_commit": self.head,
+                "configuration": json.loads(self.configuration.get("1.0", "end")),
+                "events": json.loads(self.events.get("1.0", "end"))}
+
+    def save_functional(self):
+        value = functional_workspace(self.functional_input(), self.head)
+        filename = self.dialog.asksaveasfilename(defaultextension=".json")
+        if filename:
+            write_new(filename, value)
+
+    def open_functional(self):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        filename = self.dialog.askopenfilename(filetypes=[("JSON", "*.json")])
+        if not filename:
+            return
+        value = functional_workspace(studio.read(filename), self.head)
+        for widget, field in ((self.configuration, "configuration"), (self.events, "events")):
+            widget.delete("1.0", "end")
+            widget.insert("1.0", json.dumps(value[field], indent=2))
+
+    def run_functional(self):
+        config = json.loads(self.configuration.get("1.0", "end"))
+        events = json.loads(self.events.get("1.0", "end"))
+        self.background(lambda: functional_run(config, events))
+
+    def make_diagnostic(self):
+        frame = self.diagnostic_tab
+        self.ttk.Label(frame, text="Historical capture only; policy and pins must come from trusted local inputs.",
+                       wraplength=850).pack(anchor="w")
+        self.capture = self.field(frame, "Capture folder", picker="dir")
+        self.pins = self.field(frame, "Trusted capture pins", picker="file")
+        self.policy = self.field(frame, "Trusted local policy", picker="file")
+        self.principal = self.field(frame, "Local principal")
+        self.role = self.field(frame, "ECU role", ROLES[0], ROLES)
+        self.diag_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
+        self.button(frame, "Read scoped diagnostic evidence", self.run_diagnostic)
+
+    def run_diagnostic(self):
+        capture, variant, pins, policy, principal, role = self.required(
+            self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
+        self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
+
+    def make_twin(self):
+        frame = self.twin_tab
+        self.ttk.Label(frame, text="Verified recorded vehicle evidence; no live actuation").pack(anchor="w")
+        self.bundle = self.field(frame, "Evidence package", picker="dir")
+        self.pin = self.field(frame, "Expected manifest SHA-256")
+        self.twin_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
+        self.twin_run = self.field(frame, "Run", RUNS[0], RUNS)
+        self.twin_output = self.field(frame, "New export folder")
+        self.button(frame, "Verify and export twin + glTF", self.run_twin)
+        self.button(frame, "Open exported offline twin", self.open_twin)
+        self.button(frame, "Inspect verified static ECU resources", self.run_resources)
+
+    def run_twin(self):
+        p = self.current_project()
+        bundle, pin, variant, run, output = self.required(
+            self.bundle, self.pin, self.twin_variant, self.twin_run, self.twin_output)
+        def task():
+            data, scene = twin_view(p, bundle, pin, variant, run)
+            export_twin(output, data, scene)
+            return data
+        self.background(task)
+
+    def run_resources(self):
+        p = self.current_project()
+        bundle, pin = self.required(self.bundle, self.pin)
+        self.background(lambda: static_resource_view(p, bundle, pin))
+
+    def open_twin(self):
+        output, = self.required(self.twin_output)
+        # Reverify and compare the actual HTML with the renderer; no arbitrary HTML launch.
+        bundle, pin, variant, run = self.required(self.bundle, self.pin, self.twin_variant, self.twin_run)
+        data, _ = twin_view(self.current_project(), bundle, pin, variant, run)
+        page = Path(output) / "index.html"
+        if page.is_symlink() or not page.is_file() or page.stat().st_size > 10_000_000:
+            raise ValueError("Missing or invalid local twin export")
+        if page.read_text(encoding="utf-8") != render(data):
+            raise ValueError("Twin export changed or does not match verified evidence")
+        webbrowser.open(page.resolve().as_uri())
+
+    def make_exchange(self):
+        frame = self.exchange_tab
+        self.ttk.Label(frame, text="Existing synthetic change-impact and recipient review campaign only.",
+                       wraplength=850).pack(anchor="w")
+        self.repeats = self.field(frame, "Synthetic repetitions", "3")
+        self.button(frame, "Run synthetic exchange overview", self.run_exchange)
+
+    def run_exchange(self):
+        repeats = int(self.repeats.get())
+        self.background(lambda: exchange_view(repeats))
+
+    def close(self):
+        if self.busy:
+            self.message.showinfo("Studio", "Local operation still running; closing is disabled.")
+        else:
+            self.window.destroy()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    import tkinter as tk
+    window = tk.Tk()
+    Desktop(window, studio.ROOT)
+    window.mainloop()
+
+
+if __name__ == "__main__":
+    main()

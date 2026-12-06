@@ -1,0 +1,180 @@
+"""Synthetic, isolated diagnostic event management; never a vehicle control API."""
+# SPDX-License-Identifier: MIT
+from copy import deepcopy
+from dataclasses import asdict, dataclass
+import hashlib
+import json
+import re
+
+MAX_EVENTS = 32
+MAX_COUNT = 65535
+MAX_TIME = 2**53 - 1
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def integer(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+@dataclass(frozen=True)
+class EventPolicy:
+    code: str
+    fail_samples: int
+    pass_samples: int
+    aging_cycles: int
+    stale_ms: int
+
+    def __post_init__(self):
+        require(type(self.code) is str and re.fullmatch(r"FIXTURE_[A-Z0-9_]{1,48}", self.code),
+                "synthetic code required")
+        require(all(integer(x, 1, MAX_COUNT) for x in
+                    (self.fail_samples, self.pass_samples, self.aging_cycles))
+                and integer(self.stale_ms, 1, MAX_TIME), "invalid policy limits")
+
+
+class EventManager:
+    """Single-threaded deterministic fixture with explicit snapshot retention."""
+
+    def __init__(self, policies, functions):
+        require(type(policies) in (tuple, list) and 0 < len(policies) <= MAX_EVENTS
+                and all(type(p) is EventPolicy for p in policies), "invalid event policies")
+        self._policies = {p.code: p for p in policies}
+        require(len(self._policies) == len(policies), "duplicate code")
+        require(type(functions) is dict and len(functions) <= MAX_EVENTS, "invalid functions")
+        self._functions = {}
+        for name, codes in functions.items():
+            require(type(name) is str and 0 < len(name) <= 64
+                    and type(codes) in (tuple, list) and len(codes) <= MAX_EVENTS
+                    and all(type(c) is str and c in self._policies for c in codes)
+                    and len(codes) == len(set(codes)), "invalid function dependencies")
+            self._functions[name] = tuple(codes)
+        self._time = None
+        self._events = {code: self._empty() for code in self._policies}
+
+    @staticmethod
+    def _empty():
+        return dict(status="UNKNOWN", measured="UNKNOWN", last_ms=None,
+                    failures=0, passes=0, age=0, occurrences=0,
+                    stored=False, freeze_frame=None, enabled=True, storage=True,
+                    episode_recorded=False)
+
+    def _advance(self, now):
+        require(integer(now, 0, MAX_TIME) and (self._time is None or now >= self._time),
+                "invalid monotonic fixture time")
+        self._time = now
+
+    def _get(self, code):
+        require(type(code) is str and code in self._policies, "unmapped synthetic event")
+        return self._policies[code], self._events[code]
+
+    def sample(self, code, *, failed, now, measurement, enabled=True, storage=True):
+        policy, event = self._get(code)
+        require(failed is None or type(failed) is bool, "invalid sample quality")
+        require(type(enabled) is bool and type(storage) is bool, "invalid conditions")
+        require(measurement is None or integer(measurement, -MAX_TIME, MAX_TIME),
+                "invalid fixture measurement")
+        require(integer(now, 0, MAX_TIME) and
+                (event["last_ms"] is None or now > event["last_ms"]), "duplicate or invalid sample time")
+        self._advance(now)
+        if event["last_ms"] is not None and now - event["last_ms"] >= policy.stale_ms:
+            event.update(status="UNKNOWN", failures=0, passes=0, age=0, episode_recorded=False)
+        event.update(measured="UNKNOWN" if failed is None else "FAILED" if failed else "PASSED",
+                     enabled=enabled, storage=storage, last_ms=now)
+        if failed is None or not enabled:
+            event.update(status="UNKNOWN", failures=0, passes=0, age=0, episode_recorded=False)
+        elif failed:
+            event.update(failures=min(MAX_COUNT, event["failures"] + 1), passes=0, age=0)
+            if event["failures"] >= policy.fail_samples:
+                event["status"] = "CONFIRMED"
+                if storage and not event["episode_recorded"]:
+                    event.update(stored=True, episode_recorded=True,
+                                 occurrences=min(MAX_COUNT, event["occurrences"] + 1),
+                                 freeze_frame={"fixture_time_ms": now, "measurement": measurement})
+            elif event["status"] != "CONFIRMED":
+                event["status"] = "PENDING"
+        else:
+            event.update(failures=0, passes=min(MAX_COUNT, event["passes"] + 1))
+            if event["passes"] >= policy.pass_samples:
+                event.update(status="PASSED", episode_recorded=False)
+                # Explicit samples, not elapsed time, qualify aging. Disabled storage preserves history.
+                if storage and event["stored"]:
+                    event["age"] = min(MAX_COUNT, event["age"] + 1)
+                    if event["age"] >= policy.aging_cycles:
+                        event.update(stored=False, freeze_frame=None, age=0)
+            elif event["status"] != "CONFIRMED":
+                event["status"] = "UNKNOWN"
+        return self.observe(now)["events"][code]
+
+    def observe(self, now):
+        self._advance(now)
+        events = deepcopy(self._events)
+        for code, event in events.items():
+            if event["last_ms"] is None or now - event["last_ms"] >= self._policies[code].stale_ms:
+                event["status"] = "UNKNOWN"
+                event["measured"] = "UNKNOWN"
+        availability = {}
+        for name, codes in self._functions.items():
+            states = [events[c]["status"] for c in codes]
+            availability[name] = ("INHIBITED" if "CONFIRMED" in states else
+                                  "AVAILABLE" if all(s == "PASSED" for s in states) else "UNKNOWN")
+        return {"schema": "zarc.synthetic-diagnostic-events/1", "fixture_time_ms": now,
+                "events": events, "availability": availability,
+                "persistence": "EXPLICIT_SNAPSHOT_ONLY", "environment": "SYNTHETIC_HOST",
+                "acceptance": "NOT RUN"}
+
+    def reset(self, now):
+        """Volatile reset: only an externally pinned snapshot can restore history."""
+        self._advance(now)
+        self._events = {code: self._empty() for code in self._policies}
+        return self.observe(now)
+
+    @staticmethod
+    def _digest(record):
+        data = json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+    def _identity(self):
+        return self._digest({"policies": [asdict(self._policies[c]) for c in sorted(self._policies)],
+                             "functions": self._functions})
+
+    def snapshot(self, now):
+        """Export only bounded synthetic historical state; digest is not a signature."""
+        self._advance(now)
+        record = {"schema": "zarc.synthetic-diagnostic-memory/1", "policy_sha256": self._identity(),
+                  "fixture_time_ms": now, "history": {c: {k: deepcopy(e[k]) for k in
+                  ("stored", "occurrences", "freeze_frame")} for c, e in self._events.items()}}
+        return {"record": record, "sha256": self._digest(record)}
+
+    def restore(self, record, expected_sha256, now):
+        """Restore history on a reset fixture; measured health remains unknown."""
+        require(type(record) is dict and set(record) == {"schema", "policy_sha256", "fixture_time_ms", "history"}
+                and record["schema"] == "zarc.synthetic-diagnostic-memory/1"
+                and record["policy_sha256"] == self._identity()
+                and integer(record["fixture_time_ms"], 0, MAX_TIME), "invalid snapshot identity")
+        require(integer(now, record["fixture_time_ms"], MAX_TIME), "invalid restore time")
+        history = record["history"]
+        require(type(history) is dict and set(history) == set(self._policies), "invalid history inventory")
+        candidate = {code: self._empty() for code in self._policies}
+        for code, entry in history.items():
+            require(type(entry) is dict and set(entry) == {"stored", "occurrences", "freeze_frame"}
+                    and type(entry["stored"]) is bool and integer(entry["occurrences"], 0, MAX_COUNT),
+                    "invalid history record")
+            frame = entry["freeze_frame"]
+            if entry["stored"]:
+                require(entry["occurrences"] > 0 and type(frame) is dict
+                        and set(frame) == {"fixture_time_ms", "measurement"}
+                        and integer(frame["fixture_time_ms"], 0, record["fixture_time_ms"])
+                        and (frame["measurement"] is None or integer(frame["measurement"], -MAX_TIME, MAX_TIME)),
+                        "invalid historical freeze frame")
+            else:
+                require(frame is None, "unexpected historical freeze frame")
+            candidate[code].update(deepcopy(entry))
+        require(type(expected_sha256) is str and self._digest(record) == expected_sha256, "snapshot digest mismatch")
+        require(all(e == self._empty() for e in self._events.values()), "reset required before restore")
+        self._advance(now)
+        self._events = candidate
+        return self.observe(now)
