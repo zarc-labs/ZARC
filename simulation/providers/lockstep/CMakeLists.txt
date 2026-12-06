@@ -11,3 +11,7 @@ find_package(SilKit CONFIG REQUIRED)
 add_executable(zarc-lockstep main.cpp)
 target_compile_features(zarc-lockstep PRIVATE cxx_std_17)
 target_link_libraries(zarc-lockstep PRIVATE renode_api SilKit::SilKit)
+
+add_executable(zarc-data-exchange data_exchange.cpp)
+target_compile_features(zarc-data-exchange PRIVATE cxx_std_17)
+target_link_libraries(zarc-data-exchange PRIVATE renode_api SilKit::SilKit)

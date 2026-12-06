@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'simulation/providers/lockstep/**'
+      - 'simulation/renode/peripherals/silkit/**'
       - '.github/workflows/verify-synchronized-simulation.yml'
   push:
     branches: [main]
@@ -51,7 +52,9 @@ jobs:
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/lockstep-evidence"
           west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/simulation/renode/firmware" -d "$GITHUB_WORKSPACE/build/lockstep-firmware"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/simulation/renode/peripherals/silkit" -d "$GITHUB_WORKSPACE/build/lockstep-data-firmware"
           cd "$GITHUB_WORKSPACE"
+          sha256sum build/lockstep-data-firmware/zephyr/zephyr.elf > build/lockstep-evidence/data-elf.sha256
           sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
           git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
           test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
@@ -80,6 +83,7 @@ jobs:
           path: |
             build/lockstep-evidence/
             build/lockstep-results/
+            build/lockstep-data-results/
             robot_output.xml
             logs/
           if-no-files-found: ignore
