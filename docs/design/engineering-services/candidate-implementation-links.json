@@ -984,17 +984,28 @@
       "source_paths": [
         "src/engineering/local_exchange/model.py",
         "src/engineering/local_exchange/validate.py",
-        "src/engineering/local_exchange/input_inspection.py"
+        "src/engineering/local_exchange/input_inspection.py",
+        "src/engineering/local_exchange/provenance.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_inspect.py",
-        "tests/local_exchange/test_workspace_validation.py"
+        "tests/local_exchange/test_workspace_validation.py",
+        "tests/local_exchange/test_provenance.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic inventory comparison retains source authority, derived-information markers and revision. Accountable ownership for real imported facts and two-source semantic review remain open.",
+      "scope": "Synthetic inventory comparison retains source authority, derived-information markers and revision. Accountable ownership for real imported facts and two-source semantic review remain open. Candidate accountable declared origin and acyclic derivation validation; no independently authenticated authority or complete two-source conflict assessment.",
       "unit_test_ids": [
         "tests.local_exchange.test_inspect.InspectionTests.test_inspection_matches_independent_oracle",
-        "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_base_fixture_validates"
+        "tests.local_exchange.test_workspace_validation.WorkspaceValidationTests.test_base_fixture_validates",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_owner_revision_and_derived_identity_preserved",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_duplicate_authority_refused_even_when_equal",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_missing_owner_refused",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_unresolved_workspace_inventory_and_fact_authorities",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_duplicate_inventory_and_fact_identity",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_missing_dependency_and_malformed_references",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_cycle_and_self_reference_refused",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_revision_and_source_kind_refused",
+        "tests.local_exchange.test_provenance.ProvenanceTests.test_long_chain_and_order_independence"
       ]
     },
     {

@@ -159,3 +159,21 @@ read-only mount and isolated network namespace remain required for the
 applicable H0 evidence. This change supports ZARC-R3-AD-01 and ZARC-INT-002
 only in the candidate synthetic scope; no H1 clause or product acceptance is
 recorded. Tests: `tests.local_exchange.test_inspection_integrity`.
+
+## 9. Accountable fact provenance (candidate)
+
+For schema-admitted inputs, the H0 validator requires a unique source identifier
+with nonempty organization, responsible owner and source revision. Workspace,
+inventory and fact authority references must resolve to declared sources.
+Inventory and fact identifiers must be unambiguous. Derivation dependencies
+must resolve to known facts and form an acyclic graph; unresolved or cyclic
+origins block validation. Cross-revision dependencies may be declared explicitly;
+this check does not assume that such evidence remains applicable after a change.
+
+The local provenance assessment returns each fact's origin, inventory and file
+identity, fact revision, authority kind, declared source owner and source revision
+without including fact values. It suppresses resolved records on failure. The
+normal workspace validator records the scoped verdict and count, not the entire
+local report. It neither authenticates source declarations nor authorizes onward
+disclosure. Independent ownership confirmation, conflict resolution and full
+ZARC-ENG-001 acceptance remain open. Tests: `tests.local_exchange.test_provenance`.
