@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from .serialization import canonical_bytes
 from .model import LoadedWorkspace, change_signature, compute_observed_changes
 from .provenance import assess_provenance
+from .trace_integrity import assess_trace_integrity
 
 _VISIBILITIES = {"public", "contract", "restricted"}
 _RESULT_STATES = {"PASS", "FAIL", "SKIPPED", "UNAVAILABLE", "PARTIAL"}
@@ -62,6 +63,13 @@ def validate_workspace(workspace: LoadedWorkspace) -> ValidationResult:
     _check_need_requirement_links(workspace, result)
     _check_design_and_verification_links(workspace, result)
     _check_evidence(workspace, result)
+    if not workspace.load_errors:
+        findings = assess_trace_integrity(workspace)
+        for finding in findings:
+            result.error(finding["code"], "structural trace inconsistency",
+                         f"{finding['kind']}:{finding['identity']}:{finding['target']}")
+        result.check("reciprocal_trace_integrity", "FAIL" if findings else "PASS",
+                     f"{len(findings)} structural findings")
     _check_conformance(workspace, result)
     _check_change_declaration(workspace, result)
     _check_permissions(workspace, result)

@@ -1040,17 +1040,28 @@
       "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
       "source_paths": [
         "src/engineering/local_exchange/trace.py",
-        "src/engineering/local_exchange/validate.py"
+        "src/engineering/local_exchange/validate.py",
+        "src/engineering/local_exchange/trace_integrity.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_impact_trace_permissions.py"
+        "tests/local_exchange/test_impact_trace_permissions.py",
+        "tests/local_exchange/test_trace_integrity.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic trace inventory checks orphan and unresolved records and blocks closure; full stable-identifier, profile, source and responsible-owner audit remains open.",
+      "scope": "Synthetic trace inventory checks orphan and unresolved records and blocks closure; full stable-identifier, profile, source and responsible-owner audit remains open. Candidate reciprocal structural trace integrity and evidence scope; full implementation allocation, semantic verification and independent acceptance remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_no_orphan_records",
         "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_closure_is_blocked_by_unresolved_claims",
-        "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_unresolved_requirements_are_expected"
+        "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_unresolved_requirements_are_expected",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_valid_graph_and_no_mutation",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_reverse_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_forward_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_duplicate_identity_and_orphan_need",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_targets_and_owner",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_scope_and_configuration",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_profile_and_declaration_revision",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_evidence_allowed_as_incomplete_graph",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_nonpassing_evidence_not_structural_error"
       ]
     },
     {

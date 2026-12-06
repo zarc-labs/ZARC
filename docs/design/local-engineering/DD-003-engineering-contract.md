@@ -201,3 +201,20 @@ verify the actor's authority before using any disposition for admission.
 This supports a bounded synthetic portion of ZARC-ENG-002, not an authorized
 supplier workflow or full acceptance. Tests:
 `tests.local_exchange.test_change_reconciliation`.
+
+## 11. Reciprocal trace integrity (candidate)
+
+Schema-admitted local records are audited for duplicate stable identities,
+missing allocations and owners, missing targets and reverse edges between
+requirements, design, verification and evidence. Needs use a one-directional
+reference in the schema; their existence and orphan status are checked rather
+than inventing a reverse field. The conformance declaration must identify the
+workspace configuration, requirement set and declared profiles. Evidence scope
+must match the configuration and linked verification requirements. The trace
+report records structural findings and blocks overall closure on any finding;
+row-level evidence outside the requirement scope is not counted as passing.
+Missing or nonpassing source evidence remains unresolved, not a structural
+schema error solely because it is missing or nonpassing. No source result is
+promoted to acceptance. This is bounded H0 structural support for ZARC-VER-001,
+not full implementation allocation or independent review. Tests:
+`tests.local_exchange.test_trace_integrity`.

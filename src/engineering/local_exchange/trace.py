@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .model import LoadedWorkspace
+from .trace_integrity import assess_trace_integrity
 
 
 def build_trace(workspace: LoadedWorkspace) -> dict:
@@ -31,7 +32,11 @@ def build_trace(workspace: LoadedWorkspace) -> dict:
         for _, data in workspace.role("evidence")
         for item in data.get("evidence", [])
     }
-    declaration = workspace.one("conformance") if workspace.role("conformance") else {}
+    declarations = workspace.role("conformance")
+    declaration = declarations[0][1] if len(declarations) == 1 else {}
+    integrity = (assess_trace_integrity(workspace) if not workspace.load_errors else
+                 [{"code": "TRACE_INPUT_INVALID", "kind": "workspace",
+                   "identity": workspace.workspace_id, "target": ""}])
     declared_profiles = set(declaration.get("profiles", []))
 
     rows = []
@@ -76,6 +81,9 @@ def build_trace(workspace: LoadedWorkspace) -> dict:
                 if record is None:
                     evidence_states.append("MISSING")
                     blockers.append(f"EVIDENCE_UNRESOLVED:{evidence_id}")
+                elif rid not in record.get("scope", {}).get("requirement_ids", []):
+                    evidence_states.append("OUT_OF_SCOPE")
+                    blockers.append(f"EVIDENCE_OUT_OF_SCOPE:{evidence_id}")
                 elif record.get("invalidated"):
                     evidence_states.append("INVALIDATED")
                     blockers.append(f"EVIDENCE_INVALIDATED:{evidence_id}")
@@ -116,7 +124,8 @@ def build_trace(workspace: LoadedWorkspace) -> dict:
     }
     return {
         "verdict": "PASS",
-        "closure": "BLOCKED" if unresolved else "STRUCTURALLY_COMPLETE",
+        "closure": "BLOCKED" if unresolved or integrity else "STRUCTURALLY_COMPLETE",
+        "integrity_findings": integrity,
         "acceptance_state": "NOT RUN",
         "counts": {
             "requirements": len(rows),
