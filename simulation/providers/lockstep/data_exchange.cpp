@@ -43,6 +43,24 @@ public:
         if (frames.size() >= 16) { overflow = true; return; }
         frames.push_back(std::move(frame));
     }
+    // Same-grant reception can precede this participant's step. Retain it
+    // until the following grant; only the past is deterministic.
+    std::vector<Frame> take_before(uint64_t boundary)
+    {
+        std::lock_guard<std::mutex> guard(lock);
+        if (overflow) throw std::runtime_error("bounded inbox overflow");
+        std::vector<Frame> result;
+        auto it = frames.begin();
+        while (it != frames.end()) {
+            if (it->stamp < boundary) {
+                result.push_back(std::move(*it));
+                it = frames.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        return result;
+    }
     std::vector<Frame> take()
     {
         std::lock_guard<std::mutex> guard(lock);
@@ -125,6 +143,17 @@ private:
     renode_can_t* can = nullptr;
 };
 
+static std::string hex_payload(const std::vector<uint8_t>& wire)
+{
+    static constexpr char hex[] = "0123456789abcdef";
+    std::string value;
+    for (size_t i = 2; i < wire.size(); ++i) {
+        value += hex[wire[i] >> 4];
+        value += hex[wire[i] & 15];
+    }
+    return value;
+}
+
 static void receive(Inbox& inbox, std::atomic<bool>& invalid, const DataMessageEvent& event)
 {
     if (event.timestamp.count() < 0 || event.data.size() != 6) {
@@ -143,6 +172,9 @@ int main()
         Inbox peer_inbox, bridge_inbox;
         std::atomic<bool> invalid{false};
         std::atomic<int> completed{-1};
+        std::vector<uint64_t> grants, peer_grants;
+        std::vector<Frame> native_requests, received_requests, received_responses;
+        uint64_t request_grant = 0, peer_grant = 0, delivery_grant = 0;
         auto cfg = SilKit::Config::ParticipantConfigurationFromString("{}");
         auto controller = SilKit::CreateParticipant(cfg,"ZarcDataController","silkit://127.0.0.1:8501");
         auto bridge = SilKit::CreateParticipant(cfg,"ZarcDataRenode","silkit://127.0.0.1:8501");
@@ -162,9 +194,6 @@ int main()
         bridge->CreateDataSubscriber("Response",resp,[&](auto*,const auto& event){
             receive(bridge_inbox,invalid,event);
         });
-        std::vector<uint64_t> grants, peer_grants;
-        std::vector<Frame> native_requests, received_requests, received_responses;
-        uint64_t request_grant = 0, peer_grant = 0, delivery_grant = 0;
         bt->SetSimulationStepHandler([&](auto now,auto duration){
             auto ns = now.count();
             if (ns < 0 || duration != 50ms || ns % step_ns != 0)
@@ -176,7 +205,7 @@ int main()
             if (index != static_cast<int>(grants.size()) || index < 0 || index >= count ||
                 emulator.time_ns() != static_cast<uint64_t>(ns))
                 throw std::runtime_error("native time or grant mismatch");
-            for (const auto& frame : bridge_inbox.take()) {
+            for (const auto& frame : bridge_inbox.take_before(static_cast<uint64_t>(ns))) {
                 // Consume only prior-grant messages, not same-step arrivals.
                 if (frame.stamp + step_ns != static_cast<uint64_t>(ns) ||
                     frame.wire != response_bytes || !received_responses.empty() ||
@@ -213,7 +242,7 @@ int main()
                 invalid = true; return;
             }
             peer_grants.push_back(ns);
-            for (const auto& frame : peer_inbox.take()) {
+            for (const auto& frame : peer_inbox.take_before(static_cast<uint64_t>(ns))) {
                 if (frame.stamp + step_ns != static_cast<uint64_t>(ns) ||
                     frame.wire != request_bytes || !received_requests.empty())
                     throw std::runtime_error("request identity or grant mismatch");
@@ -241,8 +270,8 @@ int main()
             if (grants[i] != i*step_ns || peer_grants[i]!=grants[i]) return 1;
             std::cout << "ZARC-DATA GRANT " << i << " " << grants[i] << " " << (i+1)*step_ns << " " << peer_grants[i] << "\n";
         }
-        std::cout << "ZARC-DATA REQUEST " << native_requests[0].stamp << " " << request_grant << " " << peer_grant << " 321 12345678\n";
-        std::cout << "ZARC-DATA RESPONSE " << received_responses[0].stamp << " " << delivery_grant << " 322 34567800\n";
+        std::cout << "ZARC-DATA REQUEST " << native_requests[0].stamp << " " << request_grant << " " << peer_grant << " 321 " << hex_payload(native_requests[0].wire) << "\n";
+        std::cout << "ZARC-DATA RESPONSE " << received_responses[0].stamp << " " << delivery_grant << " 322 " << hex_payload(received_responses[0].wire) << "\n";
         std::cout << "ZARC-DATA EXCHANGE PASS\n";
         return 0;
     } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 1; }
