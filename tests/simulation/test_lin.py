@@ -9,7 +9,7 @@ from engineering.simulation.lin import (
 
 class LinReferenceTests(unittest.TestCase):
     def test_known_identifiers_and_parity(self):
-        for frame_id, expected in ((0, 0x80), (1, 0xC1), (0x12, 0x92 ^ 0x40),
+        for frame_id, expected in ((0, 0x80), (1, 0xC1), (0x12, 0x92),
                                    (0x3C, 0x3C), (0x3D, 0x7D)):
             self.assertEqual(protected_identifier(frame_id), expected)
         for frame_id in (-1, 62, 63, 64, True):
