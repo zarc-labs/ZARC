@@ -15,10 +15,27 @@ static void run(const std::vector<std::string>& command) {
     assert(e.seal(1,2,100)==Result::ok && e.advance(100)==Result::ok);
     assert(e.shutdown()==Result::ok);
 }
+static void run_pair(const std::vector<std::string>& command) {
+    QemuGuest a(command,std::chrono::seconds(10)),b(command,std::chrono::seconds(10));
+    Execution e({2,4,3,true});
+    const std::uint32_t dependency=1;
+    assert(e.add(2,2,b,&dependency,1,2)==Result::ok);
+    assert(e.add(1,1,a,nullptr,0,2)==Result::ok && e.start()==Result::ok);
+    assert(e.submit(2,2,{20,1,2,1,21,1})==Result::ok);
+    assert(e.submit(1,1,{20,1,1,2,11,1})==Result::ok);
+    assert(e.submit(1,1,{10,2,1,2,12,1})==Result::ok);
+    assert(e.seal(1,1,20)==Result::ok && e.advance(20)==Result::unavailable);
+    assert(e.seal(2,1,20)==Result::ok && e.advance(20)==Result::ok);
+    const auto h=e.health(); assert(h.grants==2 && h.time==20 && h.high_water==3 && h.queued==0);
+    assert(e.reset()==Result::ok && e.health().epoch==2);
+    assert(e.submit(2,2,{10,1,2,1,31,2})==Result::ok);
+    assert(e.seal(1,2,10)==Result::ok && e.seal(2,2,10)==Result::ok && e.advance(10)==Result::ok);
+    assert(e.shutdown()==Result::ok);
+}
 int main(int argc,char** argv) {
-    if (argc==4 && std::string(argv[1])=="--qemu") { run(QemuGuest::cortex_m3(argv[2],argv[3])); return 0; }
+    if (argc==4 && std::string(argv[1])=="--qemu") { const auto command=QemuGuest::cortex_m3(argv[2],argv[3]); run(command); run_pair(command); return 0; }
     if (argc!=2) return 2;
-    run({argv[1]});
+    run({argv[1]}); run_pair({argv[1]});
     QemuGuest bad({argv[1],"bad"}); Execution e({1,2,1});
     assert(e.add(1,1,bad)==Result::ok && e.start()==Result::ok);
     assert(e.advance(100)==Result::fault && e.health().time==0);

@@ -19,7 +19,8 @@ review the time-domain mapping and an integrated scenario verifies it. The
 existing QEMU run-to-completion provider remains unchanged. This fixture
 supports only the scalar envelope, not general schema or physical authority.
 
-Build and test the identical guest protocol in a real host subprocess:
+Build and test the identical guest protocol in real host subprocesses,
+including a two-guest sealed-grant and bidirectional typed-message scenario:
 
     cmake -S simulation/providers/runtime-qemu -B build/runtime-qemu
     cmake --build build/runtime-qemu
