@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from tools.generate_validation_plan import ROOT, build, read
+from tools.generate_validation_plan import REQ, ROOT, TRACE, build, read
 
 
 class ValidationPlanTests(unittest.TestCase):
@@ -34,3 +34,31 @@ class ValidationInputTests(unittest.TestCase):
                         read(root, rel, "ID")
             (root / rel).write_text("ID,Name\na,b\n", encoding="utf-8")
             self.assertEqual(read(root, rel, "ID"), {"a": {"ID": "a", "Name": "b"}})
+
+
+    def test_primary_need_consistency(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            inputs = {
+                REQ / "needs.csv": "ID,Need\nN01,First\nN02,Second\n",
+                REQ / "clauses.csv": "Clause_ID,Parent_ID,Scope,Acceptance\nC01,R01,H1,Criterion\n",
+                TRACE / "requirements-traceability.csv":
+                    "Requirement_ID,Scope,Gate,Component_ID,Interface_IDs\nR01,H0,H0,C,I\n",
+                TRACE / "clause-traceability.csv":
+                    "Clause_ID,Parent_ID,Scope,Component_ID,Interface_IDs,Verification_Strategy\nC01,R01,H1,C,I,Test\n",
+            }
+            for rel, content in inputs.items():
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+            requirements = root / REQ / "requirements.csv"
+            header = "ID,Parent,Stakeholder_needs,Scope,Gate,Profile,Verification_method,Acceptance\n"
+            requirements.write_text(header + "R01,N02,N01;N02,H0,H0,P,Test,Criterion\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "primary need"):
+                build(root)
+            requirements.write_text(header + "R01,N01,N01;N02,H0,H0,P,Test,Criterion\n", encoding="utf-8")
+            validation, verification = build(root)
+            self.assertEqual(len(validation), 2)
+            self.assertEqual(len(verification), 2)
+            self.assertTrue(all(row["validation"] == "NOT RUN" for row in validation))
+            self.assertEqual(verification[1]["gate"], "")
