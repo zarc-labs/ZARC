@@ -46,7 +46,7 @@ and the pinned `schema_digests`. Loading never writes to the workspace.
 ## 3. Configuration validation
 
 `validate_workspace` returns a `ValidationResult` with `verdict`, `errors`,
-`warnings`, `checks` and `summary`. Rules:
+`warnings` and `checks`. Its `to_dict()` adds `error_count` and `warning_count`; finding entries carry `location` and check entries carry `detail`. See DD-004 ICD-H0-02. Rules:
 
 | Area | Rule | Error code |
 | --- | --- | --- |

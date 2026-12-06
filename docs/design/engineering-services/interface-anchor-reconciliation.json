@@ -1,0 +1,161 @@
+{
+  "schema": "zarc.interface-anchor-reconciliation/1",
+  "reviewed_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86",
+  "secondary_anchors": [
+    {
+      "interface_id": "INT-001",
+      "requirement_id": "ZARC-CON-001",
+      "finding": "Schema publication supplies the versioned operation definition consumed by the contract runtime; runtime allocation remains primary."
+    },
+    {
+      "interface_id": "INT-004",
+      "requirement_id": "ZARC-CON-011",
+      "finding": "UART companion semantic equivalence may include events where selected; invocation is the primary allocation and event coverage is conditional."
+    },
+    {
+      "interface_id": "INT-004",
+      "requirement_id": "ZARC-RT-013",
+      "finding": "Event queue behavior contributes occupancy inputs to the timing observer; measurement remains primary."
+    },
+    {
+      "interface_id": "INT-005",
+      "requirement_id": "ZARC-PL-002",
+      "finding": "Manifest-selected provider supports the portable-core dependency boundary; source/build inspection remains primary."
+    },
+    {
+      "interface_id": "INT-005",
+      "requirement_id": "ZARC-PL-019",
+      "finding": "Resolved protection capability declarations feed configuration validation; admission remains primary."
+    },
+    {
+      "interface_id": "INT-007",
+      "requirement_id": "ZARC-RT-010",
+      "finding": "Timing observer supplies release and completion records to the scheduler deadline verification; physical measurement remains required."
+    },
+    {
+      "interface_id": "INT-008",
+      "requirement_id": "ZARC-VER-001",
+      "finding": "Evidence records supply trace graph nodes; governance owns full bidirectional closure."
+    },
+    {
+      "interface_id": "INT-008",
+      "requirement_id": "ZARC-EVD-001",
+      "finding": "Evidence record format supports the conformance kit; kit execution remains primary."
+    },
+    {
+      "interface_id": "INT-009",
+      "requirement_id": "ZARC-VER-008",
+      "finding": "Verifier consumes controlled catalog and execution records; catalog integrity and record creation remain primary."
+    },
+    {
+      "interface_id": "INT-009",
+      "requirement_id": "ZARC-VER-021",
+      "finding": "Verification consumes impact-driven evidence dispositions; governance owns change assessment."
+    },
+    {
+      "interface_id": "INT-009",
+      "requirement_id": "ZARC-EVD-003",
+      "finding": "Evidence verifier checks a selected domain package; domain evidence assembly remains primary."
+    },
+    {
+      "interface_id": "INT-010",
+      "requirement_id": "ZARC-VER-014",
+      "finding": "Fixture control supplies co-simulation stimuli and oracle; backend execution owns the interface behavior."
+    },
+    {
+      "interface_id": "INT-010",
+      "requirement_id": "ZARC-VER-022",
+      "finding": "Fixture execution produces evidence for reviewer disposition; independent review authority is not a fixture responsibility."
+    },
+    {
+      "interface_id": "INT-016",
+      "requirement_id": "ZARC-ADOPT-035",
+      "finding": "Simulation backend is one part of the reproducible SDK workflow; engineering tooling owns the full workflow."
+    },
+    {
+      "interface_id": "INT-017",
+      "requirement_id": "ZARC-HOST-014",
+      "finding": "Outbound observation shares fleet data provenance and freshness constraints; host-facing export remains primary."
+    },
+    {
+      "interface_id": "INT-018",
+      "requirement_id": "ZARC-ASR-005",
+      "finding": "AI proposal admission consumes authorized identity where selected; credential lifecycle belongs to security services."
+    },
+    {
+      "interface_id": "INT-019",
+      "requirement_id": "ZARC-ADOPT-056",
+      "finding": "Model registry provides immutable model descriptors consumed by proposal admission; model registry responsibility requires detailed design."
+    },
+    {
+      "interface_id": "INT-019",
+      "requirement_id": "ZARC-ADOPT-061",
+      "finding": "Model registry supplies authenticity and compatibility inputs; admission and actual resource allocation remain separate."
+    },
+    {
+      "interface_id": "INT-019",
+      "requirement_id": "ZARC-ADOPT-070",
+      "finding": "Model identity pins benchmark workload inputs; benchmark execution and independent measurement are separate."
+    },
+    {
+      "interface_id": "INT-020",
+      "requirement_id": "ZARC-OUT-002",
+      "finding": "Native engineering adapter may preserve source provenance for portability evidence; physical target portability is not an adapter verdict."
+    },
+    {
+      "interface_id": "INT-021",
+      "requirement_id": "ZARC-ENG-002",
+      "finding": "Exchange package admission depends on resolved input conflicts; configuration validation owns conflict refusal."
+    },
+    {
+      "interface_id": "INT-022",
+      "requirement_id": "ZARC-VER-021",
+      "finding": "Conformance kit executes affected regression fixtures after impact assessment; governance owns impact disposition."
+    },
+    {
+      "interface_id": "INT-022",
+      "requirement_id": "ZARC-R3-VE-04",
+      "finding": "Conformance test execution states feed evidence round-trip verification; verifier retains source verdicts."
+    },
+    {
+      "interface_id": "INT-023",
+      "requirement_id": "ZARC-STD-008",
+      "finding": "Published specification catalog provides submission scope references; standards organization submission is a governance process."
+    },
+    {
+      "interface_id": "INT-023",
+      "requirement_id": "ZARC-GOV-001",
+      "finding": "Published catalog records controlled governance outputs; governance decision authority remains outside catalog."
+    },
+    {
+      "interface_id": "INT-024",
+      "requirement_id": "ZARC-VER-003",
+      "finding": "Provenance and license records are evidence package inputs; package verification remains primary."
+    },
+    {
+      "interface_id": "INT-025",
+      "requirement_id": "ZARC-CON-018",
+      "finding": "Selected CAN binding publishes transport capability mapping; transport abstraction owns shared behavior."
+    },
+    {
+      "interface_id": "INT-025",
+      "requirement_id": "ZARC-CON-030",
+      "finding": "Selected CAN cyclic signal timing instantiates transport-independent period and expiry policy."
+    },
+    {
+      "interface_id": "INT-025",
+      "requirement_id": "ZARC-CON-031",
+      "finding": "Selected CAN packed signal encoding instantiates the approved signal mapping; independent golden vectors remain required."
+    },
+    {
+      "interface_id": "INT-026",
+      "requirement_id": "ZARC-NET-011",
+      "finding": "Selected Ethernet binding consumes allocated network protection policy; security services own key lifecycle."
+    },
+    {
+      "interface_id": "INT-027",
+      "requirement_id": "ZARC-SYS-018",
+      "finding": "Ownership registry contributes ownership facts to the resolved engineering graph; manifest resolution owns graph assembly."
+    }
+  ]
+}

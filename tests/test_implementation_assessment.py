@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.assess_implementation import assess, reviewed_rows, write_reports
+from tools.assess_implementation import allocation_identity, assess, check_interface_anchors, reviewed_rows, write_reports
 from tools.generate_implementation_register import make_test_trace
 from tools.record_unit_execution import join_outcomes
 
@@ -24,7 +24,7 @@ def fixture():
         rows.append({"id": rid, "parent_id": "" if i < 380 else "REQ-0",
                      "kind": "requirement" if i < 380 else "clause", "scope": "LAB", "gate": "G1",
                      "requirement": "Requirement " + str(i), "acceptance_criteria": "Criterion " + str(i),
-                     "component": "CMP-001", "interfaces": ["INT-001"], "verification_strategy": "Test",
+                     "component": "CMP-001", "interfaces": ["INT-001"], "adrs": ["ADR-0001"], "verification_strategy": "Test",
                      "acceptance": "NOT RUN",
                      "candidate": {"paths": ["source.py"], "design": "design.md", "additional_links": link}
                      if i == 0 else None})
@@ -43,8 +43,9 @@ def fixture():
     record = {"requirement_id": "REQ-0", "requirement": "Requirement 0",
               "acceptance_criteria": "Criterion 0", "disposition": "PARTIAL",
               "finding": "Missing behavior", "review_method": "Synthetic review", "reviewed_base": revision,
-              "candidate_link": deepcopy(link), "reviewed_files": dict(blobs)}
-    reviews = {"schema": "zarc.implementation-assessments/1", "records": [record]}
+              "candidate_link": deepcopy(link), "reviewed_files": dict(blobs),
+              "reviewed_allocation": allocation_identity(deepcopy(rows[0])), "allocation_review_base": revision}
+    reviews = {"schema": "zarc.implementation-assessments/2", "records": [record]}
     return register, execution, reviews, blobs
 
 
@@ -71,6 +72,27 @@ class ImplementationAssessmentTests(unittest.TestCase):
             result = reviewed_rows(register, reviews, blobs)
             self.assertEqual(result["REQ-0"]["disposition"], "STALE_REVIEW")
             self.assertTrue(result["REQ-0"]["stale_reasons"])
+
+    def test_changed_allocation_is_stale(self):
+        for field, value in (("component", "CMP-002"), ("interfaces", ["INT-002"]),
+                             ("scope", "P"), ("gate", "G2"), ("adrs", ["ADR-0002"]),
+                             ("verification_strategy", "Review"), ("parent_id", "REQ-1")):
+            register, _, reviews, blobs = fixture()
+            register["rows"][0][field] = value
+            result = reviewed_rows(register, reviews, blobs)
+            self.assertEqual(result["REQ-0"]["stale_reasons"], ["ALLOCATION_CHANGED"])
+
+    def test_secondary_anchor_disposition_must_match(self):
+        register, _, _, _ = fixture()
+        register["interface_worklists"] = [
+            {"id": "INT-002", "architecture": {"Requirements": "REQ-0"}}]
+        decisions = {"schema": "zarc.interface-anchor-reconciliation/1", "reviewed_base": "a" * 40,
+                     "secondary_anchors": [{"interface_id": "INT-002", "requirement_id": "REQ-0",
+                                            "finding": "Cross-cutting evidence dependency"}]}
+        self.assertEqual(check_interface_anchors(register, decisions)["secondary_anchor_count"], 1)
+        register["rows"][0]["interfaces"].append("INT-002")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            check_interface_anchors(register, decisions)
 
     def test_duplicate_and_unknown_reviews_refused(self):
         register, _, reviews, blobs = fixture()
