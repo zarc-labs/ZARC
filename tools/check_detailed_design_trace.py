@@ -78,8 +78,18 @@ def check(requirements, clauses, requirement_trace, clause_trace, components,
     all_rows = {**rt, **ct}
     expected = {key: set() for key in cmp}
     expected_if = {key: set() for key in itf}
+    programme_only = set()
     for key, row in all_rows.items():
         component = row["Component_ID"]
+        if component == "-":
+            if (row.get("Subsystem") != "PROGRAMME" or
+                    row.get("Disposition") not in {"PROCESS", "OUTCOME"} or
+                    row["Interface_IDs"] != "-"):
+                raise ValueError(f"invalid programme-only allocation: {key}")
+            programme_only.add(key)
+            continue
+        if row.get("Subsystem") == "PROGRAMME":
+            raise ValueError(f"programme row has a component allocation: {key}")
         if component not in cmp:
             raise ValueError(f"unknown component: {key}")
         expected[component].add(key)
@@ -129,6 +139,9 @@ def check(requirements, clauses, requirement_trace, clause_trace, components,
             path_count.update(paths)
     return {"requirements": len(req), "clauses": len(cls), "components": len(cmp),
             "interfaces": len(itf), "tracked_reference_paths": len(path_count),
+            "component_allocated_rows": len(all_rows) - len(programme_only),
+            "programme_only_rows": len(programme_only),
+            "programme_only_ids": sorted(programme_only),
             "structural_verdict": "PASS", "acceptance": "NOT RUN"}
 
 

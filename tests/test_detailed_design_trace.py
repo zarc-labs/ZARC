@@ -47,6 +47,9 @@ class DetailedDesignTraceTests(unittest.TestCase):
             return {**row, "Component_ID": f"CMP-{number:03d}", "Interface_IDs": f"INT-{number:03d}" if number <= 28 else "-"}
         rt = [allocate({"Requirement_ID": row["ID"]}, "Requirement_ID") for row in requirements]
         ct = [allocate(row, "Clause_ID") for row in clauses]
+        # Programme obligations remain controlled rows but are not component designs.
+        for row in (rt[45], ct[45]):
+            row.update(Component_ID="-", Interface_IDs="-", Subsystem="PROGRAMME", Disposition="OUTCOME")
         def allocations(field, key):
             return [r.get("Requirement_ID", r.get("Clause_ID")) for r in rt + ct if r[field] == key]
         comp_doc = ""
@@ -64,7 +67,19 @@ class DetailedDesignTraceTests(unittest.TestCase):
                         "Purpose: Test.\n**Architecture data fields:** ID.\n**Selected binding and pattern:** JSON; Request.\n"
                         f"**Catalog anchors:** ZARC-X-001.\n**Primary allocation ({len(refs)}):** {', '.join(refs)}.\n")
         args = [requirements, clauses, rt, ct, components, interfaces, comp_doc, icd_doc, set()]
-        self.assertEqual(check(*args)["structural_verdict"], "PASS")
+        report = check(*args)
+        self.assertEqual(report["structural_verdict"], "PASS")
+        self.assertEqual(report["programme_only_rows"], 2)
+        self.assertEqual(report["component_allocated_rows"], 424)
+        self.assertEqual(report["programme_only_ids"], ["ZARC-X-046", "ZARC-X-046.1"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        for field, value in (("Subsystem", "SYS-X"), ("Disposition", "COMPONENT"),
+                             ("Interface_IDs", "INT-016"), ("Component_ID", "CMP-016"),
+                             ("Component_ID", "")):
+            changed = deepcopy(args)
+            changed[2][45][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                check(*changed)
         for index_, replacement in [(6, comp_doc.replace("Own fixture.", "Wrong owner.", 1)),
                                     (7, icd_doc.replace("JSON; Request.", "XML; Request.", 1)),
                                     (6, comp_doc + "`src/missing.py`\n"),
