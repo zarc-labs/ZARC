@@ -84,15 +84,29 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def clean_checkout_commit(root):
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    changes = subprocess.check_output(
+        ["git", "status", "--porcelain=v1", "--untracked-files=no", "--ignore-submodules=none"],
+        cwd=root, text=True,
+    )
+    if changes:
+        raise ValueError("tracked working tree or index differs from HEAD")
+    return commit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    commit = clean_checkout_commit(ROOT)
     validation, verification = build(ROOT)
+    if clean_checkout_commit(ROOT) != commit:
+        raise ValueError("checkout changed during validation plan generation")
     args.out.mkdir(parents=True, exist_ok=True)
     write_csv(args.out / "need-validation.csv", validation)
     write_csv(args.out / "qualification-plan.csv", verification)
-    summary = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+    summary = {"commit": commit,
                "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
                "qualification_records": len(verification), "independently_accepted": 0,
                "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}

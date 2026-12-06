@@ -1,10 +1,11 @@
 """Validate generated need and qualification planning coverage."""
 # SPDX-License-Identifier: MIT
+import subprocess
 import tempfile
 from pathlib import Path
 import unittest
 
-from tools.generate_validation_plan import REQ, ROOT, TRACE, build, read
+from tools.generate_validation_plan import REQ, ROOT, TRACE, build, clean_checkout_commit, read
 
 
 class ValidationPlanTests(unittest.TestCase):
@@ -35,7 +36,6 @@ class ValidationInputTests(unittest.TestCase):
             (root / rel).write_text("ID,Name\na,b\n", encoding="utf-8")
             self.assertEqual(read(root, rel, "ID"), {"a": {"ID": "a", "Name": "b"}})
 
-
     def test_primary_need_consistency(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -62,3 +62,24 @@ class ValidationInputTests(unittest.TestCase):
             self.assertEqual(len(verification), 2)
             self.assertTrue(all(row["validation"] == "NOT RUN" for row in validation))
             self.assertEqual(verification[1]["gate"], "")
+
+
+    def test_revision_requires_clean_tracked_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            tracked = root / "input.csv"
+            tracked.write_text("ID,Name\na,b\n", encoding="utf-8")
+            subprocess.run(["git", "add", "input.csv"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Validation Test", "-c",
+                            "user.email=validation@example.invalid", "commit", "-qm", "fixture"],
+                           cwd=root, check=True)
+            commit = clean_checkout_commit(root)
+            (root / "untracked.txt").write_text("output", encoding="utf-8")
+            self.assertEqual(clean_checkout_commit(root), commit)
+            tracked.write_text("ID,Name\na,c\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "differs from HEAD"):
+                clean_checkout_commit(root)
+            subprocess.run(["git", "add", "input.csv"], cwd=root, check=True)
+            with self.assertRaisesRegex(ValueError, "differs from HEAD"):
+                clean_checkout_commit(root)
