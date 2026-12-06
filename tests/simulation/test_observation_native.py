@@ -40,7 +40,7 @@ class NativeObservationTests(unittest.TestCase):
         self.assertEqual(wire.decode(result.stdout, binding), value)
 
     def test_native_atomic_failure_and_fixture(self):
-        for binding in ("protobuf", "cbor"):
+        for binding in ("protobuf", "cbor", "json"):
             with self.subTest(binding=binding):
                 self.assertEqual(self.run_peer(binding, "selftest").returncode, 0)
         peer = self.run_peer("protobuf", "fixture")
@@ -50,6 +50,9 @@ class NativeObservationTests(unittest.TestCase):
         self.assertEqual(peer.returncode, 0)
         self.assertEqual(wire.decode(peer.stdout, "cbor"), FIXTURE)
         self.assertEqual(peer.stdout, wire.encode(FIXTURE, "cbor"))
+        peer = self.run_peer("json", "fixture")
+        self.assertEqual(peer.returncode, 0)
+        self.assertEqual(peer.stdout, wire.encode(FIXTURE, "json"))
 
     @staticmethod
     def values():
@@ -67,6 +70,10 @@ class NativeObservationTests(unittest.TestCase):
         for value in self.values():
             self.assert_roundtrip("cbor", value)
 
+    def test_json_cross_language(self):
+        for value in self.values():
+            self.assert_roundtrip("json", value)
+
     @unittest.skipUnless(HAS_PROTO, "protobuf runtime absent")
     def test_protobuf_cross_language(self):
         for value in self.values():
@@ -77,12 +84,23 @@ class NativeObservationTests(unittest.TestCase):
     def test_native_wire_refusals(self):
         proto = bytes.fromhex("080112054543555f4118012000280030013802")
         cbor = wire.encode(FIXTURE, "cbor")
+        json_wire = wire.encode(FIXTURE, "json")
         for binding, good, bad in (
             ("protobuf", proto, (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
                                  proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:])),
             ("cbor", cbor, (b"\xbf"+cbor[1:]+b"\xff", b"\xb8\x07"+cbor[1:],
                             typed_cbor.encode({**FIXTURE,"quality":3}), typed_cbor.encode({**FIXTURE,"value":2**31}),
                             typed_cbor.encode({**FIXTURE,"producer":"bad!"}), typed_cbor.encode({**FIXTURE,"extra":1}))),
+            ("json", json_wire, (b" " + json_wire, json_wire.replace(b'"epoch":1', b'"epoch":01'),
+                                 json_wire.replace(b'"epoch":1', b'"epoch":4294967296'),
+                                 json_wire.replace(b'"value":-1', b'"value":-0'),
+                                 json_wire.replace(b'"value":-1', b'"value":-2147483649'),
+                                 json_wire.replace(b'"value":-1', b'"value":1.0'),
+                                 json_wire.replace(b'"quality":2', b'"quality":3'),
+                                 json_wire.replace(b'"version":1', b'"version":true'),
+                                 json_wire.replace(b'ECU_A', b'ECU!A'),
+                                 json_wire.replace(b'ECU_A', b'x'*33),
+                                 b'{"epoch":1,' + json_wire[1:])),
         ):
             for invalid in (*bad, b"", good[:-1], good+b"\x00", b"x"*513):
                 with self.subTest(binding=binding, invalid=invalid):
@@ -107,7 +125,7 @@ class NativeObservationTests(unittest.TestCase):
 
     def test_native_process_receiver_integration(self):
         from engineering.simulation.observation_receiver import Clock, Receiver, Route, receive_frame
-        for binding in ("cbor", "protobuf") if HAS_PROTO else ("cbor",):
+        for binding in ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json"):
             with self.subTest(binding=binding):
                 receiver = Receiver([Route("a", "ECU_A", "device", binding, 10)])
                 receiver.open("a", 1, 1, Clock("device", "host", 1, 0, 0))

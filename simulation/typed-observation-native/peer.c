@@ -40,6 +40,7 @@ int main(int argc, char **argv) {
     zarc_obs_binding binding;
     if (strcmp(argv[1], "protobuf") == 0) binding = ZARC_OBS_PROTOBUF;
     else if (strcmp(argv[1], "cbor") == 0) binding = ZARC_OBS_CBOR;
+    else if (strcmp(argv[1], "json") == 0) binding = ZARC_OBS_JSON;
     else return 2;
     if (strcmp(argv[2], "selftest") == 0) return selftest(binding);
     zarc_observation record;

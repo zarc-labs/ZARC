@@ -11,7 +11,7 @@ U32 = 2**32 - 1
 # name, field number, protobuf type, JSON Schema constraints
 FIELDS = (
     ("version", 1, "uint32", {"const": 1}),
-    ("producer", 2, "string", {"minLength": 1, "maxLength": 32, "pattern": "^[A-Za-z0-9_-]+$"}),
+    ("producer", 2, "string", {"minLength": 1, "maxLength": 32, "pattern": r"^[A-Za-z0-9_-]+(?![\s\S])"}),
     ("epoch", 3, "uint32", {"minimum": 1, "maximum": U32}),
     ("generation", 4, "uint32", {"minimum": 0, "maximum": U32}),
     ("tick", 5, "uint32", {"minimum": 0, "maximum": U32}),

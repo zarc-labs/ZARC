@@ -7,8 +7,7 @@
 extern "C" {
 #endif
 
-#define ZARC_OBS_WIRE_MAX 512u
-#define ZARC_OBS_PRODUCER_MAX 32u
+#include "generated/observation_contract.h"
 
 typedef struct {
     uint32_t version, epoch, generation, tick, quality;
@@ -17,7 +16,7 @@ typedef struct {
     uint8_t producer[ZARC_OBS_PRODUCER_MAX];
 } zarc_observation;
 
-typedef enum { ZARC_OBS_PROTOBUF = 1, ZARC_OBS_CBOR = 2 } zarc_obs_binding;
+typedef enum { ZARC_OBS_PROTOBUF = 1, ZARC_OBS_CBOR = 2, ZARC_OBS_JSON = 3 } zarc_obs_binding;
 typedef enum { ZARC_OBS_OK = 0, ZARC_OBS_INVALID = 1, ZARC_OBS_LIMIT = 2 } zarc_obs_result;
 
 /* Caller owns all buffers. No raw struct wire ABI, heap, or persistent state.

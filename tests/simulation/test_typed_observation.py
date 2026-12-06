@@ -81,7 +81,8 @@ class TypedObservationTests(unittest.TestCase):
         Draft202012Validator.check_schema(schema)
         validator = Draft202012Validator(schema)
         self.assertTrue(validator.is_valid(VALUE))
-        for bad in ({**VALUE, "quality": 3}, {**VALUE, "epoch": 0}, {**VALUE, "version": True}, {**VALUE, "extra": 1}):
+        for bad in ({**VALUE, "quality": 3}, {**VALUE, "epoch": 0}, {**VALUE, "version": True}, {**VALUE, "extra": 1},
+                    {**VALUE, "producer": "ECU_A\n"}):
             self.assertFalse(validator.is_valid(bad))
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])

@@ -20,8 +20,8 @@ static int expect(reader *r, uint8_t expected) {
     return get(r, &value) && value == expected;
 }
 static int valid(const zarc_observation *o) {
-    if (o->version != 1 || o->epoch == 0 || o->quality > 2 ||
-        o->producer_length == 0 || o->producer_length > ZARC_OBS_PRODUCER_MAX) return 0;
+    if (o->version != ZARC_OBS_VERSION_VALUE || o->epoch < ZARC_OBS_EPOCH_MIN || o->quality > ZARC_OBS_QUALITY_MAX ||
+        o->producer_length < ZARC_OBS_PRODUCER_MIN || o->producer_length > ZARC_OBS_PRODUCER_MAX) return 0;
     for (size_t i = 0; i < o->producer_length; ++i) {
         uint8_t c = o->producer[i];
         if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
@@ -63,23 +63,23 @@ static int put_text(writer *w, const uint8_t *text, uint32_t length) {
     return 1;
 }
 static int get_producer(reader *r, zarc_observation *o, uint32_t length) {
-    if (!length || length > ZARC_OBS_PRODUCER_MAX || length > r->length - r->position) return 0;
+    if (length < ZARC_OBS_PRODUCER_MIN || length > ZARC_OBS_PRODUCER_MAX || length > r->length - r->position) return 0;
     o->producer_length = (uint8_t)length;
     for (uint32_t i = 0; i < length; ++i) if (!get(r, &o->producer[i])) return 0;
     return 1;
 }
 static int proto_encode(writer *w, const zarc_observation *o) {
-    return put(w, 8) && put_var(w, o->version) && put(w, 18) && put_var(w, o->producer_length) &&
-        put_text(w, o->producer, o->producer_length) && put(w, 24) && put_var(w, o->epoch) &&
-        put(w, 32) && put_var(w, o->generation) && put(w, 40) && put_var(w, o->tick) &&
-        put(w, 48) && put_var(w, zigzag(o->value)) && put(w, 56) && put_var(w, o->quality);
+    return put(w, ZARC_OBS_TAG_VERSION) && put_var(w, o->version) && put(w, ZARC_OBS_TAG_PRODUCER) && put_var(w, o->producer_length) &&
+        put_text(w, o->producer, o->producer_length) && put(w, ZARC_OBS_TAG_EPOCH) && put_var(w, o->epoch) &&
+        put(w, ZARC_OBS_TAG_GENERATION) && put_var(w, o->generation) && put(w, ZARC_OBS_TAG_TICK) && put_var(w, o->tick) &&
+        put(w, ZARC_OBS_TAG_VALUE) && put_var(w, zigzag(o->value)) && put(w, ZARC_OBS_TAG_QUALITY) && put_var(w, o->quality);
 }
 static int proto_decode(reader *r, zarc_observation *o) {
     uint32_t length, value;
-    if (!expect(r, 8) || !get_var(r, &o->version) || !expect(r, 18) || !get_var(r, &length) ||
-        !get_producer(r, o, length) || !expect(r, 24) || !get_var(r, &o->epoch) ||
-        !expect(r, 32) || !get_var(r, &o->generation) || !expect(r, 40) || !get_var(r, &o->tick) ||
-        !expect(r, 48) || !get_var(r, &value) || !expect(r, 56) || !get_var(r, &o->quality)) return 0;
+    if (!expect(r, ZARC_OBS_TAG_VERSION) || !get_var(r, &o->version) || !expect(r, ZARC_OBS_TAG_PRODUCER) || !get_var(r, &length) ||
+        !get_producer(r, o, length) || !expect(r, ZARC_OBS_TAG_EPOCH) || !get_var(r, &o->epoch) ||
+        !expect(r, ZARC_OBS_TAG_GENERATION) || !get_var(r, &o->generation) || !expect(r, ZARC_OBS_TAG_TICK) || !get_var(r, &o->tick) ||
+        !expect(r, ZARC_OBS_TAG_VALUE) || !get_var(r, &value) || !expect(r, ZARC_OBS_TAG_QUALITY) || !get_var(r, &o->quality)) return 0;
     o->value = unzigzag(value);
     return 1;
 }
@@ -125,7 +125,7 @@ static int expect_key(reader *r, const char *name, uint8_t length) {
 }
 static int cbor_encode(writer *w, const zarc_observation *o) {
     uint32_t magnitude = o->value < 0 ? (uint32_t)(-1 - (int64_t)o->value) : (uint32_t)o->value;
-    return put_head(w, 5, 7) && key(w, "tick", 4) && put_head(w, 0, o->tick) &&
+    return put_head(w, 5, ZARC_OBS_FIELD_COUNT) && key(w, "tick", 4) && put_head(w, 0, o->tick) &&
         key(w, "epoch", 5) && put_head(w, 0, o->epoch) && key(w, "value", 5) &&
         put_head(w, o->value < 0 ? 1 : 0, magnitude) && key(w, "quality", 7) &&
         put_head(w, 0, o->quality) && key(w, "version", 7) && put_head(w, 0, o->version) &&
@@ -135,7 +135,7 @@ static int cbor_encode(writer *w, const zarc_observation *o) {
 static int cbor_decode(reader *r, zarc_observation *o) {
     uint8_t major;
     uint32_t size, value;
-    if (!get_major(r, 5, &size) || size != 7 || !expect_key(r, "tick", 4) || !get_major(r, 0, &o->tick) ||
+    if (!get_major(r, 5, &size) || size != ZARC_OBS_FIELD_COUNT || !expect_key(r, "tick", 4) || !get_major(r, 0, &o->tick) ||
         !expect_key(r, "epoch", 5) || !get_major(r, 0, &o->epoch) || !expect_key(r, "value", 5) ||
         !get_head(r, &major, &value) || major > 1 || value > INT32_MAX) return 0;
     o->value = major == 0 ? (int32_t)value : -(int32_t)value - 1;
@@ -143,6 +143,82 @@ static int cbor_decode(reader *r, zarc_observation *o) {
         expect_key(r, "version", 7) && get_major(r, 0, &o->version) &&
         expect_key(r, "producer", 8) && get_major(r, 3, &size) && get_producer(r, o, size) &&
         expect_key(r, "generation", 10) && get_major(r, 0, &o->generation);
+}
+
+static int literal(writer *w, const char *text) {
+    for (; *text; ++text) if (!put(w, (uint8_t)*text)) return 0;
+    return 1;
+}
+static int expect_literal(reader *r, const char *text) {
+    for (; *text; ++text) if (!expect(r, (uint8_t)*text)) return 0;
+    return 1;
+}
+static int put_decimal(writer *w, uint32_t value) {
+    uint8_t digits[10];
+    unsigned n = 0;
+    do {
+        digits[n++] = (uint8_t)('0' + value % 10u);
+        value /= 10u;
+    } while (value);
+    while (n) if (!put(w, digits[--n])) return 0;
+    return 1;
+}
+static int get_decimal(reader *r, uint32_t *value) {
+    if (r->position >= r->length) return 0;
+    uint8_t c = r->data[r->position];
+    if (c < '0' || c > '9') return 0;
+    if (c == '0') { ++r->position; *value = 0; return 1; }
+    uint32_t result = 0;
+    while (r->position < r->length) {
+        c = r->data[r->position];
+        if (c < '0' || c > '9') break;
+        uint32_t digit = (uint32_t)(c - '0');
+        if (result > (UINT32_MAX - digit) / 10u) return 0;
+        result = result * 10u + digit;
+        ++r->position;
+    }
+    *value = result;
+    return 1;
+}
+static int get_signed_decimal(reader *r, int32_t *value) {
+    int negative = r->position < r->length && r->data[r->position] == '-';
+    if (negative) ++r->position;
+    uint32_t magnitude;
+    if (!get_decimal(r, &magnitude)) return 0;
+    if (negative) {
+        if (!magnitude || magnitude > (uint32_t)INT32_MAX + 1u) return 0;
+        *value = -(int32_t)(magnitude - 1u) - 1;
+    } else {
+        if (magnitude > INT32_MAX) return 0;
+        *value = (int32_t)magnitude;
+    }
+    return 1;
+}
+static int json_encode(writer *w, const zarc_observation *o) {
+    uint32_t magnitude = o->value < 0 ? (uint32_t)(-(int64_t)o->value) : (uint32_t)o->value;
+    return literal(w, "{\"epoch\":") && put_decimal(w, o->epoch) &&
+        literal(w, ",\"generation\":") && put_decimal(w, o->generation) &&
+        literal(w, ",\"producer\":\"") && put_text(w, o->producer, o->producer_length) &&
+        literal(w, "\",\"quality\":") && put_decimal(w, o->quality) &&
+        literal(w, ",\"tick\":") && put_decimal(w, o->tick) && literal(w, ",\"value\":") &&
+        (o->value >= 0 || put(w, '-')) && put_decimal(w, magnitude) &&
+        literal(w, ",\"version\":") && put_decimal(w, o->version) && put(w, '}');
+}
+static int json_decode(reader *r, zarc_observation *o) {
+    if (!expect_literal(r, "{\"epoch\":") || !get_decimal(r, &o->epoch) ||
+        !expect_literal(r, ",\"generation\":") || !get_decimal(r, &o->generation) ||
+        !expect_literal(r, ",\"producer\":\"")) return 0;
+    uint8_t c;
+    for (;;) {
+        if (!get(r, &c)) return 0;
+        if (c == '"') break;
+        if (o->producer_length >= ZARC_OBS_PRODUCER_MAX) return 0;
+        o->producer[o->producer_length++] = c;
+    }
+    return expect_literal(r, ",\"quality\":") && get_decimal(r, &o->quality) &&
+        expect_literal(r, ",\"tick\":") && get_decimal(r, &o->tick) &&
+        expect_literal(r, ",\"value\":") && get_signed_decimal(r, &o->value) &&
+        expect_literal(r, ",\"version\":") && get_decimal(r, &o->version) && expect(r, '}');
 }
 
 zarc_obs_result zarc_obs_encode(zarc_obs_binding binding, const zarc_observation *record,
@@ -153,6 +229,7 @@ zarc_obs_result zarc_obs_encode(zarc_obs_binding binding, const zarc_observation
     int ok;
     if (binding == ZARC_OBS_PROTOBUF) ok = proto_encode(&w, record);
     else if (binding == ZARC_OBS_CBOR) ok = cbor_encode(&w, record);
+    else if (binding == ZARC_OBS_JSON) ok = json_encode(&w, record);
     else return ZARC_OBS_INVALID;
     if (!ok || w.position > capacity) return ZARC_OBS_LIMIT;
     for (size_t i = 0; i < w.position; ++i) output[i] = temporary[i];
@@ -168,6 +245,7 @@ zarc_obs_result zarc_obs_decode(zarc_obs_binding binding, const uint8_t *input,
     int ok;
     if (binding == ZARC_OBS_PROTOBUF) ok = proto_decode(&r, &candidate);
     else if (binding == ZARC_OBS_CBOR) ok = cbor_decode(&r, &candidate);
+    else if (binding == ZARC_OBS_JSON) ok = json_decode(&r, &candidate);
     else return ZARC_OBS_INVALID;
     if (!ok || r.position != length || !valid(&candidate)) return ZARC_OBS_INVALID;
     *record = candidate;
