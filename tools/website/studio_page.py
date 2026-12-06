@@ -1,7 +1,9 @@
 """Public VDC Engineering Studio: local-only native project authoring."""
 # SPDX-License-Identifier: MIT
+import json
 from simulation.renode.lab import CASES, case_plan
-from .data import REPO
+from engineering.simulation.topology import validate_topology
+from .data import REPO, ROOT
 from .layout import e, page, page_head, section, status_tags, table
 
 
@@ -36,6 +38,45 @@ def studio(site):
         '<button class="tool" id="studio-clear" type="button">Clear saved draft</button>'
         '<p id="studio-storage-status" role="status" aria-live="polite"></p></fieldset>'
         '<pre id="studio-output" aria-label="Project JSON preview"></pre></form>')
+    topology = json.loads((ROOT / "simulation/vehicle/topology-reference.json").read_text(encoding="utf-8"))
+    coverage = json.loads((ROOT / "simulation/vehicle/coverage-matrix.json").read_text(encoding="utf-8"))
+    validate_topology(topology, coverage)
+    workspace = (
+        '<p>Edit functional ECU allocations and stimuli for the existing local Studio workspace schema. '
+        'This page does not run firmware. Native topology is a fixed, validated reference; arbitrary native networks are not admitted.</p>'
+        f'<form id="workspace-editor" data-revision="{e(site.checkout)}" data-native-topology="{e(json.dumps(topology))}">'
+        '<fieldset><legend>Architecture</legend><p><label for="workspace-view-mode">View</label> '
+        '<select id="workspace-view-mode"><option value="functional">Functional ECU architecture</option>'
+        '<option value="native">Fixed native CAN FD fixture</option></select></p>'
+        '<p id="workspace-view-status" role="status" aria-live="polite">Loading 3D architecture when JavaScript is available.</p>'
+        '<canvas id="workspace-canvas" class="studio-canvas" width="800" height="424" hidden role="img" '
+        'aria-label="Interactive ECU architecture. Use component selection and camera controls below."></canvas>'
+        '<p><label for="workspace-yaw">Rotation</label> <input id="workspace-yaw" type="range" min="-180" max="180" value="35"> '
+        '<label for="workspace-zoom">Zoom</label> <input id="workspace-zoom" type="range" min=".6" max="1.5" step=".1" value="1"></p>'
+        '<p><label for="workspace-selection">Select component</label> <select id="workspace-selection"></select></p>'
+        '<pre id="workspace-details" aria-label="Selected component details"></pre></fieldset>'
+        '<p><label for="workspace-ecus">ECU allocation JSON</label></p>'
+        '<textarea id="workspace-ecus" rows="10" cols="60" class="studio-json"></textarea>'
+        '<p><label for="workspace-events">Stimulus JSON</label></p>'
+        '<textarea id="workspace-events" rows="8" cols="60" class="studio-json"></textarea>'
+        '<fieldset><legend>Add functional ECU</legend>'
+        '<label for="workspace-id">ECU ID</label> <input id="workspace-id" maxlength="64" value="gateway"> '
+        '<label for="workspace-isa">ISA label</label> <select id="workspace-isa"><option>arm</option><option>riscv</option></select> '
+        '<label for="workspace-memory">Memory bytes</label> <input id="workspace-memory" type="number" min="1" max="1099511627776" value="65536"> '
+        '<button class="tool" id="workspace-add" type="button">Add ECU</button> '
+        '<button class="tool" id="workspace-remove" type="button">Remove selected functional ECU</button></fieldset>'
+        '<p><button class="tool" id="workspace-update" type="button">Validate and update architecture</button> '
+        '<button class="tool" id="workspace-new" type="button">New workspace</button></p>'
+        '<p id="workspace-status" role="status" aria-live="polite">JavaScript required for workspace editing.</p>'
+        '<p><label for="workspace-import">Import workspace JSON</label> <input id="workspace-import" type="file" accept=".json,application/json"> '
+        '<button class="tool" id="workspace-export" type="button" disabled>Download workspace JSON</button></p>'
+        '<fieldset><legend>Revision-bound local draft</legend>'
+        '<button class="tool" id="workspace-save" type="button">Save draft (replace saved draft)</button> '
+        '<button class="tool" id="workspace-restore" type="button">Restore draft</button> '
+        '<button class="tool" id="workspace-clear" type="button">Clear draft</button>'
+        '<p id="workspace-storage-status" role="status" aria-live="polite"></p></fieldset>'
+        '</form>')
+    body += section("Architecture and functional ECU workspace", workspace, anchor="workspace")
     body += section("Project configuration", editor, anchor="project")
     rows = []
     for case in CASES:
@@ -57,4 +98,5 @@ def studio(site):
                     anchor="local")
     return page(site, title="Engineering Studio", description="Local-only VDC native project authoring and Engineering Studio workflow.",
                 path="engineering-studio.html", body=body, nav="prototype",
-                extra_head='<script defer src="studio.js"></script>')
+                extra_head='<script defer src="studio.js"></script><script defer src="vendor/three.min.js"></script>'
+                           '<script defer src="studio_workspace.js"></script>')
