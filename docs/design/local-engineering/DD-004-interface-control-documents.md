@@ -47,15 +47,16 @@ Rules:
 
 ## 3. ICD-H0-02 — Validation report
 
-`validate_workspace` returns:
+`validate_workspace` returns a `ValidationResult`; its `to_dict()` and CLI JSON have the following shape:
 
 ```json
 {
   "verdict": "PASS | FAIL",
-  "errors": [{"code": "...", "message": "...", "subject": "..."}],
-  "warnings": [{"code": "...", "message": "...", "subject": "..."}],
-  "checks": [{"check": "...", "status": "PASS | FAIL | WARN"}],
-  "summary": {"errors": 0, "warnings": 1, "checks": 12}
+  "error_count": 0,
+  "warning_count": 1,
+  "errors": [],
+  "warnings": [{"code": "...", "message": "...", "location": "..."}],
+  "checks": [{"check": "...", "status": "PASS", "detail": "..."}]
 }
 ```
 
@@ -114,10 +115,9 @@ demonstration surface, not a stable product API. Exit codes are normative for CI
 
 ## 7. Compatibility
 
-- Adding a manifest field: minor schema version, optional, ignored by older readers.
-- Changing artifact semantics or removing a field: major version and a new verifier.
-- The H0 package schema is fixed at `1.0.0` for this increment.
-- A recipient must not accept a package whose schema major it does not implement.
+- Current implementation admits only the exact registry version; an unsupported major or unregistered minor/patch version is refused. The package verifier pins the supported local schema and checks the supplied schema digest.
+- The H0 package schema is fixed at `1.0.0` for this increment. Older readers are not assumed to ignore new fields.
+- Future additive minor-version compatibility requires explicit supported version pairs, schema changes and golden tests. Changed semantics or removed fields require a new major and verifier. No future version compatibility is claimed.
 
 ## 8. Deferred interfaces
 
