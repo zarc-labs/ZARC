@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from engineering.local_exchange import studio_project as studio
-from engineering.local_exchange.studio_desktop import functional_run, twin_view, write_new, export_twin, exchange_view
+from engineering.local_exchange.studio_desktop import functional_run, twin_view, write_new, export_twin, exchange_view, functional_workspace, native_topology_view, static_resource_view
 
 
 class StudioDesktopTests(unittest.TestCase):
@@ -31,6 +31,15 @@ class StudioDesktopTests(unittest.TestCase):
         self.ecus[0]["id"] = "changed"
         self.assertEqual(value, studio.seal(value["record"]))
         self.assertEqual(value["record"]["configuration"][0]["id"], "body")
+
+    def test_functional_workspace_revision_and_validation(self):
+        value = {"schema": "zarc.studio-functional-workspace/1", "source_commit": "a" * 40,
+                 "configuration": self.ecus, "events": self.events}
+        self.assertEqual(functional_workspace(value, "a" * 40), value)
+        with self.assertRaises(ValueError):
+            functional_workspace(value, "b" * 40)
+        with self.assertRaises(ValueError):
+            functional_workspace(dict(value, events=[dict(self.events[0], value=2)]), "a" * 40)
 
     def test_functional_input_bounds(self):
         for events in ([dict(self.events[0], value=2)], [dict(self.events[0], port="unknown")],
@@ -69,6 +78,22 @@ class StudioDesktopTests(unittest.TestCase):
             exchange_view(2)
         with self.assertRaises(ValueError):
             exchange_view(11)
+
+    @patch("engineering.local_exchange.studio_desktop.studio.git_head", return_value="a" * 40)
+    @patch("engineering.local_exchange.studio_desktop.studio.read", side_effect=[{"fixture": 1}, {"fixture": 2}])
+    @patch("engineering.local_exchange.studio_desktop.validate_topology", return_value={"configuration_check": "PASS"})
+    def test_topology_delegates_to_validator(self, validator, _read, _head):
+        result = native_topology_view(self.project, Path("checkout"))
+        validator.assert_called_once_with({"fixture": 1}, {"fixture": 2})
+        self.assertEqual(result["record"]["native_execution"], "NOT RUN")
+        self.assertEqual(result["record"]["source_commit"], "a" * 40)
+
+    @patch("engineering.local_exchange.studio_desktop.measure_bundle", return_value={"fixture": "static only"})
+    def test_static_resource_delegation(self, measure):
+        self.assertEqual(static_resource_view(self.project, "bundle", "c" * 64), {"fixture": "static only"})
+        measure.assert_called_once_with(Path("bundle"), "c" * 64, "a" * 40)
+        with self.assertRaises(ValueError):
+            static_resource_view(self.project, "bundle", "bad")
 
     def test_new_only_file(self):
         with tempfile.TemporaryDirectory() as tmp:

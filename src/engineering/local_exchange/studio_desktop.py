@@ -16,6 +16,8 @@ from engineering.simulation.virtual_lab import FunctionalVehicleLab, LIMITS
 from engineering.simulation.diagnostic_session import DiagnosticSessions
 from engineering.simulation.vehicle_presentation import presentation, render
 from engineering.simulation.vehicle_scene import make_scene
+from engineering.simulation.topology import validate_topology
+from engineering.simulation.ecu_resources import measure_bundle
 
 ROLES = ("sensor", "gateway", "body", "observer")
 VARIANTS = ("baseline", "revised")
@@ -43,6 +45,38 @@ def functional_run(configuration, events):
     return studio.seal({"schema": "zarc.studio-functional/1", "configuration": configuration,
                         "events": rows, "final": final, "native_execution": "NOT RUN",
                         "acceptance": "NOT RUN", "conformance": "C0"})
+
+
+def native_topology_view(project, root):
+    p = studio.project(project)
+    root = Path(root)
+    if studio.git_head(root) != p["source_commit"]:
+        raise ValueError("Project revision differs from checkout")
+    topology = studio.read(root / "simulation/vehicle/topology-reference.json")
+    coverage = studio.read(root / "simulation/vehicle/coverage-matrix.json")
+    result = validate_topology(topology, coverage)
+    return studio.seal({"schema": "zarc.studio-native-topology/1", "source_commit": p["source_commit"],
+                        "topology": topology, "coverage": coverage, "configuration_check": result,
+                        "native_execution": "NOT RUN", "acceptance": "NOT RUN", "conformance": "C0"})
+
+
+def static_resource_view(project, bundle, pin):
+    p = studio.project(project)
+    if type(pin) is not str or not studio.HASH.fullmatch(pin):
+        raise ValueError("Invalid manifest pin")
+    return measure_bundle(Path(bundle), pin, p["source_commit"])
+
+
+def functional_workspace(value, revision):
+    """Validate a saved logical workspace using the same functional engine."""
+    if type(value) is not dict or set(value) != {"schema", "source_commit", "configuration", "events"}:
+        raise ValueError("Invalid functional workspace fields")
+    if (value["schema"] != "zarc.studio-functional-workspace/1"
+            or type(revision) is not str or not studio.SHA.fullmatch(revision)
+            or value["source_commit"] != revision):
+        raise ValueError("Functional workspace revision or schema mismatch")
+    functional_run(value["configuration"], value["events"])
+    return json.loads(studio.canonical(value))
 
 
 def diagnostic_view(root, capture, variant, pins, policy, principal, role):
@@ -247,6 +281,7 @@ class Desktop:
         self.renode = self.field(frame, "Renode distribution", picker="dir")
         self.sdk = self.field(frame, "Zephyr SDK", picker="dir")
         self.output = self.field(frame, "New native output directory")
+        self.button(frame, "Inspect reference ECU topology and capabilities", self.run_topology)
         self.button(frame, "Run selected native cases", self.run_native)
         self.button(frame, "Inspect existing native output", self.inspect_native)
 
@@ -293,6 +328,10 @@ class Desktop:
         if self.message.askyesno("Native SIL", "Run selected local native builds and tests? No physical target."):
             self.background(lambda: studio.execute(p, self.root, output, workspace, renode, sdk))
 
+    def run_topology(self):
+        p = self.current_project()
+        self.background(lambda: native_topology_view(p, self.root))
+
     def inspect_native(self):
         p = self.current_project()
         output, = self.required(self.output)
@@ -309,7 +348,35 @@ class Desktop:
         self.events = self.tk.Text(frame, height=8)
         self.events.insert("1.0", json.dumps([{"tick": 1, "ecu": "body", "port": "lamp", "value": 1}], indent=2))
         self.events.pack(fill="both", expand=True)
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, fn in (("Open workspace", self.open_functional), ("Save new workspace", self.save_functional)):
+            self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=4)
         self.button(frame, "Run functional model", self.run_functional)
+
+    def functional_input(self):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        return {"schema": "zarc.studio-functional-workspace/1", "source_commit": self.head,
+                "configuration": json.loads(self.configuration.get("1.0", "end")),
+                "events": json.loads(self.events.get("1.0", "end"))}
+
+    def save_functional(self):
+        value = functional_workspace(self.functional_input(), self.head)
+        filename = self.dialog.asksaveasfilename(defaultextension=".json")
+        if filename:
+            write_new(filename, value)
+
+    def open_functional(self):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        filename = self.dialog.askopenfilename(filetypes=[("JSON", "*.json")])
+        if not filename:
+            return
+        value = functional_workspace(studio.read(filename), self.head)
+        for widget, field in ((self.configuration, "configuration"), (self.events, "events")):
+            widget.delete("1.0", "end")
+            widget.insert("1.0", json.dumps(value[field], indent=2))
 
     def run_functional(self):
         config = json.loads(self.configuration.get("1.0", "end"))
@@ -343,6 +410,7 @@ class Desktop:
         self.twin_output = self.field(frame, "New export folder")
         self.button(frame, "Verify and export twin + glTF", self.run_twin)
         self.button(frame, "Open exported offline twin", self.open_twin)
+        self.button(frame, "Inspect verified static ECU resources", self.run_resources)
 
     def run_twin(self):
         p = self.current_project()
@@ -353,6 +421,11 @@ class Desktop:
             export_twin(output, data, scene)
             return data
         self.background(task)
+
+    def run_resources(self):
+        p = self.current_project()
+        bundle, pin = self.required(self.bundle, self.pin)
+        self.background(lambda: static_resource_view(p, bundle, pin))
 
     def open_twin(self):
         output, = self.required(self.twin_output)

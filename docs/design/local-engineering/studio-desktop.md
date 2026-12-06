@@ -56,3 +56,26 @@ native execution, integrated diagnostic/twin end-to-end operation, installation
 packaging, cross-platform qualification, independent verification, expanded
 native configuration and physical work remain open. No frozen requirement or
 acceptance change. Candidate contribution to ADOPT-052 only; C0.
+
+## Project persistence and portal
+
+Functional workspaces can be saved as new revision-bound JSON files and reopened
+only on the same checkout revision. The functional engine validates the inventory
+and stimuli on admission; native configuration is still the fixed native catalog.
+The public portal Engineering Studio route provides browser-local native project
+editing, JSON import and export. It does not execute native software or transmit
+local input. The public editor accepts printable ASCII names and catalog-order
+cases; the local CLI supports the wider valid local project contract.
+
+Install a local launcher with `python tools/install_studio.py PATH_OUTSIDE_CHECKOUT`
+and start it with `python PATH_OUTSIDE_CHECKOUT/launch.py`. The destination must
+be new; a tracked source change or revision change refuses launch. This is a
+source-checkout launcher, not a standalone binary installer. Python/Tk, Git and
+native dependencies must be provided separately. The portal and installer do
+not establish independent acceptance or deployment.
+
+The native project tab can inspect the repository reference topology and
+capability matrix using the existing topology validator. The twin tab can
+inspect static ELF load-range observations using the existing evidence-bound
+resource measurement. These are configuration and static observations, not
+runtime resource budgets, physical measurements, or additional native profiles.
