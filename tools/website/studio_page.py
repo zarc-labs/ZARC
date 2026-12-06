@@ -101,4 +101,4 @@ def studio(site):
     return page(site, title="Engineering Studio", description="Local-only VDC native project authoring and Engineering Studio workflow.",
                 path="engineering-studio.html", body=body, nav="prototype",
                 extra_head='<script defer src="studio.js"></script><script defer src="vendor/three.min.js"></script>'
-                           '<script defer src="studio_workspace.js"></script>')
+                           '<script defer src="studio-workspace.js"></script>')

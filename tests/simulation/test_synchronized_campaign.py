@@ -104,7 +104,7 @@ class CampaignTests(unittest.TestCase):
         path = self.root / "run-b/firmware.elf"
         path.unlink()
         path.symlink_to(self.root / "run-a/firmware.elf")
-        with self.assertRaisesRegex(ValueError, "invalid evidence artifact"):
+        with self.assertRaisesRegex(ValueError, "invalid test evidence file"):
             self.check()
         path.unlink()
         struct.pack_into("<H", self.elf, 18, 243)

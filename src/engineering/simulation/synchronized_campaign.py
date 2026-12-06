@@ -34,7 +34,7 @@ def unique(pairs):
 
 
 def read(path, limit):
-    require(path.is_file() and not path.is_symlink(), "invalid evidence artifact")
+    require(path.is_file() and not path.is_symlink(), "invalid test evidence file")
     with path.open("rb") as stream:
         raw = stream.read(limit + 1)
     require(0 < len(raw) <= limit, "evidence size outside limit")

@@ -13,7 +13,7 @@ class StudioWorkspaceTests(unittest.TestCase):
     def test_workspace_contract(self):
         script = """
 const assert=require('node:assert/strict');
-const api=require('./website/studio_workspace.js');
+const api=require('./website/studio-workspace.js');
 const {validate,fresh,addEcu,removeEcu,store,architecture}=api;
 const sha='a'.repeat(40), p=fresh(sha);
 assert.deepEqual(validate(p,sha),p);
