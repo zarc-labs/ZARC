@@ -10,6 +10,7 @@ import threading
 import webbrowser
 
 from . import studio_project as studio
+from . import studio_sessions as sessions
 from .engineering_studio import build_preview
 from .one_to_many import FIXTURES, PROFILES, verify_record
 from engineering.simulation.virtual_lab import FunctionalVehicleLab, LIMITS
@@ -151,6 +152,8 @@ class Desktop:
         self.window, self.root = window, Path(root)
         self.head = studio.git_head(root)
         self.pending = queue.Queue()
+        self.progress = queue.Queue()
+        self.session = None
         self.busy = False
         self.last = None
         window.title("ZARC Engineering Studio — local virtual development")
@@ -163,6 +166,8 @@ class Desktop:
         tabs.pack(fill="both", expand=True, padx=10, pady=8)
         self.project_tab = self.tab(tabs, "Project and native lab")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
+        self.session_tab = self.tab(tabs, "Simulator sessions")
+        self.scenario_tab = self.tab(tabs, "Scenario replay")
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
         self.twin_tab = self.tab(tabs, "Recorded digital twin")
         self.exchange_tab = self.tab(tabs, "Supplier exchange")
@@ -177,6 +182,8 @@ class Desktop:
         self.results_tab = results
         self.make_project()
         self.make_functional()
+        self.make_sessions()
+        self.make_scenario()
         self.make_diagnostic()
         self.make_twin()
         self.make_exchange()
@@ -231,6 +238,17 @@ class Desktop:
         self.window.after(100, self.poll)
 
     def poll(self):
+        while True:
+            try:
+                row = self.progress.get_nowait()
+            except queue.Empty:
+                break
+            self.status.set("Provisional capture: " + str(row.get("role")) + " | "
+                            + str(row.get("lifecycle") or "observation") + " | UNVERIFIED")
+            self.results.configure(state="normal")
+            self.results.insert("end", json.dumps(row, ensure_ascii=True) + "\n")
+            self.results.see("end")
+            self.results.configure(state="disabled")
         try:
             ok, value = self.pending.get_nowait()
         except queue.Empty:
@@ -274,7 +292,8 @@ class Desktop:
         self.cases.pack(fill="x")
         row = self.ttk.Frame(frame)
         row.pack(fill="x")
-        for label, fn in (("Open project", self.open_project), ("Save new project", self.save_project),
+        for label, fn in (("New project", self.new_project), ("Open project", self.open_project),
+                          ("Save project as new file", self.save_project),
                           ("Plan", lambda: self.display(studio.plan(self.current_project())))):
             self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=4)
         self.workspace = self.field(frame, "Zephyr workspace", picker="dir")
@@ -291,6 +310,16 @@ class Desktop:
         return studio.project({"schema": studio.SCHEMA, "name": self.name.get(),
                                "source_commit": self.head, "timeout": int(self.timeout.get()),
                                "cases": [self.cases.get(i) for i in self.cases.curselection()]})
+
+    def new_project(self):
+        if not self.message.askyesno("New project", "Reset editor fields? Unsaved edits will be lost."):
+            return
+        self.name.set("Vehicle lab")
+        self.timeout.set("1800")
+        self.cases.selection_clear(0, "end")
+        self.cases.selection_set(0)
+        self.output.set("")
+        self.status.set("New project — native execution NOT RUN")
 
     def open_project(self):
         filename = self.dialog.askopenfilename(filetypes=[("JSON", "*.json")])
@@ -353,6 +382,7 @@ class Desktop:
         for label, fn in (("Open workspace", self.open_functional), ("Save new workspace", self.save_functional)):
             self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=4)
         self.button(frame, "Run functional model", self.run_functional)
+        self.button(frame, "Configure step-wise simulator session", self.configure_functional_session)
 
     def functional_input(self):
         if studio.git_head(self.root) != self.head:
@@ -383,6 +413,96 @@ class Desktop:
         events = json.loads(self.events.get("1.0", "end"))
         self.background(lambda: functional_run(config, events))
 
+    def make_sessions(self):
+        frame = self.session_tab
+        self.ttk.Label(frame, text="Functional steps or digest-pinned native recording replay. "
+                       "Stop pauses the session; reset clears functional stimuli. No native batch pause.",
+                       wraplength=850).pack(anchor="w")
+        self.session_capture = self.field(frame, "Recorded capture folder", picker="dir")
+        self.session_pins = self.field(frame, "Expected role digests", picker="file")
+        self.session_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
+        self.button(frame, "Configure from functional workspace", self.configure_functional_session)
+        self.button(frame, "Configure pinned recorded replay", self.configure_recorded_session)
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, operation in (("Start / resume", "start"), ("Step", "step"),
+                                 ("Stop / pause", "stop"), ("Reset", "reset"), ("Observe", "observe")):
+            self.ttk.Button(row, text=label, command=lambda op=operation:
+                            self.guard(lambda: self.session_operation(op))).pack(side="left", padx=3)
+        self.session_state = self.tk.StringVar(value="No session configured")
+        self.ttk.Label(frame, textvariable=self.session_state, wraplength=850).pack(anchor="w")
+        self.button(frame, "Open current session observation", self.show_session)
+        self.ttk.Label(frame, text="Read-only capture monitor: stable complete UART records, "
+                       "unverified provenance; host order is not synchronized device time.",
+                       wraplength=850).pack(anchor="w")
+        self.capture_mode = self.field(frame, "Capture mode", "recorded", ("recorded", "live"))
+        self.button(frame, "Monitor capture locally", self.monitor_capture)
+
+    def set_session(self, session):
+        if self.session is not None and self.session.observe()["state"] == "RUNNING":
+            raise ValueError("Stop the current session before replacing it")
+        self.session = session
+        self.update_session_state()
+        self.tabs.select(self.session_tab)
+
+    def configure_functional_session(self):
+        self.set_session(sessions.functional_session(self.functional_input(), self.head))
+
+    def configure_recorded_session(self):
+        self.current_project()
+        capture, pins, variant = self.required(self.session_capture, self.session_pins, self.session_variant)
+        self.set_session(sessions.recorded_session(self.root, capture, variant, pins))
+
+    def update_session_state(self):
+        value = self.session.observe()
+        raw = value["provider_observation"] or {}
+        self.session_state.set(value["provider_mode"] + " | " + value["state"]
+                               + " | clock: " + str(raw.get("clock"))
+                               + " | tick/frame: " + str(raw.get("tick", raw.get("frames_consumed", 0))))
+        self.status.set("Local session | Acceptance NOT RUN")
+        return value
+
+    def session_operation(self, operation):
+        self.current_project()
+        if self.session is None:
+            raise ValueError("Configure a session first")
+        if operation not in ("start", "step", "stop", "reset", "observe"):
+            raise ValueError("Unsupported session operation")
+        getattr(self.session, operation)()
+        self.update_session_state()
+
+    def show_session(self):
+        if self.session is None:
+            raise ValueError("Configure a session first")
+        self.display(self.update_session_state())
+
+    def monitor_capture(self):
+        capture, variant, mode = self.required(self.session_capture, self.session_variant, self.capture_mode)
+        if mode not in ("recorded", "live"):
+            raise ValueError("Unsupported capture mode")
+        self.last = None
+        self.results.configure(state="normal")
+        self.results.delete("1.0", "end")
+        self.results.configure(state="disabled")
+        self.tabs.select(self.results_tab)
+        self.background(lambda: sessions.capture_observations(
+            capture, variant, mode == "live", self.progress.put))
+
+    def make_scenario(self):
+        frame = self.scenario_tab
+        self.ttk.Label(frame, text="Existing longitudinal functional scenario + host C++ peer. "
+                       "No native ECU or physical timing equivalence.", wraplength=850).pack(anchor="w")
+        self.scenario_file = self.field(frame, "Scenario JSON", picker="file")
+        self.check_file = self.field(frame, "Portable checks JSON", picker="file")
+        self.scenario_output = self.field(frame, "New replay HTML file")
+        self.button(frame, "Execute scenario and export replay", self.run_scenario)
+
+    def run_scenario(self):
+        self.current_project()
+        scenario, checks, output = self.required(self.scenario_file, self.check_file, self.scenario_output)
+        if self.message.askyesno("Functional scenario", "Execute the local functional and host C++ comparison?"):
+            self.background(lambda: sessions.scenario_replay(scenario, checks, output))
+
     def make_diagnostic(self):
         frame = self.diagnostic_tab
         self.ttk.Label(frame, text="Historical capture only; policy and pins must come from trusted local inputs.",
@@ -394,11 +514,21 @@ class Desktop:
         self.role = self.field(frame, "ECU role", ROLES[0], ROLES)
         self.diag_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
         self.button(frame, "Read scoped diagnostic evidence", self.run_diagnostic)
+        self.dashboard_output = self.field(frame, "New dashboard folder")
+        self.button(frame, "Export interactive diagnostic dashboard", self.run_dashboard)
 
     def run_diagnostic(self):
         capture, variant, pins, policy, principal, role = self.required(
             self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
         self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
+
+    def run_dashboard(self):
+        self.current_project()
+        capture, variant, pins, policy, principal, role, output = self.required(
+            self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role,
+            self.dashboard_output)
+        self.background(lambda: sessions.dashboard(
+            self.root, capture, variant, pins, policy, principal, role, output))
 
     def make_twin(self):
         frame = self.twin_tab
@@ -410,6 +540,7 @@ class Desktop:
         self.twin_output = self.field(frame, "New export folder")
         self.button(frame, "Verify and export twin + glTF", self.run_twin)
         self.button(frame, "Open exported offline twin", self.open_twin)
+        self.button(frame, "Export verified interactive 3D replay HTML", self.run_replay_view)
         self.button(frame, "Inspect verified static ECU resources", self.run_resources)
 
     def run_twin(self):
@@ -419,6 +550,19 @@ class Desktop:
         def task():
             data, scene = twin_view(p, bundle, pin, variant, run)
             export_twin(output, data, scene)
+            return data
+        self.background(task)
+
+    def run_replay_view(self):
+        p = self.current_project()
+        bundle, pin, variant, run = self.required(
+            self.bundle, self.pin, self.twin_variant, self.twin_run)
+        output = self.dialog.asksaveasfilename(defaultextension=".html")
+        if not output:
+            return
+        def task():
+            data, scene = twin_view(p, bundle, pin, variant, run)
+            sessions.write_replay(output, scene)
             return data
         self.background(task)
 
