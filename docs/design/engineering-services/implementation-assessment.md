@@ -17,7 +17,7 @@ python -m tools.assess_implementation --execution build/coverage/test-execution.
 The report contains 426 rows, explicit review status, exact-revision unit
 outcomes, design/source/test references and next actions. Unreviewed and
 stale records remain open. A changed requirement, acceptance criterion,
-candidate link or reviewed file identity invalidates the affected review.
+candidate link, allocation (including scope, gate, component, interfaces, ADRs and verification strategy) or reviewed file identity invalidates the affected review. Schema version 2 records the allocation snapshot separately from the original source review base. The initial 15 allocation snapshots were reconciled at main 1ed1d972.
 The optional `--require-complete` flag fails when reviews remain pending; it
 does not establish product acceptance. The development workflow generates
 the report without this flag during the staged assessment.

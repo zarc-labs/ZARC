@@ -1,5 +1,5 @@
 {
-  "schema": "zarc.implementation-assessments/1",
+  "schema": "zarc.implementation-assessments/2",
   "records": [
     {
       "requirement_id": "ZARC-SVC-015",
@@ -32,7 +32,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
         "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-025",
@@ -61,7 +76,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
         "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-026",
@@ -90,7 +120,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
         "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-016",
@@ -123,7 +168,22 @@
         "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-ENG-034",
@@ -154,7 +214,22 @@
         "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
         "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
         "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-R3-CO-05",
@@ -185,7 +260,22 @@
         "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
         "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
         "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "CMP-026",
+        "interfaces": [
+          "INT-023"
+        ],
+        "adrs": [
+          "ADR-0018"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-ENG-006",
@@ -218,7 +308,22 @@
         "docs/design/local-engineering/candidate-exchange-contract.md": "86c94e9b0c14f8c1cf5f88447baa66d2699ebf85",
         "src/engineering/local_exchange/recipient_review.py": "9e7b916d00e3a7dfa02cfb99a0a4acb2de726195",
         "tests/local_exchange/test_recipient_review.py": "d3c9156132148071508784a7cd14a5ad5fc4392a"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "CMP-025",
+        "interfaces": [
+          "INT-021"
+        ],
+        "adrs": [
+          "ADR-0015"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SUP-011",
@@ -249,7 +354,22 @@
         "docs/design/local-engineering/DD-002-detailed-software-design.md": "d15dd7549c04a43e14869b9d13d5f3249980cc8f",
         "src/engineering/local_exchange/permissions.py": "9d29738752ed91aa48fbc38201efdbef9b26f35a",
         "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "CMP-029",
+        "interfaces": [
+          "INT-024"
+        ],
+        "adrs": [
+          "ADR-0017"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-HOST-004",
@@ -281,7 +401,22 @@
         "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
         "src/engineering/platform/vhal_observation.py": "90bc159075af013bac307681c4ed73441b91681d",
         "tests/platform/test_vhal_observation.py": "cf4655494e3d1eddc4e3ed5525b971011d303980"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-019",
+        "interfaces": [
+          "INT-015"
+        ],
+        "adrs": [
+          "ADR-0013"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-008",
@@ -311,7 +446,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-028",
@@ -342,7 +492,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SUP-006",
@@ -373,7 +538,22 @@
         "docs/architecture/5.0.0/08-interfaces.md": "03381cb3345347d71925701a0fefab3a036d0175",
         "src/engineering/platform/arxml_inventory.py": "9f7ad98b39d439ac7cd3b20b964683e3beda385e",
         "tests/platform/test_arxml_inventory.py": "672fbd86319671997721b742814a436fee1e4c1c"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-024",
+        "interfaces": [
+          "INT-020"
+        ],
+        "adrs": [
+          "ADR-0015"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-SVC-029",
@@ -405,7 +585,22 @@
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/ecu_resources.py": "3734e3b3f3af4a92a6eb7b01754ad66c2d1a5bfc",
         "tests/simulation/test_ecu_resources.py": "48982f43aab93394defc5588a979f718c2a456a4"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-ENG-033",
@@ -436,7 +631,22 @@
         "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
         "src/engineering/platform/update_review.py": "60eeb270758818f37f1740e1432f186ca47b1563",
         "tests/platform/test_update_review.py": "eba4a4ec6823d56a0a5034a61441ffc7bb952cff"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     },
     {
       "requirement_id": "ZARC-ADOPT-056",
@@ -466,7 +676,22 @@
         "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
         "src/engineering/platform/virtual_mobility.py": "d54b41f30d6f43adcdbb22790c9f0dd59f098de0",
         "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0"
-      }
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-022",
+        "interfaces": [
+          "INT-018"
+        ],
+        "adrs": [
+          "ADR-0014"
+        ],
+        "verification_strategy": "Test and Simulation"
+      },
+      "allocation_review_base": "1ed1d9729a3d72ce1340e0debc6a090b1e182d86"
     }
   ]
 }

@@ -15,6 +15,7 @@ from .record_unit_execution import checkout_identity
 from .reconcile_completion import reconcile
 
 ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
+ALLOCATION_FIELDS = ("kind", "parent_id", "scope", "gate", "component", "interfaces", "adrs", "verification_strategy")
 REVIEW_STATES = {"PARTIAL", "NOT_DEMONSTRATED", "EXTERNAL_GATE", "PHYSICAL_GATE",
                  "CONDITIONAL", "NOT_VERIFIED", "NOT_APPLICABLE", "IMPLEMENTED"}
 
@@ -35,9 +36,14 @@ def tracked_blobs(root):
     return result
 
 
+def allocation_identity(item):
+    """Snapshot row-level allocation, including verification and applicability scope."""
+    return {key: item[key] for key in ALLOCATION_FIELDS}
+
+
 def reviewed_rows(register, reviews, blobs):
     """Validate explicit reviews; changed inputs never silently retain a verdict."""
-    if reviews.get("schema") != "zarc.implementation-assessments/1":
+    if reviews.get("schema") != "zarc.implementation-assessments/2":
         raise ValueError("unsupported assessment schema")
     records = reviews.get("records")
     if not isinstance(records, list):
@@ -45,7 +51,8 @@ def reviewed_rows(register, reviews, blobs):
     controlled = {item["id"]: item for item in register["rows"]}
     output = {}
     fields = {"requirement_id", "requirement", "acceptance_criteria", "disposition",
-              "finding", "review_method", "reviewed_base", "candidate_link", "reviewed_files"}
+              "finding", "review_method", "reviewed_base", "candidate_link", "reviewed_files",
+              "reviewed_allocation", "allocation_review_base"}
     for record in records:
         if not isinstance(record, dict) or set(record) != fields:
             raise ValueError("invalid assessment record fields")
@@ -57,6 +64,15 @@ def reviewed_rows(register, reviews, blobs):
                 raise ValueError("missing assessment text: " + rid)
         if not re.fullmatch(r"[a-f0-9]{40}", record["reviewed_base"]):
             raise ValueError("invalid reviewed commit: " + rid)
+        if not isinstance(record["allocation_review_base"], str) or not re.fullmatch(r"[a-f0-9]{40}", record["allocation_review_base"]):
+            raise ValueError("invalid allocation review revision: " + rid)
+        allocation = record["reviewed_allocation"]
+        if not isinstance(allocation, dict) or set(allocation) != set(ALLOCATION_FIELDS):
+            raise ValueError("invalid reviewed allocation: " + rid)
+        if any(not isinstance(allocation[k], str) for k in ALLOCATION_FIELDS if k not in {"interfaces", "adrs"}) or any(
+                not isinstance(allocation[k], list) or any(not isinstance(v, str) for v in allocation[k])
+                for k in ("interfaces", "adrs")):
+            raise ValueError("invalid reviewed allocation values: " + rid)
         state = record["disposition"]
         if not isinstance(state, str) or state not in REVIEW_STATES:
             raise ValueError("invalid technical disposition: " + rid)
@@ -80,6 +96,8 @@ def reviewed_rows(register, reviews, blobs):
         if (record["requirement"] != item["requirement"]
                 or record["acceptance_criteria"] != item["acceptance_criteria"]):
             reasons.append("CONTROLLED_TEXT_CHANGED")
+        if allocation != allocation_identity(item):
+            reasons.append("ALLOCATION_CHANGED")
         if link != (item["candidate"] or {}).get("additional_links"):
             reasons.append("CANDIDATE_LINK_CHANGED")
         if any(blobs.get(path) != digest for path, digest in pins.items()):
@@ -89,6 +107,7 @@ def reviewed_rows(register, reviews, blobs):
                        "review_finding": record["finding"],
                        "review_method": record["review_method"],
                        "reviewed_base": record["reviewed_base"],
+                       "reviewed_allocation": allocation, "allocation_review_base": record["allocation_review_base"],
                        "reviewed_files": pins, "stale_reasons": reasons}
     return output
 
@@ -105,7 +124,8 @@ def assess(register, execution, reviews, blobs):
         link = candidate.get("additional_links", {})
         review = reviewed.get(rid, {"disposition": "NOT ASSESSED", "review_status": "PENDING",
                                     "review_finding": "", "review_method": "",
-                                    "reviewed_base": None, "reviewed_files": {}, "stale_reasons": []})
+                                    "reviewed_base": None, "reviewed_files": {}, "stale_reasons": [],
+                                    "reviewed_allocation": None, "allocation_review_base": None})
         # A reviewer assertion is not a test result. In particular a failing or
         # absent explicit unit result cannot be represented as verified implementation.
         review = dict(review)
@@ -150,7 +170,7 @@ def assess(register, execution, reviews, blobs):
             "recorded_reviews": len(rows) - pending, "pending_reviews": pending,
             "rows": rows, "component_worklists": components, "interface_worklists": interfaces,
             "limitations": ["Technical dispositions are explicit review records, not inferred from links.",
-                            "Changed controlled text, candidate links or reviewed files invalidate a record.",
+                            "Changed controlled text, allocation, candidate links or reviewed files invalidate a record.",
                             "Unit results do not replace workflow, native, independent or physical evidence.",
                             "Design worklists are inputs to detailed design and ICDs, not completed designs.",
                             "No acceptance is granted by this report."]}
