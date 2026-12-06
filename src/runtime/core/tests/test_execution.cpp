@@ -9,15 +9,19 @@ struct Peer : Provider {
     std::uint64_t time{};
     bool bad{}, live{};
     Execution* monitor{};
+    bool slow{};
+    int tag{};
+    std::array<int,8>* log{};
+    std::size_t* cursor{};
     bool configure(std::uint32_t, std::uint64_t) noexcept override { return !bad; }
-    bool initialize() noexcept override { live=true; return !bad; }
+    bool initialize() noexcept override { live=true; if (log) (*log)[(*cursor)++]=tag; return !bad; }
     bool receive(const Message& m) noexcept override {
         if (!live || m.time!=time || n==seen.size()) return false;
         seen[n++]=m; return true;
     }
-    bool step(std::uint64_t t) noexcept override { if (monitor && (!monitor->health().busy || monitor->advance(t)!=Result::conflict)) return false; if (bad || !live || t<=time) return false; time=t; return true; }
+    bool step(std::uint64_t t) noexcept override { if (slow) std::this_thread::sleep_for(std::chrono::milliseconds(150)); if (monitor && (!monitor->health().busy || monitor->advance(t)!=Result::conflict)) return false; if (bad || !live || t<=time) return false; time=t; return true; }
     bool reset() noexcept override { n=0; time=0; return !bad; }
-    bool shutdown() noexcept override { live=false; n=0; time=0; return !bad; }
+    bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
 int main() {
     Peer a,b,c;
@@ -74,4 +78,28 @@ int main() {
     assert(submit_wire(sealed,1,1,wire.data(),wire.size())==Result::ok);
     assert(sealed.seal(1,2,2)==Result::ok && sealed.advance(2)==Result::ok);
     assert(sealed.shutdown()==Result::ok && !sealed.health().busy);
+    Peer child,parent,other;
+    std::array<int,8> lifecycle{}; std::size_t cursor=0;
+    child.tag=1; parent.tag=2; child.log=parent.log=&lifecycle;
+    child.cursor=parent.cursor=&cursor;
+    const std::uint32_t dep=2, cycle=1;
+    Execution graph({2,3,3});
+    assert(graph.add(1,1,child,&dep,1,1)==Result::ok);
+    assert(graph.start()==Result::conflict && cursor==0);
+    assert(graph.add(2,2,parent)==Result::ok && graph.start()==Result::ok);
+    assert(cursor==2 && lifecycle[0]==2 && lifecycle[1]==1);
+    assert(graph.submit(1,1,{2,1,1,2,1})==Result::ok);
+    assert(graph.submit(1,1,{2,2,1,2,2})==Result::full);
+    assert(graph.submit(2,2,{2,1,2,1,3})==Result::ok);
+    assert(graph.advance(2)==Result::ok && graph.submit(1,1,{3,2,1,2,2})==Result::ok);
+    assert(graph.shutdown()==Result::ok && lifecycle[2]==-1 && lifecycle[3]==-2);
+    Execution cyclic({2,3,3});
+    assert(cyclic.add(1,1,child,&dep,1)==Result::ok && cyclic.add(2,2,parent,&cycle,1)==Result::ok);
+    assert(cyclic.start()==Result::conflict && cursor==4);
+    Execution timed({1,3,1,false,100000000});
+    assert(timed.add(1,1,other)==Result::ok && timed.start()==Result::ok);
+    other.slow=true;
+    assert(timed.advance(1)==Result::fault && timed.health().time==0);
+    assert(timed.health().deadline_misses==1 && timed.health().max_callback_ns>=100000000);
+    other.slow=false; assert(timed.shutdown()==Result::ok);
 }

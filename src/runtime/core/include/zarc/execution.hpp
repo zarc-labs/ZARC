@@ -43,12 +43,19 @@ struct Health {
 };
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
-    struct Slot { std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{}; std::uint64_t sealed{}; };
+    struct Slot {
+        std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{};
+        std::uint64_t sealed{};
+        std::array<std::uint32_t,max_providers> dependencies{};
+        std::size_t dependency_count{}, max_pending{};
+    };
     Limits limits_;
     mutable std::mutex mutex_;
     std::array<Slot, max_providers> slots_{};
     std::array<Message, max_messages> queue_{};
     Health health_{};
+    std::array<std::size_t,max_providers> order_{};
+    std::size_t order_count_{};
     bool valid() const noexcept {
         return limits_.providers && limits_.providers <= max_providers &&
                limits_.messages && limits_.messages <= max_messages;
@@ -57,6 +64,27 @@ class Execution final {
         for (std::size_t i=0; i<health_.providers; ++i)
             if (slots_[i].id == id) return &slots_[i];
         return nullptr;
+    }
+    bool resolve_order() noexcept {
+        order_count_=0;
+        std::array<bool,max_providers> resolved{};
+        while (order_count_<health_.providers) {
+            bool progress=false;
+            for (std::size_t i=0;i<health_.providers;++i) {
+                if (resolved[i]) continue;
+                const auto& s=slots_[i];
+                bool ready=true;
+                for (std::size_t j=0;j<s.dependency_count;++j) {
+                    const auto* dep=find(s.dependencies[j]);
+                    if (!dep || !resolved[static_cast<std::size_t>(dep-slots_.data())]) {
+                        ready=false; break;
+                    }
+                }
+                if (ready) { resolved[i]=true; order_[order_count_++]=i; progress=true; }
+            }
+            if (!progress) { order_count_=0; return false; }
+        }
+        return true;
     }
     Result reject(Result r) noexcept {
         if (health_.rejected != UINT64_MAX) ++health_.rejected;
@@ -90,9 +118,18 @@ class Execution final {
 public:
     explicit Execution(Limits limits) noexcept : limits_(limits) {}
     // Adapter lifetimes must exceed the execution object and its explicit shutdown.
-    Result add(std::uint32_t id, std::uint64_t resources, Provider& p) {
+    Result add(std::uint32_t id, std::uint64_t resources, Provider& p,
+               const std::uint32_t* dependencies=nullptr, std::size_t dependency_count=0,
+               std::size_t max_pending=0) {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (!valid() || !id || (resources & ~limits_.resources)) return reject(Result::invalid);
+        if (!valid() || !id || (resources & ~limits_.resources) ||
+            dependency_count >= max_providers || (dependency_count && !dependencies) ||
+            max_pending > limits_.messages) return reject(Result::invalid);
+        for (std::size_t i=0;i<dependency_count;++i) {
+            if (!dependencies[i] || dependencies[i]==id) return reject(Result::invalid);
+            for (std::size_t j=0;j<i;++j)
+                if (dependencies[i]==dependencies[j]) return reject(Result::invalid);
+        }
         if (health_.busy || health_.state != State::stopped) return reject(Result::conflict);
         if (health_.providers == limits_.providers) return reject(Result::full);
         for (std::size_t i=0; i<health_.providers; ++i)
@@ -100,7 +137,12 @@ public:
                 return reject(Result::conflict);
         std::size_t i=health_.providers++;
         while (i && slots_[i-1].id > id) { slots_[i]=slots_[i-1]; --i; }
-        slots_[i]={id,resources,0,&p};
+        slots_[i]=Slot{};
+        auto& slot=slots_[i]; slot.id=id; slot.resources=resources; slot.p=&p;
+        slot.dependency_count=dependency_count;
+        slot.max_pending=max_pending ? max_pending : limits_.messages;
+        for (std::size_t j=0;j<dependency_count;++j) slot.dependencies[j]=dependencies[j];
+        order_count_=0;
         return Result::ok;
     }
     bool available(std::uint32_t id) {
@@ -117,9 +159,10 @@ public:
         if (health_.busy) return reject(Result::conflict);
         if (!valid() || !health_.providers || health_.state != State::stopped)
             return reject(Result::invalid);
+        if (!resolve_order()) return reject(Result::conflict);
         Operation operation(health_.busy);
-        for (std::size_t i=0; i<health_.providers; ++i) {
-            auto& s=slots_[i];
+        for (std::size_t i=0; i<order_count_; ++i) {
+            auto& s=slots_[order_[i]];
             if (!invoke(lock,[&]{return s.p->configure(s.id,s.resources);}) ||
                 !invoke(lock,[&]{return s.p->initialize();})) return fail();
         }
@@ -138,6 +181,10 @@ public:
             m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
         if (health_.queued == limits_.messages) return reject(Result::full);
+        std::size_t pending=0;
+        for (std::size_t i=0;i<health_.queued;++i)
+            if (queue_[i].source==source) ++pending;
+        if (pending>=s->max_pending) return reject(Result::full);
         std::size_t i=health_.queued++;
         while (i && before(m,queue_[i-1])) { queue_[i]=queue_[i-1]; --i; }
         queue_[i]=m; s->sequence=m.sequence;
@@ -190,8 +237,10 @@ public:
         if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
         bool ok=true;
-        for (std::size_t i=health_.providers; i>0; --i)
-            if (!invoke(lock,[&]{return slots_[i-1].p->shutdown();})) ok=false;
+        for (std::size_t i=health_.providers; i>0; --i) {
+            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
+            if (!invoke(lock,[&]{return slots_[index].p->shutdown();})) ok=false;
+        }
         if (!ok) return fail();
         health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
@@ -202,8 +251,8 @@ public:
         if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
         bool ok=true;
-        for (std::size_t i=0; i<health_.providers; ++i)
-            if (!invoke(lock,[&]{return slots_[i].p->reset();})) ok=false;
+        for (std::size_t i=0; i<order_count_; ++i)
+            if (!invoke(lock,[&]{return slots_[order_[i]].p->reset();})) ok=false;
         if (!ok) return fail();
         clear_epoch(); return Result::ok;
     }
