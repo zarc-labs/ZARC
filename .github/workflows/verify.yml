@@ -127,12 +127,12 @@ jobs:
           import xml.etree.ElementTree as ET
           root = ET.parse(Path('build/native-execution-evidence/ctest.xml')).getroot()
           cases = list(root.iter('testcase'))
-          expected = {'host_execution', 'host_execution_c', 'native_observation', 'native_app', 'native_protobuf_peer'}
+          expected = {'host_execution', 'host_link_session', 'host_execution_c', 'native_observation', 'native_app', 'native_protobuf_peer'}
           if len(cases) != len(expected) or {c.get('name') for c in cases} != expected:
               raise SystemExit('Missing, duplicate or unexpected native execution test case')
           if any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped')):
               raise SystemExit('Native execution test case failed or was skipped')
-          print('All five expected host cases executed successfully; no target or acceptance verdict.')
+          print('All six expected host cases executed successfully; no target or acceptance verdict.')
           PY
           config_sha=$(sha256sum build/native-execution/CMakeCache.txt | cut -d ' ' -f 1)
           python -m tools.execution_benchmark_report build/native-execution/benchmark_execution --source-commit "$(git rev-parse HEAD)" --configuration-sha256 "$config_sha" --repeats 5 > build/native-execution-evidence/benchmark.json
