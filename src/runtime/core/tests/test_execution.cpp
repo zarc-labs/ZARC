@@ -52,7 +52,7 @@ int main() {
     assert(e.shutdown()==Result::ok && e.start()==Result::ok && e.shutdown()==Result::ok);
     Execution invalid({17,3,3}); assert(invalid.add(1,1,a)==Result::invalid);
     Execution startup({2,3,3}); assert(startup.add(1,1,a)==Result::ok && startup.add(2,2,b)==Result::ok);
-    b.bad=true; assert(startup.start()==Result::fault && !startup.available(1));
+    b.bad=true; assert(startup.start()==Result::fault && !startup.available(1) && !a.live && !b.live);
     b.bad=false; assert(startup.shutdown()==Result::ok);
     Peer d;
     Execution sealed({1,3,1,true}); d.monitor=&sealed;

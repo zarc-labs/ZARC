@@ -48,6 +48,7 @@ class Execution final {
         std::uint64_t sealed{};
         std::array<std::uint32_t,max_providers> dependencies{};
         std::size_t dependency_count{}, max_pending{};
+        bool attempted{};
     };
     Limits limits_;
     mutable std::mutex mutex_;
@@ -163,8 +164,15 @@ public:
         Operation operation(health_.busy);
         for (std::size_t i=0; i<order_count_; ++i) {
             auto& s=slots_[order_[i]];
+            s.attempted=true;
             if (!invoke(lock,[&]{return s.p->configure(s.id,s.resources);}) ||
-                !invoke(lock,[&]{return s.p->initialize();})) return fail();
+                !invoke(lock,[&]{return s.p->initialize();})) {
+                for (std::size_t j=i+1;j>0;--j) {
+                    auto& active=slots_[order_[j-1]];
+                    if (invoke(lock,[&]{return active.p->shutdown();})) active.attempted=false;
+                }
+                return fail();
+            }
         }
         health_.state=State::ready; return Result::ok;
     }
@@ -229,8 +237,8 @@ public:
         }
         return Result::ok;
     }
-    // Shutdown is called in reverse ID order, even after partial startup failure.
-    // Adapters must tolerate shutdown before initialization and repeated shutdown.
+    // Stop attempted adapters in reverse dependency order; failed cleanup is retryable.
+    // A provider must tolerate shutdown after unsuccessful configuration.
     Result shutdown() {
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
@@ -239,7 +247,10 @@ public:
         bool ok=true;
         for (std::size_t i=health_.providers; i>0; --i) {
             const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
-            if (!invoke(lock,[&]{return slots_[index].p->shutdown();})) ok=false;
+            auto& s=slots_[index];
+            if (!s.attempted) continue;
+            if (!invoke(lock,[&]{return s.p->shutdown();})) ok=false;
+            else s.attempted=false;
         }
         if (!ok) return fail();
         health_.state=State::stopped; clear_epoch(); return Result::ok;

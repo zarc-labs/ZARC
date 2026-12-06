@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_EXECUTION_C_H
+#define ZARC_EXECUTION_C_H
+#include <stddef.h>
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define ZARC_EXEC_ABI 1u
+#define ZARC_EXEC_CAP_ABSOLUTE_STEP 1u
+#define ZARC_EXEC_CAP_RESET 2u
+#define ZARC_EXEC_CAP_MESSAGE 4u
+#define ZARC_EXEC_WIRE_SIZE 40u
+/* Trusted host ABI, not a wire struct or a security boundary. Time is ns.
+ * Callbacks return zero for success; context stays alive until shutdown.
+ * Caller owns aligned storage; create/destroy require exclusive access. */
+typedef struct zarc_exec zarc_exec;
+enum zarc_exec_result { ZARC_EXEC_OK, ZARC_EXEC_INVALID, ZARC_EXEC_CONFLICT,
+    ZARC_EXEC_DENIED, ZARC_EXEC_FULL, ZARC_EXEC_UNAVAILABLE, ZARC_EXEC_FAULT };
+struct zarc_exec_limits {
+    size_t providers, messages;
+    uint64_t resources, callback_budget_ns;
+    int require_seals;
+};
+struct zarc_exec_message {
+    uint64_t time, sequence, epoch;
+    uint32_t source, destination, value;
+};
+struct zarc_exec_callbacks {
+    uint32_t abi, capabilities;
+    void *context;
+    int (*configure)(void *, uint32_t, uint64_t);
+    int (*initialize)(void *);
+    int (*receive)(void *, const struct zarc_exec_message *);
+    int (*step)(void *, uint64_t);
+    int (*reset)(void *);
+    int (*shutdown)(void *);
+};
+struct zarc_exec_health {
+    uint64_t time, epoch, grants, rejected, callbacks, max_callback_ns, deadline_misses;
+    size_t queued, high_water, providers;
+    int state, busy; /* state: 0 stopped, 1 ready, 2 fault */
+};
+size_t zarc_exec_size(void);
+size_t zarc_exec_alignment(void);
+zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
+int zarc_exec_destroy(zarc_exec *); /* refuses until stopped */
+int zarc_exec_register(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_callbacks *,
+                       const uint32_t *, size_t, size_t);
+int zarc_exec_start(zarc_exec *);
+int zarc_exec_submit(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_message *);
+int zarc_exec_submit_wire(zarc_exec *, uint32_t, uint64_t, const uint8_t *, size_t);
+int zarc_exec_encode(const struct zarc_exec_message *, uint8_t *, size_t);
+int zarc_exec_seal(zarc_exec *, uint32_t, uint64_t, uint64_t);
+int zarc_exec_step(zarc_exec *, uint64_t);
+int zarc_exec_reset(zarc_exec *);
+int zarc_exec_shutdown(zarc_exec *);
+int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
+#ifdef __cplusplus
+}
+#endif
+#endif
