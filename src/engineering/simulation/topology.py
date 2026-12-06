@@ -30,13 +30,19 @@ def validate_topology(topology, coverage):
     require(topology["schema"] == "zarc.fixture-ecu-topology/1"
             and topology["scenario"] == SCENARIO
             and topology["provider"] == PROVIDER, "unsupported fixture identity")
+    require(type(coverage) is dict
+            and {"schema", "scenario", "target", "provider", "capabilities"} <= coverage.keys(),
+            "invalid coverage record")
     require(coverage["schema"] == "zarc.fixture-ecu-coverage/1"
             and coverage["scenario"] == SCENARIO
             and coverage["target"] == TARGET
             and coverage["provider"] == PROVIDER, "coverage identity mismatch")
     expected = {role: set() for role in ROLES}
     seen = set()
+    require(type(coverage["capabilities"]) is list, "invalid coverage capability list")
     for entry in coverage["capabilities"]:
+        require(type(entry) is dict and {"capability", "roles"} <= entry.keys(),
+                "invalid coverage capability record")
         capability = entry["capability"]
         require(type(capability) is str and capability and capability not in seen,
                 "invalid or duplicate capability")
