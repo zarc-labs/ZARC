@@ -72,6 +72,7 @@ DOWNLOADS = [
     (ROOT / "website/experience.js", "experience.js"),
     (ROOT / "website/lab.js", "lab.js"),
     (ROOT / "website/studio.js", "studio.js"),
+    (ROOT / "website/studio_workspace.js", "studio_workspace.js"),
     (ROOT / "website/vendor/three.min.js", "vendor/three.min.js"),
     (ROOT / "website/vendor/gltf-loader.min.js", "vendor/gltf-loader.min.js"),
     (ROOT / "website/vendor/three-license.txt", "vendor/three-license.txt"),

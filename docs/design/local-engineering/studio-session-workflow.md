@@ -22,3 +22,7 @@ records. No hosted execution, physical correlation, conformance or acceptance is
 
 Regression selectors: tests/local_exchange/test_studio_sessions.py. Full desktop, real
 native capture and integrated replay journeys must be checked on a provisioned host.
+
+## Browser functional workspace
+
+The browser edits the existing `zarc.studio-functional-workspace/1` schema and exports it for the desktop Functional ECU lab. It supports add/remove, explicit revision-bound local drafts, JSON import/export and interactive 3D ECU inspection. Browser integers are restricted to safe JavaScript integers; the local Python model supports a larger logical-tick range. The build validates the existing native fixture topology before exposing a read-only CAN FD view; no arbitrary native network editing or live browser execution is admitted. No WebGL is needed to inspect component details.
