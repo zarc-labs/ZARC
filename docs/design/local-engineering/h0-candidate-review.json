@@ -1,0 +1,192 @@
+{
+  "schema": "zarc.h0-candidate-review/1",
+  "requirements_blob": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+  "clauses_blob": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+  "review_kind": "AI_ASSISTED_CANDIDATE_REVIEW",
+  "rows": [
+    {
+      "requirement_id": "ZARC-ENG-001",
+      "scope": "H0",
+      "assessment": "H0-01 inventory/model and validation retain fact origin, revision, owner and distinguish source/derived declarations.",
+      "remaining": "Independently compare equal and conflicting declarations, and check owner identity for every admitted fact.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-ENG-002",
+      "scope": "H0",
+      "assessment": "H0-02 validator has conflicting-revision refusal and preserves source files.",
+      "remaining": "Complete a two-source compatible-edit/conflicting-edit scenario with accountable disposition; no conflict admitted.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-001",
+      "scope": "H0",
+      "assessment": "DD-006 allocation, H0 trace, and candidate register bind source/design/test references; unresolved links block fixture closure.",
+      "remaining": "Assess all applicable real controlled identifiers, actual evidence, profile and owner assignments; independent review.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-003",
+      "scope": "H0",
+      "assessment": "Synthetic package and offline verifier bind artifact identities, manifest and C0 scope.",
+      "remaining": "Review full artifact manifest against criterion; applicable build provenance, dependency and licensing checks are separate release obligations.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-008",
+      "scope": "H0",
+      "assessment": "Canonical 380-row and 46-clause catalog, structural verification and execution recorder exist.",
+      "remaining": "Review necessity and acceptance consistency; reconcile all applicable clauses with actual evidence and owner disposition.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-021",
+      "scope": "H0",
+      "assessment": "H0-03 compares controlled declaration change and evidence states; dependency policy adds shadow classes.",
+      "remaining": "Complete requirement/architecture/interface change fixtures with upstream/downstream trace and version decision, including approved reference.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-ENG-007",
+      "scope": "H0",
+      "assessment": "H0-03 unresolved applicability and missing dependency/verification links remain blocked.",
+      "remaining": "Review complete dependency graph and every relevant gate; execute positive and negative oracle on exact candidate.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-ENG-008",
+      "scope": "H0",
+      "assessment": "Synthetic full/selected comparison and expanded eight-class shadow reference; no reduction authorization.",
+      "remaining": "Independent approved reference cases, measured missed/extra reruns, uncertainty and authorized mandatory-test disposition.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-ENG-009",
+      "scope": "H0",
+      "assessment": "Source observations separate from synthetic signed review action and recipient scope; producer cannot self-accept.",
+      "remaining": "Actual authority and accept/reject/defer workflow reviewed against exact evidence identities, without source alteration.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-AD-01",
+      "scope": "H0",
+      "assessment": "Read-only inventory inspection and H0-01 network isolation tests exist.",
+      "remaining": "Repeat actual filesystem mount and independent reference under agreed host and tool versions; verify all source/build bytes unchanged.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-05",
+      "scope": "H0",
+      "assessment": "Controlled baseline and change-declaration validator provide trace input.",
+      "remaining": "Named independent reviewer confirms every changed/removed clause and approved rationale; terminology amendment remains pending signature.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-06",
+      "scope": "H0",
+      "assessment": "Package scope and profile/conformance manifest identify candidate fixture boundaries.",
+      "remaining": "Exact supported configuration/claim register, accountable owners and evidence gates reviewed, unresolved claims explicitly blocked.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-07",
+      "scope": "H0",
+      "assessment": "Immutable historical tag, digest-pinned active revision and candidate change records exist.",
+      "remaining": "Controlled amendment/reconstruction exercise with exact approved decisions and independent digest reproduction.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-PRF-003",
+      "scope": "H0",
+      "assessment": "Existing C0 declaration validator and package distinguish no-claim declaration from observations.",
+      "remaining": "Validate selected release declaration and negative C1-C3/no-evidence fixtures; authorized deviation disposition.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-INT-002",
+      "scope": "H0",
+      "assessment": "H0 inspection compares reference inventory; candidate JSON delivery has strict fields and standalone declared-record verification.",
+      "remaining": "Selected format conformance and independent semantic round-trip/loss oracle for unknown, unavailable and not applicable states.",
+      "disposition": "CANDIDATE_PARTIAL",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-003.1",
+      "scope": "D",
+      "assessment": "No closure inherited from H0 packaging.",
+      "remaining": "Independent rebuild or reasoned limitation; exact artifact-bound SBOM and provenance review.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-VER-021.1",
+      "scope": "H1",
+      "assessment": "Controlled H0 change and shadow dependency classification are preparation only.",
+      "remaining": "Independent handoff change, affected/unaffected/unknown evidence, justify actual scoped reuse.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-AD-01.1",
+      "scope": "H1",
+      "assessment": "Synthetic permission views and separate local review actions are preparation only.",
+      "remaining": "Actual authorized viewing and delivery paths; refusal of unauthorized actions and independent recipient review.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-05.1",
+      "scope": "D",
+      "assessment": "Historical tag retained; no approval inferred from source changes.",
+      "remaining": "Stable clause ID, compatibility/migration/errata dispositions and reconstruction of prior text.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-06.1",
+      "scope": "H1",
+      "assessment": "Candidate contract version and capabilities declare a synthetic supported subset.",
+      "remaining": "Named peer, transport, configuration, schema and applicable gates independently reproduced.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-07.1",
+      "scope": "H1",
+      "assessment": "Controlling terminology revision remains pending signature.",
+      "remaining": "Authentic approved digest and individually recorded added/modified/withdrawn obligations with reproducible prior baseline.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-PRF-003.1",
+      "scope": "H1",
+      "assessment": "Candidate reports explicitly retain NOT RUN and C0.",
+      "remaining": "Independently reproduced declaration-only, tested, independent and out-of-scope maturity fixtures.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "requirement_id": "ZARC-INT-002.1",
+      "scope": "H1",
+      "assessment": "Standalone candidate verifier refuses unsupported versions, fields and inconsistent units/comparisons.",
+      "remaining": "Independent swapped-field, invalid unit and unresearched-field reference; complete declared states of missing information.",
+      "disposition": "LATER_SCOPE_OPEN",
+      "acceptance": "NOT RUN"
+    }
+  ]
+}
