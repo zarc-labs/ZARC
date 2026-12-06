@@ -1,0 +1,49 @@
+"""Synthetic ARM ELF vectors for bounded static-load measurement."""
+# SPDX-License-Identifier: MIT
+import hashlib
+import unittest
+
+from engineering.simulation.ecu_resources import HEADER, PROGRAM, measure_elf, union_size
+
+
+def image(segments, machine=40):
+    ident = b"\x7fELF\x01\x01\x01" + bytes(9)
+    header = HEADER.pack(ident, 2, machine, 1, 0, HEADER.size, 0, 0, HEADER.size,
+                         PROGRAM.size, len(segments), 0, 0, 0)
+    return (header + b"".join(PROGRAM.pack(*s) for s in segments)).ljust(512, b"\0")
+
+
+class EcuResourceTests(unittest.TestCase):
+    def test_exact_load_ranges_and_nonadditive_metrics(self):
+        raw = image([(1, 256, 0x20000000, 0x08000000, 32, 64, 6, 1),
+                     (1, 288, 0x20000020, 0x08000010, 32, 48, 6, 1)])
+        result = measure_elf(raw)
+        self.assertEqual(result["unique_file_backed_load_address_bytes"], 48)
+        self.assertEqual(result["unique_virtual_load_memory_bytes"], 80)
+        self.assertEqual(result["unique_zero_fill_virtual_range_bytes"], 48)
+        self.assertEqual(result["elf_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(result["runtime_high_water"], "NOT MEASURED")
+
+    def test_zero_file_bytes_and_union(self):
+        raw = image([(1, 0, 0x20000000, 0, 0, 64, 6, 1)])
+        self.assertEqual(measure_elf(raw)["unique_file_backed_load_address_bytes"], 0)
+        self.assertEqual(measure_elf(raw)["unique_virtual_load_memory_bytes"], 64)
+        self.assertEqual(union_size([(4, 8), (1, 5), (10, 12)]), 9)
+
+    def test_invalid_load_or_header_refused(self):
+        valid = (1, 256, 0x20000000, 0x08000000, 32, 64, 6, 1)
+        for raw in (b"not an ELF", image([valid], machine=62), image([]),
+                    image([(1, 500, 0, 0, 32, 64, 6, 1)]),
+                    image([(1, 256, 0, 0, 64, 32, 6, 1)]),
+                    image([(1, 256, 0xffffffff, 0, 0, 2, 6, 1)]),
+                    image([(1, 256, 3, 0, 32, 64, 6, 4)])):
+            with self.subTest(raw=raw[:16]), self.assertRaises(ValueError):
+                measure_elf(raw)
+
+    def test_nonload_segments_do_not_establish_footprint(self):
+        with self.assertRaises(ValueError):
+            measure_elf(image([(4, 256, 0, 0, 32, 32, 0, 1)]))
+
+
+if __name__ == "__main__":
+    unittest.main()
