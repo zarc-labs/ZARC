@@ -141,21 +141,9 @@ VEHICLE = """
 def automotive_home(site: Site) -> str:
     count = site.counts
     profile_count = sum(len(rows) for _, rows in PROFILES)
-    r35 = r35_assets() is not None
-    r35_controls = """
-<div class="scene-controls r35-views" id="r35-views" hidden role="group" aria-label="Vehicle view">
-<button type="button" data-r35-view="exterior" aria-pressed="true">R35 Exterior</button>
-<button type="button" data-r35-view="architecture" aria-pressed="false">Architecture</button>
-</div>""" if r35 else ""
-    r35_poster = """
-<div class="r35-poster" id="r35-poster" data-model="assets/r35/gt-r-r35.glb">
-<img src="assets/r35/gt-r-r35.webp" width="1440" height="900" alt="Nissan GT-R R35 in a studio, seen from the front three-quarter angle" fetchpriority="high">
-<div class="r35-poster-actions scene-controls"><button type="button" id="r35-load" hidden>Explore in 3D</button><p id="r35-status" role="status"></p></div>
-</div>""" if r35 else ""
-    csp = CSP + "; connect-src 'self' blob:" if r35 else CSP
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{csp}">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <title>ZARC | Open automotive engineering architecture</title>
 {publication_meta(site)}
 <meta name="description" content="Different platforms. Shared contracts. Verifiable evidence. Explore the optional ZARC architecture for automotive engineering.">
@@ -170,12 +158,11 @@ def automotive_home(site: Site) -> str:
 <h1><em>ZARC</em> in a modern software-defined vehicle.</h1>
 <p class="lead">Different platforms. Shared contracts. Verifiable evidence.</p>
 </div>
-<figure class="hero-art lab-art" id="vehicle-scene" data-topology="zonal" data-zarc="on" data-lab-mode="architecture"{' data-r35-view="exterior"' if r35 else ""}>
+<figure class="hero-art lab-art" id="vehicle-scene" data-topology="zonal" data-zarc="on" data-lab-mode="architecture">
 <div class="lab-header"><div><p class="eyebrow"><span class="dot"></span> ZARC INNOVATION LAB</p><h2>SDV architecture explorer</h2></div><div class="lab-status"><span>CONCEPT SIMULATION</span><strong>NOT LIVE</strong></div></div>
-{r35_controls}
 <div class="lab-toolbar scene-controls" id="lab-mode-controls" role="group" aria-label="Vehicle exploration mode">
-<button type="button" data-lab-mode="architecture" aria-pressed="true">{"Overview" if r35 else "Architecture"}</button><button type="button" data-lab-mode="buses" aria-pressed="false">Bus topology</button><button type="button" data-lab-mode="flow" aria-pressed="false">Data flow</button><button type="button" data-lab-mode="zones" aria-pressed="false">Zones</button><button type="button" data-lab-mode="services" aria-pressed="false">Services</button></div>
-<div class="lab-scene-layout"><div class="vehicle-viewport lab-viewport" id="vehicle-viewport"><canvas id="vehicle-canvas" hidden role="img" aria-label="Interactive three-dimensional sedan on a laboratory display platform. Rotate and zoom using the provided controls. Conceptual component placements and simulated bus activity."></canvas><div id="lab-fallback" class="lab-fallback"><strong>3D laboratory viewer</strong><p>WebGL or JavaScript is unavailable. The architecture and all profiles remain available below.</p><a href="#architecture-overview">Explore the complete stack ↓</a></div><div id="lab-hotspots" class="lab-hotspots" hidden></div><div id="lab-overlay" class="lab-overlay" hidden><span id="lab-zarc-state">OPTIONAL ZARC · ON</span><span id="lab-view-label">TRANSPARENT VIEW</span></div>{r35_poster}</div>
+<button type="button" data-lab-mode="architecture" aria-pressed="true">Architecture</button><button type="button" data-lab-mode="buses" aria-pressed="false">Bus topology</button><button type="button" data-lab-mode="flow" aria-pressed="false">Data flow</button><button type="button" data-lab-mode="zones" aria-pressed="false">Zones</button><button type="button" data-lab-mode="services" aria-pressed="false">Services</button></div>
+<div class="lab-scene-layout"><div class="vehicle-viewport lab-viewport" id="vehicle-viewport"><canvas id="vehicle-canvas" hidden role="img" aria-label="Interactive three-dimensional sedan on a laboratory display platform. Rotate and zoom using the provided controls. Conceptual component placements and simulated bus activity."></canvas><div id="lab-fallback" class="lab-fallback"><strong>Loading 3D architecture...</strong><p>The interactive architecture model is starting.</p><a href="#architecture-overview">Explore the complete stack ↓</a></div><div id="lab-hotspots" class="lab-hotspots" hidden></div><div id="lab-overlay" class="lab-overlay" hidden><span id="lab-zarc-state">OPTIONAL ZARC · ON</span><span id="lab-view-label">TRANSPARENT VIEW</span></div></div>
 <aside class="lab-side"><h3>Communication</h3><div class="bus-legend" role="group" aria-label="Illustrative communication layer filters"><button type="button" data-bus="ethernet" aria-pressed="true"><i class="swatch ethernet"></i><span>Automotive Ethernet<small>Backbone</small></span></button><button type="button" data-bus="service" aria-pressed="true"><i class="swatch service"></i><span>SOME/IP<small>Candidate service overlay</small></span></button><button type="button" data-bus="can" aria-pressed="true"><i class="swatch can"></i><span>CAN / CAN FD<small>Local control network</small></span></button><button type="button" data-bus="lin" aria-pressed="true"><i class="swatch lin"></i><span>LIN<small>External illustrative link</small></span></button><button type="button" data-bus="ipc" aria-pressed="true"><i class="swatch ipc"></i><span>IPC<small>Local processor boundary</small></span></button></div><div class="lab-boundary"><h3>Authority boundary</h3><p>Local control remains product-owned. Host and cloud are optional. AI proposals are advisory.</p></div><div class="lab-selection"><p class="overline">SELECTED COMPONENT</p><strong id="lab-selected">Zone controllers</strong><p id="component-info" aria-live="polite">Select a component or network to inspect the conceptual placement.</p></div><p class="lab-note">Illustrative routes and packets only; no physical wiring or timing claim.</p></aside></div>
 <div class="lab-control-dock"><div class="scene-controls model-controls" id="model-controls" hidden role="group" aria-label="3D camera and vehicle material controls"><button type="button" data-view="left" aria-label="Rotate left">↶</button><button type="button" data-view="right" aria-label="Rotate right">↷</button><button type="button" data-view="up" aria-label="Raise camera">↑</button><button type="button" data-view="down" aria-label="Lower camera">↓</button><button type="button" data-view="zoom-in" aria-label="Zoom in">＋</button><button type="button" data-view="zoom-out" aria-label="Zoom out">−</button><button type="button" data-view="front" hidden>Front</button><button type="button" data-view="rear" hidden>Rear</button><button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button><button type="button" data-view="reset">Reset</button></div>
 <div class="scene-controls" role="group" aria-label="Illustrative vehicle topology"><button type="button" data-topology-button="distributed" aria-pressed="false">Distributed</button><button type="button" data-topology-button="zonal" aria-pressed="true">Zonal</button><button type="button" data-topology-button="central" aria-pressed="false">Central + AI</button></div><div class="scene-meta"><button type="button" id="zarc-toggle" aria-pressed="true">ZARC option: on</button><button type="button" id="motion-toggle" aria-pressed="false">Pause animation</button></div></div>
