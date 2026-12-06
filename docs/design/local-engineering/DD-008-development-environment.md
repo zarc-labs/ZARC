@@ -74,7 +74,8 @@ python -m engineering.local_exchange verify-package --package build/h0/package
 
 The integrated workflow `.github/workflows/verify-local-engineering.yml` runs on pull requests that touch
 `src/engineering/**`, `interfaces/schemas/**`, `tests/fixtures/**`, `tests/**`, `docs/design/**`,
-`docs/verification/**` or the workflow itself, and on manual dispatch.
+`simulation/**`, `docs/verification/**` or the workflow itself. It also runs on every push to `main`
+and on manual dispatch.
 
 Steps:
 
@@ -84,8 +85,10 @@ Steps:
 4. run the demo with a fixed `--created` timestamp;
 5. run `verify-package` on the generated package;
 6. run `validate` on the fixture workspace;
-7. upload `build/h0/report.md`, `build/h0/execution-record.json` and the package
-   manifest as workflow artifacts.
+7. execute H0-01 in an externally enforced read-only mount and isolated network namespace;
+8. reproduce the fixed-timestamp package and compare its contents;
+9. upload the report, execution record, package manifest and isolated-inspection summary
+   as workflow artifacts, when available.
 
 The workflow uses `permissions: contents: read`, a pinned action commit, and no
 credentials persist on checkout.

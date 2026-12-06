@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .serialization import load_json, sha256_file
 from .json_schema import validate
+from .registry import SchemaRegistry
+from .package_integrity import check_correspondence
 
 
 def _safe(package: Path, relative: str) -> Path | None:
@@ -60,11 +62,17 @@ def verify_package(package_dir: Path) -> dict:
             ],
             "artifacts": [],
         }
-    schema = load_json(schema_path)
-    for message in validate(manifest, schema):
-        fail("MANIFEST_SCHEMA_INVALID", message)
-    if manifest.get("schema") != "zarc.exchange-package/1.0.0":
-        fail("MANIFEST_SCHEMA_INVALID", "unexpected manifest schema")
+    try:
+        trusted_schema = SchemaRegistry().resolve("zarc.exchange-package/1.0.0")
+        if sha256_file(schema_path) != trusted_schema.sha256:
+            fail("PACKAGE_SCHEMA_MISMATCH", "package manifest schema differs from local supported schema")
+        for message in validate(manifest, trusted_schema.schema):
+            fail("MANIFEST_SCHEMA_INVALID", message)
+    except (OSError, ValueError, TypeError):
+        fail("MANIFEST_SCHEMA_INVALID", "manifest or supported local schema could not be validated")
+    if findings:
+        return {"verdict": "FAIL", "integrity": "FAIL", "claims": "FAIL",
+                "findings": findings, "artifacts": []}
 
     artifact_checks = []
     declared_paths: set[str] = set()
@@ -105,28 +113,27 @@ def verify_package(package_dir: Path) -> dict:
         if relative not in declared_paths:
             fail("UNDECLARED_ARTIFACT", f"file is not declared in the manifest: {relative}")
 
-    schema_by_id = {
-        item.get("schema_id"): item
-        for item in manifest.get("schema_registry", [])
-    }
-    schema_artifacts = [
-        artifact
-        for artifact in manifest.get("artifacts", [])
-        if artifact.get("role") == "schema"
-    ]
-    schema_artifact_digests = {artifact.get("sha256") for artifact in schema_artifacts}
-    for schema_id, entry in schema_by_id.items():
-        if entry.get("sha256") not in schema_artifact_digests:
-            fail("SCHEMA_DIGEST_UNBOUND", f"schema digest for {schema_id} is not present among schema artifacts")
-    for artifact in schema_artifacts:
+    schema_records = []
+    for artifact in manifest["artifacts"]:
+        if artifact["role"] != "schema":
+            continue
         path = _safe(package, artifact["path"])
-        if path and path.is_file():
+        if path is not None and path.is_file():
             try:
                 schema_data = load_json(path)
+                sid = schema_data.get("$id") if isinstance(schema_data, dict) else None
+                schema_records.append((sid, sha256_file(path)))
             except (OSError, ValueError):
-                continue
-            if schema_data.get("$id") not in schema_by_id:
-                fail("SCHEMA_ID_UNBOUND", f"{artifact['path']} declares an unregistered $id")
+                fail("SCHEMA_ARTIFACT_INVALID", "declared schema could not be read")
+
+    declaration = None
+    declaration_path = _safe(package, manifest["conformance"]["declaration_artifact"])
+    if declaration_path is not None and declaration_path.is_file():
+        try:
+            declaration = load_json(declaration_path)
+        except (OSError, ValueError):
+            fail("DECLARATION_INVALID", "conformance document could not be read")
+    findings.extend(check_correspondence(manifest, schema_records, declaration))
 
     conformance = manifest.get("conformance", {})
     level = conformance.get("level")
@@ -190,7 +197,7 @@ def verify_package(package_dir: Path) -> dict:
     else:
         verdict = "PASS"
         integrity = "PASS"
-    claims = "INCONCLUSIVE" if claim_issues else ("FAIL" if verdict == "FAIL" else "PASS")
+    claims = verdict if verdict in ("FAIL", "MISSING") else ("INCONCLUSIVE" if claim_issues else "PASS")
     return {
         "verdict": verdict,
         "integrity": integrity,

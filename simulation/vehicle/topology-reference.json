@@ -1,0 +1,63 @@
+{
+  "schema": "zarc.fixture-ecu-topology/1",
+  "scenario": "DEMO-LIGHT-001",
+  "provider": "renode-1.17.1",
+  "ecus": [
+    {
+      "role": "sensor",
+      "target": "nucleo_h743zi",
+      "capabilities": [
+        "boot",
+        "timebase",
+        "canfd",
+        "uart",
+        "gpio-input"
+      ]
+    },
+    {
+      "role": "gateway",
+      "target": "nucleo_h743zi",
+      "capabilities": [
+        "boot",
+        "timebase",
+        "canfd",
+        "uart",
+        "malformed-frame"
+      ]
+    },
+    {
+      "role": "body",
+      "target": "nucleo_h743zi",
+      "capabilities": [
+        "boot",
+        "timebase",
+        "canfd",
+        "uart",
+        "gpio-output",
+        "pwm-command"
+      ]
+    },
+    {
+      "role": "observer",
+      "target": "nucleo_h743zi",
+      "capabilities": [
+        "boot",
+        "timebase",
+        "canfd",
+        "uart"
+      ]
+    }
+  ],
+  "networks": [
+    {
+      "id": "vehicle-canfd",
+      "protocol": "canfd",
+      "members": [
+        "sensor",
+        "gateway",
+        "body",
+        "observer"
+      ]
+    }
+  ]
+}
