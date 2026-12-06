@@ -1090,7 +1090,7 @@
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_duplicate_registry_id",
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_duplicate_or_invalid_schema_artifact_id",
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_missing_and_unregistered_schema_artifacts",
-        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_evidence_identity_and_artifact_binding",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_evidence_identity_and_package_item_binding",
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_artifact_binding",
         "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_scope_correspondence"
       ]
