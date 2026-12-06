@@ -30,6 +30,18 @@ class EcuResourceTests(unittest.TestCase):
         self.assertEqual(measure_elf(raw)["unique_virtual_load_memory_bytes"], 64)
         self.assertEqual(union_size([(4, 8), (1, 5), (10, 12)]), 9)
 
+    def test_native_zero_file_segment_offset_alignment(self):
+        # Exact memory-only PT_LOAD vector observed in both sensor ELF variants.
+        raw = image([(1, 0, 0x24000098, 0x24000098, 0, 0x12e8, 6, 0x40)])
+        result = measure_elf(raw)
+        self.assertEqual(result["unique_file_backed_load_address_bytes"], 0)
+        self.assertEqual(result["unique_virtual_load_memory_bytes"], 0x12e8)
+        self.assertEqual(result["unique_zero_fill_virtual_range_bytes"], 0x12e8)
+
+    def test_memory_only_segment_still_rejects_bad_alignment(self):
+        with self.assertRaises(ValueError):
+            measure_elf(image([(1, 0, 0x24000098, 0x24000098, 0, 64, 6, 3)]))
+
     def test_invalid_load_or_header_refused(self):
         valid = (1, 256, 0x20000000, 0x08000000, 32, 64, 6, 1)
         for raw in (b"not an ELF", image([valid], machine=62), image([]),

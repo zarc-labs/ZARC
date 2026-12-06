@@ -45,10 +45,13 @@ def measure_elf(data):
             data, phoff + index * phentsize)
         if kind != 1:
             continue
+        # Zero-file-byte PT_LOAD ranges (e.g. Zephyr NOBITS) have no file
+        # mapping whose offset needs to be congruent with the virtual address.
+        # Retain alignment validity and all bounds checks for every segment.
         if (file_size > memory_size or offset + file_size > len(data)
                 or virtual + memory_size > ADDRESS_LIMIT or physical + file_size > ADDRESS_LIMIT
                 or (alignment > 1 and (alignment & (alignment - 1) or
-                    (virtual - offset) % alignment))):
+                    (file_size > 0 and (virtual - offset) % alignment)))):
             raise ValueError("invalid load segment")
         if memory_size:
             segments.append({"index": index, "file_offset": offset, "virtual_address": virtual,

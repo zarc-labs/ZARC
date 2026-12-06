@@ -18,7 +18,12 @@ python -m unittest tests.simulation.test_ecu_resources -v
 The parser admits bounded little-endian ELF32 ARM executables only. Tests
 use synthetic headers to check overlap, zero-file ranges, malformed
 headers, out-of-bounds segments and wrong machine types. Other formats
-require separate admission. No real ELF measurement or native pass is
+require separate admission. For static measurement only, zero-file-byte
+load segments have no file mapping to check for offset/address congruence;
+all segment bounds and power-of-two alignment checks still apply. The
+observed native sensor memory-only vector is included in regression tests.
+This admission is not a general ELF loader or ELF conformance claim.
+No real ELF measurement or native pass is
 inferred from those unit vectors. Per-role linker region allocation,
 reserved sections, stack/pool high-water observations, interference and
 approved budgets remain open under ZARC-RT-012 and applicable placement and
