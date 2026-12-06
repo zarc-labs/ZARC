@@ -18,7 +18,7 @@ env:
 jobs:
   clock:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -81,6 +81,20 @@ jobs:
       - name: Verify native synchronized payload evidence and source identity
         run: |
           python -B -m engineering.simulation.synchronized_data --trace build/lockstep-evidence/data-grants.txt --uart build/lockstep-evidence/data-native.uart --elf build/lockstep-data-firmware/zephyr/zephyr.elf --source-commit "$(git rev-parse HEAD)" --output build/lockstep-evidence/data-verification.json
+      - name: Execute repeated native grant-barrier campaign inside isolated loopback namespace
+        run: |
+          set -euo pipefail
+          sudo unshare --net bash -euo pipefail -c '
+            ip link set lo up
+            runuser -u "$1" -- env "PATH=$2" "LD_LIBRARY_PATH=$3" "PYTHONPATH=$4" python -B -m engineering.simulation.lockstep_native_campaign --source "$5" --commit "$6" --renode "$7" --registry "$8" --output "$9" --repeats 2
+          ' _ "$(id -un)" "$PATH" "$LD_LIBRARY_PATH" "$PYTHONPATH" "$GITHUB_WORKSPACE" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode" "$REGISTRY" "$RUNNER_TEMP/zarc-lockstep-native-campaign"
+          sha256sum "$RUNNER_TEMP/zarc-lockstep-native-campaign/campaign.json" "$RUNNER_TEMP/zarc-lockstep-native-campaign/evidence/manifest.json" > build/lockstep-evidence/campaign.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: renode-silkit-repeated-native-campaign
+          path: ${{ runner.temp }}/zarc-lockstep-native-campaign/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
