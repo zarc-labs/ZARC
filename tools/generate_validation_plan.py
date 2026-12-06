@@ -13,10 +13,22 @@ TRACE = Path("docs/architecture/5.0.0/traceability")
 
 def read(root, rel, key):
     with (root / rel).open(encoding="utf-8-sig", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    data = {row[key]: row for row in rows}
-    if len(data) != len(rows):
-        raise ValueError(f"{rel}: duplicate {key}")
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames or []
+        if key not in fields or len(fields) != len(set(fields)):
+            raise ValueError(f"{rel}: invalid header for {key}")
+        data = {}
+        for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{rel}: malformed row")
+            identifier = row[key]
+            if not identifier or identifier != identifier.strip():
+                raise ValueError(f"{rel}: invalid {key}")
+            if identifier in data:
+                raise ValueError(f"{rel}: duplicate {key}")
+            data[identifier] = row
+    if not data:
+        raise ValueError(f"{rel}: empty register")
     return data
 
 
@@ -34,6 +46,8 @@ def build(root):
         ids = row["Stakeholder_needs"].split(";")
         if not ids or len(ids) != len(set(ids)) or not set(ids) <= set(needs):
             raise ValueError(f"{rid}: missing, duplicate or unknown need")
+        if row["Parent"] != ids[0]:
+            raise ValueError(f"{rid}: primary need differs from ordered links")
         for nid in ids:
             need_links[nid].append(rid)
         alloc = allocations[rid]
