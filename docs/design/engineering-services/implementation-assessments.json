@@ -1805,6 +1805,487 @@
         "verification_strategy": "Test and Simulation"
       },
       "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ASR-006",
+      "requirement": "Before activation, update admission shall verify authenticity, artifact identity, target hardware, configuration and dependent deployment-unit compatibility. Every selected update configuration shall declare its trust anchor, signing authority, key custody and revocation path. Verified boot remains a separately selected control, but admission of an unsigned or unattributed artifact is not permitted.",
+      "acceptance_criteria": "Approved test artifacts cover valid and incompatible image/component/configuration combinations; unapproved authenticity, hardware, dependency or eligibility causes refusal. A configuration without a declared trust anchor, key custodian and revocation path is refused at approval. Physical trust and recovery follow ZARC-ASR-026 and ZARC-ASR-007 where selected.",
+      "disposition": "PARTIAL",
+      "finding": "admit verifies a detached Ed25519 signature through OpenSSL against the externally pinned public-key digest before parsing metadata and staging. It checks exact target, configuration, artifact digest and counter; compatibility and maintenance authority are caller booleans. The signed update test rejects wrong target/configuration, altered artifact and false compatibility/authorization. No production trust custodian, revocation path, dependent-unit compatibility evaluation, actual hardware identification or approved key policy.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ASR-006",
+        "design": "src/engineering/services/signed-evidence.md",
+        "source_paths": [
+          "src/engineering/services/signed_update.py",
+          "src/engineering/services/trust.py",
+          "src/engineering/services/deployment.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_signed_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify-signed-records.yml",
+        "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
+        "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
+        "src/engineering/services/trust.py": "710715007fec09c8a40a87f47558d0cdae48d54d",
+        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Review"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ASR-007",
+      "requirement": "ZARC shall validate recovery for each admitted deployment-unit and storage/activation configuration, including flash and boot behavior when firmware activation applies.",
+      "acceptance_criteria": "Interrupt approved activation at each allocated durable state boundary and restart the admitted configuration. Verify an approved compatible artifact, recoverable state or explicitly allocated unavailable disposition with actual identity reported; use physical flash/boot evidence when firmware activation is selected. State-schema compatibility follows ZARC-ASR-030; model-specific recovery follows ZARC-ADOPT-062.",
+      "disposition": "PARTIAL",
+      "finding": "The immutable deployment model distinguishes STAGED, HEALTH_PENDING, READY and RECOVERY_BLOCKED; health failure with prior digest returns previous accepted image identity and counter. The signed update fixture exercises logical rollback. No durable state store, storage/activation configuration inventory, interruption at durable boundaries, reboot or flash/boot recovery verification.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ASR-007",
+        "design": "src/engineering/services/signed-evidence.md",
+        "source_paths": [
+          "src/engineering/services/signed_update.py",
+          "src/engineering/services/deployment.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_signed_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify-signed-records.yml",
+        "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
+        "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
+        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Review"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ASR-017",
+      "requirement": "For each admitted update artifact, update policy shall distinguish artifact release version, compatibility version and applicable anti-rollback security epoch; recovery authorization is governed by ZARC-TEC-004.",
+      "acceptance_criteria": "For each admitted artifact class, review independent release, interface/state compatibility and security-epoch fields and exercise compatible activation, incompatible target, policy-refused rollback and authorized recovery with approved test artifacts. An inapplicable security epoch requires approved rationale. Physical trust-chain evidence follows ZARC-ASR-026 where selected.",
+      "disposition": "PARTIAL",
+      "finding": "Metadata uses one bounded integer counter and exact target/configuration/artifact digest; stage refuses a counter not greater than active_counter. Recovery retains the previous accepted counter when the candidate was never accepted. The linked test exercises scope refusal and logical recovery but not a distinct security epoch, release and interface/state compatibility version, or a separately authorized rollback/recovery policy.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ASR-017",
+        "design": "src/engineering/services/signed-evidence.md",
+        "source_paths": [
+          "src/engineering/services/signed_update.py",
+          "src/engineering/services/deployment.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_signed_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify-signed-records.yml",
+        "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
+        "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
+        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Review"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-019",
+      "requirement": "Applicable vehicle signals shall use versioned COVESA VSS mappings with stable identifiers and declared schema-evolution compatibility.",
+      "acceptance_criteria": "Golden mappings preserve units, quality and authority; old/new schema fixtures explicitly report unsupported fields and refuse incompatible mappings without silent reinterpretation.",
+      "disposition": "PARTIAL",
+      "finding": "project maps the body fixture boolean to one named VSS 5.0 actuator path, labels it simulated command and denies reverse authority. verify_vss checks catalog type/datatype and both boolean values; observation_records carries source, capture, device-local time and historical freshness. VehicleSceneTests checks recorded values and no reverse authority. No old/new schema pair, mapping version evolution policy, general units/quality inventory or actual physical signal evidence.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-019",
+        "design": "simulation/providers/README.md",
+        "source_paths": [
+          "src/engineering/simulation/vss.py",
+          "simulation/providers/verify_vss.py",
+          "src/engineering/simulation/vehicle_scene.py"
+        ],
+        "test_paths": [
+          "simulation/providers/verify_vss.py",
+          "tests/simulation/test_vehicle_scene.py"
+        ],
+        "workflow": ".github/workflows/verify-simulator-readiness.yml",
+        "scope": "Pinned VSS boolean command mapping and read-only synthetic projection. Complete units, quality, authority and old/new schema compatibility remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations"
+        ],
+        "workflow_test_refs": [
+          {
+            "job": "vss",
+            "test_path": "simulation/providers/verify_vss.py",
+            "selector": "if node[\"type\"]!=\"actuator\" or node[\"datatype\"]!=\"boolean\":",
+            "scope": "Pinned catalog identifier and datatype check for one selected signal"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "simulation/providers/README.md": "8247d81e2b49f16a3e40c36df9f1e625f6fabafd",
+        "src/engineering/simulation/vss.py": "bea464931920d4ddb2d8dd66db4e3836be465ae5",
+        "simulation/providers/verify_vss.py": "904ce2dcbc66ae7bd6c76c9416204cfef4ee7403",
+        "src/engineering/simulation/vehicle_scene.py": "ca8c604ad0473f600a844815861548f29f24db23",
+        "tests/simulation/test_vehicle_scene.py": "2757a0a2910fe791f532e39179f68e854c26d32a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-021",
+        "interfaces": [
+          "INT-017"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-01",
+      "requirement": "ZARC shall measure first-use, recurring and exit costs against a matched incumbent workflow over an agreed horizon, with separate totals by participating organization.",
+      "acceptance_criteria": "Publish labor, setup, training, licenses, hardware, compute, support, maintenance, verification, rework and exit figures or reasoned exclusions for each participant.",
+      "disposition": "PARTIAL",
+      "finding": "compare_matched requires paired inventory by workflow, party, trial and ten tasks, exact declared input/configuration/obligation/output digests, active and wait time, and four direct cost categories. It calculates labor rounded once and per-party totals. The test uses invented seconds and rates. No measured first-use, recurring or exit costs, approved horizon or independently authenticated measurements.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-R3-EC-01",
+        "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+        "source_paths": [
+          "src/engineering/local_exchange/benchmark_compare.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_matched_benchmark.py"
+        ],
+        "unit_test_ids": [
+          "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial"
+        ],
+        "scope": "Candidate matched measurement arithmetic and per-party totals on synthetic unit inputs. No actual first-use, recurring or exit costs established.",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
+        "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-02",
+      "requirement": "ZARC shall agree cost and resource limits with each participating organization before evaluation and record acceptance by the party bearing any cost transfer.",
+      "acceptance_criteria": "Compare each participant's measured costs with the agreed limits. Report an unapproved transfer as unresolved even when system-wide costs fall.",
+      "disposition": "PARTIAL",
+      "finding": "compare_matched requires per-party rates and budgets and flags increased cost or budget overrun as unresolved; cost_transfer_approval remains NOT RECORDED. The test injects recipient license cost and verifies unresolved disposition. Protocol authority explicitly CANDIDATE_NOT_APPROVED; actual party-approved budget and consent to a cost transfer are external.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-R3-EC-02",
+        "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+        "source_paths": [
+          "src/engineering/local_exchange/benchmark_compare.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_matched_benchmark.py"
+        ],
+        "unit_test_ids": [
+          "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
+        ],
+        "scope": "Per-party budget overrun and increased cost explicitly unresolved; actual party-approved limits and cost transfer decisions remain open.",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
+        "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-VER-017",
+      "requirement": "Competitive benchmarks shall compare equivalent functionality, workload, operating conditions and assurance scope against legally accessible pinned baselines using a predefined protocol; selected cross-supplier workflow productivity is evaluated under ZARC-TEC-006.",
+      "acceptance_criteria": "For software-only metrics use matched hardware, compiler and instrumentation or disclose justified differences. For system/BOM metrics compare equivalent allocated functionality on explicitly identified complete architectures, including migration and qualification costs. Publish scope, test inputs, uncertainty, failures and unavailable baseline data; no unsupported superiority claim. For the declared reference workload, use a pinned native Zephyr workflow to isolate the integration and repeat-verification effort attributable to ZARC. Separately compare the selected automotive workflow against a pinned, legally accessible AUTOSAR Classic reference at equivalent functionality, workload, and assurance scope. Record exact versions, configuration, participant roles, manual steps, effort, uncertainty, and unavailable or negative results. Where equivalence or lawful access cannot be established, leave that comparison open and identify the missing inputs. For a selected cross-supplier workflow, compare defect-isolation time, manual operations and repeat-verification effort using predefined benign defects and change cases; assess missed affected tests and false exclusions, report uncertainty and negative outcomes.",
+      "disposition": "PARTIAL",
+      "finding": "The calculator enforces matching declared scope pins, complete paired inventory and evidence digest shape; the negative tests change scope pins, omit records and duplicate records. Declared equivalence is not independently verified. No actual pinned Zephyr/AUTOSAR baseline execution, lawful access, matched workload/instrumentation, uncertainty, missed-impact assessment, or comparative productivity result.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-017",
+        "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+        "source_paths": [
+          "src/engineering/local_exchange/benchmark_compare.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_matched_benchmark.py"
+        ],
+        "unit_test_ids": [
+          "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused"
+        ],
+        "scope": "Candidate calculator checks declared scope equivalence. Actual legally accessible Zephyr/AUTOSAR comparisons, measured effort, repeat verification and independent equivalence remain open.",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
+        "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-012",
+      "requirement": "ZARC shall meet admitted role, frame and schedule profiles for selected LIN controller/responder bindings.",
+      "acceptance_criteria": "Independent physical peer passes admitted schedule, frame, timeout and sleep/wake fixtures; unsupported schedule or role is rejected.",
+      "disposition": "PARTIAL",
+      "finding": "lin implements configured PID/parity, classic/enhanced checksum, 1–8 byte frames and half-open logical slots; LinCluster enforces configured publisher/controller, one pending response, sleep clearing and configured-node wake. Tests exercise parity/checksum, timeout, invalid frames, role refusal, late response recovery and abstract sleep/wake. No native controller/responder, LDF import, physical pulses, electrical timing or independent physical peer. Existing lin-reference.md predates abstract sleep/wake support and should explicitly distinguish it from physical sleep/wake.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-012",
+        "design": "simulation/providers/lin-reference.md",
+        "source_paths": [
+          "src/engineering/simulation/lin.py",
+          "src/engineering/simulation/lin_cluster.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_lin.py",
+          "tests/simulation/test_lin_cluster.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Bounded host LIN functional reference for selected frame, checksum and logical schedule cases; native controller/responder, LDF, sleep/wake, independent physical peer and timing qualification remain open. Abstract in-process publisher/subscriber allocation, logical timeouts and sleep/wake clearing of pending data; actual native and independent peer behavior remains open.",
+        "unit_test_ids": [
+          "tests.simulation.test_lin.LinReferenceTests.test_known_identifiers_and_parity",
+          "tests.simulation.test_lin.LinReferenceTests.test_known_checksum_vectors",
+          "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+          "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery",
+          "tests.simulation.test_lin.LinReferenceTests.test_invalid_schedule_rejected",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_publisher_and_subscriber_roles",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_late_response_consumed_and_next_slot_recovers",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_sleep_wake_discards_pending",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_configuration_rejects_duplicate_and_unknown_nodes",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/providers/lin-reference.md": "9a4b681860af95422da7549aad6f40fd5ea9748f",
+        "src/engineering/simulation/lin.py": "8b1225d9c51ea03520ce5893a4cafe2bcc910597",
+        "src/engineering/simulation/lin_cluster.py": "fbd23a993f7c51aaf1368e40ac084c9fd24710b1",
+        "tests/simulation/test_lin.py": "3e8c12357cdf174466acd8df04efb5d94a7bf601",
+        "tests/simulation/test_lin_cluster.py": "0170579138548c16bbcd39dd96ba5678a1d16fc7"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-010",
+        "interfaces": [
+          "INT-025"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-INT-001",
+      "requirement": "ZARC shall publish versioned interoperability bindings for each selected peer, including supported directions, semantics, lifecycle, authorization boundaries and failure behavior.",
+      "acceptance_criteria": "For every selected peer and binding version, run the declared normal, version mismatch, link loss and recovery cases appropriate to the admitted transport. Declared limits and losses must be explicit, untested capabilities remain unclaimed, and unsupported mandatory behavior is refused. The local-file handoff proves only the selected evidence exchange. A network protocol claim additionally requires an admitted network fixture.",
+      "disposition": "PARTIAL",
+      "finding": "The LIN reference supplies frame and logical slot contracts, explicit missing/late/invalid outcome, publisher/subscriber roles and abstract lifecycle; tests verify role, schedule, sleep/wake and recovery behavior. No selected external versioned peer contract, negotiated compatibility, authenticated authority, actual network link-loss/reconnect or admitted independent network fixture. The existing document omits LinCluster lifecycle details.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-INT-001",
+        "design": "simulation/providers/lin-reference.md",
+        "source_paths": [
+          "src/engineering/simulation/lin.py",
+          "src/engineering/simulation/lin_cluster.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_lin.py",
+          "tests/simulation/test_lin_cluster.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate functional LIN binding and negative/missing/late slot behavior; independent admitted network fixture, versioned external peer and authority lifecycle remain open. Abstract in-process publisher/subscriber allocation, logical timeouts and sleep/wake clearing of pending data; actual native and independent peer behavior remains open.",
+        "unit_test_ids": [
+          "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+          "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_publisher_and_subscriber_roles",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_late_response_consumed_and_next_slot_recovers",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_sleep_wake_discards_pending",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_configuration_rejects_duplicate_and_unknown_nodes",
+          "tests.simulation.test_lin_cluster.LinClusterTests.test_bad_slot_does_not_consume_pending_response"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/providers/lin-reference.md": "9a4b681860af95422da7549aad6f40fd5ea9748f",
+        "src/engineering/simulation/lin.py": "8b1225d9c51ea03520ce5893a4cafe2bcc910597",
+        "src/engineering/simulation/lin_cluster.py": "fbd23a993f7c51aaf1368e40ac084c9fd24710b1",
+        "tests/simulation/test_lin.py": "3e8c12357cdf174466acd8df04efb5d94a7bf601",
+        "tests/simulation/test_lin_cluster.py": "0170579138548c16bbcd39dd96ba5678a1d16fc7"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-RT-012",
+      "requirement": "ZARC shall maintain at least 20 percent flash and RAM headroom in the laboratory reference.",
+      "acceptance_criteria": "For the approved G1-C-LAB target, separately compute (available budget minus used bytes) / available budget for flash and RAM; both are at least 20%. Include reserved sections, maximum allocated stack and pool use; record linker map, runtime high-water observations and analysis assumptions.",
+      "disposition": "PARTIAL",
+      "finding": "measure_elf checks bounded little-endian ELF32 ARM executable headers and nonempty load segments, counts union of load-address ranges and marks runtime high-water and approved budget unavailable. Tests cover overlap, zero-file ranges, malformed/overflow/wrong-machine cases. measure_bundle binds verified image digests and source revision; the linked tests do not execute that bundle path. No approved RAM/flash region budgets, reserved/stack/pool maxima or runtime high-water; 20 percent headroom remains unestablished.",
+      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-012",
+        "design": "simulation/vehicle/ecu-resources.md",
+        "source_paths": [
+          "src/engineering/simulation/ecu_resources.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_ecu_resources.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Static program-header range measurement of verified fixture ELF images only. No approved G1-C-LAB memory budget, full linker allocation, runtime high-water or 20 percent headroom claim.",
+        "unit_test_ids": [
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/ecu-resources.md": "4d3115ae0f58f8acef0c26625d69809cda3818c1",
+        "src/engineering/simulation/ecu_resources.py": "3734e3b3f3af4a92a6eb7b01754ad66c2d1a5bfc",
+        "tests/simulation/test_ecu_resources.py": "48982f43aab93394defc5588a979f718c2a456a4"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
     }
   ]
 }
