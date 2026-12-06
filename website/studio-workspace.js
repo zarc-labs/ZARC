@@ -1,0 +1,248 @@
+/* SPDX-License-Identifier: MIT */
+(function () {
+  'use strict';
+  const schema = 'zarc.studio-functional-workspace/1';
+  const limits = Object.freeze({gpio:1, adc:65535, dac:65535, pwm:10000, timer:2147483647});
+  const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const fields = (x, expected) => object(x) && Object.keys(x).sort().join(',') === expected;
+  const integer = (x, min, max) => Number.isSafeInteger(x) && x >= min && x <= max;
+  const name = x => typeof x === 'string' && Array.from(x).length >= 1 && Array.from(x).length <= 64;
+  const copy = x => JSON.parse(JSON.stringify(x));
+  function require(ok, message) { if (!ok) throw new Error(message); }
+  function validate(value, revision) {
+    require(fields(value,'configuration,events,schema,source_commit') &&
+      value.schema === schema && /^[0-9a-f]{40}$/.test(revision) &&
+      value.source_commit === revision, 'Workspace schema or revision mismatch');
+    require(Array.isArray(value.configuration) && value.configuration.length >= 1 &&
+      value.configuration.length <= 64, 'Configure 1–64 ECUs');
+    const ecus = new Map();
+    for (const ecu of value.configuration) {
+      require(fields(ecu,'id,isa,memory_bytes,peripherals') && name(ecu.id) &&
+        !ecus.has(ecu.id), 'Invalid or duplicate ECU ID');
+      require(['arm','riscv'].includes(ecu.isa) && integer(ecu.memory_bytes,1,2**40),
+        'Unsupported ISA or memory allocation');
+      require(object(ecu.peripherals) && Object.keys(ecu.peripherals).length >= 1 &&
+        Object.keys(ecu.peripherals).length <= 128, 'Configure 1–128 peripherals per ECU');
+      for (const [port,kind] of Object.entries(ecu.peripherals)) {
+        require(name(port) && typeof kind === 'string' && Object.hasOwn(limits,kind),
+          'Unsupported peripheral allocation');
+      }
+      ecus.set(ecu.id,ecu);
+    }
+    require(Array.isArray(value.events) && value.events.length <= 1024, 'Configure at most 1024 events');
+    for (const event of value.events) {
+      require(fields(event,'ecu,port,tick,value') && integer(event.tick,1,Number.MAX_SAFE_INTEGER),
+        'Event tick must be a positive JavaScript-safe integer');
+      const ecu = ecus.get(event.ecu);
+      require(ecu && name(event.port) && Object.hasOwn(ecu.peripherals,event.port),
+        'Event refers to an unallocated ECU or port');
+      require(integer(event.value,0,limits[ecu.peripherals[event.port]]),'Invalid stimulus value');
+    }
+    return copy(value);
+  }
+  function fresh(revision) {
+    return validate({schema, source_commit:revision, configuration:[
+      {id:'body',isa:'arm',memory_bytes:65536,peripherals:{lamp:'gpio'}}
+    ], events:[{tick:1,ecu:'body',port:'lamp',value:1}]},revision);
+  }
+  function addEcu(value, revision, id, isa, memory) {
+    const next = validate(value, revision);
+    next.configuration.push({id,isa,memory_bytes:memory,peripherals:{signal:'gpio'}});
+    return validate(next,revision);
+  }
+  function removeEcu(value, revision, id) {
+    const next = validate(value, revision);
+    require(next.configuration.some(x => x.id === id),'Unknown ECU');
+    require(!next.events.some(x => x.ecu === id),'Remove dependent stimuli before deleting ECU');
+    next.configuration = next.configuration.filter(x => x.id !== id);
+    return validate(next,revision);
+  }
+  function store(storage, revision) {
+    require(/^[0-9a-f]{40}$/.test(revision),'Invalid source revision');
+    const key='zarc.studio.functional/1:'+revision;
+    return {
+      save(value) {
+        const raw=JSON.stringify(validate(value,revision));
+        require(raw.length<=2000000,'Workspace exceeds local draft limit');
+        storage.setItem(key,raw);
+      },
+      restore() {
+        const raw=storage.getItem(key);
+        if(raw===null)return null;
+        require(raw.length<=2000000,'Workspace exceeds local draft limit');
+        return validate(JSON.parse(raw),revision);
+      },
+      clear(){storage.removeItem(key);}
+    };
+  }
+  function architecture(value, revision, nativeTopology) {
+    if (nativeTopology) {
+      // The exact fixture is validated by the controlled Python site generator.
+      return {nodes:nativeTopology.ecus.map(x=>({id:x.role,label:x.target,detail:x})),
+        links:nativeTopology.networks.flatMap(bus=>bus.members.map(id=>({id:bus.id,member:id}))),
+        buses:nativeTopology.networks.map(x=>({id:x.id,label:x.protocol,detail:x}))};
+    }
+    const p=validate(value,revision);
+    return {nodes:p.configuration.map(x=>({id:x.id,label:x.isa,detail:x})),links:[],buses:[]};
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture};
+  if(typeof document==='undefined')return;
+  const $=id=>document.getElementById(id);
+  const root=$('workspace-editor');
+  if(!root)return;
+  const revision=root.dataset.revision;
+  const nativeTopology=JSON.parse(root.dataset.nativeTopology);
+  const configuration=$('workspace-ecus'), events=$('workspace-events');
+  const status=$('workspace-status'), viewStatus=$('workspace-view-status'), storageStatus=$('workspace-storage-status');
+  const mode=$('workspace-view-mode'), selection=$('workspace-selection'), details=$('workspace-details');
+  const canvas=$('workspace-canvas'), exportButton=$('workspace-export');
+  const yaw=$('workspace-yaw'), zoom=$('workspace-zoom');
+  let renderer=null, scene=null, camera=null, meshes=[], layout=null, contextLost=false;
+  function current(){
+    return validate({schema,source_commit:revision,configuration:JSON.parse(configuration.value),
+      events:JSON.parse(events.value)},revision);
+  }
+  function apply(value){
+    configuration.value=JSON.stringify(value.configuration,null,2);
+    events.value=JSON.stringify(value.events,null,2);
+    update();
+  }
+  function clearScene(){
+    if(!scene)return;
+    for(const child of [...scene.children]){
+      if(child.geometry)child.geometry.dispose();
+      if(child.material)child.material.dispose();
+      scene.remove(child);
+    }
+    meshes=[];
+  }
+  function draw(){
+    const T=window.THREE;
+    if(!T||!layout||contextLost){canvas.hidden=true;viewStatus.textContent='3D unavailable; ECU details remain accessible.';return;}
+    try{
+      if(!renderer){
+        renderer=new T.WebGLRenderer({canvas,antialias:true});
+        scene=new T.Scene();scene.background=new T.Color(0x142436);
+        camera=new T.PerspectiveCamera(42,1,.1,100);
+      }
+      clearScene();
+      const list=[...layout.nodes,...layout.buses];
+      const columns=Math.max(1,Math.ceil(Math.sqrt(list.length)));
+      const rows=Math.ceil(list.length/columns);
+      const positions=new Map();
+      for(const [index,item] of list.entries()){
+        const isBus=index>=layout.nodes.length;
+        const x=(index%columns-(columns-1)/2)*1.6;
+        const z=(Math.floor(index/columns)-(rows-1)/2)*1.6;
+        const key=(isBus?'bus:':'ecu:')+item.id;
+        const material=new T.MeshBasicMaterial({color:key===selection.value?0xf0b95d:isBus?0x2ec4b6:0x649bdb});
+        const mesh=new T.Mesh(new T.BoxGeometry(1.05,isBus?.22:.65,.9),material);
+        mesh.position.set(x,isBus?.12:.35,z);mesh.userData.key=key;
+        scene.add(mesh);meshes.push(mesh);positions.set(key,mesh.position.clone());
+      }
+      for(const link of layout.links){
+        const a=positions.get('bus:'+link.id), b=positions.get('ecu:'+link.member);
+        if(a&&b)scene.add(new T.Line(new T.BufferGeometry().setFromPoints([a,b]),
+          new T.LineBasicMaterial({color:0x80e0d7})));
+      }
+      const width=Math.max(280,Math.min(1100,Math.floor(root.clientWidth||800)));
+      const height=Math.round(width*.53);
+      renderer.setSize(width,height,false);
+      camera.aspect=width/height;camera.updateProjectionMatrix();
+      const angle=Number(yaw.value)*Math.PI/180;
+      const radius=Math.max(4,columns*2.7)/Number(zoom.value);
+      camera.position.set(Math.sin(angle)*radius,radius*.7,Math.cos(angle)*radius);
+      camera.lookAt(0,0,0);
+      canvas.hidden=false;renderer.render(scene,camera);
+      viewStatus.textContent=mode.value==='native'?
+        'Validated fixed native fixture topology — execution NOT RUN':
+        'Functional ECU configuration — no network or CPU emulation';
+    }catch(error){
+      canvas.hidden=true;viewStatus.textContent='3D rendering unavailable; use the ECU detail selector.';
+    }
+  }
+  function inspect(){
+    if(!layout)return;
+    const all=[...layout.nodes.map(x=>['ecu:'+x.id,x]),...layout.buses.map(x=>['bus:'+x.id,x])];
+    const found=all.find(([key])=>key===selection.value);
+    details.textContent=found?JSON.stringify(found[1].detail,null,2):'No component selected';
+    draw();
+  }
+  function update(){
+    try{
+      const value=current();
+      exportButton.disabled=false;
+      status.textContent='Valid functional workspace — execution NOT RUN';
+      const previous=selection.value;
+      layout=architecture(value,revision,mode.value==='native'?nativeTopology:null);
+      selection.replaceChildren();
+      for(const [prefix,list] of [['ecu:',layout.nodes],['bus:',layout.buses]]){
+        for(const item of list){
+          const option=document.createElement('option');
+          option.value=prefix+item.id;option.textContent=item.id+' ('+item.label+')';
+          selection.appendChild(option);
+        }
+      }
+      if([...selection.options].some(x=>x.value===previous))selection.value=previous;
+      inspect();
+    }catch(error){
+      status.textContent=error.message;exportButton.disabled=true;
+      layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
+      viewStatus.textContent='Correct workspace input to update the view.';
+    }
+  }
+  function action(task){try{task();}catch(error){status.textContent=error.message;}}
+  function storageAction(task){
+    try{storageStatus.textContent=task(store(window.localStorage,revision));}
+    catch(error){storageStatus.textContent='Local draft refused: '+error.message+'. JSON export remains available.';}
+  }
+  root.addEventListener('submit',event=>event.preventDefault());
+  for(const field of [configuration,events])field.addEventListener('input',()=>{
+    exportButton.disabled=true;layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
+    status.textContent='Edited — validate and update architecture before export.';
+    viewStatus.textContent='Architecture needs validation.';
+  });
+  $('workspace-update').addEventListener('click',update);
+  $('workspace-new').addEventListener('click',()=>apply(fresh(revision)));
+  $('workspace-add').addEventListener('click',()=>action(()=>apply(addEcu(current(),revision,
+    $('workspace-id').value,$('workspace-isa').value,Number($('workspace-memory').value)))));
+  $('workspace-remove').addEventListener('click',()=>action(()=>{
+    require(mode.value==='functional'&&selection.value.startsWith('ecu:'),'Select a functional ECU');
+    apply(removeEcu(current(),revision,selection.value.slice(4)));
+  }));
+  mode.addEventListener('change',update);
+  selection.addEventListener('change',inspect);
+  yaw.addEventListener('input',draw);zoom.addEventListener('input',draw);
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();contextLost=true;canvas.hidden=true;viewStatus.textContent='3D context lost; reload or use component details.';
+  });
+  canvas.addEventListener('click',event=>{
+    if(!renderer||!layout||!window.THREE)return;
+    const rect=canvas.getBoundingClientRect();
+    const ray=new window.THREE.Raycaster();
+    ray.setFromCamera({x:(event.clientX-rect.left)/rect.width*2-1,y:-(event.clientY-rect.top)/rect.height*2+1},camera);
+    const hit=ray.intersectObjects(meshes)[0];
+    if(hit){selection.value=hit.object.userData.key;inspect();}
+  });
+  $('workspace-import').addEventListener('change',async event=>{
+    try{
+      const file=event.target.files[0];
+      require(file&&file.size<=2000000,'Select a JSON workspace no larger than 2 MB');
+      apply(validate(JSON.parse(await file.text()),revision));
+    }catch(error){status.textContent='Import refused: '+error.message;}
+    finally{event.target.value='';}
+  });
+  exportButton.addEventListener('click',()=>action(()=>{
+    const raw=JSON.stringify(current(),null,2)+'\n';
+    require(new Blob([raw]).size<=2000000,'Workspace exceeds local reader limit');
+    const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='zarc-functional-workspace.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }));
+  $('workspace-save').addEventListener('click',()=>storageAction(s=>{s.save(current());return 'Workspace draft saved.';}));
+  $('workspace-restore').addEventListener('click',()=>storageAction(s=>{
+    const value=s.restore();if(!value)return 'No saved draft for this revision.';apply(value);return 'Workspace draft restored.';
+  }));
+  $('workspace-clear').addEventListener('click',()=>storageAction(s=>{s.clear();return 'Saved workspace draft cleared.';}));
+  apply(fresh(revision));
+}());

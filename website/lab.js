@@ -7,7 +7,14 @@
   const T=window.THREE, $=id=>document.getElementById(id);
   const root=$("vehicle-scene"), canvas=$("vehicle-canvas"), viewport=$("vehicle-viewport");
   const fallback=$("lab-fallback"), hotspots=$("lab-hotspots"), controls=$("model-controls");
-  if(!T||!canvas||!root)return;
+  if(!canvas||!root)return;
+  function showUnavailable(){
+    if(!fallback)return;
+    fallback.hidden=false;
+    fallback.querySelector("strong").textContent="3D architecture unavailable";
+    fallback.querySelector("p").textContent="The 3D laboratory could not start on this device. The complete architecture and profile explorer remain accessible below.";
+  }
+  if(!T){root.dataset.renderer="unavailable";showUnavailable();return;}
   const poster=$("r35-poster"), loadButton=$("r35-load"), r35Views=$("r35-views");
   const exterior=()=>root.dataset.r35View==="exterior";
   const cameraTarget=new T.Vector3(0,1.03,0);
@@ -644,8 +651,8 @@
     if(frame)cancelAnimationFrame(frame);
     root.dataset.renderer="unavailable";canvas.hidden=true;controls.hidden=true;hotspots.hidden=true;$("lab-overlay").hidden=true;fallback.hidden=false;
     $("component-controls").hidden=true;
-    if(poster){poster.hidden=false;loadButton.hidden=true;r35Views.hidden=true;fallback.hidden=true;}
-    fallback.querySelector("p").textContent="The WebGL laboratory is unavailable on this device. The complete architecture and profile explorer remain accessible below.";
+    if(poster){poster.hidden=true;loadButton.hidden=true;r35Views.hidden=true;}
+    showUnavailable();
     console.error("ZARC laboratory:",error);
   }
   try{
@@ -667,7 +674,7 @@
       r35Views.hidden=false;
       loadButton.addEventListener("click",loadR35);
       r35Views.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>setR35View(button.dataset.r35View)));
-      setR35View("exterior");
+      setR35View("architecture");
     }
     resize();
     canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();fail("context lost");});

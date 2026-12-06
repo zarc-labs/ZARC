@@ -18,7 +18,7 @@ env:
 jobs:
   clock:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -71,6 +71,26 @@ jobs:
           cmake --build build/lockstep --parallel 2
           echo "REGISTRY=$registry" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$pkg/lib" >> "$GITHUB_ENV"
+      - name: Build exact runtime native campaign and verify parser
+        run: |
+          set -euo pipefail
+          asset=toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz
+          curl --fail --location --retry 4 "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2/$asset" -o "$ZEPHYR_SDK_INSTALL_DIR/$asset"
+          echo "34b7f9b0c21599d0aa8cefcbefac91ad3c665a97e660463d0f31e8b5b66da688  $ZEPHYR_SDK_INSTALL_DIR/$asset" | sha256sum -c -
+          (cd "$ZEPHYR_SDK_INSTALL_DIR" && ./setup.sh -t riscv64-zephyr-elf -h -c)
+          test -x "$ZEPHYR_SDK_INSTALL_DIR/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
+          export QEMU_BINARY="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
+          export QEMU_RISCV32_BINARY="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-riscv32 -print -quit)"
+          test -x "$QEMU_BINARY" && test -x "$QEMU_RISCV32_BINARY"
+          test "$(dirname "$QEMU_BINARY")" = "$(dirname "$QEMU_RISCV32_BINARY")"
+          export ZARC_EXPECTED_COMMIT="$(git rev-parse HEAD)" WEST_WORKSPACE="$RUNNER_TEMP/zephyr-workspace"
+          export RENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" SILKIT_PREFIX="$(dirname "$(dirname "$REGISTRY")")"
+          bash -n simulation/providers/runtime-lockstep/run-native.sh simulation/providers/runtime-lockstep/run-native-isolated.sh
+          python -B -m unittest discover -s simulation/providers/runtime-lockstep -p test_verify_native_runtime.py -v
+          bash simulation/providers/runtime-lockstep/run-native.sh
+          for key in QEMU_BINARY QEMU_RISCV32_BINARY ZARC_EXPECTED_COMMIT WEST_WORKSPACE RENODE_CLIENT SILKIT_PREFIX; do
+            printf '%s=%s\n' "$key" "${!key}" >> "$GITHUB_ENV"
+          done
       - name: Execute only inside isolated local network namespace
         run: |
           set -euo pipefail
@@ -81,6 +101,43 @@ jobs:
       - name: Verify native synchronized payload evidence and source identity
         run: |
           python -B -m engineering.simulation.synchronized_data --trace build/lockstep-evidence/data-grants.txt --uart build/lockstep-evidence/data-native.uart --elf build/lockstep-data-firmware/zephyr/zephyr.elf --source-commit "$(git rev-parse HEAD)" --output build/lockstep-evidence/data-verification.json
+      - name: Execute repeated native grant-barrier campaign inside isolated loopback namespace
+        run: |
+          set -euo pipefail
+          sudo unshare --net bash -euo pipefail -c '
+            ip link set lo up
+            runuser -u "$1" -- env "PATH=$2" "LD_LIBRARY_PATH=$3" "PYTHONPATH=$4" python -B -m engineering.simulation.lockstep_native_campaign --source "$5" --commit "$6" --renode "$7" --registry "$8" --output "$9" --repeats 2
+          ' _ "$(id -un)" "$PATH" "$LD_LIBRARY_PATH" "$PYTHONPATH" "$GITHUB_WORKSPACE" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode" "$REGISTRY" "$RUNNER_TEMP/zarc-lockstep-native-campaign"
+          sha256sum "$RUNNER_TEMP/zarc-lockstep-native-campaign/campaign.json" "$RUNNER_TEMP/zarc-lockstep-native-campaign/evidence/manifest.json" > build/lockstep-evidence/campaign.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: renode-silkit-repeated-native-campaign
+          path: ${{ runner.temp }}/zarc-lockstep-native-campaign/
+          if-no-files-found: warn
+      - name: Execute exact native runtime campaign inside isolated loopback namespace
+        run: |
+          set -euo pipefail
+          if [[ -f robot_output.xml ]]; then cp robot_output.xml build/lockstep-evidence/original-robot-output.xml; fi
+          if [[ -d logs ]]; then cp -a logs build/lockstep-evidence/original-robot-logs; fi
+          sudo unshare --net bash -euo pipefail -c '
+            ip link set lo up
+            runuser -u "$1" -- env "${@:2}" bash simulation/providers/runtime-lockstep/run-native-isolated.sh
+          ' _ "$(id -un)" "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" "PYTHONPATH=$PYTHONPATH" "ZARC_EXPECTED_COMMIT=$ZARC_EXPECTED_COMMIT" "WEST_WORKSPACE=$WEST_WORKSPACE" "ZEPHYR_SDK_INSTALL_DIR=$ZEPHYR_SDK_INSTALL_DIR" "REGISTRY=$REGISTRY" "QEMU_BINARY=$QEMU_BINARY" "QEMU_RISCV32_BINARY=$QEMU_RISCV32_BINARY" "RENODE_CLIENT=$RENODE_CLIENT" "SILKIT_PREFIX=$SILKIT_PREFIX"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: selected-runtime-native-campaign
+          path: |
+            build/runtime-native-evidence/
+            build/runtime-lockstep-evidence/
+            build/runtime-combined-evidence/
+            build/runtime-lockstep-results/
+            build/runtime-combined-results/
+            build/runtime-qemu-firmware/zephyr/zephyr.elf
+            build/runtime-qemu-firmware/zephyr/zephyr.map
+            build/runtime-qemu-firmware/zephyr/.config
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

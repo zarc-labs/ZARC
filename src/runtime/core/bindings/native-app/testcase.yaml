@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+tests:
+  zarc.runtime.native_application:
+    platform_allow:
+      - qemu_cortex_m3
+      - qemu_riscv32
+    integration_platforms:
+      - qemu_cortex_m3
+      - qemu_riscv32
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "ZARC-NATIVE-APP PASS"
+    tags: zarc runtime

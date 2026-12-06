@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: MIT
+from contextlib import contextmanager
+from http.client import HTTPConnection
+from importlib.metadata import PackageNotFoundError
+import json
+import multiprocessing as mp
+import unittest
+from engineering.simulation.service_web import HTTPAdapter, WebSocketAdapter, serve_http, serve_ws, ws_dependencies
+
+
+@contextmanager
+def endpoint(target):
+    ctx = mp.get_context('spawn')
+    ready, send = ctx.Pipe(duplex=False)
+    stop = ctx.Event()
+    proc = ctx.Process(target=target, args=(send, stop))
+    proc.start()
+    send.close()
+    try:
+        if not ready.poll(10):
+            raise RuntimeError('endpoint not ready')
+        yield ready.recv()
+    finally:
+        ready.close()
+        stop.set()
+        proc.join(6)
+        if proc.is_alive():
+            proc.terminate()
+            proc.join(3)
+        if proc.exitcode != 0:
+            raise RuntimeError('endpoint did not stop cleanly')
+
+
+class ServiceWeb(unittest.TestCase):
+    def lifecycle(self, adapter, port):
+        producer, consumer = adapter(port), adapter(port)
+        producer.reconnect()
+        consumer.reconnect()
+        spec = dict(service='speed', major=1, minor=2)
+        self.assertTrue(producer.request('register', **spec)['ok'])
+        self.assertEqual(consumer.request('discover')['services'], [spec])
+        self.assertFalse(consumer.request('call', **{**spec, 'major': 2}, method='echo', value=7)['ok'])
+        self.assertEqual(consumer.request('call', **spec, method='echo', value=7)['value'], 7)
+        sub = consumer.request('subscribe', **spec, ttl=4)['subscription']
+        self.assertTrue(producer.request('advance', tick=2)['ok'])
+        self.assertTrue(producer.request('publish', **spec, value=9)['ok'])
+        event, = consumer.request('poll', subscription=sub)['events']
+        self.assertEqual(event['stamp']['tick'], 2)
+        self.assertEqual(event['value'], 9)
+        self.assertTrue(consumer.request('unsubscribe', subscription=sub)['ok'])
+        self.assertTrue(producer.request('unregister', service='speed')['ok'])
+        self.assertTrue(producer.request('reset')['ok'])
+        self.assertFalse(consumer.request('discover')['ok'])
+        self.assertEqual(consumer.reconnect()['stamp']['epoch'], 2)
+
+    def test_http_and_sse(self):
+        with endpoint(serve_http) as port:
+            self.lifecycle(HTTPAdapter, port)
+            client = HTTPAdapter(port)
+            client.reconnect()
+            spec = dict(service='speed', major=1, minor=0)
+            self.assertTrue(client.request('register', **spec)['ok'])
+            sub = client.request('subscribe', **spec, ttl=3)['subscription']
+            self.assertTrue(client.request('publish', **spec, value=17)['ok'])
+            conn = HTTPConnection('127.0.0.1', port, timeout=3)
+            try:
+                conn.request('GET', f'/v1/subscriptions/{sub}/events', headers={'X-ZARC-Epoch': '2'})
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.getheader('Content-Type'), 'text/event-stream')
+                raw = response.read().decode()
+                self.assertTrue(raw.startswith('event: observation\ndata: '))
+                event, = json.loads(raw.splitlines()[1][6:])['events']
+                self.assertEqual(event['value'], 17)
+                self.assertEqual(event['stamp']['epoch'], 2)
+                conn.request('GET', '/v1/unknown')
+                self.assertEqual(conn.getresponse().status, 404)
+            finally:
+                conn.close()
+
+    def test_websocket(self):
+        try:
+            ws_dependencies()
+        except (ImportError, PackageNotFoundError, RuntimeError) as exc:
+            self.skipTest(str(exc))
+        with endpoint(serve_ws) as port:
+            self.lifecycle(WebSocketAdapter, port)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -18,8 +18,9 @@ def command(binary, elf, board=BOARDS[0]):
     if board == "qemu_cortex_m3":
         target = ["-cpu", "cortex-m3", "-machine", "lm3s6965evb", "-vga", "none"]
     elif board == "qemu_riscv32":
-        # Zephyr v4.2.0 boards/qemu/riscv32/board.cmake: RV32 virt, no BIOS, 256 MB.
-        target = ["-cpu", "riscv32", "-machine", "virt", "-bios", "none", "-m", "256"]
+        # Zephyr v4.2.0 uses the virt board; its riscv32 CPU label is not a QEMU CPU model.
+        # QEMU v10.0.2 TYPE_RISCV_CPU_BASE32 is rv32.
+        target = ["-cpu", "rv32", "-machine", "virt", "-bios", "none", "-m", "256"]
     else:
         raise ValueError("unsupported QEMU board")
     return [str(binary), *target, "-nographic", "-monitor", "none", "-serial", "stdio", "-kernel", str(elf)]

@@ -99,13 +99,27 @@ def normalized(text):
 ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
                    "LICENSE", "REUSE.toml", "README.md", "SECURITY.md"}
 TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
-                   ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md"}
+                   ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md",
+                   "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h",
+                   "simulation/os-profiles/freertos-mps2/startup.S",
+                   "simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv"}
+TOOLCHAIN_DIRECTORIES = {
+    "simulation/vehicle/ros-service/zarc_micro_service_peer",
+    "simulation/vehicle/ros-service/zarc_service_fixture_interfaces",
+}
 
 
 def valid_directory(root, rel):
     name = Path(rel).name
     if rel in {".github", "LICENSES"}:
         return True
+    if rel in TOOLCHAIN_DIRECTORIES:
+        # ROS package paths retain their declared package names.
+        try:
+            package = ET.parse(root / rel / "package.xml").getroot()
+            return package.tag == "package" and package.findtext("name") == name
+        except (OSError, ET.ParseError):
+            return False
     if re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", name):
         return True
     if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (root / rel / "__init__.py").is_file():

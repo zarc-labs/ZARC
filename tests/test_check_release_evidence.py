@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: MIT
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from tools.check_release_evidence import ROLES, inspect_evidence, unique_object
+
+
+class ReleaseEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.revision = "a" * 40
+        self.manifest = dict(schema=1, revision=self.revision, artifacts={})
+
+    def add(self, role, content=b"candidate evidence"):
+        name = role + ".txt"
+        (self.root / name).write_bytes(content)
+        self.manifest["artifacts"][role] = dict(path=name, sha256=hashlib.sha256(content).hexdigest())
+
+    def report(self):
+        return inspect_evidence(self.root, self.manifest, self.revision)
+
+    def test_complete_inventory_never_authorizes_release(self):
+        for role in ROLES:
+            self.add(role)
+        result = self.report()
+        self.assertEqual(result["inventory"], "MATCH")
+        self.assertEqual(result["release"], "HOLD")
+        self.assertFalse(result["authority_verified"])
+        self.assertFalse(result["acceptance_verified"])
+
+    def test_missing_and_modified(self):
+        self.add("scope")
+        (self.root / "scope.txt").write_bytes(b"changed")
+        result = self.report()
+        self.assertEqual(result["inventory"], "HOLD")
+        self.assertEqual(result["artifacts"][0]["state"], "MISMATCH")
+        self.assertEqual(result["artifacts"][1]["state"], "MISSING")
+
+    def test_empty_file_not_evidence(self):
+        self.add("scope", b"")
+        self.assertEqual(self.report()["artifacts"][0]["state"], "MISMATCH")
+
+    def test_revision_and_unknown_role(self):
+        with self.assertRaises(ValueError):
+            inspect_evidence(self.root, self.manifest, "b" * 40)
+        self.add("unknown")
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_traversal_and_symlink(self):
+        self.add("scope")
+        entry = self.manifest["artifacts"]["scope"]
+        entry["path"] = "../scope.txt"
+        self.assertEqual(self.report()["artifacts"][0]["state"], "UNAVAILABLE")
+        (self.root / "alias.txt").symlink_to(self.root / "scope.txt")
+        entry["path"] = "alias.txt"
+        self.assertEqual(self.report()["artifacts"][0]["state"], "UNAVAILABLE")
+
+    def test_duplicate_keys(self):
+        with self.assertRaises(ValueError):
+            json.loads('{"schema":1,"schema":1}', object_pairs_hook=unique_object)
+
+
+if __name__ == "__main__":
+    unittest.main()
