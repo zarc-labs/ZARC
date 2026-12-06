@@ -1,0 +1,100 @@
+"""Run the existing native QEMU Cortex-M3 logical fixture on a provisioned host."""
+# SPDX-License-Identifier: MIT
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+BOARD = "qemu_cortex_m3"
+FIXTURE = "simulation/providers/qemu"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    require(path.is_file() and not path.is_symlink(), "required regular file missing")
+    with path.open("rb") as stream:
+        result = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def query(argv, cwd):
+    return subprocess.check_output(argv, cwd=cwd, text=True, timeout=30).strip()
+
+
+def build_plan(checkout, output, west, binary):
+    """Fixed fixture and target; no arbitrary board, image or command arguments."""
+    elf = output / "build" / "zephyr" / "zephyr.elf"
+    return ([str(west), "build", "-p", "always", "-b", BOARD,
+             str(checkout / FIXTURE), "-d", str(output / "build")],
+            [sys.executable, str(checkout / FIXTURE / "run.py"), str(binary),
+             str(elf), str(output / "uart.txt")], elf)
+
+
+def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output):
+    """Build and execute the pinned fixture; raise on missing tools or failed evidence."""
+    require(type(source_commit) is str and COMMIT.fullmatch(source_commit), "invalid source revision")
+    source_root, workspace, sdk, binary, output = (Path(p).resolve() for p in
+        (source_root, zephyr_workspace, sdk, binary, output))
+    require(not output.exists() and all(output != root and root not in output.parents
+        for root in (source_root, workspace, sdk)), "output must be new and outside source and toolchain")
+    require(source_root.is_dir() and (workspace / ".west").is_dir(), "source or west workspace missing")
+    require(binary.is_file() and os.access(binary, os.X_OK), "QEMU executable unavailable")
+    require((sdk / "sdk_version").is_file() and (sdk / "sdk_version").read_text().strip() == "0.17.2",
+            "Zephyr SDK 0.17.2 required")
+    west = shutil.which("west")
+    require(west is not None, "west executable unavailable")
+    require(query(["git", "rev-parse", "HEAD"], source_root) == source_commit,
+            "source revision mismatch")
+    zephyr = workspace / "zephyr"
+    require(zephyr.is_dir(), "Zephyr source missing")
+    zephyr_commit = query(["git", "rev-parse", "HEAD"], zephyr)
+    require(COMMIT.fullmatch(zephyr_commit) and zephyr_commit == query(
+        ["git", "rev-parse", "v4.2.0^{commit}"], zephyr), "Zephyr v4.2.0 required")
+    require(not query(["git", "status", "--porcelain"], zephyr), "Zephyr source is not clean")
+    version = query([str(binary), "--version"], source_root)
+    require(bool(version) and len(version) <= 8192, "invalid QEMU version response")
+    from simulation.renode.lab import run_command
+    from .cross_provider import qemu_observations, read_bounded
+    output.mkdir(parents=True, exist_ok=False)
+    checkout = output / "checkout"
+    log = output / "console.log"
+    env = dict(os.environ, ZEPHYR_BASE=str(zephyr), ZEPHYR_SDK_INSTALL_DIR=str(sdk),
+               GITHUB_WORKSPACE=str(checkout))
+    run_command(["git", "worktree", "add", "--detach", str(checkout), source_commit],
+                source_root, env, log, 120)
+    try:
+        build, launch, elf = build_plan(checkout, output, west, binary)
+        run_command(build, workspace, env, log, 900)
+        elf_hash = digest(elf)
+        run_command(launch, checkout, env, log, 60)
+        raw = read_bounded(output / "uart.txt")
+        observations = qemu_observations(raw)
+        require(digest(elf) == elf_hash, "firmware changed during execution")
+        record = {"schema": "zarc.qemu-native-provider/1", "provider": "qemu-arm-native",
+                  "source_commit": source_commit, "zephyr_commit": zephyr_commit,
+                  "sdk_version": "0.17.2", "qemu_version": version, "qemu_sha256": digest(binary),
+                  "board": BOARD, "elf_sha256": elf_hash,
+                  "uart_sha256": hashlib.sha256(raw).hexdigest(), "observations": observations,
+                  "native_result": "PASS", "acceptance": "NOT RUN",
+                  "limitations": ["single logical fixture", "no synchronized multi-provider time",
+                                  "no RISC-V, physical timing or peripheral equivalence"]}
+    finally:
+        run_command(["git", "worktree", "remove", "--force", str(checkout)],
+                    source_root, env, log, 120)
+    with (output / "qemu-provider.json").open("x", encoding="utf-8") as target:
+        json.dump(record, target, indent=2, sort_keys=True)
+        target.write("\n")
+    return record
