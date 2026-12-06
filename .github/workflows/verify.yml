@@ -50,11 +50,50 @@ jobs:
           python -m tools.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
+          python -m tools.check_detailed_design_trace > build/coverage/detailed-design-trace.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: python-unit-coverage
           path: build/coverage/
+      - name: Execute host C/C++ and upstream Protobuf peer tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/native-execution-evidence
+          git rev-parse HEAD > build/native-execution-evidence/commit.txt
+          {
+            cmake --version
+            ctest --version
+            cc --version
+            c++ --version
+            python --version
+            sha256sum tools/native-verification-requirements.txt
+          } > build/native-execution-evidence/tool-versions.txt
+          python -m venv build/native-peer-venv
+          build/native-peer-venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/native-verification-requirements.txt
+          build/native-peer-venv/bin/python -m pip freeze --all >> build/native-execution-evidence/tool-versions.txt
+          cmake -S src/runtime/core/tests -B build/native-execution -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=ON -DPython3_EXECUTABLE="$PWD/build/native-peer-venv/bin/python" | tee build/native-execution-evidence/configure.log
+          cmake --build build/native-execution --parallel 2 | tee build/native-execution-evidence/build.log
+          ctest --test-dir build/native-execution --output-on-failure --no-tests=error --timeout 120 --output-junit "$PWD/build/native-execution-evidence/ctest.xml" | tee build/native-execution-evidence/ctest.log
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = ET.parse(Path('build/native-execution-evidence/ctest.xml')).getroot()
+          cases = list(root.iter('testcase'))
+          expected = {'host_execution', 'host_execution_c', 'native_observation', 'native_app', 'native_protobuf_peer'}
+          if len(cases) != len(expected) or {c.get('name') for c in cases} != expected:
+              raise SystemExit('Missing, duplicate or unexpected native execution test case')
+          if any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped')):
+              raise SystemExit('Native execution test case failed or was skipped')
+          print('All five expected host cases executed successfully; no target or acceptance verdict.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-execution-host-evidence
+          path: build/native-execution-evidence/
+          if-no-files-found: error
       - name: Verify documented source checkout commands
         run: python tools/verify_development_commands.py
       - run: python tools/check_terminology.py --enforce
