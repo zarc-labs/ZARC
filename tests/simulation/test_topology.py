@@ -63,6 +63,16 @@ class TopologyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_topology(self.topology, self.coverage)
 
+    def test_malformed_coverage(self):
+        cases = [None, [], {}, dict(self.coverage, capabilities=None),
+                 dict(self.coverage, capabilities={}),
+                 dict(self.coverage, capabilities=[None]),
+                 dict(self.coverage, capabilities=[{}]),
+                 dict(self.coverage, capabilities=[{"capability": "canfd"}])]
+        for case in cases:
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                validate_topology(self.topology, case)
+
     def test_no_mutation(self):
         expected = copy.deepcopy((self.topology, self.coverage))
         validate_topology(self.topology, self.coverage)
