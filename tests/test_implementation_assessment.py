@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+from collections import Counter
+from copy import deepcopy
+from pathlib import Path
+import tempfile
+import unittest
+
+from tools.assess_implementation import assess, reviewed_rows, write_reports
+from tools.generate_implementation_register import make_test_trace
+from tools.record_unit_execution import join_outcomes
+
+
+def fixture():
+    """Synthetic inventory used only to test review and report behavior."""
+    revision = "a" * 40
+    manifest = "b" * 64
+    pin = "c" * 40
+    link = {"requirement_id": "REQ-0", "design": "design.md",
+            "source_paths": ["source.py"], "test_paths": ["test.py"], "scope": "Partial fixture",
+            "workflow": "verify.yml", "unit_test_ids": ["tests.test_fixture.FixtureTests.test_case"]}
+    rows = []
+    for i in range(426):
+        rid = "REQ-" + str(i)
+        rows.append({"id": rid, "parent_id": "" if i < 380 else "REQ-0",
+                     "kind": "requirement" if i < 380 else "clause", "scope": "LAB", "gate": "G1",
+                     "requirement": "Requirement " + str(i), "acceptance_criteria": "Criterion " + str(i),
+                     "component": "CMP-001", "interfaces": ["INT-001"], "verification_strategy": "Test",
+                     "acceptance": "NOT RUN",
+                     "candidate": {"paths": ["source.py"], "design": "design.md", "additional_links": link}
+                     if i == 0 else None})
+    register = {"source_commit": revision, "requirements_manifest_sha256": manifest, "rows": rows,
+                "component_worklists": [{"id": f"CMP-{i:03}", "allocated_ids": [r["id"] for r in rows] if i == 1 else []}
+                                        for i in range(1, 31)],
+                "interface_worklists": [{"id": f"INT-{i:03}", "allocated_ids": [r["id"] for r in rows] if i == 1 else []}
+                                        for i in range(1, 29)]}
+    outcomes = {link["unit_test_ids"][0]: "PASS"}
+    execution = {"schema": "zarc.unit-execution/1", "source_commit": revision,
+                 "requirements_manifest_sha256": manifest, "acceptance": "NOT RUN",
+                 "test_outcomes": outcomes, "test_summary": dict(Counter(outcomes.values())),
+                 "trace": join_outcomes(make_test_trace(register), outcomes, revision),
+                 "development_verdict": "PASS"}
+    blobs = {path: pin for path in ["design.md", "source.py", "test.py"]}
+    record = {"requirement_id": "REQ-0", "requirement": "Requirement 0",
+              "acceptance_criteria": "Criterion 0", "disposition": "PARTIAL",
+              "finding": "Missing behavior", "review_method": "Synthetic review", "reviewed_base": revision,
+              "candidate_link": deepcopy(link), "reviewed_files": dict(blobs)}
+    reviews = {"schema": "zarc.implementation-assessments/1", "records": [record]}
+    return register, execution, reviews, blobs
+
+
+class ImplementationAssessmentTests(unittest.TestCase):
+    def test_explicit_partial_and_unassessed_clause(self):
+        report = assess(*fixture())
+        self.assertEqual(report["recorded_reviews"], 1)
+        self.assertEqual(report["pending_reviews"], 425)
+        self.assertEqual(report["assessment_counts"], {"PARTIAL": 1, "NOT ASSESSED": 425})
+        self.assertEqual(report["rows"][380]["disposition"], "NOT ASSESSED")
+        self.assertTrue(all(r["acceptance"] == "NOT RUN" for r in report["rows"]))
+        self.assertEqual(len(report["component_worklists"]), 30)
+        self.assertEqual(len(report["interface_worklists"]), 28)
+
+    def test_changed_review_inputs_are_stale(self):
+        for changed in ("text", "link", "file"):
+            register, execution, reviews, blobs = fixture()
+            if changed == "text":
+                register["rows"][0]["acceptance_criteria"] = "Changed"
+            elif changed == "link":
+                register["rows"][0]["candidate"]["additional_links"]["scope"] = "Changed"
+            else:
+                blobs["source.py"] = "d" * 40
+            result = reviewed_rows(register, reviews, blobs)
+            self.assertEqual(result["REQ-0"]["disposition"], "STALE_REVIEW")
+            self.assertTrue(result["REQ-0"]["stale_reasons"])
+
+    def test_duplicate_and_unknown_reviews_refused(self):
+        register, _, reviews, blobs = fixture()
+        reviews["records"].append(deepcopy(reviews["records"][0]))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            reviewed_rows(register, reviews, blobs)
+        reviews["records"][1]["requirement_id"] = "UNKNOWN"
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            reviewed_rows(register, reviews, blobs)
+
+    def test_missing_source_pin_refused(self):
+        register, _, reviews, blobs = fixture()
+        del reviews["records"][0]["reviewed_files"]["source.py"]
+        with self.assertRaisesRegex(ValueError, "omits candidate"):
+            reviewed_rows(register, reviews, blobs)
+
+    def test_implemented_review_requires_execution(self):
+        register, execution, reviews, blobs = fixture()
+        reviews["records"][0]["disposition"] = "IMPLEMENTED"
+        execution["test_outcomes"] = {}
+        execution["test_summary"] = {}
+        execution["trace"] = join_outcomes(make_test_trace(register), {}, register["source_commit"])
+        report = assess(register, execution, reviews, blobs)
+        self.assertEqual(report["rows"][0]["disposition"], "NOT_VERIFIED")
+        self.assertEqual(report["pending_reviews"], 426)
+
+    def test_report_outputs_new_only(self):
+        report = assess(*fixture())
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "report"
+            write_reports(report, out)
+            self.assertEqual(len(list(out.iterdir())), 6)
+            with self.assertRaises(FileExistsError):
+                write_reports(report, out)

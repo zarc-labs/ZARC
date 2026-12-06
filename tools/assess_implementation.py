@@ -1,0 +1,210 @@
+"""Produce a revision-bound technical assessment and design worklist."""
+# SPDX-License-Identifier: MIT
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from .generate_implementation_register import make
+from .record_unit_execution import checkout_identity
+from .reconcile_completion import reconcile
+
+ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
+REVIEW_STATES = {"PARTIAL", "NOT_DEMONSTRATED", "EXTERNAL_GATE", "PHYSICAL_GATE",
+                 "CONDITIONAL", "NOT_VERIFIED", "NOT_APPLICABLE", "IMPLEMENTED"}
+
+
+def tracked_blobs(root):
+    """Use the clean checkout index, not guessed path identities."""
+    entries = subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=root)
+    result = {}
+    for entry in entries.decode("utf-8").split("\0"):
+        if not entry:
+            continue
+        metadata, path = entry.split("\t", 1)
+        mode, digest, stage = metadata.split()
+        if stage != "0" or path in result:
+            raise ValueError("unmerged checkout index")
+        if mode in {"100644", "100755"}:
+            result[path] = digest
+    return result
+
+
+def reviewed_rows(register, reviews, blobs):
+    """Validate explicit reviews; changed inputs never silently retain a verdict."""
+    if reviews.get("schema") != "zarc.implementation-assessments/1":
+        raise ValueError("unsupported assessment schema")
+    records = reviews.get("records")
+    if not isinstance(records, list):
+        raise ValueError("invalid assessment records")
+    controlled = {item["id"]: item for item in register["rows"]}
+    output = {}
+    fields = {"requirement_id", "requirement", "acceptance_criteria", "disposition",
+              "finding", "review_method", "reviewed_base", "candidate_link", "reviewed_files"}
+    for record in records:
+        if not isinstance(record, dict) or set(record) != fields:
+            raise ValueError("invalid assessment record fields")
+        rid = record["requirement_id"]
+        if not isinstance(rid, str) or rid not in controlled or rid in output:
+            raise ValueError("unknown or duplicate assessment identity")
+        for key in ("requirement", "acceptance_criteria", "finding", "review_method", "reviewed_base"):
+            if not isinstance(record[key], str) or not record[key].strip():
+                raise ValueError("missing assessment text: " + rid)
+        if not re.fullmatch(r"[a-f0-9]{40}", record["reviewed_base"]):
+            raise ValueError("invalid reviewed commit: " + rid)
+        state = record["disposition"]
+        if not isinstance(state, str) or state not in REVIEW_STATES:
+            raise ValueError("invalid technical disposition: " + rid)
+        pins = record["reviewed_files"]
+        if (not isinstance(pins, dict) or not pins
+                or any(not isinstance(path, str) or not path
+                       or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{40}", digest)
+                       for path, digest in pins.items())):
+            raise ValueError("invalid reviewed file identities: " + rid)
+        link = record["candidate_link"]
+        if link is not None:
+            if not isinstance(link, dict) or link.get("requirement_id") != rid:
+                raise ValueError("invalid reviewed candidate link: " + rid)
+            paths = [link["design"], *link["source_paths"], *link["test_paths"]]
+            if not set(paths) <= pins.keys():
+                raise ValueError("review omits candidate file identities: " + rid)
+        if state in {"PARTIAL", "IMPLEMENTED"} and link is None:
+            raise ValueError("implementation disposition lacks candidate link: " + rid)
+        item = controlled[rid]
+        reasons = []
+        if (record["requirement"] != item["requirement"]
+                or record["acceptance_criteria"] != item["acceptance_criteria"]):
+            reasons.append("CONTROLLED_TEXT_CHANGED")
+        if link != (item["candidate"] or {}).get("additional_links"):
+            reasons.append("CANDIDATE_LINK_CHANGED")
+        if any(blobs.get(path) != digest for path, digest in pins.items()):
+            reasons.append("REVIEWED_FILE_CHANGED_OR_MISSING")
+        output[rid] = {"disposition": "STALE_REVIEW" if reasons else state,
+                       "review_status": "STALE" if reasons else "RECORDED",
+                       "review_finding": record["finding"],
+                       "review_method": record["review_method"],
+                       "reviewed_base": record["reviewed_base"],
+                       "reviewed_files": pins, "stale_reasons": reasons}
+    return output
+
+
+def assess(register, execution, reviews, blobs):
+    inventory = reconcile(register, execution)
+    reviewed = reviewed_rows(register, reviews, blobs)
+    controlled = {item["id"]: item for item in register["rows"]}
+    rows = []
+    for row in inventory["rows"]:
+        rid = row["requirement_id"]
+        item = controlled[rid]
+        candidate = item["candidate"] or {}
+        link = candidate.get("additional_links", {})
+        review = reviewed.get(rid, {"disposition": "NOT ASSESSED", "review_status": "PENDING",
+                                    "review_finding": "", "review_method": "",
+                                    "reviewed_base": None, "reviewed_files": {}, "stale_reasons": []})
+        # A reviewer assertion is not a test result. In particular a failing or
+        # absent explicit unit result cannot be represented as verified implementation.
+        review = dict(review)
+        if review["disposition"] == "IMPLEMENTED" and row["execution_state"] != "LINKED UNIT TESTS PASSED":
+            review.update(disposition="NOT_VERIFIED", review_status="REQUIRES_EVIDENCE")
+        action = ("REVIEW_CHANGED_INPUTS" if review["review_status"] == "STALE"
+                  else row["next_action"] if review["review_status"] != "RECORDED"
+                  else "REVIEW_REMAINING_ACCEPTANCE_CRITERIA" if review["disposition"] == "PARTIAL"
+                  else "RETAIN_AND_REVIEW_TECHNICAL_DISPOSITION")
+        rows.append({**row, **review, "candidate_design": link.get("design", candidate.get("design")),
+                     "candidate_test_paths": link.get("test_paths", []), "next_action": action,
+                     "acceptance": "NOT RUN"})
+    pending = sum(row["review_status"] != "RECORDED" for row in rows)
+    def design_worklist(entries, key):
+        result = []
+        for entry in entries:
+            allocated = set(entry["allocated_ids"])
+            relevant = [row for row in rows if row["requirement_id"] in allocated]
+            if {row["requirement_id"] for row in relevant} != allocated:
+                raise ValueError("unknown design allocation")
+            result.append({**entry, "allocation_kind": key,
+                           "assessment_counts": dict(Counter(row["disposition"] for row in relevant)),
+                           "open_requirement_ids": sorted(row["requirement_id"] for row in relevant
+                                                          if row["acceptance"] != "PASS"),
+                           "source_paths": sorted({path for row in relevant for path in row["candidate_sources"]}),
+                           "design_references": sorted({row["candidate_design"] for row in relevant
+                                                        if row["candidate_design"]}),
+                           "verification_selectors": sorted({test["test_id"] for row in relevant
+                                                             for test in row["test_execution"]})})
+        return result
+    components = design_worklist(register["component_worklists"], "COMPONENT")
+    interfaces = design_worklist(register["interface_worklists"], "INTERFACE")
+    if (len(components) != 30 or len(interfaces) != 28
+            or len({row["id"] for row in components}) != 30
+            or len({row["id"] for row in interfaces}) != 28):
+        raise ValueError("incomplete design inventory")
+    return {"schema": "zarc.implementation-assessment-report/1",
+            "source_commit": inventory["source_commit"],
+            "requirements_manifest_sha256": inventory["requirements_manifest_sha256"],
+            "development_verdict": inventory["development_verdict"], "acceptance": "NOT RUN",
+            "assessment_counts": dict(Counter(row["disposition"] for row in rows)),
+            "recorded_reviews": len(rows) - pending, "pending_reviews": pending,
+            "rows": rows, "component_worklists": components, "interface_worklists": interfaces,
+            "limitations": ["Technical dispositions are explicit review records, not inferred from links.",
+                            "Changed controlled text, candidate links or reviewed files invalidate a record.",
+                            "Unit results do not replace workflow, native, independent or physical evidence.",
+                            "Design worklists are inputs to detailed design and ICDs, not completed designs.",
+                            "No acceptance is granted by this report."]}
+
+
+def write_reports(report, out):
+    out.mkdir(parents=True, exist_ok=False)
+    def write_json(name, content):
+        (out / name).write_text(json.dumps(content, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                                encoding="utf-8")
+    write_json("implementation-assessment.json", report)
+    write_json("implementation-gaps.json", {"source_commit": report["source_commit"],
+               "requirements_manifest_sha256": report["requirements_manifest_sha256"],
+               "acceptance": "NOT RUN", "rows": [r for r in report["rows"] if r["acceptance"] != "PASS"]})
+    write_json("component-design-worklist.json", report["component_worklists"])
+    write_json("interface-design-worklist.json", report["interface_worklists"])
+    rows = report["rows"]
+    with (out / "implementation-traceability.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: json.dumps(v, ensure_ascii=False, sort_keys=True)
+                             if isinstance(v, (list, dict)) else v for k, v in row.items()})
+    lines = ["# Technical implementation assessment", "",
+             "Source commit: " + report["source_commit"], "",
+             "Recorded technical reviews: " + str(report["recorded_reviews"]),
+             "Pending or stale reviews: " + str(report["pending_reviews"]),
+             "Acceptance: NOT RUN", "", "## Dispositions", ""]
+    lines.extend("- " + state + ": " + str(count) for state, count in sorted(report["assessment_counts"].items()))
+    lines.extend(["", "## Limitations", ""] + ["- " + item for item in report["limitations"]])
+    (out / "traceability-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execution", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--require-complete", action="store_true")
+    args = parser.parse_args()
+    root = Path.cwd().resolve()
+    out = args.out.resolve()
+    if not out.is_relative_to(root / "build"):
+        parser.error("output must be under build/")
+    revision = checkout_identity(root)
+    report = assess(make(root), json.loads(args.execution.read_text(encoding="utf-8")),
+                    json.loads((root / ASSESSMENT_PATH).read_text(encoding="utf-8")), tracked_blobs(root))
+    if report["source_commit"] != revision or checkout_identity(root) != revision:
+        raise ValueError("checkout changed during assessment")
+    write_reports(report, out)
+    print(json.dumps({"recorded_reviews": report["recorded_reviews"],
+                      "pending_reviews": report["pending_reviews"],
+                      "assessment_counts": report["assessment_counts"], "acceptance": "NOT RUN"}, sort_keys=True))
+    return int(args.require_complete and report["pending_reviews"] != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
