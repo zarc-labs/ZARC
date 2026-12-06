@@ -14,8 +14,9 @@ zephyr_workspace and output_dir. The existing native provider checks host tools
 and workspace conditions at execution. The facade never translates logical ticks
 into physical time or claims native stepping, cancellation or synchronization.
 QEMU native mode requires source_root, source_commit, zephyr_workspace, sdk,
-binary and output. It executes both variants of the existing Cortex-M3 logical
-fixture as a batch; it does not support live stepping or RISC-V. Other providers
+binary and output, with optional board qemu_cortex_m3 (default) or qemu_riscv32.
+It executes both variants of the selected logical fixture as a batch; native
+RISC-V execution remains NOT RUN, and live stepping is unavailable. Other providers
 are refused until an implementation is admitted.
 
 Run the host tests from the checkout with:

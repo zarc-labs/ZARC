@@ -51,16 +51,19 @@ class ProviderSession:
             session = RecordedVehicleSession()
             session.configure(**configuration)
         elif mode == "qemu-native":
-            from .qemu_provider import COMMIT
+            from .qemu_provider import BOARD, BOARDS, COMMIT
             paths = ("source_root", "zephyr_workspace", "sdk", "binary", "output")
-            exact(configuration, (*paths, "source_commit"))
+            require(type(configuration) is dict, "invalid provider configuration")
+            exact(configuration, (*paths, "source_commit", "board") if "board" in configuration else (*paths, "source_commit"))
+            board = configuration.get("board", BOARD)
+            require(type(board) is str and board in BOARDS, "unsupported QEMU board")
             commit = configuration["source_commit"]
             require(type(commit) is str and COMMIT.fullmatch(commit), "invalid source revision")
             for key in paths:
                 require(isinstance(configuration[key], (str, Path)) and bool(str(configuration[key])),
                         "invalid native path")
             batch = {key: Path(configuration[key]).resolve() for key in paths}
-            batch["source_commit"] = commit
+            batch.update(source_commit=commit, board=board)
         else:
             from .provider import VARIANTS
             from .topology import validate_topology

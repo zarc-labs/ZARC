@@ -1,4 +1,4 @@
-"""Run the existing native QEMU Cortex-M3 logical fixture on a provisioned host."""
+"""Run the existing native QEMU logical fixture on a provisioned host."""
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 BOARD = "qemu_cortex_m3"
+BOARDS = (BOARD, "qemu_riscv32")
 FIXTURE = "simulation/providers/qemu"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -34,17 +35,21 @@ def query(argv, cwd):
     return subprocess.check_output(argv, cwd=cwd, text=True, timeout=30).strip()
 
 
-def build_plan(checkout, output, west, binary):
-    """Fixed fixture and target; no arbitrary board, image or command arguments."""
+def build_plan(checkout, output, west, binary, board=BOARD):
+    """Fixed fixture and admitted targets; no arbitrary image or command arguments."""
+    require(type(board) is str and board in BOARDS, "unsupported QEMU board")
     elf = output / "build" / "zephyr" / "zephyr.elf"
-    return ([str(west), "build", "-p", "always", "-b", BOARD,
-             str(checkout / FIXTURE), "-d", str(output / "build")],
-            [sys.executable, str(checkout / FIXTURE / "run.py"), str(binary),
-             str(elf), str(output / "uart.txt")], elf)
+    launch = [sys.executable, str(checkout / FIXTURE / "run.py"), str(binary),
+              str(elf), str(output / "uart.txt")]
+    if board != BOARD:
+        launch.extend(("--board", board))
+    return ([str(west), "build", "-p", "always", "-b", board,
+             str(checkout / FIXTURE), "-d", str(output / "build")], launch, elf)
 
 
-def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output):
+def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, board=BOARD):
     """Build and execute the pinned fixture; raise on missing tools or failed evidence."""
+    require(type(board) is str and board in BOARDS, "unsupported QEMU board")
     require(type(source_commit) is str and COMMIT.fullmatch(source_commit), "invalid source revision")
     source_root, workspace, sdk, binary, output = (Path(p).resolve() for p in
         (source_root, zephyr_workspace, sdk, binary, output))
@@ -76,21 +81,21 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output):
     run_command(["git", "worktree", "add", "--detach", str(checkout), source_commit],
                 source_root, env, log, 120)
     try:
-        build, launch, elf = build_plan(checkout, output, west, binary)
+        build, launch, elf = build_plan(checkout, output, west, binary, board)
         run_command(build, workspace, env, log, 900)
         elf_hash = digest(elf)
         run_command(launch, checkout, env, log, 60)
         raw = read_bounded(output / "uart.txt")
         observations = qemu_observations(raw)
         require(digest(elf) == elf_hash, "firmware changed during execution")
-        record = {"schema": "zarc.qemu-native-provider/1", "provider": "qemu-arm-native",
+        record = {"schema": "zarc.qemu-native-provider/1", "provider": "qemu-arm-native" if board == BOARD else "qemu-riscv32-native",
                   "source_commit": source_commit, "zephyr_commit": zephyr_commit,
                   "sdk_version": "0.17.2", "qemu_version": version, "qemu_sha256": digest(binary),
-                  "board": BOARD, "elf_sha256": elf_hash,
+                  "board": board, "elf_sha256": elf_hash,
                   "uart_sha256": hashlib.sha256(raw).hexdigest(), "observations": observations,
                   "native_result": "PASS", "acceptance": "NOT RUN",
                   "limitations": ["single logical fixture", "no synchronized multi-provider time",
-                                  "no RISC-V, physical timing or peripheral equivalence"]}
+                                  "no cross-target hardware, physical timing or peripheral equivalence"]}
     finally:
         run_command(["git", "worktree", "remove", "--force", str(checkout)],
                     source_root, env, log, 120)

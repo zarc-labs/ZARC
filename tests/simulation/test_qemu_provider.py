@@ -112,3 +112,23 @@ class QemuProviderTests(unittest.TestCase):
                 session.run_batch()
         self.assertEqual(session.observe()["state"], "FAILED")
         self.assertIsNone(session.observe()["batch_report"])
+
+    def test_riscv_plan_and_refusal(self):
+        build, launch, _ = q.build_plan(Path("source"), Path("out"), "west", "qemu", "qemu_riscv32")
+        self.assertEqual(build[5], "qemu_riscv32")
+        self.assertEqual(launch[-2:], ["--board", "qemu_riscv32"])
+        with self.assertRaisesRegex(ValueError, "unsupported QEMU board"):
+            q.build_plan(Path("source"), Path("out"), "west", "qemu", "other")
+
+    def test_riscv_facade_dispatch(self):
+        from engineering.simulation.provider_session import ProviderSession
+        session = ProviderSession()
+        config = dict(source_root="src", source_commit="a" * 40, zephyr_workspace="ws",
+                      sdk="sdk", binary="qemu", output="out", board="qemu_riscv32")
+        session.configure("qemu-native", config)
+        with self.assertRaisesRegex(ValueError, "unsupported QEMU board"):
+            session.configure("qemu-native", dict(config, board="unknown"))
+        self.assertEqual(session.observe()["state"], "CONFIGURED")
+        with patch.object(q, "execute", return_value={"acceptance": "NOT RUN"}) as execute:
+            self.assertEqual(session.run_batch()["state"], "COMPLETED")
+            self.assertEqual(execute.call_args.kwargs["board"], "qemu_riscv32")
