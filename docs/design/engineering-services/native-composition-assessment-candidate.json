@@ -1,0 +1,1118 @@
+{
+  "schema": "zarc.implementation-assessments/2",
+  "records": [
+    {
+      "requirement_id": "ZARC-CON-023",
+      "requirement": "The wire decoder shall enforce schema-defined maximum encoded size, collection length and nesting depth before allocating resources or admitting operations.",
+      "acceptance_criteria": "Valid maximum-size fixture decodes; size/depth/count one-over-limit and malformed fixtures are refused without state mutation or excess resource use. Unknown mandatory fields follow ZARC-CON-004.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_decode refuses any length other than the fixed 20-byte wire size before parsing, validates major/method/value/reserved/identities and writes output only after success. The host/native test checks golden bytes, truncation and invalid major/value with retained destination value. No variable-sized collections, nested schema limits, general maximum-size or one-over-depth/count fixture; the truncation assertion alone does not check all destination fields. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-023",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Fixed 20-byte decoder checks exact length and value bounds without mutation on invalid input; general nested schema codec and maximum-size coverage remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_decode(b,sizeof b-1,&decoded)==ZARC_INVALID)",
+            "scope": "Fixed-size truncated wire fixture refused; no general nested codec (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_decode(b,sizeof b-1,&decoded)==ZARC_INVALID)",
+            "scope": "Fixed-size truncated wire fixture refused; no general nested codec (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-CON-012",
+      "requirement": "On loss of a link, ZARC shall invalidate that link's remote observations and pending assumptions while preserving allocated local authority.",
+      "acceptance_criteria": "Independent link loss reports unavailable and reconciles upon return; local autonomy verified under ZARC-SYS-001.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_link_close clears only its supplied link struct; zarc_admit rejects the closed session and the test checks a second link remains available. The remote observation is an independent const input to zarc_reconcile, with no association to the closed link; therefore automatic invalidation, pending-assumption disposal, reconnect snapshot and local-autonomy proof remain open. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-012",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Link close rejects subsequent requests and preserves another link; remote-observation invalidation and recovery policy remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_UNAVAILABLE)",
+            "scope": "Closed link refuses typed intent; independent observation recovery remains open (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_UNAVAILABLE)",
+            "scope": "Closed link refuses typed intent; independent observation recovery remains open (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-CON-015",
+      "requirement": "Snapshot/event handover shall detect gaps and reconcile generations; verification follows the allocated acceptance criteria.",
+      "acceptance_criteria": "Event during snapshot and missing-event cases recover without stale valid claim.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_reconcile checks observation validity, expected epoch and exact next generation; the test covers matching epoch/generation, wrong epoch and a gap. It returns an error rather than owning a snapshot/event state machine. Event-during-snapshot buffering, gap recovery, stale validity withdrawal and full independent peer evidence remain open. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-015",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Reconciliation rejects wrong epoch and generation gaps; complete snapshot/event recovery remains open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_reconcile(&obs,3,0)==ZARC_UNKNOWN)",
+            "scope": "Generation gap returns unknown; no complete snapshot recovery (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_reconcile(&obs,3,0)==ZARC_UNKNOWN)",
+            "scope": "Generation gap returns unknown; no complete snapshot recovery (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-CON-016",
+      "requirement": "ZARC shall specify capacity, retention and eviction for pending work and retained results.",
+      "acceptance_criteria": "Exhaustion returns BUSY; evicted outcomes reported unknown; bounded cache under stress.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_link retains one most-recent request per session; identical retry returns repeat, conflicting same ID is refused and older IDs return UNKNOWN. The test checks retry/conflict. The API has no general pending-work admission or BUSY response, configurable retention/eviction policy, eviction assertion or bounded-cache stress test. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-016",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Single retained request, repeated identity and conflict handling; declared general capacity, eviction and stress verification remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_OK && repeat)",
+            "scope": "Repeated retained request recognized; no general eviction stress (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_OK && repeat)",
+            "scope": "Repeated retained request recognized; no general eviction stress (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SYS-002",
+      "requirement": "ZARC shall assign exactly one designated owner or an approved explicit arbitration mechanism to every physical resource, including DMA and shared peripherals.",
+      "acceptance_criteria": "Manifest and resource assignment review resolve all owners and arbitration.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_compose refuses overlapping 16-bit logical resource claims and zarc_owns requires admitted READY service and assigned resource bit; the test checks conflict and ownership refusal. There is no physical resource/DMA inventory, approved arbitration mechanism or actual peripheral enforcement. Full manifest and physical ownership review remain open. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SYS-002",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_compose(&rt,services,3)==ZARC_CONFLICT && !rt.admitted)",
+            "scope": "Conflicting logical resource allocation refused (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_compose(&rt,services,3)==ZARC_CONFLICT && !rt.admitted)",
+            "scope": "Conflicting logical resource allocation refused (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G0",
+        "component": "CMP-006",
+        "interfaces": [
+          "INT-027"
+        ],
+        "adrs": [
+          "ADR-0005"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SVC-003",
+      "requirement": "ZARC shall report startup readiness only after allocated hardware initialization, boot dependencies and mandatory service checks succeed.",
+      "acceptance_criteria": "For each admitted mandatory hardware and service dependency, execute successful, failed and delayed initialization fixtures. Readiness is published only after all required checks succeed; dependent functions remain explicitly unavailable otherwise.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_start changes STOPPED services to READY only with hardware_ready and READY dependencies; zarc_ready checks all mandatory logical states; startup failure calls zarc_stop. The test toggles one provider readiness flag and verifies false/true readiness. No actual initialization callbacks, delayed initialization fixture, boot-time deadline or measured readiness publication. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-003",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
+            "scope": "Unavailable startup dependency blocks logical readiness (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
+            "scope": "Unavailable startup dependency blocks logical readiness (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SVC-004",
+      "requirement": "ZARC shall release initialized resources in the specified order following initialization failure.",
+      "acceptance_criteria": "Rollback fixture confirms resource disposition.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_start calls zarc_stop after mandatory readiness failure; zarc_stop iterates until dependents stop before their providers, changing only logical states. The fixture checks lost readiness/ownership after failure, not resource-release callback order or released hardware resources. Actual initialization and ordered rollback side effects remain unverified. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-004",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Logical rollback clears readiness and ownership on failure; resource-release side effects are not demonstrated.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
+            "scope": "Failed logical startup clears resource ownership; no actual resource-release callbacks (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
+            "scope": "Failed logical startup clears resource ownership; no actual resource-release callbacks (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SVC-006",
+      "requirement": "On resume from suspension, services shall revalidate dependencies and feedback; stopped services shall reinitialize before reporting readiness.",
+      "acceptance_criteria": "Suspend/resume and stop/start fixtures prove distinct paths.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_quiesce refuses a provider with ready dependent; zarc_resume only accepts QUIESCENT and checks hardware_ready plus dependency readiness. The test exercises allowed/denied quiesce and resume. Neither feedback revalidation nor hardware reinitialization is implemented; the stop/start distinction is not verified by a full reinitialization fixture. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-006",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK)",
+            "scope": "Logical suspension and resume transition (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK)",
+            "scope": "Logical suspension and resume transition (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SVC-013",
+      "requirement": "ZARC shall contain application or service failure so independent allocated functions continue unless an approved dependency requires specified degradation. Containment shall be declared per profile and exercised for timeout, resource exhaustion and restart.",
+      "acceptance_criteria": "In an admitted benign isolation fixture, component timeout, resource exhaustion and restart preserve independent function within budget or report allocated degradation. Hardware isolation claims require physical evidence; simulation evidence is labelled separately.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_fault marks a service FAULT and iteratively faults READY dependents, while the independent service retains logical ownership in the fixture. The single-owner-thread library has no timeout/resource-exhaustion/restart containment or scheduler/partition enforcement. No measured independent-function budget or physical isolation evidence. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-013",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Logical fault propagation leaves independent service ownership; time/resource/restart isolation on admitted hardware remains open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2))",
+            "scope": "Dependent fault leaves independent service ownership (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2))",
+            "scope": "Dependent fault leaves independent service ownership (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-RT-010",
+      "requirement": "The benign G1 local task shall meet the approved profile deadline, initially 10 ms for the G1-C-LAB profile. The deadline and its evidence shall be re-approved whenever the profile workload changes.",
+      "acceptance_criteria": "On the approved G1-C-LAB physical workload, independently timestamp every release and completion for 24 h. Zero observed misses of the approved deadline; publish sample count, maximum and timing uncertainty, and separately accept response-time analysis. This is not a WCET proof; the result is valid only for the recorded configuration.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_measure counts provided release/completion samples, maximum elapsed duration and deadline misses; the fixture detects one synthetic 11 ms miss and rejects reversed timestamps. These are supplied integers, not independently captured physical timestamps. Approved workload, 24-hour zero-miss campaign, uncertainty and response-time analysis remain required. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-010",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
+            "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
+            "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-004",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-RT-013",
+      "requirement": "ZARC shall keep nominal queue occupancy below 80 percent.",
+      "acceptance_criteria": "For each allocated nominal queue in the approved G1-C-LAB workload, record high-water occupancy divided by configured usable capacity. Each ratio is strictly below 0.80; test saturation separately under ZARC-RT-005 and report its specified disposition.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_push/pop implement eight-element FIFO, reject-new full result, saturating drop counter and high-water tracking; the test fills/drains the queue and verifies saturation. It intentionally reaches 100 percent in the stress fixture, not a nominal occupancy measurement. No approved workload or per-queue below-80-percent evidence. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-013",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Bounded FIFO and high-water counter tested at saturation; nominal workload below 80 percent is not measured.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
+            "scope": "Intentional queue saturation and high-water count; not nominal occupancy (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
+            "scope": "Intentional queue saturation and high-water count; not nominal occupancy (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SYS-003",
+      "requirement": "Remote clients shall express requests as typed intent rather than access hardware operations directly.",
+      "acceptance_criteria": "Review the semantic catalog and exercise the selected benign reference with a permitted typed request, a denied request and a raw-device request. Only the permitted request reaches its local authority. Confirm behavior against the applicable capability table and ZARC-SYS-002.",
+      "disposition": "PARTIAL",
+      "finding": "zarc_admit accepts a fixed typed request only after session, external authorization and matching caller principal checks; tests cover wrong principal, absent authorization and accepted typed request. The API returns admission rather than executed effect. It contains no local authority callback or raw-device request fixture, authenticated transport binding or physical authority verification. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SYS-003",
+        "design": "docs/design/engineering-services/native-core.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Typed admission rejects mismatched principal and absent authorization; local physical authority and raw-device negative test remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,12,true,100,&repeat)==ZARC_DENIED)",
+            "scope": "Typed principal mismatch denied; no raw hardware access test (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_admit(&a,&r,12,true,100,&repeat)==ZARC_DENIED)",
+            "scope": "Typed principal mismatch denied; no raw hardware access test (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G0",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-PL-002",
+      "requirement": "ZARC shall keep generic services free of dependencies on product and vendor-private headers and confine target-specific implementations to native BSPs or thin domain integration boundaries.",
+      "acceptance_criteria": "For each admitted reference pair, both reproducible builds pass the dependency audit and changing the native provider does not require a generic-core source edit. For a physical and simulated pair, report their evidence separately. The host engineering handoff does not claim embedded portability. Assign the actual pair before admitting the embedded claim.",
+      "disposition": "PARTIAL",
+      "finding": "The generic core source/header include only their own public header and C standard headers; native and host workflow compile the same test source, and README describes boundary limits. No dependency audit for every admitted physical/simulated pair, independent provider substitution without core edits or product/vendor header graph proof. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-PL-002",
+        "design": "src/runtime/core/README.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "int zarc_core_test(void)",
+            "scope": "Same portable C fixture invoked by host and native builds; no full dependency audit (host)"
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "int zarc_core_test(void)",
+            "scope": "Same portable C fixture invoked by host and native builds; no full dependency audit (SIL)"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
+        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
+        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
+        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
+        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
+        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-PL-003",
+      "requirement": "Build-time composition shall refuse unsupported execution modes, conflicting hardware resources, declared resource allocations exceeding the admitted budget and contradictory or unknown capability predicates; mandatory feature dependency resolution is governed by ZARC-SVC-002.",
+      "acceptance_criteria": "Invalid feature/core/resource combinations fail before deployment, including contradictory or unknown capability predicates and mandatory dependency omission. Applicability resolution is verified under ZARC-VER-023. Evaluate valid exact-budget and one-over-budget aggregate composition fixtures for each declared additive resource, including CPU and memory where allocated; reject overflow, missing allocations and unsupported placement. Declared totals do not establish measured schedulability or runtime isolation.",
+      "disposition": "PARTIAL",
+      "finding": "resolve_service_configuration validates exact fields, supported mode/environment pairing, booleans, mandatory selection, unique resource owners and bounded RAM/flash/CPU totals. CompositionTests covers exact budgets and one-over each, missing/false capability, dependency and conflicting-resource failures. Missing/overflow allocations and unsupported placement need systematic cases and admitted profile constraints; declared sums are not actual schedulability. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-PL-003",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/composition.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-008",
+        "interfaces": [
+          "INT-006"
+        ],
+        "adrs": [
+          "ADR-0006"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SVC-002",
+      "requirement": "Composition shall reject cyclic dependencies, unresolved feature dependencies and missing mandatory dependencies before deployment.",
+      "acceptance_criteria": "Invalid dependency fixtures fail admission. Test unresolved feature dependencies and missing mandatory dependencies using the same build-time invalid-combination fixture as ZARC-PL-003.",
+      "disposition": "PARTIAL",
+      "finding": "sort_dependencies rejects missing/self dependencies and cycles before returning deterministic sorted order; selected services cannot omit a declared mandatory service. CompositionTests covers cycle, missing dependency and omitted mandatory fixtures. Full native feature graph, implied feature resolution and deployment integration remain unverified. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-002",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/composition.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-SYS-006",
+      "requirement": "ZARC shall prevent controller readiness whenever required capabilities, dependency validation or configuration admission fails.",
+      "acceptance_criteria": "Missing capability and invalid configuration fixtures prevent readiness.",
+      "disposition": "PARTIAL",
+      "finding": "resolve_service_configuration raises before returning a resolved manifest on unknown/unavailable capability, invalid configuration or dependency/resource conflict; tests exercise invalid fixtures. No controller lifecycle is invoked by this tool, so the actual readiness latch across invalid admission, startup and recovery must be exercised separately. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-SYS-006",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/composition.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Host composition rejects missing required features and invalid configuration; controller readiness integration remains open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G0",
+        "component": "CMP-008",
+        "interfaces": [
+          "INT-006"
+        ],
+        "adrs": [
+          "ADR-0006"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-VER-023",
+      "requirement": "ZARC shall derive applicability from approved deployment configuration manifests with versioned unambiguous selection rules, not independent requirement toggles.",
+      "acceptance_criteria": "For every requirement ID, produce applicable, not applicable with reviewed rationale, or unresolved with owner. Test standalone, distributed, zonal, companion, integrated and AI-enabled/disabled cases; unknown predicates, inconsistent aliases, missing implied dependencies or unresolved mandatory allocations block the affected admission. Portfolio obligations are tracked separately from image requirements and cannot be waived by an image flag.",
+      "disposition": "PARTIAL",
+      "finding": "Strict schema, boolean capability map, selected versions and dependency graph support deterministic candidate manifest resolution. Invalid fixture tests reject missing capability and inconsistent environment/mode. No per-requirement applicable/not-applicable/unresolved owner register, profile alias/implication matrix, portfolio-versus-image policy or full admitted profile coverage. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-023",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/composition.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ENG-032",
+      "requirement": "ZARC shall expose the reason and source constraint for each rejected proposed component placement in the resolved engineering configuration.",
+      "acceptance_criteria": "Submit valid and invalid benign placement candidates with authority, resource and dependency conflicts; report the responsible constraints and preserve valid configuration.",
+      "disposition": "PARTIAL",
+      "finding": "Composition raises diagnostic ValueError messages for unknown capability, resource ownership, unresolved dependency and over-budget resource. It returns no rejected placement report or constraint-source ID; tests assert exception type rather than responsible constraint and preserved admitted configuration. Full authority/placement trace remains open. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-032",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/composition.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-008",
+        "interfaces": [
+          "INT-006"
+        ],
+        "adrs": [
+          "ADR-0006"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-054",
+      "requirement": "Local or external advisory AI shall have no direct physical-resource authority; unavailable, expired or failed inference shall not prevent independently allocated deterministic operation.",
+      "acceptance_criteria": "Benign predictive-maintenance or sensor-anomaly fixtures exercise local and/or external AI paths as admitted. Verify advisory-only interface, invalid/expired output, timeout, unavailable provider, overload and reset; independently allocated deterministic function remains within its timing and resource allocation. AI-disabled exclusion follows ZARC-SYS-010; external advice provenance follows ZARC-ADOPT-059; safety-related use requires ZARC-ADOPT-069.",
+      "disposition": "PARTIAL",
+      "finding": "gate returns REVIEW_CANDIDATE or REJECT and always execution_authority=False/acceptance_authority=False; allowed kinds are documentation/review/test recommendations. PolicyTests covers forbidden kind, low confidence, expiry, model digest mismatch and non-boolean authorization. No actual inference provider availability, timeout/overload/reset handling or measured independent deterministic workload. Exact-main workflow 47706549457 PolicyTests.test_no_authority passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-054",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/policy.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Advisory gate never returns execution authority and rejects unauthorized/stale proposals; provider failure and deterministic physical budgets remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.PolicyTests.test_no_authority"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/policy.py": "3cd6a7bdae34a785f4178da5fe1ca91ddcd5533c",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-022",
+        "interfaces": [
+          "INT-018"
+        ],
+        "adrs": [
+          "ADR-0014"
+        ],
+        "verification_strategy": "Test and Simulation"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-059",
+      "requirement": "Every admitted local or external AI output shall carry provider/model identity, timestamp, validity, confidence or applicable uncertainty metric, and advisory semantics.",
+      "acceptance_criteria": "Golden fixtures cover missing identity, low confidence, expired output, version mismatch and provider restart. Consumer marks unusable output per approved policy and never represents an advisory as confirmed physical state. Local runtime and external host allocation are recorded separately.",
+      "disposition": "PARTIAL",
+      "finding": "gate requires model ID/digest, input digest, created/expires time, confidence and bounded proposal fields; verifies registry digest/domain and returns advisory decision. PolicyTests covers low confidence, expiry and changed model digest. No separate provider identity/version/restart protocol, missing-field golden coverage, uncertainty alternative or local/external allocation evidence. Exact-main workflow 47706549457 PolicyTests.test_no_authority passed; relevant selectors appear in job log.",
+      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
+      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-059",
+        "design": "docs/design/engineering-services/engineering-control.md",
+        "source_paths": [
+          "src/engineering/services/policy.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_services.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Versioned proposal lineage, validity and confidence checked in host model; full provider restart, quality and schema coverage remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_services.PolicyTests.test_no_authority"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
+        "src/engineering/services/policy.py": "3cd6a7bdae34a785f4178da5fe1ca91ddcd5533c",
+        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
+        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-022",
+        "interfaces": [
+          "INT-018"
+        ],
+        "adrs": [
+          "ADR-0014"
+        ],
+        "verification_strategy": "Test and Simulation"
+      },
+      "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    }
+  ]
+}
