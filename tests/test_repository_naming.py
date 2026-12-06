@@ -60,6 +60,20 @@ class Other:
             ["bad_class", "readSpeed", "setUp"],
         )
 
+    def test_unittest_result_framework_callbacks(self):
+        source = """class RecordingResult(unittest.TextTestResult):
+    def startTest(self, test): pass
+    def addError(self, test, err): pass
+    def addSubTest(self, test, subtest, err): pass
+    def recordOutcome(self): pass
+class Unrelated:
+    def addError(self, test, err): pass
+"""
+        self.assertEqual(
+            [name for _, name, _ in python_identifier_issues(source)],
+            ["recordOutcome", "addError"],
+        )
+
     def test_schema_property_names(self):
         document = {"properties": {"vehicle_speed": {"type": "number"},
                                   "vehicleState": {"properties": {"is_ready": {},

@@ -144,6 +144,13 @@ def python_identifier_issues(source):
                 "asyncSetUp", "asyncTearDown", "runTest"
             }:
                 overrides.add(member)
+            # These are Python unittest's fixed result callbacks, not project API names.
+            if bases & {"TestResult", "TextTestResult"} and member.name in {
+                "startTest", "stopTest", "startTestRun", "stopTestRun",
+                "addSuccess", "addFailure", "addError", "addSkip",
+                "addExpectedFailure", "addUnexpectedSuccess", "addSubTest",
+            }:
+                overrides.add(member)
             if "BaseHTTPRequestHandler" in bases and re.fullmatch(r"do_[A-Z]+", member.name):
                 overrides.add(member)
     for node in ast.walk(tree):
