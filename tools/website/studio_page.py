@@ -88,12 +88,14 @@ def studio(site):
                     '<p>The desktop runs functional ECU stimuli, native fixtures and synthetic supplier exchange, '
                     'and inspects scoped recorded diagnostic and digital twin evidence. The browser does not run firmware.</p>'
                     '<p>Install a source-checkout launcher: <code>python tools/install_studio.py PATH_OUTSIDE_CHECKOUT</code>. '
-                    'Then execute <code>python PATH_OUTSIDE_CHECKOUT/launch.py</code>.</p>'
+                    'Check the interpreter with <code>python PATH_OUTSIDE_CHECKOUT/launch.py --check</code>; '
+                    'then execute <code>python PATH_OUTSIDE_CHECKOUT/launch.py</code>.</p>'
                     f'<p><a href="{REPO}/blob/{e(site.checkout)}/docs/design/local-engineering/studio-desktop.md">Desktop instructions</a> · '
                     '<a href="engineering-evidence.html">Synthetic engineering evidence</a> · '
                     '<a href="prototype.html">Prototype and native lab plan</a> · '
                     '<a href="architecture.html">Architecture and traceability</a> · '
-                    '<a href="requirements.html">Controlled requirements</a></p>'
+                    '<a href="requirements.html">Controlled requirements</a> · '
+                    '<a href="requirements.html#ZARC-ADOPT-052">ZARC-ADOPT-052 (candidate contribution; not acceptance)</a></p>'
                     '<p>No live vehicle access, independent conformance, product acceptance or deployment is asserted.</p>',
                     anchor="local")
     return page(site, title="Engineering Studio", description="Local-only VDC native project authoring and Engineering Studio workflow.",

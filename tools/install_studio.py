@@ -12,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     "src/engineering/local_exchange/studio_desktop.py",
     "src/engineering/local_exchange/studio_project.py",
+    "src/engineering/local_exchange/studio_sessions.py",
+    "src/engineering/local_exchange/studio_capture_view.py",
+    "src/engineering/simulation/provider_session.py",
+    "src/engineering/simulation/virtual_lab.py",
+    "src/engineering/simulation/multi_telemetry.py",
+    "src/engineering/simulation/diagnostic_dashboard.py",
+    "src/engineering/simulation/twin_viewer.py",
+    "src/engineering/simulation/twin_assets.py",
+    "src/engineering/simulation/qemu_provider.py",
+    "simulation/vehicle/topology-reference.json",
+    "simulation/vehicle/coverage-matrix.json",
     "simulation/renode/lab.py",
 )
 
@@ -58,6 +69,19 @@ def main():
         if actual != COMMIT or dirty:
             raise ValueError("Checkout changed; install a new revision-bound launcher")
         env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(ROOT / "src"), str(ROOT))))
+        if sys.argv[1:] == ["--check"]:
+            # This tests the selected interpreter's import, not display availability.
+            code = ("import json, sys, importlib.util; "
+                    "tk = importlib.util.find_spec('tkinter'); "
+                    "print(json.dumps(dict(python=sys.version.split()[0], "
+                    "tkinter_module=bool(tk), python_supported=sys.version_info >= (3, 10), "
+                    "gui='NOT RUN', native_execution='NOT RUN', "
+                    "toolchain_compatibility='NOT VERIFIED', acceptance='NOT RUN'))); "
+                    "import tkinter; sys.exit(0 if sys.version_info >= (3, 10) else 2)")
+            checked = subprocess.run([PYTHON, "-c", code], cwd=ROOT, env=env, timeout=15)
+            return 0 if checked.returncode == 0 else 2
+        if sys.argv[1:]:
+            raise ValueError("Use launch.py or launch.py --check")
         return subprocess.call([PYTHON, "-m", "engineering.local_exchange.studio_desktop"],
                                cwd=ROOT, env=env)
     except (OSError, ValueError, subprocess.SubprocessError) as error:

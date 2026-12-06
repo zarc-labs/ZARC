@@ -18,8 +18,23 @@ SCHEMA = "zarc.studio-portable/1"
 SHA = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 MAX_PACK = 512 * 1024 * 1024
-REQUIRED = ("tools/install_studio.py", "src/engineering/local_exchange/studio_desktop.py",
-            "src/engineering/local_exchange/studio_project.py", "simulation/renode/lab.py")
+REQUIRED = (
+    "tools/install_studio.py",
+    "src/engineering/local_exchange/studio_desktop.py",
+    "src/engineering/local_exchange/studio_project.py",
+    "src/engineering/local_exchange/studio_sessions.py",
+    "src/engineering/local_exchange/studio_capture_view.py",
+    "src/engineering/simulation/provider_session.py",
+    "src/engineering/simulation/virtual_lab.py",
+    "src/engineering/simulation/multi_telemetry.py",
+    "src/engineering/simulation/diagnostic_dashboard.py",
+    "src/engineering/simulation/twin_viewer.py",
+    "src/engineering/simulation/twin_assets.py",
+    "src/engineering/simulation/qemu_provider.py",
+    "simulation/vehicle/topology-reference.json",
+    "simulation/vehicle/coverage-matrix.json",
+    "simulation/renode/lab.py",
+)
 
 
 def require(ok, message):
