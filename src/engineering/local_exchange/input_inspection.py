@@ -63,36 +63,62 @@ def inventory_view(workspace) -> dict:
     }
 
 
+def _record_index(records, identity, label, differences):
+    """Index canonical records; malformed or repeated identities are differences."""
+    indexed = {}
+    if not isinstance(records, list):
+        differences.append(f"{label}: missing or invalid record list")
+        return indexed
+    for record in records:
+        if (not isinstance(record, dict) or type(record.get(identity)) is not str
+                or not record[identity]):
+            differences.append(f"{label}: invalid record identity")
+            continue
+        key = record[identity]
+        if key in indexed:
+            differences.append(f"{label}: duplicate record identity {key}")
+            continue
+        try:
+            indexed[key] = canonical_bytes(record)
+        except (ValueError, TypeError):
+            differences.append(f"{label}: noncanonical record {key}")
+    return indexed
+
+
+def _compare_records(actual, expected, identity, label, differences):
+    left = _record_index(actual, identity, f"actual {label}", differences)
+    right = _record_index(expected, identity, f"expected {label}", differences)
+    for key in sorted(left.keys() | right.keys()):
+        if left.get(key) != right.get(key):
+            differences.append(f"{label}/{key}: record differs")
+
+
 def compare_to_oracle(actual: dict, expected: dict) -> list[str]:
+    """Compare required inventory fields, excluding reference-only metadata."""
     differences: list[str] = []
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return ["inventory: expected two objects"]
     for key in ("workspace_id", "configuration_id", "active_revision"):
-        if actual.get(key) != expected.get(key):
-            differences.append(f"{key}: expected {expected.get(key)!r}, got {actual.get(key)!r}")
+        left, right = actual.get(key), expected.get(key)
+        if type(left) is not str or not left or type(right) is not str or not right:
+            differences.append(f"{key}: missing or invalid identity")
+        elif left != right:
+            differences.append(f"{key}: identity differs")
 
-    expected_files = sorted(expected.get("files", []), key=lambda item: item.get("path", ""))
-    actual_files = sorted(actual.get("files", []), key=lambda item: item.get("path", ""))
-    if canonical_bytes(expected_files) != canonical_bytes(actual_files):
-        expected_map = {item.get("path"): item for item in expected_files}
-        actual_map = {item.get("path"): item for item in actual_files}
-        for path in sorted(set(expected_map) | set(actual_map)):
-            if expected_map.get(path) != actual_map.get(path):
-                differences.append(f"file {path}: digest or metadata differs")
+    _compare_records(actual.get("files"), expected.get("files"),
+                     "path", "files", differences)
 
-    expected_revisions = expected.get("revisions", {})
-    actual_revisions = actual.get("revisions", {})
-    for revision in sorted(set(expected_revisions) | set(actual_revisions)):
-        expected_facts = sorted(
-            expected_revisions.get(revision, []), key=lambda fact: fact.get("fact_id", "")
-        )
-        actual_facts = sorted(
-            actual_revisions.get(revision, []), key=lambda fact: fact.get("fact_id", "")
-        )
-        if canonical_bytes(expected_facts) != canonical_bytes(actual_facts):
-            expected_map = {item.get("fact_id"): item for item in expected_facts}
-            actual_map = {item.get("fact_id"): item for item in actual_facts}
-            for fact_id in sorted(set(expected_map) | set(actual_map)):
-                if expected_map.get(fact_id) != actual_map.get(fact_id):
-                    differences.append(f"{revision}/{fact_id}: expected fact differs")
+    left, right = actual.get("revisions"), expected.get("revisions")
+    if any(not isinstance(value, dict) or any(type(key) is not str or not key for key in value)
+           for value in (left, right)):
+        differences.append("revisions: missing or invalid revision map")
+        return differences
+    for revision in sorted(left.keys() | right.keys()):
+        if revision not in left or revision not in right:
+            differences.append(f"{revision}: revision inventory differs")
+        else:
+            _compare_records(left[revision], right[revision], "fact_id",
+                             revision, differences)
     return differences
 
 
@@ -137,13 +163,19 @@ def inspect_workspace(
 
     actual = inventory_view(workspace)
     result["inventory"] = actual
+    integrity_ok = source_unchanged and network_attempts == 0
     if expected_inventory is None:
-        result.update({"verdict": "PASS", "oracle_match": None, "oracle_differences": []})
+        result.update({"verdict": "PASS" if integrity_ok else "FAIL",
+                       "oracle_match": None, "oracle_differences": []})
         return result
-    expected = load_json(Path(expected_inventory))
-    differences = compare_to_oracle(actual, expected)
+    try:
+        expected = load_json(Path(expected_inventory))
+    except (OSError, ValueError):
+        differences = ["reference inventory could not be read as JSON"]
+    else:
+        differences = compare_to_oracle(actual, expected)
     oracle_match = not differences
-    verdict = "PASS" if oracle_match and source_unchanged and network_attempts == 0 else "FAIL"
+    verdict = "PASS" if oracle_match and integrity_ok else "FAIL"
     result.update(
         {
             "verdict": verdict,

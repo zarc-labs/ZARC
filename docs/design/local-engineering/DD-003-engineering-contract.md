@@ -138,3 +138,66 @@ but never the value.
   rather than migrated automatically.
 - The package schema version is independent of the workspace schema versions; the
   package manifest lists both so a verifier can bind them.
+
+## 8. Inventory-reference comparison and inspection integrity (candidate)
+
+For H0-01, the reference may carry explanatory metadata outside the compared
+inventory fields. Workspace, configuration and active-revision identities are
+required. File records are keyed by path and fact records by fact ID within
+an explicitly present revision. Record ordering does not affect the result;
+missing revisions (including empty ones), duplicate identities, invalid
+record structures and differing canonical records are refused. Difference
+messages identify records without including their fact values. Invalid or
+unreadable reference JSON yields a failed inspection comparison.
+
+The inspection verdict requires unchanged source snapshots and zero counted
+network attempts even when no reference is supplied. Without a reference,
+`oracle_match` remains null; a successful inspection is not evidence that an
+independent semantic comparison has passed. The application socket guard is
+not an operating-system isolation boundary. The separately configured
+read-only mount and isolated network namespace remain required for the
+applicable H0 evidence. This change supports ZARC-R3-AD-01 and ZARC-INT-002
+only in the candidate synthetic scope; no H1 clause or product acceptance is
+recorded. Tests: `tests.local_exchange.test_inspection_integrity`.
+
+## 9. Accountable fact provenance (candidate)
+
+For schema-admitted inputs, the H0 validator requires a unique source identifier
+with nonempty organization, responsible owner and source revision. Workspace,
+inventory and fact authority references must resolve to declared sources.
+Inventory and fact identifiers must be unambiguous. Derivation dependencies
+must resolve to known facts and form an acyclic graph; unresolved or cyclic
+origins block validation. Cross-revision dependencies may be declared explicitly;
+this check does not assume that such evidence remains applicable after a change.
+
+The local provenance assessment returns each fact's origin, inventory and file
+identity, fact revision, authority kind, declared source owner and source revision
+without including fact values. It suppresses resolved records on failure. The
+normal workspace validator records the scoped verdict and count, not the entire
+local report. It neither authenticates source declarations nor authorizes onward
+disclosure. Independent ownership confirmation, conflict resolution and full
+ZARC-ENG-001 acceptance remain open. Tests: `tests.local_exchange.test_provenance`.
+
+## 10. Two-source change reconciliation (candidate)
+
+The local pure reconciliation API uses a canonical baseline digest and two
+explicit source/revision declarations. Each proposal maps a stable fact key
+to a typed value/unit record or null for a deletion. A missing edit is not
+a deletion. No-op edits, stale baseline pins, invalid value types and duplicate
+declared source identities are refused. Identical concurrent edits and
+nonoverlapping edits remain compatible. Differing concurrent edits generate
+conflict identities over the baseline, fact key and both source revisions and
+values. Each conflict must have a disposition bound to its exact digest with
+a declared actor, rationale and selection of left, right or baseline. Unknown
+or stale disposition identifiers are refused.
+
+The returned local report preserves both proposals and compatible keys without
+mutating input objects. If any conflict is unresolved, no candidate inventory
+is returned. A resolved proposal is only READY FOR REVIEW; authentication,
+actual workspace admission and acceptance remain NOT VERIFIED or NOT RUN.
+The report contains engineering values and is not a recipient-filtered export.
+The caller must enforce appropriate data-access policy and independently
+verify the actor's authority before using any disposition for admission.
+This supports a bounded synthetic portion of ZARC-ENG-002, not an authorized
+supplier workflow or full acceptance. Tests:
+`tests.local_exchange.test_change_reconciliation`.

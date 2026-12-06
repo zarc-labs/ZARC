@@ -10,8 +10,10 @@ from collections import Counter
 from pathlib import Path
 if __package__:
     from .generate_independent_review_pack import ARC, ROOT, pack, read
+    from .workflow_test_refs import validate_workflow_test_refs
 else:
     from generate_independent_review_pack import ARC, ROOT, pack, read
+    from workflow_test_refs import validate_workflow_test_refs
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]
@@ -48,7 +50,9 @@ def make_test_trace(register):
         candidate = item["candidate"] or {}
         link = candidate.get("additional_links", {})
         case_ids = link.get("unit_test_ids", [])
-        state = ("CASE_LINKED" if case_ids else "CANDIDATE_REFERENCE" if candidate else "NOT ASSESSED")
+        workflow_refs = link.get("workflow_test_refs", [])
+        state = ("CASE_LINKED" if case_ids else "WORKFLOW_CASE_LINKED" if workflow_refs
+                 else "CANDIDATE_REFERENCE" if candidate else "NOT ASSESSED")
         rows.append({
             "requirement_id": item["id"],
             "kind": item["kind"],
@@ -58,6 +62,8 @@ def make_test_trace(register):
             "source_paths": candidate.get("paths", []),
             "test_paths": link.get("test_paths", []),
             "unit_test_ids": case_ids,
+            "workflow_test_refs": workflow_refs,
+            "workflow_execution": "NOT JOINED" if workflow_refs else "NOT LINKED",
             "test_reference": candidate.get("test_reference") if not case_ids else None,
             "candidate_scope": link.get("scope", candidate.get("scope")),
             "workflow": link.get("workflow"),
@@ -72,6 +78,7 @@ def make_test_trace(register):
         "rows": rows,
         "limitations": [
             "Candidate links describe supported sub-behavior. Test outcomes are retained by their workflows.",
+            "Workflow test references identify source and job anchors, not observed outcomes.",
             "A parent requirement link does not provide a test link for its clauses.",
             "Unassessed items and linked tests require independent semantic disposition.",
         ],
@@ -135,6 +142,7 @@ def make(root):
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)
+        validate_workflow_test_refs(root, link)
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
                                "test_reference": "; ".join(link["test_paths"]),

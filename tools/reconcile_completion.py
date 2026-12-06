@@ -41,10 +41,13 @@ def reconcile(register, execution):
             raise ValueError("acceptance must remain distinct")
         candidate = item["candidate"]
         state = row["execution_state"]
+        link = (candidate or {}).get("additional_links", {})
+        workflow_refs = link.get("workflow_test_refs", [])
         if candidate is None:
             action = "IDENTIFY_IMPLEMENTATION_AND_VERIFICATION_SCOPE"
         elif not row["test_execution"]:
-            action = "MAP_EXECUTABLE_TESTS_OR_OTHER_APPLICABLE_EVIDENCE"
+            action = ("COLLECT_EXACT_WORKFLOW_TEST_EVIDENCE_AND_REVIEW_CRITERIA" if workflow_refs
+                      else "MAP_EXECUTABLE_TESTS_OR_OTHER_APPLICABLE_EVIDENCE")
         elif state != "LINKED UNIT TESTS PASSED":
             action = "RESOLVE_MISSING_OR_NONPASSING_TEST_EXECUTION"
         else:
@@ -57,6 +60,8 @@ def reconcile(register, execution):
                      "candidate_scope": row["candidate_scope"],
                      "candidate_sources": candidate["paths"] if candidate else [],
                      "test_execution": row["test_execution"], "execution_state": state,
+                     "workflow": link.get("workflow"), "workflow_test_refs": workflow_refs,
+                     "workflow_execution": "NOT JOINED" if workflow_refs else "NOT LINKED",
                      "next_action": action, "semantic_review": "NOT REVIEWED",
                      "independent_review": "NOT RECORDED", "acceptance": "NOT RUN"})
     return {"schema": "zarc.completion-inventory/1", "source_commit": revision,
@@ -68,6 +73,7 @@ def reconcile(register, execution):
             "acceptance": "NOT RUN",
             "limitations": ["Complete structural inventory is not complete semantic assessment.",
                             "Execution report must come from a trusted exact-revision run.",
+                            "Workflow references are not joined to execution results by this unit inventory.",
                             "No parent-to-clause inference and no acceptance inferred from linked tests."]}
 
 
