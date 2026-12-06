@@ -1,3 +1,4 @@
+import copy
 import unittest
 
 from engineering.local_exchange.cases import load_case
@@ -47,6 +48,42 @@ class ImpactTests(unittest.TestCase):
         self.assertTrue(
             all(item["recipient_decision"] == "NOT_RECORDED" for item in self.result["decisions"])
         )
+
+
+    def test_shared_evidence_invalidation_is_order_independent(self):
+        workspace = copy.deepcopy(self.workspace)
+        rows = workspace.one("verification")["verifications"]
+        thermal = next(row for row in rows if row["verification_id"] == "VER-THERM-001")
+        thermal["evidence_ids"].append("EVD-CHARGE-001")
+        first = assess_impact(workspace)
+        rows.reverse()
+        second = assess_impact(workspace)
+        self.assertEqual(first["evidence"], second["evidence"])
+        self.assertIn("EVD-CHARGE-001", first["invalidated_evidence"])
+        self.assertNotIn("EVD-CHARGE-001", first["preserved_evidence"])
+
+    def test_unknown_dependency_and_missing_verification_hold(self):
+        workspace = copy.deepcopy(self.workspace)
+        rows = workspace.one("verification")["verifications"]
+        thermal = next(row for row in rows if row["verification_id"] == "VER-THERM-001")
+        thermal["depends_on"] = ["ITM-MISSING.unknown"]
+        result = assess_impact(workspace)
+        self.assertIn("REQ-THERM-001", result["unresolved_requirements"])
+        self.assertIn("EVD-THERM-001", result["held_evidence"])
+        workspace = copy.deepcopy(self.workspace)
+        requirement = next(row for row in workspace.one("requirements")["requirements"]
+                           if row["requirement_id"] == "REQ-THERM-001")
+        requirement["verification_ids"].append("VER-MISSING")
+        self.assertIn("REQ-THERM-001", assess_impact(workspace)["unresolved_requirements"])
+
+    def test_nonpassing_evidence_is_not_retained(self):
+        workspace = copy.deepcopy(self.workspace)
+        item = next(row for row in workspace.one("evidence")["evidence"]
+                    if row["evidence_id"] == "EVD-THERM-001")
+        item["result_state"] = "FAIL"
+        result = assess_impact(workspace)
+        self.assertIn("EVD-THERM-001", result["held_evidence"])
+        self.assertFalse(result["regression_selection"]["reduction_allowed"])
 
 
 class PermissionTests(unittest.TestCase):
