@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-#include "zarc/execution.hpp"
+#include "zarc/execution_wire.hpp"
 #include <cassert>
 #include <thread>
 using namespace zarc;
@@ -8,13 +8,14 @@ struct Peer : Provider {
     std::size_t n{};
     std::uint64_t time{};
     bool bad{}, live{};
+    Execution* monitor{};
     bool configure(std::uint32_t, std::uint64_t) noexcept override { return !bad; }
     bool initialize() noexcept override { live=true; return !bad; }
     bool receive(const Message& m) noexcept override {
         if (!live || m.time!=time || n==seen.size()) return false;
         seen[n++]=m; return true;
     }
-    bool step(std::uint64_t t) noexcept override { if (bad || !live || t<=time) return false; time=t; return true; }
+    bool step(std::uint64_t t) noexcept override { if (monitor && (!monitor->health().busy || monitor->advance(t)!=Result::conflict)) return false; if (bad || !live || t<=time) return false; time=t; return true; }
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; return !bad; }
 };
@@ -49,4 +50,28 @@ int main() {
     Execution startup({2,3,3}); assert(startup.add(1,1,a)==Result::ok && startup.add(2,2,b)==Result::ok);
     b.bad=true; assert(startup.start()==Result::fault && !startup.available(1));
     b.bad=false; assert(startup.shutdown()==Result::ok);
+    Peer d;
+    Execution sealed({1,3,1,true}); d.monitor=&sealed;
+    assert(sealed.add(1,1,d)==Result::ok && sealed.start()==Result::ok);
+    std::array<std::uint8_t,execution_wire_size> wire{};
+    Message m{2,1,1,1,0x12345678,1}, decoded{};
+    assert(encode_message(m,wire.data(),wire.size()));
+    assert(wire[0]==1 && wire[4]==1 && wire[12]==2 && wire[20]==1 && wire[28]==1 && wire[32]==1);
+    assert(wire[36]==0x78 && wire[39]==0x12);
+    assert(decode_message(wire.data(),wire.size(),decoded) && decoded.value==m.value);
+    assert(!decode_message(wire.data(),wire.size()-1,decoded));
+    wire[1]=1; assert(!decode_message(wire.data(),wire.size(),decoded)); wire[1]=0;
+    assert(submit_wire(sealed,2,1,wire.data(),wire.size())==Result::denied);
+    assert(submit_wire(sealed,1,1,wire.data(),wire.size())==Result::ok);
+    assert(sealed.advance(2)==Result::unavailable);
+    assert(sealed.seal(1,1,2)==Result::ok);
+    assert(sealed.submit(1,1,{2,2,1,1,0,1})==Result::invalid);
+    assert(sealed.advance(2)==Result::ok && d.n==1 && sealed.health().callbacks==4);
+    assert(sealed.reset()==Result::ok && sealed.health().epoch==2);
+    assert(submit_wire(sealed,1,1,wire.data(),wire.size())==Result::invalid);
+    assert(sealed.seal(1,1,2)==Result::invalid);
+    m.epoch=2; assert(encode_message(m,wire.data(),wire.size()));
+    assert(submit_wire(sealed,1,1,wire.data(),wire.size())==Result::ok);
+    assert(sealed.seal(1,2,2)==Result::ok && sealed.advance(2)==Result::ok);
+    assert(sealed.shutdown()==Result::ok && !sealed.health().busy);
 }

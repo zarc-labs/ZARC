@@ -2,6 +2,7 @@
 #ifndef ZARC_EXECUTION_HPP
 #define ZARC_EXECUTION_HPP
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
@@ -9,12 +10,14 @@
 
 namespace zarc {
 // Host-native candidate. Providers are trusted in-process adapters, not a sandbox.
-// Calls are serialized; callbacks must be bounded, noexcept and non-reentrant.
+// Mutating operations are excluded during callbacks; the state mutex is released.
+// Callbacks must be bounded and noexcept. No forced interruption is provided.
 enum class Result { ok, invalid, conflict, denied, full, unavailable, fault };
 enum class State { stopped, ready, fault };
 struct Message {
     std::uint64_t time{}, sequence{};
     std::uint32_t source{}, destination{}, value{};
+    std::uint64_t epoch{1};
 };
 struct Provider {
     virtual ~Provider() = default;
@@ -26,15 +29,21 @@ struct Provider {
     virtual bool reset() noexcept = 0;
     virtual bool shutdown() noexcept = 0;
 };
-struct Limits { std::size_t providers, messages; std::uint64_t resources; };
+struct Limits {
+    std::size_t providers, messages; std::uint64_t resources;
+    bool require_seals{false};
+    std::uint64_t callback_budget_ns{0}; // zero disables elapsed-time refusal
+};
 struct Health {
     State state{State::stopped};
     std::uint64_t time{}, grants{}, rejected{};
     std::size_t queued{}, high_water{}, providers{};
+    std::uint64_t epoch{1}, callbacks{}, max_callback_ns{}, deadline_misses{};
+    bool busy{};
 };
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
-    struct Slot { std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{}; };
+    struct Slot { std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{}; std::uint64_t sealed{}; };
     Limits limits_;
     mutable std::mutex mutex_;
     std::array<Slot, max_providers> slots_{};
@@ -54,6 +63,27 @@ class Execution final {
         return r;
     }
     Result fail() noexcept { health_.state = State::fault; return Result::fault; }
+    struct Operation {
+        bool& busy;
+        explicit Operation(bool& flag) : busy(flag) { busy=true; }
+        ~Operation() { busy=false; }
+    };
+    template<class F> bool invoke(std::unique_lock<std::mutex>& lock, F callback) {
+        lock.unlock();
+        const auto start=std::chrono::steady_clock::now();
+        const bool ok=callback();
+        const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now()-start).count();
+        lock.lock();
+        const auto ns=static_cast<std::uint64_t>(elapsed);
+        if (health_.callbacks != UINT64_MAX) ++health_.callbacks;
+        if (ns > health_.max_callback_ns) health_.max_callback_ns=ns;
+        if (limits_.callback_budget_ns && ns > limits_.callback_budget_ns) {
+            if (health_.deadline_misses != UINT64_MAX) ++health_.deadline_misses;
+            return false;
+        }
+        return ok;
+    }
     static bool before(const Message& a, const Message& b) noexcept {
         return std::tie(a.time,a.source,a.sequence) < std::tie(b.time,b.source,b.sequence);
     }
@@ -63,7 +93,7 @@ public:
     Result add(std::uint32_t id, std::uint64_t resources, Provider& p) {
         std::lock_guard<std::mutex> lock(mutex_);
         if (!valid() || !id || (resources & ~limits_.resources)) return reject(Result::invalid);
-        if (health_.state != State::stopped) return reject(Result::conflict);
+        if (health_.busy || health_.state != State::stopped) return reject(Result::conflict);
         if (health_.providers == limits_.providers) return reject(Result::full);
         for (std::size_t i=0; i<health_.providers; ++i)
             if (slots_[i].id == id || slots_[i].p == &p || (slots_[i].resources & resources))
@@ -75,20 +105,23 @@ public:
     }
     bool available(std::uint32_t id) {
         std::lock_guard<std::mutex> lock(mutex_);
-        return health_.state == State::ready && find(id);
+        return health_.state == State::ready && !health_.busy && find(id);
     }
     bool authorized(std::uint32_t id, std::uint64_t resources) {
         std::lock_guard<std::mutex> lock(mutex_);
         const auto* s=find(id);
-        return health_.state == State::ready && s && resources && !(resources & ~s->resources);
+        return health_.state == State::ready && !health_.busy && s && resources && !(resources & ~s->resources);
     }
     Result start() {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (health_.busy) return reject(Result::conflict);
         if (!valid() || !health_.providers || health_.state != State::stopped)
             return reject(Result::invalid);
+        Operation operation(health_.busy);
         for (std::size_t i=0; i<health_.providers; ++i) {
             auto& s=slots_[i];
-            if (!s.p->configure(s.id,s.resources) || !s.p->initialize()) return fail();
+            if (!invoke(lock,[&]{return s.p->configure(s.id,s.resources);}) ||
+                !invoke(lock,[&]{return s.p->initialize();})) return fail();
         }
         health_.state=State::ready; return Result::ok;
     }
@@ -97,10 +130,12 @@ public:
     Result submit(std::uint32_t source, std::uint64_t resource, const Message& m) {
         std::lock_guard<std::mutex> lock(mutex_);
         if (health_.state != State::ready) return reject(Result::unavailable);
+        if (health_.busy) return reject(Result::conflict);
         auto* s=find(source);
         if (!s || source != m.source || !resource || (resource & ~s->resources))
             return reject(Result::denied);
-        if (!find(m.destination) || m.time <= health_.time || s->sequence == UINT64_MAX ||
+        if (!find(m.destination) || m.epoch != health_.epoch || m.time <= health_.time ||
+            m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
         if (health_.queued == limits_.messages) return reject(Result::full);
         std::size_t i=health_.queued++;
@@ -109,22 +144,38 @@ public:
         if (health_.queued > health_.high_water) health_.high_water=health_.queued;
         return Result::ok;
     }
+    // The trusted host binding seals each source through an inclusive logical time.
+    Result seal(std::uint32_t source, std::uint64_t epoch, std::uint64_t through) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.state != State::ready) return reject(Result::unavailable);
+        if (health_.busy) return reject(Result::conflict);
+        auto* s=find(source);
+        if (!s) return reject(Result::denied);
+        if (epoch != health_.epoch || through < health_.time || through < s->sealed)
+            return reject(Result::invalid);
+        s->sealed=through; return Result::ok;
+    }
     // Host closes input for a grant before calling advance. All providers acknowledge
     // each event timestamp then the requested target. Partial failure latches fault;
     // no rollback or successful grant is reported for that failed boundary.
     Result advance(std::uint64_t target) {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (health_.busy) return reject(Result::conflict);
         if (health_.state != State::ready) return reject(Result::unavailable);
         if (target <= health_.time) return reject(Result::invalid);
+        if (limits_.require_seals)
+            for (std::size_t i=0; i<health_.providers; ++i)
+                if (slots_[i].sealed < target) return reject(Result::unavailable);
+        Operation operation(health_.busy);
         while (health_.time < target) {
             const auto t=health_.queued && queue_[0].time < target ? queue_[0].time : target;
             if (health_.grants == UINT64_MAX) return fail();
             for (std::size_t i=0; i<health_.providers; ++i)
-                if (!slots_[i].p->step(t)) return fail();
+                if (!invoke(lock,[&]{return slots_[i].p->step(t);})) return fail();
             std::size_t n=0;
             while (n<health_.queued && queue_[n].time == t) {
                 const auto& m=queue_[n++];
-                if (!find(m.destination)->p->receive(m)) return fail();
+                if (!invoke(lock,[&]{return find(m.destination)->p->receive(m);})) return fail();
             }
             for (std::size_t i=n; i<health_.queued; ++i) queue_[i-n]=queue_[i];
             health_.queued-=n; health_.time=t; ++health_.grants;
@@ -134,19 +185,25 @@ public:
     // Shutdown is called in reverse ID order, even after partial startup failure.
     // Adapters must tolerate shutdown before initialization and repeated shutdown.
     Result shutdown() {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (health_.busy) return reject(Result::conflict);
+        if (health_.epoch == UINT64_MAX) return fail();
+        Operation operation(health_.busy);
         bool ok=true;
         for (std::size_t i=health_.providers; i>0; --i)
-            if (!slots_[i-1].p->shutdown()) ok=false;
+            if (!invoke(lock,[&]{return slots_[i-1].p->shutdown();})) ok=false;
         if (!ok) return fail();
         health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
     Result reset() {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (health_.busy) return reject(Result::conflict);
         if (health_.state != State::ready) return reject(Result::unavailable);
+        if (health_.epoch == UINT64_MAX) return fail();
+        Operation operation(health_.busy);
         bool ok=true;
         for (std::size_t i=0; i<health_.providers; ++i)
-            if (!slots_[i].p->reset()) ok=false;
+            if (!invoke(lock,[&]{return slots_[i].p->reset();})) ok=false;
         if (!ok) return fail();
         clear_epoch(); return Result::ok;
     }
@@ -156,7 +213,10 @@ public:
 private:
     void clear_epoch() noexcept {
         health_.time=0; health_.grants=0; health_.queued=0; health_.high_water=0;
-        for (std::size_t i=0; i<health_.providers; ++i) slots_[i].sequence=0;
+        ++health_.epoch;
+        for (std::size_t i=0; i<health_.providers; ++i) {
+            slots_[i].sequence=0; slots_[i].sealed=0;
+        }
     }
 };
 } // namespace zarc
