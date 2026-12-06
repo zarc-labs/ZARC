@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/execution_wire.hpp"
 #include <cassert>
+#include <atomic>
 #include <thread>
 using namespace zarc;
 struct Peer : Provider {
@@ -10,6 +11,7 @@ struct Peer : Provider {
     bool bad{}, live{};
     Execution* monitor{};
     bool slow{};
+    std::atomic<bool>* gate{};
     int tag{};
     std::array<int,8>* log{};
     std::size_t* cursor{};
@@ -19,7 +21,7 @@ struct Peer : Provider {
         if (!live || m.time!=time || n==seen.size()) return false;
         seen[n++]=m; return true;
     }
-    bool step(std::uint64_t t) noexcept override { if (slow) std::this_thread::sleep_for(std::chrono::milliseconds(150)); if (monitor && (!monitor->health().busy || monitor->advance(t)!=Result::conflict)) return false; if (bad || !live || t<=time) return false; time=t; return true; }
+    bool step(std::uint64_t t) noexcept override { if (gate) while (!gate->load()) std::this_thread::yield(); if (slow) std::this_thread::sleep_for(std::chrono::milliseconds(150)); if (monitor && (!monitor->health().busy || monitor->advance(t)!=Result::conflict)) return false; if (bad || !live || t<=time) return false; time=t; return true; }
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
@@ -102,4 +104,22 @@ int main() {
     assert(timed.advance(1)==Result::fault && timed.health().time==0);
     assert(timed.health().deadline_misses==1 && timed.health().max_callback_ns>=100000000);
     other.slow=false; assert(timed.shutdown()==Result::ok);
+    Peer watched;
+    std::atomic<bool> release{false}; watched.gate=&release;
+    Execution monitor({1,3,1,false,100000000});
+    assert(monitor.add(1,1,watched)==Result::ok && monitor.start()==Result::ok);
+    std::thread worker([&]{assert(monitor.advance(1)==Result::fault);});
+    const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+    bool overdue=false;
+    while (std::chrono::steady_clock::now()<until) {
+        const auto progress=monitor.health();
+        if (progress.callback_active && progress.callback_overdue) {
+            assert(progress.busy && progress.time==0 && progress.active_callback_ns>100000000);
+            overdue=true; break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    release=true; worker.join();
+    assert(overdue && monitor.health().deadline_misses==1 && !monitor.health().callback_active);
+    assert(monitor.shutdown()==Result::ok);
 }

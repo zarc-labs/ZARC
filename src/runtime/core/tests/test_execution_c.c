@@ -38,6 +38,8 @@ int main(void) {
     assert(zarc_exec_step(e,10)==ZARC_EXEC_UNAVAILABLE);
     assert(zarc_exec_seal(e,2,1,10)==ZARC_EXEC_OK);
     assert(zarc_exec_step(e,10)==ZARC_EXEC_OK && b.value==42);
+    struct zarc_exec_progress progress;
+    assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
     assert(zarc_exec_health_read(e,&h)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1);
     assert(zarc_exec_reset(e)==ZARC_EXEC_OK);

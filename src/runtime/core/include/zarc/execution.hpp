@@ -39,7 +39,8 @@ struct Health {
     std::uint64_t time{}, grants{}, rejected{};
     std::size_t queued{}, high_water{}, providers{};
     std::uint64_t epoch{1}, callbacks{}, max_callback_ns{}, deadline_misses{};
-    bool busy{};
+    bool busy{}, callback_active{}, callback_overdue{};
+    std::uint64_t active_callback_ns{};
 };
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
@@ -55,6 +56,7 @@ class Execution final {
     std::array<Slot, max_providers> slots_{};
     std::array<Message, max_messages> queue_{};
     Health health_{};
+    std::chrono::steady_clock::time_point callback_started_{};
     std::array<std::size_t,max_providers> order_{};
     std::size_t order_count_{};
     bool valid() const noexcept {
@@ -98,12 +100,15 @@ class Execution final {
         ~Operation() { busy=false; }
     };
     template<class F> bool invoke(std::unique_lock<std::mutex>& lock, F callback) {
+        callback_started_=std::chrono::steady_clock::now();
+        health_.callback_active=true;
         lock.unlock();
-        const auto start=std::chrono::steady_clock::now();
+        const auto start=callback_started_;
         const bool ok=callback();
         const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now()-start).count();
         lock.lock();
+        health_.callback_active=false;
         const auto ns=static_cast<std::uint64_t>(elapsed);
         if (health_.callbacks != UINT64_MAX) ++health_.callbacks;
         if (ns > health_.max_callback_ns) health_.max_callback_ns=ns;
@@ -268,7 +273,16 @@ public:
         clear_epoch(); return Result::ok;
     }
     Health health() const {
-        std::lock_guard<std::mutex> lock(mutex_); return health_;
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto snapshot=health_;
+        if (snapshot.callback_active) {
+            const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now()-callback_started_).count();
+            snapshot.active_callback_ns=static_cast<std::uint64_t>(elapsed);
+            snapshot.callback_overdue=limits_.callback_budget_ns &&
+                snapshot.active_callback_ns>limits_.callback_budget_ns;
+        }
+        return snapshot;
     }
 private:
     void clear_epoch() noexcept {

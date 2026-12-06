@@ -41,6 +41,10 @@ struct zarc_exec_health {
     size_t queued, high_water, providers;
     int state, busy; /* state: 0 stopped, 1 ready, 2 fault */
 };
+struct zarc_exec_progress {
+    uint64_t active_callback_ns;
+    int callback_active, callback_overdue;
+};
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
@@ -56,6 +60,7 @@ int zarc_exec_step(zarc_exec *, uint64_t);
 int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
+int zarc_exec_progress_read(zarc_exec *, struct zarc_exec_progress *);
 #ifdef __cplusplus
 }
 #endif
