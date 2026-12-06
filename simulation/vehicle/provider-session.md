@@ -13,7 +13,10 @@ The native batch configuration requires topology, coverage, variant, source_root
 zephyr_workspace and output_dir. The existing native provider checks host tools
 and workspace conditions at execution. The facade never translates logical ticks
 into physical time or claims native stepping, cancellation or synchronization.
-QEMU and other providers are refused until an implementation is admitted.
+QEMU native mode requires source_root, source_commit, zephyr_workspace, sdk,
+binary and output. It executes both variants of the existing Cortex-M3 logical
+fixture as a batch; it does not support live stepping or RISC-V. Other providers
+are refused until an implementation is admitted.
 
 Run the host tests from the checkout with:
 

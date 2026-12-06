@@ -8,6 +8,7 @@ CAPABILITIES = {
     "functional": {"clock": "LOGICAL_TICK", "step": True, "stimulus": True, "batch": False},
     "recorded": {"clock": "LOGICAL_SEQUENCE", "step": True, "stimulus": False, "batch": False},
     "renode-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
+    "qemu-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
 }
 
 
@@ -49,6 +50,17 @@ class ProviderSession:
             exact(configuration, ("topology", "coverage", "capture", "variant", "expected_digests"))
             session = RecordedVehicleSession()
             session.configure(**configuration)
+        elif mode == "qemu-native":
+            from .qemu_provider import COMMIT
+            paths = ("source_root", "zephyr_workspace", "sdk", "binary", "output")
+            exact(configuration, (*paths, "source_commit"))
+            commit = configuration["source_commit"]
+            require(type(commit) is str and COMMIT.fullmatch(commit), "invalid source revision")
+            for key in paths:
+                require(isinstance(configuration[key], (str, Path)) and bool(str(configuration[key])),
+                        "invalid native path")
+            batch = {key: Path(configuration[key]).resolve() for key in paths}
+            batch["source_commit"] = commit
         else:
             from .provider import VARIANTS
             from .topology import validate_topology
@@ -92,12 +104,16 @@ class ProviderSession:
         return self.observe()
 
     def run_batch(self):
-        require(self._mode == "renode-native" and self._batch_state == "CONFIGURED",
+        require(self._mode in ("renode-native", "qemu-native") and self._batch_state == "CONFIGURED",
                 "native batch requires a fresh native configuration")
-        from engineering.services.planner import NativeRenodeProvider, execute_native
         self._batch_state = "RUNNING"
         try:
-            result = execute_native(NativeRenodeProvider(), **self._batch_config)
+            if self._mode == "qemu-native":
+                from .qemu_provider import execute
+                result = execute(**self._batch_config)
+            else:
+                from engineering.services.planner import NativeRenodeProvider, execute_native
+                result = execute_native(NativeRenodeProvider(), **self._batch_config)
         except Exception:
             self._batch_state = "FAILED"
             raise
