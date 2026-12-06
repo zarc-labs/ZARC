@@ -1,0 +1,7 @@
+tests:
+  zarc.peripherals.mspi_native:
+    tags: [virtual, peripheral, flash, mspi]
+    platform_allow: [native_sim]
+    integration_platforms: [native_sim]
+    harness: ztest
+    timeout: 60

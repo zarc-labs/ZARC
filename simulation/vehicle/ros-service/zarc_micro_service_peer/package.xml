@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>zarc_micro_service_peer</name>
+  <version>0.1.0</version>
+  <description>Isolated micro-ROS host service peer fixture</description>
+  <maintainer email="maintainer@example.invalid">ZARC contributors</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rcl</depend><depend>rclc</depend><depend>rmw_microxrcedds</depend>
+  <depend>rosidl_runtime_c</depend><depend>zarc_service_fixture_interfaces</depend>
+</package>

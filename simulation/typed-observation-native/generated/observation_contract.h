@@ -1,0 +1,19 @@
+/* Generated from typed_observation.FIELDS; do not edit. */
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_OBS_GENERATED_CONTRACT_H
+#define ZARC_OBS_GENERATED_CONTRACT_H
+#define ZARC_OBS_WIRE_MAX 512u
+#define ZARC_OBS_FIELD_COUNT 7u
+#define ZARC_OBS_VERSION_VALUE 1u
+#define ZARC_OBS_EPOCH_MIN 1u
+#define ZARC_OBS_PRODUCER_MIN 1u
+#define ZARC_OBS_PRODUCER_MAX 32u
+#define ZARC_OBS_QUALITY_MAX 2u
+#define ZARC_OBS_TAG_VERSION 8u
+#define ZARC_OBS_TAG_PRODUCER 18u
+#define ZARC_OBS_TAG_EPOCH 24u
+#define ZARC_OBS_TAG_GENERATION 32u
+#define ZARC_OBS_TAG_TICK 40u
+#define ZARC_OBS_TAG_VALUE 48u
+#define ZARC_OBS_TAG_QUALITY 56u
+#endif

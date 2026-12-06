@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: MIT */
+/ {
+    camera: zarc-camera {
+        compatible = "zephyr,video-sw-generator";
+        status = "okay";
+    };
+};
