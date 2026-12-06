@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from verify_native_runtime import BOARDS, QUANTUM, SUITE, clock_grants, combined_grants, twister_report, verify
+from verify_native_runtime import BOARDS, PLATFORMS, QUANTUM, SUITE, clock_grants, combined_grants, twister_report, verify
 
 
 class NativeRuntimeEvidence(unittest.TestCase):
@@ -12,7 +12,7 @@ class NativeRuntimeEvidence(unittest.TestCase):
         self.combined = 'ZARC-COMBINED 25000000 0 100000000 200000000\nZARC-COMBINED PASS\n'
 
     def report(self, board):
-        return {'testsuites': [{'name': SUITE, 'platform': board, 'status': 'passed',
+        return {'testsuites': [{'name': SUITE, 'platform': PLATFORMS[board], 'status': 'passed',
                                 'runnable': True, 'run_id': 'example',
                                 'testcases': [{'identifier': SUITE, 'status': 'passed'}]}]}
 
@@ -30,8 +30,11 @@ class NativeRuntimeEvidence(unittest.TestCase):
 
     def test_twister_refuses_missing_failed_or_skipped(self):
         report = self.report(BOARDS[0])
+        self.assertEqual(report['testsuites'][0]['platform'], 'qemu_cortex_m3/ti_lm3s6965')
+        self.assertEqual(self.report(BOARDS[1])['testsuites'][0]['platform'], 'qemu_riscv32/qemu_virt_riscv32')
         self.assertEqual(twister_report(report, BOARDS[0]), SUITE)
-        for key, value in (('status', 'skipped'), ('runnable', False), ('run_id', ''), ('platform', BOARDS[1]), ('testcases', [])):
+        self.assertEqual(twister_report(self.report(BOARDS[1]), BOARDS[1]), SUITE)
+        for key, value in (('status', 'skipped'), ('runnable', False), ('run_id', ''), ('platform', PLATFORMS[BOARDS[1]]), ('platform', BOARDS[0]), ('testcases', [])):
             report = self.report(BOARDS[0]); report['testsuites'][0][key] = value
             with self.assertRaises(ValueError):
                 twister_report(report, BOARDS[0])
@@ -56,13 +59,20 @@ class NativeRuntimeEvidence(unittest.TestCase):
                 job = evidence+'native-app-'+board+'/'
                 write(job+'twister.json', json.dumps(self.report(board)))
                 write(job+'zephyr.elf', 'test artifact, not real ELF')
-                write(job+'.config', 'fixture')
+                write(job+'kernel.config', 'fixture')
                 write(job+'handler.log', 'ZARC-NATIVE-APP PASS\n')
             result = verify(root, 'a'*40)
             self.assertEqual(result['selected_native_campaign'], 'PASS')
             self.assertFalse(result['full_completion'])
             self.assertEqual(result['acceptance'], 'NOT RUN')
             with self.assertRaises(ValueError): verify(root, 'b'*40)
+            job = evidence+'native-app-'+BOARDS[0]+'/'
+            write(job+'.config', 'changed original')
+            with self.assertRaisesRegex(ValueError, 'changed original kernel config'): verify(root, 'a'*40)
+            (root / (job+'.config')).unlink()
+            (root / (job+'kernel.config')).unlink()
+            with self.assertRaisesRegex(ValueError, 'missing regular artifact'): verify(root, 'a'*40)
+            write(job+'kernel.config', 'fixture')
             write(combined+'native.uart', 'ZARC-SILKIT ECHO MATCHED\nZARC-SILKIT FAIL timeout\n')
             with self.assertRaises(ValueError): verify(root, 'a'*40)
 

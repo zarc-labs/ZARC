@@ -57,6 +57,12 @@ for board in qemu_cortex_m3 qemu_riscv32; do
         timeout --kill-after=10s 900s west twister -T "$root/src/runtime/core/bindings/native-app" \
             -p "$board" --outdir "$out/native-app-$board"
     ) > "$out/native-app-$board.log" 2>&1
+    # Artifact uploads exclude hidden files by default; retain the exact kernel config.
+    mapfile -d '' -t configs < <(find "$out/native-app-$board" -type f -name .config -print0)
+    test "${#configs[@]}" -eq 1
+    test ! -e "$out/native-app-$board/kernel.config"
+    cp -- "${configs[0]}" "$out/native-app-$board/kernel.config"
+    cmp -- "${configs[0]}" "$out/native-app-$board/kernel.config"
 done
 sha256sum -c "$out/inputs.sha256"
 test "$(git rev-parse HEAD)" = "$ZARC_EXPECTED_COMMIT"

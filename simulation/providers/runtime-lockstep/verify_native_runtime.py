@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 
 QUANTUM = 50_000_000
-BOARDS = ('qemu_cortex_m3', 'qemu_riscv32')
+PLATFORMS = {'qemu_cortex_m3': 'qemu_cortex_m3/ti_lm3s6965',
+             'qemu_riscv32': 'qemu_riscv32/qemu_virt_riscv32'}
+BOARDS = tuple(PLATFORMS)
 SUITE = 'zarc.runtime.native_application'
 REVISION = re.compile(r'[0-9a-f]{40}')
 
@@ -61,7 +63,7 @@ def twister_report(report, board):
     rows = report['testsuites']
     require(isinstance(rows, list) and len(rows) == 1, 'expected one native application suite')
     row = rows[0]
-    require(row['name'] == SUITE and row['platform'] == board and row['status'] == 'passed' and
+    require(row['name'] == SUITE and row['platform'] == PLATFORMS[board] and row['status'] == 'passed' and
             row.get('runnable') is True and bool(row.get('run_id')), 'native application suite not executed successfully')
     cases = row['testcases']
     require(len(cases) == 1 and cases[0]['status'] == 'passed' and
@@ -93,7 +95,13 @@ def verify(root, expected_commit):
         report = job / 'twister.json'
         result['native_app'][board] = twister_report(json.loads(read(report)), board)
         files.append(report)
-        for pattern in ('zephyr.elf', '.config', 'handler.log'):
+        config = job / 'kernel.config'
+        retained_digest = digest(config)
+        original = list(job.rglob('.config'))
+        require(not original or (len(original) == 1 and digest(original[0]) == retained_digest),
+                'ambiguous or changed original kernel config')
+        files.append(config)
+        for pattern in ('zephyr.elf', 'handler.log'):
             matches = list(job.rglob(pattern))
             require(len(matches) == 1, 'missing or ambiguous native application artifact: ' + pattern)
             files.extend(matches)

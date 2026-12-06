@@ -41,6 +41,9 @@ The selected campaign requires all of:
   Renode reply, with exact grant relationship and native firmware oracle.
 - Actual Zephyr native application tests on Cortex-M3 and RV32 (one runnable,
   passing console testcase per board; ELF, kernel config and handler log).
+  Twister 4.2 reports fully qualified board identities; the verifier requires
+  the exact Cortex-M3 and RV32 board targets. Each original `.config` is
+  copied byte-for-byte to a nonhidden `kernel.config` for artifact retention.
 - Unchanged exact candidate and input artifact hashes before/after execution.
 
 Retain `build/runtime-native-evidence/`, `build/runtime-lockstep-evidence/`,
