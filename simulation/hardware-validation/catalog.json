@@ -49,6 +49,27 @@
       ],
       "cases": [],
       "candidate": "fcb19005bb20fc4be3011ff4c41d5263be33a9c8"
+    },
+    {
+      "path": "simulation/peripheral-models/camera-link",
+      "suite": "zarc.peripherals.camera_link",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_riscv32"
+      ],
+      "cases": [],
+      "candidate": "1337813b46de8f6153c745d52a3dff73f0b19f20"
+    },
+    {
+      "path": "simulation/peripheral-models/mspi-native",
+      "suite": "zarc.peripherals.mspi_native",
+      "boards": [
+        "native_sim"
+      ],
+      "cases": [
+        "quad_octal_isolation"
+      ],
+      "candidate": "1d968fed3ed3cf457d9cdc8ee1b1cc33c885301f"
     }
   ],
   "existing_native_references": [
@@ -73,7 +94,7 @@
   ],
   "remaining": [
     "Selected production-profile topology and per-ECU resource/driver allocation",
-    "Native DAC, I3C, SENT, PSI5, QSPI/OSPI and DMA/cache register behavior",
+    "Native DAC, I3C, SENT, PSI5, QSPI/OSPI and DMA/cache register behavior; selected octal software MSPI emulator candidate is not a register model.",
     "Native PCIe, USB, storage, I2S/TDM, camera and display driver coverage",
     "Lawful selected advanced sensor-link models and independent peers",
     "Connected heterogeneous zone/central compute co-simulation and actual firmware deployment",

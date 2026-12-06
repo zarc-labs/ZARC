@@ -82,7 +82,7 @@ def run(root, workspace, out):
                 report = job / 'twister.json'
                 row['cases'] = verify_report(json.loads(report.read_text()), board, name, fixture['cases'])
                 artifacts = [report, log]
-                for pattern in ('zephyr.elf', '.config', 'handler.log'):
+                for pattern in ('zephyr.exe' if board == 'native_sim' else 'zephyr.elf', '.config', 'handler.log'):
                     matched = list(job.rglob(pattern))
                     if len(matched) != 1:
                         raise ValueError('missing or ambiguous native artifact: ' + pattern)
