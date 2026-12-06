@@ -707,6 +707,41 @@
       ],
       "scope": "Candidate calculator checks declared scope equivalence. Actual legally accessible Zephyr/AUTOSAR comparisons, measured effort, repeat verification and independent equivalence remain open.",
       "workflow": ".github/workflows/verify.yml"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-012",
+      "design": "simulation/providers/lin-reference.md",
+      "source_paths": [
+        "src/engineering/simulation/lin.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_lin.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded host LIN functional reference for selected frame, checksum and logical schedule cases; native controller/responder, LDF, sleep/wake, independent physical peer and timing qualification remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_lin.LinReferenceTests.test_known_identifiers_and_parity",
+        "tests.simulation.test_lin.LinReferenceTests.test_known_checksum_vectors",
+        "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+        "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery",
+        "tests.simulation.test_lin.LinReferenceTests.test_invalid_schedule_rejected"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-INT-001",
+      "design": "simulation/providers/lin-reference.md",
+      "source_paths": [
+        "src/engineering/simulation/lin.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_lin.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate functional LIN binding and negative/missing/late slot behavior; independent admitted network fixture, versioned external peer and authority lifecycle remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_lin.LinReferenceTests.test_reject_bad_frames_and_diagnostic_profiles",
+        "tests.simulation.test_lin.LinReferenceTests.test_deterministic_schedule_and_recovery"
+      ]
     }
   ]
 }

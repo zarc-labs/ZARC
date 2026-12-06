@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 
 from .generate_implementation_register import make, make_test_trace
+from .record_unit_execution import join_outcomes
 
 BASE = Path("docs/requirements/5.0.0")
 NOTES = Path("docs/design/local-engineering/h0-candidate-review.json")
@@ -51,6 +52,8 @@ def reconcile(requirements, clauses, notes, trace, execution=None):
         if (execution["trace"]["source_commit"] != trace["source_commit"]
                 or execution["trace"]["requirements_manifest_sha256"] != trace["requirements_manifest_sha256"]):
             raise ValueError("execution trace identity mismatch")
+        if execution["trace"] != join_outcomes(trace, execution["test_outcomes"], trace["source_commit"]):
+            raise ValueError("execution trace differs from recomputed outcomes")
         observed = {r["requirement_id"]: r for r in execution["trace"]["rows"]}
         if len(observed) != len(execution["trace"]["rows"]) or set(observed) != set(traced):
             raise ValueError("execution trace inventory mismatch")
