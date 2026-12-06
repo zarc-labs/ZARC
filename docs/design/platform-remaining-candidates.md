@@ -22,3 +22,28 @@ boot/rollback, cross-controller rollback, native interoperability and
 independent acceptance are not verified. Compatibility inputs and
 synthetic outcomes are caller declarations, not authenticated observations.
 No production deployment authority. Agent 5 retains integrated CI.
+
+## VHAL snapshot candidate
+
+WP31/40 partial. inspect_stream extends the existing Android 14 r11 two-property
+projection with declared epoch, per-property monotonic timestamps, caller
+freshness limits, invalidation of unavailable/stale values and deterministic
+input fingerprints. No native Binder transport, additional property mapping,
+clock authentication, actual VHAL peer or control authority. Four isolated
+tests passed. The input epoch is caller-declared and is not authenticated.
+
+## Repeatable inference evaluation
+
+WP47 partial. evaluate_repeated uses the existing PyTorch CPU linear fixture
+and reference evaluator for 2–16 executions, records runtime/Python/machine
+identity, input and prediction hashes, reference comparison and a caller
+quality threshold. A failed quality or repeatability check holds the fixture.
+Three isolated tests passed using actual PyTorch 2.10.0+cpu; no arbitrary model
+loading, other runtimes, target deployment, cross-platform repeatability,
+safety performance or independent review are established.
+
+Combined 12/12 isolated tests passed, zero skips or failures, Python 3.13.5;
+log SHA256 0e7c9e8baa9ba5d6efe9e5aada94d8dae744db25e1e16a9656d492b4a2411ab3.
+Baseline dependencies also include exact vhal_observation.py,
+inference_runtime.py and virtual_mobility.py blobs from main 0e81364e.
+Full checkout/CI not run.
