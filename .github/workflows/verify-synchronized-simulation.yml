@@ -5,6 +5,8 @@ on:
     paths:
       - 'simulation/providers/lockstep/**'
       - 'simulation/renode/peripherals/silkit/**'
+      - 'src/engineering/simulation/synchronized_data.py'
+      - 'tests/simulation/test_synchronized_data.py'
       - '.github/workflows/verify-synchronized-simulation.yml'
   push:
     branches: [main]
@@ -76,6 +78,9 @@ jobs:
             ip link set lo up
             runuser -u "$1" -- env "PATH=$2" "REGISTRY=$3" "LD_LIBRARY_PATH=$4" bash simulation/providers/lockstep/run-isolated.sh
           ' _ "$(id -un)" "$PATH" "$REGISTRY" "$LD_LIBRARY_PATH"
+      - name: Verify native synchronized payload evidence and source identity
+        run: |
+          python -B -m engineering.simulation.synchronized_data --trace build/lockstep-evidence/data-grants.txt --uart build/lockstep-evidence/data-native.uart --elf build/lockstep-data-firmware/zephyr/zephyr.elf --source-commit "$(git rev-parse HEAD)" --output build/lockstep-evidence/data-verification.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
