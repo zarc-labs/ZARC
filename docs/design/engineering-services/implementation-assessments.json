@@ -1890,30 +1890,37 @@
       "requirement": "ZARC shall validate recovery for each admitted deployment-unit and storage/activation configuration, including flash and boot behavior when firmware activation applies.",
       "acceptance_criteria": "Interrupt approved activation at each allocated durable state boundary and restart the admitted configuration. Verify an approved compatible artifact, recoverable state or explicitly allocated unavailable disposition with actual identity reported; use physical flash/boot evidence when firmware activation is selected. State-schema compatibility follows ZARC-ASR-030; model-specific recovery follows ZARC-ADOPT-062.",
       "disposition": "PARTIAL",
-      "finding": "The immutable deployment model distinguishes STAGED, HEALTH_PENDING, READY and RECOVERY_BLOCKED; health failure with prior digest returns previous accepted image identity and counter. The signed update fixture exercises logical rollback. No durable state store, storage/activation configuration inventory, interruption at durable boundaries, reboot or flash/boot recovery verification.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "94a6d5cbd3d63701db61908731765cc565ae4171",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-007",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-007-durable-update-recovery.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/deployment_journal.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_deployment_journal.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_restart_at_each_boundary",
+          "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_stale_transition_and_blocked_recovery"
         ]
       },
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/deployment_journal.py": "95cdcced2406f6ec6248574eff64aa4f76bc58d8",
+        "tests/engineering_services/test_deployment_journal.py": "967ffe3d0ba217bfbc2a9cdc1ee714424ca4cea4",
+        "docs/design/engineering-services/asr-007-durable-update-recovery.md": "cb663ecab8e658ea04787a9b920f7af521f4c2d1"
       },
       "reviewed_allocation": {
         "kind": "requirement",
