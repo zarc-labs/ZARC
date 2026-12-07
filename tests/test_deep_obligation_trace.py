@@ -48,3 +48,18 @@ class DeepTraceTests(unittest.TestCase):
         trace["rows"][0]["verification_id"]="PLAN-R1.1"
         with self.assertRaises(ValueError):
             audit(trace,self.alloc,self.blobs,self.reviews)
+
+    def test_execution_is_separate_and_revision_bound(self):
+        completion = {"schema":"zarc.completion-inventory/1","source_commit":"a"*40,
+                      "requirements_manifest_sha256":"b"*64,"acceptance":"NOT RUN",
+                      "rows":[{"requirement_id":"R1","execution_state":"LINKED UNIT TESTS PASSED",
+                               "test_execution":[{"test":"fixture","result":"PASS"}]},
+                              {"requirement_id":"R1.1","execution_state":"NOT LINKED",
+                               "test_execution":[]}]}
+        result=audit(self.trace,self.alloc,self.blobs,self.reviews,completion)
+        self.assertNotIn("EXACT_UNIT_EXECUTION_NOT_PASSING",result["rows"][0]["open_points"])
+        self.assertIn("ACCEPTANCE_NOT_RECORDED",result["rows"][0]["open_points"])
+        self.assertIn("EXACT_UNIT_EXECUTION_NOT_PASSING",result["rows"][1]["open_points"])
+        completion["source_commit"]="d"*40
+        with self.assertRaises(ValueError):
+            audit(self.trace,self.alloc,self.blobs,self.reviews,completion)

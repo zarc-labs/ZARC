@@ -199,6 +199,7 @@ def make(root):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--execution",type=Path,help="Exact-revision unit execution report")
     args=parser.parse_args()
     result=make(ROOT)
     args.out.mkdir(parents=True,exist_ok=False)
@@ -223,7 +224,11 @@ def main():
     allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
     blobs = tracked_blobs(ROOT)
     reviews = reviewed_rows(result, json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8")), blobs)
-    deep = audit(bidirectional, allocations, blobs, reviews)
+    completion = None
+    if args.execution:
+        from tools.reconcile_completion import reconcile
+        completion = reconcile(result, json.loads(args.execution.read_text(encoding="utf-8")))
+    deep = audit(bidirectional, allocations, blobs, reviews, completion)
     (args.out / "deep-obligation-trace.json").write_text(
         json.dumps(deep, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",

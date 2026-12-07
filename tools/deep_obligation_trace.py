@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 import re
 
 
-def audit(trace, allocations, blobs, reviews):
+def audit(trace, allocations, blobs, reviews, completion=None):
     """No new normative source: derive planned work IDs and preserve missing evidence."""
     rows = trace["rows"]
     ids = {row["id"] for row in rows}
@@ -12,6 +12,16 @@ def audit(trace, allocations, blobs, reviews):
         raise ValueError("deep trace allocation inventory mismatch")
     if not set(reviews) <= ids:
         raise ValueError("unknown technical review")
+    executed = {}
+    if completion is not None:
+        if (completion["schema"] != "zarc.completion-inventory/1"
+                or completion["source_commit"] != trace["source_commit"]
+                or completion["requirements_manifest_sha256"] != trace["requirements_manifest_sha256"]
+                or completion["acceptance"] != "NOT RUN"):
+            raise ValueError("execution identity mismatch")
+        executed = {row["requirement_id"]: row for row in completion["rows"]}
+        if len(executed) != len(completion["rows"]) or set(executed) != ids:
+            raise ValueError("execution obligation inventory mismatch")
     reverse = defaultdict(lambda: defaultdict(set))
     output, gaps, plan_ids = [], Counter(), set()
     for row in rows:
@@ -53,7 +63,14 @@ def audit(trace, allocations, blobs, reviews):
         if row["test_link_state"] != "SELECTOR LINKED": flags.append("TEST_SELECTOR_MISSING")
         state = review.get("review_status", "PENDING")
         if state != "RECORDED": flags.append("TECHNICAL_REVIEW_"+state)
-        flags.extend(("EXACT_EXECUTION_NOT_JOINED", "ACCEPTANCE_NOT_RECORDED"))
+        run = executed.get(rid)
+        if run is None:
+            flags.append("EXACT_EXECUTION_NOT_JOINED")
+        elif run["execution_state"] != "LINKED UNIT TESTS PASSED":
+            flags.append("EXACT_UNIT_EXECUTION_NOT_PASSING")
+        if row.get("workflow_test_refs"):
+            flags.append("WORKFLOW_EXECUTION_NOT_JOINED")
+        flags.append("ACCEPTANCE_NOT_RECORDED")
         gaps.update(flags)
         entry = {**row, "planned_verification_work_id": planned,
                  "planned_id_authority": "DERIVED_WORK_ITEM" if clause else "FROZEN_REGISTER",
@@ -65,6 +82,8 @@ def audit(trace, allocations, blobs, reviews):
                  "review_status": state, "review_disposition": review.get("disposition"),
                  "review_stale_reasons": review.get("stale_reasons", []),
                  "review_finding": review.get("review_finding"),
+                 "unit_execution_state": run["execution_state"] if run else "NOT JOINED",
+                 "unit_execution": run["test_execution"] if run else [],
                  "open_points": flags}
         output.append(entry)
         for key, values in {

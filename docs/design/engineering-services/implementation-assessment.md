@@ -40,5 +40,7 @@ scope, parent context and gap. Clause PLAN- identifiers are derived
 engineering work items, not additions to the frozen verification register.
 They never inherit parent test execution or acceptance. The existing
 unit selectors are reconciled by the unit execution report independently
-of native workflow anchors. The deep ledger does not join execution or
-authorize acceptance. Open points remain visible until actually resolved.
+of native workflow anchors. The normal verification workflow joins exact-revision unit outcomes via the
+existing completion reconciler. Native workflow execution is still separate.
+The register-only workflow explicitly reports execution not joined. Neither
+authorizes acceptance. Open points remain visible until actually resolved.
