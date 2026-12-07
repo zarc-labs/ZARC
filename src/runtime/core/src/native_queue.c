@@ -60,12 +60,18 @@ static bool usable(const struct zarc_native_queue *q)
     return q && q->app && q->limit && q->app->running && !q->app->faulted && !q->app->busy &&
         (!q->reserved_routes || (q->epoch==q->app->epoch && !q->clock_fault));
 }
+static void reset_epoch_peaks(struct zarc_native_queue *q)
+{
+    q->epoch_high_water=0;
+    memset(q->route_epoch_high_water,0,sizeof q->route_epoch_high_water);
+}
 static void sync_epoch(struct zarc_native_queue *q)
 {
     if (!q->reserved_routes && q->epoch!=q->app->epoch) {
         while (q->count) { --q->count; count(&q->cancelled); }
         q->epoch=q->app->epoch; q->invalid_routes=q->reserved_routes?all_routes(q->app):0;
         memset(q->floor,0,sizeof q->floor); memset(q->generation,0,sizeof q->generation);
+        reset_epoch_peaks(q);
     }
 }
 static enum zarc_result reject(struct zarc_native_queue *q,enum zarc_result r)
@@ -128,6 +134,7 @@ enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *q)
     q->epoch=q->app->epoch; q->invalid_routes=all_routes(q->app);
     memset(q->floor,0,sizeof q->floor); memset(q->generation,0,sizeof q->generation);
     memset(q->latest,0,sizeof q->latest);
+    reset_epoch_peaks(q);
     q->clock_seen=q->clock_fault=q->sample_valid=false; q->last_clock=0;
     return ZARC_OK;
 }
@@ -185,6 +192,10 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     p->source=source; p->destination=destination; p->epoch=o.epoch; p->generation=o.generation;
     p->tick=o.tick; p->resource=resource; p->size=size; memcpy(p->wire,wire,size);
     if (q->count>q->high_water) q->high_water=q->count;
+    if (q->count>q->epoch_high_water) q->epoch_high_water=q->count;
+    ++pending;
+    if (pending>q->route_high_water[route]) q->route_high_water[route]=(uint8_t)pending;
+    if (pending>q->route_epoch_high_water[route]) q->route_epoch_high_water[route]=(uint8_t)pending;
     return ZARC_OK;
 }
 static enum zarc_result dispatch_reserved(struct zarc_native_queue *q,int route,const uint8_t *wire,size_t size,bool snapshot)
@@ -270,4 +281,31 @@ enum zarc_result zarc_native_queue_observe(struct zarc_native_queue *q,uint32_t 
         invalidate(q,route,0); return ZARC_EXPIRED;
     }
     *out=q->latest[route]; return ZARC_OK;
+}
+
+enum zarc_result zarc_native_queue_metrics_read(const struct zarc_native_queue *q,struct zarc_native_queue_metrics *out)
+{
+    if (!q || !out || !q->app || !q->limit) return ZARC_INVALID;
+    if (!usable(q) || q->epoch!=q->app->epoch) return ZARC_UNAVAILABLE;
+    struct zarc_native_queue_metrics sample={0};
+    sample.epoch=q->epoch;
+    sample.refused=q->refused; sample.expired=q->expired;
+    sample.cancelled=q->cancelled; sample.dropped=q->dropped;
+    sample.capacity=q->limit; sample.pending=q->count;
+    sample.lifetime_peak=(uint8_t)q->high_water; sample.epoch_peak=q->epoch_high_water;
+    sample.route_count=q->app->route_count;
+    for (uint8_t i=0;i<sample.route_count;++i) {
+        const struct zarc_native_route *route=&q->app->routes[i];
+        struct zarc_native_route_occupancy *row=&sample.routes[i];
+        row->source=route->source; row->destination=route->destination; row->resource=route->resource;
+        /* Legacy mode has a per-source limit, reserved mode a per-route
+         * reservation. Legacy fan-out is refused by initialization. */
+        row->capacity=q->route_capacity[i];
+        row->lifetime_peak=q->route_high_water[i];
+        row->epoch_peak=q->route_epoch_high_water[i];
+        for (uint8_t j=0;j<q->count;++j)
+            if (matches(&q->items[j],route)) ++row->pending;
+    }
+    *out=sample;
+    return ZARC_OK;
 }

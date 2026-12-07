@@ -26,11 +26,25 @@ struct zarc_native_queue {
     uint16_t invalid_routes;
     uint32_t floor[ZARC_NATIVE_ROUTES], generation[ZARC_NATIVE_ROUTES];
     uint8_t route_capacity[ZARC_NATIVE_ROUTES];
+    uint8_t epoch_high_water, route_high_water[ZARC_NATIVE_ROUTES], route_epoch_high_water[ZARC_NATIVE_ROUTES];
     bool reserved_routes;
     uint32_t dropped,last_clock;
     struct zarc_native_observation latest[ZARC_NATIVE_ROUTES];
     struct zarc_native_dispatch_sample last_sample;
     bool clock_seen,clock_fault,sample_valid;
+};
+/* Exact occupancy numerators and denominators; lifetime peaks cover the
+ * entire initialization lifetime, including saturation tests. Epoch peaks
+ * restart only at an admitted epoch transition. No approved workload or
+ * timing verdict is encoded here. */
+struct zarc_native_route_occupancy {
+    uint32_t source,destination;
+    uint8_t resource,capacity,pending,lifetime_peak,epoch_peak;
+};
+struct zarc_native_queue_metrics {
+    uint32_t epoch,refused,expired,cancelled,dropped;
+    uint8_t capacity,pending,lifetime_peak,epoch_peak,route_count;
+    struct zarc_native_route_occupancy routes[ZARC_NATIVE_ROUTES];
 };
 /* Policy, limits and report storage must outlive the queue; owner serializes
  * access and does not mutate the selected policy after initialization. */
@@ -44,6 +58,10 @@ enum zarc_result zarc_native_queue_init(struct zarc_native_queue *,struct zarc_n
  * Do not mix direct and queued delivery for a reserved route. */
 enum zarc_result zarc_native_queue_init_routes(struct zarc_native_queue *,struct zarc_native_app *,uint8_t,const struct zarc_native_route_limit *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *);
+/* Non-mutating owner-thread observation of a live current-epoch queue.
+ * A refused read leaves the output untouched. Neither a stale nor a stopped
+ * queue is reported as an empty healthy queue. */
+enum zarc_result zarc_native_queue_metrics_read(const struct zarc_native_queue *,struct zarc_native_queue_metrics *);
 enum zarc_result zarc_native_queue_observe(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,struct zarc_native_observation *);
 enum zarc_result zarc_native_enqueue(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 enum zarc_result zarc_native_run_next(struct zarc_native_queue *);
