@@ -63,3 +63,17 @@ class DeepTraceTests(unittest.TestCase):
         completion["source_commit"]="d"*40
         with self.assertRaises(ValueError):
             audit(self.trace,self.alloc,self.blobs,self.reviews,completion)
+
+    def test_override_workflow_identity_pinned(self):
+        row = self.trace["rows"][0]
+        row["workflow"] = ".github/workflows/host.yml"
+        row["workflow_test_refs"] = [{"workflow": ".github/workflows/target.yml"}]
+        for path in (row["workflow"], row["workflow_test_refs"][0]["workflow"]):
+            self.blobs[path] = "d" * 40
+        result = audit(self.trace, self.alloc, self.blobs, self.reviews)
+        pins = result["rows"][0]["artifact_git_blobs"]
+        self.assertEqual(pins[".github/workflows/target.yml"], "d" * 40)
+        self.assertEqual(result["reverse"]["artifact"][".github/workflows/target.yml"], ["R1"])
+        del self.blobs[".github/workflows/target.yml"]
+        with self.assertRaisesRegex(ValueError, "missing tracked trace artifact"):
+            audit(self.trace, self.alloc, self.blobs, self.reviews)

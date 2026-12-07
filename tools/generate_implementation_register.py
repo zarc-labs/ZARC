@@ -144,7 +144,7 @@ def make(root):
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)
-        validate_workflow_test_refs(root, link)
+        validate_workflow_test_refs(root, link, tracked=tracked)
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
                                "test_reference": "; ".join(link["test_paths"]),
