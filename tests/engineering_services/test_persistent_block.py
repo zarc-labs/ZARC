@@ -84,3 +84,38 @@ class PersistentBlockTests(unittest.TestCase):
         self.assertEqual(self.open().read()["status"], "UNAVAILABLE")
         with self.assertRaises(ValueError):
             PersistentBlock(self.root, self.policy, expected_policy_sha256="0"*64)
+
+    def test_policy_snapshot_cannot_change_admitted_limits(self):
+        snapshot = self.block.policy
+        snapshot["versions"]["1"] = 99
+        snapshot["write_budget"] = 99
+        self.policy["versions"]["1"] = 99
+        with self.assertRaises(ValueError):
+            self.write(b"123456789", 0)
+        with self.assertRaises(AttributeError):
+            self.block.policy_sha256 = "0"*64
+        self.assertEqual(self.block.policy["versions"]["1"], 8)
+
+    def test_migration_refusal_precedes_callback(self):
+        self.write(b"a", 0)
+        self.write(b"b", 1)
+        (self.root/"block-bench-1.json").write_bytes(b"corrupt")
+        def unexpected(_):
+            self.fail("unadmitted callback executed")
+        with self.assertRaises(ValueError):
+            self.block.migrate("2", unexpected, expected_generation=1, authorized=True)
+        self.write(b"c", 1, recovery_authorized=True)
+        self.write(b"d", 2)
+        self.write(b"e", 3)
+        with self.assertRaises(ValueError):
+            self.block.migrate("2", unexpected, expected_generation=4, authorized=True)
+
+    def test_failed_readback_has_unknown_completion(self):
+        self.write(b"a", 0)
+        persist = self.block._persist
+        def damaged(index, raw):
+            persist(index, raw)
+            self.block._path(index).write_bytes(b"corrupt")
+        with patch.object(self.block, "_persist", side_effect=damaged):
+            self.assertEqual(self.write(b"b", 1)["status"], "COMPLETION_UNKNOWN")
+        self.assertEqual(self.block.read()["status"], "RECOVERED_DEGRADED")
