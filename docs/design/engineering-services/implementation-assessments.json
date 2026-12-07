@@ -551,30 +551,38 @@
       "requirement": "Selected migration tooling shall translate legally authorized existing signal, component-interface or diagnostic descriptions into validated native configuration without silent semantic loss.",
       "acceptance_criteria": "Use pinned synthetic or licensed fixtures, e.g. DBC, LDF, authorized ARXML or diagnostic descriptions for the selected format. Compare supported identifiers, types, units, scaling, directions, initial/invalid values and versions to expected output; ambiguous or unsupported mappings are explicitly reported and block unattended admission. Rights and version limitations recorded.",
       "disposition": "PARTIAL",
-      "finding": "Bounded read-only ARXML package and selected element-name inventory reports unsupported elements and source digest; duplicate and invalid inputs refused. Full authorized semantic migration, validated native configuration output, reference and property semantics, rights and version review remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "ab2e3568ff6d3c64878520881b37fd60cfaf8b23",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-006",
-        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "design": "docs/design/engineering-services/sup-006-semantic-arxml-migration.md",
         "source_paths": [
-          "src/engineering/platform/arxml_inventory.py"
+          "src/engineering/platform/arxml_inventory.py",
+          "src/engineering/platform/arxml_migration.py"
         ],
         "test_paths": [
-          "tests/platform/test_arxml_inventory.py"
+          "tests/platform/test_arxml_inventory.py",
+          "tests/platform/test_arxml_migration.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Bounded read-only ARXML package and selected element-name inventory reports unsupported elements and source digest; duplicate and invalid inputs refused. Full authorized semantic migration, validated native configuration output, reference and property semantics, rights and version review remain open.",
+        "scope": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open.",
         "unit_test_ids": [
           "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_selected_package_inventory",
           "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_nested_packages",
-          "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml"
+          "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml",
+          "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_golden_semantics",
+          "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_losses_block_unattended_output",
+          "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_rights_and_source_pins"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/arxml_inventory.py": "9f7ad98b39d439ac7cd3b20b964683e3beda385e",
-        "tests/platform/test_arxml_inventory.py": "672fbd86319671997721b742814a436fee1e4c1c"
+        "tests/platform/test_arxml_inventory.py": "672fbd86319671997721b742814a436fee1e4c1c",
+        "src/engineering/platform/arxml_migration.py": "1d037b5297ffeb2fb8b0cdc28b942da939ed6f4c",
+        "tests/platform/test_arxml_migration.py": "7c2a81dae1f91e31c109a13b3284d9db36c9206c",
+        "docs/design/engineering-services/sup-006-semantic-arxml-migration.md": "e0f5904ff6fbda7f305e834af2da920c996edead"
       },
       "reviewed_allocation": {
         "kind": "requirement",
