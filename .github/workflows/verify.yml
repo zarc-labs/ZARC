@@ -121,7 +121,11 @@ jobs:
           build/native-peer-venv/bin/python -m pip freeze --all >> build/native-execution-evidence/tool-versions.txt
           cmake -S src/runtime/core/tests -B build/native-execution -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=ON -DPython3_EXECUTABLE="$PWD/build/native-peer-venv/bin/python" | tee build/native-execution-evidence/configure.log
           cmake --build build/native-execution --parallel 2 | tee build/native-execution-evidence/build.log
+          export ZARC_NATIVE_PEER_REPORT="$PWD/build/native-execution-evidence/protobuf-peer.json"
+          export ZARC_PEER_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          rm -f "$ZARC_NATIVE_PEER_REPORT"
           ctest --test-dir build/native-execution --output-on-failure --no-tests=error --timeout 120 --output-junit "$PWD/build/native-execution-evidence/ctest.xml" | tee build/native-execution-evidence/ctest.log
+          test -s "$ZARC_NATIVE_PEER_REPORT"
           python - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
