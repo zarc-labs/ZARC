@@ -115,13 +115,15 @@
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/engineering/services/controller_placement.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_controller_placement.py"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open.",
+      "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open. Additional declared controller resource allocation and broker/participant checks; physical authority and approval remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -135,6 +137,11 @@
           "selector": "CHECK(zarc_compose(&rt,services,3)==ZARC_CONFLICT && !rt.admitted)",
           "scope": "Conflicting logical resource allocation refused (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner"
       ]
     },
     {
@@ -287,13 +294,15 @@
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/engineering/platform/independent_timing_capture.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/platform/test_independent_timing_capture.py"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment.",
+      "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment. Independent instrument export parser checks bounded edges, loss, clock order, capture digest and timing-row parity on synthetic input; actual 24-hour physical acquisition and analysis remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -307,6 +316,16 @@
           "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
           "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_exact_capture",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_loss",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_overlap",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_missing_end",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_clock_reversal",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_pair_mismatch",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_digest_mismatch",
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_completion_after_window"
       ]
     },
     {
@@ -367,32 +386,45 @@
       "requirement_id": "ZARC-PL-003",
       "design": "docs/design/engineering-services/engineering-control.md",
       "source_paths": [
-        "src/engineering/services/composition.py"
+        "src/engineering/services/composition.py",
+        "src/engineering/services/native_configuration.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_services.py"
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_native_configuration.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open.",
+      "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open. Native generator checks exact budgets, modes, fixture authority, placements and dependency inventory; actual measured resource qualification remains open.",
       "unit_test_ids": [
         "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
-        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_controller_placement",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
       ]
     },
     {
       "requirement_id": "ZARC-SVC-002",
       "design": "docs/design/engineering-services/engineering-control.md",
       "source_paths": [
-        "src/engineering/services/composition.py"
+        "src/engineering/services/composition.py",
+        "src/engineering/services/native_configuration.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_services.py"
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_native_configuration.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open.",
+      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open. Selected native generator rejects unresolved/cyclic and missing mandatory dependencies including disabled inventory; full target/configuration qualification remains open.",
       "unit_test_ids": [
         "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
-        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
       ]
     },
     {
@@ -439,15 +471,21 @@
       "requirement_id": "ZARC-ENG-032",
       "design": "docs/design/engineering-services/engineering-control.md",
       "source_paths": [
-        "src/engineering/services/composition.py"
+        "src/engineering/services/composition.py",
+        "src/engineering/services/controller_placement.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_services.py"
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_controller_placement.py"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open.",
+      "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open. Placement review retains baseline, reports rejected constraint and tests cross-controller conflict and dependency order; actual target movement remains open.",
       "unit_test_ids": [
-        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused"
       ]
     },
     {
@@ -1568,20 +1606,25 @@
       "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
       "source_paths": [
         "src/engineering/local_exchange/permissions.py",
-        "src/engineering/local_exchange/customer_builds.py"
+        "src/engineering/local_exchange/customer_builds.py",
+        "src/engineering/local_exchange/supplier_contract.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_impact_trace_permissions.py",
-        "tests/local_exchange/test_customer_builds.py"
+        "tests/local_exchange/test_customer_builds.py",
+        "tests/local_exchange/test_supplier_contract.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
+      "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open. Synthetic mutual contract signature and IP/build artifact binding tests; actual supplier authority and contractual/legal acceptance remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes",
         "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
-        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
+        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_contract_and_build_decision",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_scope_and_artifact_rejection",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
       ]
     },
     {
@@ -1607,20 +1650,27 @@
       "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_session.py",
-        "src/engineering/simulation/diagnostic_identity.py"
+        "src/engineering/simulation/diagnostic_identity.py",
+        "src/engineering/simulation/diagnostic_collection.py"
       ],
       "test_paths": [
         "tests/simulation/test_diagnostic_session.py",
-        "tests/simulation/test_diagnostic_identity.py"
+        "tests/simulation/test_diagnostic_identity.py",
+        "tests/simulation/test_diagnostic_collection.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
+      "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open. Bounded collection preserves source, correlation, declared reference epoch and loss/uncertainty; actual synchronized native/physical measurements remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
         "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused",
-        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock"
+        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_order_and_uncertainty",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_loss_missing_and_expired_clock",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_truncation_source_and_pin",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_reference_domain_and_epoch_must_match",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_unidentified_reference_is_not_a_calibration"
       ]
     },
     {
@@ -1670,18 +1720,25 @@
       "requirement_id": "ZARC-SVC-029",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
-        "src/engineering/simulation/ecu_resources.py"
+        "src/engineering/simulation/ecu_resources.py",
+        "src/engineering/platform/continuous_indicators.py"
       ],
       "test_paths": [
-        "tests/simulation/test_ecu_resources.py"
+        "tests/simulation/test_ecu_resources.py",
+        "tests/platform/test_continuous_indicators.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open.",
+      "scope": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open. Streaming supplied indicator comparison checks owner/unit, slot, drops, validity and independently attributed values; actual independently acquired measurements remain open.",
       "unit_test_ids": [
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
-        "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint",
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_complete",
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_missing_tail",
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_gap_and_wrong_slot",
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_loss_and_disagreement",
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_unavailable"
       ]
     },
     {
@@ -4412,6 +4469,93 @@
         "tests.test_substitution_comparison.SubstitutionComparisonTests.test_unsupported_and_identical_artifact_hold",
         "tests.test_substitution_comparison.SubstitutionComparisonTests.test_tampered_output_refused",
         "tests.test_substitution_comparison.SubstitutionComparisonTests.test_wrong_plan_pin_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-011",
+      "design": "docs/design/engineering-services/sys-011-component-contract.md",
+      "source_paths": [
+        "src/engineering/services/component_contract.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_component_contract.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Placement-independent typed component contracts and synthetic composition/replacement checks; actual native execution and independent substitution remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_standalone_and_two_components",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_replace_implementation_identity",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_duplicate_dependency_and_missing_endpoint",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_incompatible_port",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_trigger_and_allocation",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_budget_and_conflicting_resource"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-007",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/native_configuration.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_native_configuration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected native SIL generator refuses unsupported mode, capability and target assertions. All-target integration classification, approved capability inventory and physical port evidence remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-017",
+      "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
+      "source_paths": [
+        "src/engineering/local_exchange/supplier_contract.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_supplier_contract.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic mutually signed contract and customer build decision checks bind scope, IP schedule, build policy and evidence bytes. Actual customer-specific allocation, quality obligations, contracted process review and independent partner acceptance remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_contract_and_build_decision",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_scope_and_artifact_rejection",
+        "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-015",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate calculator compares supplied paired workflow costs and scope, and withholds benefit claims. Independent measurement, uncertainty, lifecycle schedule/energy and approved publication remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-042",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate paired per-task effort and direct cost arithmetic with scope matching and cost-transfer holds. Actual lifecycle horizon/volume, manufacturing, field costs, sensitivity, independent evidence and publication remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ]
     }
   ]
