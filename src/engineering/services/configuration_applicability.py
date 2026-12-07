@@ -114,6 +114,9 @@ def resolve_applicability(requirements_csv, vocabulary_csv, manifest, *,
                                     qualifiers - {"ALL", "CONFIGURATION", "PORTFOLIO", "I", "Z", "C:UART", "I:IPC"},
                                     "scope qualifier")
     bindings = _selection(manifest["bindings"], {"UART", "IPC"}, "binding fact")
+    _require(("UART" not in bindings or manifest["topology"] == "companion")
+             and ("IPC" not in bindings or manifest["topology"] == "integrated"),
+             "binding fact contradicts declared topology")
     absent = manifest["reviewed_absence"]
     _require(isinstance(absent, dict) and set(absent) <= available_features
              and not set(absent).intersection(selected), "contradictory or unknown feature absence")
@@ -211,5 +214,102 @@ def resolve_applicability(requirements_csv, vocabulary_csv, manifest, *,
               "authority": "CALLER_DECLARED_NOT_AUTHENTICATED",
               "clause_applicability": "SEPARATE_REVIEW_REQUIRED",
               "acceptance": "NOT RUN"}
+    result["report_sha256"] = sha256_object(result)
+    return result
+
+
+CLAUSE_FIELDS = ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance")
+SEPARATE_CLAUSE_SCOPES = {"D", "H1", "H1 scope review", "R"}
+
+
+def resolve_obligation_applicability(requirements_csv, vocabulary_csv, clauses_csv, manifest,
+                                     clause_policy, *, expected_requirements_sha256,
+                                     expected_vocabulary_sha256, expected_clauses_sha256,
+                                     expected_clause_policy_sha256):
+    """Reconcile the controlled requirement and independently scoped clause inventory.
+
+    The image manifest remains the only source of image feature selection.
+    Separately allocated scope reviews and clause-specific review references are
+    necessary to establish the candidate clause disposition. A clause cannot
+    independently toggle its parent feature or waive a portfolio obligation.
+    Review references are pinned declarations, not authenticated approvals.
+    """
+    base = resolve_applicability(requirements_csv, vocabulary_csv, manifest,
+                                 expected_requirements_sha256=expected_requirements_sha256,
+                                 expected_vocabulary_sha256=expected_vocabulary_sha256)
+    clauses = _read_csv(clauses_csv, expected_clauses_sha256, CLAUSE_FIELDS, 46)
+    parents = {row["requirement_id"]: row for row in base["rows"]}
+    ids = set()
+    for clause in clauses:
+        cid, parent, scope = (clause[k] for k in ("Clause_ID", "Parent_ID", "Scope"))
+        _require(parent in parents and cid not in ids
+                 and re.fullmatch(re.escape(parent) + r"\.[1-9][0-9]*", cid)
+                 and scope in SEPARATE_CLAUSE_SCOPES | {"P"}
+                 and clause["Requirement"].strip() and clause["Acceptance"].strip(),
+                 "invalid or duplicate controlled clause")
+        ids.add(cid)
+    _require(isinstance(clause_policy, dict)
+             and set(clause_policy) == {"schema", "scopes", "reviews"}
+             and clause_policy["schema"] == "zarc.clause-scope-policy/1"
+             and _pin(expected_clause_policy_sha256)
+             and sha256_object(clause_policy) == expected_clause_policy_sha256,
+             "clause scope policy identity mismatch")
+    scopes, reviews = clause_policy["scopes"], clause_policy["reviews"]
+    _require(isinstance(scopes, dict) and set(scopes) <= SEPARATE_CLAUSE_SCOPES
+             and isinstance(reviews, dict) and set(reviews) <= ids,
+             "unknown separate scope or clause review")
+    for scope, allocation in scopes.items():
+        _require(isinstance(allocation, dict)
+                 and set(allocation) == {"authority", "allocation_sha256"}
+                 and isinstance(allocation["authority"], str)
+                 and 1 <= len(allocation["authority"].strip()) <= 128
+                 and _pin(allocation["allocation_sha256"]),
+                 "invalid separate scope allocation")
+    clause_rows = []
+    for clause in clauses:
+        cid, pid, scope = (clause[k] for k in ("Clause_ID", "Parent_ID", "Scope"))
+        parent = parents[pid]
+        review = reviews.get(cid)
+        text_pin = sha256_object(clause)
+        state, reason = "UNRESOLVED", "independent clause scope or review missing"
+        basis = None
+        if scope in SEPARATE_CLAUSE_SCOPES and scope in scopes:
+            basis = {"kind": "SEPARATE_SCOPE", "scope": scope, "allocation": scopes[scope]}
+        elif scope == "P" and parent["scope"] == "P" and parent["allocation"] == "IMAGE":
+            if parent["status"] in ("APPLICABLE", "NOT_APPLICABLE"):
+                basis = {"kind": "PARENT_IMAGE_FACT", "scope": scope,
+                         "parent_status": parent["status"], "parent_condition": parent["condition"],
+                         "manifest_sha256": base["manifest_sha256"],
+                         "absence_review": parent.get("absence_review")}
+        if review is not None:
+            _require(basis is not None and isinstance(review, dict)
+                     and set(review) == {"owner", "clause_sha256", "basis_sha256", "review_sha256", "rationale"}
+                     and review["owner"] == parent["owner"]
+                     and review["clause_sha256"] == text_pin
+                     and review["basis_sha256"] == sha256_object(basis)
+                     and _pin(review["review_sha256"])
+                     and isinstance(review["rationale"], str)
+                     and 1 <= len(review["rationale"].strip()) <= 1024,
+                     "clause review does not match controlled text, owner and scope facts")
+            state = ("NOT_APPLICABLE" if basis["kind"] == "PARENT_IMAGE_FACT"
+                     and basis["parent_status"] == "NOT_APPLICABLE" else "APPLICABLE")
+            reason = "candidate disposition derived from allocated scope and reviewed clause"
+        row = {"clause_id": cid, "parent_id": pid, "scope": scope,
+               "owner": parent["owner"], "parent_status": parent["status"],
+               "clause_sha256": text_pin, "basis": basis, "status": state,
+               "reason": reason, "acceptance": "NOT RUN"}
+        if review is not None:
+            row["review_sha256"] = review["review_sha256"]
+            row["rationale"] = review["rationale"]
+        clause_rows.append(row)
+    counts = {state: base["counts"][state] + sum(row["status"] == state for row in clause_rows)
+              for state in ("APPLICABLE", "NOT_APPLICABLE", "UNRESOLVED")}
+    result = {"schema": "zarc.obligation-applicability/1",
+              "requirement_report": base, "clauses_sha256": expected_clauses_sha256,
+              "clause_policy_sha256": expected_clause_policy_sha256,
+              "clause_rows": clause_rows, "counts": counts, "obligation_count": len(parents) + len(clause_rows),
+              "candidate_complete": "HOLD" if counts["UNRESOLVED"] or base["dependency_blockers"]
+                                    else "REVIEW_REQUIRED",
+              "authority": "CALLER_DECLARED_NOT_AUTHENTICATED", "acceptance": "NOT RUN"}
     result["report_sha256"] = sha256_object(result)
     return result
