@@ -12,12 +12,20 @@ wire producer text alone is not authentication. This is not hardware MPU/MMU
 or hostile-application isolation. The application clock is a non-wrapping
 32-bit millisecond test domain; restart before rollover. Callback failure or
 deadline miss latches a selected fail-stop policy, reverse cleanup is retryable.
+The binding selects the checked lifecycle path with the existing fixture
+limits, validates callback ordering and reports transition storage separately.
+Dependent-only containment and local recovery are exercised by host tests;
+routed recovery refuses until external epoch reconciliation.
 
 The restricted native Protobuf codec implements the exact seven scalar field
 candidate from Agent03's typed-observation commit `9fe947e93b3a13991dd803b46c991d0048b33dbc`.
 It is not a general-purpose Protobuf implementation or approved schema. Host
 peer tests compare 5,000 canonical byte sequences with real Protobuf. The
 fixture also rejects stale generation and unauthorized resource access.
+The operational dispatch accepts only quality=1 (available); quality=0
+(unknown) and quality=2 (invalid) cannot reach an operational callback.
+The owner queue invalidates the affected source on unavailable quality;
+explicit valid snapshot reconciliation is required before incremental delivery.
 
 Provision Zephyr v4.2.0, SDK 0.17.2 and actual QEMU binaries. Run:
 

@@ -26,10 +26,76 @@ struct Peer : Provider {
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
-#ifdef ZARC_TEARDOWN_INTEGRATED
+struct OrderedPeer : Peer {
+    OrderedPeer* required{};
+    bool fail_receive{}, fail_cleanup{};
+    std::uint32_t caps=cap_all;
+    std::uint32_t capabilities() const noexcept override { return caps; }
+    bool step(std::uint64_t t) noexcept override {
+        return (!required || required->time==t) && Peer::step(t);
+    }
+    bool receive(const Message& m) noexcept override {
+        return !fail_receive && Peer::receive(m);
+    }
+    bool shutdown() noexcept override {
+        if (fail_cleanup) return false;
+        return Peer::shutdown();
+    }
+};
+static void test_queue_lifecycle() {
+    OrderedPeer parent,child,independent;
+    child.required=&parent;
+    Execution e({3,4,7,true});
+    const std::uint32_t dep=2;
+    assert(e.add(1,1,child,&dep,1,2)==Result::ok);
+    assert(e.add(3,4,independent,nullptr,0,1)==Result::ok);
+    assert(e.add(2,2,parent,nullptr,0,1)==Result::ok);
+    parent.caps=cap_step;
+    assert(e.start()==Result::unavailable && !child.live && !parent.live && !independent.live);
+    parent.caps=cap_all;
+    assert(e.start()==Result::ok);
+    assert(e.submit(1,1,{2,1,1,2,1})==Result::ok);
+    assert(e.submit(1,1,{2,2,1,2,2})==Result::ok);
+    assert(e.submit(1,1,{2,3,1,2,3})==Result::full);
+    assert(e.cancel(1,2,1)==Result::invalid);
+    assert(e.cancel(1,1,1)==Result::ok && e.cancel(1,1,1)==Result::unavailable);
+    assert(e.submit(1,1,{2,1,1,2,1})==Result::invalid);
+    assert(e.submit(1,1,{3,3,1,2,3})==Result::ok);
+    assert(e.seal(1,1,3)==Result::ok && e.cancel(1,1,2)==Result::conflict);
+    assert(e.seal(2,1,3)==Result::ok && e.seal(3,1,3)==Result::ok);
+    assert(e.advance(3)==Result::ok && parent.n==2 && parent.seen[0].value==2 && parent.seen[1].value==3);
+    ProviderStats stats{},dest{};
+    assert(e.provider_stats(1,stats)==Result::ok && stats.pending==0 && stats.high_water==2);
+    assert(stats.accepted==3 && stats.delivered==2 && stats.cancelled==1 && stats.uncertain==0 && stats.saturated==1);
+    assert(e.provider_stats(2,dest)==Result::ok && dest.last_kind==CallbackKind::receive && dest.last_epoch==1 && dest.last_logical_time==3);
+    assert(dest.last_end_ns>=dest.last_begin_ns && dest.last_callback_ok && !dest.last_overdue);
+    assert(dest.last_budget_ns==0 && dest.last_queue_depth==1);
+    assert(e.submit(1,1,{4,4,1,2,4})==Result::ok && e.submit(3,4,{4,1,3,2,7})==Result::ok);
+    assert(e.reset()==Result::ok && e.provider_stats(1,stats)==Result::ok && stats.cancelled==2 && !stats.pending);
+    assert(e.provider_stats(3,stats)==Result::ok && stats.cancelled==1 && !stats.pending);
+    assert(e.submit(1,1,{1,1,1,2,9,2})==Result::ok);
+    assert(e.submit(2,2,{1,1,2,1,8,2})==Result::ok);
+    assert(e.submit(3,4,{2,1,3,1,7,2})==Result::ok);
+    assert(e.seal(1,2,2)==Result::ok && e.seal(2,2,2)==Result::ok && e.seal(3,2,2)==Result::ok);
+    child.fail_receive=true;
+    assert(e.advance(2)==Result::fault && e.health().time==0 && e.health().queued==1);
+    assert(e.provider_stats(1,stats)==Result::ok && stats.delivered==3 && !stats.pending);
+    assert(e.provider_stats(2,stats)==Result::ok && stats.uncertain==1 && !stats.pending);
+    QueueEvidence q{};
+    assert(e.queue_evidence(1,q)==Result::ok && q.admitted==5 && q.committed==2 && q.cancelled==2 && q.unresolved==1 && q.full==1 && !q.queued);
+    assert(e.queue_evidence(0,q)==Result::ok && q.admitted==8 && q.committed==2 && q.cancelled==3 && q.unresolved==2 && q.queued==1 && q.high_water==3);
+    assert(e.queue_evidence(99,q)==Result::unavailable && q.admitted==8);
+    child.fail_cleanup=true;
+    assert(e.shutdown()==Result::fault && parent.live && child.live && !independent.live);
+    assert(e.provider_stats(3,stats)==Result::ok && stats.cancelled==2 && !stats.pending);
+    child.fail_cleanup=false;
+    assert(e.shutdown()==Result::ok && !parent.live && !child.live && e.health().epoch==3);
+    assert(e.queue_evidence(0,q)==Result::ok && q.admitted==8 && q.committed==2 && q.cancelled==4 && q.unresolved==2 && !q.queued && q.high_water==3);
+}
 int zarc_execution_teardown_test();
-#endif
 int main() {
+    assert(zarc_execution_teardown_test()==0);
+    test_queue_lifecycle();
     Peer a,b,c;
     Execution e({2,3,3});
     assert(e.add(2,2,b)==Result::ok);
@@ -102,16 +168,27 @@ int main() {
     Execution cyclic({2,3,3});
     assert(cyclic.add(1,1,child,&dep,1)==Result::ok && cyclic.add(2,2,parent,&cycle,1)==Result::ok);
     assert(cyclic.start()==Result::conflict && cursor==4);
-    Execution timed({1,3,1,false,100000000});
-    assert(timed.add(1,1,other)==Result::ok && timed.start()==Result::ok);
+    Execution timed({1,3,1});
+    assert(timed.add(1,1,other)==Result::ok);
+    assert(timed.set_callback_budget(2,100000000)==Result::invalid);
+    assert(timed.set_callback_budget(1,0)==Result::invalid);
+    assert(timed.set_callback_budget(1,100000000)==Result::ok && timed.start()==Result::ok);
+    assert(timed.set_callback_budget(1,1)==Result::conflict);
     other.slow=true;
     assert(timed.advance(1)==Result::fault && timed.health().time==0);
     assert(timed.health().deadline_misses==1 && timed.health().max_callback_ns>=100000000);
+    ProviderStats measured{};
+    assert(timed.provider_stats(1,measured)==Result::ok && measured.last_kind==CallbackKind::step);
+    assert(measured.last_overdue && measured.last_callback_ok && measured.deadline_misses==1);
+    assert(measured.last_budget_ns==100000000 && measured.max_callback_ns>=measured.last_budget_ns);
+    assert(measured.last_end_ns-measured.last_begin_ns>=100000000 && measured.last_logical_time==1);
+    assert(measured.last_budget_ns==100000000 && measured.last_queue_depth==0);
     other.slow=false; assert(timed.shutdown()==Result::ok);
     Peer watched;
     std::atomic<bool> release{false}; watched.gate=&release;
-    Execution monitor({1,3,1,false,100000000});
-    assert(monitor.add(1,1,watched)==Result::ok && monitor.start()==Result::ok);
+    Execution monitor({1,3,1});
+    assert(monitor.add(1,1,watched)==Result::ok);
+    assert(monitor.set_callback_budget(1,100000000)==Result::ok && monitor.start()==Result::ok);
     std::thread worker([&]{assert(monitor.advance(1)==Result::fault);});
     const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(2);
     bool overdue=false;
@@ -154,67 +231,4 @@ int main() {
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
-    // A provider with a lower ID must still advance after its prerequisite.
-    struct Ordered : Peer {
-        Peer* prerequisite{};
-        bool step(std::uint64_t t) noexcept override {
-            return prerequisite->time==t && Peer::step(t);
-        }
-    } ordered;
-    Peer prerequisite; ordered.prerequisite=&prerequisite;
-    Execution order({2,3,3});
-    assert(order.add(1,1,ordered,&dep,1)==Result::ok);
-    assert(order.add(2,2,prerequisite)==Result::ok && order.start()==Result::ok);
-    assert(order.advance(1)==Result::ok);
-    assert(order.submit(1,1,{2,1,1,2,1})==Result::ok);
-    ordered.bad=true;
-    assert(order.advance(2)==Result::fault);
-    assert(order.shutdown()==Result::fault && prerequisite.live);
-    ordered.bad=false;
-    assert(order.shutdown()==Result::ok && !prerequisite.live);
-    QueueUsage usage{};
-    assert(order.queue_usage(1,usage)==Result::ok && usage.pending==0 && usage.cancelled==0 && usage.unresolved==1);
-
-    // Failed dependent cleanup must retain its providers until a retry.
-    struct CleanupPeer : Peer {
-        bool refuse_stop{}, refuse_init{};
-        unsigned stop_calls{};
-        bool initialize() noexcept override { live=true; return !refuse_init; }
-        bool shutdown() noexcept override {
-            ++stop_calls;
-            if (refuse_stop) return false;
-            return Peer::shutdown();
-        }
-    };
-    for (bool startup_failure : {false,true}) {
-        CleanupPeer leaf,middle,root,independent;
-        Execution cleanup({4,4,15});
-        const std::uint32_t middle_id=2,root_id=3;
-        assert(cleanup.add(1,1,leaf,&middle_id,1)==Result::ok);
-        assert(cleanup.add(2,2,middle,&root_id,1)==Result::ok);
-        assert(cleanup.add(3,4,root)==Result::ok);
-        assert(cleanup.add(4,8,independent)==Result::ok);
-        leaf.refuse_init=startup_failure;
-        if (startup_failure) {
-            leaf.refuse_stop=true;
-            assert(cleanup.start()==Result::fault);
-        } else {
-            assert(cleanup.start()==Result::ok);
-            leaf.refuse_stop=true;
-            assert(cleanup.shutdown()==Result::fault);
-        }
-        assert(leaf.stop_calls==1 && leaf.live);
-        assert(middle.stop_calls==0 && middle.live && root.stop_calls==0 && root.live);
-        assert(!independent.live && independent.stop_calls==1);
-        assert(cleanup.health().state==State::fault && !cleanup.available(3));
-        leaf.refuse_stop=false;
-        assert(cleanup.shutdown()==Result::ok);
-        assert(!leaf.live && !middle.live && !root.live && !independent.live);
-        assert(leaf.stop_calls==2 && middle.stop_calls==1 && root.stop_calls==1 && independent.stop_calls==1);
-        leaf.refuse_init=false;
-        assert(cleanup.start()==Result::ok && cleanup.shutdown()==Result::ok);
-    }
-#ifdef ZARC_TEARDOWN_INTEGRATED
-    if (zarc_execution_teardown_test()) return 1;
-#endif
 }

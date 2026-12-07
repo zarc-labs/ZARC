@@ -70,6 +70,64 @@ enum zarc_result zarc_admit(struct zarc_link *l,const struct zarc_request *r,
     l->last_id=r->id;l->retained=*r;l->retained_valid=true;
     return ZARC_OK;
 }
+enum zarc_result zarc_invocation_close(struct zarc_invocation *v)
+{
+    if (!v) return ZARC_INVALID;
+    if (v->busy) return ZARC_CONFLICT;
+    zarc_link_close(&v->link);
+    v->retained=(struct zarc_invocation_result){0};
+    v->principal=0; v->context=NULL; v->clock_ms=NULL;
+    v->authorize=NULL; v->handle=NULL;
+    return ZARC_OK;
+}
+enum zarc_result zarc_invocation_open(struct zarc_invocation *v,uint32_t session,
+    uint32_t principal,uint32_t limit,void *context,uint32_t (*clock_ms)(void *),
+    bool (*authorize)(void *,uint32_t,const struct zarc_request *),
+    enum zarc_result (*handle)(void *,const struct zarc_request *))
+{
+    if (!v || !session || !principal || !clock_ms || !authorize || !handle) return ZARC_INVALID;
+    if (v->busy || v->link.available || session<=v->last_session) return ZARC_CONFLICT;
+    v->busy=true;
+    v->last_clock=clock_ms(context);
+    v->last_session=session; v->principal=principal; v->handler_limit_ms=limit;
+    v->context=context; v->clock_ms=clock_ms; v->authorize=authorize; v->handle=handle;
+    v->retained=(struct zarc_invocation_result){0};
+    zarc_link_open(&v->link,session); v->busy=false;
+    return ZARC_OK;
+}
+enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request *r,
+    struct zarc_invocation_result *out)
+{
+    if (!v || !out) return ZARC_INVALID;
+    *out=(struct zarc_invocation_result){0};
+    if (v->busy) return ZARC_CONFLICT;
+    enum zarc_result result=fields(r);
+    if (result!=ZARC_OK) return result;
+    if (!v->link.available || r->session!=v->link.session) return ZARC_UNAVAILABLE;
+    if (r->principal!=v->principal) return ZARC_DENIED;
+    v->busy=true;
+    bool allowed=v->authorize(v->context,v->principal,r), repeat=false;
+    uint32_t now=v->clock_ms(v->context);
+    if (now<v->last_clock) {
+        v->busy=false; zarc_invocation_close(v); return ZARC_UNAVAILABLE;
+    }
+    v->last_clock=now;
+    result=zarc_admit(&v->link,r,v->principal,allowed,now,&repeat);
+    if (result!=ZARC_OK) { v->busy=false; return result; }
+    if (repeat) { *out=v->retained; out->repeat=true; v->busy=false; return ZARC_OK; }
+    enum zarc_result effect=v->handle(v->context,r);
+    uint32_t end=v->clock_ms(v->context);
+    struct zarc_invocation_result record={.outcome=ZARC_UNKNOWN,.begin_ms=now,.end_ms=end};
+    if (effect>=ZARC_OK && effect<=ZARC_UNKNOWN) {
+        record.outcome=effect; record.outcome_valid=effect!=ZARC_UNKNOWN;
+    }
+    record.timing_valid=end>=now;
+    record.deadline_missed=record.timing_valid && v->handler_limit_ms && end-now>v->handler_limit_ms;
+    *out=record; v->busy=false;
+    if (!record.timing_valid) { zarc_invocation_close(v); return ZARC_OK; }
+    v->last_clock=end; v->retained=record;
+    return ZARC_OK;
+}
 enum zarc_result zarc_reconcile(const struct zarc_observation *o,uint32_t epoch,uint32_t prev)
 {
     if (!o || !o->valid || o->measured_value>100 || !epoch || o->epoch!=epoch)

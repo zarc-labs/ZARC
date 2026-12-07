@@ -71,7 +71,7 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 ## 5. Known limitations carried into detailed design
 
 - Development SIL runtime and host feasibility evidence exists (ARC-022 addendum); approved physical workload timing and full-system footprint remain unmeasured (RISK-001/002).
-- ICD content is planned, not authored (INT-001..028 are contracts-in-principle).
+- All 28 [draft ICD candidates](../../design/engineering-services/interface-control-documents.md) have been authored for INT-001..028. Selected schema editions, numerical bounds, authority decisions, independent peer verification and approval remain open; the records are DRAFT_CANDIDATE with acceptance NOT RUN, not frozen contracts.
 - Diagnostic, attestation, policy-gate and schema-language choices remain open (CR-003/005/007/008/016/017).
 - Commercial case is untested (RISK-007).
 - The package was prepared with AI assistance under ZARC-ENG-023/024 and ZARC-VER-019 controls; human review is mandatory before any use.

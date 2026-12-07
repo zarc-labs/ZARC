@@ -15,6 +15,13 @@ static bool ready(const struct zarc_native_app *r,uint32_t source,uint32_t desti
         if (r->routes[i].source==source && r->routes[i].destination==destination && r->routes[i].resource==resource) return true;
     return false;
 }
+/* A clock callback is a platform operation, not a resource owner. */
+static uint32_t sample_clock(struct zarc_native_app *r)
+{
+    r->busy=true; r->active=0;
+    const uint32_t now=r->clock_ms(r->platform);
+    r->busy=false; return now;
+}
 void zarc_native_request_close(struct zarc_native_request_link *l)
 {
     if (!l || (l->runtime && l->runtime->busy)) return;
@@ -28,6 +35,7 @@ enum zarc_result zarc_native_request_open(struct zarc_native_request_link *l,str
     if (!ready(r,source,destination,resource)) return ZARC_DENIED;
     l->runtime=r; l->last_session=session; l->epoch=r->epoch; l->principal=principal;
     l->source=source; l->destination=destination; l->resource=resource; l->context=context; l->handler=handler;
+    l->last_clock=sample_clock(r);
     memset(&l->result,0,sizeof l->result); zarc_link_open(&l->admission,session); return ZARC_OK;
 }
 enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,uint32_t principal,bool authorized,const uint8_t *wire,size_t n,struct zarc_native_request_outcome *out)
@@ -40,7 +48,11 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
     if (!ready(r,l->source,l->destination,l->resource)) return ZARC_UNAVAILABLE;
     struct zarc_request request={0}; enum zarc_result status=zarc_decode(wire,n,&request);
     if (status!=ZARC_OK) return status;
-    const uint32_t begin=r->clock_ms(r->platform);
+    const uint32_t begin=sample_clock(r);
+    if (begin<l->last_clock) {
+        zarc_link_close(&l->admission); return ZARC_UNAVAILABLE;
+    }
+    l->last_clock=begin;
     bool repeat=false;
     status=zarc_admit(&l->admission,&request,principal,authorized,begin,&repeat);
     if (status!=ZARC_OK) return status;
@@ -50,8 +62,9 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
     }
     r->busy=true; r->active=l->destination;
     const enum zarc_result actual=l->handler(l->context,&request);
+    r->active=0;
     const uint32_t end=r->clock_ms(r->platform);
-    r->busy=false; r->active=0;
+    r->busy=false;
     /* A late or non-monotonic completion is ambiguous, not a reversed effect.
      * Retain the handler's report separately; never execute the same intent twice. */
     const bool known=actual>=ZARC_OK && actual<=ZARC_UNKNOWN;
@@ -59,6 +72,7 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
     l->result=(struct zarc_native_request_outcome){known?actual:ZARC_UNKNOWN,verdict,l->epoch,request.id,begin,end,true};
     *out=l->result;
     if (end<begin) { zarc_link_close(&l->admission); }
+    else l->last_clock=end;
     return verdict;
 }
 

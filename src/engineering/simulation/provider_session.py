@@ -5,10 +5,24 @@ from pathlib import Path
 
 
 CAPABILITIES = {
-    "functional": {"clock": "LOGICAL_TICK", "step": True, "stimulus": True, "batch": False},
-    "recorded": {"clock": "LOGICAL_SEQUENCE", "step": True, "stimulus": False, "batch": False},
-    "renode-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
-    "qemu-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
+    "functional": {"clock": "LOGICAL_TICK", "step": True, "stimulus": True, "batch": False,
+                   "observation_origin": "FUNCTIONAL_MODEL", "fidelity": "logical peripheral values",
+                   "device_coverage": ["gpio", "adc", "dac", "pwm", "timer"],
+                   "limitations": ["no CPU or firmware execution", "no physical or synchronized time"]},
+    "recorded": {"clock": "LOGICAL_SEQUENCE", "step": True, "stimulus": False, "batch": False,
+                 "observation_origin": "RECORDED_REPLAY", "fidelity": "recorded logical observations",
+                 "device_coverage": ["four-role vehicle fixture", "button state", "commanded duty"],
+                 "limitations": ["no live execution or stimulus", "no physical or synchronized time"]},
+    "renode-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True,
+                      "observation_origin": "NATIVE_BATCH", "fidelity": "native firmware fixture",
+                      "device_coverage": ["four-role vehicle fixture", "button state", "commanded duty"],
+                      "limitations": ["no live control through this facade", "no physical timing",
+                                      "no cross-provider synchronization", "PWM command not physical measurement"]},
+    "qemu-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True,
+                    "observation_origin": "NATIVE_BATCH", "fidelity": "native firmware logical fixture",
+                    "device_coverage": ["qemu_cortex_m3", "qemu_riscv32", "button and duty logic"],
+                    "limitations": ["no live control through this facade", "no hardware peripheral equivalence",
+                                    "no physical timing or cross-provider synchronization"]},
 }
 
 
@@ -117,12 +131,16 @@ class ProviderSession:
             else:
                 from engineering.services.planner import NativeRenodeProvider, execute_native
                 result = execute_native(NativeRenodeProvider(), **self._batch_config)
-        except Exception:
+            require(type(result) is dict and result.get("acceptance") == "NOT RUN",
+                    "invalid native batch report or unsupported acceptance claim")
+            self._report = deepcopy(result)
+            self._batch_state = "COMPLETED"
+            return self.observe()
+        except BaseException:
+            # Preserve a recoverable state even if report retention or an interrupt fails.
+            self._report = None
             self._batch_state = "FAILED"
             raise
-        self._report = deepcopy(result)
-        self._batch_state = "COMPLETED"
-        return self.observe()
 
     def observe(self):
         raw = self._session.observe() if self._session is not None else None

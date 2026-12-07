@@ -71,6 +71,9 @@ int zarc_exec_discover(zarc_exec *e,uint32_t id,zarc_exec_provider_info *out) {
     if (result==zarc::Result::ok) *out={info.id,info.capabilities,info.abi,info.resources,info.queue_limit,info.available?1:0};
     return status(result);
 }
+int zarc_exec_set_callback_budget(zarc_exec *e,uint32_t provider,uint64_t budget_ns) {
+    return e?status(e->execution.set_callback_budget(provider,budget_ns)):ZARC_EXEC_INVALID;
+}
 int zarc_exec_start(zarc_exec *e) { return e?status(e->execution.start()):ZARC_EXEC_INVALID; }
 int zarc_exec_submit(zarc_exec *e,uint32_t source,uint64_t resource,const zarc_exec_message *m) {
     return e&&m?status(e->execution.submit(source,resource,native(*m))):ZARC_EXEC_INVALID;
@@ -85,6 +88,23 @@ int zarc_exec_seal(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t t) {
     return e?status(e->execution.seal(source,epoch,t)):ZARC_EXEC_INVALID;
 }
 int zarc_exec_step(zarc_exec *e,uint64_t t) { return e?status(e->execution.advance(t)):ZARC_EXEC_INVALID; }
+int zarc_exec_cancel(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t sequence) {
+    return e?status(e->execution.cancel(source,epoch,sequence)):ZARC_EXEC_INVALID;
+}
+int zarc_exec_provider_stats_read(zarc_exec *e,uint32_t id,zarc_exec_provider_stats *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::ProviderStats s{}; const auto result=e->execution.provider_stats(id,s);
+    if (result==zarc::Result::ok) *out={s.pending,s.high_water,s.accepted,s.delivered,s.cancelled,s.uncertain,s.saturated,
+        s.callbacks,s.deadline_misses,s.last_begin_ns,s.last_end_ns,s.last_logical_time,s.last_epoch,
+        static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0,s.last_budget_ns,s.last_queue_depth,s.max_callback_ns};
+    return status(result);
+}
+int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::QueueEvidence q{}; const auto result=e->execution.queue_evidence(source,q);
+    if (result==zarc::Result::ok) *out={q.admitted,q.committed,q.cancelled,q.unresolved,q.full,q.queued,q.high_water};
+    return status(result);
+}
 int zarc_exec_reset(zarc_exec *e) { return e?status(e->execution.reset()):ZARC_EXEC_INVALID; }
 int zarc_exec_shutdown(zarc_exec *e) { return e?status(e->execution.shutdown()):ZARC_EXEC_INVALID; }
 int zarc_exec_health_read(zarc_exec *e,zarc_exec_health *out) {
@@ -100,21 +120,4 @@ int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     *out={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
     return ZARC_EXEC_OK;
 }
-int zarc_exec_cancel(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t sequence) {
-    return e?status(e->execution.cancel(source,epoch,sequence)):ZARC_EXEC_INVALID;
-}
-int zarc_exec_queue_usage_read(zarc_exec *e,uint32_t source,zarc_exec_queue_usage *out) {
-    if (!e || !out) return ZARC_EXEC_INVALID;
-    zarc::QueueUsage value{}; const auto result=e->execution.queue_usage(source,value);
-    if (result==zarc::Result::ok) *out={value.pending,value.limit,value.high_water,value.cancelled,value.unresolved};
-    return status(result);
-}
-int zarc_exec_callback_sample_read(zarc_exec *e,uint32_t id,zarc_exec_callback_sample *out) {
-    if (!e || !out) return ZARC_EXEC_INVALID;
-    zarc::CallbackSample value{}; const auto result=e->execution.callback_sample(id,value);
-    if (result==zarc::Result::ok) *out={value.epoch,value.logical_time,value.start_ns,value.end_ns,value.budget_ns,
-        value.queue_depth,static_cast<int>(value.kind),value.handler_ok?1:0,value.overdue?1:0};
-    return status(result);
-}
-
 }

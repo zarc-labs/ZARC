@@ -3,7 +3,52 @@
 #include <cassert>
 using S=zarc::LinkSession;
 using R=S::Status;
+static void test_timed_link() {
+    S s({2,1,2,5,10},{1,0,2});
+    S::Outcome result{99,99}; S::Event event{99,99};
+    assert(s.connect({1,0,2},100)==R::ok);
+    auto e=s.epoch();
+    assert(s.begin_snapshot_at(e,100)==R::ok);
+    assert(s.event_at(e,101,{2,20})==R::ok && s.event_at(e,101,{3,30})==R::ok);
+    assert(s.event_at(e,101,{4,40})==R::busy);
+    assert(s.observe_at(e,101,event)==R::unknown && event.value==99);
+    assert(s.begin_snapshot_at(e,102)==R::ok && s.snapshot_at(e,102,{3,30})==R::unknown);
+    assert(s.snapshot_at(e,102,{4,40})==R::ok && s.observe_at(e,102,event)==R::ok && event.value==40);
+    assert(s.submit_until(e,1,102,102)==R::invalid);
+    assert(s.submit_until(e,1,102,104)==R::ok && s.submit_until(e,2,102,200)==R::ok);
+    assert(s.submit_until(e,3,102,105)==R::busy);
+    assert(s.cancel_at(e,2,103)==R::ok && s.complete_at(e,103,{2,20})==R::unknown);
+    assert(s.complete_at(e,104,{1,10})==R::unknown); // explicit deadline, not caller's late outcome
+    assert(s.submit_until(e,3,104,200)==R::ok && s.complete_at(e,105,{3,30})==R::ok);
+    assert(s.submit_until(e,4,105,200)==R::ok && s.complete_at(e,106,{4,40})==R::ok);
+    assert(s.outcome_at(e,106,3,result)==R::unknown && result.value==99);
+    assert(s.outcome_at(e,106,4,result)==R::ok && result.value==40);
+    assert(s.submit_until(e,5,106,200)==R::ok);
+    auto m=s.metrics();
+    assert(m.pending==1 && m.retained==1 && !m.buffered && m.pending_high_water==2 && m.retained_high_water==1 && m.buffered_high_water==2);
+    assert(m.expired==1 && m.cancelled==1 && m.evicted==1 && m.saturated==2 && m.lost_events==1 && m.discarded_events==2);
+    assert(s.connect({1,0,2},109)==R::conflict);
+    assert(s.connect({1,0,2},110)==R::ok && s.epoch()!=e); // reconnect exactly at timeout
+    assert(s.metrics().disconnected_pending==1);
+    assert(s.heartbeat(e,999)==R::unavailable); // stale epoch cannot expire the new link
+    assert(s.close(e)==R::unavailable && s.available());
+    assert(s.available() && s.submit_until(s.epoch(),1,110,115)==R::ok);
+    assert(s.heartbeat(s.epoch(),119)==R::ok);
+    assert(s.complete_at(s.epoch(),119,{1,123})==R::unknown);
+    assert(s.metrics().expired==2);
+    assert(s.observe_at(s.epoch(),119,event)==R::unknown);
+    assert(s.begin_snapshot_at(s.epoch(),119)==R::ok && s.snapshot_at(s.epoch(),119,{1,1})==R::ok);
+    assert(s.observe_at(s.epoch(),129,event)==R::unavailable && !s.available());
+    S edge({1,1,1,5,10},{1,0,0});
+    const auto max=std::numeric_limits<std::uint64_t>::max();
+    assert(edge.connect({1,0,0},max-1)==R::ok);
+    assert(edge.submit(edge.epoch(),1)==R::invalid);
+    assert(edge.submit_until(edge.epoch(),1,max-1,max)==R::ok);
+    assert(edge.complete_at(edge.epoch(),max,{1,1})==R::unknown);
+    assert(edge.close(edge.epoch())==R::ok && !edge.available());
+}
 int main() {
+    test_timed_link();
     S s({2,1,2,3,10},{1,1,4});
     assert(s.configured());
     assert(s.connect({2,0,9},0)==R::invalid);
@@ -38,32 +83,59 @@ int main() {
     assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));
     assert(s.begin_snapshot(s.epoch())==R::ok && s.snapshot(s.epoch(),{5,5})==R::ok && s.observe(v));
     assert(s.tick(19)==R::invalid); s.close(); assert(!s.observe(v));
-    // A previous connection cannot advance the new connection's clock or expire work.
-    S stale({2,2,2,5,10},{1,0,1});
-    assert(stale.connect({1,0,1},0)==R::ok);
-    const auto old=stale.epoch(); stale.close();
-    assert(stale.connect({1,0,1},1)==R::ok);
-    const auto fresh=stale.epoch();
-    assert(stale.submit(fresh,1)==R::ok);
-    assert(stale.heartbeat(old,11)==R::unavailable);
-    assert(stale.available() && stale.complete(fresh,{1,42})==R::ok);
-    assert(stale.tick(11)==R::ok && !stale.available());
-
-    // Snapshot and a buffered event at the same generation must agree.
-    S conflict({2,2,2,5,10},{1,0,1});
-    assert(conflict.connect({1,0,1},0)==R::ok);
-    const auto ce=conflict.epoch();
-    assert(conflict.begin_snapshot(ce)==R::ok);
-    assert(conflict.event(ce,{7,70})==R::ok);
-    assert(conflict.snapshot(ce,{7,71})==R::conflict && !conflict.observe(v));
-    assert(conflict.begin_snapshot(ce)==R::ok);
-    assert(conflict.snapshot(ce,{6,60})==R::unknown && !conflict.observe(v));
-    assert(conflict.snapshot(ce,{7,70})==R::ok && conflict.observe(v) && v.value==70);
-
     S bad({0,1,1,1,1},{1,0,0}); assert(!bad.configured());
     for (unsigned i=0;i<100000;++i) {
         assert(s.connect({1,0,4},20+i)==R::ok);
         assert(s.submit(s.epoch(),1)==R::ok && s.complete(s.epoch(),{1,i})==R::ok);
         assert(s.outcome(s.epoch(),1,o)==R::ok && o.value==i); s.close();
     }
+    // Delayed callbacks from a previous connection cannot age the live link.
+    S delayed({2,2,2,3,10},{1,0,1});
+    assert(delayed.connect({1,0,1},0)==R::ok);
+    const auto old=delayed.epoch(); delayed.close();
+    assert(delayed.connect({1,0,1},1)==R::ok);
+    const auto live=delayed.epoch();
+    assert(delayed.begin_snapshot(live)==R::ok);
+    assert(delayed.snapshot(live,{1,42})==R::ok);
+    assert(delayed.submit(live,1)==R::ok && delayed.submit(live,2)==R::ok);
+    assert(delayed.complete(live,{1,17})==R::ok);
+    assert(delayed.heartbeat(old,100)==R::unavailable);
+    assert(delayed.available() && delayed.observe(v) && v.value==42);
+    assert(delayed.outcome(live,1,o)==R::ok && o.value==17);
+    assert(delayed.complete(live,{2,18})==R::ok);
+    assert(delayed.heartbeat(live,2)==R::ok);
+    assert(delayed.heartbeat(live,12)==R::unavailable && !delayed.available());
+
+    // Snapshot and event must agree when they name the same generation.
+    S reconcile({2,2,2,3,10},{1,0,1});
+    assert(reconcile.connect({1,0,1},0)==R::ok);
+    const auto re=reconcile.epoch();
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.event(re,{10,100})==R::ok);
+    assert(reconcile.snapshot(re,{10,101})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{10,100})==R::unknown && !reconcile.observe(v));
+    assert(reconcile.snapshot(re,{11,101})==R::ok && reconcile.observe(v));
+    assert(reconcile.event(re,{11,101})==R::ok && reconcile.observe(v));
+    assert(reconcile.event(re,{11,102})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{12,102})==R::ok && reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{12,103})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.event(re,{13,103})==R::ok);
+    assert(reconcile.event(re,{13,103})==R::ok);
+    assert(reconcile.event(re,{13,104})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{14,104})==R::ok && reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{UINT64_MAX,105})==R::ok);
+    assert(reconcile.event(re,{UINT64_MAX,106})==R::conflict);
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{UINT64_MAX,105})==R::unknown);
+    reconcile.close();
+    assert(reconcile.connect({1,0,1},1)==R::ok);
+    assert(reconcile.begin_snapshot(reconcile.epoch())==R::ok);
+    assert(reconcile.snapshot(reconcile.epoch(),{1,1})==R::ok);
+
 }

@@ -46,17 +46,6 @@ struct ProviderInfo {
     std::size_t queue_limit{};
     bool available{};
 };
-enum class CallbackKind { configure, initialize, step, receive, reset, shutdown };
-struct CallbackSample {
-    CallbackKind kind{};
-    std::uint64_t epoch{}, logical_time{}, start_ns{}, end_ns{}, budget_ns{};
-    std::size_t queue_depth{};
-    bool handler_ok{}, overdue{}, valid{};
-};
-struct QueueUsage {
-    std::size_t pending{}, limit{}, high_water{};
-    std::uint64_t cancelled{}, unresolved{};
-};
 struct Health {
     State state{State::stopped};
     std::uint64_t time{}, grants{}, rejected{};
@@ -65,17 +54,38 @@ struct Health {
     bool busy{}, callback_active{}, callback_overdue{};
     std::uint64_t active_callback_ns{};
 };
+// Source queue accounting is cumulative across epochs. The last callback is
+// measured in host monotonic nanoseconds relative to this object's creation;
+// logical_time is the separate logical grant, never a wall-clock timestamp.
+enum class CallbackKind { none, configure, initialize, receive, step, reset, shutdown };
+struct ProviderStats {
+    std::size_t pending{}, high_water{};
+    std::uint64_t accepted{}, delivered{}, cancelled{}, uncertain{}, saturated{};
+    std::uint64_t callbacks{}, deadline_misses{}, last_begin_ns{}, last_end_ns{}, last_logical_time{}, last_epoch{};
+    CallbackKind last_kind{CallbackKind::none};
+    bool last_callback_ok{}, last_overdue{};
+    std::uint64_t last_budget_ns{};
+    std::size_t last_queue_depth{};
+    std::uint64_t max_callback_ns{};
+};
+// Lifetime grant-level disposition, separate from individual handler results.
+// A partially failed grant cannot certify earlier handler acknowledgments as
+// committed. Work never dispatched is cancelled only on explicit removal.
+struct QueueEvidence {
+    std::uint64_t admitted{}, committed{}, cancelled{}, unresolved{}, full{};
+    std::size_t queued{}, high_water{};
+};
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
     struct Slot {
         std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{};
         std::uint64_t sealed{};
         std::array<std::uint32_t,max_providers> dependencies{};
-        std::size_t dependency_count{}, max_pending{}, high_water{};
-        std::uint64_t cancelled{}, unresolved{};
-        CallbackSample sample{};
+        std::size_t dependency_count{}, max_pending{};
         bool attempted{};
         std::uint32_t capabilities{};
+        ProviderStats stats{};
+        std::uint64_t committed{}, unresolved_grant{}, callback_budget_ns{};
     };
     struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
     Limits limits_;
@@ -86,7 +96,9 @@ class Execution final {
     std::array<Slot, max_providers> slots_{};
     std::array<Message, max_messages> queue_{};
     Health health_{};
-    const std::chrono::steady_clock::time_point origin_{std::chrono::steady_clock::now()};
+    std::size_t lifetime_high_water_{};
+    std::uint64_t active_budget_ns_{};
+    const std::chrono::steady_clock::time_point created_=std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point callback_started_{};
     std::array<std::size_t,max_providers> order_{};
     std::size_t order_count_{};
@@ -114,23 +126,11 @@ class Execution final {
                         ready=false; break;
                     }
                 }
-                if (ready) { resolved[i]=true; order_[order_count_++]=i; progress=true; }
+                if (ready) { resolved[i]=true; order_[order_count_++]=i; progress=true; break; }
             }
             if (!progress) { order_count_=0; return false; }
         }
         return true;
-    }
-    bool has_attempted_dependent(std::uint32_t id) const noexcept {
-        for (std::size_t i=0;i<health_.providers;++i) {
-            const auto& s=slots_[i];
-            if (!s.attempted) continue;
-            for (std::size_t j=0;j<s.dependency_count;++j)
-                if (s.dependencies[j]==id) return true;
-        }
-        return false;
-    }
-    void note_cancel(std::uint32_t source) noexcept {
-        if (auto* s=find(source); s && s->cancelled!=UINT64_MAX) ++s->cancelled;
     }
     Result reject(Result r) noexcept {
         if (health_.rejected != UINT64_MAX) ++health_.rejected;
@@ -142,27 +142,72 @@ class Execution final {
         explicit Operation(bool& flag) : busy(flag) { busy=true; }
         ~Operation() { busy=false; }
     };
-    template<class F> bool invoke(std::unique_lock<std::mutex>& lock, Slot& slot, CallbackKind kind, std::uint64_t logical_time, F callback) {
+    static void count(std::uint64_t& n) noexcept { if (n!=UINT64_MAX) ++n; }
+    bool capabilities_current() const noexcept {
+        for (std::size_t i=0;i<health_.providers;++i)
+            if (slots_[i].p->capabilities()!=slots_[i].capabilities) return false;
+        return true;
+    }
+    template<class F> bool invoke(std::unique_lock<std::mutex>& lock, Slot& slot, CallbackKind kind,
+                                  std::uint64_t logical_time, F callback, bool* completed=nullptr) {
+        active_budget_ns_=slot.callback_budget_ns;
         callback_started_=std::chrono::steady_clock::now();
         health_.callback_active=true;
-        lock.unlock();
         const auto start=callback_started_;
+        const auto queue_depth=health_.queued;
+        lock.unlock();
         const bool ok=callback();
         const auto end=std::chrono::steady_clock::now();
         const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(end-start).count();
         lock.lock();
         health_.callback_active=false;
         const auto ns=static_cast<std::uint64_t>(elapsed);
-        if (health_.callbacks != UINT64_MAX) ++health_.callbacks;
+        count(health_.callbacks);
         if (ns > health_.max_callback_ns) health_.max_callback_ns=ns;
-        const bool overdue=limits_.callback_budget_ns && ns > limits_.callback_budget_ns;
-        const auto relative=[&](auto point){return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(point-origin_).count());};
-        slot.sample={kind,health_.epoch,logical_time,relative(start),relative(end),limits_.callback_budget_ns,health_.queued,ok,overdue,true};
-        if (overdue) {
-            if (health_.deadline_misses != UINT64_MAX) ++health_.deadline_misses;
-            return false;
+        const bool overdue=active_budget_ns_ && ns>active_budget_ns_;
+        auto& stats=slot.stats;
+        count(stats.callbacks);
+        if (ns>stats.max_callback_ns) stats.max_callback_ns=ns;
+        stats.last_begin_ns=static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(start-created_).count());
+        stats.last_end_ns=static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(end-created_).count());
+        stats.last_logical_time=logical_time; stats.last_epoch=health_.epoch; stats.last_kind=kind;
+        stats.last_callback_ok=ok; stats.last_overdue=overdue;
+        stats.last_budget_ns=active_budget_ns_; stats.last_queue_depth=queue_depth;
+        if (overdue) { count(health_.deadline_misses); count(stats.deadline_misses); }
+        if (completed) *completed=ok;
+        return ok && !overdue;
+    }
+    bool cleanup(std::unique_lock<std::mutex>& lock) {
+        bool ok=true;
+        for (std::size_t i=health_.providers;i>0;--i) {
+            const auto index=order_count_==health_.providers?order_[i-1]:i-1;
+            auto& s=slots_[index];
+            if (!s.attempted) continue;
+            bool blocked=false;
+            for (std::size_t j=0;j<health_.providers;++j) {
+                const auto& dep=slots_[j];
+                if (!dep.attempted) continue;
+                for (std::size_t k=0;k<dep.dependency_count;++k)
+                    if (dep.dependencies[k]==s.id) blocked=true;
+            }
+            if (blocked) { ok=false; continue; }
+            bool completed=false;
+            if (!invoke(lock,s,CallbackKind::shutdown,health_.time,[&]{return s.p->shutdown();},&completed)) ok=false;
+            if (completed) s.attempted=false;
         }
         return ok;
+    }
+    void remove_message(std::size_t index) noexcept {
+        auto* source=find(queue_[index].source);
+        --source->stats.pending;
+        for (std::size_t i=index+1;i<health_.queued;++i) queue_[i-1]=queue_[i];
+        --health_.queued;
+    }
+    void cancel_pending() noexcept {
+        while (health_.queued) {
+            count(find(queue_[0].source)->stats.cancelled);
+            remove_message(0);
+        }
     }
     static bool before(const Message& a, const Message& b) noexcept {
         return std::tie(a.time,a.source,a.sequence) < std::tie(b.time,b.source,b.sequence);
@@ -195,6 +240,37 @@ public:
         info={s->id,s->capabilities,1,s->resources,s->max_pending,
               health_.state==State::ready && !health_.busy}; return Result::ok;
     }
+    Result provider_stats(std::uint32_t id,ProviderStats& out) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto* s=find(id);
+        if (!s) return reject(Result::unavailable);
+        out=s->stats; return Result::ok;
+    }
+    // Source 0 aggregates all registered sources. Do not expose a partially
+    // classified grant while an owner callback has temporarily released the lock.
+    Result queue_evidence(std::uint32_t source,QueueEvidence& out) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy) return Result::conflict;
+        QueueEvidence value{};
+        const auto add=[](std::uint64_t& a,std::uint64_t b) {
+            a=b>UINT64_MAX-a?UINT64_MAX:a+b;
+        };
+        for (std::size_t i=0;i<health_.providers;++i) {
+            const auto& slot=slots_[i];
+            if (source && slot.id!=source) continue;
+            const auto& stats=slot.stats;
+            add(value.admitted,stats.accepted);
+            add(value.committed,slot.committed);
+            add(value.cancelled,stats.cancelled);
+            add(value.unresolved,slot.unresolved_grant);
+            add(value.full,stats.saturated);
+            value.queued+=stats.pending;
+            if (source) { value.high_water=stats.high_water; out=value; return Result::ok; }
+        }
+        if (source) return Result::unavailable;
+        value.high_water=lifetime_high_water_;
+        out=value; return Result::ok;
+    }
     // Adapter lifetimes must exceed the execution object and its explicit shutdown.
     Result add(std::uint32_t id, std::uint64_t resources, Provider& p,
                const std::uint32_t* dependencies=nullptr, std::size_t dependency_count=0,
@@ -226,11 +302,21 @@ public:
         while (i && slots_[i-1].id > id) { slots_[i]=slots_[i-1]; --i; }
         slots_[i]=Slot{};
         auto& slot=slots_[i]; slot.id=id; slot.resources=resources; slot.p=&p; slot.capabilities=caps;
+        slot.callback_budget_ns=limits_.callback_budget_ns;
         slot.dependency_count=dependency_count;
         slot.max_pending=max_pending ? max_pending : limits_.messages;
         for (std::size_t j=0;j<dependency_count;++j) slot.dependencies[j]=dependencies[j];
         order_count_=0;
         return Result::ok;
+    }
+    // Caller selects a fixture/provider-specific positive elapsed-time budget.
+    // The global default still applies to providers without an override.
+    Result set_callback_budget(std::uint32_t id,std::uint64_t budget_ns) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy || health_.state!=State::stopped) return reject(Result::conflict);
+        auto* slot=find(id);
+        if (!slot || !budget_ns) return reject(Result::invalid);
+        slot->callback_budget_ns=budget_ns; return Result::ok;
     }
     bool available(std::uint32_t id) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -247,16 +333,14 @@ public:
         if (!valid() || !health_.providers || health_.state != State::stopped)
             return reject(Result::invalid);
         if (!resolve_order()) return reject(Result::conflict);
+        if (!capabilities_current()) return reject(Result::unavailable);
         Operation operation(health_.busy);
         for (std::size_t i=0; i<order_count_; ++i) {
             auto& s=slots_[order_[i]];
             s.attempted=true;
-            if (!invoke(lock,s,CallbackKind::configure,health_.time,[&]{return s.p->configure(s.id,s.resources);}) ||
-                !invoke(lock,s,CallbackKind::initialize,health_.time,[&]{return s.p->initialize();})) {
-                for (std::size_t j=i+1;j>0;--j) {
-                    auto& active=slots_[order_[j-1]];
-                    if (!has_attempted_dependent(active.id) && invoke(lock,active,CallbackKind::shutdown,health_.time,[&]{return active.p->shutdown();})) active.attempted=false;
-                }
+            if (!invoke(lock,s,CallbackKind::configure,0,[&]{return s.p->configure(s.id,s.resources);}) ||
+                !invoke(lock,s,CallbackKind::initialize,0,[&]{return s.p->initialize();})) {
+                cleanup(lock);
                 return fail();
             }
         }
@@ -284,20 +368,20 @@ public:
         if (m.epoch != health_.epoch || m.time <= health_.time ||
             m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
-        if (health_.queued == limits_.messages) return reject(Result::full);
-        std::size_t pending=0;
-        for (std::size_t i=0;i<health_.queued;++i)
-            if (queue_[i].source==source) ++pending;
-        if (pending>=s->max_pending) return reject(Result::full);
+        if (health_.queued == limits_.messages || s->stats.pending>=s->max_pending) {
+            count(s->stats.saturated); return reject(Result::full);
+        }
         std::size_t i=health_.queued++;
         while (i && before(m,queue_[i-1])) { queue_[i]=queue_[i-1]; --i; }
         queue_[i]=m; s->sequence=m.sequence;
-        if (pending+1>s->high_water) s->high_water=pending+1;
+        count(s->stats.accepted); ++s->stats.pending;
+        if (s->stats.pending>s->stats.high_water) s->stats.high_water=s->stats.pending;
         if (health_.queued > health_.high_water) health_.high_water=health_.queued;
+        if (health_.queued > lifetime_high_water_) lifetime_high_water_=health_.queued;
         return Result::ok;
     }
-    // Cancel an admitted but unsealed request. Its sequence stays consumed;
-    // cancellation is not a successful handler outcome or permission to replay.
+    // Cancel only undispatched work before a source seals the timestamp. A
+    // cancelled sequence cannot be reused, and no handler result is fabricated.
     Result cancel(std::uint32_t source,std::uint64_t epoch,std::uint64_t sequence) {
         std::lock_guard<std::mutex> lock(mutex_);
         if (health_.state!=State::ready) return reject(Result::unavailable);
@@ -305,29 +389,12 @@ public:
         auto* s=find(source);
         if (!s) return reject(Result::denied);
         if (epoch!=health_.epoch || !sequence) return reject(Result::invalid);
-        for (std::size_t i=0;i<health_.queued;++i) {
-            if (queue_[i].source!=source || queue_[i].sequence!=sequence) continue;
-            if (queue_[i].time<=s->sealed) return reject(Result::conflict);
-            for (std::size_t j=i+1;j<health_.queued;++j) queue_[j-1]=queue_[j];
-            --health_.queued; note_cancel(source); return Result::ok;
-        }
+        for (std::size_t i=0;i<health_.queued;++i)
+            if (queue_[i].source==source && queue_[i].sequence==sequence) {
+                if (queue_[i].time<=s->sealed) return reject(Result::conflict);
+                count(s->stats.cancelled); remove_message(i); return Result::ok;
+            }
         return reject(Result::unavailable);
-    }
-    Result queue_usage(std::uint32_t source,QueueUsage& out) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        const auto* s=find(source);
-        if (!s) return reject(Result::unavailable);
-        std::size_t pending=0;
-        for (std::size_t i=0;i<health_.queued;++i) if (queue_[i].source==source) ++pending;
-        out={pending,s->max_pending,s->high_water,s->cancelled,s->unresolved}; return Result::ok;
-    }
-    // Latest completed callback per provider; a sample from another epoch is
-    // explicitly historical. The source verdict remains separate from timing.
-    Result callback_sample(std::uint32_t id,CallbackSample& out) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        const auto* s=find(id);
-        if (!s || !s->sample.valid) return reject(Result::unavailable);
-        out=s->sample; return Result::ok;
     }
     // The trusted host binding seals each source through an inclusive logical time.
     Result seal(std::uint32_t source, std::uint64_t epoch, std::uint64_t through) {
@@ -355,15 +422,29 @@ public:
         while (health_.time < target) {
             const auto t=health_.queued && queue_[0].time < target ? queue_[0].time : target;
             if (health_.grants == UINT64_MAX) return fail();
-            for (std::size_t i=0; i<order_count_; ++i)
-                if (!invoke(lock,slots_[order_[i]],CallbackKind::step,t,[&]{return slots_[order_[i]].p->step(t);})) return fail();
-            std::size_t n=0;
-            while (n<health_.queued && queue_[n].time == t) {
-                const auto& m=queue_[n++];
-                if (!invoke(lock,*find(m.destination),CallbackKind::receive,t,[&]{return find(m.destination)->p->receive(m);})) return fail();
+            for (std::size_t i=0; i<order_count_; ++i) {
+                auto& slot=slots_[order_[i]];
+                if (!invoke(lock,slot,CallbackKind::step,t,[&]{return slot.p->step(t);})) return fail();
             }
-            for (std::size_t i=n; i<health_.queued; ++i) queue_[i-n]=queue_[i];
-            health_.queued-=n; health_.time=t; ++health_.grants;
+            std::array<std::size_t,max_providers> attempted{};
+            bool grant_ok=true;
+            while (health_.queued && queue_[0].time==t) {
+                const auto m=queue_[0];
+                auto& destination=*find(m.destination);
+                auto& source=*find(m.source);
+                const bool ok=invoke(lock,destination,CallbackKind::receive,t,[&]{return destination.p->receive(m);});
+                // A failed/late handler may have performed an effect: do not
+                // retain the attempted request as safe-to-replay pending work.
+                if (ok) count(source.stats.delivered); else count(source.stats.uncertain);
+                ++attempted[static_cast<std::size_t>(&source-slots_.data())];
+                remove_message(0);
+                if (!ok) { grant_ok=false; break; }
+            }
+            for (std::size_t i=0;i<health_.providers;++i)
+                for (std::size_t n=0;n<attempted[i];++n)
+                    count(grant_ok?slots_[i].committed:slots_[i].unresolved_grant);
+            if (!grant_ok) return fail();
+            health_.time=t; ++health_.grants;
         }
         return Result::ok;
     }
@@ -372,19 +453,11 @@ public:
     Result shutdown() {
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
-        if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
-        bool ok=true;
-        for (std::size_t i=health_.providers; i>0; --i) {
-            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
-            auto& s=slots_[index];
-            if (!s.attempted) continue;
-            if (has_attempted_dependent(s.id) || !invoke(lock,s,CallbackKind::shutdown,health_.time,[&]{return s.p->shutdown();})) ok=false;
-            else s.attempted=false;
-        }
-        if (!ok) return fail();
-        const bool uncertain=health_.state==State::fault;
-        health_.state=State::stopped; clear_epoch(uncertain); return Result::ok;
+        cancel_pending();
+        const bool ok=cleanup(lock);
+        if (!ok || health_.epoch==UINT64_MAX) return fail();
+        health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
     Result reset() {
         std::unique_lock<std::mutex> lock(mutex_);
@@ -392,12 +465,14 @@ public:
         if (health_.state != State::ready) return reject(Result::unavailable);
         for (std::size_t i=0;i<health_.providers;++i)
             if (!(slots_[i].capabilities&cap_reset)) return reject(Result::unavailable);
-        if (health_.epoch == UINT64_MAX) return fail();
+        if (health_.epoch == UINT64_MAX || !capabilities_current()) return fail();
         Operation operation(health_.busy);
-        bool ok=true;
-        for (std::size_t i=0; i<order_count_; ++i)
-            if (!invoke(lock,slots_[order_[i]],CallbackKind::reset,health_.time,[&]{return slots_[order_[i]].p->reset();})) ok=false;
-        if (!ok) return fail();
+        cancel_pending();
+        for (std::size_t i=0; i<order_count_; ++i) {
+            auto& slot=slots_[order_[i]];
+            if (!invoke(lock,slot,CallbackKind::reset,health_.time,[&]{return slot.p->reset();})) return fail();
+        }
+        if (!capabilities_current()) return fail();
         clear_epoch(); return Result::ok;
     }
     Health health() const {
@@ -407,24 +482,17 @@ public:
             const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
                 std::chrono::steady_clock::now()-callback_started_).count();
             snapshot.active_callback_ns=static_cast<std::uint64_t>(elapsed);
-            snapshot.callback_overdue=limits_.callback_budget_ns &&
-                snapshot.active_callback_ns>limits_.callback_budget_ns;
+            snapshot.callback_overdue=active_budget_ns_ &&
+                snapshot.active_callback_ns>active_budget_ns_;
         }
         return snapshot;
     }
 private:
-    void clear_epoch(bool uncertain=false) noexcept {
-        for (std::size_t i=0;i<health_.queued;++i) {
-            // A failed grant may already have invoked a handler. Do not claim
-            // those uncommitted deliveries were cancelled without effect.
-            if (uncertain) {
-                if (auto* s=find(queue_[i].source); s && s->unresolved!=UINT64_MAX) ++s->unresolved;
-            } else note_cancel(queue_[i].source);
-        }
+    void clear_epoch() noexcept {
         health_.time=0; health_.grants=0; health_.queued=0; health_.high_water=0;
         ++health_.epoch;
         for (std::size_t i=0; i<health_.providers; ++i) {
-            slots_[i].sequence=0; slots_[i].sealed=0; slots_[i].high_water=0;
+            slots_[i].sequence=0; slots_[i].sealed=0;
         }
     }
 };

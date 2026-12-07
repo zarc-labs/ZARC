@@ -69,7 +69,9 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
     require(COMMIT.fullmatch(zephyr_commit) and zephyr_commit == query(
         ["git", "rev-parse", "v4.2.0^{commit}"], zephyr), "Zephyr v4.2.0 required")
     require(not query(["git", "status", "--porcelain"], zephyr), "Zephyr source is not clean")
+    binary_hash = digest(binary)
     version = query([str(binary), "--version"], source_root)
+    require(digest(binary) == binary_hash, "QEMU executable changed during version query")
     require(bool(version) and len(version) <= 8192, "invalid QEMU version response")
     from simulation.renode.lab import run_command
     from .cross_provider import qemu_observations, read_bounded
@@ -84,13 +86,15 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
         build, launch, elf = build_plan(checkout, output, west, binary, board)
         run_command(build, workspace, env, log, 900)
         elf_hash = digest(elf)
+        require(digest(binary) == binary_hash, "QEMU executable changed before launch")
         run_command(launch, checkout, env, log, 60)
+        require(digest(binary) == binary_hash, "QEMU executable changed during execution")
         raw = read_bounded(output / "uart.txt")
         observations = qemu_observations(raw)
         require(digest(elf) == elf_hash, "firmware changed during execution")
         record = {"schema": "zarc.qemu-native-provider/1", "provider": "qemu-arm-native" if board == BOARD else "qemu-riscv32-native",
                   "source_commit": source_commit, "zephyr_commit": zephyr_commit,
-                  "sdk_version": "0.17.2", "qemu_version": version, "qemu_sha256": digest(binary),
+                  "sdk_version": "0.17.2", "qemu_version": version, "qemu_sha256": binary_hash,
                   "board": board, "elf_sha256": elf_hash,
                   "uart_sha256": hashlib.sha256(raw).hexdigest(), "observations": observations,
                   "native_result": "PASS", "acceptance": "NOT RUN",

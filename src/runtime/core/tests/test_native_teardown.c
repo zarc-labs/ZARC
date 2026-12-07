@@ -114,10 +114,11 @@ static int startup_rollback(void)
     f.s[2].fail_start=true; f.s[2].fail_stop=true;
     CHECK(zarc_native_start(&f.rt)==ZARC_UNAVAILABLE);
     CHECK(verify_blocked_chain(&f)==0);
-    CHECK(f.used==5 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==13 && f.log[4]==13);
+    /* Mandatory failed startup attempts cleanup once; retry is explicit. */
+    CHECK(f.used==4 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==13);
     f.s[2].fail_stop=false; f.s[2].fail_start=false;
     CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
-    CHECK(f.used==8 && f.log[5]==13 && f.log[6]==12 && f.log[7]==11);
+    CHECK(f.used==7 && f.log[4]==13 && f.log[5]==12 && f.log[6]==11);
     CHECK(zarc_native_start(&f.rt)==ZARC_OK);
     CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
     return 0;
@@ -126,7 +127,7 @@ static int dispatch_rollback(void)
 {
     struct fixture f={0};
     CHECK(setup(&f)==0 && zarc_native_start(&f.rt)==ZARC_OK);
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.producer="provider"};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=1,.producer="provider"};
     uint8_t wire[72]; size_t n=0; f.now=10;
     CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_OK && f.effects==1);

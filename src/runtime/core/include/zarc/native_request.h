@@ -15,13 +15,20 @@ struct zarc_native_request_link {
     struct zarc_link admission;
     struct zarc_native_app *runtime;
     uint32_t last_session,epoch,principal,source,destination;
+    uint32_t last_clock; /* Local nonwrapping clock, scoped to this session. */
     uint8_t resource;
     void *context;
     enum zarc_result (*handler)(void *,const struct zarc_request *);
     struct zarc_native_request_outcome result;
 };
+#ifdef __cplusplus
+extern "C" {
+#endif
 enum zarc_result zarc_native_request_open(struct zarc_native_request_link *,struct zarc_native_app *,uint32_t,uint32_t,uint32_t,uint32_t,uint8_t,void *,enum zarc_result (*)(void *,const struct zarc_request *));
 void zarc_native_request_close(struct zarc_native_request_link *);
 enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *,uint32_t,bool,const uint8_t *,size_t,struct zarc_native_request_outcome *);
 enum zarc_result zarc_native_request_outcome_read(const struct zarc_native_request_link *,uint32_t,bool,uint32_t,uint32_t,struct zarc_native_request_outcome *);
+#ifdef __cplusplus
+}
+#endif
 #endif

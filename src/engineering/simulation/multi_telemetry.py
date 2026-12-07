@@ -7,9 +7,14 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from .provider import ROLES, VARIANTS, parse_capture, read_capture
+from .provider import ROLES, VARIANTS, capture_mode, parse_capture, read_capture
 
 def stream(capture: Path, variant: str, live: bool, idle_timeout=45):
+    modes = {role: capture_mode(capture / f"{role}.uart", live) for role in ROLES}
+    return _stream(capture, variant, live, idle_timeout, modes)
+
+
+def _stream(capture, variant, live, idle_timeout, modes):
     if variant not in VARIANTS: raise ValueError("unknown scenario variant")
     if capture.is_symlink(): raise ValueError("invalid capture directory")
     if idle_timeout <= 0:
@@ -57,7 +62,7 @@ def stream(capture: Path, variant: str, live: bool, idle_timeout=45):
                 yield {"schema": "zarc.multi-ecu-observation/1", "role": role,
                        "lifecycle": lifecycle, "observation": observation, "variant": variant,
                        "environment": "SIL", "quality": "UNVERIFIED_OBSERVATION",
-                       "mode": "LIVE_CAPTURE" if live else "RECORDED_REPLAY",
+                       "mode": modes[role], "source_authentication": "NOT ASSERTED",
                        "clock_domain": f"{role}.device-uptime",
                        "host_observed_utc": datetime.now(timezone.utc).isoformat(),
                        "acceptance": "NOT RUN", "reverse_authority": False}
@@ -73,7 +78,7 @@ def stream(capture: Path, variant: str, live: bool, idle_timeout=45):
             raise ValueError(f"{role}: capture changed after validation")
         parse_capture(final, role, variant)
 
-PAGE="""<!doctype html><html lang="en"><meta charset="utf-8">
+PAGE=r"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZARC multi-ECU laboratory</title><style>
 :root{color-scheme:dark}body{margin:0;background:#101926;color:#e3eef8;font:15px system-ui}
@@ -92,7 +97,7 @@ h1{font-size:clamp(23px,3vw,34px);margin:0}p{line-height:1.55}.meta{color:#aac2d
 .l1{left:10px}.l2{right:10px}.on{background:#a2ffb5;box-shadow:0 0 25px #55f798}
 #bar{height:12px;background:#365069;border-radius:6px;overflow:hidden}#fill{height:100%;width:0;background:#76d6c6}
 </style><main><header><h1>ZARC multi-ECU engineering bench</h1>
-<p class="meta">Native SIL observations · independent device clock domains · acceptance NOT RUN · no command authority</p>
+<p class="meta">Native SIL observations · independent device clock domains · acceptance NOT RUN · no command authority · producer identity not authenticated</p>
 <p id="status">Connecting to local capture…</p></header>
 <p>Illustrative vehicle visualization of the body's <strong>commanded</strong> lamp and PWM state, not measured physical vehicle state.</p>
 <div class="scene"><div class="car"><div class="roof"></div><div class="wheel w1"></div><div class="wheel w2"></div><div class="wheel w3"></div><div class="wheel w4"></div><div class="lamp l1"></div><div class="lamp l2"></div></div></div>
@@ -112,7 +117,7 @@ function render(role,d){
   if(d.observation)n.observation=d.observation;
   nodes.set(role,n);
   const e=n.observation;
-  document.getElementById(role).textContent=n.lifecycle+(e?'\nsequence '+e.sequence+'\nlocal uptime '+e.device_uptime_ms+' ms\nbutton '+e.button+'\nPWM command '+e.duty+'%':'')+'\n'+d.quality;
+  document.getElementById(role).textContent=n.lifecycle+(e?'\nsequence '+e.sequence+'\nlocal uptime '+e.device_uptime_ms+' ms\nbutton '+e.button+'\nPWM command '+e.duty+'%':'')+'\n'+d.mode+' | '+d.quality;
   if(role==='body'&&e){
     document.querySelectorAll('.lamp').forEach(l=>l.classList.toggle('on',e.button));
     document.getElementById('fill').style.width=e.duty+'%';
@@ -121,11 +126,12 @@ function render(role,d){
 }
 function finish(message){
  source.close();status.textContent=message;
+ roles.forEach(role=>{if(nodes.has(role))document.getElementById(role).textContent+='\nHistorical; live state unavailable';});
  document.querySelectorAll('.lamp').forEach(l=>l.classList.remove('on'));
  document.getElementById('fill').style.width='0%';
  document.getElementById('command').textContent='Last recorded values are historical; live state unavailable';
 }
-source.onmessage=event=>{const d=JSON.parse(event.data);if(roles.includes(d.role)){status.textContent=d.mode+' | '+d.variant+' | '+d.quality;render(d.role,d);}};
+source.onmessage=event=>{const d=JSON.parse(event.data);if(roles.includes(d.role)){status.textContent='Latest row: '+d.mode+' | '+d.variant+' | '+d.quality;render(d.role,d);}};
 source.addEventListener('done',()=>finish('Capture complete; displayed records are historical'));
 source.addEventListener('invalid',event=>finish('Invalid capture: '+JSON.parse(event.data).reason));
 source.onerror=()=>finish('Disconnected; values are stale');
@@ -140,10 +146,11 @@ def handler(capture,variant,live):
                 self.send_header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
                 self.end_headers();self.wfile.write(PAGE.encode())
             elif self.path=="/events":
+                rows = stream(capture, variant, live)
                 self.send_response(200);self.send_header("Content-Type","text/event-stream")
                 self.send_header("Cache-Control","no-store");self.end_headers()
                 try:
-                    for row in stream(capture,variant,live):
+                    for row in rows:
                         self.wfile.write(("data: "+json.dumps(row,separators=(",",":"))+"\n\n").encode())
                         self.wfile.flush()
                     self.wfile.write(b"event: done\ndata: {}\n\n")
