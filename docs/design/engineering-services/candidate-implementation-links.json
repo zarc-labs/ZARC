@@ -645,13 +645,15 @@
       "design": "src/runtime/core/README.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "tools/audit_provider_pair.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/test_provider_pair_audit.py"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open.",
+      "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open. Candidate POSIX GCC/Clang dependency-record audit and compiled host provider-pair fixture are linked; admitted actual target pair, full dependency provenance and acceptance remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -665,6 +667,13 @@
           "selector": "int zarc_core_test(void)",
           "scope": "Same portable C fixture invoked by host and native builds; no full dependency audit (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.test_provider_pair_audit.ProviderPairTest.test_pair_and_changed_generic_bytes",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_vendor_and_missing_source",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_depfile_syntax",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_compiler_transitive_header",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_provider_builds_without_generic_edits"
       ]
     },
     {

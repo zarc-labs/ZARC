@@ -111,3 +111,19 @@ A recomputed analysis HOLD also holds RT-010. This does not establish
 the truth of execution bounds or independently approve the assumptions.
 Calibration and saturation files are byte-checked, not semantically
 certified, and must be inspected by the appropriate reviewer.
+
+## Independent instrument edge reconciliation
+
+The CLI additionally requires --instrument-edges, a normalized independent
+instrument export, and instrument_edges_sha256 in the evidence record.
+Rows are ASCII index,timestamp_ns,event,count with LF terminators. Index
+starts at zero and increases by one per event. BEGIN is the approved
+window start; RELEASE and COMPLETE identify rising markers for the selected
+single outstanding task; END follows the last completion at or after the
+window end. Count must be zero; the END count is the instrument loss total.
+Clock reversals, unpaired edges, overlaps, missing end, sequence errors,
+nonzero loss and digest mismatch refuse the result. The derived pairs must
+exactly match the canonical timing CSV. No instrument model, physical
+pin allocation or calibration is assumed by this parser. The actual device
+export, normalization procedure, marker placement, instrumentation overhead
+and loss reporting must be independently approved and physically verified.
