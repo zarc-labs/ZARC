@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Kernel ISO-TP transport experiment on the existing dedicated vcan only."""
 import socket
+from contextlib import contextmanager
 from struct import pack
 
 from .communication_socketcan import INTERFACE, virtual_interface
@@ -19,8 +20,9 @@ def payload(data):
     return data
 
 
-def exchange():
-    """Exchange fixed synthetic short and segmented data; never configure a bus."""
+@contextmanager
+def open_pair():
+    """Open the fixed fixture peer pair on an explicitly allocated virtual bus."""
     if not hasattr(socket, 'CAN_ISOTP'):
         raise RuntimeError('kernel ISO-TP API unavailable')
     index = virtual_interface()
@@ -34,6 +36,12 @@ def exchange():
             peer.bind((INTERFACE, rx, tx))
         if virtual_interface() != index:
             raise RuntimeError('virtual interface changed')
+        yield left, right, index
+
+
+def exchange():
+    """Exchange fixed synthetic short and segmented data; never configure a bus."""
+    with open_pair() as (left, right, index):
         # Prove a bounded idle receive and then recover on the same socket.
         right.settimeout(.05)
         try:
