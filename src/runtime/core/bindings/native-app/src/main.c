@@ -6,6 +6,7 @@
 #include "zarc/periodic_supervision.h"
 #include "zarc/zephyr_work_buffer.h"
 #include "zarc/zephyr_host_outbox.h"
+#include "zarc_native_configuration.h"
 #define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); return 1; } } while (0)
 struct envelope { uint32_t source,destination; uint8_t resource; size_t length; uint8_t wire[72]; };
 K_MSGQ_DEFINE(events,sizeof(struct envelope),4,_Alignof(struct envelope));
@@ -210,20 +211,28 @@ static int local_during_host_outage(struct zarc_native_observation observation)
 }
 int main(void) {
     CHECK(test_independent_supervision()==0);
-    const struct zarc_native_descriptor source={.id=1,.abi=1,.deadline_ms=1000,.producer="source",.resources=1,.mandatory=true,
+    const struct zarc_native_descriptor source={ZARC_GENERATED_SOURCE_DESCRIPTOR,
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
-    const struct zarc_native_descriptor sink={.id=2,.abi=1,.deadline_ms=1000,.producer="sink",.resources=2,.mandatory=true,
-        .dependency_count=1,.dependencies={1},.context=&sink_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+    const struct zarc_native_descriptor sink={ZARC_GENERATED_SINK_DESCRIPTOR,
+        .context=&sink_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     /* Reuse the existing fixture budget; this is not a product allocation. */
     const struct zarc_native_transition_limits limits[]={
         {source.id,source.deadline_ms,source.deadline_ms,source.deadline_ms,source.deadline_ms},
         {sink.id,sink.deadline_ms,sink.deadline_ms,sink.deadline_ms,sink.deadline_ms}};
     const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
-    CHECK(zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)==ZARC_OK);
-    CHECK(zarc_native_register(&runtime,&sink)==ZARC_OK);
-    CHECK(zarc_native_register(&runtime,&source)==ZARC_OK);
-    CHECK(zarc_native_route_add(&runtime,1,2,0)==ZARC_OK);
-    CHECK(zarc_native_compose(&runtime)==ZARC_OK);
+    const struct zarc_native_selection_entry entries[]={
+        {.descriptor=sink,ZARC_GENERATED_SINK_SELECTION},
+        {.descriptor=source,ZARC_GENERATED_SOURCE_SELECTION}};
+    struct zarc_native_allocation totals={0};
+    /* This fixture's test oracle is tied to these two logical identities. */
+    CHECK(source.id==source_id && sink.id==sink_id && source.resources==1 && sink.resources==2);
+    CHECK(ZARC_GENERATED_COUNT==2 && ZARC_GENERATED_ALLOWED==3 && ZARC_GENERATED_ROUTE_COUNT==1);
+    CHECK(zarc_native_init(&runtime,ZARC_GENERATED_COUNT,ZARC_GENERATED_ALLOWED,NULL,clock_ms,broker)==ZARC_OK);
+    CHECK(zarc_native_select(&runtime,&zarc_generated_target,entries,ZARC_GENERATED_COUNT,
+        zarc_generated_routes,ZARC_GENERATED_ROUTE_COUNT,&totals)==ZARC_OK);
+    printk("ZARC-NATIVE-APP configuration=%s ram=%u flash=%u cpu_permille=%u declared fixture\n",
+        ZARC_GENERATED_CONFIGURATION_SHA256,(unsigned)totals.ram_bytes,
+        (unsigned)totals.flash_bytes,(unsigned)totals.cpu_permille);
     CHECK(zarc_native_queue_init(&dispatch_queue,&runtime,4,4,&policy,&transitions)==ZARC_OK);
     CHECK(zarc_native_start_checked(&runtime,&policy,&transitions)==ZARC_OK && starts==12);
     CHECK(transitions.count==2 && !transitions.omitted && transitions.records[0].service==1 && transitions.records[1].service==2);
