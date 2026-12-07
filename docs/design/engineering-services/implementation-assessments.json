@@ -1243,21 +1243,23 @@
       "requirement": "ZARC shall contain application or service failure so independent allocated functions continue unless an approved dependency requires specified degradation. Containment shall be declared per profile and exercised for timeout, resource exhaustion and restart.",
       "acceptance_criteria": "In an admitted benign isolation fixture, component timeout, resource exhaustion and restart preserve independent function within budget or report allocated degradation. Hardware isolation claims require physical evidence; simulation evidence is labelled separately.",
       "disposition": "PARTIAL",
-      "finding": "zarc_fault marks a service FAULT and iteratively faults READY dependents, while the independent service retains logical ownership in the fixture. The single-owner-thread library has no timeout/resource-exhaustion/restart containment or scheduler/partition enforcement. No measured independent-function budget or physical isolation evidence. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Native logical fault propagation plus actual bounded synthetic host-process timeout, pool refusal and finite restart; independent worker results measured against allocated host deadline. Embedded scheduler enforcement, dependency degradation integration and physical isolation remain open. Three targeted Python 3.13.5 tests passed on byte-identical source and test files (Git blob hashes verified); full repository CI and independent acceptance not run.",
+      "review_method": "AI-assisted source/test inspection and targeted actual host-process execution; retained earlier native evidence references; no independent approval or acceptance.",
+      "reviewed_base": "3fe5a4242559363ebb1347d1eb2d4cf802092874",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-013",
-        "design": "docs/design/engineering-services/native-core.md",
+        "design": "docs/design/engineering-services/svc-013-host-process-isolation.md",
         "source_paths": [
           "src/runtime/core/src/core.c",
-          "src/runtime/core/include/zarc/core.h"
+          "src/runtime/core/include/zarc/core.h",
+          "src/engineering/services/host_isolation.py"
         ],
         "test_paths": [
-          "src/runtime/core/tests/test_core.c"
+          "src/runtime/core/tests/test_core.c",
+          "tests/engineering_services/test_host_isolation.py"
         ],
         "workflow": ".github/workflows/verify-native-core.yml",
-        "scope": "Logical fault propagation leaves independent service ownership; time/resource/restart isolation on admitted hardware remains open.",
+        "scope": "Native logical fault propagation plus actual bounded synthetic host-process timeout, pool refusal and finite restart; independent worker results measured against allocated host deadline. Embedded scheduler enforcement, dependency degradation integration and physical isolation remain open.",
         "workflow_test_refs": [
           {
             "job": "host",
@@ -1271,6 +1273,11 @@
             "selector": "CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2))",
             "scope": "Dependent fault leaves independent service ownership (SIL)"
           }
+        ],
+        "unit_test_ids": [
+          "tests.engineering_services.test_host_isolation.HostIsolationTests.test_timeout_and_independent_measured_progress",
+          "tests.engineering_services.test_host_isolation.HostIsolationTests.test_pool_exhaustion_and_restart_budget",
+          "tests.engineering_services.test_host_isolation.HostIsolationTests.test_invalid_allocation_and_operation"
         ]
       },
       "reviewed_files": {
@@ -1280,7 +1287,10 @@
         "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
         ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
         "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
-        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
+        "src/engineering/services/host_isolation.py": "7d490fb2b5c767e5093da424d32d1bc2931305ea",
+        "tests/engineering_services/test_host_isolation.py": "6234481310c3c87d39dca4b95425ca2481512541",
+        "docs/design/engineering-services/svc-013-host-process-isolation.md": "37658bf9e2a883ee699da8c2d95de7f309856d80"
       },
       "reviewed_allocation": {
         "kind": "requirement",

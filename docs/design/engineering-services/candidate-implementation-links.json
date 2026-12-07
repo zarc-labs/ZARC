@@ -220,16 +220,18 @@
     },
     {
       "requirement_id": "ZARC-SVC-013",
-      "design": "docs/design/engineering-services/native-core.md",
+      "design": "docs/design/engineering-services/svc-013-host-process-isolation.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/engineering/services/host_isolation.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/engineering_services/test_host_isolation.py"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Logical fault propagation leaves independent service ownership; time/resource/restart isolation on admitted hardware remains open.",
+      "scope": "Native logical fault propagation plus actual bounded synthetic host-process timeout, pool refusal and finite restart; independent worker results measured against allocated host deadline. Embedded scheduler enforcement, dependency degradation integration and physical isolation remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -243,6 +245,11 @@
           "selector": "CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2))",
           "scope": "Dependent fault leaves independent service ownership (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_timeout_and_independent_measured_progress",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_pool_exhaustion_and_restart_budget",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_invalid_allocation_and_operation"
       ]
     },
     {
