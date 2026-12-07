@@ -87,4 +87,53 @@ int main() {
         assert(s.submit(s.epoch(),1)==R::ok && s.complete(s.epoch(),{1,i})==R::ok);
         assert(s.outcome(s.epoch(),1,o)==R::ok && o.value==i); s.close();
     }
+    // Delayed callbacks from a previous connection cannot age the live link.
+    S delayed({2,2,2,3,10},{1,0,1});
+    assert(delayed.connect({1,0,1},0)==R::ok);
+    const auto old=delayed.epoch(); delayed.close();
+    assert(delayed.connect({1,0,1},1)==R::ok);
+    const auto live=delayed.epoch();
+    assert(delayed.begin_snapshot(live)==R::ok);
+    assert(delayed.snapshot(live,{1,42})==R::ok);
+    assert(delayed.submit(live,1)==R::ok && delayed.submit(live,2)==R::ok);
+    assert(delayed.complete(live,{1,17})==R::ok);
+    assert(delayed.heartbeat(old,100)==R::unavailable);
+    assert(delayed.available() && delayed.observe(v) && v.value==42);
+    assert(delayed.outcome(live,1,o)==R::ok && o.value==17);
+    assert(delayed.complete(live,{2,18})==R::ok);
+    assert(delayed.heartbeat(live,2)==R::ok);
+    assert(delayed.heartbeat(live,12)==R::unavailable && !delayed.available());
+
+    // Snapshot and event must agree when they name the same generation.
+    S reconcile({2,2,2,3,10},{1,0,1});
+    assert(reconcile.connect({1,0,1},0)==R::ok);
+    const auto re=reconcile.epoch();
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.event(re,{10,100})==R::ok);
+    assert(reconcile.snapshot(re,{10,101})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{10,100})==R::unknown && !reconcile.observe(v));
+    assert(reconcile.snapshot(re,{11,101})==R::ok && reconcile.observe(v));
+    assert(reconcile.event(re,{11,101})==R::ok && reconcile.observe(v));
+    assert(reconcile.event(re,{11,102})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{12,102})==R::ok && reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{12,103})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.event(re,{13,103})==R::ok);
+    assert(reconcile.event(re,{13,103})==R::ok);
+    assert(reconcile.event(re,{13,104})==R::conflict && !reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{14,104})==R::ok && reconcile.observe(v));
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{UINT64_MAX,105})==R::ok);
+    assert(reconcile.event(re,{UINT64_MAX,106})==R::conflict);
+    assert(reconcile.begin_snapshot(re)==R::ok);
+    assert(reconcile.snapshot(re,{UINT64_MAX,105})==R::unknown);
+    reconcile.close();
+    assert(reconcile.connect({1,0,1},1)==R::ok);
+    assert(reconcile.begin_snapshot(reconcile.epoch())==R::ok);
+    assert(reconcile.snapshot(reconcile.epoch(),{1,1})==R::ok);
+
 }

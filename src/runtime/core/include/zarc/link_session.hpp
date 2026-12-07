@@ -25,8 +25,9 @@ private:
     Config cfg_; Version local_;
     bool up_=false, valid_=false, syncing_=false;
     std::uint64_t epoch_=0, now_=0, last_=0, last_id_=0, floor_=0;
+    std::uint64_t conflict_generation_=0;
     std::uint16_t minor_=0;
-    Event current_{};
+    Event current_{}; // Retain the last value internally for consistency checks.
     std::array<Event,capacity> events_{};
     std::array<Request,capacity> requests_{};
     std::array<Outcome,capacity> outcomes_{};
@@ -53,13 +54,18 @@ private:
     void invalidate() noexcept {
         if (events_n_ && events_[events_n_-1].generation>floor_) floor_=events_[events_n_-1].generation;
         count(metrics_.discarded_events,events_n_);
-        valid_=false; syncing_=false; current_={}; events_n_=0;
+        valid_=false; syncing_=false; events_n_=0;
     }
     void disconnect() noexcept {
         count(metrics_.disconnected_pending,requests_n_);
-        up_=false; invalidate(); requests_n_=outcomes_n_=0; last_id_=0; floor_=0; minor_=0;
+        up_=false; invalidate(); requests_n_=outcomes_n_=0;
+        last_id_=floor_=conflict_generation_=0; minor_=0; current_={};
     }
     void lose(Event e) noexcept { count(metrics_.lost_events); if (e.generation>floor_) floor_=e.generation; invalidate(); }
+    Status contradict(Event e) noexcept {
+        if (e.generation>conflict_generation_) conflict_generation_=e.generation;
+        lose(e); return Status::conflict;
+    }
     static bool next(std::uint64_t previous,std::uint64_t following) noexcept {
         return previous!=std::numeric_limits<std::uint64_t>::max() && following==previous+1;
     }
@@ -118,7 +124,15 @@ public:
     Status event(std::uint64_t epoch, Event e) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
         if (!e.generation) return Status::invalid;
+        if (e.generation<=conflict_generation_) return Status::unknown;
+        if (e.generation==current_.generation) {
+            if (e.value!=current_.value) return contradict(e);
+            return valid_ || syncing_ ? Status::ok : Status::unknown;
+        }
         if (syncing_) {
+            for (std::size_t i=0;i<events_n_;++i)
+                if (events_[i].generation==e.generation)
+                    return events_[i].value==e.value ? Status::ok : contradict(e);
             if (events_n_==cfg_.buffered) { count(metrics_.saturated); lose(e); return Status::busy; }
             if (events_n_ && !next(events_[events_n_-1].generation,e.generation)) { lose(e); return Status::unknown; }
             events_[events_n_++]=e; high(metrics_.buffered_high_water,events_n_); return Status::ok;
@@ -129,13 +143,15 @@ public:
     Status snapshot(std::uint64_t epoch, Event base) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
         if (!syncing_ || !base.generation) return Status::invalid;
-        if (base.generation<floor_) return Status::unknown;
+        if (base.generation<floor_ || base.generation<=conflict_generation_) return Status::unknown;
+        if (base.generation==current_.generation && base.value!=current_.value) return contradict(base);
         for (std::size_t i=0;i<events_n_;++i) {
+            if (events_[i].generation==base.generation && events_[i].value!=base.value) return contradict(base);
             if (events_[i].generation<=base.generation) continue;
             if (!next(base.generation,events_[i].generation)) { lose(events_[events_n_-1]); return Status::unknown; }
             base=events_[i];
         }
-        current_=base; floor_=base.generation; valid_=true; syncing_=false; events_n_=0; return Status::ok;
+        current_=base; floor_=base.generation; conflict_generation_=0; valid_=true; syncing_=false; events_n_=0; return Status::ok;
     }
     Status begin_snapshot_at(std::uint64_t epoch,std::uint64_t now) noexcept {
         const auto status=synchronize(epoch,now);
