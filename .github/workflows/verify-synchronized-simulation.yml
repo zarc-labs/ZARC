@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify virtual SDK preflight regression
+        run: python3 -B -m unittest discover -s tests/simulation -p test_clock_sdk_preflight.py -v
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -73,16 +75,36 @@ jobs:
           echo "LD_LIBRARY_PATH=$pkg/lib" >> "$GITHUB_ENV"
       - name: Build exact runtime native campaign and verify parser
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           asset=toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz
           curl --fail --location --retry 4 "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2/$asset" -o "$ZEPHYR_SDK_INSTALL_DIR/$asset"
           echo "34b7f9b0c21599d0aa8cefcbefac91ad3c665a97e660463d0f31e8b5b66da688  $ZEPHYR_SDK_INSTALL_DIR/$asset" | sha256sum -c -
           (cd "$ZEPHYR_SDK_INSTALL_DIR" && ./setup.sh -t riscv64-zephyr-elf -h -c)
-          test -x "$ZEPHYR_SDK_INSTALL_DIR/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
-          export QEMU_BINARY="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
-          export QEMU_RISCV32_BINARY="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-riscv32 -print -quit)"
-          test -x "$QEMU_BINARY" && test -x "$QEMU_RISCV32_BINARY"
-          test "$(dirname "$QEMU_BINARY")" = "$(dirname "$QEMU_RISCV32_BINARY")"
+          if [[ ! -x "$ZEPHYR_SDK_INSTALL_DIR/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc" ]]; then
+            echo "::error::Pinned RISC-V SDK compiler is missing or not executable" >&2
+            exit 1
+          fi
+          qemu_candidates="$(find "$ZEPHYR_SDK_INSTALL_DIR" \( -type f -o -type l \) -name qemu-system-arm -print)"
+          sdk_root="$(realpath -e -- "$ZEPHYR_SDK_INSTALL_DIR")"
+          QEMU_BINARY=
+          QEMU_RISCV32_BINARY=
+          while IFS= read -r arm; do
+            [[ -n "$arm" ]] || continue
+            rv32="$(dirname "$arm")/qemu-system-riscv32"
+            [[ -f "$arm" && -x "$arm" && -f "$rv32" && -x "$rv32" ]] || continue
+            [[ "$(realpath -e -- "$arm")" == "$sdk_root/"* && "$(realpath -e -- "$rv32")" == "$sdk_root/"* ]] || continue
+            if [[ -n "$QEMU_BINARY" ]]; then
+              echo "::error::Multiple executable ARM/RV32 QEMU pairs under pinned SDK" >&2
+              exit 1
+            fi
+            QEMU_BINARY="$arm"
+            QEMU_RISCV32_BINARY="$rv32"
+          done <<< "$qemu_candidates"
+          if [[ -z "$QEMU_BINARY" ]]; then
+            echo "::error::No executable ARM/RV32 QEMU pair in the same directory under pinned SDK" >&2
+            exit 1
+          fi
+          export QEMU_BINARY QEMU_RISCV32_BINARY
           export ZARC_EXPECTED_COMMIT="$(git rev-parse HEAD)" WEST_WORKSPACE="$RUNNER_TEMP/zephyr-workspace"
           export RENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" SILKIT_PREFIX="$(dirname "$(dirname "$REGISTRY")")"
           bash -n simulation/providers/runtime-lockstep/run-native.sh simulation/providers/runtime-lockstep/run-native-isolated.sh

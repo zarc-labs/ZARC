@@ -1,5 +1,5 @@
 # Selected direct verification-runtime versions; no production dependency admission.
 # Full transitive wheel hashes are not locked here. Retain pip install reports for review.
-cryptography==46.0.4
+cryptography==50.0.0
 lxml==6.1.1
 jsonschema==4.26.0
