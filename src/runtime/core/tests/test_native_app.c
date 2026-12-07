@@ -499,7 +499,45 @@ static void test_diagnostic_execution_gate(void)
     assert(evidence==6);
     assert(zarc_native_stop_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
 }
+static void test_diagnostic_lifecycle_requalification(void)
+{
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_native_diagnostic_gate gate={0};
+    const struct zarc_diag_policy policy={31,1,1,2,100,true};
+    const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    const struct zarc_native_lifecycle_policy lifecycle={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    unsigned evidence=0;
+    checked_init(&f,services);
+    assert(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    assert(zarc_native_start_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_FAIL,true,true,15,gate_evidence,&evidence)==ZARC_OK);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_PASS,true,false,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,4,3,7)==ZARC_OK);
+    const uint32_t epoch=f.rt.epoch;
+    assert(zarc_native_pause_checked(&f.rt,4,&lifecycle,&f.report)==ZARC_OK);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    assert(zarc_native_resume_checked(&f.rt,4,&lifecycle,&f.report)==ZARC_OK);
+    assert(f.rt.epoch==epoch && zarc_native_access(&f.rt,4,3,8)==ZARC_DENIED && f.writes[3]==7);
+    assert(gate.events[0].stored && gate.events[0].frame==15 && gate.events[0].occurrences==1);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_PASS,true,false,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,4,3,8)==ZARC_OK);
+    services[3].pause_fail=true;
+    assert(zarc_native_pause_checked(&f.rt,4,&lifecycle,&f.report)==ZARC_UNAVAILABLE);
+    assert(checked_state(&f,4)==ZARC_FAULT);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    services[3].pause_fail=false;
+    assert(zarc_native_recover_checked(&f.rt,4,&lifecycle,&f.report)==ZARC_OK);
+    assert(f.rt.epoch==epoch && zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED && f.writes[3]==8);
+    assert(gate.events[0].stored && gate.events[0].occurrences==1 && gate.frame_epoch[0]==epoch);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,31,ZARC_DIAG_PASS,true,false,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,4,3,9)==ZARC_OK && evidence==4);
+    assert(zarc_native_stop_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+}
 int main(void) {
+    test_diagnostic_lifecycle_requalification();
     test_diagnostic_execution_gate();
     test_bounded_runtime_records();
     test_provider_substitution();

@@ -141,11 +141,26 @@ static enum zarc_result transition(struct zarc_native_app *r,uint8_t i,enum zarc
     record_runtime(r,result==ZARC_OK?ZARC_RECORD_LOG:ZARC_RECORD_FAULT,end,d->id,(uint32_t)kind,(uint32_t)result);
     return result;
 }
+/* A lifecycle boundary revokes live diagnostic qualification even when the
+ * controller epoch does not change. Historical memory and sticky evidence
+ * failure remain untouched. Only the serialized owner invokes this helper. */
+static void diagnostic_invalidate(struct zarc_native_diagnostic_gate *g)
+{
+    if (!g || !g->bound || g->count>ZARC_NATIVE_DIAG_EVENTS) return;
+    for (size_t j=0;j<g->count;++j) {
+        struct zarc_diag_event *e=&g->events[j];
+        zarc_diag_unqualify(e);
+        e->seen=false; e->enabled=false; e->storage=false;
+        e->measured=ZARC_DIAG_UNKNOWN; e->last_ms=0;
+    }
+    g->epoch=0;
+}
 static bool stop_mask(struct zarc_native_app *r,uint16_t mask,const struct lifecycle *c)
 {
     bool ok=true;
     for (uint8_t n=r->count;n>0;--n) {
         uint8_t i=r->order[n-1]; uint16_t bit=(uint16_t)(1u<<i);
+        if (mask&bit) diagnostic_invalidate(r->diagnostic[i]);
         if ((mask&r->started)&bit) {
             bool blocked=false;
             for (uint8_t j=0;j<r->count;++j)
@@ -257,6 +272,7 @@ static enum zarc_result change(struct zarc_native_app *r,uint32_t id,bool pause,
     if (result!=ZARC_OK) return result;
     const enum zarc_state next=r->logical.services[i].state;
     r->logical.services[i].state=previous;
+    diagnostic_invalidate(r->diagnostic[i]);
     r->busy=true;
     bool completed=false;
     result=transition(r,(uint8_t)i,pause?ZARC_NATIVE_PAUSE:ZARC_NATIVE_RESUME,c,&completed);
@@ -313,6 +329,7 @@ enum zarc_result zarc_native_recover_checked(struct zarc_native_app *r,uint32_t 
         if (r->routes[j].source==id || r->routes[j].destination==id) return ZARC_UNAVAILABLE;
     for (uint8_t j=0;j<r->count;++j)
         if ((s->dependencies&(1u<<j)) && r->logical.services[j].state!=ZARC_READY) return ZARC_UNAVAILABLE;
+    diagnostic_invalidate(r->diagnostic[i]);
     r->busy=true; r->started|=bit;
     bool completed=false;
     result=transition(r,(uint8_t)i,ZARC_NATIVE_START,&c,&completed);
@@ -367,6 +384,7 @@ enum zarc_result zarc_native_diagnostic_sample(
     int i=find(r,service);
     if (i<0 || !sink || (quality!=ZARC_DIAG_UNKNOWN && quality!=ZARC_DIAG_PASS &&
         quality!=ZARC_DIAG_FAIL)) return ZARC_INVALID;
+    if (r->logical.services[i].state!=ZARC_READY) return ZARC_UNAVAILABLE;
     struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
     if (!g || !g->bound || !g->count || g->count>ZARC_NATIVE_DIAG_EVENTS)
         return ZARC_DENIED;
@@ -376,12 +394,7 @@ enum zarc_result zarc_native_diagnostic_sample(
     /* Epoch transition invalidates live qualification, never retained history
      * or sticky evidence failures. A new measured sample is required per event. */
     if (g->epoch!=r->epoch) {
-        for (size_t k=0;k<g->count;++k) {
-            struct zarc_diag_event *e=&g->events[k];
-            zarc_diag_unqualify(e);
-            e->seen=false; e->enabled=false; e->storage=false;
-            e->measured=ZARC_DIAG_UNKNOWN; e->last_ms=0;
-        }
+        diagnostic_invalidate(g);
         g->epoch=r->epoch;
     }
     r->busy=true; r->active=0;
