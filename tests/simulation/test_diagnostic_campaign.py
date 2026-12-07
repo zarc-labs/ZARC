@@ -156,11 +156,14 @@ class VerifiedBundleIntegrationTests(unittest.TestCase):
             evidence = root / "captures"
             for variant, duty in VARIANTS.items():
                 target = evidence / variant
+                # Model a live subscription before creating the synthetic capture.
+                subscription = events(target / "a/body.uart", True, variant=variant)
                 for run in ("a", "b"):
                     (target / run).mkdir(parents=True)
                     for role in ROLES:
                         (target / run / f"{role}.uart").write_bytes(synthetic(role, duty))
-                rows = list(events(target / "a/body.uart", True, variant=variant))
+                rows = list(subscription)
+                self.assertEqual({row["mode"] for row in rows}, {"LIVE_CAPTURE"})
                 (target / "live.sse").write_text("".join("data: " + json.dumps(row) + "\n\n" for row in rows)
                                                  + "event: done\ndata: {}\n\n")
                 (target / "elfs").mkdir()

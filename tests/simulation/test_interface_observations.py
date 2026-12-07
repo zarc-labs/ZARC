@@ -17,6 +17,8 @@ class InterfaceObservationTests(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         folder = Path(tmp.name)
+        # Subscribe before synthetic bytes arrive; existing files are replay.
+        subscription = stream(folder / "a", "baseline", True)
         for run in ("a", "b"):
             (folder / run).mkdir()
             for role in ROLES:
@@ -30,7 +32,8 @@ class InterfaceObservationTests(unittest.TestCase):
             "source_commit": "a" * 40, "variant": "baseline",
             "robot_sha256": sha256_file(folder / "robot.xml"),
         })
-        rows = list(stream(folder / "a", "baseline", True))
+        rows = list(subscription)
+        self.assertEqual({row["mode"] for row in rows}, {"LIVE_CAPTURE"})
         single = [{**row["observation"], "mode": row["mode"], "environment": row["environment"],
                    "quality": row["quality"], "acceptance": row["acceptance"]}
                   for row in rows if row["role"] == "body" and row["observation"] is not None]
