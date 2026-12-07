@@ -2,4 +2,6 @@
 cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(zarc_gpio_fixture)
-target_sources(app PRIVATE src/main.c)
+set(ZARC_CORE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../src/runtime/core)
+target_include_directories(app PRIVATE ${ZARC_CORE}/include)
+target_sources(app PRIVATE src/main.c ${ZARC_CORE}/src/core.c ${ZARC_CORE}/src/native_app.c ${ZARC_CORE}/src/native_observation.c)
