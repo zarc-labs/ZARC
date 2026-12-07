@@ -48,7 +48,14 @@ int main(void) {
     assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
     assert(zarc_exec_health_read(e,&h)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1);
+    struct zarc_exec_queue_evidence q;
+    assert(zarc_exec_queue_evidence_read(e,0,&q)==ZARC_EXEC_OK && q.admitted==1 && q.committed==1 && q.queued==0);
+    m.time=20; m.sequence=2;
+    assert(zarc_exec_submit(e,1,1,&m)==ZARC_EXEC_OK);
+    assert(zarc_exec_queue_evidence_read(e,1,&q)==ZARC_EXEC_OK && q.queued==1 && q.high_water==1);
+    assert(zarc_exec_queue_evidence_read(e,9,&q)==ZARC_EXEC_UNAVAILABLE && q.queued==1);
     assert(zarc_exec_reset(e)==ZARC_EXEC_OK);
+    assert(zarc_exec_queue_evidence_read(e,0,&q)==ZARC_EXEC_OK && q.admitted==2 && q.committed==1 && q.cancelled==1 && q.queued==0 && q.high_water==1);
     assert(zarc_exec_submit(e,1,1,&m)==ZARC_EXEC_INVALID);
     assert(zarc_exec_shutdown(e)==ZARC_EXEC_OK && !a.live && !b.live);
     assert(zarc_exec_destroy(e)==ZARC_EXEC_OK); free(storage); return 0;

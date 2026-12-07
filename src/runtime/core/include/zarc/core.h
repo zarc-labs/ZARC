@@ -24,6 +24,18 @@ struct zarc_link {
     struct zarc_request retained;
     bool available, retained_valid;
 };
+/* Additive synchronous adapter for the existing one-entry admission contract.
+ * Zero-initialize once; session IDs must strictly increase within this owner.
+ * The principal is bound by the trusted transport, not by the request bytes.
+ * Handler result is separate from admission and never proves physical effect.
+ * A single owner serializes calls; a handler must return, and cannot reenter. */
+struct zarc_dispatcher {
+    struct zarc_link link;
+    uint32_t last_session, principal;
+    enum zarc_result handler_result;
+    bool busy, completed;
+};
+typedef enum zarc_result (*zarc_request_handler)(void *,const struct zarc_request *);
 struct zarc_observation {
     uint32_t epoch, generation, timestamp_ms;
     uint8_t measured_value;
@@ -61,6 +73,10 @@ void zarc_link_close(struct zarc_link *link);
  * OK = admission only, not effect confirmation. repeat is explicitly set. */
 enum zarc_result zarc_admit(struct zarc_link *link,const struct zarc_request *request,
     uint32_t authenticated_principal,bool authorized,uint32_t now_ms,bool *repeat);
+enum zarc_result zarc_dispatch_open(struct zarc_dispatcher *,uint32_t session,uint32_t verified_principal);
+enum zarc_result zarc_dispatch_close(struct zarc_dispatcher *);
+enum zarc_result zarc_dispatch_request(struct zarc_dispatcher *,const struct zarc_request *,bool authorized,
+    uint32_t now_ms,zarc_request_handler,void *,bool *repeat,enum zarc_result *handler_result);
 enum zarc_result zarc_reconcile(const struct zarc_observation *obs,uint32_t expected_epoch,
     uint32_t previous_generation);
 enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service *services,size_t count);

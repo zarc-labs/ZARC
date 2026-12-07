@@ -70,6 +70,43 @@ enum zarc_result zarc_admit(struct zarc_link *l,const struct zarc_request *r,
     l->last_id=r->id;l->retained=*r;l->retained_valid=true;
     return ZARC_OK;
 }
+enum zarc_result zarc_dispatch_open(struct zarc_dispatcher *d,uint32_t session,uint32_t principal)
+{
+    if (!d || !session || !principal) return ZARC_INVALID;
+    if (d->busy || d->link.available || session<=d->last_session) return ZARC_CONFLICT;
+    zarc_link_open(&d->link,session);
+    d->last_session=session; d->principal=principal;
+    d->completed=false; d->handler_result=ZARC_UNKNOWN;
+    return ZARC_OK;
+}
+enum zarc_result zarc_dispatch_close(struct zarc_dispatcher *d)
+{
+    if (!d) return ZARC_INVALID;
+    if (d->busy) return ZARC_CONFLICT;
+    zarc_link_close(&d->link);
+    d->principal=0; d->completed=false; d->handler_result=ZARC_UNKNOWN;
+    return ZARC_OK;
+}
+enum zarc_result zarc_dispatch_request(struct zarc_dispatcher *d,const struct zarc_request *r,bool authorized,
+    uint32_t now,zarc_request_handler handler,void *context,bool *repeat,enum zarc_result *outcome)
+{
+    if (!d || !handler || !repeat || !outcome) return ZARC_INVALID;
+    *repeat=false; *outcome=ZARC_UNKNOWN;
+    if (d->busy) return ZARC_CONFLICT;
+    enum zarc_result result=zarc_admit(&d->link,r,d->principal,authorized,now,repeat);
+    if (result!=ZARC_OK) return result;
+    if (*repeat) {
+        if (d->completed) *outcome=d->handler_result;
+        return ZARC_OK;
+    }
+    d->completed=false; d->busy=true;
+    // Use the admitted copy, not mutable caller storage.
+    const enum zarc_result actual=handler(context,&d->link.retained);
+    d->busy=false;
+    d->handler_result=actual>=ZARC_OK && actual<=ZARC_UNKNOWN ? actual : ZARC_UNKNOWN;
+    d->completed=true; *outcome=d->handler_result;
+    return ZARC_OK;
+}
 enum zarc_result zarc_reconcile(const struct zarc_observation *o,uint32_t epoch,uint32_t prev)
 {
     if (!o || !o->valid || o->measured_value>100 || !epoch || o->epoch!=epoch)
@@ -145,8 +182,10 @@ void zarc_fault(struct zarc_runtime *rt,uint8_t service)
     rt->services[service].state=ZARC_FAULT;
     for (uint8_t pass=0;pass<rt->count;pass++)
         for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
-                rt->services[i].state=ZARC_FAULT;
+            if (rt->services[i].state==ZARC_READY || rt->services[i].state==ZARC_QUIESCENT)
+                for (uint8_t j=0;j<rt->count;j++)
+                    if ((rt->services[i].dependencies&(1u<<j)) && rt->services[j].state==ZARC_FAULT)
+                        rt->services[i].state=ZARC_FAULT;
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
 {

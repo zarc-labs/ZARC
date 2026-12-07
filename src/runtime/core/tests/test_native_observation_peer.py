@@ -46,6 +46,23 @@ def run(path):
         assert decode(expected, len(expected), c.byref(out)) == 0
         assert (out.version, out.epoch, out.generation, out.tick, out.value, out.quality, out.producer) == (1, epoch, generation, tick, value, quality, name.encode())
         assert decode(expected + b"\x00", len(expected)+1, c.byref(out)) != 0
+    # Generate unsupported versions with the actual peer, not the native
+    # encoder (which would refuse them before they reach the decoder).
+    fixture = dict(producer="ecu", epoch=1, generation=1, tick=0, value=42, quality=1)
+    good = peer(version=1, **fixture).SerializeToString(deterministic=True)
+    out = Observation()
+    assert decode(good, len(good), c.byref(out)) == 0
+    original = bytes(out)
+    for version in (0, 2, 2**32-1):
+        bad = peer(version=version, **fixture).SerializeToString(deterministic=True)
+        assert decode(bad, len(bad), c.byref(out)) == 2  # ZARC_INCOMPATIBLE
+        assert bytes(out) == original
+        assert decode(good, len(good), c.byref(out)) == 0
+        assert bytes(out) == original
+    oversized = b"x" * 513
+    assert decode(oversized, len(oversized), c.byref(out)) == 1  # ZARC_INVALID
+    assert bytes(out) == original
+    print("ZARC NATIVE PROTOBUF VERSION REFUSAL AND RECOVERY PASS 3")
     print("ZARC NATIVE PROTOBUF PEER PASS 5000")
 
 

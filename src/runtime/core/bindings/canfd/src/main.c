@@ -57,16 +57,25 @@ static int client(void)
     }
     metrics();printk("ZARC-BIND CLIENT PASS\n");return 0;
 }
+/* Virtual desired state only; no physical operation or feedback claim. */
+struct local_handler { unsigned calls; uint8_t desired; };
+static enum zarc_result handle_request(void *context,const struct zarc_request *request)
+{
+    struct local_handler *local=context;
+    ++local->calls; local->desired=request->value; return ZARC_OK;
+}
 static int receiver(void)
 {
-    struct zarc_link link={0};zarc_link_open(&link,7);
+    struct zarc_dispatcher dispatch={0};
+    struct local_handler local={0};
+    if(zarc_dispatch_open(&dispatch,7,11)!=ZARC_OK) return failure("session-open");
     struct zarc_queue audit={0};
     for(unsigned int i=0;i<CASES;i++){
         struct can_frame request;
         if(k_msgq_get(&rx,&request,K_SECONDS(15))) return failure("request-timeout");
         struct zarc_request r={0};
         bool repeat=false;
-        enum zarc_result result=ZARC_INVALID;
+        enum zarc_result result=ZARC_INVALID, outcome=ZARC_UNKNOWN;
         uint32_t id=0;
         if(request.id==REQUEST_ID && request.dlc==REQUEST_DLC && (request.flags&CAN_FRAME_FDF)){
             result=zarc_decode(request.data,ZARC_WIRE_SIZE,&r);
@@ -74,7 +83,8 @@ static int receiver(void)
                 id=r.id;
                 /* Fixed test principal; not inferred from wire bytes. A real
                  * binding needs an admitted identity/security provider. */
-                result=zarc_admit(&link,&r,11,true,k_uptime_get_32(),&repeat);
+                result=zarc_dispatch_request(&dispatch,&r,true,k_uptime_get_32(),handle_request,&local,&repeat,&outcome);
+                if(result==ZARC_OK && outcome!=ZARC_OK) return failure("handler-result");
             }
         }
         struct zarc_event event={1,i,k_uptime_get_32(),(uint16_t)result};
@@ -85,6 +95,9 @@ static int receiver(void)
         if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) return failure("reply");
         printk("ZARC-BIND RX %u RESULT %u REPEAT %u\n",i,result,repeat);
     }
+    if(local.calls!=2 || local.desired!=25 || zarc_dispatch_close(&dispatch)!=ZARC_OK)
+        return failure("handler-oracle");
+    printk("ZARC-BIND HANDLER CALLS %u DESIRED %u\n",local.calls,(unsigned)local.desired);
     /* A read-only local diagnostic observation; never a remote actuator. */
     printk("ZARC-BIND AUDIT COUNT %u HIGH_WATER %u DROPPED %u\n",
            audit.count,audit.high_water,audit.dropped);

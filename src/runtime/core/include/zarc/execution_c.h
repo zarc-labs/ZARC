@@ -51,6 +51,12 @@ struct zarc_exec_provider_info {
     size_t queue_limit;
     int available;
 };
+/* Additive ABI. Lifetime queue evidence: source 0 aggregates all sources.
+ * unresolved means a failed grant or teardown prevented confirmed disposition. */
+struct zarc_exec_queue_evidence {
+    uint64_t admitted, committed, cancelled, unresolved, full;
+    size_t queued, high_water;
+};
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
@@ -70,6 +76,7 @@ int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
 int zarc_exec_progress_read(zarc_exec *, struct zarc_exec_progress *);
+int zarc_exec_queue_evidence_read(zarc_exec *, uint32_t source, struct zarc_exec_queue_evidence *);
 #ifdef __cplusplus
 }
 #endif

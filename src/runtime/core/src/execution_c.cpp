@@ -100,4 +100,12 @@ int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     *out={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
     return ZARC_EXEC_OK;
 }
+int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::QueueEvidence value{};
+    const auto result=e->execution.queue_evidence(source,value);
+    if (result==zarc::Result::ok) *out={value.admitted,value.committed,value.cancelled,
+        value.unresolved,value.full,value.queued,value.high_water};
+    return status(result);
+}
 }

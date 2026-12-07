@@ -10,8 +10,14 @@ selected mediated resource. One owner thread serializes all runtime calls;
 producers use the kernel queue. A trusted endpoint supplies source identity;
 wire producer text alone is not authentication. This is not hardware MPU/MMU
 or hostile-application isolation. The application clock is a non-wrapping
-32-bit millisecond test domain; restart before rollover. Callback failure or
-deadline miss latches a selected fail-stop policy, reverse cleanup is retryable.
+32-bit millisecond test domain; restart before rollover. Candidate containment
+stops the dependent closure of a failed optional service; mandatory impact,
+shared-clock failure or unconfirmed cleanup latches the existing fail-stop
+policy. Reverse cleanup is retryable and does not stop prerequisites while
+dependents may still use them. Recovery requires explicit full stop/start.
+Unknown or invalid observation quality is refused before value dispatch;
+this is not snapshot reconciliation. This policy is a development candidate,
+not an approved product fault or recovery allocation.
 
 The restricted native Protobuf codec implements the exact seven scalar field
 candidate from Agent03's typed-observation commit `9fe947e93b3a13991dd803b46c991d0048b33dbc`.

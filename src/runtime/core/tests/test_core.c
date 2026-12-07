@@ -3,6 +3,15 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
+struct handler_fixture { struct zarc_dispatcher *owner; unsigned calls; uint8_t desired; bool refuse; };
+static enum zarc_result handle(void *context,const struct zarc_request *r)
+{
+    struct handler_fixture *f=context;
+    ++f->calls;
+    if (zarc_dispatch_close(f->owner)!=ZARC_CONFLICT) return ZARC_INVALID;
+    if (f->refuse) return ZARC_UNAVAILABLE;
+    f->desired=r->value; return ZARC_OK;
+}
 int zarc_core_test(void)
 {
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
@@ -26,6 +35,39 @@ int zarc_core_test(void)
     CHECK(zarc_admit(&other,&r,11,true,101,&repeat)==ZARC_UNAVAILABLE);
     zarc_link_close(&a);CHECK(zarc_admit(&a,&r,11,true,101,&repeat)==ZARC_UNAVAILABLE);
     CHECK(other.available && other.session==8);
+    struct zarc_dispatcher dispatch={0}, independent={0};
+    struct handler_fixture handler={&dispatch,0,0,false}, separate={&independent,0,0,false};
+    enum zarc_result outcome=ZARC_INVALID;
+    r=(struct zarc_request){1,1,50,0,7,1,200,11};
+    CHECK(zarc_dispatch_open(&dispatch,7,11)==ZARC_OK);
+    CHECK(zarc_dispatch_open(&independent,7,11)==ZARC_OK);
+    CHECK(zarc_dispatch_open(&dispatch,8,11)==ZARC_CONFLICT);
+    CHECK(zarc_dispatch_request(&dispatch,&r,false,100,handle,&handler,&repeat,&outcome)==ZARC_DENIED && handler.calls==0);
+    r.principal=12;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,100,handle,&handler,&repeat,&outcome)==ZARC_DENIED && handler.calls==0);
+    r.principal=11; r.major=2;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,100,handle,&handler,&repeat,&outcome)==ZARC_INCOMPATIBLE && handler.calls==0);
+    r.major=1;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,201,handle,&handler,&repeat,&outcome)==ZARC_EXPIRED && handler.calls==0);
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,100,handle,&handler,&repeat,&outcome)==ZARC_OK && !repeat && outcome==ZARC_OK && handler.calls==1 && handler.desired==50);
+    handler.refuse=true;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,101,handle,&handler,&repeat,&outcome)==ZARC_OK && repeat && outcome==ZARC_OK && handler.calls==1);
+    r.value=60;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,101,handle,&handler,&repeat,&outcome)==ZARC_CONFLICT && handler.calls==1);
+    r.id=2;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,102,handle,&handler,&repeat,&outcome)==ZARC_OK && !repeat && outcome==ZARC_UNAVAILABLE && handler.calls==2 && handler.desired==50);
+    handler.refuse=false;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,103,handle,&handler,&repeat,&outcome)==ZARC_OK && repeat && outcome==ZARC_UNAVAILABLE && handler.calls==2);
+    r.id=1; r.value=50;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,104,handle,&handler,&repeat,&outcome)==ZARC_UNKNOWN && handler.calls==2);
+    CHECK(zarc_dispatch_request(&independent,&r,true,104,handle,&separate,&repeat,&outcome)==ZARC_OK && !repeat && separate.calls==1);
+    CHECK(zarc_dispatch_close(&dispatch)==ZARC_OK && zarc_dispatch_open(&dispatch,7,11)==ZARC_CONFLICT);
+    CHECK(zarc_dispatch_open(&dispatch,8,11)==ZARC_OK);
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,105,handle,&handler,&repeat,&outcome)==ZARC_UNAVAILABLE && handler.calls==2);
+    CHECK(zarc_dispatch_request(&independent,&r,true,105,handle,&separate,&repeat,&outcome)==ZARC_OK && repeat && separate.calls==1);
+    r.session=8;
+    CHECK(zarc_dispatch_request(&dispatch,&r,true,105,handle,&handler,&repeat,&outcome)==ZARC_OK && !repeat && handler.calls==3);
+    CHECK(zarc_dispatch_close(&dispatch)==ZARC_OK && zarc_dispatch_close(&independent)==ZARC_OK);
     struct zarc_observation obs={3,2,100,10,true};
     CHECK(zarc_reconcile(&obs,3,1)==ZARC_OK && obs.measured_value==10);
     CHECK(zarc_reconcile(&obs,2,1)==ZARC_UNAVAILABLE);
@@ -44,6 +86,11 @@ int zarc_core_test(void)
     CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK);
     zarc_fault(&rt,0);CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2));
     zarc_stop(&rt);CHECK(!zarc_owns(&rt,2,2) && rt.services[0].state==ZARC_STOPPED);
+    CHECK(zarc_start(&rt)==ZARC_OK && zarc_quiesce(&rt,1)==ZARC_OK);
+    zarc_fault(&rt,0);
+    CHECK(rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2));
+    CHECK(zarc_resume(&rt,1)!=ZARC_OK);
+    zarc_stop(&rt);
     struct zarc_queue q={0};struct zarc_event e={1,0,3,1},out={0};
     for (uint32_t i=0;i<ZARC_EVENT_CAPACITY;i++){e.sequence=i;CHECK(zarc_push(&q,&e)==ZARC_OK);}
     CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY);

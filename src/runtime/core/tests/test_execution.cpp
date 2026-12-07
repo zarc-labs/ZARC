@@ -151,4 +151,74 @@ int main() {
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
+    // Dependencies must acknowledge a grant before their dependents run.
+    struct Ordered : Peer {
+        Peer* dependency{};
+        bool init_fail{}, stop_fail{};
+        std::uint32_t caps{cap_all};
+        std::uint32_t capabilities() const noexcept override { return caps; }
+        bool initialize() noexcept override { live=true; return !init_fail; }
+        bool step(std::uint64_t t) noexcept override {
+            return (!dependency || (dependency->live && dependency->time==t)) && Peer::step(t);
+        }
+        bool shutdown() noexcept override {
+            if (stop_fail) return false;
+            return Peer::shutdown();
+        }
+    } dependent,provider,independent;
+    dependent.dependency=&provider;
+    Execution ordered({3,3,7});
+    assert(ordered.add(1,1,dependent,&dep,1)==Result::ok);
+    assert(ordered.add(2,2,provider)==Result::ok);
+    assert(ordered.add(3,4,independent)==Result::ok);
+    // Changed declaration is not the selected, admitted provider profile.
+    provider.caps=cap_step;
+    assert(ordered.start()==Result::unavailable && !provider.live && !dependent.live && !independent.live);
+    provider.caps=cap_all;
+    assert(ordered.start()==Result::ok);
+    assert(ordered.advance(5)==Result::ok && ordered.health().grants==1);
+    // Failed cleanup must retain the dependency until its dependent stops.
+    dependent.stop_fail=true;
+    assert(ordered.shutdown()==Result::fault);
+    assert(dependent.live && provider.live && !independent.live);
+    assert(!ordered.authorized(2,2) && ordered.start()==Result::invalid);
+    dependent.stop_fail=false;
+    assert(ordered.shutdown()==Result::ok && !dependent.live && !provider.live);
+    // Apply the same rule to startup rollback, including a partial init.
+    dependent.init_fail=dependent.stop_fail=true;
+    assert(ordered.start()==Result::fault);
+    assert(dependent.live && provider.live && !independent.live);
+    dependent.init_fail=dependent.stop_fail=false;
+    assert(ordered.shutdown()==Result::ok && !dependent.live && !provider.live);
+    assert(ordered.start()==Result::ok && ordered.advance(1)==Result::ok && ordered.shutdown()==Result::ok);
+
+    // Queue evidence survives epoch reset and distinguishes unknown effects
+    // from undispatched work that was cancelled by an orderly shutdown.
+    Peer tx,rx;
+    Execution ledger({2,3,3});
+    assert(ledger.set_policy({cap_all,true,true})==Result::ok);
+    assert(ledger.add(1,1,tx,nullptr,0,2)==Result::ok);
+    assert(ledger.add(2,2,rx,nullptr,0,1)==Result::ok);
+    assert(ledger.allow_route(1,2,1)==Result::ok);
+    assert(ledger.allow_route(2,1,2)==Result::ok && ledger.start()==Result::ok);
+    assert(ledger.submit(1,1,{1,1,1,2,1})==Result::ok);
+    assert(ledger.submit(1,1,{2,2,1,2,2})==Result::ok);
+    assert(ledger.submit(1,1,{3,3,1,2,3})==Result::full);
+    assert(ledger.submit(2,2,{3,1,2,1,4})==Result::ok);
+    QueueEvidence q{}, source{};
+    assert(ledger.queue_evidence(0,q)==Result::ok && q.admitted==3 && q.queued==3 && q.high_water==3 && q.full==1);
+    assert(ledger.queue_evidence(1,source)==Result::ok && source.high_water==2 && source.full==1);
+    assert(ledger.queue_evidence(99,source)==Result::unavailable && source.high_water==2);
+    assert(ledger.advance(1)==Result::ok && ledger.reset()==Result::ok);
+    assert(ledger.queue_evidence(0,q)==Result::ok && q.committed==1 && q.cancelled==2 && !q.queued && q.high_water==3);
+    assert(ledger.queue_evidence(2,source)==Result::ok && source.cancelled==1 && source.high_water==1);
+    assert(ledger.submit(1,1,{1,1,1,2,5,2})==Result::ok);
+    rx.bad=true; assert(ledger.advance(1)==Result::fault);
+    assert(ledger.queue_evidence(0,q)==Result::ok && q.queued==1 && q.unresolved==0);
+    rx.bad=false; assert(ledger.shutdown()==Result::ok);
+    assert(ledger.queue_evidence(0,q)==Result::ok && q.admitted==4 && q.committed==1 && q.cancelled==2 && q.unresolved==1 && !q.queued);
+    assert(ledger.start()==Result::ok);
+    assert(ledger.submit(1,1,{1,1,1,2,6,3})==Result::ok && ledger.shutdown()==Result::ok);
+    assert(ledger.queue_evidence(0,q)==Result::ok && q.admitted==5 && q.committed==1 && q.cancelled==3 && q.unresolved==1 && !q.queued);
+
 }
