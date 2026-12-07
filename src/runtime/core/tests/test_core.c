@@ -77,6 +77,33 @@ int zarc_core_test(void)
     CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK);
     zarc_fault(&rt,0);CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2));
     zarc_stop(&rt);CHECK(!zarc_owns(&rt,2,2) && rt.services[0].state==ZARC_STOPPED);
+    /* Faulted providers invalidate dependent readiness even during suspension.
+     * A stop/start must not reuse readiness established before that fault. */
+    struct zarc_runtime recovery={0};
+    const struct zarc_service chain[]={
+        {2,1,true,true,ZARC_STOPPED}, /* reverse registration order */
+        {4,2,true,true,ZARC_STOPPED},
+        {0,4,true,true,ZARC_STOPPED},
+        {0,8,false,true,ZARC_STOPPED}
+    };
+    CHECK(zarc_compose(&recovery,chain,4)==ZARC_OK);
+    CHECK(zarc_start(&recovery)==ZARC_OK);
+    CHECK(zarc_quiesce(&recovery,0)==ZARC_OK);
+    CHECK(zarc_quiesce(&recovery,1)==ZARC_OK);
+    zarc_fault(&recovery,2);
+    CHECK(recovery.services[0].state==ZARC_FAULT && recovery.services[1].state==ZARC_FAULT);
+    CHECK(!recovery.services[0].hardware_ready && !recovery.services[1].hardware_ready && !recovery.services[2].hardware_ready);
+    CHECK(zarc_owns(&recovery,3,3) && recovery.services[3].hardware_ready);
+    CHECK(!zarc_owns(&recovery,2,2) && !zarc_ready(&recovery));
+    CHECK(zarc_resume(&recovery,0)!=ZARC_OK);
+    zarc_stop(&recovery);
+    CHECK(zarc_start(&recovery)==ZARC_UNAVAILABLE);
+    recovery.services[2].hardware_ready=true;
+    CHECK(zarc_start(&recovery)==ZARC_UNAVAILABLE);
+    recovery.services[0].hardware_ready=true;
+    recovery.services[1].hardware_ready=true;
+    CHECK(zarc_start(&recovery)==ZARC_OK && zarc_ready(&recovery));
+    zarc_stop(&recovery);
     struct zarc_queue q={0};struct zarc_event e={1,0,3,1},out={0};
     for (uint32_t i=0;i<ZARC_EVENT_CAPACITY;i++){e.sequence=i;CHECK(zarc_push(&q,&e)==ZARC_OK);}
     CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY);

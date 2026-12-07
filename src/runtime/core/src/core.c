@@ -200,11 +200,21 @@ void zarc_stop(struct zarc_runtime *rt)
 void zarc_fault(struct zarc_runtime *rt,uint8_t service)
 {
     if (!rt || !rt->admitted || service>=rt->count) return;
-    rt->services[service].state=ZARC_FAULT;
+    /* Compute the bounded transitive dependent set before changing state.
+     * Only the failed service and services depending on it are affected. */
+    uint16_t affected=(uint16_t)(1u<<service);
     for (uint8_t pass=0;pass<rt->count;pass++)
         for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
-                rt->services[i].state=ZARC_FAULT;
+            if (rt->services[i].dependencies&affected)
+                affected|=(uint16_t)(1u<<i);
+    for (uint8_t i=0;i<rt->count;i++) {
+        if (!(affected&(1u<<i))) continue;
+        struct zarc_service *s=&rt->services[i];
+        /* A later restart must obtain fresh readiness, not reuse cached
+         * pre-fault initialization. Inactive dependents stay stopped. */
+        s->hardware_ready=false;
+        if (i==service || s->state!=ZARC_STOPPED) s->state=ZARC_FAULT;
+    }
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
 {
