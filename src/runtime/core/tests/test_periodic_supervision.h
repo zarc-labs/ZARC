@@ -60,11 +60,11 @@ static int periodic_supervision_test(void)
     CHECK(a.counter_fault && a.completed == UINT32_MAX);
     return 0;
 }
-struct periodic_reaction_fixture { unsigned calls; uint32_t epoch; bool live, deadline; };
-static void periodic_reaction(void *p, uint32_t epoch, bool live, bool deadline)
+struct periodic_reaction_fixture { unsigned calls; uint32_t epoch; uint32_t faults; };
+static void periodic_reaction(void *p, uint32_t epoch, uint32_t faults)
 {
     struct periodic_reaction_fixture *f = p;
-    ++f->calls; f->epoch = epoch; f->live = live; f->deadline = deadline;
+    ++f->calls; f->epoch = epoch; f->faults = faults;
 }
 static int independent_supervision_test(void)
 {
@@ -74,12 +74,26 @@ static int independent_supervision_test(void)
     CHECK(zarc_periodic_init(&m, 1, 0, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 12, periodic_reaction, &f) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 13, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline);
+    CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS);
     CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE && f.calls == 1);
     CHECK(zarc_periodic_init(&m, 2, 0, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_begin(&m, 2, 10) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline);
+    CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE);
+    CHECK(zarc_periodic_init(&m, 3, 100, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 99, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 3 && f.epoch == 3 && f.faults == ZARC_PERIODIC_CLOCK);
+    CHECK(zarc_periodic_init(&m, 4, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_begin(&m, 4, 10) == ZARC_OK);
+    CHECK(zarc_periodic_complete(&m, 4, 11, false) == ZARC_UNAVAILABLE);
+    CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 4 && f.faults == ZARC_PERIODIC_LOGICAL);
+    CHECK(zarc_periodic_init(&m, 5, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_begin(&m, 5, 10) == ZARC_OK);
+    m.completed = UINT32_MAX;
+    CHECK(zarc_periodic_complete(&m, 5, 11, true) == ZARC_UNAVAILABLE);
+    CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 5 && f.faults == ZARC_PERIODIC_COUNTER);
     return 0;
 }
 #endif
