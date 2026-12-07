@@ -3,7 +3,7 @@
 import unittest
 from copy import deepcopy
 
-from tools.check_detailed_design_trace import sections, ids, index, check
+from tools.check_detailed_design_trace import sections, ids, index, check, check_icd_dispositions
 
 
 class DetailedDesignTraceTests(unittest.TestCase):
@@ -31,6 +31,28 @@ class DetailedDesignTraceTests(unittest.TestCase):
             index([{"id": "a"}, {"id": "a"}], "id")
         self.assertEqual(ids("-"), set())
 
+
+    def test_icd_disposition_reconciliation(self):
+        prefix = "**Secondary anchor dispositions:** "
+        good = ("## ICD-001 — INT-001: Fixture\n**Primary allocation (0):** none\n"
+                + prefix + "ZARC-PL-001: Fixture rationale.\n"
+                "## ICD-002 — INT-002: Fixture\n**Primary allocation (0):** none\n"
+                + prefix + "None outside primary allocation.\n")
+        row = {"interface_id": "INT-001", "requirement_id": "ZARC-PL-001", "finding": "Fixture rationale."}
+        registry = {"schema": "zarc.interface-anchor-reconciliation/1", "secondary_anchors": [row]}
+        self.assertEqual(check_icd_dispositions(good, registry), 1)
+        for doc in (good.replace(prefix + "ZARC-PL-001: Fixture rationale.\n", ""),
+                    good.replace(prefix + "ZARC-PL-001: Fixture rationale.\n",
+                                 (prefix + "ZARC-PL-001: Fixture rationale.\n") * 2),
+                    good.replace("Fixture rationale.", "Contradictory rationale."),
+                    good.replace("None outside primary allocation.", "Unknown.")):
+            with self.subTest(doc=doc), self.assertRaises(ValueError):
+                check_icd_dispositions(doc, registry)
+        for records in ([], [row, row], [{**row, "interface_id": "INT-999"}],
+                        [{**row, "finding": ""}], [{**row, "finding": "One\nTwo"}]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                check_icd_dispositions(good, {**registry, "secondary_anchors": records})
+        self.assertEqual(check_icd_dispositions(good, registry), 1)
 
     def test_full_baseline_shape_and_drift(self):
         requirements = [{"ID": f"ZARC-X-{i:03d}"} for i in range(1, 381)]
