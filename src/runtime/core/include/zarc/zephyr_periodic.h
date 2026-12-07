@@ -3,6 +3,7 @@
 #define ZARC_ZEPHYR_PERIODIC_H
 #include <zephyr/kernel.h>
 #include "zarc/periodic_supervision.h"
+#include "zarc/campaign_capture.h"
 
 /* Stable, zero-initialized storage; one designated worker owns begin and
  * completion. Timer expiry independently samples monotonic native ticks.
@@ -15,6 +16,7 @@ struct zarc_zephyr_periodic {
     struct zarc_periodic monitor;
     k_tid_t owner;
     bool running;
+    struct zarc_campaign_capture *capture;
 };
 static inline uint32_t zarc_zephyr_periodic_now(void)
 {
@@ -25,9 +27,35 @@ static inline void zarc_zephyr_periodic_expiry(struct k_timer *timer)
     struct zarc_zephyr_periodic *p=CONTAINER_OF(timer,struct zarc_zephyr_periodic,timer);
     k_spinlock_key_t key=k_spin_lock(&p->lock);
     bool running=p->running;
-    if (running) (void)zarc_periodic_poll(&p->monitor,zarc_zephyr_periodic_now());
+    if (running) {
+        if (p->capture) zarc_campaign_release(p->capture, (uint64_t)k_uptime_ticks());
+        (void)zarc_periodic_poll(&p->monitor,zarc_zephyr_periodic_now());
+    }
     k_spin_unlock(&p->lock,key);
     if (running) k_sem_give(&p->release);
+}
+/* Attach zero-initialized, dedicated capture storage before starting the timer.
+ * The capture must outlive the periodic object. Drain only through the locked
+ * reader below. Internal clock observations are not independent instrument data. */
+static inline enum zarc_result zarc_zephyr_periodic_attach_capture(
+    struct zarc_zephyr_periodic *p,struct zarc_campaign_capture *capture)
+{
+    if (!p || !capture || k_is_in_isr() || p->monitor.configured || p->capture ||
+        capture->released || capture->completed || capture->lost || capture->fault)
+        return ZARC_INVALID;
+    p->capture=capture;
+    return ZARC_OK;
+}
+static inline enum zarc_result zarc_zephyr_periodic_capture_read(
+    struct zarc_zephyr_periodic *p,struct zarc_campaign_sample *out,
+    struct zarc_campaign_status *status)
+{
+    if (!p || !p->capture || !out || !status || k_is_in_isr()) return ZARC_INVALID;
+    k_spinlock_key_t key=k_spin_lock(&p->lock);
+    bool available=zarc_campaign_read(p->capture,out);
+    *status=zarc_campaign_status_get(p->capture);
+    k_spin_unlock(&p->lock,key);
+    return available ? ZARC_OK : ZARC_UNAVAILABLE;
 }
 static inline enum zarc_result zarc_zephyr_periodic_start(
     struct zarc_zephyr_periodic *p,uint32_t epoch,uint32_t period,
@@ -64,6 +92,8 @@ static inline enum zarc_result zarc_zephyr_periodic_complete(
     enum zarc_result result=p->running ?
         zarc_periodic_complete(&p->monitor,p->monitor.epoch,zarc_zephyr_periodic_now(),logical_ok) :
         ZARC_UNAVAILABLE;
+    if (p->capture && p->running)
+        zarc_campaign_complete(p->capture,(uint64_t)k_uptime_ticks(),result==ZARC_OK && logical_ok);
     k_spin_unlock(&p->lock,key);
     return result;
 }
