@@ -38,7 +38,7 @@ jobs:
           set -euxo pipefail
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
+          west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --keep-artifacts generated/zarc_runnable_allocations.h --keep-artifacts zephyr/zephyr.exe --keep-artifacts zephyr/.config --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
       - name: Bind generated runnable declarations to actual ELF and Kconfig
         run: |
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"

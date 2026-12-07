@@ -72,9 +72,9 @@ def bind_results(source, source_sha, results):
         if header.read_text(encoding="utf-8") != expected:
             raise ValueError("generated allocation header mismatch")
         build = header.parent.parent
-        elf, config = build / "zephyr/zephyr.elf", build / "zephyr/.config"
+        elf, config = build / "zephyr/zephyr.exe", build / "zephyr/.config"
         if not elf.is_file() or not config.is_file():
-            raise ValueError("missing actual ELF or generated Kconfig")
+            raise ValueError("missing executed native simulator ELF or generated Kconfig")
         options = dict(line.split("=", 1) for line in config.read_text().splitlines()
                        if line.startswith("CONFIG_") and "=" in line)
         lo = -int(options["CONFIG_NUM_COOP_PRIORITIES"])
@@ -84,7 +84,7 @@ def bind_results(source, source_sha, results):
         identity = digest(elf)
         bound = manifest(source, identity)
         report = validate_runnables(bound, expected_build_sha256=identity)
-        output = {"source_sha256": source_sha, "generated_header_sha256": digest(header),
+        output = {"executed_image": "zephyr/zephyr.exe", "source_sha256": source_sha, "generated_header_sha256": digest(header),
                   "generated_kconfig_sha256": digest(config), "manifest": bound,
                   "validation": report, "acceptance": "NOT RUN"}
         (build / "zarc-runnable-allocations-evidence.json").write_text(
