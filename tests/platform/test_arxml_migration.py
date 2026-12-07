@@ -61,6 +61,33 @@ class ArxmlMigrationTests(unittest.TestCase):
                                "initial_raw": 0, "invalid_raw": 255})
         self.assertEqual(report, self.migrate())
 
+    def test_identical_computation_and_signed_output(self):
+        start = RAW.index(b"<CATEGORY>LINEAR</CATEGORY>")
+        end = RAW.index(b"</COMPU-METHOD>", start)
+        raw = RAW[:start] + b"<CATEGORY>IDENTICAL</CATEGORY>" + RAW[end:]
+        report = self.migrate(raw)
+        self.assertEqual(report["translation_result"], "CANDIDATE")
+        row, = report["candidate_configuration"]["signals"]
+        self.assertEqual((row["scale_numerator"], row["scale_denominator"],
+                          row["offset_numerator"], row["offset_denominator"]), (1, 1, 0, 1))
+        self.assertEqual(row["unit"], "percent")
+        signed = raw.replace(b"<BASE-TYPE-ENCODING>NONE", b"<BASE-TYPE-ENCODING>2C")
+        signed = signed.replace(b"<R-PORT-PROTOTYPE>", b"<P-PORT-PROTOTYPE>").replace(
+            b"</R-PORT-PROTOTYPE>", b"</P-PORT-PROTOTYPE>").replace(
+            b"REQUIRED-INTERFACE-TREF", b"PROVIDED-INTERFACE-TREF").replace(
+            b"<VALUE>0</VALUE>", b"<VALUE>-5</VALUE>")
+        self.allocation["signals"]["/Demo/Body/Input/Level"]["invalid_raw"] = -128
+        report = self.migrate(signed)
+        self.assertEqual(report["translation_result"], "CANDIDATE")
+        row, = report["candidate_configuration"]["signals"]
+        self.assertEqual((row["type"], row["direction"], row["initial_raw"], row["invalid_raw"]),
+                         ("int8", "send", -5, -128))
+
+    def test_identity_rejects_untranslated_transform(self):
+        report = self.migrate(RAW.replace(b"<CATEGORY>LINEAR", b"<CATEGORY>IDENTICAL"))
+        self.assertEqual(report["translation_result"], "HOLD")
+        self.assertIsNone(report["candidate_configuration"])
+
     def test_losses_block_unattended_output(self):
         for raw in (RAW.replace(b"/Demo/U8", b"/Demo/Missing"),
                     RAW.replace(b"<VALUE>0</VALUE>", b"<VALUE>256</VALUE>"),
