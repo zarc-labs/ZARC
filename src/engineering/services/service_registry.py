@@ -37,6 +37,7 @@ def publish_service_registry(manifest, catalog, observation=None):
             if not isinstance(state, str) or state not in STATES:
                 raise ValueError("unknown observed lifecycle state")
     rows = []
+    ready_by_id = {}
     for sid in resolved["start_order"]:
         item = selected[sid]
         descriptor = entries[sid]
@@ -64,9 +65,10 @@ def publish_service_registry(manifest, catalog, observation=None):
             if not is_valid_identifier(transition["policy_ref"]):
                 raise ValueError("transition policy reference required")
         state = observed.get(sid, "UNAVAILABLE")
-        dependencies_ready = all(observed.get(dep) == "READY" for dep in item["dependencies"])
+        dependencies_ready = all(ready_by_id[dep] for dep in item["dependencies"])
+        ready_by_id[sid] = state == "READY" and dependencies_ready
         rows.append({"id": sid, "descriptor": deepcopy(descriptor), "observed_state": state,
-                     "ready": state == "READY" and dependencies_ready})
+                     "ready": ready_by_id[sid]})
     result = {"schema": "zarc.service-registry/1", "manifest_sha256": resolved["manifest_sha256"],
               "catalog_sha256": sha256_object(catalog), "services": rows,
               "mandatory_services_reported_ready": all(row["ready"] for row in rows
