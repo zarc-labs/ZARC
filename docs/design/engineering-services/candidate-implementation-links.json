@@ -1502,19 +1502,23 @@
     },
     {
       "requirement_id": "ZARC-SUP-011",
-      "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
+      "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
       "source_paths": [
-        "src/engineering/local_exchange/permissions.py"
+        "src/engineering/local_exchange/permissions.py",
+        "src/engineering/local_exchange/customer_builds.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_impact_trace_permissions.py"
+        "tests/local_exchange/test_impact_trace_permissions.py",
+        "tests/local_exchange/test_customer_builds.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
+      "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
         "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
-        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes",
+        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
+        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
       ]
     },
     {
