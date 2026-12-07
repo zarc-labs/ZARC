@@ -1,0 +1,3 @@
+# ZARC-SVC-001 — candidate publish selected service descriptors against resolved composition
+
+Reuses the existing composition resolver and joins each selected service to a complete versioned catalog with dependencies, readiness reference, lifecycle deadline policy, resource budget and access classification. Refuses incomplete or inconsistent catalog and configuration-mismatched observations. Distinguishes stopped, degraded and unavailable observations, and prevents reported readiness of dependent services when a dependency is not ready. Catalog authentication, native readiness and actual product admission remain separate.
