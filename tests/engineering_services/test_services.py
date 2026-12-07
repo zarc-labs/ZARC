@@ -49,7 +49,7 @@ class CompositionTests(unittest.TestCase):
             proposal("denied", id="not-authorized"),
             proposal("conflict", resources=["bench-input"]),
             proposal("dependency", dependencies=["absent"]),
-            proposal("capability", requires=["physical"]),
+            proposal("unavailable-feature", requires=["physical"]),
             proposal("budget", allocation={"ram_bytes": 513, "flash_bytes": 0, "cpu_permille": 0}),
             proposal("policy", id="body", mandatory=False),
             proposal("invalid-selection", selected=False),
@@ -66,7 +66,7 @@ class CompositionTests(unittest.TestCase):
         expected = {"denied": "declared_authority.component_ids",
                     "conflict": "resources.bench-input",
                     "dependency": "services.extra.dependencies",
-                    "capability": "manifest.capabilities.physical",
+                    "unavailable-feature": "manifest.capabilities.physical",
                     "budget": "manifest.budgets.ram_bytes",
                     "policy": "services.body.mandatory",
                     "invalid-selection": "proposal.service.selected"}
