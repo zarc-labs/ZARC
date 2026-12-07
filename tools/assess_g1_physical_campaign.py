@@ -7,6 +7,7 @@ import sys
 
 from engineering.platform.physical_campaign import assessment
 from engineering.platform.physical_approval import verify_plan_decision
+from engineering.platform.independent_timing_capture import reconcile_edges
 from engineering.platform.physical_artifacts import (
     verify_artifacts, PLAN_ARTIFACTS, EVIDENCE_ARTIFACTS, unique_object)
 from engineering.services.trust import read_exact, MAX_RECORD, MAX_KEY, SIGNATURE_BYTES
@@ -40,6 +41,7 @@ def main():
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--timing", type=Path, required=True)
+    parser.add_argument("--instrument-edges", type=Path, required=True)
     parser.add_argument("--indicators", type=Path, required=True)
     parser.add_argument("--memory-trace", type=Path, required=True)
     parser.add_argument("--queue-trace", type=Path, required=True)
@@ -61,7 +63,10 @@ def main():
         evidence = read_json(args.evidence)
         artifacts = verify_artifacts(plan, evidence, {name: getattr(args, name)
                                       for name in PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS})
-        report = assessment(plan, evidence, timing_rows(args.timing),
+        independent_rows = reconcile_edges(args.instrument_edges, timing_rows(args.timing),
+                                           start=evidence["start_ns"], stop=evidence["stop_ns"],
+                                           expected_sha256=evidence["instrument_edges_sha256"])
+        report = assessment(plan, evidence, independent_rows,
                             reviewed_plan_sha256=approval["plan_sha256"], principal=args.principal,
                             indicator_rows=indicator_rows(args.indicators),
                             memory_rows=indicator_rows(args.memory_trace),
