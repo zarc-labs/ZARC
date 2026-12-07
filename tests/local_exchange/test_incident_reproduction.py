@@ -13,6 +13,7 @@ class IncidentReproductionTests(unittest.TestCase):
             "schema": "zarc.incident-observations/1", "incident_id": "INC-1",
             "recorder": {"id": "REC-1", "version": "2", "record_ref": "R-1",
                          "record_sha256": "a" * 64},
+            "clock": {"id": "clock-1", "ticks_per_second": 1000},
             "observations": [
                 {"id": "private", "image": "not-approved"},
                 {"id": "switch", "tick": 1000, "valid": True, "value": True},
@@ -53,13 +54,13 @@ class IncidentReproductionTests(unittest.TestCase):
             {"id": "invalid", "relative_tick": 12, "valid": False, "value": None},
         ])
         self.assertEqual(body["redacted_count"], 2)
+        self.assertEqual(body["time_basis"], {"kind": "relative-to-first-approved-observation",
+                                               "clock_id": "clock-1", "ticks_per_second": 1000})
         self.assertEqual(body["missing_stimuli"], [])
         self.assertEqual(body["acceptance"], "NOT RUN")
         rendered = json.dumps(export)
-        for hidden in ("private", "not-approved", "1000", "1010", "1012"):
-            # Numeric substrings can coincidentally occur in digests.
-            if hidden.isalpha() or "-" in hidden:
-                self.assertNotIn(hidden, rendered)
+        for hidden in ("private", "not-approved", "private-text"):
+            self.assertNotIn(hidden, rendered)
         self.assertNotIn("tick", body["stimuli"][0])
         self.assertIn("not the authoritative recorder", body["limitations"][0])
 
@@ -87,6 +88,8 @@ class IncidentReproductionTests(unittest.TestCase):
     def test_selected_invalid_and_duplicate_observation_refusal(self):
         baseline = copy.deepcopy(self.record)
         cases = [
+            lambda r: r["clock"].update(ticks_per_second=0),
+            lambda r: r["clock"].update(ticks_per_second=True),
             lambda r: r["observations"][3].update(tick=999),
             lambda r: r["observations"][3].update(value="unapproved raw payload"),
             lambda r: r["observations"][3].update(raw="unapproved"),
