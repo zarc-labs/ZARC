@@ -1601,18 +1601,24 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-056",
-      "design": "docs/architecture/5.0.0/15-ai.md",
+      "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
       "source_paths": [
-        "src/engineering/platform/virtual_mobility.py"
+        "src/engineering/platform/virtual_mobility.py",
+        "src/engineering/platform/model_admission.py"
       ],
       "test_paths": [
-        "tests/platform/test_virtual_mobility.py"
+        "tests/platform/test_virtual_mobility.py",
+        "tests/platform/test_model_admission.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
+      "scope": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
       "unit_test_ids": [
         "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_evaluation",
-        "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals"
+        "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing"
       ]
     },
     {
