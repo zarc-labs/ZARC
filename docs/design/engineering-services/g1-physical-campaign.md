@@ -97,3 +97,17 @@ The signed plan includes inventory, policy, workload, budgets and analysis
 references. This authenticates the decision bytes, not the physical
 measurements, reviewer role delegation or product acceptance. Tests use
 ephemeral development keys; no production approval is created.
+
+## Supporting artifact byte checks
+
+Supply --workload, --configuration, --response-time-analysis,
+--instrument-calibration, --linker-map and --separate-saturation-report.
+The CLI checks actual file bytes against the corresponding SHA-256 values.
+The reviewed response-time analysis input is JSON with schema
+zarc.fixed-priority-response-input/1, task_id and tasks, using the
+fixed-priority analyzer's task allocation fields. The selected task must
+match the approved campaign period and deadline and bound release jitter.
+A recomputed analysis HOLD also holds RT-010. This does not establish
+the truth of execution bounds or independently approve the assumptions.
+Calibration and saturation files are byte-checked, not semantically
+certified, and must be inspected by the appropriate reviewer.
