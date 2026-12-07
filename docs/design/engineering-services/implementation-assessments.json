@@ -330,30 +330,37 @@
       "requirement": "Supplier deliverables shall support explicit licensing boundaries, isolation of proprietary application components and customer-specific configuration without mandatory core forks.",
       "acceptance_criteria": "For H1 demonstrate one authorized supplier evidence exchange, named IP and license boundaries, no disclosure outside approved scope, and trace to recipient decision. For a multi-customer deployment claim, separately build two controlled variants from common core without cross-customer data. Customer contractual acceptance uses the selected ZARC-SUP-017 allocation.",
       "disposition": "PARTIAL",
-      "finding": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "d4c1af1ab931f62491ac591a1bde0b77fb3cdabf",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-011",
-        "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
+        "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
         "source_paths": [
-          "src/engineering/local_exchange/permissions.py"
+          "src/engineering/local_exchange/permissions.py",
+          "src/engineering/local_exchange/customer_builds.py"
         ],
         "test_paths": [
-          "tests/local_exchange/test_impact_trace_permissions.py"
+          "tests/local_exchange/test_impact_trace_permissions.py",
+          "tests/local_exchange/test_customer_builds.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
+        "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
-          "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
+          "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes",
+          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
+          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
         ]
       },
       "reviewed_files": {
         "docs/design/local-engineering/DD-002-detailed-software-design.md": "9944b103149cded99cad70cfa06e7a35429f706a",
         "src/engineering/local_exchange/permissions.py": "9d29738752ed91aa48fbc38201efdbef9b26f35a",
-        "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f"
+        "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f",
+        "src/engineering/local_exchange/customer_builds.py": "9c21e3f8a3ea4ea9fee2457caa3821cc632bc9a8",
+        "tests/local_exchange/test_customer_builds.py": "4180a8aa7ba8703401c093f70cf34b9f0b235320",
+        "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md": "d45acfd8741ee7ffc2572927b2710ce4baaf812e"
       },
       "reviewed_allocation": {
         "kind": "requirement",
