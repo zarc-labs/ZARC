@@ -5,7 +5,7 @@ import struct
 HEADER = struct.Struct('!BBHI')
 VERSION = 2
 MAX_PAYLOAD = 256
-# Selected message types only; no route activation or diagnostic authority here.
+# Selected fixture message types only.
 SIZES = {0x0000: (1, 1), 0x0001: (0, 0), 0x0004: (32, 33),
          0x0005: (7, 7), 0x0006: (9, 9), 0x8001: (5, MAX_PAYLOAD),
          0x8002: (5, MAX_PAYLOAD), 0x8003: (5, MAX_PAYLOAD)}
@@ -59,3 +59,61 @@ def receive(stream):
         return kind, read_exact(Bounded(), length)
     finally:
         stream.settimeout(original)
+
+
+class Session:
+    """One explicitly allocated synthetic route; no vehicle access or external listener."""
+
+    def __init__(self, tester, entity, handler):
+        if (type(tester) is not int or type(entity) is not int
+                or not 1 <= tester <= 0xfffe or not 1 <= entity <= 0xfffe
+                or tester == entity or not callable(handler)):
+            raise ValueError('route allocation')
+        self.tester, self.entity, self.handler = tester, entity, handler
+        self.active = False
+        self.closed = False
+
+    def close(self):
+        self.active = False
+        self.closed = True
+
+    def handle(self, kind, body, *, authorized):
+        if self.closed:
+            raise ValueError('closed route')
+        if type(body) is not bytes:
+            raise ValueError('payload type')
+        validate(kind, len(body))
+        if authorized is not True:
+            self.close()
+            raise ValueError('diagnostic route authority absent')
+        if kind == 0x0005:
+            source, activation = struct.unpack_from('!HB', body)
+            if source != self.tester or activation != 0 or body[3:] != bytes(4):
+                self.close()
+                raise ValueError('activation outside allocated route')
+            self.active = True
+            return (encode(0x0006, struct.pack('!HHB4x', self.tester, self.entity, 0x10)),)
+        if kind != 0x8001 or not self.active:
+            self.close()
+            raise ValueError('diagnostic route inactive or unsupported')
+        source, target = struct.unpack_from('!HH', body)
+        if (source, target) != (self.tester, self.entity):
+            self.close()
+            raise ValueError('logical address outside allocated route')
+        response = self.handler(body[4:])
+        if type(response) is not bytes or not 1 <= len(response) <= MAX_PAYLOAD - 4:
+            self.close()
+            raise ValueError('handler response outside bounds')
+        addresses = struct.pack('!HH', self.entity, self.tester)
+        return (encode(0x8002, addresses + b'\x00'),
+                encode(0x8001, addresses + response))
+
+    def step(self, stream, *, authorized):
+        """One exchange on an existing private stream; caller owns admission and I/O."""
+        try:
+            kind, body = receive(stream)
+            for packet in self.handle(kind, body, authorized=authorized):
+                stream.sendall(packet)
+        except (ValueError, EOFError, OSError):
+            self.close()
+            raise
