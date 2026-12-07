@@ -4196,6 +4196,26 @@
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_changed_proposal_or_execution_invalidates_review",
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_bad_pins_scope_and_self_authorization_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-VER-012",
+      "design": "docs/design/engineering-services/ver-012-structural-coverage-gate.md",
+      "source_paths": [
+        "tools/structural_coverage_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_structural_coverage_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate scoped Python statement coverage evaluator checks pinned plan, revision and execution/coverage identities; holds unreviewed exclusions and deficits. Actual approved scope, CI gate integration, native and assurance-specific coverage and independent review remain open.",
+      "unit_test_ids": [
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_scoped_review_does_not_authorize_acceptance",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_unreviewed_deficit_and_threshold_hold",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_missing_coverage_and_failed_execution",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_wrong_digest_and_revision_refused",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_bad_inventory_and_unreviewed_exclusion_refused",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_empty_measurable_scope_cannot_pass"
+      ]
     }
   ]
 }
