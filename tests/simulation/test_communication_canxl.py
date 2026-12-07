@@ -23,3 +23,16 @@ class CanXLTests(unittest.TestCase):
         for raw in (valid[:-1], valid + b'x', valid[:4] + b'\x81' + valid[5:]):
             with self.assertRaises(ValueError):
                 decode(raw)
+
+    def test_native_virtual_records(self):
+        import os
+        from engineering.simulation.communication_canxl import virtual_interface, exchange_virtual
+        try:
+            virtual_interface()
+        except RuntimeError as exc:
+            if os.environ.get('ZARC_REQUIRE_CANXL') == '1':
+                self.fail(str(exc))
+            self.skipTest(str(exc))
+        result = exchange_virtual()
+        self.assertEqual(result['payload_sizes'], [1, 64, 2048])
+        self.assertEqual(result['acceptance'], 'NOT RUN')
