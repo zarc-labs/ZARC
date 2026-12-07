@@ -148,3 +148,56 @@ class DiagnosticEventsTests(unittest.TestCase):
             manager.sample(self.code, failed=False, now=2 * episode + 1, measurement=None)
         self.assertEqual(event["occurrences"], MAX_COUNT)
         self.assertEqual(event["freeze_frame"]["measurement"], MAX_COUNT)
+
+    def test_configured_inhibit_conditions_golden_combinations(self):
+        second = "FIXTURE_SECOND"
+        manager = EventManager([EventPolicy(self.code, 2, 1, 2, 10),
+                                EventPolicy(second, 2, 1, 2, 10)],
+                               {"strict": {self.code: ["CONFIRMED", "PENDING", "UNKNOWN"],
+                                           second: ["CONFIRMED"]},
+                                "ordinary": [self.code, second], "independent": []})
+
+        def check(now, strict, ordinary):
+            self.assertEqual(manager.observe(now)["availability"],
+                             {"strict": strict, "ordinary": ordinary,
+                              "independent": "AVAILABLE"})
+
+        def sample(code, now, failed, **conditions):
+            manager.sample(code, now=now, failed=failed, measurement=None, **conditions)
+
+        check(0, "INHIBITED", "UNKNOWN")
+        sample(self.code, 1, False)
+        check(1, "UNKNOWN", "UNKNOWN")
+        sample(second, 2, False)
+        check(2, "AVAILABLE", "AVAILABLE")
+        sample(self.code, 3, True, storage=False)
+        check(3, "INHIBITED", "UNKNOWN")
+        sample(self.code, 4, True, storage=False)
+        check(4, "INHIBITED", "INHIBITED")
+        sample(second, 5, True)
+        sample(second, 6, True)
+        sample(self.code, 7, False)
+        check(7, "INHIBITED", "INHIBITED")
+        sample(second, 8, False)
+        check(8, "AVAILABLE", "AVAILABLE")
+        sample(self.code, 9, True, enabled=False)
+        check(9, "INHIBITED", "UNKNOWN")
+        sample(self.code, 10, False)
+        check(18, "UNKNOWN", "UNKNOWN")
+        check(20, "INHIBITED", "UNKNOWN")
+
+    def test_inhibit_policy_validation_and_snapshot_binding(self):
+        policy = EventPolicy(self.code, 1, 1, 1, 10)
+        for states in ([], ["PASSED"], ["UNKNOWN"], ["CONFIRMED", "CONFIRMED"],
+                       ["CONFIRMED", "BOGUS"], "CONFIRMED"):
+            with self.subTest(states=states), self.assertRaises(ValueError):
+                EventManager([policy], {"function": {self.code: states}})
+        original = EventManager([policy], {"function": {self.code: ["CONFIRMED", "UNKNOWN"]}})
+        original.sample(self.code, now=1, failed=True, measurement=7)
+        snapshot = original.snapshot(2)
+        reordered = EventManager([policy], {"function": {self.code: ["UNKNOWN", "CONFIRMED"]}})
+        self.assertEqual(reordered.restore(snapshot["record"], snapshot["sha256"], 3)
+                         ["availability"]["function"], "INHIBITED")
+        different = EventManager([policy], {"function": [self.code]})
+        with self.assertRaisesRegex(ValueError, "snapshot identity"):
+            different.restore(snapshot["record"], snapshot["sha256"], 3)
