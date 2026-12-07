@@ -4,11 +4,14 @@
 #include <zephyr/sys/printk.h>
 #include "zarc/native_app.h"
 #include "zarc/zephyr_gpio_provider.h"
+#include "zarc/resource_feedback.h"
 
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct gpio_dt_spec button = GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
 static struct zarc_resource_bank bank;
 static struct zarc_zephyr_gpio_output gpio_output;
+static struct zarc_verified_resource verified_output;
+static uint32_t feedback_generation;
 static struct zarc_native_app runtime;
 static struct zarc_native_transition_report transitions;
 static bool button_attempted,original_attempted;
@@ -43,7 +46,10 @@ static int source_start(void *p)
     (void)p;
     if (!gpio_is_ready_dt(&button)) return -1;
     button_attempted=true;
-    return gpio_pin_configure_dt(&button,GPIO_INPUT);
+    if (gpio_pin_configure_dt(&button,GPIO_INPUT)) return -1;
+    /* Do not publish readiness until a fresh input sample succeeds. */
+    const int value=gpio_pin_get_dt(&button);
+    return value<0 || value>1;
 }
 static int source_stop(void *p)
 {
@@ -62,6 +68,17 @@ static int sink_stop(void *p)
     (void)p; return zarc_resource_bank_stop(&bank)!=ZARC_OK;
 }
 static uint32_t clock_ms(void *p) { (void)p; return k_uptime_get_32(); }
+/* GPIO pin readback is a driver-level observation, not an electrical
+ * measurement of the LED. The separate Renode LED oracle remains required. */
+static int sample_output(void *p,struct zarc_resource_measurement *m)
+{
+    const struct zarc_zephyr_gpio_output *g=p;
+    if (!zarc_zephyr_gpio_authorized(g) || !g->ready || feedback_generation==UINT32_MAX) return -1;
+    const int value=gpio_pin_get_dt(&g->pin);
+    if (value<0 || value>1) return -1;
+    *m=(struct zarc_resource_measurement){++feedback_generation,k_uptime_get_32(),(uint32_t)value,true};
+    return 0;
+}
 static int broker(void *p,uint8_t resource,uint32_t value)
 {
     (void)p; return zarc_resource_bank_write(&bank,resource,value)!=ZARC_OK;
@@ -105,17 +122,31 @@ static bool start_and_replace(void)
     const struct zarc_resource_provider original={.resource=1,.abi=ZARC_RESOURCE_PROVIDER_ABI,
         .provider_id=1,.provider_revision=1,.physical_id=1,.semantics_id=1,.maximum=1,
         .context=(void *)&led,.acquire=original_acquire,.release=original_release,.write=original_write};
-    struct zarc_resource_provider replacement;
+    struct zarc_resource_provider replacement,verified;
     if (!compose() || zarc_resource_bank_configure(&bank,2,&original,1)!=ZARC_OK ||
         zarc_zephyr_gpio_provider_init(&gpio_output,&led,k_current_get(),1,2,1,1,1,&replacement)!=ZARC_OK ||
-        zarc_native_start_checked(&runtime,&policy,&transitions)!=ZARC_OK ||
+        zarc_verified_provider_init(&verified_output,&replacement,sample_output,clock_ms,0,1000,&verified)!=ZARC_OK ||
+        zarc_native_start_checked_timed(&runtime,&policy,&transitions,2000)!=ZARC_OK ||
         !dispatch_value(gpio_pin_get_dt(&button),1)) return false;
     /* Swap implementation, not the application descriptor or portable core. */
     if (zarc_native_stop_checked(&runtime,&policy,&transitions)!=ZARC_OK ||
         bank.acquired || original_attempted || button_attempted ||
-        zarc_resource_bank_configure(&bank,2,&replacement,1)!=ZARC_OK ||
-        zarc_native_start_checked(&runtime,&policy,&transitions)!=ZARC_OK ||
-        !zarc_ready(&runtime.logical)) return false;
+        zarc_resource_bank_configure(&bank,2,&verified,1)!=ZARC_OK ||
+        zarc_native_start_checked_timed(&runtime,&policy,&transitions,2000)!=ZARC_OK ||
+        !zarc_native_ready(&runtime)) return false;
+    struct zarc_resource_measurement before,after;
+    if (zarc_verified_read(&verified_output,1000,&before)!=ZARC_OK ||
+        zarc_native_pause_checked(&runtime,2,&policy,&transitions)!=ZARC_OK ||
+        zarc_native_ready(&runtime) || bank.acquired ||
+        zarc_verified_read(&verified_output,1000,&after)!=ZARC_UNAVAILABLE ||
+        zarc_native_pause_checked(&runtime,1,&policy,&transitions)!=ZARC_OK ||
+        button_attempted ||
+        zarc_native_resume_checked(&runtime,2,&policy,&transitions)!=ZARC_UNAVAILABLE ||
+        zarc_native_resume_checked(&runtime,1,&policy,&transitions)!=ZARC_OK ||
+        zarc_native_resume_checked(&runtime,2,&policy,&transitions)!=ZARC_OK ||
+        !zarc_native_ready(&runtime) ||
+        zarc_verified_read(&verified_output,1000,&after)!=ZARC_OK ||
+        after.generation<=before.generation) return false;
     return zarc_native_access(&runtime,1,1,1)==ZARC_DENIED;
 }
 int main(void)
