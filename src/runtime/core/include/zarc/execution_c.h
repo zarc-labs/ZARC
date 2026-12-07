@@ -26,6 +26,9 @@ struct zarc_exec_message {
     uint64_t time, sequence, epoch;
     uint32_t source, destination, value;
 };
+/* Configure, initialize, step and shutdown are mandatory. Receive and reset
+ * may be NULL only if the corresponding capability is not advertised.
+ * Non-advertised operations are unavailable even if a callback is supplied. */
 struct zarc_exec_callbacks {
     uint32_t abi, capabilities;
     void *context;
@@ -44,6 +47,23 @@ struct zarc_exec_health {
 struct zarc_exec_progress {
     uint64_t active_callback_ns;
     int callback_active, callback_overdue;
+};
+enum zarc_exec_callback_kind { ZARC_EXEC_CONFIGURE, ZARC_EXEC_INITIALIZE, ZARC_EXEC_RECEIVE,
+    ZARC_EXEC_STEP, ZARC_EXEC_RESET, ZARC_EXEC_SHUTDOWN };
+/* Latest completed callback only. Host monotonic ns relative to engine creation;
+ * logical_time is the grant or current logical time. No sample before execution.
+ * deadline_met is false when budget_ns is zero (deadline not assessed). */
+struct zarc_exec_callback_sample {
+    uint64_t epoch, logical_time, release_ns, complete_ns, budget_ns, sequence;
+    uint32_t provider, source;
+    size_t queued;
+    int kind, callback_ok, deadline_met;
+};
+/* Previous completed epoch and cumulative discarded queue-record accounting.
+ * Discard does not assert reversal of any partially executed effect. */
+struct zarc_exec_queue_metrics {
+    uint64_t previous_epoch, discarded_entries;
+    size_t queued, high_water, previous_queued, previous_high_water;
 };
 struct zarc_exec_provider_info {
     uint32_t id, capabilities, abi;
@@ -70,6 +90,8 @@ int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
 int zarc_exec_progress_read(zarc_exec *, struct zarc_exec_progress *);
+int zarc_exec_last_callback_read(zarc_exec *, struct zarc_exec_callback_sample *);
+int zarc_exec_queue_metrics_read(zarc_exec *, struct zarc_exec_queue_metrics *);
 #ifdef __cplusplus
 }
 #endif

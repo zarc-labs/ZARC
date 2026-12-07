@@ -3,7 +3,48 @@
 #include <cassert>
 using S=zarc::LinkSession;
 using R=S::Status;
+static void epoch_and_snapshot_refusals() {
+    S s({2,2,2,4,10},{1,0,1});
+    assert(s.connect({1,0,1},0)==R::ok);
+    const auto old=s.epoch(); s.close();
+    assert(s.connect({1,0,1},1)==R::ok);
+    const auto e=s.epoch();
+    assert(s.submit(e,1)==R::ok);
+    // A previous epoch's heartbeat is not a clock update for the new link.
+    assert(s.heartbeat(old,100)==R::unavailable && s.available());
+    assert(s.complete(e,{1,7})==R::ok);
+    S::Event v{99,99};
+    assert(s.begin_snapshot(e)==R::ok && s.event(e,{2,8})==R::ok);
+    // Snapshot and buffered event with the same generation must agree.
+    assert(s.snapshot(e,{2,9})==R::conflict && !s.observe(v) && v.value==99);
+    assert(s.begin_snapshot(e)==R::ok && s.snapshot(e,{1,8})==R::unknown);
+    assert(s.snapshot(e,{2,8})==R::ok && s.observe(v) && v.value==8);
+    assert(s.heartbeat(e,11)==R::unavailable && !s.available() && !s.observe(v));
+}
+static void retention_metrics_and_cancel() {
+    S s({2,1,1,3,10},{1,0,1});
+    assert(s.connect({1,0,1},0)==R::ok);
+    auto e=s.epoch(); S::Outcome out{99,99};
+    assert(s.submit(e,1)==R::ok && s.submit(e,2)==R::ok && s.submit(e,3)==R::busy);
+    assert(s.cancel(e,1)==R::ok && s.cancel(e,1)==R::unknown);
+    assert(s.complete(e,{1,123})==R::unknown && s.outcome(e,1,out)==R::unknown && out.id==99);
+    assert(s.submit(e,3)==R::ok && s.complete(e,{2,22})==R::ok);
+    assert(s.complete(e,{3,33})==R::ok && s.outcome(e,2,out)==R::unknown);
+    assert(s.submit(e,4)==R::ok && s.tick(3)==R::ok && s.complete(e,{4,44})==R::unknown);
+    assert(s.begin_snapshot(e)==R::ok && s.event(e,{1,11})==R::ok && s.event(e,{2,22})==R::busy);
+    assert(s.submit(e,5)==R::ok);
+    auto m=s.metrics();
+    assert(m.pending==1 && m.retained==1 && m.buffered==0 && m.pending_high_water==2 && m.buffered_high_water==1);
+    assert(m.cancelled==1 && m.expired==1 && m.evicted==1 && m.observation_losses==1 && m.pending_full==1 && m.buffered_full==1);
+    s.close(); m=s.metrics(); assert(!m.pending && !m.retained && m.abandoned==1);
+    assert(s.connect({1,0,1},4)==R::ok && s.epoch()!=e);
+    m=s.metrics(); assert(!m.abandoned && !m.cancelled && !m.pending_high_water);
+    assert(s.submit(s.epoch(),1)==R::ok && s.tick(3)==R::invalid && !s.available());
+    assert(s.metrics().abandoned==1);
+}
 int main() {
+    epoch_and_snapshot_refusals();
+    retention_metrics_and_cancel();
     S s({2,1,2,3,10},{1,1,4});
     assert(s.configured());
     assert(s.connect({2,0,9},0)==R::invalid);

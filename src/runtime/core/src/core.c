@@ -70,6 +70,49 @@ enum zarc_result zarc_admit(struct zarc_link *l,const struct zarc_request *r,
     l->last_id=r->id;l->retained=*r;l->retained_valid=true;
     return ZARC_OK;
 }
+enum zarc_result zarc_request_executor_open(struct zarc_request_executor *e,uint32_t session,uint32_t principal)
+{
+    if (!e || !session || !principal) return ZARC_INVALID;
+    if (e->busy || e->link.available || session<=e->last_session) return ZARC_CONFLICT;
+    zarc_link_open(&e->link,session);
+    e->last_session=session; e->principal=principal; e->last_tick=0;
+    e->clock_seen=e->completed=false; e->retained_result=ZARC_UNKNOWN;
+    return ZARC_OK;
+}
+enum zarc_result zarc_request_executor_close(struct zarc_request_executor *e)
+{
+    if (!e) return ZARC_INVALID;
+    if (e->busy) return ZARC_CONFLICT;
+    zarc_link_close(&e->link); e->principal=e->last_tick=0;
+    e->clock_seen=e->completed=false; e->retained_result=ZARC_UNKNOWN;
+    return ZARC_OK;
+}
+enum zarc_result zarc_request_execute(struct zarc_request_executor *e,const struct zarc_request *r,
+    uint32_t principal,bool authorized,uint32_t now,zarc_request_handler handler,void *context,
+    struct zarc_request_outcome *out)
+{
+    if (!e || !r || !handler || !out) return ZARC_INVALID;
+    if (e->busy) return ZARC_CONFLICT;
+    if (!e->link.available) return ZARC_UNAVAILABLE;
+    if (!authorized || principal!=e->principal) return ZARC_DENIED;
+    if (e->clock_seen && now<e->last_tick) {
+        /* A wrapped or regressed local clock invalidates this session. */
+        (void)zarc_request_executor_close(e); return ZARC_UNAVAILABLE;
+    }
+    e->last_tick=now; e->clock_seen=true;
+    bool repeat=false;
+    enum zarc_result admission=zarc_admit(&e->link,r,principal,authorized,now,&repeat);
+    if (admission!=ZARC_OK) return admission;
+    if (!repeat) {
+        e->busy=true; e->completed=false;
+        enum zarc_result result=handler(context,&e->link.retained);
+        e->retained_result=(result>=ZARC_OK && result<=ZARC_UNKNOWN)?result:ZARC_UNKNOWN;
+        e->completed=true; e->busy=false;
+    }
+    if (!e->completed) return ZARC_UNKNOWN;
+    *out=(struct zarc_request_outcome){e->retained_result,repeat};
+    return ZARC_OK;
+}
 enum zarc_result zarc_reconcile(const struct zarc_observation *o,uint32_t epoch,uint32_t prev)
 {
     if (!o || !o->valid || o->measured_value>100 || !epoch || o->epoch!=epoch)
@@ -144,9 +187,14 @@ void zarc_fault(struct zarc_runtime *rt,uint8_t service)
     if (!rt || !rt->admitted || service>=rt->count) return;
     rt->services[service].state=ZARC_FAULT;
     for (uint8_t pass=0;pass<rt->count;pass++)
-        for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
-                rt->services[i].state=ZARC_FAULT;
+        for (uint8_t i=0;i<rt->count;i++) {
+            struct zarc_service *s=&rt->services[i];
+            if (s->state!=ZARC_READY && s->state!=ZARC_QUIESCENT) continue;
+            for (uint8_t j=0;j<rt->count;j++)
+                if ((s->dependencies&(1u<<j)) && rt->services[j].state==ZARC_FAULT) {
+                    s->state=ZARC_FAULT; break;
+                }
+        }
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
 {

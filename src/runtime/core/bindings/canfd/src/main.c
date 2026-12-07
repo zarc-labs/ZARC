@@ -57,9 +57,19 @@ static int client(void)
     }
     metrics();printk("ZARC-BIND CLIENT PASS\n");return 0;
 }
+/* Local virtual desired-state handler. The response remains admission-only;
+ * the independently reported handler result is not a physical observation. */
+struct desired_state { uint8_t value; unsigned writes; };
+static enum zarc_result set_desired(void *p,const struct zarc_request *r)
+{
+    struct desired_state *state=p;
+    state->value=r->value; ++state->writes; return ZARC_OK;
+}
 static int receiver(void)
 {
-    struct zarc_link link={0};zarc_link_open(&link,7);
+    struct zarc_request_executor link={0};
+    if(zarc_request_executor_open(&link,7,11)!=ZARC_OK) return failure("session");
+    struct desired_state desired={0};
     struct zarc_queue audit={0};
     for(unsigned int i=0;i<CASES;i++){
         struct can_frame request;
@@ -74,7 +84,14 @@ static int receiver(void)
                 id=r.id;
                 /* Fixed test principal; not inferred from wire bytes. A real
                  * binding needs an admitted identity/security provider. */
-                result=zarc_admit(&link,&r,11,true,k_uptime_get_32(),&repeat);
+                struct zarc_request_outcome outcome;
+                result=zarc_request_execute(&link,&r,11,true,k_uptime_get_32(),set_desired,&desired,&outcome);
+                if(result==ZARC_OK){
+                    repeat=outcome.repeat;
+                    if(outcome.handler_result!=ZARC_OK) return failure("handler");
+                    printk("ZARC-BIND HANDLER ID %u RESULT %u WRITES %u VALUE %u\n",
+                           r.id,outcome.handler_result,desired.writes,desired.value);
+                }
             }
         }
         struct zarc_event event={1,i,k_uptime_get_32(),(uint16_t)result};
@@ -85,6 +102,8 @@ static int receiver(void)
         if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) return failure("reply");
         printk("ZARC-BIND RX %u RESULT %u REPEAT %u\n",i,result,repeat);
     }
+    if(desired.writes!=2 || desired.value!=25 || zarc_request_executor_close(&link)!=ZARC_OK)
+        return failure("handler-oracle");
     /* A read-only local diagnostic observation; never a remote actuator. */
     printk("ZARC-BIND AUDIT COUNT %u HIGH_WATER %u DROPPED %u\n",
            audit.count,audit.high_water,audit.dropped);

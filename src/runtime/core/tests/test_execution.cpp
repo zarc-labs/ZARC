@@ -104,6 +104,10 @@ int main() {
     other.slow=true;
     assert(timed.advance(1)==Result::fault && timed.health().time==0);
     assert(timed.health().deadline_misses==1 && timed.health().max_callback_ns>=100000000);
+    CallbackSample last{};
+    assert(timed.last_callback(last) && last.kind==CallbackKind::step && last.provider==1 && last.logical_time==1 &&
+           last.epoch==1 && last.callback_ok && !last.deadline_met && last.budget_ns==100000000 &&
+           last.complete_ns-last.release_ns>=last.budget_ns);
     other.slow=false; assert(timed.shutdown()==Result::ok);
     Peer watched;
     std::atomic<bool> release{false}; watched.gate=&release;

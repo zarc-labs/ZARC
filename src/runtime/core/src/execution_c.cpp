@@ -16,10 +16,10 @@ struct Adapter final : Provider {
     bool initialize() noexcept override { return c.initialize(c.context)==0; }
     bool receive(const Message& m) noexcept override {
         const zarc_exec_message value{m.time,m.sequence,m.epoch,m.source,m.destination,m.value};
-        return c.receive(c.context,&value)==0;
+        return (c.capabilities&ZARC_EXEC_CAP_MESSAGE) && c.receive && c.receive(c.context,&value)==0;
     }
     bool step(std::uint64_t t) noexcept override { return c.step(c.context,t)==0; }
-    bool reset() noexcept override { return c.reset(c.context)==0; }
+    bool reset() noexcept override { return (c.capabilities&ZARC_EXEC_CAP_RESET) && c.reset && c.reset(c.context)==0; }
     bool shutdown() noexcept override { return c.shutdown(c.context)==0; }
 };
 }
@@ -49,7 +49,9 @@ int zarc_exec_destroy(zarc_exec *e) {
 int zarc_exec_register(zarc_exec *e,uint32_t id,uint64_t r,const zarc_exec_callbacks *c,
                        const uint32_t *deps,size_t count,size_t pending) {
     if (!e || !c || c->abi!=ZARC_EXEC_ABI || !c->configure || !c->initialize ||
-        !c->receive || !c->step || !c->reset || !c->shutdown) return ZARC_EXEC_INVALID;
+        !c->step || !c->shutdown ||
+        ((c->capabilities&ZARC_EXEC_CAP_MESSAGE) && !c->receive) ||
+        ((c->capabilities&ZARC_EXEC_CAP_RESET) && !c->reset)) return ZARC_EXEC_INVALID;
     std::lock_guard<std::mutex> lock(e->registration);
     if (e->used==e->adapters.size()) return ZARC_EXEC_FULL;
     auto& a=e->adapters[e->used]; a.c=*c;
@@ -98,6 +100,21 @@ int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     if (!e || !out) return ZARC_EXEC_INVALID;
     const auto h=e->execution.health();
     *out={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
+    return ZARC_EXEC_OK;
+}
+int zarc_exec_last_callback_read(zarc_exec *e,zarc_exec_callback_sample *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::CallbackSample sample{};
+    if (!e->execution.last_callback(sample)) return ZARC_EXEC_UNAVAILABLE;
+    static_assert(static_cast<int>(zarc::CallbackKind::shutdown)==ZARC_EXEC_SHUTDOWN);
+    *out={sample.epoch,sample.logical_time,sample.release_ns,sample.complete_ns,sample.budget_ns,sample.sequence,
+          sample.provider,sample.source,sample.queued,static_cast<int>(sample.kind),sample.callback_ok?1:0,sample.deadline_met?1:0};
+    return ZARC_EXEC_OK;
+}
+int zarc_exec_queue_metrics_read(zarc_exec *e,zarc_exec_queue_metrics *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    const auto q=e->execution.queue_metrics();
+    *out={q.previous_epoch,q.discarded_entries,q.queued,q.high_water,q.previous_queued,q.previous_high_water};
     return ZARC_EXEC_OK;
 }
 }

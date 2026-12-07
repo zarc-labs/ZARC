@@ -24,6 +24,26 @@ struct zarc_link {
     struct zarc_request retained;
     bool available, retained_valid;
 };
+/* Additive synchronous executor for the existing scalar bench contract.
+ * One retained outcome per link (the same retention scope as zarc_admit).
+ * Zero-initialize before first open. Session numbers increase per executor;
+ * the trusted binding supplies authenticated principal and monotonic ticks.
+ * A handler result is not independent feedback or a physical-effect verdict. */
+struct zarc_request_executor {
+    struct zarc_link link;
+    uint32_t last_session, principal, last_tick;
+    enum zarc_result retained_result;
+    bool busy, completed, clock_seen;
+};
+struct zarc_request_outcome { enum zarc_result handler_result; bool repeat; };
+typedef enum zarc_result (*zarc_request_handler)(void *,const struct zarc_request *);
+enum zarc_result zarc_request_executor_open(struct zarc_request_executor *,uint32_t session,uint32_t principal);
+enum zarc_result zarc_request_executor_close(struct zarc_request_executor *);
+/* Returns admission status. On OK, out reports the actual handler result or
+ * the retained result of an identical retry. On refusal out is unchanged. */
+enum zarc_result zarc_request_execute(struct zarc_request_executor *,const struct zarc_request *,
+    uint32_t authenticated_principal,bool authorized,uint32_t now_ms,
+    zarc_request_handler,void *,struct zarc_request_outcome *);
 struct zarc_observation {
     uint32_t epoch, generation, timestamp_ms;
     uint8_t measured_value;
