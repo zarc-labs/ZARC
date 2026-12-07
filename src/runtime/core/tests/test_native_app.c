@@ -71,7 +71,7 @@ static int checked_resume(void *p) {
 }
 static int checked_event(void *p,const struct zarc_native_observation *o) {
     struct checked_service *s=p;
-    s->f->clock+=s->event_delay;
+    if (s->clock_regress) --s->f->clock; else s->f->clock+=s->event_delay;
     if (s->event_fail) return 1;
     return zarc_native_access(&s->f->rt,s->id,(uint8_t)(s->id-1),(uint32_t)o->value)!=ZARC_OK;
 }
@@ -204,6 +204,13 @@ static void test_checked_failed_cleanup(void) {
     checked_init(&f,s); s[0].clock_regress=true;
     assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.running);
     assert(f.report.records[0].result==ZARC_INVALID && !f.report.records[0].timing_valid);
+    checked_init(&f,s);
+    /* Preserve #424: a callback clock regression must not enter timing statistics. */
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    s[1].clock_regress=true;
+    assert(checked_send(&f,1,&policy)==ZARC_UNAVAILABLE && f.rt.faulted);
+    assert(f.rt.timing.samples==0 && f.rt.timing.misses==0 && f.rt.delivered==0);
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
     checked_init(&f,s);
     /* Optional service 3 still owns resources after a failed start and stop. */
     for (unsigned i=0;i<f.rt.count;++i) if (f.rt.app[i].id==3) {
