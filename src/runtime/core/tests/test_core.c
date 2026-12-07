@@ -43,6 +43,83 @@ static int invoke_test(void)
 #include "test_work_buffer.h"
 #include "test_trigger_observation.h"
 #include "test_dma_ownership.h"
+#include "zarc/resource_feedback.h"
+struct feedback_fixture {
+    uint32_t clock,generation,value,writes,acquires,releases;
+    bool stale,wrong,late,fail_release,live;
+};
+static uint32_t feedback_clock(void *p) { return ((struct feedback_fixture *)p)->clock; }
+static int feedback_acquire(void *p)
+{
+    struct feedback_fixture *f=p; ++f->acquires; f->live=true; return 0;
+}
+static int feedback_release(void *p)
+{
+    struct feedback_fixture *f=p; ++f->releases;
+    if (f->fail_release) return 1;
+    f->live=false; return 0;
+}
+static int feedback_write(void *p,uint32_t value)
+{
+    struct feedback_fixture *f=p; ++f->writes;
+    if (!f->live) return 1;
+    f->value=f->wrong?value+1:value; return 0;
+}
+static int feedback_sample(void *p,struct zarc_resource_measurement *m)
+{
+    struct feedback_fixture *f=p;
+    if (!f->live) return 1;
+    if (!f->stale) ++f->generation;
+    if (f->late) f->clock+=11;
+    *m=(struct zarc_resource_measurement){f->generation,f->clock,f->value,true};
+    return 0;
+}
+static int verified_feedback_test(void)
+{
+    struct feedback_fixture f={.clock=100};
+    struct zarc_verified_resource verified={0};
+    struct zarc_resource_bank bank={0};
+    const struct zarc_resource_provider native={.resource=0,.abi=ZARC_RESOURCE_PROVIDER_ABI,
+        .provider_id=1,.provider_revision=1,.physical_id=1,.semantics_id=1,
+        .minimum=0,.maximum=100,.context=&f,.acquire=feedback_acquire,
+        .release=feedback_release,.write=feedback_write};
+    struct zarc_resource_provider wrapper;
+    struct zarc_resource_measurement m={0};
+    CHECK(zarc_verified_provider_init(&verified,&native,feedback_sample,feedback_clock,0,10,&wrapper)==ZARC_OK);
+    CHECK(zarc_resource_bank_configure(&bank,1,&wrapper,1)==ZARC_OK);
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK && f.live && f.acquires==1);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.generation==1);
+    CHECK(zarc_resource_bank_write(&bank,0,42)==ZARC_OK && f.writes==1);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.value==42 && m.generation==2);
+    f.wrong=true;
+    CHECK(zarc_resource_bank_write(&bank,0,43)==ZARC_UNAVAILABLE && f.writes==2);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_UNAVAILABLE);
+    CHECK(zarc_resource_bank_write(&bank,0,43)==ZARC_UNAVAILABLE && f.writes==2);
+    f.fail_release=true;
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_UNAVAILABLE && bank.acquired==1 && f.live);
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_CONFLICT);
+    f.fail_release=false;
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
+    f.stale=true;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live && !bank.acquired);
+    f.stale=false; f.wrong=false;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK && f.live);
+    CHECK(zarc_resource_bank_write(&bank,0,44)==ZARC_OK);
+    f.clock+=11;
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_UNAVAILABLE);
+    CHECK(zarc_resource_bank_write(&bank,0,45)==ZARC_UNAVAILABLE && f.writes==3);
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
+    f.late=true;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live);
+    f.late=false;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK);
+    --f.clock;
+    CHECK(zarc_resource_bank_write(&bank,0,46)==ZARC_UNAVAILABLE && f.writes==3);
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
+    return 0;
+}
+
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -169,6 +246,7 @@ int zarc_core_test(void)
     CHECK(work_buffer_test()==0);
     CHECK(trigger_observation_test()==0);
     CHECK(dma_ownership_test()==0);
+    CHECK(verified_feedback_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
