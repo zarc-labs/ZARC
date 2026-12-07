@@ -151,4 +151,43 @@ int main() {
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
+    // Failed dependent cleanup must retain its providers until a retry.
+    struct CleanupPeer : Peer {
+        bool refuse_stop{}, refuse_init{};
+        unsigned stop_calls{};
+        bool initialize() noexcept override { live=true; return !refuse_init; }
+        bool shutdown() noexcept override {
+            ++stop_calls;
+            if (refuse_stop) return false;
+            return Peer::shutdown();
+        }
+    };
+    for (bool startup_failure : {false,true}) {
+        CleanupPeer leaf,middle,root,independent;
+        Execution cleanup({4,4,15});
+        const std::uint32_t middle_id=2,root_id=3;
+        assert(cleanup.add(1,1,leaf,&middle_id,1)==Result::ok);
+        assert(cleanup.add(2,2,middle,&root_id,1)==Result::ok);
+        assert(cleanup.add(3,4,root)==Result::ok);
+        assert(cleanup.add(4,8,independent)==Result::ok);
+        leaf.refuse_init=startup_failure;
+        if (startup_failure) {
+            leaf.refuse_stop=true;
+            assert(cleanup.start()==Result::fault);
+        } else {
+            assert(cleanup.start()==Result::ok);
+            leaf.refuse_stop=true;
+            assert(cleanup.shutdown()==Result::fault);
+        }
+        assert(leaf.stop_calls==1 && leaf.live);
+        assert(middle.stop_calls==0 && middle.live && root.stop_calls==0 && root.live);
+        assert(!independent.live && independent.stop_calls==1);
+        assert(cleanup.health().state==State::fault && !cleanup.available(3));
+        leaf.refuse_stop=false;
+        assert(cleanup.shutdown()==Result::ok);
+        assert(!leaf.live && !middle.live && !root.live && !independent.live);
+        assert(leaf.stop_calls==2 && middle.stop_calls==1 && root.stop_calls==1 && independent.stop_calls==1);
+        leaf.refuse_init=false;
+        assert(cleanup.start()==Result::ok && cleanup.shutdown()==Result::ok);
+    }
 }
