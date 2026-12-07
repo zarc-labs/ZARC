@@ -248,8 +248,10 @@ int main(void) {
     CHECK(source.id==source_id && sink.id==sink_id && source.resources==1 && sink.resources==2);
     CHECK(ZARC_GENERATED_COUNT==2 && ZARC_GENERATED_ALLOWED==3 && ZARC_GENERATED_ROUTE_COUNT==1);
     CHECK(zarc_native_init(&runtime,ZARC_GENERATED_COUNT,ZARC_GENERATED_ALLOWED,NULL,clock_ms,broker)==ZARC_OK);
-    CHECK(zarc_native_select(&runtime,&zarc_generated_target,entries,ZARC_GENERATED_COUNT,
-        zarc_generated_routes,ZARC_GENERATED_ROUTE_COUNT,&totals)==ZARC_OK);
+    CHECK(zarc_native_select_placed(&runtime,&zarc_generated_target,entries,ZARC_GENERATED_COUNT,
+        zarc_generated_routes,ZARC_GENERATED_ROUTE_COUNT,
+        ZARC_GENERATED_KNOWN_CONTROLLERS,ZARC_GENERATED_LOCAL_CONTROLLER,
+        zarc_generated_placements,ZARC_GENERATED_PLACEMENT_COUNT,&totals)==ZARC_OK);
     printk("ZARC-NATIVE-APP configuration=%s ram=%u flash=%u cpu_permille=%u declared fixture\n",
         ZARC_GENERATED_CONFIGURATION_SHA256,(unsigned)totals.ram_bytes,
         (unsigned)totals.flash_bytes,(unsigned)totals.cpu_permille);
