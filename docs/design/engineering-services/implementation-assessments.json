@@ -1696,31 +1696,48 @@
       "requirement": "ZARC shall derive applicability from approved deployment configuration manifests with versioned unambiguous selection rules, not independent requirement toggles.",
       "acceptance_criteria": "For every requirement ID, produce applicable, not applicable with reviewed rationale, or unresolved with owner. Test standalone, distributed, zonal, companion, integrated and AI-enabled/disabled cases; unknown predicates, inconsistent aliases, missing implied dependencies or unresolved mandatory allocations block the affected admission. Portfolio obligations are tracked separately from image requirements and cannot be waived by an image flag.",
       "disposition": "PARTIAL",
-      "finding": "Strict schema, boolean capability map, selected versions and dependency graph support deterministic candidate manifest resolution. Invalid fixture tests reject missing capability and inconsistent environment/mode. No per-requirement applicable/not-applicable/unresolved owner register, profile alias/implication matrix, portfolio-versus-image policy or full admitted profile coverage. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Versioned manifest-derived 380-requirement image applicability and independently reviewed 46-clause reconciliation; explicit owner, unresolved scope and portfolio separation, topology-binding refusal and digest-pinned scope facts. Approved product manifests, additional independent profile rules, portfolio requirement resolution and acceptance remain open.",
+      "review_method": "AI-assisted controlled requirement, vocabulary, clause, source and regression inspection. New test execution not independently performed due to repository checkout restriction; CI and independent review remain open.",
+      "reviewed_base": "d06d66ed05391555d1ad4a7f236434f1a55f3c8a",
       "candidate_link": {
         "requirement_id": "ZARC-VER-023",
-        "design": "docs/design/engineering-services/engineering-control.md",
+        "design": "docs/design/engineering-services/ver-023-obligation-applicability.md",
         "source_paths": [
-          "src/engineering/services/composition.py"
+          "src/engineering/services/composition.py",
+          "src/engineering/services/configuration_applicability.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_services.py"
+          "tests/engineering_services/test_services.py",
+          "tests/engineering_services/test_configuration_applicability.py"
         ],
-        "workflow": ".github/workflows/verify-engineering-services.yml",
-        "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Versioned manifest-derived 380-requirement image applicability and independently reviewed 46-clause reconciliation; explicit owner, unresolved scope and portfolio separation, topology-binding refusal and digest-pinned scope facts. Approved product manifests, additional independent profile rules, portfolio requirement resolution and acceptance remain open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_implications_and_undefined_diagnostic_alias",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_topologies_and_qualifier_facts",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_unknown_alias_conflicting_absence_and_bad_pins_refused",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_binding_facts_cannot_contradict_topology",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review",
+          "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_clause_pins_and_unallocated_reviews_refused"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
-        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
-        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
-        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+        "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
+        ".github/workflows/verify-engineering-services.yml": "4d38327b65144298760f796129643f5d4b5114f3",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
-        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef",
+        ".github/workflows/verify.yml": "68bb74be195b3af3c0b935a2c015bfa6fd1c9fc6",
+        "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+        "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+        "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+        "src/engineering/services/configuration_applicability.py": "81e8dcb88ee55f8262bdbd2a09176b8c9f4be11b",
+        "tests/engineering_services/test_configuration_applicability.py": "6120be55302b0728e6f84b26a41b4abcb20540df",
+        "docs/design/engineering-services/ver-023-obligation-applicability.md": "6bdf04c7bca99d0f62be6a060f3dc10a26d526b2"
       },
       "reviewed_allocation": {
         "kind": "requirement",
