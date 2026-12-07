@@ -653,29 +653,37 @@
       "requirement": "Every model artifact shall carry immutable identity, input/output schema, preprocessing version, supported precision, runtime compatibility and provenance.",
       "acceptance_criteria": "Model admission fixtures accept matched artifact and reject wrong shape, version, digest and unsupported operation.",
       "disposition": "PARTIAL",
-      "finding": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "4579740b803d67f7e42fe64e19780112da2ec798",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-056",
-        "design": "docs/architecture/5.0.0/15-ai.md",
+        "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
         "source_paths": [
-          "src/engineering/platform/virtual_mobility.py"
+          "src/engineering/platform/virtual_mobility.py",
+          "src/engineering/platform/model_admission.py"
         ],
         "test_paths": [
-          "tests/platform/test_virtual_mobility.py"
+          "tests/platform/test_virtual_mobility.py",
+          "tests/platform/test_model_admission.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
+        "scope": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
         "unit_test_ids": [
           "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_evaluation",
-          "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals"
+          "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
         "src/engineering/platform/virtual_mobility.py": "d54b41f30d6f43adcdbb22790c9f0dd59f098de0",
-        "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0"
+        "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0",
+        "src/engineering/platform/model_admission.py": "cfe11ab52c3a8cdec4562d9cf7445c3da51552f6",
+        "tests/platform/test_model_admission.py": "a3577322b62b1adff08a352783c88b925c87767f",
+        "docs/design/engineering-services/adopt-056-model-admission-provenance.md": "5be5654a1542cd044683010542d9a4574ea40da3"
       },
       "reviewed_allocation": {
         "kind": "requirement",
