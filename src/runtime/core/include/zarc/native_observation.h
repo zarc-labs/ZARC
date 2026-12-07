@@ -2,6 +2,10 @@
 #ifndef ZARC_NATIVE_OBSERVATION_H
 #define ZARC_NATIVE_OBSERVATION_H
 #include "zarc/core.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* Candidate Agent03 observation profile: exact proto2 scalar fields 1..7.
  * No heap, unknown fields, nested values, or generic Protobuf claim. */
 #define ZARC_NATIVE_OBSERVATION_MAX 512u
@@ -14,4 +18,7 @@ struct zarc_native_observation {
 enum zarc_result zarc_native_observation_validate(const struct zarc_native_observation *);
 enum zarc_result zarc_native_observation_encode(const struct zarc_native_observation *, uint8_t *, size_t, size_t *);
 enum zarc_result zarc_native_observation_decode(const uint8_t *, size_t, struct zarc_native_observation *);
+#ifdef __cplusplus
+}
+#endif
 #endif

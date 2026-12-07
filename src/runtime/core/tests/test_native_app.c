@@ -171,7 +171,9 @@ static void test_checked_failed_cleanup(void) {
     assert(f.report.records[0].result==ZARC_INVALID && !f.report.records[0].timing_valid);
 }
 
+extern int zarc_native_cpp_regression(void);
 int main(void) {
+    assert(zarc_native_cpp_regression()==0);
     test_checked_lifecycle();
     test_checked_failed_cleanup();
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};

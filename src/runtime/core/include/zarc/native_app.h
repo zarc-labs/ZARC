@@ -2,6 +2,10 @@
 #ifndef ZARC_NATIVE_APP_H
 #define ZARC_NATIVE_APP_H
 #include "zarc/native_observation.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* Single native owner thread. RTOS message queue/timer/ISR binding owns scheduling.
  * Trusted platform supplies identity, monotonic clock and mediated resource broker. */
 #define ZARC_NATIVE_APP_ABI 1u
@@ -77,4 +81,7 @@ enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *,uint32_t,
 /* Explicit local recovery; routed services require a new runtime epoch and
  * validated external reconciliation, so this API refuses them. */
 enum zarc_result zarc_native_recover_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+#ifdef __cplusplus
+}
+#endif
 #endif

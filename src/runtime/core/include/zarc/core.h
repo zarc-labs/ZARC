@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Candidate bounded bench contract, not an approved production ICD.
  * Single owner thread; callers serialize access. No hardware authority. */
 #define ZARC_WIRE_SIZE 20u
@@ -98,4 +102,7 @@ enum zarc_result zarc_push(struct zarc_queue *q,const struct zarc_event *event);
 enum zarc_result zarc_pop(struct zarc_queue *q,struct zarc_event *event);
 enum zarc_result zarc_measure(struct zarc_timing *t,uint32_t release_ms,
     uint32_t complete_ms,uint32_t deadline_ms);
+#ifdef __cplusplus
+}
+#endif
 #endif
