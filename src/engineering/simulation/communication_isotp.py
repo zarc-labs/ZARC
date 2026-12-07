@@ -1,11 +1,16 @@
 # SPDX-License-Identifier: MIT
 """Kernel ISO-TP transport experiment on the existing dedicated vcan only."""
 import socket
+from struct import pack
 
 from .communication_socketcan import INTERFACE, virtual_interface
 
 MAX_PAYLOAD = 256
 TIMEOUT = 2
+# Linux UAPI linux/can/isotp.h, selected classical CAN profile.
+SOL_CAN_ISOTP = 106
+CAN_ISOTP_RECV_FC = 2
+FLOW_CONTROL = pack('=BBB', 4, 1, 0)  # block size, STmin in ms, no wait frames
 
 
 def payload(data):
@@ -23,9 +28,22 @@ def exchange():
             socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_ISOTP) as right:
         for peer, rx, tx in ((left, 0x601, 0x602), (right, 0x602, 0x601)):
             peer.settimeout(TIMEOUT)
+            peer.setsockopt(SOL_CAN_ISOTP, CAN_ISOTP_RECV_FC, FLOW_CONTROL)
+            if peer.getsockopt(SOL_CAN_ISOTP, CAN_ISOTP_RECV_FC, 3) != FLOW_CONTROL:
+                raise RuntimeError('ISO-TP flow control configuration mismatch')
             peer.bind((INTERFACE, rx, tx))
         if virtual_interface() != index:
             raise RuntimeError('virtual interface changed')
+        # Prove a bounded idle receive and then recover on the same socket.
+        right.settimeout(.05)
+        try:
+            right.recv(MAX_PAYLOAD + 1)
+        except TimeoutError:
+            pass
+        else:
+            raise RuntimeError('unexpected packet before fixture send')
+        finally:
+            right.settimeout(TIMEOUT)
         results = []
         for data in (b'ZARC', bytes(range(64)), bytes(range(256))):
             if virtual_interface() != index:
@@ -37,4 +55,5 @@ def exchange():
                 raise RuntimeError('ISO-TP fixture mismatch')
             results.append(len(observed))
         return {'transport': 'LINUX_ISOTP_VCAN', 'payload_sizes': results,
-                'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}
+                'flow_control': {'block_size': 4, 'stmin_ms': 1, 'wait_frames': 0},
+                'idle_timeout_verified': True, 'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}
