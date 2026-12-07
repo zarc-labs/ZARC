@@ -91,6 +91,14 @@ static void test_queue_lifecycle() {
     child.fail_cleanup=false;
     assert(e.shutdown()==Result::ok && !parent.live && !child.live && e.health().epoch==3);
     assert(e.queue_evidence(0,q)==Result::ok && q.admitted==8 && q.committed==2 && q.cancelled==4 && q.unresolved==2 && !q.queued && q.high_water==3);
+    // Preserve #426: a capability change must not execute a logical grant.
+    child.fail_receive=false;
+    assert(e.start()==Result::ok);
+    const auto callbacks=e.health().callbacks;
+    parent.caps=cap_step;
+    assert(e.advance(1)==Result::fault && e.health().time==0 && e.health().callbacks==callbacks);
+    parent.caps=cap_all;
+    assert(e.shutdown()==Result::ok);
 }
 int zarc_execution_teardown_test();
 int main() {

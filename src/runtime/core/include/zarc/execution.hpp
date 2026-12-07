@@ -333,7 +333,7 @@ public:
         if (!valid() || !health_.providers || health_.state != State::stopped)
             return reject(Result::invalid);
         if (!resolve_order()) return reject(Result::conflict);
-        if (!capabilities_current()) return reject(Result::unavailable);
+        if (health_.epoch==UINT64_MAX || !capabilities_current()) return reject(Result::unavailable);
         Operation operation(health_.busy);
         for (std::size_t i=0; i<order_count_; ++i) {
             auto& s=slots_[order_[i]];
@@ -415,6 +415,7 @@ public:
         if (health_.busy) return reject(Result::conflict);
         if (health_.state != State::ready) return reject(Result::unavailable);
         if (target <= health_.time) return reject(Result::invalid);
+        if (!capabilities_current()) return fail();
         if (limits_.require_seals)
             for (std::size_t i=0; i<health_.providers; ++i)
                 if (slots_[i].sealed < target) return reject(Result::unavailable);
