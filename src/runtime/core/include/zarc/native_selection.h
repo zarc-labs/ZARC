@@ -104,4 +104,44 @@ static inline enum zarc_result zarc_native_select(
     *totals=sum;
     return ZARC_OK;
 }
+
+/* Explicit, local controller placement authority for selected services.
+ * Controller identities are configured one-hot bits, not hardware discovery.
+ * This gate validates one local composition; cross-controller scheduling and
+ * actual execution affinity require separate platform enforcement. */
+struct zarc_native_placement {
+    uint32_t service_id, allowed_controllers;
+};
+static inline enum zarc_result zarc_native_select_placed(
+    struct zarc_native_app *runtime,const struct zarc_native_selection_target *target,
+    const struct zarc_native_selection_entry *entries,size_t count,
+    const struct zarc_native_route *routes,size_t route_count,
+    uint32_t known_controllers,uint32_t controller,
+    const struct zarc_native_placement *placements,size_t placement_count,
+    struct zarc_native_allocation *totals)
+{
+    if (!entries || !count || count>ZARC_MAX_SERVICES || !placements ||
+        !placement_count || placement_count>count || !controller ||
+        (controller&(controller-1u)) || (controller&~known_controllers))
+        return ZARC_INVALID;
+    uint16_t covered=0,selected=0;
+    for (size_t i=0;i<count;++i)
+        if (entries[i].selected) selected|=(uint16_t)(1u<<i);
+    for (size_t p=0;p<placement_count;++p) {
+        const struct zarc_native_placement *placement=&placements[p];
+        if (!placement->service_id || !placement->allowed_controllers ||
+            (placement->allowed_controllers&~known_controllers))
+            return ZARC_INVALID;
+        size_t i=0;
+        while (i<count && entries[i].descriptor.id!=placement->service_id) ++i;
+        if (i==count) return ZARC_INVALID;
+        const uint16_t bit=(uint16_t)(1u<<i);
+        if (!(selected&bit)) return ZARC_INVALID;
+        if (covered&bit) return ZARC_CONFLICT;
+        if (!(placement->allowed_controllers&controller)) return ZARC_DENIED;
+        covered|=bit;
+    }
+    if (covered!=selected) return ZARC_UNAVAILABLE;
+    return zarc_native_select(runtime,target,entries,count,routes,route_count,totals);
+}
 #endif
