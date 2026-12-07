@@ -43,7 +43,7 @@ jobs:
           from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
           from google.protobuf import descriptor_pb2
           from jsonschema import Draft202012Validator
-          expected = {'protobuf': '6.33.6', 'cryptography': '46.0.4', 'lxml': '6.1.1', 'jsonschema': '4.26.0', 'torch': '2.10.0+cpu'}
+          expected = {'protobuf': '6.33.6', 'cryptography': '50.0.0', 'lxml': '6.1.1', 'jsonschema': '4.26.0', 'torch': '2.10.0+cpu'}
           actual = {name: version(name) for name in expected}
           if actual != expected or str(torch.__version__) != expected['torch']:
               raise SystemExit(f'Unexpected peer versions: {actual}')

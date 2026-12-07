@@ -9,7 +9,7 @@ from engineering.platform.signed_update_review import verify_signed_update
 class SignedUpdateReviewTests(unittest.TestCase):
     def setUp(self):
         import cryptography
-        if cryptography.__version__ != "46.0.4":
+        if cryptography.__version__ != "50.0.0":
             self.skipTest("optional pinned cryptography runtime missing")
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         self.key = Ed25519PrivateKey.generate()
