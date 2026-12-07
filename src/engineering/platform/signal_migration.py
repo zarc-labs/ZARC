@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Strict, read-only migration of a deliberately small DBC signal subset."""
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import hashlib
 import re
 
@@ -31,6 +31,15 @@ def _raw_value(value, lo, hi):
 
 
 def migrate_dbc(raw, *, expected_source_sha256, allocation, expected_allocation_sha256):
+    # The admitted decimal syntax and 32-bit raw range require at most 35
+    # significant digits for an exact affine expression. Isolate ambient context.
+    with localcontext() as context:
+        context.prec = 64
+        return _migrate_dbc(raw, expected_source_sha256=expected_source_sha256,
+                            allocation=allocation, expected_allocation_sha256=expected_allocation_sha256)
+
+
+def _migrate_dbc(raw, *, expected_source_sha256, allocation, expected_allocation_sha256):
     """Produce receive-only candidate metadata, never bus transmission code.
 
     Only standard-ID, little-endian, non-multiplexed integer signal records
