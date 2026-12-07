@@ -2171,6 +2171,24 @@
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-VER-011",
+      "design": "docs/design/engineering-services/ver-011-test-category-gate.md",
+      "source_paths": [
+        "tools/test_category_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_test_category_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Software unit-category review reconciles explicit scoped positive/negative/boundary test links and exact revision outcomes, missing categories and waiver references. Approved configuration plans, native/workflow category evidence, approval authenticity and semantic review remain open.",
+      "unit_test_ids": [
+        "tests.test_test_category_gate.TestCategoryGateTests.test_complete_scoped_evidence",
+        "tests.test_test_category_gate.TestCategoryGateTests.test_missing_category_clause_and_unrun_test_block",
+        "tests.test_test_category_gate.TestCategoryGateTests.test_waiver_and_failure",
+        "tests.test_test_category_gate.TestCategoryGateTests.test_wrong_identity_and_unlinked_selector_refused"
+      ]
     }
   ]
 }
