@@ -40,7 +40,12 @@ class EventPolicy:
 
 
 class EventManager:
-    """Single-threaded deterministic fixture with explicit snapshot retention."""
+    """Single-threaded deterministic fixture with explicit snapshot retention.
+
+    Function dependencies accept a list of event codes (confirmed-fault
+    inhibition) or a mapping of codes to inhibit states. Pending and unknown
+    may additionally inhibit; neither can ever report available.
+    """
 
     def __init__(self, policies, functions):
         require(type(policies) in (tuple, list) and 0 < len(policies) <= MAX_EVENTS
@@ -49,12 +54,28 @@ class EventManager:
         require(len(self._policies) == len(policies), "duplicate code")
         require(type(functions) is dict and len(functions) <= MAX_EVENTS, "invalid functions")
         self._functions = {}
+        self._inhibit_conditions = {}
         for name, codes in functions.items():
             require(type(name) is str and 0 < len(name) <= 64
-                    and type(codes) in (tuple, list) and len(codes) <= MAX_EVENTS
+                    and type(codes) in (tuple, list, dict)
+                    and len(codes) <= MAX_EVENTS
                     and all(type(c) is str and c in self._policies for c in codes)
                     and len(codes) == len(set(codes)), "invalid function dependencies")
-            self._functions[name] = tuple(codes)
+            if type(codes) is dict:
+                conditions = {}
+                for code, states in codes.items():
+                    require(type(states) in (tuple, list) and 1 <= len(states) <= 3
+                            and all(type(s) is str and s in ("CONFIRMED", "PENDING", "UNKNOWN")
+                                    for s in states)
+                            and len(states) == len(set(states)) and "CONFIRMED" in states,
+                            "invalid inhibit conditions")
+                    conditions[code] = tuple(sorted(states))
+                self._functions[name] = conditions
+                self._inhibit_conditions[name] = conditions
+            else:
+                # Preserve the policy identity of the original list-form snapshots.
+                self._functions[name] = tuple(codes)
+                self._inhibit_conditions[name] = {code: ("CONFIRMED",) for code in codes}
         self._time = None
         self._events = {code: self._empty() for code in self._policies}
 
@@ -120,10 +141,12 @@ class EventManager:
                 event["status"] = "UNKNOWN"
                 event["measured"] = "UNKNOWN"
         availability = {}
-        for name, codes in self._functions.items():
-            states = [events[c]["status"] for c in codes]
-            availability[name] = ("INHIBITED" if "CONFIRMED" in states else
-                                  "AVAILABLE" if all(s == "PASSED" for s in states) else "UNKNOWN")
+        for name, conditions in self._inhibit_conditions.items():
+            states = {c: events[c]["status"] for c in conditions}
+            availability[name] = ("INHIBITED" if any(state in conditions[c]
+                                                      for c, state in states.items()) else
+                                  "AVAILABLE" if all(s == "PASSED" for s in states.values())
+                                  else "UNKNOWN")
         return {"schema": "zarc.synthetic-diagnostic-events/1", "fixture_time_ms": now,
                 "events": events, "availability": availability,
                 "persistence": "EXPLICIT_SNAPSHOT_ONLY", "environment": "SYNTHETIC_HOST",

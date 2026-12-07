@@ -1384,9 +1384,11 @@
         "tests/simulation/test_diagnostic_events.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Synthetic configured dependency policy distinguishes inhibited, available and stale or unknown state; an unrelated function remains available in the tested case. Approved product inhibit policies, complete golden combinations and integration with actual function enforcement remain open.",
+      "scope": "Synthetic configured per-event inhibit states with confirmed-fault inhibition mandatory, optional pending/unknown inhibition, fail-closed unresolved availability, independent functions and snapshot policy binding. Approved product policies, actual function enforcement and independent acceptance remain open.",
       "unit_test_ids": [
-        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_availability_stale_unknown_and_reset"
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_availability_stale_unknown_and_reset",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_configured_inhibit_conditions_golden_combinations",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_inhibit_policy_validation_and_snapshot_binding"
       ]
     },
     {
