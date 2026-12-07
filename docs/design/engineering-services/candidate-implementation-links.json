@@ -2743,6 +2743,735 @@
           "scope": "Explicit executor cancellation outcome."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-006",
+      "design": "docs/design/benchmark-evidence.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_evidence.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_benchmark_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Matched task effort and uncertainty accounting; actual measured equivalent workflows and change-impact error study remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_complete_comparison_and_uncertainty",
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_failed_and_missing_tasks_preserved",
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_evidence_pin_and_duplicate_refusal",
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_mismatched_environment_and_baseline"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-005",
+      "design": "docs/design/calibration-records.md",
+      "source_paths": [
+        "src/engineering/services/calibration_records.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_calibration_records.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Host calibration record activation and recovery; actual product authority, protocol integration and physical interruption remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_complete_record_restart_and_external_pin",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_refused_values_revision_and_lifecycle",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_interrupted_activation_before_and_after_replace",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-028",
+      "design": "docs/design/host-domain-observations.md",
+      "source_paths": [
+        "src/engineering/simulation/host_domain_observations.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_host_domain_observations.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Scoped host counter collection and uncertainty bounds; matched feature-on/off workload, calibrated energy and target comparison remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_host_domain_observations.HostDomainTests.test_no_selection_and_failed_workload",
+        "tests.simulation.test_host_domain_observations.HostDomainTests.test_network_counter_reset_and_identity",
+        "tests.simulation.test_host_domain_observations.HostDomainTests.test_energy_counter_bounds",
+        "tests.simulation.test_host_domain_observations.HostDomainTests.test_actual_loopback_observation"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-044",
+      "design": "docs/design/native-signal-generation.md",
+      "source_paths": [
+        "src/engineering/platform/native_signal_generation.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_native_signal_generation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected DBC migration to compiled receive-only decoder; staged replacement, other formats and independent legacy peers remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_deterministic_exact_generation",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_unsupported_layout_and_overflow_hold",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-010",
+      "design": "docs/design/persistent-block.md",
+      "source_paths": [
+        "src/engineering/services/persistent_block.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_persistent_block.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Versioned two-copy POSIX storage and migration; target storage, retention/endurance and physical interruption remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_default_restart_and_redundant_recovery",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_schema_migration_and_budget",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_interrupted_completion_and_capacity",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_external_policy_and_duplicate_generation",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_policy_snapshot_cannot_change_admitted_limits",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_migration_refusal_precedes_callback",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_failed_readback_has_unknown_completion"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-028",
+      "design": "docs/design/platform-remaining-candidates.md",
+      "source_paths": [
+        "src/engineering/platform/coordinated_update.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_coordinated_update.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected virtual multi-node compatibility and activation/recovery model; real authorization, durable boot recovery and native peers remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_dependency_order_and_mixed_revisions",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_unapproved_intermediate_and_wrong_order",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_offline_interruption_and_health_failure",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_explicit_reverse_recovery_and_retry",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_recovery_requires_held_or_complete_state"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-028.1",
+      "design": "docs/design/platform-remaining-candidates.md",
+      "source_paths": [
+        "src/engineering/platform/coordinated_update.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_coordinated_update.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Clause-specific mixed-version refusal, offline/interrupted activation and explicit virtual reverse recovery; actual approved compatibility windows and physical restoration remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_unapproved_intermediate_and_wrong_order",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_offline_interruption_and_health_failure",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_explicit_reverse_recovery_and_retry"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-005",
+      "design": "docs/design/platform-variant-resolution.md",
+      "source_paths": [
+        "src/engineering/platform/variant_resolution.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_variant_resolution.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Normalized product policy and board wiring ownership separation; actual native build/variant verification remains open.",
+      "unit_test_ids": [
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_policy_independent_of_board",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_deterministic_order_and_copy"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-009",
+      "design": "docs/design/platform-variant-resolution.md",
+      "source_paths": [
+        "src/engineering/platform/variant_resolution.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_variant_resolution.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Normalized contradictory configuration refusal; actual selected Kconfig/devicetree generation and build provenance remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_revision_and_native_conflicts",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_invalid_shapes_and_bounds",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_additional_unknown_fields_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-036",
+      "design": "docs/design/platform-variant-resolution.md",
+      "source_paths": [
+        "src/engineering/platform/variant_resolution.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_variant_resolution.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Deterministic versioned layer resolution and conflicting input refusal; actual build generation and independent verification remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_deterministic_order_and_copy",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_policy_independent_of_board",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_revision_and_native_conflicts",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_invalid_shapes_and_bounds"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-006",
+      "design": "docs/design/platform-variant-resolution.md",
+      "source_paths": [
+        "src/engineering/platform/variant_resolution.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_variant_resolution.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Normalized intended/resolved configuration identities; complete need-to-deployment and observed record, independent tools and round trip remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_deterministic_order_and_copy",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_revision_and_native_conflicts",
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_policy_independent_of_board"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-023",
+      "design": "docs/design/power-domain-observation.md",
+      "source_paths": [
+        "src/engineering/services/power_domain_observer.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_power_domain_observer.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Logical power-domain dependency, inrush and feedback supervision; physical sequencing and independent protection remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_dependency_and_inrush_allocation",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_loss_invalidates_dependent_and_requires_recovery",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_restart_expiry_and_timeout",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_overcurrent_never_confirms",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-007",
+      "design": "docs/design/power-domain-observation.md",
+      "source_paths": [
+        "src/engineering/services/power_domain_observer.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_power_domain_observer.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic typed power-domain feedback and invalidation; actual smart-switch measurements and independent hardware protection remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_overcurrent_never_confirms",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_loss_invalidates_dependent_and_requires_recovery",
+        "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-005",
+      "design": "docs/design/signal-migration-correlation.md",
+      "source_paths": [
+        "src/engineering/simulation/observation_correlation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_observation_correlation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Pinned comparison scope and conservative synthetic uncertainty; actual differential model plan and physical correlation remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_conservative_matching_and_provenance_limit",
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_inconclusive_mismatch_and_missing",
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_pin_scope_and_calibration_refusals",
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_duplicate_and_invalid_unavailable_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-012",
+      "design": "docs/design/signal-migration-correlation.md",
+      "source_paths": [
+        "src/engineering/simulation/observation_correlation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_observation_correlation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Software correlation plan and tolerance evaluation; authorized tolerances, physical instrumentation and matched bench execution remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_conservative_matching_and_provenance_limit",
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_inconclusive_mismatch_and_missing",
+        "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_pin_scope_and_calibration_refusals"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-029",
+      "design": "docs/design/stakeholder-evidence-register.md",
+      "source_paths": [
+        "tools/stakeholder_evidence_register.py"
+      ],
+      "test_paths": [
+        "tests/test_stakeholder_evidence_register.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Versioned evidence classifications, need and source identities, attribution and gap ownership; actual source evidence, coverage and accountable review remain open.",
+      "unit_test_ids": [
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_classification_and_scope",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_gap_is_explicit",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_inference_is_not_confirmation",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_refusals",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_duplicate_and_changed_need_identity",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_unavailable_cannot_claim_evidence",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_revision_diff_tracks_changes_and_removals",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_revision_diff_rejects_skipped_revision",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_malformed_controlled_need_row"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-029.1",
+      "design": "docs/design/stakeholder-evidence-register.md",
+      "source_paths": [
+        "tools/stakeholder_evidence_register.py"
+      ],
+      "test_paths": [
+        "tests/test_stakeholder_evidence_register.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Clause-specific region/sector/role coverage and owner/next-step gap reporting; complete policy/announcement/shipped/research/forecast source classifications and actual OEM/actor coverage remain open.",
+      "unit_test_ids": [
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_classification_and_scope",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_gap_is_explicit",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_inference_is_not_confirmation",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-030.1",
+      "design": "docs/design/technology-change-review.md",
+      "source_paths": [
+        "tools/technology_change_review.py"
+      ],
+      "test_paths": [
+        "tests/test_technology_change_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Clause-specific standards-change trigger, evidence and artifact-bound impact review; stewardship register, adopted/mapped/deferred/rejected distinctions and actual test change integration remain open.",
+      "unit_test_ids": [
+        "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_artifact_bound_cli_and_existing_output"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-018",
+      "design": "docs/design/vehicle-mode-coordination.md",
+      "source_paths": [
+        "src/engineering/services/vehicle_mode.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_vehicle_mode.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected logical vehicle modes, separate lifecycle epochs and denial; approved mode matrix and actual providers remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_denial_and_complete_mode_sequence",
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller",
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_timeout_and_freshness",
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_invalid_policy"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-019",
+      "design": "docs/design/vehicle-mode-coordination.md",
+      "source_paths": [
+        "src/engineering/services/vehicle_mode.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_vehicle_mode.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded logical network wake reasons, repeat/loss handling and reconciliation; selected physical/network peer verification remains open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_wake_queue_and_reconciliation",
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_denial_and_complete_mode_sequence",
+        "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-015",
+      "design": "simulation/vehicle/tsn-gate.md",
+      "source_paths": [
+        "src/engineering/simulation/tsn_gate.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_tsn_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Logical time-aware gate and serialization budget; actual queue latency, switch/offload and physical timing remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_tsn_gate.GateTests.test_boundaries"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-016",
+      "design": "simulation/vehicle/t1s-plca.md",
+      "source_paths": [
+        "src/engineering/simulation/t1s_plca.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_t1s_plca.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected PLCA logical segment admission and loss reporting; actual PHY, coexistence and independent conformance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_t1s_plca.PlcaTests.test_admit_and_loss"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-NET-006",
+      "design": "simulation/vehicle/pcie-link.md",
+      "source_paths": [
+        "src/engineering/simulation/pcie_link.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_pcie_link.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Read-only PCIe link observation and recovery admission; actual selected data transport, DMA and physical buffer ownership remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_pcie_link.PCIEtests.test_read_only_and_loss"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-004",
+      "design": "simulation/vehicle/typed-observation.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_observation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_typed_observation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected typed observation schema bounds and generated JSON schema; full approved operation types, ranges and runtime admission remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_bounds_and_types",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_bad_cbor_and_bindings",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-009",
+      "design": "simulation/vehicle/typed-observation.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_observation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_typed_observation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected typed cross-binding observation semantics; actual producer restart, stale detection and link separation remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_actual_protobuf_golden_and_cross_binding"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-011",
+      "design": "simulation/vehicle/typed-cbor.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_cbor.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_typed_cbor.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected deterministic CBOR byte representation; native bindings, cross-target ABI and independent admitted peer remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_typed_cbor.TypedCborTests.test_golden_vectors",
+        "tests.simulation.test_typed_cbor.TypedCborTests.test_nested_and_map_order"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-013",
+      "design": "simulation/vehicle/cosim-master.md",
+      "source_paths": [
+        "src/engineering/simulation/cosim_master.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_cosim_master.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
+        "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
+        "tests.simulation.test_cosim_master.GraphMasterTests.test_failed_grant_invalidates",
+        "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-010",
+      "design": "simulation/vehicle/closed-loop-scenario.md",
+      "source_paths": [
+        "src/engineering/simulation/closed_loop_scenario.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_closed_loop_scenario.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected logical execution capability and scenario limits; independent provider capability contract and measured coverage remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_closed_loop_and_fault",
+        "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_lifecycle_and_read_only_projection",
+        "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_boundaries_and_acceptance"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-014",
+      "design": "simulation/vehicle/gptp-quality.md",
+      "source_paths": [
+        "src/engineering/simulation/gptp_quality.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_gptp_quality.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Trusted PTP quality observations, loss and reacquisition epochs; actual clock synchronization engine and calibrated measurements remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_gptp_quality.ClockTests.test_loss_reacquisition_and_master_change"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-029",
+      "design": "simulation/vehicle/e2e-integrity.md",
+      "source_paths": [
+        "src/engineering/simulation/e2e_integrity.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_e2e_integrity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected synthetic sequence and integrity profile; approved provider, residual error and physical timing evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_e2e_integrity.E2ETests.test_corruption_sequence_and_restart"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-013",
+      "design": "simulation/vehicle/ethernet-link.md",
+      "source_paths": [
+        "src/engineering/simulation/ethernet_link.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_ethernet_link.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected Ethernet PHY observation state and explicit recovery; actual hardware driver and independent peer remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_ethernet_link.EthernetTests.test_loss_and_explicit_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-NET-002",
+      "design": "simulation/vehicle/mailbox-transport.md",
+      "source_paths": [
+        "src/engineering/simulation/mailbox_transport.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_mailbox_transport.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded in-process mailbox ownership, backpressure and restart invalidation; actual cross-processor memory and hardware synchronization remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_mailbox_transport.MailboxTests.test_ownership_capacity_and_restart"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-NET-001",
+      "design": "simulation/vehicle/communication-dds.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_dds.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_dds.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected DDS typed sample admission; optional native DDS and independent middleware interoperability remain separate.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_dds.DDSTests.test_ranges"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-NET-005",
+      "design": "simulation/vehicle/communication-canxl.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_canxl.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_canxl.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected CAN XL bounded host frame codec; native virtual bus execution, other allocated network providers and physical timing remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_canxl.CanXLTests.test_roundtrip",
+        "tests.simulation.test_communication_canxl.CanXLTests.test_refusals"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-NET-011",
+      "design": "simulation/vehicle/tls-protection.md",
+      "source_paths": [
+        "src/engineering/simulation/tls_protection.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_tls_protection.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected host TLS context policy and plain-stream refusal; approved key lifecycle, selected native peers and measured latency remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_tls_protection.TLSTests.test_context_policy",
+        "tests.simulation.test_tls_protection.TLSTests.test_plain_socket_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-011",
+      "design": "simulation/vehicle/communication-uart.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_uart.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_uart.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected private PTY UART companion exchange and bounded receive; physical UART driver, timing and independent peer remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+        "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-017",
+      "design": "simulation/vehicle/communication-uart.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_uart.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_uart.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected companion stream framing and bounded exchange; complete approved interface semantics and native provider evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+        "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-019",
+      "design": "simulation/vehicle/communication-isotp.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_isotp.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_isotp.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_isotp.IsoTpTests.test_payload_bounds"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-020",
+      "design": "simulation/vehicle/diagnostic-doip.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_doip.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_doip.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected private DoIP framing, route and loopback diagnostic exchange; actual vehicle-network peer and production policy remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_golden_and_two_messages",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_reject_header_before_body",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_eof_and_timeout",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_selected_private_route_exchange",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_route_authority_and_inactive_refusal",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_actual_loopback_udp_discovery_and_tcp_uds",
+        "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_identification_rejects_other_requests"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-017",
+      "design": "simulation/vehicle/diagnostic-uds.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_uds.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_uds.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected read-only synthetic diagnostic service; complete DTC, ODX/OTX, sessions and independent tester evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_selected_read",
+        "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_refusals",
+        "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_bounds"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-021",
+      "design": "simulation/vehicle/isobus-gateway.md",
+      "source_paths": [
+        "src/engineering/simulation/isobus_gateway.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_isobus_gateway.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected synthetic ISOBUS gateway signal and authority mapping; actual protocol peers, complete application catalog and independent conformance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_isobus_gateway.GatewayTests.test_selected_mapping",
+        "tests.simulation.test_isobus_gateway.GatewayTests.test_abi_mapping_and_authority"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-021",
+      "design": "simulation/vehicle/someip-discovery.md",
+      "source_paths": [
+        "src/engineering/simulation/someip_discovery.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_someip_discovery.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected SOME/IP availability, expiry and recovery mapping; full discovery profile and native peer remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_someip_discovery.DiscoveryTests.test_expiry_withdrawal_and_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-006",
+      "design": "simulation/vehicle/commonapi-contract.md",
+      "source_paths": [
+        "src/engineering/simulation/commonapi_contract.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_commonapi_contract.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected CommonAPI/SOME-IP mapping and local socket exchange; actual independent native runtime and admitted middleware contract remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_commonapi_contract.DeploymentTests.test_versions_and_members",
+        "tests.simulation.test_commonapi_contract.DeploymentTests.test_deployment_proxy_actual_someip_socket"
+      ]
     }
   ]
 }
