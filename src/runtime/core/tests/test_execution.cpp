@@ -26,6 +26,9 @@ struct Peer : Provider {
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
+#ifdef ZARC_TEARDOWN_INTEGRATED
+int zarc_execution_teardown_test();
+#endif
 int main() {
     Peer a,b,c;
     Execution e({2,3,3});
@@ -151,4 +154,7 @@ int main() {
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
+#ifdef ZARC_TEARDOWN_INTEGRATED
+    if (zarc_execution_teardown_test()) return 1;
+#endif
 }

@@ -85,6 +85,12 @@ static bool stop_all(struct zarc_native_app *r)
     for (uint8_t n=r->count;n>0;--n) {
         uint8_t i=r->order[n-1]; uint16_t bit=(uint16_t)(1u<<i);
         if (r->started&bit) {
+            /* Failed teardown retains the dependency claim. Reverse order
+             * alone cannot protect a provider if a dependent remains live. */
+            bool blocked=false;
+            for (uint8_t j=0;j<r->count;++j)
+                if ((r->started&(1u<<j)) && (r->logical.services[j].dependencies&bit)) blocked=true;
+            if (blocked) { ok=false; continue; }
             if (r->app[i].stop(r->app[i].context)) ok=false;
             else r->started&=(uint16_t)~bit;
         }
