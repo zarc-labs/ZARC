@@ -1536,19 +1536,24 @@
     },
     {
       "requirement_id": "ZARC-SUP-006",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/design/engineering-services/sup-006-semantic-arxml-migration.md",
       "source_paths": [
-        "src/engineering/platform/arxml_inventory.py"
+        "src/engineering/platform/arxml_inventory.py",
+        "src/engineering/platform/arxml_migration.py"
       ],
       "test_paths": [
-        "tests/platform/test_arxml_inventory.py"
+        "tests/platform/test_arxml_inventory.py",
+        "tests/platform/test_arxml_migration.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Bounded read-only ARXML package and selected element-name inventory reports unsupported elements and source digest; duplicate and invalid inputs refused. Full authorized semantic migration, validated native configuration output, reference and property semantics, rights and version review remain open.",
+      "scope": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open.",
       "unit_test_ids": [
         "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_selected_package_inventory",
         "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_nested_packages",
-        "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml"
+        "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml",
+        "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_golden_semantics",
+        "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_losses_block_unattended_output",
+        "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_rights_and_source_pins"
       ]
     },
     {
