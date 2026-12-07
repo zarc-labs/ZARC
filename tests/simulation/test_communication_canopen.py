@@ -27,3 +27,21 @@ class CANopenTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 monitor.observe(*args)
         self.assertEqual(monitor.status(1, 2).state, 'OPERATIONAL')
+
+
+    def test_native_virtual_heartbeat_and_pdo(self):
+        import os
+        from engineering.simulation.communication_socketcan import virtual_interface
+        from engineering.simulation.communication_canopen import exchange_virtual
+        try:
+            virtual_interface()
+        except RuntimeError as exc:
+            if os.environ.get('ZARC_REQUIRE_CANOPEN') == '1':
+                self.fail(str(exc))
+            self.skipTest(str(exc))
+        result = exchange_virtual()
+        self.assertEqual(result['states'],
+                         ['BOOTUP', 'PRE_OPERATIONAL', 'OPERATIONAL', 'UNAVAILABLE', 'BOOTUP'])
+        self.assertEqual(result['pdo_value'], 0x1234)
+        self.assertEqual(result['generation'], 2)
+        self.assertEqual(result['acceptance'], 'NOT RUN')
