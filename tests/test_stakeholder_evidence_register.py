@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 import unittest
 
-from tools.stakeholder_evidence_register import validate_register, KINDS
+from tools.stakeholder_evidence_register import validate_register, compare_revisions, KINDS
 
 NEEDS = b"ID,Need\nN01,Fixture need\nN02,Unselected fixture need\n"
 TODAY = dt.date(2026, 12, 7)
@@ -80,3 +80,28 @@ class StakeholderEvidenceTests(unittest.TestCase):
         self.reg["evidence"][-1]["source_ref"] = "unverified source"
         with self.assertRaises(ValueError):
             self.report()
+
+    def test_revision_diff_tracks_changes_and_removals(self):
+        new = copy.deepcopy(self.reg)
+        new["revision"] = 2
+        new["coverage"][0]["owner"] = "new owner"
+        new["evidence"][0]["finding"] = "updated finding"
+        new["evidence"].pop()
+        new["evidence"].append(dict(new["evidence"][0], id="new"))
+        changes = compare_revisions(self.reg, new, NEEDS, TODAY)
+        self.assertEqual(changes["previous_register_sha256"], self.report()["register_sha256"])
+        self.assertEqual(changes["coverage_changes"]["changed"], [tuple(self.dimensions.values())])
+        self.assertEqual(changes["evidence_changes"],
+                         {"added": ["new"], "removed": ["4"], "changed": ["0"]})
+
+    def test_revision_diff_rejects_skipped_revision(self):
+        new = copy.deepcopy(self.reg)
+        new["revision"] = 3
+        with self.assertRaises(ValueError):
+            compare_revisions(self.reg, new, NEEDS, TODAY)
+
+    def test_malformed_controlled_need_row(self):
+        bad = b"ID,Need\nN01,Fixture need,unexpected\n"
+        self.reg["needs_sha256"] = hashlib.sha256(bad).hexdigest()
+        with self.assertRaises(ValueError):
+            validate_register(self.reg, bad, TODAY)

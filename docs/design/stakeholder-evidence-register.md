@@ -24,6 +24,14 @@ python tools/stakeholder_evidence_register.py --register register.json --needs d
 python -m unittest tests.test_stakeholder_evidence_register -v
 ```
 
+For revision 2 and later, add `--previous previous-register.json`. Both snapshots
+must validate against the same controlled needs baseline and have consecutive
+revision numbers. The report identifies the previous snapshot digest and
+added, removed and modified coverage keys and evidence IDs. This is a
+comparison of supplied snapshots, not authentication or proof of historical
+custody. Retain the snapshots for review; a changed needs baseline requires
+a separate controlled migration decision.
+
 The report lists missing or unavailable selected evidence as OPEN, with
 owner and next evidence step, and also lists unselected controlled needs.
 Exit 1 identifies selected open gaps; exit 0 does not imply comprehensive

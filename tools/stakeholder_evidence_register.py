@@ -65,6 +65,7 @@ def validate_register(register, needs_bytes, as_of):
     check(reader.fieldnames == ["ID", "Need"], "unexpected need register schema")
     needs = set()
     for row in reader:
+        fields(row, "ID Need")
         key = string(row["ID"])
         string(row["Need"])
         check(key not in needs, "duplicate controlled need")
@@ -123,15 +124,48 @@ def validate_register(register, needs_bytes, as_of):
             "acceptance": "NOT RUN"}
 
 
+def compare_revisions(previous, current, needs_bytes, as_of):
+    """Compare consecutive snapshots against the same controlled needs baseline."""
+    old = validate_register(previous, needs_bytes, as_of)
+    validate_register(current, needs_bytes, as_of)
+    check(current["revision"] == previous["revision"] + 1,
+          "register revisions must be consecutive")
+
+    def changes(before, after, key):
+        a = {key(row): row for row in before}
+        b = {key(row): row for row in after}
+        return {
+            "added": sorted(b.keys() - a.keys()),
+            "removed": sorted(a.keys() - b.keys()),
+            "changed": sorted(k for k in a.keys() & b.keys() if a[k] != b[k]),
+        }
+
+    return {"previous_revision": previous["revision"],
+            "previous_register_sha256": old["register_sha256"],
+            "coverage_changes": changes(previous["coverage"], current["coverage"], dimension),
+            "evidence_changes": changes(previous["evidence"], current["evidence"], lambda row: row["id"])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("register", "needs", "as-of", "output"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--previous", help="previous register snapshot, required after revision 1")
     args = parser.parse_args()
     paths = [Path(p).resolve() for p in (args.register, args.needs, args.output)]
-    check(len(set(paths)) == 3, "input and output paths must be distinct")
-    result = validate_register(json.loads(paths[0].read_text(encoding="utf-8"),
-        object_pairs_hook=unique_pairs), paths[1].read_bytes(), date(args.as_of))
+    previous_path = Path(args.previous).resolve() if args.previous else None
+    all_paths = paths + ([previous_path] if previous_path else [])
+    check(len(set(all_paths)) == len(all_paths), "input and output paths must be distinct")
+    current = json.loads(paths[0].read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
+    needs_bytes = paths[1].read_bytes()
+    as_of = date(args.as_of)
+    result = validate_register(current, needs_bytes, as_of)
+    check((current["revision"] == 1) == (previous_path is None),
+          "previous snapshot required after revision 1 and forbidden for revision 1")
+    result["revision_history"] = None
+    if previous_path:
+        previous = json.loads(previous_path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
+        result["revision_history"] = compare_revisions(previous, current, needs_bytes, as_of)
     paths[2].write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 1 if result["open_gaps"] else 0
 
