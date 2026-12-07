@@ -4111,6 +4111,27 @@
         "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_isolated_module_is_declaration_not_loading",
         "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_invalid_schema_bounds_and_unit_identity"
       ]
+    },
+    {
+      "requirement_id": "ZARC-PL-024",
+      "design": "docs/design/engineering-services/pl-024-configuration-identity.md",
+      "source_paths": [
+        "src/engineering/platform/configuration_identity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_configuration_identity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Read-only separately pinned local stage records with explicit source, scope, quality, uncertainty and exact identity findings; actual native manifest or diagnostic export integration, authorized configuration and independent review remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_exact_five_stage_match_preserves_distinct_sources",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_wrong_image_and_unexpected_component",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_absent_and_unexpected_controller",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_stale_uncertain_and_inaccessible_fields",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_unavailable_and_wrong_source",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_duplicate_missing_stage_and_pin_refusal",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_local_cli_holds_and_never_overwrites"
+      ]
     }
   ]
 }
