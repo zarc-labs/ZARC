@@ -78,15 +78,24 @@ def size(value):
     return len(encode(value)) - 4
 
 
-def response_epoch(result):
+def response_stamp(result):
     if type(result) is not dict or result.get('ok') is not True:
         raise ValueError('successful provider response required')
     stamp = result.get('stamp')
     if type(stamp) is not dict or stamp.get('domain') != 'fixture-logical-tick':
         raise ValueError('clock identity unavailable')
-    integer(stamp.get('tick'))
-    integer(stamp.get('sequence'))
-    return integer(stamp.get('epoch'), 1)
+    return (integer(stamp.get('epoch'), 1), integer(stamp.get('tick')),
+            integer(stamp.get('sequence')))
+
+
+def response_epoch(result):
+    return response_stamp(result)[0]
+
+
+def request_size(operation, epoch, incarnation, fields):
+    """Count the full canonical request including provider identity metadata."""
+    return size({**fields, 'wire': 1, 'op': operation, 'epoch': epoch,
+                 'incarnation': incarnation})
 
 
 class BindingRuntime:
@@ -97,7 +106,7 @@ class BindingRuntime:
         self._registry = registry
         self._client = self._request = None
         self._generation = 0
-        self._epoch = None
+        self._epoch = self._stamp = self._incarnation = None
 
     @property
     def available(self):
@@ -109,7 +118,7 @@ class BindingRuntime:
 
     def close(self):
         client, self._client = self._client, None
-        self._request = self._epoch = None
+        self._request = self._epoch = self._stamp = self._incarnation = None
         if client is not None:
             cleanup = getattr(client, 'close', None)
             if callable(cleanup):
@@ -125,19 +134,26 @@ class BindingRuntime:
             raise ValueError('unsupported fixture operation')
         key = (request.id, request.version)
         values = options_for(key, options)
-        if size({'wire': 1, 'op': 'hello', 'epoch': None}) > request.max_message_bytes:
+        if request_size('hello', None, None, {}) > request.max_message_bytes:
             raise ValueError('handshake exceeds selected budget')
         client = PROVIDERS[key][0](**values)
         self._client = client
         try:
             result = client.reconnect()
-            epoch = response_epoch(result)
+            stamp = response_stamp(result)
+            epoch = stamp[0]
+            identity = getattr(client, 'incarnation', None)
+            if (identity is not None and (type(identity) is not str
+                    or re.fullmatch(r'[0-9a-f]{32}', identity) is None
+                    or result.get('incarnation') != identity)):
+                raise ValueError('provider identity mismatch')
             if size(result) > request.max_message_bytes or client.epoch != epoch:
                 raise ValueError('handshake budget or epoch mismatch')
         except BaseException:
             self.close()
             raise
         self._epoch, self._request = epoch, request
+        self._stamp, self._incarnation = stamp, identity
         self._generation += 1
         return self._generation
 
@@ -148,7 +164,7 @@ class BindingRuntime:
                 or {'wire', 'epoch', 'op', 'incarnation'} & fields.keys()):
             raise ValueError('operation outside allocated contract')
         budget = self._request.max_message_bytes
-        if size({**fields, 'wire': 1, 'op': operation, 'epoch': self._epoch}) > budget:
+        if request_size(operation, self._epoch, self._incarnation, fields) > budget:
             raise ValueError('request exceeds selected logical payload budget')
         try:
             result = self._client.request(operation, **fields)
@@ -159,10 +175,18 @@ class BindingRuntime:
                 self.close()
                 return result
             expected = self._epoch + (1 if operation == 'reset' else 0)
-            if response_epoch(result) != expected:
-                raise ValueError('provider epoch changed unexpectedly')
+            stamp = response_stamp(result)
+            if (stamp[0] != expected or (self._incarnation is not None
+                    and result.get('incarnation') != self._incarnation)):
+                raise ValueError('provider epoch or incarnation changed unexpectedly')
             if operation == 'reset':
+                if stamp[1:] != (0, 0):
+                    raise ValueError('reset did not establish fresh logical state')
                 self.close()
+            else:
+                if stamp[1] < self._stamp[1] or stamp[2] < self._stamp[2]:
+                    raise ValueError('provider clock or sequence regressed')
+                self._stamp = stamp
             return result
         except BaseException:
             self.close()
