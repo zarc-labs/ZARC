@@ -4392,6 +4392,27 @@
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-R3-SU-02",
+      "design": "docs/design/engineering-services/r3-su-02-substitution-comparison.md",
+      "source_paths": [
+        "tools/substitution_comparison.py"
+      ],
+      "test_paths": [
+        "tests/test_substitution_comparison.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate exact-output substitution comparison binds contract, scope, input, case/reverification references and retained output bytes; records cost and residual dependencies. Actual admitted pairs, independent integrator and acceptance remain open.",
+      "unit_test_ids": [
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_matched_outputs_and_cost_not_acceptance",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_changed_contract_and_scope_hold",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_different_output_holds",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_missing_case_and_review_hold",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_unsupported_and_identical_artifact_hold",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_tampered_output_refused",
+        "tests.test_substitution_comparison.SubstitutionComparisonTests.test_wrong_plan_pin_refused"
+      ]
     }
   ]
 }
