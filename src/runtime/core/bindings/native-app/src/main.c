@@ -5,6 +5,7 @@
 #include "zarc/native_queue.h"
 #include "zarc/periodic_supervision.h"
 #include "zarc/zephyr_work_buffer.h"
+#include "zarc/zephyr_host_outbox.h"
 #define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); return 1; } } while (0)
 struct envelope { uint32_t source,destination; uint8_t resource; size_t length; uint8_t wire[72]; };
 K_MSGQ_DEFINE(events,sizeof(struct envelope),4,_Alignof(struct envelope));
@@ -20,6 +21,9 @@ static atomic_t release_count, release_in_isr;
 static uint32_t release_ingress_cycles;
 static unsigned starts,stops;
 static unsigned source_id=1,sink_id=2;
+K_MSGQ_DEFINE(host_events,sizeof(struct zarc_native_observation),3,_Alignof(struct zarc_native_observation));
+static struct zarc_host_outbox host_outbox;
+static bool host_export_enabled;
 static uint32_t clock_ms(void *p) { (void)p; return k_uptime_get_32(); }
 static int broker(void *p,uint8_t resource,uint32_t value) {
     (void)p;
@@ -32,7 +36,9 @@ static int change(void *p) { (void)p; return 0; }
 static int event(void *p,const struct zarc_native_observation *o) {
     unsigned id=*(unsigned*)p;
     if (id!=2 || zarc_native_access(&runtime,1,0,0)!=ZARC_DENIED) return 1;
-    return zarc_native_access(&runtime,id,1,(uint32_t)o->value)!=ZARC_OK;
+    if (zarc_native_access(&runtime,id,1,(uint32_t)o->value)!=ZARC_OK) return 1;
+    if (host_export_enabled) (void)zarc_host_outbox_offer(&host_outbox,o);
+    return 0;
 }
 static void timer_expired(struct k_timer *timer) {
     (void)timer;
@@ -144,6 +150,64 @@ static int native_buffer_test(void)
     printk("ZARC-RT-020 native buffer ownership and cancellation PASS\n");
     return 0;
 }
+K_THREAD_STACK_DEFINE(host_stack,2048);
+static struct k_thread host_thread;
+K_SEM_DEFINE(host_waiting,0,1);
+K_SEM_DEFINE(host_available,0,1);
+static struct zarc_native_observation host_received[4];
+static unsigned host_count;
+static bool host_worker_ok;
+static void host_transport_worker(void *a,void *b,void *c)
+{
+    (void)a; (void)b; (void)c;
+    if (zarc_host_outbox_take(&host_outbox,&host_received[0],K_SECONDS(2))!=ZARC_OK) return;
+    host_count=1;
+    /* A disconnected or slow host blocks only this transport context. */
+    k_sem_give(&host_waiting);
+    if (k_sem_take(&host_available,K_SECONDS(2))!=0) return;
+    while (host_count<4) {
+        if (zarc_host_outbox_take(&host_outbox,&host_received[host_count],K_SECONDS(1))!=ZARC_OK)
+            return;
+        ++host_count;
+    }
+    host_worker_ok=true;
+}
+static int local_during_host_outage(struct zarc_native_observation observation)
+{
+    CHECK(zarc_host_outbox_init(&host_outbox,&host_events)==ZARC_OK);
+    host_export_enabled=true;
+    k_thread_create(&host_thread,host_stack,K_THREAD_STACK_SIZEOF(host_stack),
+        host_transport_worker,NULL,NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    const uint32_t baseline=runtime.delivered;
+    const uint32_t prior_misses=runtime.timing.misses;
+    uint32_t max_elapsed=0;
+    for (uint32_t i=0;i<6;++i) {
+        observation.generation=9+i;
+        observation.tick=k_uptime_get_32();
+        uint8_t bytes[72]; size_t length=0;
+        CHECK(zarc_native_observation_encode(&observation,bytes,sizeof bytes,&length)==ZARC_OK);
+        CHECK(zarc_native_enqueue(&dispatch_queue,1,2,0,bytes,length)==ZARC_OK);
+        CHECK(zarc_native_run_next(&dispatch_queue)==ZARC_OK);
+        CHECK(k_sem_take(&sink_resource,K_NO_WAIT)==0);
+        const uint32_t elapsed=k_uptime_get_32()-observation.tick;
+        if (elapsed>max_elapsed) max_elapsed=elapsed;
+        CHECK(elapsed<=1000u);
+        if (!i) CHECK(k_sem_take(&host_waiting,K_SECONDS(1))==0);
+    }
+    CHECK(runtime.delivered==baseline+6 && runtime.timing.misses==prior_misses);
+    CHECK(host_outbox.offered==6 && host_outbox.accepted==4 && host_outbox.dropped==2);
+    CHECK(k_msgq_num_used_get(&host_events)==3);
+    /* Only after all local work has completed does the host become available. */
+    k_sem_give(&host_available);
+    CHECK(k_thread_join(&host_thread,K_SECONDS(2))==0);
+    CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));
+    for (uint32_t i=0;i<4;++i)
+        CHECK(host_received[i].generation==9+i && host_received[i].epoch==runtime.epoch);
+    host_export_enabled=false;
+    printk("ZARC-RT-004 local=%u host_dropped=%u max_local_ms=%u virtual fixture\n",
+        (unsigned)(runtime.delivered-baseline),(unsigned)host_outbox.dropped,(unsigned)max_elapsed);
+    return 0;
+}
 int main(void) {
     CHECK(test_independent_supervision()==0);
     const struct zarc_native_descriptor source={.id=1,.abi=1,.deadline_ms=1000,.producer="source",.resources=1,.mandatory=true,
@@ -219,6 +283,7 @@ int main(void) {
     CHECK(zarc_native_observation_encode(&observation,item.wire,sizeof item.wire,&item.length)==ZARC_OK);
     CHECK(zarc_native_queue_snapshot(&dispatch_queue,1,2,0,item.wire,item.length)==ZARC_OK);
     CHECK(k_sem_take(&sink_resource,K_NO_WAIT)==0 && runtime.delivered==7);
+    CHECK(local_during_host_outage(observation)==0);
     CHECK(zarc_native_pause_checked(&runtime,1,&policy,&transitions)==ZARC_CONFLICT && zarc_native_pause_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
     CHECK(zarc_native_resume_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
     zarc_native_queue_cancel(&dispatch_queue);
