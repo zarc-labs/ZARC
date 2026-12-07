@@ -17,6 +17,7 @@ class PhysicalCampaignTests(unittest.TestCase):
             "configuration_sha256": "b"*64, "source_commit": "c"*40,
             "response_time_analysis_sha256": "d"*64,
             "deadline_ns": 10_000_000, "period_ns": DAY_NS//2,
+            "resource_interval_ns": DAY_NS//2, "campaign_epoch": 1,
             "uncertainty_ns": 100, "release_jitter_ns": 0,
             "memory": {"flash": {"budget_bytes": 100, "allocations": ["image"], "high_water_allocations": []},
                        "ram": {"budget_bytes": 100, "allocations": ["stack"], "high_water_allocations": ["stack"]}},
@@ -57,8 +58,20 @@ class PhysicalCampaignTests(unittest.TestCase):
         self.evidence["indicator_trace_sha256"] = hashlib.sha256(b"".join(map(canonical_row,rows))).hexdigest()
         self.evidence["timing_sha256"] = hashlib.sha256("".join(
             f"{s},{r},{c}\n" for s,r,c in self.rows).encode("ascii")).hexdigest()
+        memory_rows = self.resource_rows("ram.stack", self.evidence["memory"]["ram"]["allocated_bytes"]["stack"],
+                                         self.evidence["memory"]["ram"]["high_water_bytes"]["stack"])
+        queue_rows = self.resource_rows("local", self.plan["queues"]["local"], self.evidence["queues"].get("local", 0))
+        for kind, stream in (("memory", memory_rows), ("queue", queue_rows)):
+            self.evidence[kind+"_trace_sha256"] = hashlib.sha256(b"".join(map(canonical_row, stream))).hexdigest()
         return assessment(self.plan, self.evidence, iter(self.rows),
-                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader", indicator_rows=iter(rows))
+                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader", indicator_rows=iter(rows),
+                          memory_rows=iter(memory_rows), queue_rows=iter(queue_rows))
+
+    @staticmethod
+    def resource_rows(resource, capacity, peak):
+        return [{"resource": resource, "sequence": n, "timestamp_ns": n*(DAY_NS//2),
+                 "epoch": 1, "capacity": capacity, "current": 0, "peak": peak,
+                 "drops": 0, "source_sha256": "a"*64} for n in range(3)]
 
     def test_candidate_not_acceptance(self):
         result = self.run_assessment()

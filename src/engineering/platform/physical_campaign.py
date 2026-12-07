@@ -31,7 +31,7 @@ def exact(rows, fields):
     require(isinstance(rows, dict) and set(rows) == set(fields), "allocation mismatch")
 
 
-def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, indicator_rows=None):
+def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, indicator_rows=None, memory_rows=None, queue_rows=None):
     """Assess one externally reviewed plan and a streamed independent timing trace.
 
     The expected plan digest must come from an external approval authority,
@@ -125,6 +125,28 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
                          "result": "PASS" if 5 * peak < 4 * capacity else "HOLD"}
     results["RT-013"] = {"result": "PASS" if all(
         q["result"] == "PASS" for q in queues.values()) else "HOLD", "queues": queues}
+
+    # Summary arithmetic cannot establish a full-window high-water observation.
+    from .resource_high_water import reconcile
+    for requirement, kind, rows, capacities, summaries in (
+        ("RT-012", "memory", memory_rows,
+         {region+"."+key: value for region, entry in evidence["memory"].items()
+          for key, value in entry["allocated_bytes"].items()},
+         {region+"."+key: value for region, entry in evidence["memory"].items()
+          for key, value in entry["high_water_bytes"].items()}),
+        ("RT-013", "queue", queue_rows, plan["queues"], evidence["queues"]),
+    ):
+        if rows is None:
+            results[requirement]["result"] = "HOLD"
+            results[requirement]["coverage"] = "NOT RUN"
+            continue
+        selected = {key: capacities[key] for key in summaries}
+        coverage = reconcile(selected, summaries, rows, start=start, stop=stop,
+                             interval=plan["resource_interval_ns"], epoch=plan["campaign_epoch"],
+                             expected_sha256=evidence[kind + "_trace_sha256"])
+        results[requirement]["coverage"] = coverage
+        if coverage["result"] != "PASS":
+            results[requirement]["result"] = "HOLD"
 
     # Every domain must be explicitly allocated or excluded with a reason.
     exact(plan["indicators"], DOMAINS)

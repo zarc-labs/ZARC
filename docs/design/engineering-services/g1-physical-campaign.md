@@ -71,3 +71,17 @@ is the SHA-256 of canonical sorted compact ASCII JSON rows with LF. Each
 allocated indicator has exactly one pair per half-open sampling slot; unavailable
 rows carry a reason and hold the result. Missing slots, invalid values and
 nonzero loss counts cannot produce a candidate pass.
+
+## Full-window resource reconciliation
+
+RT-012 and RT-013 now require memory and queue JSON-lines traces as well as
+their summaries. The reviewed plan supplies resource_interval_ns and
+campaign_epoch. Each allocated high-water resource has a cumulative counter,
+capacity, current use, source digest, loss count and sequence in each
+half-open interval, plus a terminal snapshot at stop_ns. RAM/flash resource
+identifiers are prefixed with the region and a dot; queue identifiers match
+the plan. Counter decreases, epoch changes, capacity changes or lost records
+cannot produce a candidate pass. The terminal counter must match the summary.
+The acquisition source must measure peaks at mutation boundaries rather
+than infer them from point samples; board-level integration remains open.
+The command requires --memory-trace and --queue-trace.
