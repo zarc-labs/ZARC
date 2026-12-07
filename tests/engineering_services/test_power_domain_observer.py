@@ -102,3 +102,11 @@ class PowerDomainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.c.confirm(proposal["ticket"], authorized=True)
         self.assertFalse(self.c.snapshot()["available"]["source"])
+
+    def test_unsolicited_transition_does_not_establish_availability(self):
+        self.observe("source", "ON")
+        state = self.c.snapshot()
+        self.assertFalse(state["available"]["source"])
+        self.assertEqual(state["holds"]["source"]["reason"], "UNEXPECTED_STATE_CHANGE")
+        self.c.advance(6, trusted=True)
+        self.assertEqual(self.c.snapshot()["holds"]["source"]["reason"], "UNEXPECTED_STATE_CHANGE")

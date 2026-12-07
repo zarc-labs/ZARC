@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Bounded redundant host storage for one explicitly allocated persistent block."""
 from copy import deepcopy
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,9 +18,6 @@ def _check(condition, reason):
     if not condition:
         raise ValueError(reason)
 
-
-def _digest(raw):
-    return hashlib.sha256(raw).hexdigest()
 
 
 def _integer(value, low, high):
@@ -75,21 +71,34 @@ class PersistentBlock:
                        and edge[0] != edge[1] for edge in edges)
                and len({tuple(edge) for edge in edges}) == len(edges), "invalid transition inventory")
         _check(_integer(policy["write_budget"], 1, MAX_GENERATION), "invalid write budget")
-        self.directory = Path(directory)
-        _check(os.name == "posix" and self.directory.is_dir() and not self.directory.is_symlink(),
+        self._directory = Path(directory)
+        _check(os.name == "posix" and self._directory.is_dir() and not self._directory.is_symlink(),
                "selected storage requires a private POSIX directory")
-        self.policy = deepcopy(policy)
-        self.policy_sha256 = expected_policy_sha256
+        self._policy = deepcopy(policy)
+        self._policy_sha256 = expected_policy_sha256
         self._busy = False
 
+    @property
+    def policy(self):
+        """Return a detached allocation, not mutable admitted state."""
+        return deepcopy(self._policy)
+
+    @property
+    def policy_sha256(self):
+        return self._policy_sha256
+
+    @property
+    def directory(self):
+        return self._directory
+
     def _path(self, index):
-        return self.directory / ("block-%s-%d.json" % (self.policy["identity"], index))
+        return self._directory / ("block-%s-%d.json" % (self._policy["identity"], index))
 
     def _record(self, generation, version, payload):
-        _check(isinstance(version, str) and version in self.policy["versions"]
-               and type(payload) is bytes and len(payload) <= self.policy["versions"][version],
+        _check(isinstance(version, str) and version in self._policy["versions"]
+               and type(payload) is bytes and len(payload) <= self._policy["versions"][version],
                "payload outside schema allocation")
-        body = {"schema": "zarc.persistent-block/1", "policy_sha256": self.policy_sha256,
+        body = {"schema": "zarc.persistent-block/1", "policy_sha256": self._policy_sha256,
                 "generation": generation, "version": version, "payload_hex": payload.hex()}
         return canonical_bytes({**body, "integrity_sha256": sha256_object(body)})
 
@@ -110,12 +119,12 @@ class PersistentBlock:
                                  "payload_hex", "integrity_sha256")), "record shape")
             digest = data.pop("integrity_sha256")
             _check(data["schema"] == "zarc.persistent-block/1"
-                   and data["policy_sha256"] == self.policy_sha256
-                   and _integer(data["generation"], 1, self.policy["write_budget"])
+                   and data["policy_sha256"] == self._policy_sha256
+                   and _integer(data["generation"], 1, self._policy["write_budget"])
                    and sha256_object(data) == digest, "record integrity or identity")
             version, payload = data["version"], data["payload_hex"]
-            _check(isinstance(version, str) and version in self.policy["versions"]
-                   and isinstance(payload, str) and len(payload) <= 2*self.policy["versions"][version]
+            _check(isinstance(version, str) and version in self._policy["versions"]
+                   and isinstance(payload, str) and len(payload) <= 2*self._policy["versions"][version]
                    and re.fullmatch(r"(?:[a-f0-9]{2})*", payload), "invalid payload")
             return "VALID", {"generation": data["generation"], "version": version,
                              "payload": bytes.fromhex(payload), "slot": index}
@@ -130,12 +139,12 @@ class PersistentBlock:
                        key=lambda item: item["generation"], reverse=True)
         result = {"status": "UNAVAILABLE", "reason": None, "generation": None,
                   "version": None, "payload": None, "slot": None, "slots": statuses,
-                  "policy_sha256": self.policy_sha256, "acceptance": "NOT RUN"}
+                  "policy_sha256": self._policy_sha256, "acceptance": "NOT RUN"}
         if not valid:
             if statuses == ["MISSING", "MISSING"] and minimum_generation == 0:
                 result.update(status="DEFAULT_UNCOMMITTED", generation=0,
-                              version=self.policy["default_version"],
-                              payload=bytes.fromhex(self.policy["default_hex"]))
+                              version=self._policy["default_version"],
+                              payload=bytes.fromhex(self._policy["default_hex"]))
             else:
                 result["reason"] = "no admitted persistent copy"
             return result
@@ -154,13 +163,13 @@ class PersistentBlock:
     def _persist(self, index, raw):
         temp = None
         try:
-            with tempfile.NamedTemporaryFile(dir=self.directory, delete=False) as stream:
+            with tempfile.NamedTemporaryFile(dir=self._directory, delete=False) as stream:
                 temp = Path(stream.name)
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temp, self._path(index))
-            descriptor = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY)
+            descriptor = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(descriptor)
             finally:
@@ -186,7 +195,9 @@ class PersistentBlock:
         state = self.read(minimum_generation=expected_generation)
         _check(state["status"] in ("VALID", "RECOVERED_DEGRADED")
                and state["generation"] == expected_generation
-               and [state["version"], target_version] in self.policy["transitions"],
+               and (state["status"] != "RECOVERED_DEGRADED" or recovery_authorized is True)
+               and expected_generation < self._policy["write_budget"]
+               and [state["version"], target_version] in self._policy["transitions"],
                "unsupported or stale schema transition")
         self._busy = True
         try:
@@ -201,7 +212,7 @@ class PersistentBlock:
                and (state["status"] != "RECOVERED_DEGRADED" or recovery_authorized is True),
                "block recovery or generation conflict")
         generation = expected_generation + 1
-        _check(generation <= self.policy["write_budget"], "logical write budget exhausted")
+        _check(generation <= self._policy["write_budget"], "logical write budget exhausted")
         raw = self._record(generation, version, payload)
         index = 0 if state["slot"] is None else 1 - state["slot"]
         self._busy = True
@@ -214,8 +225,10 @@ class PersistentBlock:
                 return {"status": "COMPLETION_UNKNOWN", "generation": None,
                         "acceptance": "NOT RUN"}
             recovered = self.read(minimum_generation=generation)
-            _check(recovered["generation"] == generation and recovered["version"] == version
-                   and recovered["payload"] == payload, "committed record could not be verified")
+            if (recovered["generation"] != generation or recovered["version"] != version
+                    or recovered["payload"] != payload):
+                return {"status": "COMPLETION_UNKNOWN", "generation": None,
+                        "acceptance": "NOT RUN"}
             return {**recovered, "write_result": "HOST_SYNC_AND_READBACK"}
         finally:
             self._busy = False
