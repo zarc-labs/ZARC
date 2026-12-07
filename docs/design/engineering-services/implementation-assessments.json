@@ -654,8 +654,8 @@
       "acceptance_criteria": "Model admission fixtures accept matched artifact and reject wrong shape, version, digest and unsupported operation.",
       "disposition": "PARTIAL",
       "finding": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "4579740b803d67f7e42fe64e19780112da2ec798",
+      "review_method": "AI-assisted candidate source and regression test inspection; targeted tests and full checkout CI not yet executed at this revision; independent approval and acceptance not recorded.",
+      "reviewed_base": "a0b74aab2a2db7d2738b37ee3e542fe68cafbb27",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-056",
         "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
@@ -674,16 +674,17 @@
           "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals",
           "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
           "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
-          "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact"
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
         "src/engineering/platform/virtual_mobility.py": "d54b41f30d6f43adcdbb22790c9f0dd59f098de0",
         "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0",
-        "src/engineering/platform/model_admission.py": "cfe11ab52c3a8cdec4562d9cf7445c3da51552f6",
-        "tests/platform/test_model_admission.py": "a3577322b62b1adff08a352783c88b925c87767f",
-        "docs/design/engineering-services/adopt-056-model-admission-provenance.md": "5be5654a1542cd044683010542d9a4574ea40da3"
+        "src/engineering/platform/model_admission.py": "244d3864ac9ec725ecce116e493a5ffae028f551",
+        "tests/platform/test_model_admission.py": "a58e94d7bd1dd83a02c3cbad4d8135515263798f",
+        "docs/design/engineering-services/adopt-056-model-admission-provenance.md": "6a1969e4739236dca1b9b86515362754a49dd820"
       },
       "reviewed_allocation": {
         "kind": "requirement",
