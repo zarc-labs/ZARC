@@ -8,6 +8,9 @@ from .diagnostic_identity import reconcile_records
 
 MAX_RECORDS = 16384
 MAX_LINE = 2048
+MAX_CAPTURE_BYTES = MAX_RECORDS * MAX_LINE
+MAX_GROUP_SOURCES = 32
+MAX_ALLOCATED_SPANS = 16384
 MAX_TIME = 2**63 - 1
 
 
@@ -26,6 +29,11 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
             type(clocks) is not list or len(clocks) > 4096 or
             sha256_object(clocks) != clocks_sha256):
         raise ValueError("invalid collection or calibration identity")
+    if (type(allocation) is not dict or not 1 <= len(allocation) <= 4096 or
+            any(type(sources) is not list or not 1 <= len(sources) <= MAX_GROUP_SOURCES
+                for sources in allocation.values()) or
+            sum(map(len, allocation.values())) > MAX_ALLOCATED_SPANS):
+        raise ValueError("correlation allocation budget exceeded")
     anchors = {}
     fields = {"source", "epoch", "local_ms", "reference_ms", "uncertainty_ms",
               "drift_ppm", "valid_from_ms", "valid_until_ms"}
@@ -42,6 +50,7 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
             raise ValueError("duplicate clock anchor")
         anchors[key] = anchor
     rows, losses = [], {}
+    total_bytes = 0
     for source, capture in captures.items():
         if (not is_valid_identifier(source) or type(capture) is not dict or
                 set(capture) != {"data", "lost"} or type(capture["data"]) is not bytes or
@@ -49,6 +58,9 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
                 not (capture["lost"] is None or integer(capture["lost"], 0, MAX_TIME))):
             raise ValueError("invalid source capture")
         data = capture["data"]
+        total_bytes += len(data)
+        if total_bytes > MAX_CAPTURE_BYTES:
+            raise ValueError("aggregate capture budget exceeded")
         if data and not data.endswith(b"\n"):
             raise ValueError("truncated capture")
         losses[source] = capture["lost"]

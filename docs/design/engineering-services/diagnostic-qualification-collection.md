@@ -38,3 +38,13 @@ and next enable/storage conditions, measured quality and occurrence policies.
 The in-memory test provider is not evidence of physical persistence. The
 capture owner supplies the retained frame epoch; product integration must bind
 it to actual source records. No product approval or acceptance is asserted.
+
+Native SIL collection integration: the existing vehicle evidence campaign now
+projects both actual four-role UART captures into metadata-only correlation
+reports using observed local ticks, scoped run epochs, selected configuration
+identity, and checked ELF digests. The generated artifact is
+`diagnostic-native-correlation.json`. Same-run evidence pins are not independent
+attestation. The fixture sequence allocates logical correlation but does not
+establish distributed clock synchronization or physical loss accounting.
+Physical clocks and loss remain explicitly unavailable. Aggregate capture bytes,
+allocated span count, and per-correlation source count are bounded.
