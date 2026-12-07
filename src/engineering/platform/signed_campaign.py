@@ -6,7 +6,7 @@ from .signed_update_review import verify_signed_update
 from .update_review import MAX_IMAGE_BYTES
 
 
-def run_campaign(nodes, order, compatibility, images, trusted_keys, steps):
+def run_campaign(nodes, order, compatibility, images, trusted_keys, steps, *, recovery_authorized=False):
     """All images must pass preflight before any virtual activation; no device I/O."""
     campaign = CoordinatedUpdate(nodes, order, compatibility)
     identities = set(campaign.nodes)
@@ -34,6 +34,14 @@ def run_campaign(nodes, order, compatibility, images, trusted_keys, steps):
         if not isinstance(step, dict) or set(step) != {"node", "outcome"}:
             raise ValueError("invalid campaign step")
         identity, outcome = step["node"], step["outcome"]
+        if outcome == "virtual recovery":
+            before = campaign.observe()["versions"]
+            result = campaign.rollback_last(identity, recovery_authorized=recovery_authorized)
+            expected = dict(before)
+            expected[identity] = campaign.nodes[identity].current
+            if result["versions"] != expected:
+                raise RuntimeError("virtual recovery invariant violated")
+            continue
         if identity != campaign.observe()["next_node"] or identity is None:
             raise ValueError("unexpected campaign node")
         if outcome == "resume":

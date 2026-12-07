@@ -46,3 +46,18 @@ class VhalStreamTests(unittest.TestCase):
             self.inspect([record(SPEED, 90, 5)] * 257)
         with self.assertRaises(ValueError):
             self.inspect([record(ODOMETER, 90, -1)])
+
+
+    def test_expanded_properties_do_not_fabricate_current_values(self):
+        report = self.inspect([
+            record(0x11600309, 90, 15000),
+            record(0x1160030D, 91, 50000),
+            record(0x1160030C, 95, -4000),
+            record(0x11600703, 75, -5),
+        ])
+        self.assertEqual(report["properties"]["EV_BATTERY_LEVEL"]["value"], 15000)
+        self.assertEqual(report["properties"]["EV_CURRENT_BATTERY_CAPACITY"]["value"], 50000)
+        self.assertEqual(report["properties"]["EV_BATTERY_INSTANTANEOUS_CHARGE_RATE"]["value"], -4000)
+        self.assertEqual(report["properties"]["FUEL_LEVEL"]["status"], "MISSING")
+        self.assertEqual(report["properties"]["ENV_OUTSIDE_TEMPERATURE"]["status"], "STALE")
+        self.assertIsNone(report["properties"]["ENV_OUTSIDE_TEMPERATURE"]["value"])

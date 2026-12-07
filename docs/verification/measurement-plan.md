@@ -35,3 +35,16 @@ The implementation-register workflow emits a trace row for each of the 380 requi
 The native vehicle workflow retains `interface-observations.json` in each variant's test report bundle. The report binds the commit and variant to source provenance, raw UART and stream digests, and scoped SIL observations for `INT-016`, `INT-017`, and `INT-025`. Review the stated fixture limits before relying on a result. Independent peer verification, approved interface conformance, physical correlation, and assessment of the other interfaces remain open.
 
 Record uncovered code with the exact source and coverage revision. The independent verification owner must distinguish test gaps, justified exclusions and unreachable code, and approve any assurance threshold before use at a product gate.
+
+## Current-process host runtime measurements
+
+ZARC-SVC-029: `engineering.simulation.host_resources.measure_host_workload`
+measures a trusted synchronous local workload using actual monotonic and CPU
+clocks, Python allocation tracing, and where available Linux process storage
+counters and lifetime peak RSS. The record retains every sample, failures,
+unexecuted samples, configured candidate deadline and missing metric reasons.
+Use a dedicated process and identify the workload and exact configuration.
+Caller identities are declarations, not independently established provenance.
+No physical ECU budget, network or power instrumentation, approved deadline,
+clock uncertainty, or qualification is inferred. ZARC-RT-010/012/013 physical
+campaigns and independent measurements remain open.

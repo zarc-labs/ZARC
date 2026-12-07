@@ -1,6 +1,9 @@
 import hashlib
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from engineering.platform.campaign_journal import checkpoint_campaign, resume_campaign, write_checkpoint
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from engineering.platform.coordinated_update import UpdateNode
 from engineering.platform.signed_campaign import run_campaign
@@ -60,3 +63,28 @@ class SignedCampaignTests(unittest.TestCase):
         self.keys.pop("b")
         with self.assertRaisesRegex(ValueError, "key allocation"):
             self.run_steps(("a", "healthy"))
+
+
+    def test_explicit_virtual_recovery_replayed_from_checkpoint(self):
+        args = (self.nodes, self.order, self.compat, self.images, self.keys)
+        old = ({"node": "a", "outcome": "healthy"}, {"node": "b", "outcome": "unhealthy"})
+        recovery = ({"node": "a", "outcome": "virtual recovery"},)
+        raw, digest, _ = checkpoint_campaign(*args, old)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            write_checkpoint(path, raw)
+            with self.assertRaisesRegex(ValueError, "not authorized"):
+                resume_campaign(path, digest, *args, recovery)
+            next_raw, next_digest, result = resume_campaign(
+                path, digest, *args, recovery, recovery_authorized=True)
+            self.assertEqual(result["report"]["result"]["versions"], {"a": 1, "b": 1})
+            self.assertEqual(result["report"]["result"]["state"], "held")
+            self.assertEqual(result["report"]["durable_rollback"], "NOT RUN")
+            write_checkpoint(path, next_raw)
+            more = ({"node": "a", "outcome": "resume"}, {"node": "a", "outcome": "healthy"},
+                    {"node": "b", "outcome": "healthy"})
+            with self.assertRaisesRegex(ValueError, "not authorized"):
+                resume_campaign(path, next_digest, *args, more)
+            _, _, completed = resume_campaign(path, next_digest, *args, more, recovery_authorized=True)
+            self.assertEqual(completed["report"]["result"]["versions"], {"a": 2, "b": 2})
+            self.assertEqual(completed, run_campaign(*args, old + recovery + more, recovery_authorized=True))
