@@ -1,0 +1,95 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_PERIODIC_SUPERVISION_H
+#define ZARC_PERIODIC_SUPERVISION_H
+#include <stdbool.h>
+#include <stdint.h>
+#include "zarc/core.h"
+
+/* Candidate, fixed-size monitor, externally serialized by its designated
+ * owner. Feed samples from a monotonic 32-bit tick source, never wall time.
+ * Samples must be less than 2^31 ticks apart; larger or ambiguous steps
+ * invalidate the clock. An independent owner must poll even if work stalls. */
+struct zarc_periodic {
+    uint64_t elapsed, due;
+    uint32_t last_tick, period, release_slack, deadline;
+    uint32_t epoch, completed, fed;
+    bool configured, active, clock_fault, liveness_fault, deadline_fault,
+         logical_fault, counter_fault;
+};
+
+static inline bool zarc_periodic_healthy(const struct zarc_periodic *m)
+{
+    return m && m->configured && !m->clock_fault && !m->liveness_fault &&
+        !m->deadline_fault && !m->logical_fault && !m->counter_fault;
+}
+
+/* Zero-initialize first. Restart requires a strictly increasing epoch.
+ * The first activation is due one period after initialization.
+ * Deadlines are relative to the nominal release, not delayed actual start. */
+static inline enum zarc_result zarc_periodic_init(struct zarc_periodic *m,
+    uint32_t epoch, uint32_t tick, uint32_t period, uint32_t slack,
+    uint32_t deadline)
+{
+    if (!m || !epoch || !period || period >= UINT32_C(0x80000000) ||
+        !deadline || deadline > period || slack >= deadline)
+        return ZARC_INVALID;
+    if (m->configured && epoch <= m->epoch) return ZARC_CONFLICT;
+    struct zarc_periodic next = {0};
+    next.configured = true; next.epoch = epoch; next.last_tick = tick;
+    next.period = period; next.release_slack = slack;
+    next.deadline = deadline; next.due = period;
+    *m = next;
+    return ZARC_OK;
+}
+
+/* Exact deadline/slack boundaries are inclusive. No silent catch-up or
+ * deadline reset. Faults latch until an explicit new epoch. */
+static inline enum zarc_result zarc_periodic_poll(struct zarc_periodic *m,
+    uint32_t tick)
+{
+    if (!m || !m->configured) return ZARC_INVALID;
+    if (m->clock_fault || m->counter_fault) return ZARC_UNAVAILABLE;
+    uint32_t delta = tick - m->last_tick;
+    if (delta >= UINT32_C(0x80000000) || UINT64_MAX - m->elapsed < delta) {
+        m->clock_fault = true;
+        return ZARC_UNAVAILABLE;
+    }
+    m->last_tick = tick; m->elapsed += delta;
+    if (m->elapsed >= m->due) {
+        uint64_t age = m->elapsed - m->due;
+        if (!m->active && age > m->release_slack) m->liveness_fault = true;
+        if (age > m->deadline) m->deadline_fault = true;
+    }
+    return zarc_periodic_healthy(m) ? ZARC_OK : ZARC_UNAVAILABLE;
+}
+
+static inline enum zarc_result zarc_periodic_begin(struct zarc_periodic *m,
+    uint32_t epoch, uint32_t tick)
+{
+    if (!m || !m->configured) return ZARC_INVALID;
+    if (epoch != m->epoch) return ZARC_UNAVAILABLE;
+    enum zarc_result s = zarc_periodic_poll(m, tick);
+    if (s != ZARC_OK) return s;
+    if (m->active || m->elapsed < m->due) return ZARC_CONFLICT;
+    m->active = true;
+    return ZARC_OK;
+}
+
+static inline enum zarc_result zarc_periodic_complete(struct zarc_periodic *m,
+    uint32_t epoch, uint32_t tick, bool logical_ok)
+{
+    if (!m || !m->configured) return ZARC_INVALID;
+    if (epoch != m->epoch) return ZARC_UNAVAILABLE;
+    enum zarc_result s = zarc_periodic_poll(m, tick);
+    if (!m->active) return ZARC_CONFLICT;
+    if (!logical_ok) m->logical_fault = true;
+    if (s != ZARC_OK || !logical_ok) return ZARC_UNAVAILABLE;
+    if (m->completed == UINT32_MAX || UINT64_MAX - m->due < m->period) {
+        m->counter_fault = true;
+        return ZARC_UNAVAILABLE;
+    }
+    m->active = false; ++m->completed; m->due += m->period;
+    return ZARC_OK;
+}
+
+#endif
