@@ -4318,6 +4318,50 @@
         "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_target_and_stale_pin_refused",
         "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_decision_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-019",
+      "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
+      "source_paths": [
+        "tools/declaration_conformance_fixtures.py",
+        "interfaces/schemas/local-engineering/conformance.schema.json"
+      ],
+      "test_paths": [
+        "tests/test_declaration_conformance_fixtures.py",
+        "tests/fixtures/conformance/declaration-structure-v1.json",
+        "tests/fixtures/conformance/declaration-structure-report.schema.json"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate offline structural fixture suite for the existing declaration schema, with pinned inputs, nine positive/negative/boundary vectors and machine-readable report. Approved public component exchange profiles, semantic and package coverage, independent execution and qualification remain open.",
+      "unit_test_ids": [
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_published_vectors_reproduce_expected_verdicts",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_changed_input_pin_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_boundary_oracle_mismatch_fails",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-EVD-001",
+      "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
+      "source_paths": [
+        "tools/declaration_conformance_fixtures.py",
+        "interfaces/schemas/local-engineering/conformance.schema.json"
+      ],
+      "test_paths": [
+        "tests/test_declaration_conformance_fixtures.py",
+        "tests/fixtures/conformance/declaration-structure-v1.json",
+        "tests/fixtures/conformance/declaration-structure-report.schema.json"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate offline structural fixture suite for the existing declaration schema, with pinned inputs, nine positive/negative/boundary vectors and machine-readable report. Approved public component exchange profiles, semantic and package coverage, independent execution and qualification remain open.",
+      "unit_test_ids": [
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_published_vectors_reproduce_expected_verdicts",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_changed_input_pin_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_boundary_oracle_mismatch_fails",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
+      ]
     }
   ]
 }
