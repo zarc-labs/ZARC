@@ -18,6 +18,8 @@ struct zarc_verified_resource {
     uint32_t tolerance,limit_ms,last_generation,last_clock;
     struct zarc_resource_measurement measurement;
     bool configured,attempted,ready,busy;
+    bool require_initial;
+    uint32_t initial_value;
 };
 
 static inline bool zarc_verified_sample(struct zarc_verified_resource *r,uint32_t begin)
@@ -50,8 +52,15 @@ static inline int zarc_verified_acquire(void *context)
              * the beginning of the acquisition attempt. Bound the total. */
             if (initialized>=begin && initialized-begin<=r->limit_ms &&
                 zarc_verified_sample(r,initialized) &&
-                r->last_clock-begin<=r->limit_ms) r->ready=true;
-            else r->measurement.valid=false;
+                r->last_clock-begin<=r->limit_ms) {
+                r->ready=true;
+                if (r->require_initial) {
+                    const uint32_t actual=r->measurement.value, expected=r->initial_value;
+                    const uint32_t difference=actual>expected?actual-expected:expected-actual;
+                    r->ready=difference<=r->tolerance;
+                }
+            }
+            if (!r->ready) r->measurement.valid=false;
         }
     }
     r->busy=false;
@@ -114,6 +123,24 @@ static inline enum zarc_result zarc_verified_provider_init(
     wrapper.release=zarc_verified_release; wrapper.write=zarc_verified_write;
     *out=wrapper;
     return ZARC_OK;
+}
+
+/* For a target whose initialization contract includes an expected value.
+ * Validate the policy before creating the wrapper. Every acquire (including
+ * resume) must observe this value within tolerance before becoming ready. */
+static inline enum zarc_result zarc_verified_provider_init_expected(
+    struct zarc_verified_resource *r,const struct zarc_resource_provider *p,
+    int (*sample)(void *,struct zarc_resource_measurement *),
+    uint32_t (*clock_ms)(void *),uint32_t tolerance,uint32_t limit_ms,
+    uint32_t initial_value,struct zarc_resource_provider *out)
+{
+    if (!p || initial_value<p->minimum || initial_value>p->maximum) return ZARC_INVALID;
+    const enum zarc_result result=zarc_verified_provider_init(r,p,sample,clock_ms,tolerance,limit_ms,out);
+    if (result==ZARC_OK) {
+        r->require_initial=true;
+        r->initial_value=initial_value;
+    }
+    return result;
 }
 
 /* Local owner only. A pause/stop must invalidate feedback by releasing the

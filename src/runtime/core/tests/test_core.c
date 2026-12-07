@@ -137,6 +137,41 @@ static int verified_feedback_test(void)
     return 0;
 }
 
+static int verified_initial_state_test(void)
+{
+    struct feedback_fixture f={.clock=100,.value=1};
+    struct zarc_verified_resource verified={0};
+    struct zarc_resource_bank bank={0};
+    const struct zarc_resource_provider native={.resource=0,.abi=ZARC_RESOURCE_PROVIDER_ABI,
+        .provider_id=1,.provider_revision=1,.physical_id=1,.semantics_id=1,
+        .minimum=0,.maximum=1,.context=&f,.acquire=feedback_acquire,
+        .release=feedback_release,.write=feedback_write};
+    struct zarc_resource_provider wrapper={0};
+    struct zarc_resource_measurement m={0};
+    CHECK(zarc_verified_provider_init_expected(&verified,&native,feedback_sample,feedback_clock,0,10,2,&wrapper)==ZARC_INVALID);
+    CHECK(!verified.configured && !wrapper.abi);
+    CHECK(zarc_verified_provider_init_expected(&verified,&native,feedback_sample,feedback_clock,0,10,0,&wrapper)==ZARC_OK);
+    CHECK(zarc_resource_bank_configure(&bank,1,&wrapper,1)==ZARC_OK);
+    /* Fresh, valid, in-range feedback is insufficient if the expected
+     * initialization value is not observed. Cleanup must still execute. */
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !bank.running && !bank.acquired && !f.live);
+    CHECK(!verified.ready && !verified.measurement.valid && f.releases==1);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_UNAVAILABLE);
+    f.value=0;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK && bank.running);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.value==0);
+    CHECK(zarc_resource_bank_write(&bank,0,1)==ZARC_OK);
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !bank.acquired);
+    /* Re-acquisition cannot reuse either the previous measurement or its
+     * prior ready state. A fresh mismatched initialization is rejected. */
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !bank.running && !bank.acquired);
+    f.value=0;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.value==0);
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK);
+    return 0;
+}
+
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -267,6 +302,7 @@ int zarc_core_test(void)
     CHECK(trigger_observation_test()==0);
     CHECK(dma_ownership_test()==0);
     CHECK(verified_feedback_test()==0);
+    CHECK(verified_initial_state_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
