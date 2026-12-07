@@ -4050,6 +4050,27 @@
           "scope": "Native request-link candidate assertion."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-PL-025",
+      "design": "docs/design/engineering-services/pl-025-deployment-units.md",
+      "source_paths": [
+        "src/engineering/services/deployment.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_deployment_units.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Digest-bound release inventory and deployment-unit ownership, complete membership, explicit replacement, activation and recovery policies; actual release inventory authenticity, product approvals and native replacement/recovery remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_complete_inventory_and_stable_report",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_missing_unknown_and_duplicate_artifact",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_missing_owner_policy_and_constraints",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_replacement_and_target_constraints",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_pins_and_release_identity",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_isolated_module_is_declaration_not_loading",
+        "tests.engineering_services.test_deployment_units.DeploymentUnitTests.test_invalid_schema_bounds_and_unit_identity"
+      ]
     }
   ]
 }
