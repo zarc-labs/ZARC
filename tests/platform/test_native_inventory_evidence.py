@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
-from native_inventory_evidence import parse_observations, reconcile_observed
+from engineering.platform.native_inventory_evidence import parse_observations, reconcile_observed
 
 
 class NativeInventoryEvidenceTests(unittest.TestCase):
