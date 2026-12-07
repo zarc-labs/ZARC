@@ -72,3 +72,66 @@ class EvidencedBenchmarkTests(unittest.TestCase):
         self.plan["baselines"]["ZARC"]["compiler_sha256"] = "0"*64
         with self.assertRaisesRegex(ValueError, "unmatched hardware"):
             self.run_review()
+
+
+    def add_attribution(self):
+        for item in self.items:
+            m = item["measurement"]
+            m["attribution"] = [
+                {"segment_id": "platform-manual", "category": "PLATFORM", "role": "integrator",
+                 "task_boundary_sha256": "a"*64, "reused_capability_sha256": None,
+                 "manual_active_seconds": 2, "automated_active_seconds": 0,
+                 "wait_seconds": 0, "manual_actions": 1, "active_uncertainty_seconds": 0},
+                {"segment_id": "external-provider", "category": "EXTERNAL_PROVIDER", "role": "tool operator",
+                 "task_boundary_sha256": "b"*64, "reused_capability_sha256": "c"*64,
+                 "manual_active_seconds": 0, "automated_active_seconds": 3,
+                 "wait_seconds": 2, "manual_actions": 0, "active_uncertainty_seconds": 1},
+                {"segment_id": "product-specific", "category": "PRODUCT_SPECIFIC", "role": "product engineer",
+                 "task_boundary_sha256": "d"*64, "reused_capability_sha256": None,
+                 "manual_active_seconds": m["active_seconds"]-5, "automated_active_seconds": 0,
+                 "wait_seconds": 0, "manual_actions": 0, "active_uncertainty_seconds": 0}]
+
+    def test_work_attribution_reconciles_and_preserves_provider_reuse(self):
+        self.add_attribution()
+        report = self.run_review()
+        self.assertEqual(len(report["work_attribution"]), 4)
+        for group in report["work_attribution"]:
+            self.assertEqual(group["state"], "COMPLETE_PARTITION")
+            categories = group["categories"]
+            self.assertEqual(categories["PLATFORM"]["manual_active_seconds"], 20)
+            self.assertEqual(categories["EXTERNAL_PROVIDER"]["automated_active_seconds"], 30)
+            self.assertEqual(categories["EXTERNAL_PROVIDER"]["reused_capability_sha256"], ["c"*64])
+            active = sum(row["manual_active_seconds"] + row["automated_active_seconds"]
+                         for row in categories.values())
+            self.assertEqual(active, 100 if group["workflow"] == "INCUMBENT" else 80)
+            self.assertEqual(sum(row["manual_actions"] for row in categories.values()), 10)
+            self.assertEqual(sum(row["active_uncertainty_seconds"] for row in categories.values()), 10)
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.assertEqual(report["comparison"]["rows"][0]["cost_difference_cents"], -20)
+
+    def test_missing_attribution_never_reports_zero_work(self):
+        self.add_attribution()
+        self.items[0]["measurement"].pop("attribution")
+        report = self.run_review()
+        group = next(row for row in report["work_attribution"]
+                     if row["workflow"] == self.items[0]["workflow"]
+                     and row["party"] == self.items[0]["party"])
+        self.assertEqual(group["state"], "UNRESOLVED")
+        self.assertIsNone(group["categories"])
+        self.assertEqual(group["missing_tasks"], [self.items[0]["task"]])
+        self.assertIsNotNone(report["comparison"])
+
+    def test_work_attribution_rejects_double_count_and_invalid_owner(self):
+        self.add_attribution()
+        part = self.items[0]["measurement"]["attribution"][0]
+        for field, value in (("manual_active_seconds", 3), ("manual_actions", 2),
+                             ("category", "UNKNOWN"), ("segment_id", "external-provider"),
+                             ("task_boundary_sha256", "invalid"),
+                             ("reused_capability_sha256", "invalid"),
+                             ("active_uncertainty_seconds", True)):
+            with self.subTest(field=field):
+                original = part[field]
+                part[field] = value
+                with self.assertRaises(ValueError):
+                    self.run_review()
+                part[field] = original

@@ -38,6 +38,75 @@ def _parse(raw, pin):
     return record
 
 
+
+ATTRIBUTIONS = ("PLATFORM", "EXTERNAL_PROVIDER", "PRODUCT_SPECIFIC")
+EFFORT_FIELDS = ("manual_active_seconds", "automated_active_seconds", "wait_seconds",
+                 "manual_actions", "active_uncertainty_seconds")
+
+
+def validate_attribution(measurement):
+    """Partition a task's supplied effort without multiplying its labor total."""
+    parts = measurement["attribution"]
+    require(type(parts) is list and 1 <= len(parts) <= 64,
+            "invalid work attribution inventory")
+    seen, totals = set(), dict.fromkeys(EFFORT_FIELDS, 0)
+    for part in parts:
+        require(type(part) is dict and set(part) == {
+            "segment_id", "category", "role", "task_boundary_sha256",
+            "reused_capability_sha256", *EFFORT_FIELDS}, "invalid work attribution fields")
+        segment = part["segment_id"]
+        require(type(segment) is str and 1 <= len(segment.strip()) <= 128
+                and len(segment) <= 128 and segment not in seen,
+                "duplicate or invalid work segment")
+        seen.add(segment)
+        require(part["category"] in ATTRIBUTIONS
+                and type(part["role"]) is str and 1 <= len(part["role"].strip()) <= 128
+                and len(part["role"]) <= 128 and digest(part["task_boundary_sha256"]),
+                "invalid work owner or boundary")
+        pin = part["reused_capability_sha256"]
+        require(pin is None or digest(pin), "invalid reused capability identity")
+        require(all(bounded_integer(part[k], 10**9) for k in EFFORT_FIELDS),
+                "invalid attributed effort")
+        for field in EFFORT_FIELDS:
+            totals[field] += part[field]
+    require(totals["manual_active_seconds"] + totals["automated_active_seconds"]
+            == measurement["active_seconds"]
+            and all(totals[k] == measurement[k] for k in
+                    ("wait_seconds", "manual_actions", "active_uncertainty_seconds")),
+            "attributed effort does not reconcile with task totals")
+    return [dict(part) for part in parts]
+
+
+def summarize_attribution(audit):
+    """Report each workflow/party/trial only if its complete task split is known."""
+    groups = {}
+    for row in audit:
+        key = (row["workflow"], row["party"], row["trial"])
+        groups.setdefault(key, []).append(row)
+    result = []
+    for (workflow, party, trial), rows in sorted(groups.items()):
+        missing = sorted(row["task"] for row in rows
+                         if row["outcome"] != "COMPLETED" or "attribution" not in row)
+        categories = None
+        if not missing:
+            categories = {name: {**dict.fromkeys(EFFORT_FIELDS, 0),
+                                 "reused_capability_sha256": []} for name in ATTRIBUTIONS}
+            for row in rows:
+                for part in row["attribution"]:
+                    bucket = categories[part["category"]]
+                    for field in EFFORT_FIELDS:
+                        bucket[field] += part[field]
+                    pin = part["reused_capability_sha256"]
+                    if pin is not None and pin not in bucket["reused_capability_sha256"]:
+                        bucket["reused_capability_sha256"].append(pin)
+            for bucket in categories.values():
+                bucket["reused_capability_sha256"].sort()
+        result.append({"workflow": workflow, "party": party, "trial": trial,
+                       "state": "COMPLETE_PARTITION" if not missing else "UNRESOLVED",
+                       "missing_tasks": missing, "categories": categories})
+    return result
+
+
 def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence_sha256):
     """Preserve every matched task outcome and conservatively bound costs.
 
@@ -105,9 +174,10 @@ def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence
             require(item["reason"] is None and item["output_sha256"] == protocol["expected_output_sha256"],
                     "completed task output differs from matched oracle")
             m = item["measurement"]
-            require(isinstance(m, dict) and set(m) == {"active_seconds", "wait_seconds",
-                    "direct_cost_cents", "active_uncertainty_seconds", "direct_uncertainty_cents",
-                    "manual_actions"}, "invalid measurement fields")
+            required_fields = {"active_seconds", "wait_seconds", "direct_cost_cents",
+                               "active_uncertainty_seconds", "direct_uncertainty_cents", "manual_actions"}
+            require(isinstance(m, dict) and set(m) in
+                    (required_fields, required_fields | {"attribution"}), "invalid measurement fields")
             require(all(bounded_integer(m[k], 10**9) for k in
                         ("active_seconds", "wait_seconds", "active_uncertainty_seconds", "manual_actions")),
                     "invalid timing or manual count")
@@ -121,6 +191,8 @@ def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence
                              **{k: m[k] for k in ("active_seconds", "wait_seconds", "direct_cost_cents")}})
             errors[key] = m
             entry["manual_actions"] = m["manual_actions"]
+            if "attribution" in m:
+                entry["attribution"] = validate_attribution(m)
         audit.append(entry)
     for key in sorted(expected - seen):
         audit.append({**dict(zip(key_fields, key)), "outcome": "UNAVAILABLE",
@@ -158,6 +230,7 @@ def compare_evidenced(plan, evidence, *, expected_plan_sha256, expected_evidence
     report = {"schema": "zarc.evidenced-benchmark-review/1", "plan_sha256": expected_plan_sha256,
               "counts": counts, "observations": sorted(audit, key=lambda row: tuple(row[k] for k in key_fields)),
               "comparison": comparison, "conservative_cost_intervals": intervals,
+              "work_attribution": summarize_attribution(audit),
               "result": "HOLD" if comparison is None else "REVIEW_REQUIRED",
               "raw_evidence_integrity": "VERIFIED_FOR_SUPPLIED_BYTES",
               "measurement_authenticity": "NOT VERIFIED", "scope_equivalence": "DECLARED_PINS_MATCH",

@@ -2201,6 +2201,23 @@
         "tests.test_technology_change_review.TechnologyChangeTests.test_artifact_bound_cli_and_existing_output",
         "tests.test_technology_change_review.TechnologyChangeTests.test_cli_hold_metadata_only_and_partial_artifacts"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-027",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_evidence.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_benchmark_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Digest-bound benchmark task work partitions reconcile active/manual/automated effort, wait, actions and uncertainty by platform/external/product category; missing attribution stays unresolved. Actual measured matched workflows and independent attribution review remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_work_attribution_reconciles_and_preserves_provider_reuse",
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_missing_attribution_never_reports_zero_work",
+        "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_work_attribution_rejects_double_count_and_invalid_owner"
+      ]
     }
   ]
 }
