@@ -1931,6 +1931,246 @@
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-008",
+      "design": "docs/design/engineering-services/sys-008-intent-arbitration.md",
+      "source_paths": [
+        "src/engineering/platform/intent_arbitration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_intent_arbitration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded policy-owned precedence, deterministic conflict refusal and authorization, epoch and validity checks; approved product policy, authenticated requester identity, durable retention and native broker integration remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_precedence_is_order_independent",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_equal_priority_conflict_and_agreement",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_unauthorized_expired_and_stale",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_duplicate_and_ambiguous_requester"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-026",
+      "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
+      "source_paths": [
+        "src/engineering/platform/isolation_budget.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_isolation_budget.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_window_keeps_live_reservations",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_stack_watermark_and_scope"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-007",
+      "design": "docs/design/engineering-services/svc-007-reset-admission.md",
+      "source_paths": [
+        "src/engineering/platform/reset_admission.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_reset_admission.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Host reset admission requires increasing epoch, checks reset cause, retained schema and digest, and withholds reuse until a complete current snapshot; actual session closure, persistent epoch generation, trusted metadata and physical reset evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_reset_admission.ResetAdmissionTests.test_new_epoch_and_valid_retention",
+        "tests.platform.test_reset_admission.ResetAdmissionTests.test_cause_refused",
+        "tests.platform.test_reset_admission.ResetAdmissionTests.test_integrity_schema_and_epoch",
+        "tests.platform.test_reset_admission.ResetAdmissionTests.test_fresh_snapshot_required",
+        "tests.platform.test_reset_admission.ResetAdmissionTests.test_invalid_epoch_and_policy"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-022",
+      "design": "docs/design/dependency-transition.md",
+      "source_paths": [
+        "src/engineering/platform/dependency_transition.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_dependency_transition.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Pinned synthetic discontinuation inventory identifies direct/transitive configurations, maintenance, alternatives, reverification, owners, deadlines and residual risk; actual support, feasibility and approved customer transition disposition remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_direct_and_transitive_impact",
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_missing_and_incomplete_plan",
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_invalid_fingerprint_and_cycle",
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_unavailable_alternative_and_unexpected_plan"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-005",
+      "design": "docs/design/engineering-services/svc-005-quiescence-admission.md",
+      "source_paths": [
+        "src/runtime/core/src/native_queue.c",
+        "src/runtime/core/src/native_request.c",
+        "src/runtime/core/src/native_app.c"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_native_queue.c"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Native fixture rejects new snapshot, ordinary queue and request work during selected endpoint quiescence, preserves unrelated admitted work and resumes explicitly; approved maintenance exceptions and physical runtime acceptance remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_native_queue.c",
+          "selector": "assert(send(&f,1,2,1,9,11,true)==ZARC_UNAVAILABLE);",
+          "scope": "Host native_app CTest fixture; snapshot admission refusal before clock mutation."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_native_queue.c",
+          "selector": "assert(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);",
+          "scope": "Host native_app CTest fixture; unrelated route and queued work preserved."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-020",
+      "design": "docs/design/engineering-services/rt-020-work-buffer.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/work_buffer.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_work_buffer.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Fixed four-slot work buffer preserves submitted/cancel-pending storage until acknowledged and uses generation tickets to reject stale completion; native asynchronous executor, synchronized cancellation and allocated workload integration remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_work_buffer.h",
+          "selector": "CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL && ptr == NULL)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_work_buffer.h",
+          "selector": "CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL && ptr == NULL)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_work_buffer.h",
+          "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_work_buffer.h",
+          "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-023",
+      "design": "docs/design/engineering-services/rt-023-dma-ownership.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/dma_ownership.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_dma_ownership.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Serialized DMA ownership checks alignment, generation and cancellation lifetime, latches boundary failure; callbacks are synthetic, so physical cache maintenance, barriers, concurrent synchronization and independent transfer integrity remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_init(&o,bytes+1,32,32,&f,dma_prepare,dma_finish)==ZARC_INVALID)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_init(&o,bytes+1,32,32,&f,dma_prepare,dma_finish)==ZARC_INVALID)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_cancel(&o,token)==ZARC_OK && !zarc_dma_cpu_owned(&o))",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_cancel(&o,token)==ZARC_OK && !zarc_dma_cpu_owned(&o))",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_complete(&after,second)==ZARC_UNAVAILABLE && !zarc_dma_cpu_owned(&after))",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_dma_ownership.h",
+          "selector": "CHECK(zarc_dma_complete(&after,second)==ZARC_UNAVAILABLE && !zarc_dma_cpu_owned(&after))",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-024",
+      "design": "docs/design/engineering-services/rt-024-trigger-observation.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/trigger_observation.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_trigger_observation.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Serialized trigger observation queue computes age, timing error with supplied uncertainty, sequence loss and overrun; native capture/output scheduling, independently measured timing accuracy, jitter and clock transitions remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(!out.late && !out.within_error_bound && out.missed == 1 && out.overrun)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(!out.late && !out.within_error_bound && out.missed == 1 && out.overrun)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(zarc_trigger_capture(&q,&s) == ZARC_FULL && q.dropped == 1)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(zarc_trigger_capture(&q,&s) == ZARC_FULL && q.dropped == 1)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(zarc_trigger_read(&q,1,7,199,&out) == ZARC_UNAVAILABLE && q.clock_fault)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_trigger_observation.h",
+          "selector": "CHECK(zarc_trigger_read(&q,1,7,199,&out) == ZARC_UNAVAILABLE && q.clock_fault)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
     }
   ]
 }
