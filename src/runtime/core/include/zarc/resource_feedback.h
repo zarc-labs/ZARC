@@ -44,7 +44,15 @@ static inline int zarc_verified_acquire(void *context)
     const uint32_t begin=r->clock_ms(r->native.context);
     if (begin>=r->last_clock) {
         r->attempted=true;
-        if (!r->native.acquire(r->native.context)) r->ready=zarc_verified_sample(r,begin);
+        if (!r->native.acquire(r->native.context)) {
+            const uint32_t initialized=r->clock_ms(r->native.context);
+            /* Feedback must follow completed initialization, not merely
+             * the beginning of the acquisition attempt. Bound the total. */
+            if (initialized>=begin && initialized-begin<=r->limit_ms &&
+                zarc_verified_sample(r,initialized) &&
+                r->last_clock-begin<=r->limit_ms) r->ready=true;
+            else r->measurement.valid=false;
+        }
     }
     r->busy=false;
     return !r->ready;
