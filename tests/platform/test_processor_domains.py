@@ -29,12 +29,18 @@ class ProcessorDomainTests(unittest.TestCase):
         a2=self.boot(p,self.a)
         self.assertFalse(p.available('a',a))
         self.assertTrue(p.available('a',a2))
-        self.assertTrue(p.available('b',b))
+        self.assertFalse(p.available('b',b))
         self.assertFalse(p.lose('a',a,trusted=True))
-        self.assertTrue(p.lose('b',b,trusted=True))
         with self.assertRaises(ValueError):
             p.initialize('b',version='wrong',image_sha256='b'*64,evidence_sha256='e'*64,trusted=True)
-        self.assertEqual(self.boot(p,self.b),b+1)
+        b2=self.boot(p,self.b)
+        self.assertEqual(b2,b+1)
+        self.assertFalse(p.available('b',b))
+        self.assertTrue(p.available('b',b2))
+        self.assertTrue(p.available('c',c))
+        p.manifest['domains'].clear()
+        p.report()['domains']['b']['dependency_epochs'].clear()
+        self.assertTrue(p.available('b',b2))
         self.assertEqual(self.make().manifest_sha256,p.manifest_sha256)
 
     def test_unresolved_ownership_and_dependencies(self):
