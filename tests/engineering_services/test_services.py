@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from engineering.local_exchange.serialization import load_json,write_json,sha256_file
-from engineering.services.composition import resolve_service_configuration
+from engineering.services.composition import resolve_service_configuration, review_component_placements, CompositionRejection
 from engineering.services.planner import create_change_plan,observe,RecordedRenodeProvider
 from engineering.services.policy import gate
 from engineering.services.deployment import State,stage,activate,health
@@ -37,6 +37,65 @@ class CompositionTests(unittest.TestCase):
                          lambda m:m.update(execution_mode="isolated-host")):
             m=fixture();mutation(m)
             with self.assertRaises(ValueError): resolve_service_configuration(m)
+    def test_placement_review_reports_constraints_and_preserves_baseline(self):
+        manifest = fixture()
+        original = copy.deepcopy(manifest)
+        service = copy.deepcopy(manifest["services"][1])
+        service.update(id="extra", mandatory=False, resources=["bench-extra"])
+        def proposal(name, **changes):
+            return {"proposal_id": name, "service": {**copy.deepcopy(service), **changes}}
+        proposals = [
+            proposal("valid"),
+            proposal("denied", id="not-authorized"),
+            proposal("conflict", resources=["bench-input"]),
+            proposal("dependency", dependencies=["absent"]),
+            proposal("capability", requires=["physical"]),
+            proposal("budget", allocation={"ram_bytes": 513, "flash_bytes": 0, "cpu_permille": 0}),
+            proposal("policy", id="body", mandatory=False),
+            proposal("invalid-selection", selected=False),
+            proposal("valid-again"),
+        ]
+        proposals_before = copy.deepcopy(proposals)
+        report = review_component_placements(manifest, proposals, authorized_components=["extra", "body"])
+        decisions = {p["proposal_id"]: p for p in report["placements"]}
+        self.assertEqual(report["admitted_configuration"], resolve_service_configuration(original))
+        self.assertEqual(manifest, original)
+        self.assertEqual(proposals, proposals_before)
+        self.assertFalse(report["deployment_authority"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        expected = {"denied": "declared_authority.component_ids",
+                    "conflict": "resources.bench-input",
+                    "dependency": "services.extra.dependencies",
+                    "capability": "manifest.capabilities.physical",
+                    "budget": "manifest.budgets.ram_bytes",
+                    "policy": "services.body.mandatory",
+                    "invalid-selection": "proposal.service.selected"}
+        for name, constraint in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(decisions[name]["decision"], "REJECTED")
+                self.assertEqual(decisions[name]["source_constraint"], constraint)
+                self.assertTrue(decisions[name]["reason"])
+                self.assertNotIn("resolved_configuration", decisions[name])
+        for name in ("valid", "valid-again"):
+            self.assertEqual(decisions[name]["decision"], "VALID_CANDIDATE")
+            self.assertIn("extra", decisions[name]["resolved_configuration"]["start_order"])
+        self.assertEqual(decisions["valid"]["resolved_configuration"], decisions["valid-again"]["resolved_configuration"])
+        self.assertNotIn("extra", report["admitted_configuration"]["start_order"])
+
+    def test_placement_review_rejects_malformed_and_ambiguous_inventory(self):
+        manifest = fixture()
+        proposal = {"proposal_id": "missing-service"}
+        report = review_component_placements(manifest, [proposal], authorized_components=[])
+        self.assertEqual(report["placements"][0]["source_constraint"], "proposal")
+        with self.assertRaises(ValueError):
+            review_component_placements(manifest, [proposal, proposal], authorized_components=[])
+        with self.assertRaises(ValueError):
+            review_component_placements(manifest, [proposal], authorized_components=["body", "body"])
+        manifest["budgets"]["ram_bytes"] = 0
+        with self.assertRaises(CompositionRejection) as context:
+            review_component_placements(manifest, [proposal], authorized_components=[])
+        self.assertEqual(context.exception.source_constraint, "manifest.budgets.ram_bytes")
+
     def test_change_plan_keeps_mandatory_tests(self):
         graph={"sensor":[],"body":["sensor"],"build":["body"],"body-test":["build"],"base-check":[],"other":[]}
         result=create_change_plan(fixture(),["body"],graph,["base-check"])
