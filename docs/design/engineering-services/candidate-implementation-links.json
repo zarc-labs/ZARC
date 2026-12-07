@@ -5516,6 +5516,391 @@
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_native_preflight_failure_and_reconfigure",
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery"
       ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-002",
+      "design": "docs/design/technology-change-review.md",
+      "source_paths": [
+        "tools/technology_change_review.py"
+      ],
+      "test_paths": [
+        "tests/test_technology_change_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial governance mechanism: proposal review requires reuse, defer and develop alternatives, reviewer, rationale, impact and evidence identity and holds missing or outdated decisions. Real maintained alternative comparisons with versions, licenses, maintainership and equivalent tasks for each work package, and authorized independent disposition remain open.",
+      "unit_test_ids": [
+        "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-002.1",
+      "design": "docs/design/technology-change-review.md",
+      "source_paths": [
+        "tools/technology_change_review.py"
+      ],
+      "test_paths": [
+        "tests/test_technology_change_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: STANDARD_CHANGE proposals require alternative dispositions, source date/digest, impact and reviewer; missing review or changed proposal holds. Explicit capability-level standards/project overlap, equivalent task, gap and accountable ownership plus adopt/profile/extend/defer decision remain open.",
+      "unit_test_ids": [
+        "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ASR-008",
+      "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+      "source_paths": [
+        "src/engineering/platform/capability_maturity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_capability_maturity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial exact-configuration support evidence reconciliation separates software, simulation, physical and independent reported gate states, holds missing or failed evidence, prevents inheritance across builds and denies publication authority. Actual approved public release statement, authenticated evidence and dependency limitations remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-005",
+      "design": "docs/design/vhal-read-session.md",
+      "source_paths": [
+        "src/engineering/platform/vhal_power.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_vhal_power.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected read-only Android power observation combines fresh power request/report with independent local controller readiness and distinguishes missing/stale/shutdown states; no control authority. Native SDV service lifecycle integration and actual physical readiness measurement remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_vhal_power.VhalPowerTests.test_selected_ready_requires_local_controller",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_reject_unsupported_data"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-009",
+      "design": "docs/design/vhal-read-session.md",
+      "source_paths": [
+        "tools/verify_vhal_release.py",
+        "src/engineering/platform/vhal_power.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_vhal_release.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial pinned AOSP source check verifies selected property identifiers, access/change modes and enum values; read-only projection validates selected power states and parameters. Full cancel/postponement behavior, parameter policy and native VHAL peer observations remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_vhal_release.VhalReleaseTests.test_selected_fixture",
+        "tests.platform.test_vhal_release.VhalReleaseTests.test_reject_property_semantic_change",
+        "tests.platform.test_vhal_release.VhalReleaseTests.test_reject_enum_change_and_comment_spoofing",
+        "tests.platform.test_vhal_release.VhalReleaseTests.test_reject_missing_source"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ASR-029",
+      "design": "docs/design/local-engineering/DD-003-engineering-contract.md",
+      "source_paths": [
+        "src/engineering/local_exchange/permissions.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_impact_trace_permissions.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected H0 default-deny field classification and role-filtered disclosure preserve permitted facts and omit restricted values. Actual authenticated roles, every engineering object and operation, cross-customer policy and independent review remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-029",
+      "design": "docs/design/local-engineering/DD-003-engineering-contract.md",
+      "source_paths": [
+        "src/engineering/local_exchange/permissions.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_impact_trace_permissions.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial synthetic disclosure minimization: sensitive fields are excluded from unauthorized views without recording their values. Product purpose, retention/deletion, personal-data inventory, applicable jurisdiction and independently reviewed policy remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ASR-004",
+      "design": "docs/design/engineering-services/sys-008-intent-arbitration.md",
+      "source_paths": [
+        "src/engineering/platform/intent_arbitration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_intent_arbitration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected benign intent arbitration refuses unauthorized, expired, stale and malformed intents and ambiguous precedence; output is desired state, not actual effect. Product-approved authenticated principal, end-to-end admission and independent native state-mutation evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_unauthorized_expired_and_stale",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_equal_priority_conflict_and_agreement",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_duplicate_and_ambiguous_requester",
+        "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_malformed_and_empty"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-031",
+      "design": "docs/design/native-signal-generation.md",
+      "source_paths": [
+        "src/engineering/platform/native_signal_generation.py",
+        "src/engineering/platform/signal_migration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_native_signal_generation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected pinned DBC receive-only generator emits a native decoder, rejects unsupported layouts and numeric overflow, with authored compiler execution fixture. General encode path, supported bit orders/multiplexing, independently approved mapping and actual native test evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_deterministic_exact_generation",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_unsupported_layout_and_overflow_hold",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-022",
+      "design": "docs/design/native-signal-generation.md",
+      "source_paths": [
+        "src/engineering/platform/native_signal_generation.py",
+        "src/engineering/platform/signal_migration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_signal_migration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial versioned receive mapping records native signal identity, scale, invalid values and direction; unsupported or conflicting definitions hold. Full generated multi-network signal/service routing with freshness, dropping, authority and restart fixtures remains open.",
+      "unit_test_ids": [
+        "tests.platform.test_signal_migration.SignalMigrationTests.test_exact_metadata_and_deterministic_generation",
+        "tests.platform.test_signal_migration.SignalMigrationTests.test_unsupported_construct_blocks_configuration",
+        "tests.platform.test_signal_migration.SignalMigrationTests.test_initial_invalid_and_fingerprints",
+        "tests.platform.test_signal_migration.SignalMigrationTests.test_overlap_and_duplicate_native_id"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-002",
+      "design": "src/runtime/core/README.md",
+      "source_paths": [
+        "tools/audit_provider_pair.py"
+      ],
+      "test_paths": [
+        "tests/test_provider_pair_audit.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial host compiler provider-pair comparison checks generic source byte identity and transitive dependencies, holding vendor dependencies in generic sources. Two admitted physical MCU vendors and two host configurations, same application execution, timing and port-effort measurements remain open.",
+      "unit_test_ids": [
+        "tests.test_provider_pair_audit.ProviderPairTest.test_pair_and_changed_generic_bytes",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_compiler_transitive_header",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_provider_builds_without_generic_edits"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-003",
+      "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
+      "source_paths": [
+        "src/engineering/local_exchange/customer_builds.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_customer_builds.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial two customer-specific deterministic package fixtures preserve common-core bytes, isolate private components and reject disclosure mismatch. Actual deployed standalone/zonal topology, native application build, placement and independent integration remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
+        "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-017",
+      "design": "docs/design/local-engineering/studio-portable.md",
+      "source_paths": [
+        "tools/studio_portable.py"
+      ],
+      "test_paths": [
+        "tests/test_studio_portable.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial local offline exact-commit source archive and restoration without configured remote; rejects wrong digest or invalid checkout. Independent clean creation/build/test/evidence workflow, lawful offline dependencies and supported host qualification remain open.",
+      "unit_test_ids": [
+        "tests.test_studio_portable.StudioPortableTests.test_exact_revision_offline_roundtrip",
+        "tests.test_studio_portable.StudioPortableTests.test_wrong_pin_and_extra_entry_refused",
+        "tests.test_studio_portable.StudioPortableTests.test_dirty_and_inside_source_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-013",
+      "design": "docs/design/engineering-services/net-003-processor-domains.md",
+      "source_paths": [
+        "src/engineering/platform/processor_domains.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_processor_domains.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial logical processor-domain inventory enforces firmware compatibility, acyclic initialization, exclusive resource ownership, dependency epoch invalidation and recovery order while unrelated domain remains available. Actual integrated host/guest startup, maintenance, communications and physical reset evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
+        "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-061",
+      "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
+      "source_paths": [
+        "src/engineering/platform/model_admission.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_model_admission.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial declarative model admission checks independently supplied manifest digest, model artifact identity, runtime, precision and input/output schema before evaluation. Actual signature authentication, approved resource budgets, deployment integration and no activation on failure remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-065",
+      "design": "docs/design/advisory-inference-admission.md",
+      "source_paths": [
+        "src/engineering/platform/inference_runtime.py",
+        "src/engineering/platform/inference_evaluation.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_evaluation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial bounded reference-versus-pinned PyTorch CPU comparison binds model/sample identities, repeatability and quality threshold and holds nonmatching or failed evaluation. Quantized/converted accelerator outputs, representative datasets, approved tolerances and performance tradeoffs remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_quality_hold",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_invalid_budget_threshold_and_model"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-063",
+      "design": "docs/design/advisory-inference-admission.md",
+      "source_paths": [
+        "src/engineering/platform/inference_evaluation.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_evaluation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial repeatable evaluation records sample digest/count, prediction digests and caller MAE threshold; quality failure holds even when reference comparison passes. Dataset rights/provenance, representative held-out split, subgroup/condition coverage and independent evaluation remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_quality_hold",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_invalid_budget_threshold_and_model"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-003",
+      "design": "docs/design/dependency-transition.md",
+      "source_paths": [
+        "src/engineering/platform/dependency_transition.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_dependency_transition.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial dependency discontinuation review maps directly and transitively affected configurations to proposed transition plans and holds missing or unavailable alternatives. Published support dates, owners, backports, archived builds, funding and independent historical rebuild remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_direct_and_transitive_impact",
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_missing_and_incomplete_plan",
+        "tests.platform.test_dependency_transition.DependencyTransitionTests.test_unavailable_alternative_and_unexpected_plan"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-029",
+      "design": "docs/design/advisory-inference-admission.md",
+      "source_paths": [
+        "src/engineering/platform/inference_provider.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_provider.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial isolated linear CPU worker has busy, timeout, provider unavailable and restart outcomes, clears previous results and refuses expired output. Accelerator-specific job/buffer/queue budgets, native reset and independent deterministic-task measurements remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_real_reference_worker_and_restart",
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_refusal_clears_previous_result",
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_expired_output_withdrawn_and_busy_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-014",
+      "design": "simulation/vehicle/topology.md",
+      "source_paths": [
+        "src/engineering/simulation/topology.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_topology.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial machine-readable four-role virtual topology validation rejects duplicate ECU roles, missing bus membership, wrong protocol and unallocated capabilities. Actual selected zonal wiring, power/wake dependencies, physical I/O ownership and profile validation remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_topology.TopologyTests.test_exact_native_fixture",
+        "tests.simulation.test_topology.TopologyTests.test_duplicate_role",
+        "tests.simulation.test_topology.TopologyTests.test_missing_bus_member",
+        "tests.simulation.test_topology.TopologyTests.test_wrong_protocol",
+        "tests.simulation.test_topology.TopologyTests.test_missing_capability"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-STD-024",
+      "design": "docs/design/engineering-services/con-013-transport-budget.md",
+      "source_paths": [
+        "src/engineering/simulation/transport_budget.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_transport_budget.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial transport measurement-window contract assesses latency, wire utilization, queue and missing/lost outcomes with uncertainty and explicit no acceptance. Calibrated target-specific normal/degraded runs, fault isolation and independent binding evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_exact_budget_and_refusal",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_one_over_every_budget",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_uncertainty_never_hides_boundary",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_missing_lost_unknown_and_empty"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-003",
+      "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
+      "source_paths": [
+        "src/engineering/platform/isolation_budget.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_isolation_budget.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial cooperative reservation model enforces bounded per-domain allocations and refuses over-budget demand atomically while reserved capacity remains available to other domain. Actual broker integration, concurrent execution and selected host resource measurements remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_window_keeps_live_reservations",
+        "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission"
+      ]
     }
   ]
 }
