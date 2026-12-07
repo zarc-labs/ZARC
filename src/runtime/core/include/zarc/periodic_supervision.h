@@ -92,4 +92,26 @@ static inline enum zarc_result zarc_periodic_complete(struct zarc_periodic *m,
     return ZARC_OK;
 }
 
+/* Candidate watchdog permission: each required context must have made fresh
+ * healthy progress since the last permission. Check all before consuming
+ * any. Caller owns hardware policy, feed execution and independence. */
+static inline enum zarc_result zarc_periodic_watchdog(
+    struct zarc_periodic *const *required, size_t count, uint32_t tick)
+{
+    if (!required || !count || count > ZARC_MAX_SERVICES) return ZARC_INVALID;
+    for (size_t i = 0; i < count; ++i) {
+        if (!required[i] || !required[i]->configured) return ZARC_INVALID;
+        for (size_t j = 0; j < i; ++j)
+            if (required[i] == required[j]) return ZARC_INVALID;
+    }
+    bool ready = true;
+    for (size_t i = 0; i < count; ++i) {
+        struct zarc_periodic *m = required[i];
+        if (zarc_periodic_poll(m, tick) != ZARC_OK || m->completed == m->fed)
+            ready = false;
+    }
+    if (!ready) return ZARC_UNAVAILABLE;
+    for (size_t i = 0; i < count; ++i) required[i]->fed = required[i]->completed;
+    return ZARC_OK;
+}
 #endif
