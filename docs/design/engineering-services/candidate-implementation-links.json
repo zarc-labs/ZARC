@@ -3961,6 +3961,95 @@
           "scope": "Retained measured value and validity."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-R3-CO-05.1",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/interoperability.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_interoperability.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Separate data and runtime compatibility evidence and dimension-specific applicability; complete wire/tool/source profiles and measured timing remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_interoperability.InteroperabilityTests.test_compatible_data_incompatible_runtime_distinct_evidence",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_aggregate_and_applicability",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_evidence_refuses_invalid_scope_identity_and_override"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-022.1",
+      "design": "docs/design/ver-022-acceptance-verdict.md",
+      "source_paths": [
+        "tools/acceptance_verdict.py"
+      ],
+      "test_paths": [
+        "tests/test_acceptance_verdict.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Distinct reviewer identity and organization restrictions; actual approved independent actors and complete clause-scoped verdict coverage remain open.",
+      "unit_test_ids": [
+        "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_matching_verdict_does_not_authorize_gate",
+        "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_self_or_same_organization_cannot_claim_external",
+        "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_same_author_with_changed_organization_is_held"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-01.1",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Matched handoff comparison records per-party and per-trial accounting and refuses mismatched scope or automatic cost transfer; actual H1 comparative trials and independent acceptance remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-003.1",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/request_link.hpp"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_request_link.cpp"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected request authority refusal, idempotent repeats, unknown completion and independent observation; complete precedence allocation and physical feedback remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(send(link,other,epoch,r).admission==ZARC_DENIED && f.calls==0);",
+          "scope": "Native request-link candidate assertion."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+          "scope": "Native request-link candidate assertion."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(link.observe(observed) && observed.value==50);",
+          "scope": "Native request-link candidate assertion."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(receipt.admission==ZARC_OK && receipt.repeat && receipt.handler_result==ZARC_OK && f.calls==1);",
+          "scope": "Native request-link candidate assertion."
+        }
+      ]
     }
   ]
 }
