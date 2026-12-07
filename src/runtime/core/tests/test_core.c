@@ -36,6 +36,7 @@ static int invoke_test(void)
     CHECK(zarc_invocation_close(&v)==ZARC_OK && !v.link.available);
     return 0;
 }
+#include "test_numeric.h"
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -154,6 +155,7 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(invoke_test()==0);
     CHECK(invocation_copy_test()==0);
+    CHECK(numeric_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
