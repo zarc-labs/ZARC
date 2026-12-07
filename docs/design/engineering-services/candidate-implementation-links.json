@@ -4196,6 +4196,27 @@
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_changed_proposal_or_execution_invalidates_review",
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_bad_pins_scope_and_self_authorization_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-004",
+      "design": "docs/design/engineering-services/sup-004-supplier-responsibility-gate.md",
+      "source_paths": [
+        "tools/supplier_responsibility_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_supplier_responsibility_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate pinned supplier responsibility record reconciliation, with per-dependency maintenance and impact owner/scope, escalation and approval reference. Actual admission integration and authorized approval remain open.",
+      "unit_test_ids": [
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_complete_records_not_acceptance",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_dependency_assignment_holds",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_owner_scope_and_approval_hold",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_rejected_or_pending_approval_holds",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_changed_dependency_identity_refused",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_wrong_supplier_and_extra_assignment_refused",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_modified_pinned_record_refused"
+      ]
     }
   ]
 }
