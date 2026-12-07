@@ -154,6 +154,7 @@ int zarc_core_test(void)
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(periodic_supervision_test()==0);
+    CHECK(independent_supervision_test()==0);
     CHECK(invoke_test()==0);
     CHECK(invocation_copy_test()==0);
     printf("ZARC-CORE PASS\n");return 0;

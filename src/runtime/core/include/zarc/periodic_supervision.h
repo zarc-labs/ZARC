@@ -114,4 +114,21 @@ static inline enum zarc_result zarc_periodic_watchdog(
     for (size_t i = 0; i < count; ++i) required[i]->fed = required[i]->completed;
     return ZARC_OK;
 }
+/* Independent owner invokes this even if the monitored task never runs.
+ * Notification is once per epoch. Callback must be bounded and must not
+ * reenter the monitor; actual reaction policy remains with the caller. */
+typedef void (*zarc_periodic_reaction)(void *, uint32_t, bool, bool);
+struct zarc_periodic_supervisor { uint32_t reported_epoch; };
+static inline enum zarc_result zarc_periodic_supervise(
+    struct zarc_periodic_supervisor *s, struct zarc_periodic *m,
+    uint32_t tick, zarc_periodic_reaction reaction, void *context)
+{
+    if (!s || !m || !m->configured || !reaction) return ZARC_INVALID;
+    enum zarc_result result = zarc_periodic_poll(m, tick);
+    if (result != ZARC_OK && s->reported_epoch != m->epoch) {
+        s->reported_epoch = m->epoch;
+        reaction(context, m->epoch, m->liveness_fault, m->deadline_fault);
+    }
+    return result;
+}
 #endif
