@@ -84,3 +84,13 @@ The provider contract requires authenticated rollback-protected persistence,
 a trusted epoch allocation and bounded synchronous I/O. The test double is
 not proof of physical retention, power-loss behavior or target write budgets.
 Volatile-only gates remain candidates, not durable implementations.
+
+Clock-reference identity correction: each pinned calibration anchor identifies
+both the common reference domain and its epoch. Numerical timestamp intervals
+are not comparable across distinct reference identities, including a reference
+clock restart. Reports expose per-source reference identity and consistency,
+and absent source intervals are explicitly unavailable. Regression tests
+exercise both mismatches, missing identity and valid matching anchors.
+This strengthens declared calibration handling but does not measure a clock
+or establish physical synchronization. The additional mandatory anchor fields
+are a candidate calibration input contract change; no frozen SRS is changed.

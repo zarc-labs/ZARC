@@ -26,8 +26,7 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
     A clock interval is valid only in its declared source epoch and validity window.
     """
     if (type(captures) is not dict or len(captures) > 256 or
-            type(clocks) is not list or len(clocks) > 4096 or
-            sha256_object(clocks) != clocks_sha256):
+            type(clocks) is not list or len(clocks) > 4096):
         raise ValueError("invalid collection or calibration identity")
     if (type(allocation) is not dict or not 1 <= len(allocation) <= 4096 or
             any(type(sources) is not list or not 1 <= len(sources) <= MAX_GROUP_SOURCES
@@ -35,13 +34,14 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
             sum(map(len, allocation.values())) > MAX_ALLOCATED_SPANS):
         raise ValueError("correlation allocation budget exceeded")
     anchors = {}
-    fields = {"source", "epoch", "local_ms", "reference_ms", "uncertainty_ms",
-              "drift_ppm", "valid_from_ms", "valid_until_ms"}
+    identifiers = {"source", "epoch", "reference_domain", "reference_epoch"}
+    fields = identifiers | {"local_ms", "reference_ms", "uncertainty_ms",
+                            "drift_ppm", "valid_from_ms", "valid_until_ms"}
     for anchor in clocks:
         if (type(anchor) is not dict or set(anchor) != fields or
-                not all(is_valid_identifier(anchor[k]) for k in ("source", "epoch")) or
+                not all(is_valid_identifier(anchor[k]) for k in identifiers) or
                 not all(integer(anchor[k], 0, MAX_TIME) for k in fields -
-                        {"source", "epoch", "drift_ppm"}) or
+                        identifiers - {"drift_ppm"}) or
                 not integer(anchor["drift_ppm"], 0, 1000000) or
                 not anchor["valid_from_ms"] <= anchor["local_ms"] <= anchor["valid_until_ms"]):
             raise ValueError("invalid clock anchor")
@@ -49,6 +49,8 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
         if key in anchors:
             raise ValueError("duplicate clock anchor")
         anchors[key] = anchor
+    if sha256_object(clocks) != clocks_sha256:
+        raise ValueError("clock calibration identity mismatch")
     rows, losses = [], {}
     total_bytes = 0
     for source, capture in captures.items():
@@ -75,7 +77,8 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
     for group in result["correlations"]:
         expected = allocation[group["correlation_id"]]
         group["loss_by_source"] = {s: losses.get(s) for s in expected}
-        intervals = {}
+        intervals = dict.fromkeys(expected)
+        references = dict.fromkeys(expected)
         for record in group["records"]:
             source, epoch = record["source"], record["epoch"]
             anchor = anchors.get((source, epoch))
@@ -89,10 +92,20 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
             error = anchor["uncertainty_ms"] + (abs(delta) * anchor["drift_ppm"] + 999999) // 1000000
             center = anchor["reference_ms"] + delta
             intervals[source] = [center - error, center + error] if 0 <= center - error <= center + error <= MAX_TIME else None
+            if intervals[source] is not None:
+                references[source] = (anchor["reference_domain"], anchor["reference_epoch"])
         group["reference_intervals_ms"] = intervals
+        group["reference_identity_by_source"] = {
+            s: None if ref is None else {"domain": ref[0], "epoch": ref[1]}
+            for s, ref in references.items()
+        }
+        identities = {ref for ref in references.values() if ref is not None}
+        group["reference_consistency"] = ("MISMATCH" if len(identities) > 1 else
+            "UNAVAILABLE" if None in references.values() else "COMMON_DECLARED_REFERENCE")
         group["precedence"] = []
         complete = (group["complete"] and all(losses.get(s) == 0 for s in expected)
-                    and all(intervals.get(s) is not None for s in expected))
+                    and all(intervals.get(s) is not None for s in expected)
+                    and group["reference_consistency"] == "COMMON_DECLARED_REFERENCE")
         if complete:
             for a, b in combinations(sorted(intervals), 2):
                 if intervals[a][1] < intervals[b][0]:
