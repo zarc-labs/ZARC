@@ -185,3 +185,91 @@ class FixtureAdapter:
                       dimension_evidence_sha256=evidence_sha256)
         encoded = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
         return {"report": report, "sha256": hashlib.sha256(encoded.encode("utf-8")).hexdigest()}
+
+
+def compatibility_matrix(*, runtime_versions, data_versions, peer_versions,
+                         configuration, evidence=(), expected_sha256=None):
+    """Enumerate the complete selected version product (R3-CO-05).
+
+    Evidence records are supplied by the caller and content-pinned, not
+    authenticated or independently verified here. Missing cells/dimensions
+    remain NOT RUN; a failed dimension cannot be hidden by an aggregate.
+    """
+    from itertools import product
+
+    def identity(value):
+        return type(value) is str and 0 < len(value) <= 128 and value == value.strip()
+
+    axes = (runtime_versions, data_versions, peer_versions)
+    for axis in axes:
+        if (type(axis) is not tuple or not 1 <= len(axis) <= 16
+                or not all(identity(v) for v in axis)
+                or len(set(axis)) != len(axis)):
+            raise ValueError("invalid version inventory")
+    if not identity(configuration) or math.prod(map(len, axes)) > 256:
+        raise ValueError("invalid compatibility matrix scope")
+    keys = tuple(product(*axes))
+    if type(evidence) is not tuple or len(evidence) > len(keys):
+        raise ValueError("invalid compatibility evidence inventory")
+    if evidence or expected_sha256 is not None:
+        if not _pin(expected_sha256) or _digest(evidence) != expected_sha256:
+            raise ValueError("matrix evidence identity mismatch")
+    indexed = {}
+    allowed = {
+        "APPLICABLE": ("PASS", "FAIL", "BLOCKED", "NOT RUN"),
+        "NOT_APPLICABLE": ("NOT APPLICABLE",),
+        "UNRESOLVED": ("BLOCKED", "NOT RUN"),
+    }
+    for entry in evidence:
+        if (type(entry) is not dict or set(entry) != {
+                "runtime_version", "data_version", "peer_version",
+                "configuration", "dimensions"} or entry["configuration"] != configuration):
+            raise ValueError("matrix evidence scope mismatch")
+        key = tuple(entry[field] for field in
+                    ("runtime_version", "data_version", "peer_version"))
+        if not all(identity(v) for v in key) or key not in keys or key in indexed:
+            raise ValueError("unknown or duplicate matrix coordinate")
+        dimensions = entry["dimensions"]
+        if type(dimensions) is not dict or not set(dimensions) <= set(DIMENSIONS):
+            raise ValueError("invalid matrix dimensions")
+        for row in dimensions.values():
+            if (type(row) is not dict or set(row) != {
+                    "applicability", "verdict", "evidence_id", "reason"}
+                    or type(row["applicability"]) is not str
+                    or row["applicability"] not in allowed
+                    or row["verdict"] not in allowed[row["applicability"]]
+                    or not _pin(row["evidence_id"])
+                    or type(row["reason"]) is not str
+                    or not 1 <= len(row["reason"]) <= 512
+                    or not row["reason"].strip()):
+                raise ValueError("invalid matrix dimension evidence")
+        indexed[key] = dimensions
+
+    def aggregate(verdicts):
+        for state in ("FAIL", "BLOCKED", "NOT RUN", "PASS"):
+            if state in verdicts:
+                return state
+        return "NOT APPLICABLE"
+
+    cells = []
+    for key in keys:
+        scope = dict(zip(("runtime_version", "data_version", "peer_version"), key),
+                     configuration=configuration)
+        dimensions = {}
+        for dimension in DIMENSIONS:
+            row = indexed.get(key, {}).get(dimension)
+            dimensions[dimension] = {
+                **scope, "dimension": dimension,
+                **(dict(row, origin="PINNED SUPPLIED RECORD") if row is not None else {
+                    "applicability": "UNRESOLVED", "verdict": "NOT RUN",
+                    "evidence_id": None, "reason": "No scoped evidence supplied",
+                    "origin": "NOT SUPPLIED"}),
+            }
+        cells.append({**scope, "dimensions": dimensions,
+                      "aggregate": aggregate([r["verdict"] for r in dimensions.values()])})
+    report = {"schema": "zarc.version-compatibility-matrix/1",
+              "cells": cells, "configuration": configuration,
+              "aggregate": aggregate([c["aggregate"] for c in cells]),
+              "evidence_sha256": expected_sha256,
+              "independent_peer": "NOT RUN", "acceptance": "NOT RUN"}
+    return {"report": report, "sha256": _digest(report)}
