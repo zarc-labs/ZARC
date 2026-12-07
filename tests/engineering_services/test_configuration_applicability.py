@@ -4,7 +4,8 @@ import hashlib
 from pathlib import Path
 import unittest
 
-from engineering.services.configuration_applicability import resolve_applicability
+from engineering.services.configuration_applicability import resolve_applicability, resolve_obligation_applicability
+from engineering.local_exchange.serialization import sha256_object
 
 
 class ApplicabilityTests(unittest.TestCase):
@@ -13,6 +14,7 @@ class ApplicabilityTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2] / "docs" / "requirements" / "5.0.0"
         cls.requirements = (root / "requirements.csv").read_bytes()
         cls.vocabulary = (root / "vocabulary.csv").read_bytes()
+        cls.clauses = (root / "clauses.csv").read_bytes()
 
     def fixture(self):
         return {"schema": "zarc.configuration-applicability/1",
@@ -99,3 +101,64 @@ class ApplicabilityTests(unittest.TestCase):
             self.run_manifest(manifest)
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             self.run_manifest(self.fixture(), expected_requirements_sha256="b"*64)
+
+
+    def test_binding_facts_cannot_contradict_topology(self):
+        for topology, binding in (("standalone", "UART"), ("distributed", "IPC"),
+                                  ("companion", "IPC"), ("integrated", "UART"),
+                                  ("zonal", "IPC")):
+            with self.subTest(topology=topology, binding=binding), self.assertRaisesRegex(ValueError, "contradicts"):
+                manifest = self.fixture()
+                manifest.update(topology=topology, bindings=[binding])
+                self.run_manifest(manifest)
+
+    def obligations(self, manifest, policy, **overrides):
+        pins = dict(expected_requirements_sha256=hashlib.sha256(self.requirements).hexdigest(),
+                    expected_vocabulary_sha256=hashlib.sha256(self.vocabulary).hexdigest(),
+                    expected_clauses_sha256=hashlib.sha256(self.clauses).hexdigest(),
+                    expected_clause_policy_sha256=sha256_object(policy))
+        return resolve_obligation_applicability(self.requirements, self.vocabulary, self.clauses,
+                                                 manifest, policy, **{**pins, **overrides})
+
+    def test_independent_clause_inventory_and_scope_review(self):
+        policy = {"schema": "zarc.clause-scope-policy/1",
+                  "scopes": {"D": {"authority": "Quality Owner", "allocation_sha256": "a"*64}},
+                  "reviews": {}}
+        report = self.obligations(self.fixture(), policy)
+        self.assertEqual(report["obligation_count"], 426)
+        self.assertEqual(len(report["clause_rows"]), 46)
+        self.assertEqual(sum(report["counts"].values()), 426)
+        self.assertEqual(report["candidate_complete"], "HOLD")
+        rows = {r["clause_id"]: r for r in report["clause_rows"]}
+        target = rows["ZARC-SYS-003.1"]
+        self.assertEqual(target["scope"], "D")
+        self.assertEqual(target["parent_status"], "APPLICABLE")
+        self.assertEqual(target["status"], "UNRESOLVED")
+        self.assertEqual(rows["ZARC-VER-021.1"]["scope"], "H1")
+        self.assertIsNone(rows["ZARC-VER-021.1"]["basis"])
+        policy["reviews"][target["clause_id"]] = {
+            "owner": target["owner"], "clause_sha256": target["clause_sha256"],
+            "basis_sha256": sha256_object(target["basis"]), "review_sha256": "b"*64,
+            "rationale": "Selected publication scope, independently reviewed clause."}
+        reviewed = self.obligations(self.fixture(), policy)
+        updated = {r["clause_id"]: r for r in reviewed["clause_rows"]}
+        self.assertEqual(updated[target["clause_id"]]["status"], "APPLICABLE")
+        self.assertEqual(updated[target["clause_id"]]["acceptance"], "NOT RUN")
+        self.assertEqual(updated["ZARC-VER-021.1"]["status"], "UNRESOLVED")
+        self.assertEqual(reviewed, self.obligations(self.fixture(), policy))
+        policy["scopes"]["D"]["allocation_sha256"] = "c"*64
+        with self.assertRaisesRegex(ValueError, "scope facts"):
+            self.obligations(self.fixture(), policy)
+
+    def test_clause_pins_and_unallocated_reviews_refused(self):
+        policy = {"schema": "zarc.clause-scope-policy/1", "scopes": {}, "reviews": {}}
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            self.obligations(self.fixture(), policy, expected_clauses_sha256="b"*64)
+        with self.assertRaisesRegex(ValueError, "policy identity"):
+            self.obligations(self.fixture(), policy, expected_clause_policy_sha256="b"*64)
+        policy["reviews"]["ZARC-VER-021.1"] = {}
+        with self.assertRaisesRegex(ValueError, "scope facts"):
+            self.obligations(self.fixture(), policy)
+        policy["reviews"] = {"ZARC-UNKNOWN.1": {}}
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            self.obligations(self.fixture(), policy)
