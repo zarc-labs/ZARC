@@ -78,6 +78,33 @@ class VehicleModeTests(unittest.TestCase):
         self.c.confirm(ticket, authorized=True)
         self.assertTrue(self.c.snapshot()["mode_observations_match"])
 
+    def test_provider_restart_requires_fresh_transitive_dependents(self):
+        self.establish("NORMAL")
+        self.observation("ecu", "AVAILABLE", restart=True)
+        matches = self.c.snapshot()["endpoint_matches"]
+        self.assertTrue(matches["ecu"])
+        self.assertTrue(matches["host"])
+        self.assertFalse(matches["bus"])
+        self.assertFalse(matches["app"])
+        self.observation("bus", "AVAILABLE")
+        self.assertTrue(self.c.snapshot()["endpoint_matches"]["bus"])
+        self.assertFalse(self.c.snapshot()["endpoint_matches"]["app"])
+        self.observation("app", "AVAILABLE")
+        self.assertTrue(self.c.snapshot()["mode_observations_match"])
+
+    def test_same_epoch_loss_and_recovery_require_new_observations(self):
+        self.establish("NORMAL")
+        self.observation("bus", "UNAVAILABLE")
+        self.observation("app", "AVAILABLE")
+        self.assertFalse(self.c.snapshot()["endpoint_matches"]["app"])
+        self.observation("bus", "AVAILABLE")
+        self.assertFalse(self.c.snapshot()["endpoint_matches"]["app"])
+        self.observation("app", "AVAILABLE")
+        self.assertTrue(self.c.snapshot()["mode_observations_match"])
+        # Routine healthy provider updates must not invalidate dependents.
+        self.observation("bus", "AVAILABLE")
+        self.assertTrue(self.c.snapshot()["mode_observations_match"])
+
     def test_timeout_and_freshness(self):
         self.establish("NORMAL")
         ticket = self.c.request("SLEEP", authorized=True)

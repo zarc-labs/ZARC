@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/diagnostic_event.h"
+#include "zarc/diagnostic_history_codec.h"
 struct diag_fixture { unsigned evidence, calls; bool retain; };
 static bool diag_sink(void *ctx, uint16_t code, uint32_t now,
                       enum zarc_diag_quality q, bool enabled, bool storage, int32_t value)
@@ -130,5 +131,38 @@ static int diagnostic_transition_matrix_test(void)
                         CHECK(e.frame==((after&1)?17:99));
                     } else CHECK(e.occurrences==1 && e.frame==99);
                 }
+    return 0;
+}
+
+static int diagnostic_history_codec_test(void)
+{
+    const struct zarc_diag_policy policy={41,2,3,4,100,true};
+    struct zarc_diag_history h={.version=1,.frame_epoch=3,.frame_ms=42,
+        .policy=policy,.occurrences=UINT16_MAX,.frame=INT32_MIN,.stored=true,.saturated=true};
+    const uint8_t golden[ZARC_DIAG_HISTORY_BYTES]={
+        'Z','D','H','R',7,0,0,0,1,0,0,0,3,0,0,0,42,0,0,0,100,0,0,0,
+        41,0,2,0,3,0,4,0,255,255,7,0,0,0,0,128};
+    uint8_t bytes[ZARC_DIAG_HISTORY_BYTES];
+    struct zarc_diag_history out={0};
+    CHECK(zarc_diag_history_encode(&h,7,bytes,sizeof bytes)==ZARC_OK);
+    for (size_t i=0;i<sizeof bytes;++i) CHECK(bytes[i]==golden[i]);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK);
+    CHECK(out.frame==INT32_MIN && out.occurrences==UINT16_MAX && out.frame_epoch==3 &&
+          out.frame_ms==42 && out.stored && out.saturated);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes-1,7,&policy,&out)==ZARC_INVALID);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,8,&policy,&out)==ZARC_INCOMPATIBLE);
+    struct zarc_diag_policy other=policy; other.fail_samples=3;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&other,&out)==ZARC_INCOMPATIBLE);
+    bytes[35]=1;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    bytes[35]=0; bytes[34]|=0x80u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    CHECK(out.frame==INT32_MIN && out.frame_epoch==3);
+    h.frame=INT32_MAX;
+    CHECK(zarc_diag_history_encode(&h,7,bytes,sizeof bytes)==ZARC_OK);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && out.frame==INT32_MAX);
+    h=(struct zarc_diag_history){.version=1,.policy=policy};
+    CHECK(zarc_diag_history_encode(&h,7,bytes,sizeof bytes)==ZARC_OK);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && !out.stored && !out.occurrences);
     return 0;
 }

@@ -8,7 +8,7 @@ static struct zarc_indicator_value fixture_read(void *context)
 }
 ZTEST(svc029,test_slots_and_unavailable)
 {
-    struct zarc_indicator_sampler s={0};
+    static struct zarc_indicator_sampler s;
     struct zarc_indicator_value v={8,100,ZARC_METRIC_VALID};
     struct zarc_indicator_allocation a={1,2,3,4,ZARC_METRIC_POWER,10,fixture_read,&v};
     struct zarc_indicator_record r;
@@ -34,7 +34,7 @@ ZTEST(svc029,test_slots_and_unavailable)
 }
 ZTEST(svc029,test_bounded_retention)
 {
-    struct zarc_indicator_sampler s={0};
+    static struct zarc_indicator_sampler s;
     struct zarc_indicator_value v={1,0,ZARC_METRIC_VALID};
     struct zarc_indicator_allocation a={1,2,3,4,ZARC_METRIC_IO,1,fixture_read,&v};
     struct zarc_indicator_record r;
