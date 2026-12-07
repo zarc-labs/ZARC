@@ -36,3 +36,32 @@ def match(observation, *, pgn, source):
             or type(source) is not int or not 0 <= source <= 255):
         raise ValueError('canonical PGN and source required')
     return observation.pgn == pgn and observation.source == source
+
+
+def exchange_virtual():
+    """Actual kernel J1939 datagrams, only fixed benign data on dedicated vcan."""
+    import socket
+    from .communication_socketcan import INTERFACE, virtual_interface
+
+    if not hasattr(socket, 'CAN_J1939'):
+        raise RuntimeError('J1939 socket API unavailable')
+    index = virtual_interface()
+    pgn, source, destination = 0xef00, 0x80, 0x81
+    with socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939) as tx, \
+            socket.socket(socket.AF_CAN, socket.SOCK_DGRAM, socket.CAN_J1939) as rx:
+        for peer, address in ((tx, source), (rx, destination)):
+            peer.settimeout(3)
+            peer.bind((INTERFACE, 0, pgn, address))
+        sizes = []
+        for data in (b'ZARC', bytes(range(64))):
+            if virtual_interface() != index:
+                raise RuntimeError('virtual interface changed')
+            if tx.sendto(data, (INTERFACE, 0, pgn, destination)) != len(data):
+                raise RuntimeError('J1939 send incomplete')
+            observed, address = rx.recvfrom(65)
+            if (observed != data or address[0] != INTERFACE
+                    or address[2] != pgn or address[3] != source):
+                raise RuntimeError('unexpected J1939 observation')
+            sizes.append(len(observed))
+        return {'transport': 'LINUX_J1939_VCAN', 'payload_sizes': sizes,
+                'address_claim': 'NOT RUN', 'acceptance': 'NOT RUN'}
