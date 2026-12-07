@@ -26,7 +26,45 @@ struct Peer : Provider {
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
+struct CleanupPeer : Peer {
+    bool fail_init{}, fail_stop{};
+    unsigned stops{};
+    bool initialize() noexcept override { live=true; return !fail_init; }
+    bool shutdown() noexcept override {
+        ++stops;
+        return !fail_stop && Peer::shutdown();
+    }
+};
+static void test_provider_cleanup(bool startup_failure) {
+    CleanupPeer root,middle,leaf,independent;
+    const std::uint32_t root_id=1,middle_id=2;
+    Execution execution({4,4,15});
+    assert(execution.add(3,4,leaf,&middle_id,1)==Result::ok);
+    assert(execution.add(2,2,middle,&root_id,1)==Result::ok);
+    assert(execution.add(1,1,root)==Result::ok);
+    assert(execution.add(4,8,independent)==Result::ok);
+    leaf.fail_init=startup_failure; leaf.fail_stop=true;
+    if (startup_failure) {
+        assert(execution.start()==Result::fault);
+        assert(independent.stops==0 && !independent.live);
+    } else {
+        assert(execution.start()==Result::ok);
+        assert(execution.shutdown()==Result::fault);
+        assert(independent.stops==1 && !independent.live);
+    }
+    assert(leaf.stops==1 && leaf.live && middle.stops==0 && root.stops==0);
+    assert(middle.live && root.live && !execution.available(1));
+    assert(execution.start()==Result::invalid);
+    leaf.fail_stop=false; leaf.fail_init=false;
+    assert(execution.shutdown()==Result::ok);
+    assert(leaf.stops==2 && middle.stops==1 && root.stops==1);
+    assert(independent.stops==(startup_failure?0u:1u));
+    assert(!leaf.live && !middle.live && !root.live && execution.health().epoch==2);
+    assert(execution.start()==Result::ok && execution.shutdown()==Result::ok);
+}
 int main() {
+    test_provider_cleanup(false);
+    test_provider_cleanup(true);
     Peer a,b,c;
     Execution e({2,3,3});
     assert(e.add(2,2,b)==Result::ok);

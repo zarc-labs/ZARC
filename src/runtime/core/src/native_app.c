@@ -85,7 +85,13 @@ static bool stop_all(struct zarc_native_app *r)
     for (uint8_t n=r->count;n>0;--n) {
         uint8_t i=r->order[n-1]; uint16_t bit=(uint16_t)(1u<<i);
         if (r->started&bit) {
-            if (r->app[i].stop(r->app[i].context)) ok=false;
+            bool dependent_started=false;
+            for (uint8_t j=0;j<r->count;++j)
+                if ((r->started&(1u<<j)) && (r->logical.services[j].dependencies&bit))
+                    dependent_started=true;
+            /* A failed cleanup still owns its dependencies. Reverse order
+             * propagates the hold through the DAG until an explicit retry. */
+            if (dependent_started || r->app[i].stop(r->app[i].context)) ok=false;
             else r->started&=(uint16_t)~bit;
         }
     }
@@ -106,9 +112,9 @@ enum zarc_result zarc_native_start(struct zarc_native_app *r)
         if (s->dependencies&~r->started) continue;
         r->started|=bit;
         if (r->app[i].start(r->app[i].context)) {
+            if (s->mandatory) return fail(r);
             if (r->app[i].stop(r->app[i].context)) return fail(r);
             r->started&=(uint16_t)~bit;
-            if (s->mandatory) return fail(r);
         } else s->hardware_ready=true;
     }
     if (zarc_start(&r->logical)!=ZARC_OK) return fail(r);
@@ -127,11 +133,15 @@ static enum zarc_result change(struct zarc_native_app *r,uint32_t id,bool pause)
     if (!active(r)) return ZARC_UNAVAILABLE;
     if (r->busy) return ZARC_CONFLICT;
     int i=find(r,id); if (i<0) return ZARC_INVALID;
-    enum zarc_result result=pause?zarc_quiesce(&r->logical,(uint8_t)i):zarc_resume(&r->logical,(uint8_t)i);
+    /* Check preconditions without publishing readiness before the callback
+     * confirms the real transition. Calls are serialized by the native owner. */
+    struct zarc_runtime next=r->logical;
+    enum zarc_result result=pause?zarc_quiesce(&next,(uint8_t)i):zarc_resume(&next,(uint8_t)i);
     if (result!=ZARC_OK) return result;
     r->busy=true;
     int status=pause?r->app[i].pause(r->app[i].context):r->app[i].resume(r->app[i].context);
     if (status) return fail(r);
+    r->logical=next;
     r->busy=false; return ZARC_OK;
 }
 enum zarc_result zarc_native_pause(struct zarc_native_app *r,uint32_t id) { return change(r,id,true); }
@@ -164,7 +174,7 @@ enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,
     r->busy=true; r->active=destination; r->generation[s]=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
-    if (zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK || end<now || callback || r->timing.misses!=misses) return fail(r);
+    if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK || callback || r->timing.misses!=misses) return fail(r);
     r->active=0; r->busy=false;
     if (r->delivered!=UINT32_MAX) ++r->delivered;
     return ZARC_OK;

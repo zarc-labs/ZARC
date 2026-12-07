@@ -224,10 +224,7 @@ public:
             s.attempted=true;
             if (!invoke(lock,[&]{return s.p->configure(s.id,s.resources);}) ||
                 !invoke(lock,[&]{return s.p->initialize();})) {
-                for (std::size_t j=i+1;j>0;--j) {
-                    auto& active=slots_[order_[j-1]];
-                    if (invoke(lock,[&]{return active.p->shutdown();})) active.attempted=false;
-                }
+                stop_attempted(lock);
                 return fail();
             }
         }
@@ -311,15 +308,7 @@ public:
         if (health_.busy) return reject(Result::conflict);
         if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
-        bool ok=true;
-        for (std::size_t i=health_.providers; i>0; --i) {
-            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
-            auto& s=slots_[index];
-            if (!s.attempted) continue;
-            if (!invoke(lock,[&]{return s.p->shutdown();})) ok=false;
-            else s.attempted=false;
-        }
-        if (!ok) return fail();
+        if (!stop_attempted(lock)) return fail();
         health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
     Result reset() {
@@ -349,6 +338,25 @@ public:
         return snapshot;
     }
 private:
+    bool stop_attempted(std::unique_lock<std::mutex>& lock) {
+        bool ok=true;
+        for (std::size_t i=health_.providers; i>0; --i) {
+            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
+            auto& s=slots_[index];
+            if (!s.attempted) continue;
+            bool dependent_attempted=false;
+            for (std::size_t j=0;j<health_.providers;++j) {
+                const auto& d=slots_[j];
+                if (!d.attempted) continue;
+                for (std::size_t k=0;k<d.dependency_count;++k)
+                    if (d.dependencies[k]==s.id) dependent_attempted=true;
+            }
+            // A failed dependent cleanup retains its providers for explicit retry.
+            if (dependent_attempted || !invoke(lock,[&]{return s.p->shutdown();})) ok=false;
+            else s.attempted=false;
+        }
+        return ok;
+    }
     void clear_epoch() noexcept {
         health_.time=0; health_.grants=0; health_.queued=0; health_.high_water=0;
         ++health_.epoch;

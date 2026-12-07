@@ -38,6 +38,28 @@ int main() {
     assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));
     assert(s.begin_snapshot(s.epoch())==R::ok && s.snapshot(s.epoch(),{5,5})==R::ok && s.observe(v));
     assert(s.tick(19)==R::invalid); s.close(); assert(!s.observe(v));
+    // A previous connection cannot advance the new connection's clock or expire work.
+    S stale({2,2,2,5,10},{1,0,1});
+    assert(stale.connect({1,0,1},0)==R::ok);
+    const auto old=stale.epoch(); stale.close();
+    assert(stale.connect({1,0,1},1)==R::ok);
+    const auto fresh=stale.epoch();
+    assert(stale.submit(fresh,1)==R::ok);
+    assert(stale.heartbeat(old,11)==R::unavailable);
+    assert(stale.available() && stale.complete(fresh,{1,42})==R::ok);
+    assert(stale.tick(11)==R::ok && !stale.available());
+
+    // Snapshot and a buffered event at the same generation must agree.
+    S conflict({2,2,2,5,10},{1,0,1});
+    assert(conflict.connect({1,0,1},0)==R::ok);
+    const auto ce=conflict.epoch();
+    assert(conflict.begin_snapshot(ce)==R::ok);
+    assert(conflict.event(ce,{7,70})==R::ok);
+    assert(conflict.snapshot(ce,{7,71})==R::conflict && !conflict.observe(v));
+    assert(conflict.begin_snapshot(ce)==R::ok);
+    assert(conflict.snapshot(ce,{6,60})==R::unknown && !conflict.observe(v));
+    assert(conflict.snapshot(ce,{7,70})==R::ok && conflict.observe(v) && v.value==70);
+
     S bad({0,1,1,1,1},{1,0,0}); assert(!bad.configured());
     for (unsigned i=0;i<100000;++i) {
         assert(s.connect({1,0,4},20+i)==R::ok);
