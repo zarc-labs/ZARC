@@ -172,7 +172,9 @@ static void test_checked_failed_cleanup(void) {
 }
 
 extern int zarc_native_cpp_regression(void);
+extern int zarc_native_teardown_test(void);
 int main(void) {
+    assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);
     test_checked_lifecycle();
     test_checked_failed_cleanup();

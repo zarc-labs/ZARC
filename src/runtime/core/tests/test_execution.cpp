@@ -86,7 +86,9 @@ static void test_queue_lifecycle() {
     child.fail_cleanup=false;
     assert(e.shutdown()==Result::ok && !parent.live && !child.live && e.health().epoch==3);
 }
+int zarc_execution_teardown_test();
 int main() {
+    assert(zarc_execution_teardown_test()==0);
     test_queue_lifecycle();
     Peer a,b,c;
     Execution e({2,3,3});
