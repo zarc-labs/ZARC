@@ -1015,13 +1015,15 @@
       "requirement_id": "ZARC-RT-012",
       "design": "simulation/vehicle/ecu-resources.md",
       "source_paths": [
-        "src/engineering/simulation/ecu_resources.py"
+        "src/engineering/simulation/ecu_resources.py",
+        "src/engineering/simulation/runtime_memory.py"
       ],
       "test_paths": [
-        "tests/simulation/test_ecu_resources.py"
+        "tests/simulation/test_ecu_resources.py",
+        "tests/simulation/test_runtime_memory.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Static program-header range measurement of verified fixture ELF images plus optional externally pinned declared flash/RAM allocation accounting. No approved G1-C-LAB budget, independently verified linker map, runtime high-water or physical acceptance.",
+      "scope": "Static ELF and declared flash/RAM allocation accounting plus digest-bound supplied stack/pool samples, coverage gaps and observed peak limits. Sampling is not continuous measurement; approved physical budget, target collectors, linker-map verification and acceptance remain open.",
       "unit_test_ids": [
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
@@ -1029,7 +1031,12 @@
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_declared_headroom_exact_boundary_and_union",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_headroom_refuses_bad_regions_and_unbound_image",
-        "tests.simulation.test_ecu_resources.EcuResourceTests.test_allocation_report_binds_inventory_and_identity"
+        "tests.simulation.test_ecu_resources.EcuResourceTests.test_allocation_report_binds_inventory_and_identity",
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_exact_capacity_and_observed_maximum",
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_missing_region_and_sampling_gap",
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_over_budget_takes_precedence_over_incomplete",
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_bad_samples_refused",
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_invalid_plan_and_digest_refused"
       ]
     },
     {
@@ -2913,7 +2920,7 @@
         "tests/engineering_services/test_persistent_block.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Versioned two-copy POSIX storage and migration; target storage, retention/endurance and physical interruption remain open.",
+      "scope": "Versioned two-copy POSIX storage and migration, cooperating-owner lock contention and exception cleanup. Target storage, retention/endurance and physical interruption remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_default_restart_and_redundant_recovery",
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_schema_migration_and_budget",
@@ -2921,7 +2928,10 @@
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_external_policy_and_duplicate_generation",
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_policy_snapshot_cannot_change_admitted_limits",
         "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_migration_refusal_precedes_callback",
-        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_failed_readback_has_unknown_completion"
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_failed_readback_has_unknown_completion",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_competing_owner_cannot_write_or_read_during_migration",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_failed_migration_releases_lock",
+        "tests.engineering_services.test_persistent_block.PersistentBlockTests.test_distinct_blocks_do_not_contend"
       ]
     },
     {
@@ -4164,13 +4174,15 @@
       "requirement_id": "ZARC-PL-024",
       "design": "docs/design/engineering-services/pl-024-configuration-identity.md",
       "source_paths": [
-        "src/engineering/platform/configuration_identity.py"
+        "src/engineering/platform/configuration_identity.py",
+        "src/engineering/platform/local_build_identity.py"
       ],
       "test_paths": [
-        "tests/platform/test_configuration_identity.py"
+        "tests/platform/test_configuration_identity.py",
+        "tests/platform/test_local_build_identity.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Read-only separately pinned local stage records with explicit source, scope, quality, uncertainty and exact identity findings; actual native manifest or diagnostic export integration, authorized configuration and independent review remain open.",
+      "scope": "Pinned five-stage reconciliation plus local built-stage byte hashing and detection of missing/unexpected artifacts. Actual native/deployed/observed acquisition, authenticated source, immutable build snapshot, approved configuration and independent review remain open.",
       "unit_test_ids": [
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_exact_five_stage_match_preserves_distinct_sources",
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_wrong_image_and_unexpected_component",
@@ -4178,7 +4190,11 @@
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_stale_uncertain_and_inaccessible_fields",
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_unavailable_and_wrong_source",
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_duplicate_missing_stage_and_pin_refusal",
-        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_local_cli_holds_and_never_overwrites"
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_local_cli_holds_and_never_overwrites",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_hash_actual_artifact_bytes",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_inaccessible_and_extra_components",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_reconciler_uses_actual_build_identity",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_pin_and_duplicate_inventory_refusal"
       ]
     },
     {
@@ -4262,6 +4278,25 @@
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_changed_dependency_identity_refused",
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_wrong_supplier_and_extra_assignment_refused",
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_modified_pinned_record_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-020",
+      "design": "docs/design/engineering-services/eng-020-component-outcomes.md",
+      "source_paths": [
+        "src/engineering/services/component_outcomes.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_component_outcomes.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate digest-bound outcome projection separates four reported conformance states from endorsement, certification and qualification. Actual evidence verification, authorized review/withdrawal history and approved public publication remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_outcomes_remain_separate_from_endorsement",
+        "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_invalid_claims_and_missing_fields_refused",
+        "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_unreviewed_cannot_have_verdict_evidence",
+        "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_duplicate_scope_and_identity_mismatch",
+        "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_distinct_versions_are_not_conflated"
       ]
     }
   ]
