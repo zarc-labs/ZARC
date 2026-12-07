@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from .provider import MAX_CAPTURE, VARIANTS, parse_capture, parse_event, read_capture
+from .provider import MAX_CAPTURE, VARIANTS, capture_mode, parse_capture, parse_event, read_capture
 from .vss import project
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
@@ -28,7 +28,8 @@ transform-style:preserve-3d;background:#394f69;border:5px solid #6b819d;border-r
 pre{white-space:pre-wrap;overflow-wrap:anywhere}#status{color:#b4d5ff}
 </style><main><h1>ZARC virtual lighting bench</h1>
 <p>Illustrative vehicle visualization of native bench telemetry. SIL; acceptance NOT RUN.
-Read-only local service. Commanded PWM, not physical measurement.</p>
+Read-only local service. Commanded PWM, not physical measurement.
+A followed file does not authenticate its producer.</p>
 <p id="status">Connecting to telemetry…</p>
 <div class="scene"><div class="car"><div class="roof"></div><div class="wheel w1"></div>
 <div class="wheel w2"></div><div class="wheel w3"></div><div class="wheel w4"></div>
@@ -53,6 +54,11 @@ stream.onerror=()=>finish('Telemetry disconnected; live state unavailable');
 
 
 def events(path: Path, follow: bool, idle_timeout: float = 30, *, variant: str = "baseline"):
+    """Snapshot capture provenance when subscribing, before the first byte is read."""
+    return _events(path, follow, idle_timeout, variant, capture_mode(path, follow))
+
+
+def _events(path, follow, idle_timeout, variant, mode):
     """Emit complete lines only, in sequence; no commands or unbounded buffering."""
     if variant not in VARIANTS:
         raise ValueError("unknown scenario variant")
@@ -104,7 +110,7 @@ def events(path: Path, follow: bool, idle_timeout: float = 30, *, variant: str =
             observed.append(e)
             seq, tick = seq + 1, e["device_uptime_ms"]
             yield {**e, "environment":"SIL", "quality":"UNVERIFIED_OBSERVATION",
-                   "mode":"LIVE_CAPTURE" if follow else "RECORDED_REPLAY",
+                   "mode":mode, "source_authentication":"NOT ASSERTED",
                    "source":"native USART3", "host_observed_utc":datetime.now(timezone.utc).isoformat(),
                    "acceptance":"NOT RUN", "mapping":"zarc.bench/1", "vss_projection":project(e)}
 
@@ -121,12 +127,13 @@ def handler(path: Path, follow: bool, variant: str = "baseline"):
                 self.end_headers()
                 self.wfile.write(PAGE.encode())
             elif self.path == "/events":
+                rows = events(path, follow, variant=variant)
                 self.send_response(200)
                 self.send_header("Content-Type","text/event-stream")
                 self.send_header("Cache-Control","no-store")
                 self.end_headers()
                 try:
-                    for e in events(path, follow, variant=variant):
+                    for e in rows:
                         self.wfile.write(("data: "+json.dumps(e,separators=(",",":"))+"\n\n").encode())
                         self.wfile.flush()
                     self.wfile.write(b"event: done\ndata: {}\n\n")

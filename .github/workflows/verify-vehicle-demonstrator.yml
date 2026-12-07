@@ -94,13 +94,26 @@ jobs:
           }
           trap cleanup EXIT
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8766/ -o build/vehicle-evidence/twin.html
-          curl --fail --max-time 180 --no-buffer http://127.0.0.1:8766/events > build/vehicle-evidence/live.sse &
+          : > build/vehicle-evidence/live.headers
+          curl --fail --max-time 180 --no-buffer --dump-header build/vehicle-evidence/live.headers http://127.0.0.1:8766/events > build/vehicle-evidence/live.sse &
           stream_pid=$!
           python -m engineering.simulation.multi_telemetry build/vehicle-evidence/a "$VARIANT" --live > build/vehicle-evidence/multi-telemetry.log 2>&1 &
           multi_pid=$!
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8767/ -o build/vehicle-evidence/multi-twin.html
-          curl --fail --max-time 180 --no-buffer http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
+          : > build/vehicle-evidence/multi-live.headers
+          curl --fail --max-time 180 --no-buffer --dump-header build/vehicle-evidence/multi-live.headers http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
           multi_stream_pid=$!
+          # Both subscriptions must snapshot their capture baselines before the native run.
+          for attempt in {1..100}; do
+            if grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/live.headers &&
+               grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/multi-live.headers; then
+              break
+            fi
+            kill -0 "$stream_pid" "$multi_stream_pid"
+            sleep 0.1
+          done
+          grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/live.headers
+          grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/multi-live.headers
           test ! -e robot_output.xml
           renode-test --results-dir build/vehicle-results --variable "VARIANT:$VARIANT" --variable "DUTY:$duty" simulation/vehicle/vehicle.robot 2>&1 | tee build/vehicle-evidence/console.log
           wait "$stream_pid"
