@@ -1679,18 +1679,30 @@
       "requirement_id": "ZARC-HOST-004",
       "design": "docs/architecture/5.0.0/08-interfaces.md",
       "source_paths": [
-        "src/engineering/platform/vhal_observation.py"
+        "src/engineering/platform/vhal_observation.py",
+        "src/engineering/platform/vhal_power.py",
+        "src/engineering/platform/vhal_backend.py"
       ],
       "test_paths": [
-        "tests/platform/test_vhal_observation.py"
+        "tests/platform/test_vhal_observation.py",
+        "tests/platform/test_vhal_power.py",
+        "tests/platform/test_vhal_backend.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status; rejects unsupported property and release. Power/readiness mappings, admitted VHAL backend/interface and native peer verification remain open.",
+      "scope": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status. Selected power/readiness and local provider session handle stale observations, restart, failed initialization and manifest admission; no Binder backend, production permissions or independent native peer established.",
       "unit_test_ids": [
         "tests.platform.test_vhal_observation.VhalObservationTests.test_signed_speed_preserved",
         "tests.platform.test_vhal_observation.VhalObservationTests.test_odometer",
         "tests.platform.test_vhal_observation.VhalObservationTests.test_unavailable_and_error",
-        "tests.platform.test_vhal_observation.VhalObservationTests.test_unsupported_properties_and_shapes"
+        "tests.platform.test_vhal_observation.VhalObservationTests.test_unsupported_properties_and_shapes",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_selected_ready_requires_local_controller",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_reject_unsupported_data",
+        "tests.platform.test_vhal_backend.VhalBackendTests.test_poll_stale_and_unavailable",
+        "tests.platform.test_vhal_backend.VhalBackendTests.test_restart_requires_new_epoch_and_clears_history",
+        "tests.platform.test_vhal_backend.VhalBackendTests.test_failed_open_requires_cleanup",
+        "tests.platform.test_vhal_backend.VhalPowerSessionTests.test_power_poll_in_same_epoch_and_fail_closed",
+        "tests.platform.test_vhal_backend.VhalPowerSessionTests.test_manifest_admission"
       ]
     },
     {
@@ -3153,35 +3165,47 @@
       "requirement_id": "ZARC-PL-009",
       "design": "docs/design/platform-variant-resolution.md",
       "source_paths": [
-        "src/engineering/platform/variant_resolution.py"
+        "src/engineering/platform/variant_resolution.py",
+        "src/engineering/platform/native_variant.py"
       ],
       "test_paths": [
-        "tests/platform/test_variant_resolution.py"
+        "tests/platform/test_variant_resolution.py",
+        "tests/platform/test_native_variant.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Normalized contradictory configuration refusal; actual selected Kconfig/devicetree generation and build provenance remain open.",
+      "scope": "Normalized conflict refusal and selected scalar extraction from resolved Kconfig/devicetree artifact bytes; missing, duplicate, contradictory and unsupported values refused. Full native configuration generation, actual build provenance and approved target allocation remain open.",
       "unit_test_ids": [
         "tests.platform.test_variant_resolution.VariantResolutionTests.test_revision_and_native_conflicts",
         "tests.platform.test_variant_resolution.VariantResolutionTests.test_invalid_shapes_and_bounds",
-        "tests.platform.test_variant_resolution.VariantResolutionTests.test_additional_unknown_fields_refused"
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_additional_unknown_fields_refused",
+        "tests.platform.test_native_variant.NativeVariantTests.test_selected_configuration_matches",
+        "tests.platform.test_native_variant.NativeVariantTests.test_conflicting_native_artifacts",
+        "tests.platform.test_native_variant.NativeVariantTests.test_missing_duplicate_and_expression",
+        "tests.platform.test_native_variant.NativeVariantTests.test_allocation_cannot_drop_declared_fields"
       ]
     },
     {
       "requirement_id": "ZARC-ADOPT-036",
       "design": "docs/design/platform-variant-resolution.md",
       "source_paths": [
-        "src/engineering/platform/variant_resolution.py"
+        "src/engineering/platform/variant_resolution.py",
+        "src/engineering/platform/native_variant.py"
       ],
       "test_paths": [
-        "tests/platform/test_variant_resolution.py"
+        "tests/platform/test_variant_resolution.py",
+        "tests/platform/test_native_variant.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Deterministic versioned layer resolution and conflicting input refusal; actual build generation and independent verification remain open.",
+      "scope": "Deterministic versioned layer resolution and selected Kconfig/devicetree artifact extraction with digest and conflict checks. Full build-time generation, actual target builds and independent verification remain open.",
       "unit_test_ids": [
         "tests.platform.test_variant_resolution.VariantResolutionTests.test_deterministic_order_and_copy",
         "tests.platform.test_variant_resolution.VariantResolutionTests.test_policy_independent_of_board",
         "tests.platform.test_variant_resolution.VariantResolutionTests.test_revision_and_native_conflicts",
-        "tests.platform.test_variant_resolution.VariantResolutionTests.test_invalid_shapes_and_bounds"
+        "tests.platform.test_variant_resolution.VariantResolutionTests.test_invalid_shapes_and_bounds",
+        "tests.platform.test_native_variant.NativeVariantTests.test_selected_configuration_matches",
+        "tests.platform.test_native_variant.NativeVariantTests.test_conflicting_native_artifacts",
+        "tests.platform.test_native_variant.NativeVariantTests.test_missing_duplicate_and_expression",
+        "tests.platform.test_native_variant.NativeVariantTests.test_allocation_cannot_drop_declared_fields"
       ]
     },
     {
@@ -5073,6 +5097,80 @@
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_equal_bytes",
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_same_size_difference",
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-013",
+      "design": "docs/design/engineering-services/con-013-transport-budget.md",
+      "source_paths": [
+        "src/engineering/simulation/transport_budget.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_transport_budget.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected one-line and one-processor caller-supplied capture reconciliation computes exact utilization, latency uncertainty and queue limits; synthetic exact/over-limit, missing and lost request fixtures. Native instrumentation, authenticated raw capture, calibrated clocks and approved workload remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_exact_budget_and_refusal",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_one_over_every_budget",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_uncertainty_never_hides_boundary",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_missing_lost_unknown_and_empty",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_identity_and_duplicate_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-005",
+      "design": "docs/design/vhal-read-session.md",
+      "source_paths": [
+        "src/engineering/platform/vhal_power.py",
+        "src/engineering/platform/vhal_backend.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_vhal_power.py",
+        "tests/platform/test_vhal_backend.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected read-only power readiness combines fresh request/report observations with explicit local controller readiness; stale, absent, shutdown and contradictory records cannot establish readiness. Native VHAL backend and approved service startup/outage and physical readiness evidence remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_vhal_power.VhalPowerTests.test_selected_ready_requires_local_controller",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+        "tests.platform.test_vhal_backend.VhalPowerSessionTests.test_power_poll_in_same_epoch_and_fail_closed"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-009",
+      "design": "docs/design/vhal-read-session.md",
+      "source_paths": [
+        "src/engineering/platform/vhal_power.py",
+        "src/engineering/platform/vhal_backend.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_vhal_power.py",
+        "tests/platform/test_vhal_backend.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected pinned Android power request/report property IDs, direction metadata and limited state/parameter checks; wrong direction, unsupported states and selected cancel/shutdown observations tested. Complete state-dependent parameter and postponement fixtures, upstream version evidence and admitted native peer remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+        "tests.platform.test_vhal_power.VhalPowerTests.test_reject_unsupported_data"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-031",
+      "design": "docs/design/native-signal-generation.md",
+      "source_paths": [
+        "src/engineering/platform/native_signal_generation.py",
+        "src/engineering/platform/signal_migration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_native_signal_generation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Pinned DBC generation and compiled host receive-only decoder cover selected frame identity/length, signedness, scaling and range behavior; unsupported layout refuses generation. Selected transmit encoding, independent golden vectors, broader mapping and native target integration remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_deterministic_exact_generation",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_unsupported_layout_and_overflow_hold",
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder"
       ]
     }
   ]
