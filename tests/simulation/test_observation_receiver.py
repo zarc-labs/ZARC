@@ -71,6 +71,8 @@ class ObservationReceiverTests(unittest.TestCase):
         self.assertEqual(self.r.complete_reset("a",2)["candidate_recovery"],"HOLD")
         self.send(session=2,epoch=2,quality=2,generation=1)
         self.assertEqual(self.r.complete_reset("a",2)["candidate_recovery"],"HOLD")
+        self.send("event",session=2,epoch=2,generation=2)
+        self.assertEqual(self.r.complete_reset("a",2)["candidate_recovery"],"HOLD")
         self.send(session=2,epoch=2,generation=2)
         result=self.r.complete_reset("a",2)
         self.assertEqual(result["reuse_payload"],b"retained")

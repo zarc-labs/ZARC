@@ -87,6 +87,7 @@ class _Link:
     conflict_generation: int | None = None
     arrival_age: tuple[int, int] | None = None
     reset_policy: dict | None = None
+    last_accepted_snapshot: bool = False
 
 
 class Receiver:
@@ -201,7 +202,7 @@ class Receiver:
             raise ReceiverError("RESET_NOT_PENDING")
         view = self.view(link)
         snapshot = None
-        if view["status"] == "AVAILABLE" and not state.needs_snapshot:
+        if view["status"] == "AVAILABLE" and not state.needs_snapshot and state.last_accepted_snapshot:
             snapshot = dict(epoch=state.epoch, generation=state.last["generation"],
                             complete=True, valid=True)
         result = assess_reset(**state.reset_policy, snapshot=snapshot)
@@ -236,6 +237,7 @@ class Receiver:
             state.arrival_age = None
             return "SNAPSHOT_REQUIRED"
         state.last = record
+        state.last_accepted_snapshot = kind == "snapshot"
         state.needs_snapshot = False
         state.conflict_generation = None
         state.arrival_age = self._age(state, record)
