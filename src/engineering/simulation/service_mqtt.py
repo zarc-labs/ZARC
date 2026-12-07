@@ -55,6 +55,21 @@ class Dedup:
         return token, result
 
 
+class ProviderDedup(Dedup):
+    """Bind all non-handshake requests to this provider process incarnation."""
+    def __init__(self):
+        super().__init__()
+        self.incarnation = uuid4().hex
+
+    def reply(self, raw):
+        token, body = token_body(raw)
+        request = decode(body)
+        if request.get('op') != 'hello' and request.get('incarnation') != self.incarnation:
+            return token, encode({'ok': False, 'error': 'stale provider incarnation'})[4:]
+        token, response = super().reply(raw)
+        return token, encode({**decode(response), 'incarnation': self.incarnation})[4:]
+
+
 def make_client(mqtt):
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id='zarc-' + uuid4().hex[:16],
                          clean_session=True, protocol=mqtt.MQTTv311, reconnect_on_failure=False)
@@ -82,7 +97,7 @@ def start(mqtt, client, port, topic, ready, failed):
 
 def serve_mqtt(port, namespace, ready, stop):
     mqtt = mqtt_dependency()
-    base, state = prefix(namespace), Dedup()
+    base, state = prefix(namespace), ProviderDedup()
     client = make_client(mqtt)
     failed, subscribed = Event(), Event()
     def on_message(c, userdata, message):
@@ -113,8 +128,13 @@ class MQTTAdapter(Client):
         super().__init__()
         self.port = integer(port, 1, 65535)
         self.base = prefix(namespace)
+        self.incarnation = None
 
     def exchange(self, request):
+        hello = request.get('op') == 'hello'
+        if not hello and self.incarnation is None:
+            raise RuntimeError('MQTT handshake required')
+        request = {**request, 'incarnation': self.incarnation}
         mqtt = mqtt_dependency()
         token = uuid4().hex
         client = make_client(mqtt)
@@ -139,7 +159,19 @@ class MQTTAdapter(Client):
             info.wait_for_publish(timeout=3)
             if not info.is_published() or not response.wait(3) or failed.is_set() or not results:
                 raise TimeoutError('MQTT authority outcome unknown; no retry')
-            return results[0]
+            result = results[0]
+            incarnation = result.get('incarnation')
+            if (type(incarnation) is not str or len(incarnation) != 32
+                    or any(c not in '0123456789abcdef' for c in incarnation)
+                    or (not hello and incarnation != self.incarnation)):
+                raise RuntimeError('MQTT provider incarnation changed; handshake required')
+            if hello and result.get('ok') is True:
+                self.incarnation = incarnation
+            return result
+        except BaseException:
+            self.incarnation = None
+            self.epoch = None
+            raise
         finally:
             client.disconnect()
             client.loop_stop()

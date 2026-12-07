@@ -11,7 +11,7 @@ from time import monotonic, sleep
 import unittest
 from uuid import uuid4
 
-from engineering.simulation.service_mqtt import CACHE, Dedup, MQTTAdapter, mqtt_dependency, serve_mqtt
+from engineering.simulation.service_mqtt import CACHE, Dedup, ProviderDedup, MQTTAdapter, mqtt_dependency, serve_mqtt
 from engineering.simulation.service_ipc import decode, encode
 
 
@@ -28,6 +28,21 @@ class MQTTService(unittest.TestCase):
         for _ in range(CACHE + 1):
             state.reply(uuid4().hex.encode() + encode(dict(wire=1, op='hello', epoch=None))[4:])
         self.assertEqual(len(state.cache), CACHE)
+
+    def test_provider_restart_refuses_stale_incarnation(self):
+        old, new = ProviderDedup(), ProviderDedup()
+        def request(provider, **fields):
+            return decode(provider.reply(uuid4().hex.encode() + encode(fields)[4:])[1])
+        handshake = request(old, wire=1, op='hello', epoch=None)
+        self.assertTrue(handshake['ok'])
+        stale = request(new, wire=1, op='reset', epoch=1,
+                        incarnation=handshake['incarnation'])
+        self.assertFalse(stale['ok'])
+        self.assertEqual(new.registry.epoch, 1)
+        fresh = request(new, wire=1, op='hello', epoch=None)
+        self.assertNotEqual(handshake['incarnation'], fresh['incarnation'])
+        self.assertTrue(request(new, wire=1, op='reset', epoch=1,
+                                incarnation=fresh['incarnation'])['ok'])
 
     def test_native_broker_service(self):
         try:
