@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Bounded redundant host storage for one explicitly allocated persistent block."""
 from copy import deepcopy
+from contextlib import contextmanager
+import stat
 import json
 import os
 from pathlib import Path
@@ -40,7 +42,7 @@ def _decode(raw):
 
 
 class PersistentBlock:
-    """Single serialized owner of two files in a trusted, private POSIX directory.
+    """Two data slots with cooperative advisory locking in a trusted private POSIX directory.
 
     Integrity detects accidental corruption, not malicious alteration or
     rollback. An external generation floor may restrict admitted recovery.
@@ -131,7 +133,28 @@ class PersistentBlock:
         except (OSError, ValueError, UnicodeError, TypeError, RecursionError):
             return "CORRUPT", None
 
+    @contextmanager
+    def _locked(self, *, exclusive):
+        # The private directory must be managed by the storage owner. Do not
+        # unlink the lock file during service lifetime: its inode is the lock.
+        import fcntl
+        path = self._directory / ("block-%s.lock" % self._policy["identity"])
+        fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        try:
+            _check(stat.S_ISREG(os.fstat(fd).st_mode), "invalid block lock")
+            try:
+                fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError("persistent block busy") from exc
+            yield
+        finally:
+            os.close(fd)
+
     def read(self, *, minimum_generation=0):
+        with self._locked(exclusive=False):
+            return self._read(minimum_generation=minimum_generation)
+
+    def _read(self, *, minimum_generation=0):
         _check(_integer(minimum_generation, 0, MAX_GENERATION), "invalid generation floor")
         slots = [self._read_slot(i) for i in range(2)]
         statuses = [state for state, _ in slots]
@@ -183,8 +206,9 @@ class PersistentBlock:
             raise ValueError("reentrant block operation")
         _check(authorized is True and _integer(expected_generation, 0, MAX_GENERATION),
                "write not authorized")
-        state = self.read(minimum_generation=expected_generation)
-        return self._commit(state, state["version"], payload, expected_generation, recovery_authorized)
+        with self._locked(exclusive=True):
+            state = self._read(minimum_generation=expected_generation)
+            return self._commit(state, state["version"], payload, expected_generation, recovery_authorized)
 
     def migrate(self, target_version, transform, *, expected_generation, authorized,
                 recovery_authorized=False):
@@ -192,19 +216,20 @@ class PersistentBlock:
             raise ValueError("reentrant block operation")
         _check(authorized is True and _integer(expected_generation, 1, MAX_GENERATION)
                and callable(transform), "migration not authorized")
-        state = self.read(minimum_generation=expected_generation)
-        _check(state["status"] in ("VALID", "RECOVERED_DEGRADED")
-               and state["generation"] == expected_generation
-               and (state["status"] != "RECOVERED_DEGRADED" or recovery_authorized is True)
-               and expected_generation < self._policy["write_budget"]
-               and [state["version"], target_version] in self._policy["transitions"],
-               "unsupported or stale schema transition")
-        self._busy = True
-        try:
-            payload = transform(state["payload"])
-        finally:
-            self._busy = False
-        return self._commit(state, target_version, payload, expected_generation, recovery_authorized)
+        with self._locked(exclusive=True):
+            state = self._read(minimum_generation=expected_generation)
+            _check(state["status"] in ("VALID", "RECOVERED_DEGRADED")
+                   and state["generation"] == expected_generation
+                   and (state["status"] != "RECOVERED_DEGRADED" or recovery_authorized is True)
+                   and expected_generation < self._policy["write_budget"]
+                   and [state["version"], target_version] in self._policy["transitions"],
+                   "unsupported or stale schema transition")
+            self._busy = True
+            try:
+                payload = transform(state["payload"])
+            finally:
+                self._busy = False
+            return self._commit(state, target_version, payload, expected_generation, recovery_authorized)
 
     def _commit(self, state, version, payload, expected_generation, recovery_authorized):
         _check(state["generation"] == expected_generation
@@ -224,7 +249,7 @@ class PersistentBlock:
                 # assert success or blindly retry; caller reopens and reconciles.
                 return {"status": "COMPLETION_UNKNOWN", "generation": None,
                         "acceptance": "NOT RUN"}
-            recovered = self.read(minimum_generation=generation)
+            recovered = self._read(minimum_generation=generation)
             if (recovered["generation"] != generation or recovered["version"] != version
                     or recovered["payload"] != payload):
                 return {"status": "COMPLETION_UNKNOWN", "generation": None,

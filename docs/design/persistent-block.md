@@ -11,7 +11,15 @@ refuse older copies, and two corrupt copies never silently become defaults.
 An authorized migration uses a trusted caller-supplied transformation;
 the destination size and version are checked before changing storage.
 
-This uses a private POSIX directory and serialized owner. Checksums are
+This uses a private POSIX directory with cooperative advisory locking.
+A block-specific lock file serializes write and migration transactions from
+initial generation read through durable replacement and readback. Public reads
+acquire shared locks so they cannot combine slots across concurrent writes.
+Contending operations refuse without waiting. Lock files must remain in place
+and all owners must use this interface; noncooperating writes and filesystem
+lock semantics outside the selected POSIX configuration are not covered.
+Regression tests cover concurrent ownership refusal, exception cleanup and
+independent blocks. Checksums are
 not authentication. The logical write budget is not measured medium
 endurance and can regress if both copies are lost; a trusted external
 generation floor is needed where rollback matters. Two files do not

@@ -119,3 +119,37 @@ class PersistentBlockTests(unittest.TestCase):
         with patch.object(self.block, "_persist", side_effect=damaged):
             self.assertEqual(self.write(b"b", 1)["status"], "COMPLETION_UNKNOWN")
         self.assertEqual(self.block.read()["status"], "RECOVERED_DEGRADED")
+
+    def test_competing_owner_cannot_write_or_read_during_migration(self):
+        self.write(b"a", 0)
+        other = self.open()
+        def transform(payload):
+            with self.assertRaisesRegex(ValueError, "busy"):
+                other.write(b"competing", expected_generation=1, authorized=True)
+            with self.assertRaisesRegex(ValueError, "busy"):
+                other.read()
+            return payload + b"b"
+        result = self.block.migrate("2", transform, expected_generation=1, authorized=True)
+        self.assertEqual((result["generation"], result["payload"]), (2, b"ab"))
+        self.assertEqual(other.read()["payload"], b"ab")
+        with self.assertRaises(ValueError):
+            other.write(b"stale", expected_generation=1, authorized=True)
+
+    def test_failed_migration_releases_lock(self):
+        self.write(b"a", 0)
+        def fail(_):
+            raise RuntimeError("transform failed")
+        with self.assertRaises(RuntimeError):
+            self.block.migrate("2", fail, expected_generation=1, authorized=True)
+        other = self.open()
+        self.assertEqual(other.write(b"b", expected_generation=1, authorized=True)["generation"], 2)
+
+    def test_distinct_blocks_do_not_contend(self):
+        self.write(b"a", 0)
+        policy = dict(self.policy, identity="independent")
+        other = PersistentBlock(self.root, policy, expected_policy_sha256=sha256_object(policy))
+        def transform(payload):
+            self.assertEqual(other.write(b"x", expected_generation=0, authorized=True)["payload"], b"x")
+            return payload
+        self.block.migrate("2", transform, expected_generation=1, authorized=True)
+        self.assertEqual(other.read()["payload"], b"x")
