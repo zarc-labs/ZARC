@@ -36,6 +36,45 @@ static int invoke_test(void)
     CHECK(zarc_invocation_close(&v)==ZARC_OK && !v.link.available);
     return 0;
 }
+/* Preserve #425: independent invocation owners and admitted-copy execution. */
+struct copy_fixture {
+    struct zarc_invocation *owner;
+    struct zarc_request *caller;
+    uint32_t calls;
+    uint8_t expected;
+    bool reentry_blocked;
+};
+static uint32_t copy_clock(void *p) { (void)p; return 100; }
+static bool copy_policy(void *p,uint32_t principal,const struct zarc_request *r)
+{ (void)p; return principal==11 && r->method==1; }
+static enum zarc_result copy_handler(void *p,const struct zarc_request *r)
+{
+    struct copy_fixture *f=p;
+    ++f->calls;
+    f->reentry_blocked=zarc_invocation_close(f->owner)==ZARC_CONFLICT;
+    f->caller->value=99;
+    return f->reentry_blocked && r->value==f->expected ? ZARC_OK : ZARC_INVALID;
+}
+static int invocation_copy_test(void)
+{
+    struct zarc_invocation a={0},b={0};
+    struct zarc_request ra={1,1,50,0,7,1,200,11},rb={1,1,25,0,7,1,200,11};
+    struct copy_fixture fa={&a,&ra,0,50,false},fb={&b,&rb,0,25,false};
+    struct zarc_invocation_result out={0};
+    CHECK(zarc_invocation_open(&a,7,11,10,&fa,copy_clock,copy_policy,copy_handler)==ZARC_OK);
+    CHECK(zarc_invocation_open(&b,7,11,10,&fb,copy_clock,copy_policy,copy_handler)==ZARC_OK);
+    CHECK(zarc_invoke(&a,&ra,&out)==ZARC_OK && out.outcome==ZARC_OK && fa.calls==1 && !fb.calls);
+    CHECK(fa.reentry_blocked && a.link.retained.value==50 && ra.value==99);
+    ra.value=50;
+    CHECK(zarc_invoke(&a,&ra,&out)==ZARC_OK && out.repeat && fa.calls==1);
+    CHECK(zarc_invoke(&b,&rb,&out)==ZARC_OK && out.outcome==ZARC_OK && fb.calls==1);
+    CHECK(fb.reentry_blocked && b.link.retained.value==25 && rb.value==99);
+    CHECK(zarc_invocation_close(&a)==ZARC_OK && b.link.available);
+    rb.value=25;
+    CHECK(zarc_invoke(&b,&rb,&out)==ZARC_OK && out.repeat && fb.calls==1);
+    CHECK(zarc_invocation_close(&b)==ZARC_OK);
+    return 0;
+}
 int zarc_core_test(void)
 {
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
@@ -114,6 +153,7 @@ int zarc_core_test(void)
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(invoke_test()==0);
+    CHECK(invocation_copy_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__

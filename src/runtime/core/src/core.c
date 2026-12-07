@@ -115,7 +115,8 @@ enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request
     result=zarc_admit(&v->link,r,v->principal,allowed,now,&repeat);
     if (result!=ZARC_OK) { v->busy=false; return result; }
     if (repeat) { *out=v->retained; out->repeat=true; v->busy=false; return ZARC_OK; }
-    enum zarc_result effect=v->handle(v->context,r);
+    /* Invoke the admitted copy, not mutable caller storage. */
+    enum zarc_result effect=v->handle(v->context,&v->link.retained);
     uint32_t end=v->clock_ms(v->context);
     struct zarc_invocation_result record={.outcome=ZARC_UNKNOWN,.begin_ms=now,.end_ms=end};
     if (effect>=ZARC_OK && effect<=ZARC_UNKNOWN) {
