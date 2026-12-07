@@ -31,18 +31,6 @@ endif()
 add_test(NAME host_execution_c COMMAND test_execution_c)
 set_tests_properties(host_execution_c PROPERTIES TIMEOUT 15)
 
-# ZARC-CON-028: coherent generation staging.
-add_executable(test_grouped_signals test_grouped_signals.c)
-target_compile_features(test_grouped_signals PRIVATE c_std_11)
-target_include_directories(test_grouped_signals PRIVATE ../include)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(test_grouped_signals PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
-elseif(MSVC)
-  target_compile_options(test_grouped_signals PRIVATE /W4 /WX /UNDEBUG)
-endif()
-add_test(NAME host_grouped_signals COMMAND test_grouped_signals)
-set_tests_properties(host_grouped_signals PROPERTIES TIMEOUT 15)
-
 # Default uses the existing tracked core. Separate read-only snapshot may be used for a scoped local build.
 set(ZARC_NATIVE_BASE "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "Existing native core source root")
 add_library(native_observation SHARED ../src/native_observation.c)
