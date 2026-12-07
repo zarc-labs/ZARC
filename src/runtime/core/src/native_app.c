@@ -19,6 +19,18 @@ enum zarc_result zarc_native_init(struct zarc_native_app *r,uint8_t capacity,uin
     memset(r,0,sizeof *r); r->capacity=capacity; r->allowed=resources; r->epoch=1;
     r->platform=platform; r->clock_ms=clock_ms; r->resource=resource; return ZARC_OK;
 }
+enum zarc_result zarc_native_attach_records(struct zarc_native_app *r,struct zarc_records *records)
+{
+    if (!r || !r->capacity || !records || !records->configured) return ZARC_INVALID;
+    if (r->records || r->running || r->busy || r->started || r->epoch!=1 || r->faulted)
+        return ZARC_CONFLICT;
+    r->records=records; return ZARC_OK;
+}
+static void record_runtime(struct zarc_native_app *r,enum zarc_record_class kind,
+    uint32_t tick,uint32_t service,uint32_t code,uint32_t value)
+{
+    if (r->records) (void)zarc_records_offer(r->records,kind,r->epoch,tick,service,code,value);
+}
 enum zarc_result zarc_native_register(struct zarc_native_app *r,const struct zarc_native_descriptor *d)
 {
     if (!r || !d || !r->capacity || !d->id || !d->deadline_ms || d->dependency_count>=ZARC_MAX_SERVICES ||
@@ -121,6 +133,7 @@ static enum zarc_result transition(struct zarc_native_app *r,uint8_t i,enum zarc
         report->records[report->count++]=(struct zarc_native_transition_record){
             d->id,begin,end,limit,kind,result,*completed,timing_valid};
     } else if (report->omitted!=UINT32_MAX) ++report->omitted;
+    record_runtime(r,result==ZARC_OK?ZARC_RECORD_LOG:ZARC_RECORD_FAULT,end,d->id,(uint32_t)kind,(uint32_t)result);
     return result;
 }
 static bool stop_mask(struct zarc_native_app *r,uint16_t mask,const struct lifecycle *c)
@@ -342,8 +355,15 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     int callback=r->app[d].event(r->app[d].context,&o);
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
     if (sample) *sample=(struct zarc_native_callback_sample){now,end,true,end<now};
-    if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) return fail(r,c);
-    if (callback || r->timing.misses!=misses) return contain(r,(uint8_t)d,c);
+    if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) {
+        record_runtime(r,ZARC_RECORD_FAULT,end,destination,4u,ZARC_INVALID);
+        return fail(r,c);
+    }
+    if (callback || r->timing.misses!=misses) {
+        record_runtime(r,ZARC_RECORD_FAULT,end,destination,4u,callback?ZARC_UNAVAILABLE:ZARC_EXPIRED);
+        return contain(r,(uint8_t)d,c);
+    }
+    record_runtime(r,ZARC_RECORD_TELEMETRY,end,destination,4u,end-o.tick);
     r->active=0; r->busy=false;
     if (r->delivered!=UINT32_MAX) ++r->delivered;
     return ZARC_OK;

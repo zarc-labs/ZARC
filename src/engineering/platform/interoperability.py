@@ -47,6 +47,76 @@ class Binding:
             canonical.add(field.canonical)
 
 
+
+def _digest(value):
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _pin(value):
+    return (type(value) is str and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def dimension_verdicts(binding, observations, losses, evidence=None, expected_sha256=None):
+    """Report each dimension; supplied evidence is pinned, not independently verified.
+
+    The local observation determines data semantics and cannot be overwritten.
+    Other dimensions accept only an explicitly scoped evidence manifest.
+    Unresolved or missing dimensions never become PASS.
+    """
+    identity = {"ecosystem": binding.ecosystem, "binding_version": binding.version,
+                "configuration": binding.configuration}
+    dimensions = {
+        name: {**identity, "dimension": name, "applicability": "UNRESOLVED",
+               "verdict": "NOT RUN", "evidence_id": None, "reason": "No scoped evidence supplied",
+               "origin": "NOT SUPPLIED"} for name in DIMENSIONS
+    }
+    dimensions["data_semantics"].update(
+        applicability="APPLICABLE", verdict="BLOCKED" if losses else "PASS",
+        evidence_id=_digest({**identity, "observations": observations, "losses": losses}),
+        reason="Mapping losses" if losses else "Local mapped observation",
+        origin="LOCAL FIXTURE")
+    if (evidence is None) != (expected_sha256 is None):
+        raise ValueError("evidence and expected identity required together")
+    if evidence is not None:
+        if (type(evidence) is not dict or set(evidence) != {
+                "schema", "ecosystem", "binding_version", "configuration", "dimensions"}
+                or evidence["schema"] != "zarc.compatibility-evidence/1"
+                or any(evidence[k] != v for k, v in identity.items())
+                or not _pin(expected_sha256)):
+            raise ValueError("compatibility evidence scope mismatch")
+        rows = evidence["dimensions"]
+        if type(rows) is not dict or not set(rows) <= set(DIMENSIONS) - {"data_semantics"}:
+            raise ValueError("invalid compatibility dimension inventory")
+        for name, row in rows.items():
+            if (type(row) is not dict or set(row) != {
+                    "applicability", "verdict", "evidence_id", "reason"}
+                    or row["applicability"] not in ("APPLICABLE", "NOT_APPLICABLE", "UNRESOLVED")
+                    or type(row["reason"]) is not str or not 1 <= len(row["reason"].strip()) <= 512
+                    or len(row["reason"]) > 512
+                    or not _pin(row["evidence_id"])):
+                raise ValueError("invalid dimension evidence")
+            allowed = {
+                "APPLICABLE": ("PASS", "FAIL", "BLOCKED", "NOT RUN"),
+                "NOT_APPLICABLE": ("NOT APPLICABLE",),
+                "UNRESOLVED": ("BLOCKED", "NOT RUN"),
+            }
+            if row["verdict"] not in allowed[row["applicability"]]:
+                raise ValueError("inconsistent dimension applicability and verdict")
+            dimensions[name].update(row, origin="PINNED SUPPLIED RECORD")
+        if _digest(evidence) != expected_sha256:
+            raise ValueError("compatibility evidence identity mismatch")
+    verdicts = {name: row["verdict"] for name, row in dimensions.items()}
+    for status in ("FAIL", "BLOCKED", "NOT RUN"):
+        if status in verdicts.values():
+            aggregate = status
+            break
+    else:
+        aggregate = "PASS"
+    return dimensions, verdicts, aggregate
+
+
 class FixtureAdapter:
     """Single-threaded local importer; the caller owns trusted authorization."""
 
@@ -67,7 +137,8 @@ class FixtureAdapter:
     def disconnect(self):
         self.is_connected = False
 
-    def import_observation(self, records: dict, *, authority: str, timestamp_ns: int):
+    def import_observation(self, records: dict, *, authority: str, timestamp_ns: int,
+                           dimension_evidence=None, evidence_sha256=None):
         if not self.is_connected:
             raise ValueError("binding unavailable")
         if authority != self.binding.authority:
@@ -108,7 +179,9 @@ class FixtureAdapter:
             "verdicts": {name: "NOT RUN" for name in DIMENSIONS},
             "independent_peer": "NOT RUN", "acceptance": "NOT RUN",
         }
-        report["verdicts"]["data_semantics"] = "BLOCKED" if losses else "PASS"
-        report["aggregate"] = "BLOCKED" if losses else "NOT RUN"
+        dimensions, verdicts, aggregate = dimension_verdicts(
+            self.binding, observations, losses, dimension_evidence, evidence_sha256)
+        report.update(dimensions=dimensions, verdicts=verdicts, aggregate=aggregate,
+                      dimension_evidence_sha256=evidence_sha256)
         encoded = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
         return {"report": report, "sha256": hashlib.sha256(encoded.encode("utf-8")).hexdigest()}

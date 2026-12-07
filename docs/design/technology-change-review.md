@@ -25,6 +25,16 @@ python tools/technology_change_review.py --proposal proposal.json --reviews revi
 python -m unittest tests.test_technology_change_review -v
 ```
 
+For artifact-bound review provide all four optional CLI arguments:
+`--current-baseline`, `--proposed-baseline`, `--current-core`, and
+`--proposed-core`, each naming the corresponding snapshot file. Their actual
+SHA-256 digests must match the proposal. Supplying only some arguments or
+a mismatched snapshot is refused. When omitted, the report explicitly
+records null for verified_artifact_sha256 (metadata-only assessment).
+A fresh output path is mandatory: existing reports are never overwritten.
+Artifact identity verification does not authenticate approval or prove that
+the supplied snapshots are the authoritative controlled baseline.
+
 Exit 1 is a hold; exit 0 means no declared change or review inputs present,
 never an approved change. The tool does not verify external evidence,
 reviewer authority, actual source completeness or controlled baseline
