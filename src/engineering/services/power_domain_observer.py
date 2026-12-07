@@ -80,8 +80,8 @@ class PowerDomainObserver:
             if affected.intersection(self._domain(other)["dependencies"]):
                 affected.add(other)
         for other in affected:
-            self._holds[other] = {"reason": reason if other == identity else "DEPENDENCY_HELD",
-                                  "fallback": self._domain(other)["fallback"]}
+            self._holds.setdefault(other, {"reason": reason if other == identity else "DEPENDENCY_HELD",
+                                           "fallback": self._domain(other)["fallback"]})
         if self._pending is not None and self._pending["domain"] in affected:
             self._last = {**self._pending, "result": reason}
             self._pending = None
@@ -137,6 +137,17 @@ class PowerDomainObserver:
             self._hold(identity, "FEEDBACK_RESTART")
         elif quality != "VALID":
             self._hold(identity, "FEEDBACK_" + quality)
+        elif (prior is not None and prior["state"] != state and
+              (self._pending is None or self._pending["domain"] != identity
+               or self._pending["target"] != state)):
+            self._hold(identity, "UNEXPECTED_STATE_CHANGE")
+        # Counterpart samples are sequential logical observations. An observed
+        # aggregate above the allocation is a hold, not a simultaneous calibrated
+        # electrical measurement. Never clear a hold from a later low sample.
+        observed_on = [other for other in self._order if self._raw_state(other) == "ON"]
+        if sum(self._observations[other]["current_ma"] for other in observed_on) > self._policy["aggregate_current_ma"]:
+            for other in observed_on:
+                self._hold(other, "AGGREGATE_CURRENT_EXCEEDED")
         # A dependency may turn off outside an admitted transition. Do not
         # report already-on dependents as available or clear a prior hold.
         for other in self._order:
