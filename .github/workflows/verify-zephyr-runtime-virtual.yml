@@ -39,6 +39,10 @@ jobs:
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
           cd "$RUNNER_TEMP/zephyr-workspace"
           west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
+      - name: Bind generated runnable declarations to actual ELF and Kconfig
+        run: |
+          source "$RUNNER_TEMP/zephyr-venv/bin/activate"
+          python "$GITHUB_WORKSPACE/src/engineering/platform/generate_runnable_allocations.py" --source "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests/rt-002/allocations.json" --results "$GITHUB_WORKSPACE/build/virtual-runtime-results"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
