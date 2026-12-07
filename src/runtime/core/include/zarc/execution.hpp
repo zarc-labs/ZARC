@@ -66,6 +66,7 @@ struct ProviderStats {
     bool last_callback_ok{}, last_overdue{};
     std::uint64_t last_budget_ns{};
     std::size_t last_queue_depth{};
+    std::uint64_t max_callback_ns{};
 };
 // Lifetime grant-level disposition, separate from individual handler results.
 // A partially failed grant cannot certify earlier handler acknowledgments as
@@ -84,7 +85,7 @@ class Execution final {
         bool attempted{};
         std::uint32_t capabilities{};
         ProviderStats stats{};
-        std::uint64_t committed{}, unresolved_grant{};
+        std::uint64_t committed{}, unresolved_grant{}, callback_budget_ns{};
     };
     struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
     Limits limits_;
@@ -96,6 +97,7 @@ class Execution final {
     std::array<Message, max_messages> queue_{};
     Health health_{};
     std::size_t lifetime_high_water_{};
+    std::uint64_t active_budget_ns_{};
     const std::chrono::steady_clock::time_point created_=std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point callback_started_{};
     std::array<std::size_t,max_providers> order_{};
@@ -148,6 +150,7 @@ class Execution final {
     }
     template<class F> bool invoke(std::unique_lock<std::mutex>& lock, Slot& slot, CallbackKind kind,
                                   std::uint64_t logical_time, F callback, bool* completed=nullptr) {
+        active_budget_ns_=slot.callback_budget_ns;
         callback_started_=std::chrono::steady_clock::now();
         health_.callback_active=true;
         const auto start=callback_started_;
@@ -161,14 +164,15 @@ class Execution final {
         const auto ns=static_cast<std::uint64_t>(elapsed);
         count(health_.callbacks);
         if (ns > health_.max_callback_ns) health_.max_callback_ns=ns;
-        const bool overdue=limits_.callback_budget_ns && ns>limits_.callback_budget_ns;
+        const bool overdue=active_budget_ns_ && ns>active_budget_ns_;
         auto& stats=slot.stats;
         count(stats.callbacks);
+        if (ns>stats.max_callback_ns) stats.max_callback_ns=ns;
         stats.last_begin_ns=static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(start-created_).count());
         stats.last_end_ns=static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(end-created_).count());
         stats.last_logical_time=logical_time; stats.last_epoch=health_.epoch; stats.last_kind=kind;
         stats.last_callback_ok=ok; stats.last_overdue=overdue;
-        stats.last_budget_ns=limits_.callback_budget_ns; stats.last_queue_depth=queue_depth;
+        stats.last_budget_ns=active_budget_ns_; stats.last_queue_depth=queue_depth;
         if (overdue) { count(health_.deadline_misses); count(stats.deadline_misses); }
         if (completed) *completed=ok;
         return ok && !overdue;
@@ -298,11 +302,21 @@ public:
         while (i && slots_[i-1].id > id) { slots_[i]=slots_[i-1]; --i; }
         slots_[i]=Slot{};
         auto& slot=slots_[i]; slot.id=id; slot.resources=resources; slot.p=&p; slot.capabilities=caps;
+        slot.callback_budget_ns=limits_.callback_budget_ns;
         slot.dependency_count=dependency_count;
         slot.max_pending=max_pending ? max_pending : limits_.messages;
         for (std::size_t j=0;j<dependency_count;++j) slot.dependencies[j]=dependencies[j];
         order_count_=0;
         return Result::ok;
+    }
+    // Caller selects a fixture/provider-specific positive elapsed-time budget.
+    // The global default still applies to providers without an override.
+    Result set_callback_budget(std::uint32_t id,std::uint64_t budget_ns) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy || health_.state!=State::stopped) return reject(Result::conflict);
+        auto* slot=find(id);
+        if (!slot || !budget_ns) return reject(Result::invalid);
+        slot->callback_budget_ns=budget_ns; return Result::ok;
     }
     bool available(std::uint32_t id) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -468,8 +482,8 @@ public:
             const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
                 std::chrono::steady_clock::now()-callback_started_).count();
             snapshot.active_callback_ns=static_cast<std::uint64_t>(elapsed);
-            snapshot.callback_overdue=limits_.callback_budget_ns &&
-                snapshot.active_callback_ns>limits_.callback_budget_ns;
+            snapshot.callback_overdue=active_budget_ns_ &&
+                snapshot.active_callback_ns>active_budget_ns_;
         }
         return snapshot;
     }

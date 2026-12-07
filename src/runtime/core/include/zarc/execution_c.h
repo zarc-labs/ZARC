@@ -62,6 +62,7 @@ struct zarc_exec_provider_stats {
     int last_kind, last_callback_ok, last_overdue;
     uint64_t last_budget_ns;
     size_t last_queue_depth;
+    uint64_t max_callback_ns;
 };
 /* Additive lifetime grant evidence; source 0 aggregates all sources.
  * Refuses while a callback/grant is active; output remains unchanged on refusal. */
@@ -79,6 +80,8 @@ int zarc_exec_register(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_c
 int zarc_exec_set_policy(zarc_exec *, uint32_t required, int explicit_routes, int reserved_queues);
 int zarc_exec_allow_route(zarc_exec *, uint32_t, uint32_t, uint64_t);
 int zarc_exec_discover(zarc_exec *, uint32_t, struct zarc_exec_provider_info *);
+/* Positive provider override, only while stopped; existing global default retained. */
+int zarc_exec_set_callback_budget(zarc_exec *,uint32_t provider,uint64_t budget_ns);
 int zarc_exec_start(zarc_exec *);
 int zarc_exec_submit(zarc_exec *, uint32_t, uint64_t, const struct zarc_exec_message *);
 int zarc_exec_submit_wire(zarc_exec *, uint32_t, uint64_t, const uint8_t *, size_t);

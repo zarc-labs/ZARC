@@ -33,7 +33,9 @@ int main(void) {
     struct zarc_exec_provider_info info;
     assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && !info.available && info.queue_limit==1);
     assert(zarc_exec_allow_route(e,1,2,1)==ZARC_EXEC_OK);
+    assert(zarc_exec_set_callback_budget(e,2,UINT64_C(5000000000))==ZARC_EXEC_OK);
     assert(zarc_exec_start(e)==ZARC_EXEC_OK && a.live && b.live);
+    assert(zarc_exec_set_callback_budget(e,2,1)==ZARC_EXEC_CONFLICT);
     assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && info.available && info.capabilities==7);
     assert(zarc_exec_destroy(e)==ZARC_EXEC_CONFLICT);
     struct zarc_exec_message m={10,1,1,1,2,42}; uint8_t wire[ZARC_EXEC_WIRE_SIZE];
@@ -53,7 +55,9 @@ int main(void) {
     assert(zarc_exec_step(e,10)==ZARC_EXEC_OK && b.value==42);
     assert(zarc_exec_provider_stats_read(e,1,&stats)==ZARC_EXEC_OK && stats.delivered==1 && stats.pending==0);
     assert(zarc_exec_provider_stats_read(e,2,&stats)==ZARC_EXEC_OK && stats.last_kind==ZARC_EXEC_CALLBACK_RECEIVE && stats.last_logical_time==10 && stats.last_callback_ok);
-    assert(stats.last_end_ns>=stats.last_begin_ns && stats.last_epoch==1 && stats.last_budget_ns==0 && stats.last_queue_depth==1);
+    assert(stats.last_end_ns>=stats.last_begin_ns && stats.last_epoch==1 && stats.last_budget_ns==UINT64_C(5000000000) && stats.last_queue_depth==1);
+    assert(stats.max_callback_ns>=stats.last_end_ns-stats.last_begin_ns);
+    assert(zarc_exec_provider_stats_read(e,1,&stats)==ZARC_EXEC_OK && stats.last_budget_ns==0);
     struct zarc_exec_progress progress;
     assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
