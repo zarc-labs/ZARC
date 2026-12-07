@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT
+package zarc.protocol
+interface Fixture {
+    version { major 1 minor 2 }
+    method echo {
+        in { UInt32 value }
+        out { UInt32 result }
+    }
+}
