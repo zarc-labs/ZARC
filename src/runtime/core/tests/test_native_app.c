@@ -233,6 +233,20 @@ static void test_request_clock_regression(void) {
     request.session=8; request.id=1;
     assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
     assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_OK && f.writes[1]==17);
+    /* Even an expired admission samples time; rewinding must not make it valid. */
+    request.id=2; request.value=18; request.valid_until_ms=100; f.clock=101;
+    assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_EXPIRED && f.writes[1]==17);
+    f.clock=100;
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==17);
+    assert(!link.admission.available);
+    zarc_native_request_close(&link);
+    /* Regressing below the open sample is refused before the first handler. */
+    assert(zarc_native_request_open(&link,&f.rt,9,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
+    request.session=9; request.id=1; request.valid_until_ms=99; f.clock=99;
+    assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==17);
+    assert(!link.admission.available);
     zarc_native_request_close(&link);
     assert(zarc_native_stop(&f.rt)==ZARC_OK);
 }
