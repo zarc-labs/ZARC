@@ -1,0 +1,3 @@
+# ZARC-NET-003: processor-domain compatibility
+
+Versioned exact firmware and image identities, explicit exclusive ownership records for device, reset, clock, memory, boot image and DMA, acyclic initialization dependencies and exact-version admission. A trusted synthetic initialization evidence reference is required on each domain restart. Dependent availability reflects loss and compatible recovery; unrelated domains retain their state. The logical fixture assumes each selected domain declares all six ownership kinds, not a universal SoC topology. No physical initialization, hardware DMA arbitration or independent review is established. Acceptance NOT RUN.
