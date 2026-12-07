@@ -16,13 +16,15 @@ struct zarc_native_selection_entry {
     bool selected, allocation_declared;
 };
 struct zarc_native_selection_target {
-    uint32_t known_features, available_features, mode;
+    uint32_t known_features, available_features, known_modes, mode;
     struct zarc_native_allocation budget;
 };
 static inline bool zarc_native_allocation_add(struct zarc_native_allocation *sum,
     const struct zarc_native_allocation *a,const struct zarc_native_allocation *budget)
 {
-    if (a->ram_bytes>budget->ram_bytes-sum->ram_bytes ||
+    if (!sum || !a || !budget || sum->ram_bytes>budget->ram_bytes ||
+        sum->flash_bytes>budget->flash_bytes || sum->cpu_permille>budget->cpu_permille ||
+        a->ram_bytes>budget->ram_bytes-sum->ram_bytes ||
         a->flash_bytes>budget->flash_bytes-sum->flash_bytes ||
         a->cpu_permille>budget->cpu_permille-sum->cpu_permille) return false;
     sum->ram_bytes+=a->ram_bytes;
@@ -43,7 +45,7 @@ static inline enum zarc_result zarc_native_select(
     if (!runtime || !target || !entries || !totals || !count ||
         count>ZARC_MAX_SERVICES || route_count>ZARC_NATIVE_ROUTES ||
         (route_count && !routes) || !target->mode ||
-        (target->mode&(target->mode-1u)) ||
+        (target->mode&(target->mode-1u)) || (target->mode&~target->known_modes) ||
         (target->available_features&~target->known_features) ||
         target->budget.cpu_permille>1000u) return ZARC_INVALID;
     if (!runtime->capacity || runtime->count || runtime->route_count ||
@@ -54,7 +56,7 @@ static inline enum zarc_result zarc_native_select(
     for (size_t i=0;i<count;++i) {
         const struct zarc_native_selection_entry *e=&entries[i];
         if (!e->descriptor.id || e->descriptor.dependency_count>=ZARC_MAX_SERVICES ||
-            !e->allowed_modes ||
+            !e->allowed_modes || (e->allowed_modes&~target->known_modes) ||
             ((e->required_features|e->forbidden_features)&~target->known_features) ||
             (e->required_features&e->forbidden_features)) return ZARC_INVALID;
         for (size_t j=0;j<i;++j)
