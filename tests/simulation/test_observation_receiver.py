@@ -1,5 +1,6 @@
 """Scoped state and real local stream regression."""
 import socket
+import hashlib
 import unittest
 from engineering.simulation import typed_observation as wire
 from engineering.simulation.observation_receiver import Clock, Receiver, ReceiverError, Route, frame, receive_frame
@@ -45,6 +46,53 @@ class ObservationReceiverTests(unittest.TestCase):
         self.r.close("a", 3)
         with self.assertRaises(ReceiverError):
             self.r.open("a", 4, 1, clock(sync=4))
+
+    def test_reset_invalidates_actual_session_and_requires_fresh_snapshot(self):
+        self.send(); self.send(link="b")
+        retained = dict(epoch=1, schema=1, payload=b"retained",
+                        sha256=hashlib.sha256(b"retained").hexdigest())
+        report = self.r.begin_reset("a",1,new_epoch=2,cause="software",
+                      allowed_retention_causes=["software"],expected_schema=1,retained=retained)
+        self.assertEqual(report["prior_sessions"],"INVALIDATED_RECEIVER_LINK")
+        self.assertEqual(report["candidate_recovery"],"HOLD")
+        self.assertIsNone(report["reuse_payload"])
+        self.assertEqual(self.r.view("a")["status"],"LINK_DOWN")
+        self.assertEqual(self.r.view("b")["value"],42)
+        with self.assertRaises(ReceiverError):
+            self.send(session=1)
+        with self.assertRaises(ReceiverError):
+            self.r.open("a",2,1,clock(sync=2))
+        with self.assertRaises(ReceiverError):
+            self.r.open("a",2,3,clock(sync=2))
+        self.r.open("a",2,2,clock(sync=2))
+        with self.assertRaises(ReceiverError):
+            self.send(session=2,epoch=1)
+        self.send("event",session=2,epoch=2)
+        self.assertEqual(self.r.complete_reset("a",2)["candidate_recovery"],"HOLD")
+        self.send(session=2,epoch=2,quality=2,generation=1)
+        self.assertEqual(self.r.complete_reset("a",2)["candidate_recovery"],"HOLD")
+        self.send(session=2,epoch=2,generation=2)
+        result=self.r.complete_reset("a",2)
+        self.assertEqual(result["reuse_payload"],b"retained")
+        with self.assertRaises(ReceiverError):
+            self.r.complete_reset("a",2)
+
+    def test_reset_invalid_policy_is_atomic_and_unsafe_cause_refused(self):
+        self.send()
+        before=self.r.view("a")
+        with self.assertRaises(ValueError):
+            self.r.begin_reset("a",1,new_epoch=1,cause="software",
+                 allowed_retention_causes=["software"],expected_schema=1,retained=None)
+        self.assertEqual(self.r.view("a"),before)
+        retained=dict(epoch=1,schema=1,payload=b"x",sha256=hashlib.sha256(b"x").hexdigest())
+        self.r.begin_reset("a",1,new_epoch=2,cause="brownout",
+                 allowed_retention_causes=["software"],expected_schema=1,retained=retained)
+        self.r.open("a",2,2,clock(sync=2))
+        self.send(session=2,epoch=2)
+        result=self.r.complete_reset("a",2)
+        self.assertEqual(result["retention"],"CAUSE_REFUSED")
+        self.assertIsNone(result["reuse_payload"])
+        self.assertEqual(result["candidate_recovery"],"REVIEW_READY")
 
     def test_gap_and_snapshot_handover(self):
         self.assertEqual(self.send("event", generation=2), "SNAPSHOT_REQUIRED")

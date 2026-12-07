@@ -69,13 +69,15 @@ def assess_reset(*, previous_epoch, current_epoch, cause, allowed_retention_caus
     if snapshot is not None:
         if not isinstance(snapshot,dict) or set(snapshot)!={"epoch","generation","complete","valid"}:
             raise ValueError("invalid snapshot")
-        generation = _epoch(snapshot["generation"])
+        generation = snapshot["generation"]
+        if type(generation) is not int or not 0 <= generation <= MAX_EPOCH:
+            raise ValueError("invalid snapshot generation")
         if type(snapshot["complete"]) is not bool or type(snapshot["valid"]) is not bool:
             raise ValueError("invalid snapshot flags")
-        fresh = (_epoch(snapshot["epoch"]) == current_epoch and generation >= 1
+        fresh = (_epoch(snapshot["epoch"]) == current_epoch
                  and snapshot["complete"] and snapshot["valid"])
     return {"schema":"zarc.reset-admission/1","epoch":current_epoch,"cause":cause,
-            "prior_sessions":"INVALIDATED","retention":retention,
+            "prior_sessions":"INVALIDATION_REQUIRED","retention":retention,
             "snapshot":"CURRENT_COMPLETE" if fresh else "REQUIRED",
             "reuse_payload":payload if fresh else None,
             "candidate_recovery":"REVIEW_READY" if fresh else "HOLD",
