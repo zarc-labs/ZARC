@@ -1418,21 +1418,26 @@
     },
     {
       "requirement_id": "ZARC-SVC-016",
-      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "design": "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_session.py"
+        "src/engineering/simulation/diagnostic_session.py",
+        "src/engineering/simulation/diagnostic_protocol.py"
       ],
       "test_paths": [
-        "tests/simulation/test_diagnostic_session.py"
+        "tests/simulation/test_diagnostic_session.py",
+        "tests/simulation/test_diagnostic_protocol.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
+      "scope": "Selected host-only read-only JSON request/response binding over the existing diagnostic sessions. Preauthenticated connection principal is supplied by the transport owner, never the request; strict frames, response codes, expiration and concurrency exercised. Native ISO-TP, UDS, DoIP and approved independent protocol peer remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_expiration_and_concurrency",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_closed_and_clock_invalid",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_audit_limit",
-        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits"
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits",
+        "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_allowed_and_refused_wire_operations",
+        "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_expiry_limit_and_close",
+        "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_malformed_and_bounds"
       ]
     },
     {

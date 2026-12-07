@@ -142,32 +142,40 @@
       "requirement": "Diagnostic sessions and operations shall specify state preconditions, authorization, timeout, response semantics and resource limits.",
       "acceptance_criteria": "Independent benign diagnostic client verifies allowed and refused requests, session expiration and simultaneous client limits.",
       "disposition": "PARTIAL",
-      "finding": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Selected host-only read-only JSON request/response binding over the existing diagnostic sessions. Preauthenticated connection principal is supplied by the transport owner, never the request; strict frames, response codes, expiration and concurrency exercised. Native ISO-TP, UDS, DoIP and approved independent protocol peer remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "11a2527ecea01f99fc0c18ea27dad10c8ff4dcbb",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-016",
-        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "design": "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md",
         "source_paths": [
-          "src/engineering/simulation/diagnostic_session.py"
+          "src/engineering/simulation/diagnostic_session.py",
+          "src/engineering/simulation/diagnostic_protocol.py"
         ],
         "test_paths": [
-          "tests/simulation/test_diagnostic_session.py"
+          "tests/simulation/test_diagnostic_session.py",
+          "tests/simulation/test_diagnostic_protocol.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
+        "scope": "Selected host-only read-only JSON request/response binding over the existing diagnostic sessions. Preauthenticated connection principal is supplied by the transport owner, never the request; strict frames, response codes, expiration and concurrency exercised. Native ISO-TP, UDS, DoIP and approved independent protocol peer remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_expiration_and_concurrency",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_closed_and_clock_invalid",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_audit_limit",
-          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits"
+          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_allowed_and_refused_wire_operations",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_expiry_limit_and_close",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_malformed_and_bounds"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
-        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
+        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
+        "src/engineering/simulation/diagnostic_protocol.py": "e7a9681edac031eacc73e07c4ed926e08e038fb4",
+        "tests/simulation/test_diagnostic_protocol.py": "87098c16223d7f457be735b5011505a1fd6777d9",
+        "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md": "3cdafd1d24aa5f912d1cb5816c543257def6528e"
       },
       "reviewed_allocation": {
         "kind": "requirement",
