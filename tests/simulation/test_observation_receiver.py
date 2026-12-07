@@ -95,6 +95,37 @@ class ObservationReceiverTests(unittest.TestCase):
         self.r.set_clock("a", 1, clock(sync=3))
         self.assertEqual(self.r.view("a")["status"], "SNAPSHOT_REQUIRED")
 
+    def test_drift_bound_expiry_and_resynchronization(self):
+        self.r.set_clock("a", 1, Clock("A", "host", 2, 0, 0, 0, 25, 100000))
+        self.r.advance(12)
+        self.send(tick=10)
+        self.assertEqual(self.r.view("a")["arrival_age_interval"], (1, 3))
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+        self.r.advance(20)
+        self.assertEqual(self.r.view("a")["age_interval"], (9, 11))
+        self.assertEqual(self.r.view("a")["status"], "STALE")
+        self.r.advance(26)
+        self.assertEqual(self.r.view("a")["status"], "UNSYNCHRONIZED")
+        self.assertIsNone(self.r.view("a")["value"])
+        with self.assertRaises(ReceiverError):
+            self.r.set_clock("a", 1, Clock("A", "host", 3, 0, 0, 0, 25, 0))
+        self.r.set_clock("a", 1, Clock("A", "host", 3, 0, 0, 25, 40, 100))
+        self.assertEqual(self.r.view("a")["status"], "SNAPSHOT_REQUIRED")
+        self.send(generation=1, tick=25)
+        self.assertEqual(self.r.view("a")["status"], "AVAILABLE")
+
+    def test_pre_anchor_observation_and_invalid_drift_policy(self):
+        self.r.set_clock("a", 1, Clock("A", "host", 2, 0, 0, 10, 30, 100))
+        self.send(tick=9)
+        self.assertEqual(self.r.view("a")["status"], "TIME_UNCERTAIN")
+        self.assertIsNone(self.r.view("a")["value"])
+        self.r.advance(12)
+        self.send(generation=1, tick=11)
+        self.assertEqual(self.r.view("a")["age_interval"], (0, 2))
+        for args in ((None,None,1), (10,None,0), (10,9,0), (0,20,1000001)):
+            with self.assertRaises(ReceiverError):
+                Clock("A", "host", 3, 0, 0, *args)
+
     def test_invalid_input_does_not_mutate_observation(self):
         self.send()
         old = self.r.view("a")
