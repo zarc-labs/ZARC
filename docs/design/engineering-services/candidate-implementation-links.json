@@ -3472,6 +3472,495 @@
         "tests.simulation.test_commonapi_contract.DeploymentTests.test_versions_and_members",
         "tests.simulation.test_commonapi_contract.DeploymentTests.test_deployment_proxy_actual_someip_socket"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-011",
+      "design": "simulation/vehicle/can-bus-lifecycle.md",
+      "source_paths": [
+        "src/engineering/simulation/can_bus_lifecycle.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_can_bus_lifecycle.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected CAN/CAN FD state and explicit recovery policy; actual controller behavior, bus workload and independent physical evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_can_bus_lifecycle.BusLifecycle.test_error_and_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-006",
+      "design": "docs/design/release-evidence-readiness.md",
+      "source_paths": [
+        "tools/check_release_evidence.py"
+      ],
+      "test_paths": [
+        "tests/test_check_release_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Required artifact presence and digest gate holds on missing or failed integrity; actual scope-specific approval and authorized release decision remain open.",
+      "unit_test_ids": [
+        "tests.test_check_release_evidence.ReleaseEvidenceTests.test_complete_inventory_never_authorizes_release",
+        "tests.test_check_release_evidence.ReleaseEvidenceTests.test_missing_and_modified",
+        "tests.test_check_release_evidence.ReleaseEvidenceTests.test_empty_file_not_evidence",
+        "tests.test_check_release_evidence.ReleaseEvidenceTests.test_revision_and_unknown_role"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-004",
+      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "source_paths": [
+        "tools/record_unit_execution.py"
+      ],
+      "test_paths": [
+        "tests/test_unit_execution_record.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Exact revision unit execution recording and refusal of invalid outcome metadata; complete raw observation, reviewer and configuration-specific evidence remains open.",
+      "unit_test_ids": [
+        "tests.test_unit_execution_record.UnitExecutionRecordTests.test_outcomes_preserve_failures_skips_and_subtest_errors",
+        "tests.test_unit_execution_record.UnitExecutionRecordTests.test_join_does_not_inherit_parent_result",
+        "tests.test_unit_execution_record.UnitExecutionRecordTests.test_unknown_execution_state_is_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-009",
+      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "source_paths": [
+        "tools/execution_benchmark_report.py"
+      ],
+      "test_paths": [
+        "tests/test_execution_benchmark_report.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected host benchmark record and repeated measurement variance; calibrated timing boundaries, source uncertainty and approved target allocation remain open.",
+      "unit_test_ids": [
+        "tests.test_execution_benchmark_report.BenchmarkReportTests.test_parse",
+        "tests.test_execution_benchmark_report.BenchmarkReportTests.test_bad_output",
+        "tests.test_execution_benchmark_report.BenchmarkReportTests.test_report_and_variance",
+        "tests.test_execution_benchmark_report.BenchmarkReportTests.test_process_failure_propagates",
+        "tests.test_execution_benchmark_report.BenchmarkReportTests.test_invalid_identity_and_repeats"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-016",
+      "design": "docs/architecture/5.0.0/21-vv-strategy.md",
+      "source_paths": [
+        "tools/aggregate_verification.py"
+      ],
+      "test_paths": [
+        "tests/test_aggregate_verification.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Exact-main workflow aggregation and refusal of absent/nonpassing mandatory workflow evidence; complete admitted configuration and feature-interaction inventory remains open.",
+      "unit_test_ids": [
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_complete",
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_missing_or_wrong_revision",
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_cancelled_is_not_success",
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_failure_and_retry",
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_pr_is_not_main_evidence",
+        "tests.test_aggregate_verification.AggregateVerificationTests.test_virtual_runtime_is_mandatory"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-024",
+      "design": "docs/architecture/5.0.0/views/README.md",
+      "source_paths": [
+        "tools/verify_architecture_views.py"
+      ],
+      "test_paths": [
+        "tests/test_architecture_views.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open.",
+      "unit_test_ids": [
+        "tests.test_architecture_views.ArchitectureViewTests.test_missing_and_stale_labels",
+        "tests.test_architecture_views.ArchitectureViewTests.test_changed_flowchart_topology",
+        "tests.test_architecture_views.ArchitectureViewTests.test_broken_svg_fragment_reference",
+        "tests.test_architecture_views.ArchitectureViewTests.test_all_committed_views"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-004",
+      "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/change_reconciliation.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_change_reconciliation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Baseline-bound deterministic proposed change reconciliation preserving input snapshots; actual approved change admission and native configuration identity reconciliation remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_conflict_blocks_and_compatible_edits_retained",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_exact_disposition_enables_review_not_admission",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_stale_baseline_and_same_source_refused",
+        "tests.local_exchange.test_change_reconciliation.ChangeReconciliationTests.test_deterministic_and_report_copies_inputs"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-033",
+      "design": "simulation/vehicle/diagnostic-workflow.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_workflow.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_workflow.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected offline diagnostic description and exchange envelope; standard-compatible independent consumer, exact units/loss mapping and conformance admission remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_description",
+        "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_envelope_refusals"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-018",
+      "design": "simulation/vehicle/diagnostic-workflow.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_workflow.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_workflow.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected offline diagnostic workflow and service description examples; actual selected standard, native tester integration and independent evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_read_only_service_example",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_discovery_and_measurement_scope",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_sequence_and_digest",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_invalid_sequence_never_opens_session"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-STD-023",
+      "design": "simulation/vehicle/diagnostic-workflow.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_workflow.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_workflow.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected diagnostic exchange fixture with explicit limitations; actual approved standard edition, complete profile and independent conformance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_read_only_service_example",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_discovery_and_measurement_scope",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_obd_no_invented_vehicle_data"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-017",
+      "design": "simulation/vehicle/typed-observation.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_observation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_typed_observation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected typed observation schema and transport-independent serialization; complete port interaction, lifetime, authority and version evolution contracts remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_bounds_and_types",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_bad_cbor_and_bindings",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-001",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/zephyr/verify_execution_dependencies.py",
+        "src/runtime/core/zephyr/CMakeLists.txt"
+      ],
+      "test_paths": [
+        "src/runtime/core/zephyr/test_verify_execution_dependencies.py"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Native Zephyr core dependency audit and refusal of unapproved or parallel execution modules; repository-wide need/benefit and independent release assessment remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/zephyr/test_verify_execution_dependencies.py",
+          "selector": "def test_parallel_os_within_approved_module(self):",
+          "scope": "Synthetic audit refuses parallel OS translation units."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/zephyr/test_verify_execution_dependencies.py",
+          "selector": "def test_native_build(self):",
+          "scope": "Candidate native dependency inventory."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-005",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/zephyr_bounded_ingress.h",
+        "src/runtime/core/zephyr-tests/rt-005/audit_allocations.py"
+      ],
+      "test_paths": [
+        "src/runtime/core/zephyr-tests/rt-005/src/main.c"
+      ],
+      "workflow": ".github/workflows/verify-zephyr-runtime-virtual.yml",
+      "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-005/src/main.c",
+          "selector": "zassert_equal(zarc_zephyr_ingress_submit(&critical,3,payload,sizeof payload),ZARC_FULL);",
+          "scope": "One-over-limit queue refusal."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-001",
+      "design": "docs/design/engineering-services/rt-004-host-outbox.md",
+      "source_paths": [
+        "src/runtime/core/bindings/native-app/src/main.c",
+        "src/runtime/core/include/zarc/zephyr_host_outbox.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/bindings/native-app/src/main.c"
+      ],
+      "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+      "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(runtime.delivered==baseline+6 && runtime.timing.misses==prior_misses);",
+          "scope": "Local execution maintained while virtual host waits."
+        },
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));",
+          "scope": "Virtual host recovery."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-001",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Selected portable C core exercised by host and native Zephyr build; complete domain portability audit and independent reference boundaries remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_encode(&r,b,sizeof b)==ZARC_OK && !memcmp(b,golden,sizeof b));",
+          "scope": "Shared C golden-vector regression."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_encode(&r,b,sizeof b)==ZARC_OK && !memcmp(b,golden,sizeof b));",
+          "scope": "Shared C golden-vector regression."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-002",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/link_session.hpp"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_link_session.cpp"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected independently scoped logical links and stale epoch rejection; actual selected physical links and independent transport evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_link_session.cpp",
+          "selector": "assert(independent.tick(19)==R::ok && independent.observe(v) && v.value==77);",
+          "scope": "Independent link remains available."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_link_session.cpp",
+          "selector": "assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));",
+          "scope": "Old session event refused."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-003",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/request_link.hpp"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_request_link.cpp"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected native request link rejects incompatible major versions before admission; complete transport and independent peer verification remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(link.connect(peer,{2,0,0},7)==ZARC_INCOMPATIBLE);",
+          "scope": "Incompatible major contract refused."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-005",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Selected native request admission validity window refusal without handler invocation; approved product time allocation and physical timing remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "r.id=3; f.now=201; CHECK(zarc_invoke(&v,&r,&out)==ZARC_EXPIRED && f.calls==2);",
+          "scope": "Expired request refused without handler effect."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "r.id=3; f.now=201; CHECK(zarc_invoke(&v,&r,&out)==ZARC_EXPIRED && f.calls==2);",
+          "scope": "Expired request refused without handler effect."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-006",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Selected native request retention and repeated desired-state outcome with conflicting identity refusal; complete retention scope and actual peer evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && out.outcome==ZARC_UNAVAILABLE && f.calls==1);",
+          "scope": "Retained repeat outcome."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "r.value=51; CHECK(zarc_invoke(&v,&r,&out)==ZARC_CONFLICT && f.calls==1);",
+          "scope": "Changed intent refused."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && out.outcome==ZARC_UNAVAILABLE && f.calls==1);",
+          "scope": "Retained repeat outcome."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "r.value=51; CHECK(zarc_invoke(&v,&r,&out)==ZARC_CONFLICT && f.calls==1);",
+          "scope": "Changed intent refused."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-007",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/request_link.hpp"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_request_link.cpp"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected native receipt separates admission, completion-known and independent observation snapshot; actual measured physical effect and peer verification remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+          "scope": "Accepted request has unknown completion."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(link.observe(observed) && observed.value==50);",
+          "scope": "Independent snapshot value."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-008",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/request_link.hpp",
+        "src/runtime/core/include/zarc/link_session.hpp"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_request_link.cpp",
+        "src/runtime/core/tests/test_link_session.cpp"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected timeout leaves unknown completion and requires independent snapshot reconciliation; approved end-to-end timing and actual peer recovery remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_link_session.cpp",
+          "selector": "assert(s.complete_at(e,104,{1,10})==R::unknown);",
+          "scope": "Late completion stays unknown."
+        },
+        {
+          "job": "verify",
+          "test_path": "src/runtime/core/tests/test_request_link.cpp",
+          "selector": "assert(link.tick()==ZARC_UNAVAILABLE && !link.observe(observed));",
+          "scope": "Link loss withdraws observation."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-004",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Selected logical measured observation validity and epoch reconciliation separate from request state; actual instrumented physical feedback and approved tolerance remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_reconcile(&obs,3,1)==ZARC_OK && obs.measured_value==10);",
+          "scope": "Retained measured value and validity."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(zarc_reconcile(&obs,3,1)==ZARC_OK && obs.measured_value==10);",
+          "scope": "Retained measured value and validity."
+        }
+      ]
     }
   ]
 }
