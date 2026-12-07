@@ -11,9 +11,11 @@ from pathlib import Path
 if __package__:
     from .generate_independent_review_pack import ARC, ROOT, pack, read
     from .workflow_test_refs import validate_workflow_test_refs
+    from .bidirectional_trace import build_trace
 else:
     from generate_independent_review_pack import ARC, ROOT, pack, read
     from workflow_test_refs import validate_workflow_test_refs
+    from bidirectional_trace import build_trace
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]
@@ -204,6 +206,16 @@ def main():
     trace = make_test_trace(result)
     (args.out / "requirement-test-trace.json").write_text(
         json.dumps(trace, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    controlled = Path("docs/requirements/5.0.0")
+    bidirectional = build_trace(
+        result, read(ROOT, controlled / "needs.csv", "ID"),
+        read(ROOT, controlled / "requirements.csv", "ID"),
+        read(ROOT, controlled / "clauses.csv", "Clause_ID"),
+        read(ROOT, controlled / "trace.csv", "Requirement_ID"),
+    )
+    (args.out / "bidirectional-trace.json").write_text(
+        json.dumps(bidirectional, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
     fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",
             "interfaces","adrs","verification_strategy","candidate","implementation_state",
             "verification_state","semantic_review","acceptance","review_finding","reviewer","actual_evidence"]

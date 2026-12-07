@@ -253,7 +253,7 @@ def render_report(stats: dict) -> str:
         "",
         "## Verification status",
         "",
-        "All rows plan evidence; **none** of them contains an acceptance result. The frozen `trace.csv`",
+        "All rows plan evidence; **none** of them contains an acceptance result. The controlled `trace.csv`",
         "remains authoritative for verification state, where every row is `NOT RUN`.",
         "",
         "## Errors",
@@ -267,10 +267,27 @@ def render_report(stats: dict) -> str:
     return "\n".join(lines)
 
 
+def check_generated(expected, report_path: Path, report_text: str) -> list[str]:
+    """Reject missing or stale generated tables, headers and summary report."""
+    changed = []
+    for path, header, data in expected:
+        if not path.is_file():
+            changed.append(str(path))
+            continue
+        with path.open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            current = list(reader)
+        if reader.fieldnames != header or current != [dict(row) for row in data]:
+            changed.append(str(path))
+    if not report_path.is_file() or report_path.read_text(encoding="utf-8") != report_text:
+        changed.append(str(report_path))
+    return changed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if generated files differ")
-    ap.add_argument("--report", action="store_true", help="write the analysis report")
+    ap.add_argument("--report", action="store_true", help="retained for compatibility; the analysis report is always generated")
     args = ap.parse_args()
 
     rows, cl_rows, stats = build()
@@ -281,15 +298,7 @@ def main() -> int:
 
     if args.check:
         expected = [(OUT, TRACE_HEADER, rows), (CL_OUT, CL_HEADER, cl_rows)]
-        changed = []
-        for path, header, data in expected:
-            if not path.exists():
-                changed.append(str(path))
-                continue
-            with path.open(encoding="utf-8", newline="") as fh:
-                current = list(csv.DictReader(fh))
-            if current != [dict(r) for r in data]:
-                changed.append(str(path))
+        changed = check_generated(expected, REPORT, render_report(stats))
         if changed:
             print("OUT OF DATE:", ", ".join(changed), file=sys.stderr)
             return 1
@@ -298,8 +307,7 @@ def main() -> int:
 
     write_csv(OUT, TRACE_HEADER, rows)
     write_csv(CL_OUT, CL_HEADER, cl_rows)
-    if args.report:
-        REPORT.write_text(render_report(stats), encoding="utf-8")
+    REPORT.write_text(render_report(stats), encoding="utf-8")
     print(f"Wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows.")
     print("Disposition:", dict(sorted(stats["by_disposition"].items())))
     return 0

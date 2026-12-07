@@ -28,3 +28,5 @@ worklists and a summary report. These worklists are not completed detailed
 designs or approved ICDs. Each requires actual engineering decisions, review
 and relevant verification. No parent assessment is inherited by a clause.
 The independent and physical evidence gates remain unchanged.
+
+The normal verification workflow also generates `build/coverage/implementation-register/bidirectional-trace.json`. The index maps controlled needs, requirements, independently scoped clauses, architecture allocations, candidate designs, source and test paths, test selectors and reserved verification identifiers in both directions. Missing candidate links and selectors remain explicit; test execution and acceptance are not inferred from links. This complements rather than replaces the technical assessment and exact-revision execution reports.
