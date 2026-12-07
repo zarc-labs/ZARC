@@ -78,6 +78,8 @@ enum zarc_result zarc_native_stop_checked(struct zarc_native_app *,const struct 
 enum zarc_result zarc_native_pause_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 enum zarc_result zarc_native_resume_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+/* Trusted transport must establish snapshot authority before recovery. */
+enum zarc_result zarc_native_dispatch_snapshot_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 /* Explicit local recovery; routed services require a new runtime epoch and
  * validated external reconciliation, so this API refuses them. */
 enum zarc_result zarc_native_recover_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);

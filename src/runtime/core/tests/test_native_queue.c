@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: MIT */
+#include "zarc/native_queue.h"
+#include "zarc/native_request.h"
+#include <assert.h>
+#include <string.h>
+#include <stdio.h>
+struct fixture { struct zarc_native_app app; struct zarc_native_queue q; struct zarc_native_transition_report report; uint32_t clock; unsigned log[64],used,events[32],n; unsigned bad,stop_bad,slow_start; };
+struct actor { struct fixture *f; unsigned id; };
+static uint32_t clock_ms(void *p) { return ((struct fixture*)p)->clock; }
+static int broker(void *p,uint8_t r,uint32_t value) { struct fixture *f=p; f->events[f->n++]=value; return r>4; }
+static int start(void *p) { struct actor *a=p; a->f->log[a->f->used++]=a->id; if (a->f->slow_start==a->id) a->f->clock+=11; return 0; }
+static int stop(void *p) { struct actor *a=p; a->f->log[a->f->used++]=10+a->id; return a->f->stop_bad==a->id; }
+static int change(void *p) { (void)p; return 0; }
+static int event(void *p,const struct zarc_native_observation *o) {
+    struct actor *a=p; if (a->f->bad==a->id) return 1;
+    return zarc_native_access(&a->f->app,a->id,(uint8_t)(a->id-1),(uint32_t)o->value)!=ZARC_OK;
+}
+static enum zarc_result request_handler(void *p,const struct zarc_request *request) {
+    struct actor *a=p;
+    if (a->f->bad==a->id) a->f->clock+=11;
+    return zarc_native_access(&a->f->app,a->id,(uint8_t)(a->id-1),request->value);
+}
+static void add(struct fixture *f,struct actor *a,const char *name,unsigned dependency) {
+    struct zarc_native_descriptor d={.id=a->id,.abi=1,.deadline_ms=10,.resources=(uint16_t)(1u<<(a->id-1)),.mandatory=true,
+        .context=a,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+    strcpy(d.producer,name); if (dependency) { d.dependency_count=1; d.dependencies[0]=dependency; }
+    assert(zarc_native_register(&f->app,&d)==ZARC_OK);
+}
+static enum zarc_result send(struct fixture *f,unsigned source,unsigned dest,unsigned gen,unsigned tick,unsigned val,bool snapshot) {
+    struct zarc_native_observation o={.version=1,.epoch=f->app.epoch,.generation=gen,.tick=tick,.value=(int32_t)val};
+    strcpy(o.producer,source==1?"one":"four");
+    uint8_t wire[72]; size_t n=0; assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+    return snapshot?zarc_native_queue_snapshot(&f->q,source,dest,(uint8_t)(source-1),wire,n):
+        zarc_native_enqueue(&f->q,source,dest,(uint8_t)(source-1),wire,n);
+}
+static const struct zarc_native_transition_limits limits[]={
+    {1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10},{5,10,10,10,10}
+};
+static const struct zarc_native_lifecycle_policy policy={limits,5,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+static void setup(struct fixture *f,struct actor *a) {
+    memset(f,0,sizeof *f); f->clock=10;
+    assert(zarc_native_init(&f->app,5,31,f,clock_ms,broker)==ZARC_OK);
+    for (unsigned i=0;i<5;++i) a[i]=(struct actor){f,i+1};
+    add(f,&a[2],"three",2); add(f,&a[1],"two",1); add(f,&a[0],"one",0);
+    add(f,&a[4],"five",4); add(f,&a[3],"four",0);
+    assert(zarc_native_route_add(&f->app,1,2,0)==ZARC_OK);
+    assert(zarc_native_route_add(&f->app,4,5,3)==ZARC_OK);
+    assert(zarc_native_compose(&f->app)==ZARC_OK);
+    const struct zarc_native_lifecycle_policy invalid={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    assert(zarc_native_queue_init(&f->q,&f->app,0,1,&policy,&f->report)==ZARC_INVALID);
+    assert(zarc_native_queue_init(&f->q,&f->app,3,2,&invalid,&f->report)==ZARC_INVALID);
+    assert(zarc_native_queue_init(&f->q,&f->app,3,2,&policy,&f->report)==ZARC_OK);
+    assert(zarc_native_start_checked(&f->app,&policy,&f->report)==ZARC_OK);
+}
+int zarc_native_queue_test(void) {
+    struct fixture f; struct actor a[5]; setup(&f,a);
+    assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==4 && f.log[4]==5);
+    assert(send(&f,4,5,1,10,41,false)==ZARC_OK);
+    assert(send(&f,1,2,1,10,11,false)==ZARC_OK);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_OK);
+    assert(send(&f,1,2,3,10,13,false)==ZARC_FULL && f.q.high_water==3);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[0]==11);
+    assert(send(&f,1,2,3,10,13,false)==ZARC_OK);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[1]==12);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[2]==13);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[3]==41 && !f.q.count);
+    assert(send(&f,1,2,5,10,15,false)==ZARC_UNKNOWN);
+    assert(send(&f,1,2,4,10,14,true)==ZARC_UNKNOWN);
+    assert(send(&f,1,2,5,10,15,true)==ZARC_OK && f.events[4]==15);
+    assert(send(&f,1,2,6,10,16,false)==ZARC_OK); f.clock=21;
+    assert(zarc_native_run_next(&f.q)==ZARC_EXPIRED && f.q.expired==1);
+    assert(send(&f,1,2,7,21,17,false)==ZARC_UNKNOWN);
+    assert(send(&f,1,2,6,21,16,true)==ZARC_UNKNOWN);
+    assert(send(&f,1,2,7,21,17,true)==ZARC_OK);
+    assert(zarc_native_pause(&f.app,3)==ZARC_OK); f.bad=2;
+    assert(send(&f,1,2,8,21,18,false)==ZARC_OK);
+    assert(zarc_native_run_next(&f.q)==ZARC_UNAVAILABLE);
+    assert(f.app.running && !f.app.faulted && !zarc_ready(&f.app.logical));
+    enum zarc_state state;
+    assert(zarc_native_discover(&f.app,3,1,&state)==ZARC_OK && state==ZARC_FAULT);
+    assert(f.log[5]==13 && f.log[6]==12);
+    assert(zarc_native_resume(&f.app,3)==ZARC_INVALID);
+    assert(zarc_native_access(&f.app,2,1,0)==ZARC_DENIED);
+    assert(send(&f,4,5,2,21,42,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(f.events[f.n-1]==42);
+    assert(send(&f,4,5,3,21,43,false)==ZARC_OK); zarc_native_queue_cancel(&f.q);
+    assert(!f.q.count && f.q.cancelled==1 && send(&f,4,5,4,21,44,false)==ZARC_UNKNOWN);
+    assert(zarc_native_stop(&f.app)==ZARC_OK && f.app.epoch==2); f.bad=0;
+    assert(zarc_native_start(&f.app)==ZARC_OK && send(&f,1,2,1,21,11,false)==ZARC_OK);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK); assert(zarc_native_stop(&f.app)==ZARC_OK);
+    setup(&f,a); f.stop_bad=3;
+    assert(zarc_native_stop(&f.app)==ZARC_UNAVAILABLE);
+    assert(f.app.started && f.app.faulted);
+    /* Stop failure at 3 must retain 2 and 1 until retry. */
+    assert(f.used==8 && f.log[5]==15 && f.log[6]==14 && f.log[7]==13);
+    f.stop_bad=0;
+    assert(zarc_native_stop(&f.app)==ZARC_OK && !f.app.started);
+    assert(f.log[8]==13 && f.log[9]==12 && f.log[10]==11);
+    setup(&f,a);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+    const struct zarc_native_lifecycle_policy invalid={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    struct zarc_native_transition_report startup={0}; f.slow_start=2;
+    assert(zarc_native_start_checked(&f.app,&invalid,&startup)==ZARC_INVALID && !startup.count);
+    assert(zarc_native_start_checked(&f.app,&policy,&startup)==ZARC_UNAVAILABLE);
+    assert(startup.count==4 && startup.records[0].service==1 && startup.records[0].result==ZARC_OK);
+    assert(startup.records[1].service==2 && startup.records[1].result==ZARC_EXPIRED &&
+           startup.records[1].callback_succeeded && startup.records[1].timing_valid);
+    assert(!f.app.started && f.app.faulted && zarc_native_stop(&f.app)==ZARC_OK);
+    f.slow_start=0; assert(zarc_native_start_checked(&f.app,&policy,&startup)==ZARC_OK);
+    struct zarc_native_request_link link={0}; struct zarc_native_request_outcome result={0};
+    assert(zarc_native_request_open(&link,&f.app,7,11,1,2,1,&a[1],request_handler)==ZARC_DENIED);
+    assert(zarc_native_request_open(&link,&f.app,7,11,1,2,0,&a[1],request_handler)==ZARC_OK);
+    struct zarc_request request={1,1,42,0,7,1,f.clock+10,11}; uint8_t wire[ZARC_WIRE_SIZE];
+    assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    unsigned n=f.n;
+    assert(zarc_native_request_invoke(&link,12,true,wire,sizeof wire,&result)==ZARC_DENIED && f.n==n);
+    assert(zarc_native_request_invoke(&link,11,false,wire,sizeof wire,&result)==ZARC_DENIED && f.n==n);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_OK && f.n==n+1 && result.handler_status==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_OK && f.n==n+1);
+    request.value=43; assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_CONFLICT && f.n==n+1);
+    request.id=2; request.valid_until_ms=f.clock-1; assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_EXPIRED && f.n==n+1);
+    request.valid_until_ms=f.clock+10; assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK); f.bad=2;
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_UNKNOWN && f.n==n+2 && result.handler_status==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_EXPIRED && f.n==n+2);
+    result.retained=false;
+    assert(zarc_native_request_outcome_read(&link,11,true,7,1,&result)==ZARC_UNKNOWN && !result.retained);
+    assert(zarc_native_request_outcome_read(&link,12,true,7,2,&result)==ZARC_DENIED);
+    assert(zarc_native_request_outcome_read(&link,11,true,7,2,&result)==ZARC_UNKNOWN && result.retained && result.id==2);
+    assert(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
+    assert(zarc_native_request_outcome_read(&link,11,true,7,2,&result)==ZARC_UNAVAILABLE);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_UNAVAILABLE);
+    zarc_native_request_close(&link);
+    assert(zarc_native_request_open(&link,&f.app,7,11,1,2,0,&a[1],request_handler)==ZARC_CONFLICT);
+    assert(zarc_native_request_open(&link,&f.app,8,11,1,2,0,&a[1],request_handler)==ZARC_OK);
+    zarc_native_request_close(&link); assert(zarc_native_stop(&f.app)==ZARC_OK);
+    printf("native queue: bounded ordering, saturation/retry, gap/snapshot, expiry, scoped failure, cancellation, epoch recovery, teardown retry PASS; storage=%zu\n",sizeof f.q);
+    return 0;
+}
