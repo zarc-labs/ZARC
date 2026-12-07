@@ -86,9 +86,11 @@ ZTEST(rt014,test_core_service_with_bulk_backpressure)
     zassert_equal(zarc_reserved_receive(&dispatch,ZARC_RESERVED_CORE,&packet,K_SECONDS(1)),ZARC_OK);
     zassert_equal(packet.sequence,77);
     zassert_equal(packet.bytes[0],42);
+    /* A higher-priority receiver may wake before publish returns. Join
+     * the worker before reading its completion result. */
+    zassert_equal(k_thread_join(&core_worker,K_SECONDS(1)),0);
     zassert_equal(core_send,ZARC_OK);
     zassert_equal(k_msgq_num_used_get(&bulk_out),1);
-    zassert_equal(k_thread_join(&core_worker,K_SECONDS(1)),0);
     k_sem_give(&bulk_continue);
     k_sem_give(&bulk_finish);
     zassert_equal(k_thread_join(&bulk_worker,K_SECONDS(1)),0);
