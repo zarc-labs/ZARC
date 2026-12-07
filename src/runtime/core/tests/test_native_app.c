@@ -172,6 +172,7 @@ static void test_checked_failed_cleanup(void) {
 }
 
 extern int zarc_native_cpp_regression(void);
+int zarc_native_queue_test(void);
 int main(void) {
     assert(zarc_native_cpp_regression()==0);
     test_checked_lifecycle();
@@ -221,5 +222,5 @@ int main(void) {
     assert(zarc_native_register(&failed,&one)==ZARC_OK && zarc_native_register(&failed,&two)==ZARC_OK);
     assert(zarc_native_compose(&failed)==ZARC_OK && zarc_native_start(&failed)==ZARC_UNAVAILABLE);
     assert(failed.faulted && !failed.started && !failed.running && zarc_native_stop(&failed)==ZARC_OK);
-    return 0;
+    return zarc_native_queue_test();
 }

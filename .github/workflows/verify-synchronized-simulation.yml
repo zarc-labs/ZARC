@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'simulation/providers/lockstep/**'
+      - 'simulation/providers/runtime-lockstep/**'
+      - 'simulation/providers/runtime-qemu/**'
+      - 'src/runtime/core/**'
       - 'simulation/renode/peripherals/silkit/**'
       - 'src/engineering/simulation/synchronized_data.py'
       - 'tests/simulation/test_synchronized_data.py'

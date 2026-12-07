@@ -277,7 +277,7 @@ enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_
     if (i<0 || (r->busy && r->active!=id) || !zarc_owns(&r->logical,(uint8_t)i,resource)) return reject(r,ZARC_DENIED);
     return r->resource(r->platform,resource,value)?reject(r,ZARC_UNAVAILABLE):ZARC_OK;
 }
-static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct lifecycle *c)
+static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct lifecycle *c,bool snapshot)
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     if (r->busy) return reject(r,ZARC_CONFLICT);
@@ -291,7 +291,9 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     struct zarc_native_observation o={0}; enum zarc_result result=zarc_native_observation_decode(p,n,&o);
     if (result!=ZARC_OK) return reject(r,result);
     if (strcmp(o.producer,r->app[s].producer)) return reject(r,ZARC_DENIED);
-    if (o.epoch!=r->epoch || r->generation[s]==UINT32_MAX || o.generation!=r->generation[s]+1) return reject(r,ZARC_UNKNOWN);
+    if (o.epoch!=r->epoch || !o.generation ||
+        (snapshot ? o.generation<r->generation[s] :
+         (r->generation[s]==UINT32_MAX || o.generation!=r->generation[s]+1))) return reject(r,ZARC_UNKNOWN);
     uint32_t now=r->clock_ms(r->platform);
     if (o.tick>now) return reject(r,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) return reject(r,ZARC_EXPIRED);
@@ -306,10 +308,15 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
 }
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
 {
-    return dispatch(r,source,destination,resource,p,n,NULL);
+    return dispatch(r,source,destination,resource,p,n,NULL,false);
 }
 enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report)
 {
     const struct lifecycle c={policy,report}; enum zarc_result result=prepare(r,&c);
-    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c):result;
+    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,false):result;
+}
+enum zarc_result zarc_native_dispatch_snapshot_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report)
+{
+    const struct lifecycle c={policy,report}; enum zarc_result result=prepare(r,&c);
+    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,true):result;
 }
