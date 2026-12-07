@@ -1,0 +1,5 @@
+# ZARC-CON-013 — selected serialized transport budget evaluator
+
+The evaluator reconciles one serialized communication line and one serialized processing resource over a pinned observation window. The caller supplies measured total on-wire bits (including overhead and retransmissions), processing occupancy time, queue high-water mark, independent offered-request count, and per-request outcome and latency bounds. Exact rational utilization and uncertainty are preserved; duplicate and out-of-scope ordinals are refused, missing or unknown completion is unavailable, and a lost request fails the selected scope.
+
+The plan digest, source revision and evidence digest identify the declared capture; they do not prove the instrument or provenance. The synthetic regression fixtures verify the arithmetic and completeness gates only. Actual transport adapter instrumentation, authenticated raw capture reconciliation, calibrated clocks, selected physical/virtual workloads, and approved allocations remain open. No acceptance or hardware qualification is implied.

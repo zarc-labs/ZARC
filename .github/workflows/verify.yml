@@ -10,6 +10,26 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  aosp-vhal-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify selected Android 14 power declarations
+        run: |
+          set -euo pipefail
+          mkdir -p build/aosp-vhal-evidence
+          git clone --depth 1 --branch android-14.0.0_r11 --no-tags https://android.googlesource.com/platform/hardware/interfaces "$RUNNER_TEMP/aosp-vhal"
+          python3 -m unittest -v tests.platform.test_vhal_release tests.platform.test_vhal_power tests.platform.test_vhal_backend
+          python3 -m tools.verify_vhal_release "$RUNNER_TEMP/aosp-vhal" | tee build/aosp-vhal-evidence/source-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: aosp-vhal-source-evidence
+          path: build/aosp-vhal-evidence/
+          if-no-files-found: warn
   verify:
     runs-on: ubuntu-24.04
     steps:
@@ -91,7 +111,7 @@ jobs:
           PY
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt
-          python -m tools.generate_implementation_register --out build/coverage/implementation-register
+          python -m tools.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
           python -m tools.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
