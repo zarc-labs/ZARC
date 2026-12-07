@@ -78,4 +78,37 @@ static inline enum zarc_result zarc_buffer_ack(
     s->state = ZARC_BUFFER_FREE;
     return ZARC_OK;
 }
+/* Terminal executor evidence is separate from measured device feedback.
+ * UNKNOWN means storage access ceased but execution outcome is not established.
+ * COMPLETED may follow a cancellation request; that request alone never
+ * implies cancellation succeeded. A ticket does not authenticate the executor. */
+enum zarc_buffer_outcome {
+    ZARC_WORK_COMPLETED, ZARC_WORK_CANCELLED, ZARC_WORK_OUTCOME_UNKNOWN
+};
+struct zarc_buffer_completion {
+    struct zarc_buffer_ticket ticket;
+    enum zarc_buffer_outcome outcome;
+    bool cancellation_requested;
+};
+/* Same synchronized access-cessation precondition as zarc_buffer_ack.
+ * On refusal neither storage nor the caller's completion record is changed.
+ * The record describes executor work only, never a physical effect. */
+static inline enum zarc_result zarc_buffer_ack_outcome(
+    struct zarc_work_buffer_pool *p, struct zarc_buffer_ticket t,
+    enum zarc_buffer_outcome outcome, struct zarc_buffer_completion *out)
+{
+    if (!p || !out || (outcome != ZARC_WORK_COMPLETED &&
+        outcome != ZARC_WORK_CANCELLED && outcome != ZARC_WORK_OUTCOME_UNKNOWN))
+        return ZARC_INVALID;
+    struct zarc_work_buffer_slot *s = zarc_buffer_lookup(p,t);
+    if (!s) return ZARC_UNKNOWN;
+    if (s->state != ZARC_BUFFER_PENDING && s->state != ZARC_BUFFER_CANCEL_PENDING)
+        return ZARC_CONFLICT;
+    bool requested = s->state == ZARC_BUFFER_CANCEL_PENDING;
+    if (outcome == ZARC_WORK_CANCELLED && !requested) return ZARC_CONFLICT;
+    struct zarc_buffer_completion record = {t, outcome, requested};
+    s->state = ZARC_BUFFER_FREE;
+    *out = record;
+    return ZARC_OK;
+}
 #endif

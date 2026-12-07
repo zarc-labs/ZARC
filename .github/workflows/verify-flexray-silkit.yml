@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+name: Verify isolated native FlexRay SIL Kit event path
+on:
+  pull_request:
+    paths:
+      - 'src/runtime/core/bindings/flexray/**'
+      - 'simulation/providers/flexray/**'
+      - '.github/workflows/verify-flexray-silkit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flexray-silkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch existing pinned SIL Kit SDK and execute isolated fixture
+        shell: bash
+        run: |
+          set -euxo pipefail
+          tmp="$(mktemp -d)"
+          registry_pid=""
+          cleanup() {
+            if [ -n "$registry_pid" ]; then kill "$registry_pid" 2>/dev/null || true; fi
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$tmp/silkit.zip"
+          echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $tmp/silkit.zip" | sha256sum -c -
+          unzip -q "$tmp/silkit.zip" -d "$tmp/package"
+          registry="$(find "$tmp/package" -type f -name sil-kit-registry -print -quit)"
+          test -n "$registry"
+          pkg="$(dirname "$(dirname "$registry")")"
+          export LD_LIBRARY_PATH="$pkg/lib:${LD_LIBRARY_PATH:-}"
+          cmake -S simulation/providers/flexray -B "$tmp/build" -DCMAKE_PREFIX_PATH="$pkg" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$tmp/build" --parallel 2
+          "$registry" --listen-uri silkit://127.0.0.1:8501 > "$tmp/registry.log" 2>&1 &
+          registry_pid="$!"
+          sleep 2
+          kill -0 "$registry_pid"
+          timeout 40s "$tmp/build/zarc-flexray-event-probe"
