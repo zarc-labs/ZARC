@@ -19,9 +19,9 @@ def reconcile_records(records, allocation, *, expected_allocation_sha256):
                 or not sources or not all(is_valid_identifier(s) for s in sources)
                 or len(sources) != len(set(sources))):
             raise ValueError("invalid correlation allocation")
-    if not isinstance(records, list) or not 1 <= len(records) <= 16384:
+    if not isinstance(records, list) or len(records) > 16384:
         raise ValueError("invalid record inventory")
-    seen, groups, timestamps = set(), {}, {}
+    seen, groups, timestamps, epochs = set(), {}, {}, {}
     for r in records:
         # Exact allowlist deliberately excludes arbitrary payload and protected fields.
         validate_exact_fields(r, FIELDS)
@@ -36,7 +36,11 @@ def reconcile_records(records, allocation, *, expected_allocation_sha256):
         c, s, e = r["correlation_id"], r["source"], r["epoch"]
         if c not in allocation or s not in allocation[c] or (c, s) in seen:
             raise ValueError("unallocated or duplicate correlation")
-        clock = (s, e, r["build_sha256"], r["configuration_sha256"])
+        clock = (s, e)
+        identity = (r["build_sha256"], r["configuration_sha256"])
+        if clock in epochs and epochs[clock] != identity:
+            raise ValueError("conflicting build or configuration within source epoch")
+        epochs[clock] = identity
         if r["monotonic_timestamp_ms"] < timestamps.get(clock, 0):
             raise ValueError("monotonic clock regressed")
         timestamps[clock] = r["monotonic_timestamp_ms"]
@@ -46,11 +50,13 @@ def reconcile_records(records, allocation, *, expected_allocation_sha256):
     for c, sources in sorted(allocation.items()):
         rows = groups.get(c, [])
         missing = sorted(set(sources) - {r["source"] for r in rows})
+        clock_states = {r["clock_synchronization"] for r in rows}
+        sync = ("UNSYNCHRONIZED" if "UNSYNCHRONIZED" in clock_states else
+                "UNAVAILABLE" if missing or not rows or "UNAVAILABLE" in clock_states else
+                "DECLARED_SYNCHRONIZED")
         result.append({"correlation_id": c, "records": rows, "missing_sources": missing,
                        "complete": not missing,
-                       "clock_synchronization": ("UNAVAILABLE" if not rows or any(
-                           r["clock_synchronization"] != "SYNCHRONIZED" for r in rows)
-                           else "DECLARED_SYNCHRONIZED"),
+                       "clock_synchronization": sync,
                        "distributed_time_order_verified": False})
     return {"allocation_sha256": expected_allocation_sha256, "correlations": result,
             "protected_payload_disclosed": False, "acceptance": "NOT RUN"}
