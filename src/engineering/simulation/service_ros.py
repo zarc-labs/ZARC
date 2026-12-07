@@ -4,8 +4,7 @@ import os
 from time import monotonic
 from uuid import uuid4
 
-from .service_ipc import Client, Registry, encode, decode, integer
-from .service_native import apply
+from .service_ipc import IncarnationClient, IncarnationEndpoint, encode, decode, integer
 
 
 def ros_dependency():
@@ -36,9 +35,13 @@ def node_for(domain):
 
 def serve_ros(domain, service, ready, stop):
     context, node, Exchange, executor = node_for(domain)
-    registry = Registry()
+    endpoint = IncarnationEndpoint()
     def handle(request, response):
-        response.response_json = encode(apply(registry, request.request_json.encode()))[4:].decode()
+        try:
+            result = endpoint.run(decode(request.request_json.encode()))
+        except (ValueError, UnicodeError, RecursionError):
+            result = endpoint.refuse()
+        response.response_json = encode(result)[4:].decode()
         return response
     try:
         binding = node.create_service(Exchange, service, handle)
@@ -53,7 +56,7 @@ def serve_ros(domain, service, ready, stop):
         context.shutdown()
 
 
-class ROSAdapter(Client):
+class ROSAdapter(IncarnationClient):
     def __init__(self, domain, service):
         super().__init__()
         self.context, self.node, self.Exchange, self.executor = node_for(domain)
@@ -66,7 +69,7 @@ class ROSAdapter(Client):
         self.node.destroy_node()
         self.context.shutdown()
 
-    def exchange(self, request):
+    def _exchange(self, request):
         if self.failed:
             raise RuntimeError('ROS session unavailable')
         if not self.binding.wait_for_service(timeout_sec=5):
