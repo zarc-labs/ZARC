@@ -1604,7 +1604,8 @@
         "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals",
         "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
         "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
-        "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact"
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing"
       ]
     },
     {
