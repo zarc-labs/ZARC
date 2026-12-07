@@ -67,17 +67,25 @@ static inline enum zarc_result zarc_resource_bank_configure(struct zarc_resource
 
 /* Reverse-order cleanup. A failed release remains acquired and prevents
  * releasing earlier resources until a deliberate later stop retry. */
-static inline enum zarc_result zarc_resource_bank_release_owned(struct zarc_resource_bank *bank)
+static inline enum zarc_result zarc_resource_bank_stop(struct zarc_resource_bank *bank)
 {
+    if (!bank || !bank->configured) return ZARC_INVALID;
+    if (bank->busy) return ZARC_CONFLICT;
+    bank->running=false;
+    bank->busy=true;
     for (unsigned index=ZARC_MAX_RESOURCES;index>0;--index) {
         const uint8_t id=(uint8_t)(index-1);
         const uint16_t bit=zarc_resource_bit(id);
         if (!(bank->acquired&bit)) continue;
         struct zarc_resource_provider *p=&bank->providers[id];
-        if (p->release(p->context)!=0) return ZARC_UNAVAILABLE;
+        if (p->release(p->context)!=0) {
+            bank->busy=false;
+            return ZARC_UNAVAILABLE;
+        }
         bank->acquired&=(uint16_t)~bit;
     }
     bank->unavailable=0;
+    bank->busy=false;
     return ZARC_OK;
 }
 
@@ -93,25 +101,14 @@ static inline enum zarc_result zarc_resource_bank_start(struct zarc_resource_ban
         struct zarc_resource_provider *p=&bank->providers[id];
         bank->acquired|=bit; /* The attempt may acquire resources before failing. */
         if (p->acquire(p->context)!=0) {
-            (void)zarc_resource_bank_release_owned(bank);
             bank->busy=false;
+            (void)zarc_resource_bank_stop(bank);
             return ZARC_UNAVAILABLE;
         }
     }
     bank->running=true;
     bank->busy=false;
     return ZARC_OK;
-}
-
-static inline enum zarc_result zarc_resource_bank_stop(struct zarc_resource_bank *bank)
-{
-    if (!bank || !bank->configured) return ZARC_INVALID;
-    if (bank->busy) return ZARC_CONFLICT;
-    bank->running=false;
-    bank->busy=true;
-    const enum zarc_result result=zarc_resource_bank_release_owned(bank);
-    bank->busy=false;
-    return result;
 }
 
 /* Trusted broker entry, not an alternative to zarc_native_access.
