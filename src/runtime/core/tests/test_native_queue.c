@@ -63,6 +63,65 @@ static void setup_mode(struct fixture *f,struct actor *a,bool fanout) {
     assert(zarc_native_start_checked(&f->app,&policy,&f->report)==ZARC_OK);
 }
 static void setup(struct fixture *f,struct actor *a) { setup_mode(f,a,false); }
+static const struct zarc_native_route_occupancy *occupancy(const struct zarc_native_queue_metrics *m,unsigned s,unsigned d) {
+    for (uint8_t i=0;i<m->route_count;++i)
+        if (m->routes[i].source==s && m->routes[i].destination==d) return &m->routes[i];
+    assert(false);
+    return NULL;
+}
+static void test_occupancy_metrics(void) {
+    struct fixture f; struct actor a[5]; setup_mode(&f,a,true);
+    struct zarc_native_queue_metrics m={0};
+    assert(zarc_native_queue_metrics_read(&f.q,NULL)==ZARC_INVALID);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK);
+    assert(m.epoch==1 && m.capacity==4 && !m.pending && !m.epoch_peak && m.route_count==3);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
+    assert(send(&f,1,3,1,10,31,true)==ZARC_OK);
+    assert(send(&f,4,5,1,10,41,true)==ZARC_OK);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_OK);
+    assert(send(&f,1,2,3,10,13,false)==ZARC_OK);
+    assert(send(&f,1,3,2,10,32,false)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK);
+    assert(m.pending==3 && m.epoch_peak==3 && m.lifetime_peak==3);
+    const struct zarc_native_route_occupancy *r=occupancy(&m,1,2);
+    assert(r->capacity==2 && r->pending==2 && r->epoch_peak==2 && r->lifetime_peak==2);
+    r=occupancy(&m,1,3);
+    assert(r->capacity==1 && r->pending==1 && r->epoch_peak==1);
+    r=occupancy(&m,4,5);
+    assert(r->capacity==1 && !r->pending && !r->epoch_peak);
+    assert(send(&f,1,2,4,10,14,false)==ZARC_FULL);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK);
+    assert(m.pending==1 && m.epoch_peak==3 && m.cancelled==2 && m.dropped==1 && m.refused==1);
+    r=occupancy(&m,1,2);
+    assert(!r->pending && r->epoch_peak==2);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK && !m.pending && m.epoch_peak==3);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+    m.epoch=99;
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_UNAVAILABLE && m.epoch==99);
+    assert(zarc_native_queue_reset(&f.q)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK);
+    assert(m.epoch==2 && !m.epoch_peak && m.lifetime_peak==3 && m.dropped==1);
+    r=occupancy(&m,1,2);
+    assert(!r->epoch_peak && r->lifetime_peak==2);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK && m.epoch_peak==1 && m.lifetime_peak==3);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+
+    setup(&f,a);
+    assert(send(&f,1,2,1,10,11,false)==ZARC_OK);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK && m.epoch_peak==2);
+    assert(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_UNAVAILABLE);
+    assert(send(&f,1,2,1,10,11,false)==ZARC_OK);
+    assert(zarc_native_queue_metrics_read(&f.q,&m)==ZARC_OK);
+    assert(m.epoch==2 && m.pending==1 && m.epoch_peak==1 && m.lifetime_peak==2 && m.cancelled==2);
+    r=occupancy(&m,1,2);
+    assert(r->pending==1 && r->epoch_peak==1 && r->lifetime_peak==2);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+}
 static void test_reserved_fanout(void) {
     struct fixture f; struct actor a[5]; setup_mode(&f,a,true);
     assert(send(&f,1,2,1,10,11,false)==ZARC_UNKNOWN && !f.n);
@@ -120,6 +179,7 @@ static void test_unavailable_quality(void) {
     assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
 int zarc_native_queue_test(void) {
+    test_occupancy_metrics();
     test_reserved_fanout();
     test_unavailable_quality();
     struct fixture f; struct actor a[5]; setup(&f,a);
