@@ -7,14 +7,7 @@ from importlib.metadata import version
 import json
 from urllib.parse import quote
 
-from .service_ipc import Client, Registry, MAX_FRAME, decode, encode, integer, name
-
-
-def run(registry, request):
-    try:
-        return {'ok': True, **registry.run(request)}
-    except (ValueError, UnicodeError, RecursionError):
-        return {'ok': False, 'error': 'request refused'}
+from .service_ipc import IncarnationClient, IncarnationEndpoint, MAX_FRAME, decode, encode, integer, name
 
 
 def route(method, path):
@@ -48,9 +41,9 @@ def route(method, path):
 
 
 class ServiceHTTP(HTTPServer):
-    def __init__(self):
-        self.registry = Registry()
-        super().__init__(('127.0.0.1', 0), Handler)
+    def __init__(self, port=0):
+        self.endpoint = IncarnationEndpoint()
+        super().__init__(('127.0.0.1', port), Handler)
 
     def get_request(self):
         conn, address = super().get_request()
@@ -101,20 +94,26 @@ class Handler(BaseHTTPRequestHandler):
                 if len(epochs) != 1 or not epochs[0].isascii() or not epochs[0].isdigit() or len(epochs[0]) > 16:
                     raise ValueError('epoch')
                 epoch = integer(int(epochs[0]), 1)
-            if set(req) & ({'wire', 'op', 'epoch'} | set(fields)):
+            identities = self.headers.get_all('X-ZARC-Incarnation', [])
+            if identities and (len(identities) != 1 or len(identities[0]) != 32
+                    or any(ch not in '0123456789abcdef' for ch in identities[0])):
+                raise ValueError('incarnation')
+            identity = identities[0] if identities else None
+            if set(req) & ({'wire', 'op', 'epoch', 'incarnation'} | set(fields)):
                 raise ValueError('conflicting route field')
-            result = run(self.server.registry, {**req, **fields, 'wire': 1, 'op': op, 'epoch': epoch})
+            result = self.server.endpoint.run({**req, **fields, 'wire': 1, 'op': op,
+                                               'epoch': epoch, 'incarnation': identity})
             self.reply(result, 200 if result['ok'] else 400, sse and result['ok'])
         except LookupError:
-            self.reply({'ok': False, 'error': 'unknown route'}, 404)
+            self.reply({**self.server.endpoint.refuse(), 'error': 'unknown route'}, 404)
         except (ValueError, UnicodeError, RecursionError):
-            self.reply({'ok': False, 'error': 'request refused'}, 400)
+            self.reply(self.server.endpoint.refuse(), 400)
 
     do_GET = do_POST = do_DELETE = dispatch
 
 
-def serve_http(ready, stop):
-    with ServiceHTTP() as server:
+def serve_http(ready, stop, port=0):
+    with ServiceHTTP(port) as server:
         server.timeout = 0.1
         ready.send(server.server_port)
         ready.close()
@@ -124,13 +123,14 @@ def serve_http(ready, stop):
             server.handle_request()
 
 
-class HTTPAdapter(Client):
+class HTTPAdapter(IncarnationClient):
     def __init__(self, port):
         super().__init__()
         self.port = integer(port, 1, 65535)
 
-    def exchange(self, request):
+    def _exchange(self, request):
         fields = dict(request)
+        identity = fields.pop('incarnation')
         op, epoch = fields.pop('op'), fields.pop('epoch')
         fields.pop('wire')
         fixed = {'hello': ('GET', '/v1/session'), 'discover': ('GET', '/v1/services'),
@@ -155,6 +155,8 @@ class HTTPAdapter(Client):
         else:
             raise ValueError('unknown operation')
         headers = {} if epoch is None else {'X-ZARC-Epoch': str(epoch)}
+        if identity is not None:
+            headers['X-ZARC-Incarnation'] = identity
         if method == 'POST':
             headers['Content-Type'] = 'application/json'
         elif fields:
@@ -176,9 +178,9 @@ def ws_dependencies():
     return serve, connect
 
 
-def serve_ws(ready, stop):
+def serve_ws(ready, stop, port=0):
     serve, _ = ws_dependencies()
-    registry = Registry()
+    endpoint = IncarnationEndpoint()
     async def main():
         active = 0
         async def handler(ws):
@@ -192,13 +194,13 @@ def serve_ws(ready, stop):
                 try:
                     if not isinstance(request, str):
                         raise ValueError('text required')
-                    result = run(registry, decode(request.encode()))
+                    result = endpoint.run(decode(request.encode()))
                 except (ValueError, UnicodeError, RecursionError):
-                    result = {'ok': False, 'error': 'request refused'}
+                    result = endpoint.refuse()
                 await asyncio.wait_for(ws.send(encode(result)[4:].decode()), 2)
             finally:
                 active -= 1
-        async with serve(handler, '127.0.0.1', 0, max_size=MAX_FRAME, max_queue=1,
+        async with serve(handler, '127.0.0.1', port, max_size=MAX_FRAME, max_queue=1,
                          compression=None, open_timeout=2, close_timeout=1, ping_interval=None) as server:
             ready.send(server.sockets[0].getsockname()[1])
             ready.close()
@@ -209,12 +211,12 @@ def serve_ws(ready, stop):
     asyncio.run(main())
 
 
-class WebSocketAdapter(Client):
+class WebSocketAdapter(IncarnationClient):
     def __init__(self, port):
         super().__init__()
         self.port = integer(port, 1, 65535)
 
-    def exchange(self, request):
+    def _exchange(self, request):
         _, connect = ws_dependencies()
         with connect(f'ws://127.0.0.1:{self.port}', max_size=MAX_FRAME, max_queue=1,
                      compression=None, open_timeout=2, close_timeout=1, proxy=None) as ws:

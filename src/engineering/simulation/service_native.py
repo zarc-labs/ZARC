@@ -9,7 +9,7 @@ from threading import Lock
 from time import monotonic, sleep
 from uuid import uuid4
 
-from .service_ipc import Client, Registry, MAX_FRAME, decode, encode, integer
+from .service_ipc import IncarnationClient, IncarnationEndpoint, MAX_FRAME, decode, encode, integer
 
 PINS = {'cyclonedds': '11.0.1', 'eclipse-zenoh': '1.6.2', 'aioquic': '1.3.0'}
 
@@ -20,9 +20,16 @@ def require(package):
 
 
 def apply(registry, payload):
+    # Retain the existing Registry helper for the ROS fixture until its
+    # separately reviewed protocol update; native endpoints require identity.
     try:
-        return {'ok': True, **registry.run(decode(payload))}
+        request = decode(payload)
+        if isinstance(registry, IncarnationEndpoint):
+            return registry.run(request)
+        return {'ok': True, **registry.run(request)}
     except (ValueError, UnicodeError, RecursionError):
+        if isinstance(registry, IncarnationEndpoint):
+            return registry.refuse()
         return {'ok': False, 'error': 'request refused'}
 
 
@@ -72,7 +79,7 @@ def dds_wait_writer(writer):
 def serve_dds(domain, namespace, ready, stop):
     entities = dds_entities(domain, namespace, True)
     reader, writer, message = entities[-3:]
-    registry = Registry()
+    registry = IncarnationEndpoint()
     ready.set()
     deadline = monotonic() + 45
     for _ in range(1000):
@@ -87,12 +94,12 @@ def serve_dds(domain, namespace, ready, stop):
         sleep(.02)
 
 
-class DDSAdapter(Client):
+class DDSAdapter(IncarnationClient):
     def __init__(self, domain, namespace):
         super().__init__()
         self.entities = dds_entities(domain, namespace, False)
 
-    def exchange(self, request):
+    def _exchange(self, request):
         reader, writer, message = self.entities[-3:]
         dds_wait_writer(writer)
         correlation = uuid4().hex
@@ -121,11 +128,11 @@ def zenoh_config(port, provider):
 
 def serve_zenoh(port, key, ready, stop):
     zenoh, config = zenoh_config(port, True)
-    registry = Registry()
+    registry = IncarnationEndpoint()
     guard = Lock()
     def handle(query):
         if not guard.acquire(blocking=False):
-            result = {'ok': False, 'error': 'busy'}
+            result = {**registry.refuse(), 'error': 'busy'}
         else:
             try:
                 result = apply(registry, query.payload.to_bytes() if query.payload is not None else b'')
@@ -141,7 +148,7 @@ def serve_zenoh(port, key, ready, stop):
             queryable.undeclare()
 
 
-class ZenohAdapter(Client):
+class ZenohAdapter(IncarnationClient):
     def __init__(self, port, key):
         super().__init__()
         self.zenoh, config = zenoh_config(port, False)
@@ -151,7 +158,7 @@ class ZenohAdapter(Client):
     def close(self):
         self.session.close()
 
-    def exchange(self, request):
+    def _exchange(self, request):
         replies = self.session.get(self.key, payload=encode(request)[4:], timeout=3.0)
         result = None
         for reply in replies:
@@ -182,7 +189,7 @@ def serve_quic(port, certificate, key, ready, stop):
     require('aioquic')
     from aioquic.asyncio import serve
     from aioquic.quic.configuration import QuicConfiguration
-    registry = Registry()
+    registry = IncarnationEndpoint()
     async def main():
         tasks = set()
         config = QuicConfiguration(is_client=False, alpn_protocols=ALPN,
@@ -218,13 +225,13 @@ def serve_quic(port, certificate, key, ready, stop):
     asyncio.run(main())
 
 
-class QUICAdapter(Client):
+class QUICAdapter(IncarnationClient):
     def __init__(self, port, certificate):
         super().__init__()
         self.port = integer(port, 1, 65535)
         self.certificate = certificate
 
-    def exchange(self, request):
+    def _exchange(self, request):
         require('aioquic')
         from aioquic.asyncio import connect
         from aioquic.quic.configuration import QuicConfiguration

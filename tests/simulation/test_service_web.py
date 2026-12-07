@@ -9,11 +9,11 @@ from engineering.simulation.service_web import HTTPAdapter, WebSocketAdapter, se
 
 
 @contextmanager
-def endpoint(target):
+def endpoint(target, port=0):
     ctx = mp.get_context('spawn')
     ready, send = ctx.Pipe(duplex=False)
     stop = ctx.Event()
-    proc = ctx.Process(target=target, args=(send, stop))
+    proc = ctx.Process(target=target, args=(send, stop, port))
     proc.start()
     send.close()
     try:
@@ -64,7 +64,7 @@ class ServiceWeb(unittest.TestCase):
             self.assertTrue(client.request('publish', **spec, value=17)['ok'])
             conn = HTTPConnection('127.0.0.1', port, timeout=3)
             try:
-                conn.request('GET', f'/v1/subscriptions/{sub}/events', headers={'X-ZARC-Epoch': '2'})
+                conn.request('GET', f'/v1/subscriptions/{sub}/events', headers={'X-ZARC-Epoch': '2', 'X-ZARC-Incarnation': client.incarnation})
                 response = conn.getresponse()
                 self.assertEqual(response.status, 200)
                 self.assertEqual(response.getheader('Content-Type'), 'text/event-stream')
@@ -78,6 +78,23 @@ class ServiceWeb(unittest.TestCase):
             finally:
                 conn.close()
 
+    def restart(self, target, adapter):
+        with endpoint(target) as port:
+            client = adapter(port)
+            before = client.reconnect()['incarnation']
+        with endpoint(target, port) as actual:
+            self.assertEqual(port, actual)
+            self.assertFalse(client.request('reset')['ok'])
+            self.assertIsNone(client.epoch)
+            with self.assertRaises(RuntimeError):
+                client.request('discover')
+            self.assertNotEqual(client.reconnect()['incarnation'], before)
+            self.assertEqual(client.epoch, 1)
+            self.assertEqual(client.request('reset')['stamp']['epoch'], 2)
+
+    def test_http_restart(self):
+        self.restart(serve_http, HTTPAdapter)
+
     def test_websocket(self):
         try:
             ws_dependencies()
@@ -85,6 +102,7 @@ class ServiceWeb(unittest.TestCase):
             self.skipTest(str(exc))
         with endpoint(serve_ws) as port:
             self.lifecycle(WebSocketAdapter, port)
+        self.restart(serve_ws, WebSocketAdapter)
 
 
 if __name__ == '__main__':
