@@ -1,4 +1,6 @@
 import unittest
+import hashlib
+import json
 
 from engineering.platform.interoperability import Binding, ECOSYSTEMS, FieldMapping, FixtureAdapter
 
@@ -74,6 +76,67 @@ class InteroperabilityTests(unittest.TestCase):
                                          (FieldMapping("a", "A", "m", False),)))
         adapter.connect(version="local-1", configuration="fixture", authority="observer")
         self.assertEqual(self.read(adapter, {})["report"]["aggregate"], "BLOCKED")
+
+
+    def dimension_manifest(self):
+        def row(verdict, applicability="APPLICABLE"):
+            return {"applicability": applicability, "verdict": verdict,
+                    "evidence_id": "a" * 64, "reason": "Versioned fixture comparison"}
+        return {"schema": "zarc.compatibility-evidence/1", "ecosystem": "AUTOSAR Classic",
+                "binding_version": "local-1", "configuration": "fixture",
+                "dimensions": {"tooling": row("PASS"), "source": row("PASS"),
+                               "binary": row("FAIL"), "target_behavior": row("NOT RUN")}}
+
+    def read_dimensions(self, manifest, records=None, pin=None):
+        digest = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":"),
+                                           allow_nan=False).encode("utf-8")).hexdigest()
+        return self.make_adapter().import_observation(
+            self.observation() if records is None else records,
+            authority="observer", timestamp_ns=42, dimension_evidence=manifest,
+            evidence_sha256=digest if pin is None else pin)["report"]
+
+    def test_compatible_data_incompatible_runtime_distinct_evidence(self):
+        report = self.read_dimensions(self.dimension_manifest())
+        self.assertEqual(report["verdicts"], {"data_semantics": "PASS", "tooling": "PASS",
+                                             "source": "PASS", "binary": "FAIL",
+                                             "target_behavior": "NOT RUN"})
+        self.assertEqual(report["aggregate"], "FAIL")
+        self.assertEqual(report["dimensions"]["binary"]["evidence_id"], "a" * 64)
+        self.assertEqual(report["dimensions"]["binary"]["configuration"], "fixture")
+        self.assertEqual(report["dimensions"]["binary"]["origin"], "PINNED SUPPLIED RECORD")
+        self.assertEqual(report["independent_peer"], "NOT RUN")
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_dimension_aggregate_and_applicability(self):
+        manifest = self.dimension_manifest()
+        manifest["dimensions"]["binary"]["verdict"] = "PASS"
+        self.assertEqual(self.read_dimensions(manifest)["aggregate"], "NOT RUN")
+        manifest["dimensions"]["target_behavior"]["verdict"] = "PASS"
+        self.assertEqual(self.read_dimensions(manifest)["aggregate"], "PASS")
+        records = {**self.observation(), "unmapped": 1}
+        self.assertEqual(self.read_dimensions(manifest, records)["aggregate"], "BLOCKED")
+        manifest["dimensions"]["target_behavior"].update(
+            applicability="NOT_APPLICABLE", verdict="NOT APPLICABLE")
+        self.assertEqual(self.read_dimensions(manifest)["aggregate"], "PASS")
+        manifest["dimensions"]["target_behavior"].update(
+            applicability="UNRESOLVED", verdict="BLOCKED")
+        self.assertEqual(self.read_dimensions(manifest)["aggregate"], "BLOCKED")
+        del manifest["dimensions"]["target_behavior"]
+        self.assertEqual(self.read_dimensions(manifest)["aggregate"], "NOT RUN")
+
+    def test_dimension_evidence_refuses_invalid_scope_identity_and_override(self):
+        manifest = self.dimension_manifest()
+        with self.assertRaises(ValueError):
+            self.read_dimensions(manifest, pin="0" * 64)
+        with self.assertRaises(ValueError):
+            self.read_dimensions({**manifest, "configuration": "other"})
+        manifest["dimensions"]["data_semantics"] = manifest["dimensions"]["binary"]
+        with self.assertRaises(ValueError):
+            self.read_dimensions(manifest)
+        del manifest["dimensions"]["data_semantics"]
+        manifest["dimensions"]["binary"].update(applicability="UNRESOLVED", verdict="PASS")
+        with self.assertRaises(ValueError):
+            self.read_dimensions(manifest)
 
 
 if __name__ == "__main__":
