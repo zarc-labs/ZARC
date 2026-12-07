@@ -55,9 +55,37 @@ int zarc_verify_vectors(void) {
 #ifdef ZARC_HOST
 int main(void) { return zarc_verify_vectors(); }
 #else
-/* No device access; remain stopped at the explicit result variables. */
+/* The optional QEMU fixture uses only WRITE0 and EXIT_EXTENDED semihosting. */
+#ifdef ZARC_QEMU
+static void semihost(unsigned op, const void *arg) {
+#if defined(__arm__)
+    register unsigned operation __asm__("r0") = op;
+    register const void *parameter __asm__("r1") = arg;
+    __asm__ volatile ("bkpt 0xab" : "+r"(operation) : "r"(parameter) : "memory");
+#elif defined(__riscv)
+    register unsigned operation __asm__("a0") = op;
+    register const void *parameter __asm__("a1") = arg;
+    __asm__ volatile (".balign 16\n\tslli x0,x0,0x1f\n\tebreak\n\tsrai x0,x0,7"
+                      : "+r"(operation) : "r"(parameter) : "memory");
+#else
+#error Unsupported semihost target
+#endif
+}
+#endif
 void target_main(void) {
-    (void)zarc_verify_vectors();
+    int result = zarc_verify_vectors();
+#ifdef ZARC_QEMU
+    unsigned status[2] = {0x20026, 1};
+    if (!result && zarc_vector_result == 1 && zarc_vectors_checked == 504) {
+        semihost(4, "ZARC TARGET VECTOR MATCH 504\n");
+        status[1] = 0;
+    } else {
+        semihost(4, "ZARC TARGET VECTOR MISMATCH\n");
+    }
+    semihost(0x20, status);
+#else
+    (void)result;
+#endif
     for (;;) { __asm__ volatile ("" ::: "memory"); }
 }
 #endif

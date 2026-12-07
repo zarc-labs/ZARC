@@ -67,9 +67,11 @@ def elf_identity(raw, machine):
     return {"elf_machine":actual,"entry":entry,"sha256":sha256(raw).hexdigest(),"bytes":len(raw)}
 
 
-def build_targets(output):
+def build_targets(output, *, qemu=False):
     """Produce inspectable ELF images and execute a host vector oracle, fail closed."""
     output=Path(output).resolve()
+    if type(qemu) is not bool:
+        raise ValueError("qemu build selection must be boolean")
     if output.exists():
         raise ValueError("output must be new")
     clang=shutil.which("clang")
@@ -105,7 +107,7 @@ SECTIONS {{
  /DISCARD/ : {{ *(.ARM.exidx*) *(.comment*) }}
 }}\n''')
             target=output/(name+".elf")
-            subprocess.run([str(clang),*flags,*common,"-ffreestanding","-fno-builtin","-nostdlib","-fuse-ld=lld",
+            subprocess.run([str(clang),*flags,*common,*( ["-DZARC_QEMU"] if qemu else [] ),"-ffreestanding","-fno-builtin","-nostdlib","-fuse-ld=lld",
                             "-Wl,-T,"+str(root/"target.ld"),str(root/"start.S"),str(root/"vectors.c"),"-o",str(target)],check=True,timeout=30)
             result[name]=elf_identity(target.read_bytes(),machine)
     if sha256(clang.read_bytes()).hexdigest()!=compiler_hash:
@@ -113,7 +115,7 @@ SECTIONS {{
     record={"schema":"zarc.reference-target-build/1","source_sha256":sha256(source).hexdigest(),
             "vector_sha256":sha256(header).hexdigest(),"reference_sha256":reference,"vector_count":count,
             "compiler_sha256":compiler_hash,"compiler_version":subprocess.check_output([str(clang),"--version"],timeout=10).decode().splitlines()[0],
-            "host_vector_execution":"PASS","targets":result,"target_execution":"NOT RUN",
+            "host_vector_execution":"PASS","qemu_semihosting":qemu,"targets":result,"target_execution":"NOT RUN",
             "physical_correlation":"NOT RUN","acceptance":"NOT RUN","conformance":"C0"}
     return {"record":record,"record_sha256":fingerprint(record)}
 
