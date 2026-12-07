@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.local_build_identity import collect_built_identity
-from tests.platform.test_configuration_identity import ConfigurationIdentityTests
+from tests.platform import test_configuration_identity
 
 
 class LocalBuildIdentityTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class LocalBuildIdentityTests(unittest.TestCase):
         self.assertEqual(record["components"]["extra"], hashlib.sha256(b"extra").hexdigest())
 
     def test_reconciler_uses_actual_build_identity(self):
-        fixture = ConfigurationIdentityTests("test_exact_five_stage_match_preserves_distinct_sources")
+        fixture = test_configuration_identity.ConfigurationIdentityTests("test_exact_five_stage_match_preserves_distinct_sources")
         fixture.setUp()
         record = self.collect()
         built = fixture.plan["controllers"][0]["stages"]["built"]
