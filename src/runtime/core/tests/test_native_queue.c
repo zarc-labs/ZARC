@@ -210,7 +210,42 @@ static void test_core_capacity_under_bulk(void) {
     assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[7]==44);
     assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
+static void test_quiescent_admission(void) {
+    struct fixture f; struct actor a[5]; setup_mode(&f,a,true);
+    struct zarc_native_request_link link={0}, refused={0};
+    struct zarc_native_request_outcome outcome={0};
+    struct zarc_request request={1,1,42,0,7,1,30,11};
+    uint8_t wire[ZARC_WIRE_SIZE];
+    assert(zarc_native_request_open(&link,&f.app,7,11,1,2,0,&a[1],request_handler)==ZARC_OK);
+    assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    assert(send(&f,4,5,1,10,41,true)==ZARC_OK);
+    assert(send(&f,4,5,2,10,42,false)==ZARC_OK);
+    assert(zarc_native_pause(&f.app,3)==ZARC_OK);
+    assert(zarc_native_pause(&f.app,2)==ZARC_OK);
+    unsigned n=f.n; uint16_t invalid=f.q.invalid_routes;
+    /* An inadmissible snapshot must not sample a regressed clock or
+     * invalidate the independent route's already admitted work. */
+    f.clock=9;
+    assert(send(&f,1,2,1,9,11,true)==ZARC_UNAVAILABLE);
+    assert(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);
+    f.clock=10;
+    assert(send(&f,1,2,1,10,11,false)==ZARC_UNAVAILABLE && f.q.count==1);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&outcome)==ZARC_UNAVAILABLE);
+    assert(zarc_native_request_open(&refused,&f.app,8,11,1,2,0,&a[1],request_handler)==ZARC_DENIED);
+    assert(f.n==n && !outcome.retained);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[n]==42);
+    assert(zarc_native_pause(&f.app,1)==ZARC_OK);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_DENIED);
+    assert(zarc_native_resume(&f.app,1)==ZARC_OK);
+    assert(zarc_native_resume(&f.app,2)==ZARC_OK);
+    assert(zarc_native_resume(&f.app,3)==ZARC_OK);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&outcome)==ZARC_OK);
+    zarc_native_request_close(&link);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+}
 int zarc_native_queue_test(void) {
+    test_quiescent_admission();
     test_core_capacity_under_bulk();
     test_occupancy_metrics();
     test_reserved_fanout();
