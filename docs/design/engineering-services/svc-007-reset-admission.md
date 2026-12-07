@@ -1,0 +1,3 @@
+# ZARC-SVC-007 — candidate reset-cause retained-state and fresh-snapshot admission
+
+A selected reset-recovery gate requires a strictly greater boot epoch, invalidates prior session assumptions, classifies retained-state cause, epoch, schema and payload-integrity checks, and withholds candidate reuse until a complete valid snapshot from the current epoch. The conservative retention policy excludes power-on, brownout and unknown causes. Metadata authenticity, persistent epoch generation, actual native session closure, independent snapshot acquisition and physical reset testing remain outstanding.
