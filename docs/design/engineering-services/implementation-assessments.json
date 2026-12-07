@@ -290,32 +290,39 @@
       "requirement": "ZARC shall enable an independent evidence recipient to verify the identity, origin, integrity and declared scope of a supplier evidence package, including the supplier's competence and independence claims.",
       "acceptance_criteria": "An independent recipient verifies a known benign package, rejects altered identity or unsupported scope, and records unavailable proprietary material without inferring compliance. The recipient's decision identifies the evidence identifier, scope and unresolved gaps.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Offline signed supplier package and separate signed recipient decision, independently pinned trust and scope, explicit competence and independence claim evidence references, unavailable proprietary items and unresolved gaps. Real organizations, competence validation, lawful access and independent H1 acceptance remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "6f588ca39ca33fa890edf74048f2201a29439715",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-006",
-        "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+        "design": "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md",
         "source_paths": [
-          "src/engineering/local_exchange/recipient_review.py"
+          "src/engineering/local_exchange/recipient_review.py",
+          "src/engineering/local_exchange/supplier_evidence_review.py"
         ],
         "test_paths": [
-          "tests/local_exchange/test_recipient_review.py"
+          "tests/local_exchange/test_recipient_review.py",
+          "tests/local_exchange/test_supplier_evidence_review.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
+        "scope": "Offline signed supplier package and separate signed recipient decision, independently pinned trust and scope, explicit competence and independence claim evidence references, unavailable proprietary items and unresolved gaps. Real organizations, competence validation, lawful access and independent H1 acceptance remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_change_refused_by_expected_pin",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_but_source_inconsistent_value_refused",
-          "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
+          "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused",
+          "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_verified_scope_and_independent_hold",
+          "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_wrong_scope_origin_and_altered_content"
         ]
       },
       "reviewed_files": {
         "docs/design/local-engineering/candidate-exchange-contract.md": "86c94e9b0c14f8c1cf5f88447baa66d2699ebf85",
         "src/engineering/local_exchange/recipient_review.py": "9e7b916d00e3a7dfa02cfb99a0a4acb2de726195",
-        "tests/local_exchange/test_recipient_review.py": "d3c9156132148071508784a7cd14a5ad5fc4392a"
+        "tests/local_exchange/test_recipient_review.py": "d3c9156132148071508784a7cd14a5ad5fc4392a",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "fe039fbe8cf7be74d452c944bcd05ff9a4125000",
+        "tests/local_exchange/test_supplier_evidence_review.py": "ca93f74f60aaafd066941ff3e95178dcb5ed4ac1",
+        "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md": "324afdac3048499370c37f80e092fdfedcfc0baa"
       },
       "reviewed_allocation": {
         "kind": "requirement",

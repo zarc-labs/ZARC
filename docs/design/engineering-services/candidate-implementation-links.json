@@ -1479,21 +1479,25 @@
     },
     {
       "requirement_id": "ZARC-ENG-006",
-      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "design": "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md",
       "source_paths": [
-        "src/engineering/local_exchange/recipient_review.py"
+        "src/engineering/local_exchange/recipient_review.py",
+        "src/engineering/local_exchange/supplier_evidence_review.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_recipient_review.py"
+        "tests/local_exchange/test_recipient_review.py",
+        "tests/local_exchange/test_supplier_evidence_review.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
+      "scope": "Offline signed supplier package and separate signed recipient decision, independently pinned trust and scope, explicit competence and independence claim evidence references, unavailable proprietary items and unresolved gaps. Real organizations, competence validation, lawful access and independent H1 acceptance remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_change_refused_by_expected_pin",
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
         "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_but_source_inconsistent_value_refused",
-        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused",
+        "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_verified_scope_and_independent_hold",
+        "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_wrong_scope_origin_and_altered_content"
       ]
     },
     {
