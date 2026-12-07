@@ -1,0 +1,7 @@
+# ZARC-PL-025 — deployment-unit inventory reconciliation
+
+Candidate implementation in the existing deployment service, separate from the update state machine. The release artifact inventory (zarc.release-artifacts/1) lists each exact artifact ID, kind, SHA-256 and target. The separately versioned policy (zarc.deployment-units/1) binds its release and inventory digest and declares unit identity, accountable owner, target, complete member IDs, replacement, activation, recovery, explicit constraint references and decision reference. Both records require independently supplied canonical SHA-256 pins.
+
+The selected fixture accepts whole-image, multi-image, isolated-module, data-only and vendor-service replacement classifications. It refuses unassigned or duplicated artifacts, missing owners/policies, contradictory targets, and selected incompatible image counts, data activation and recovery, and vendor recovery. A consistent declaration is not deployment authorization. In particular declaring an isolated module does not permit loading it, and declaring a model data-only does not validate its model contents or permit execution. The caller must independently verify artifact bytes, completeness of the actual release inventory, decision authority, compatibility, and selected native replacement and recovery mechanisms. No physical device needed for this host validation. Acceptance NOT RUN.
+
+Run: PYTHONPATH=src:. python -m unittest tests.engineering_services.test_deployment_units -v
