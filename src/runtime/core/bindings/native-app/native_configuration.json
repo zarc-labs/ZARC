@@ -86,5 +86,19 @@
       "destination": "sink",
       "resource": "source-observation"
     }
-  ]
+  ],
+  "controller_placement": {
+    "known": [
+      "candidate-native-app"
+    ],
+    "local": "candidate-native-app",
+    "services": {
+      "source": [
+        "candidate-native-app"
+      ],
+      "sink": [
+        "candidate-native-app"
+      ]
+    }
+  }
 }
