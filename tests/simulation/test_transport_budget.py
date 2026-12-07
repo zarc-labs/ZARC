@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: MIT
 from copy import deepcopy
+from hashlib import sha256
+import json
 import unittest
-from engineering.simulation.transport_budget import evaluate_transport_budget, _digest
+from engineering.simulation.transport_budget import (
+    MAX_CAPTURE_BYTES, evaluate_capture_bytes, evaluate_transport_budget, _digest)
 
 
 class TransportBudgetTests(unittest.TestCase):
@@ -68,3 +71,49 @@ class TransportBudgetTests(unittest.TestCase):
         self.capture["wire_bits"] = True
         with self.assertRaises(ValueError):
             self.evaluate()
+
+
+    def export(self):
+        capture = deepcopy(self.capture)
+        del capture["evidence_sha256"]
+        return json.dumps(capture, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+    def evaluate_bytes(self, raw, *, expected=None, revision=None):
+        return evaluate_capture_bytes(
+            self.plan, raw, expected_evidence_sha256=(
+                sha256(raw).hexdigest() if expected is None else expected),
+            expected_source_commit=self.capture["source_commit"] if revision is None else revision)
+
+    def test_exact_capture_bytes_reconcile_existing_evaluator(self):
+        raw = self.export()
+        result = self.evaluate_bytes(raw)
+        expected = evaluate_transport_budget(
+            self.plan, {**self.capture, "evidence_sha256": sha256(raw).hexdigest()})
+        self.assertEqual(result, {**expected, "capture_byte_identity": "MATCH",
+                                  "instrument_authentication": "NOT RUN",
+                                  "normalization_review": "NOT RUN"})
+        self.assertEqual(result["status"], "WITHIN_BUDGET")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_changed_bytes_and_revision_refused(self):
+        raw = self.export()
+        with self.assertRaisesRegex(ValueError, "retained digest"):
+            self.evaluate_bytes(raw + b" ", expected=sha256(raw).hexdigest())
+        with self.assertRaisesRegex(ValueError, "revision mismatch"):
+            self.evaluate_bytes(raw, revision="c" * 40)
+
+    def test_malformed_and_ambiguous_capture_refused(self):
+        raw = self.export()
+        for malformed in (b"", b"\xff", b"[]", b"{" + b'"schema":"other",' + raw[1:],
+                          raw.replace(b'"ordinal":1', b'"ordinal":1,"ordinal":2'),
+                          raw.replace(b'"wire_bits":500', b'"wire_bits":NaN'),
+                          raw[:-1] + b',"evidence_sha256":"' + b"b" * 64 + b'"}',
+                          b" " * (MAX_CAPTURE_BYTES + 1)):
+            with self.subTest(length=len(malformed)), self.assertRaises(ValueError):
+                self.evaluate_bytes(malformed)
+
+    def test_bound_capture_preserves_incomplete_or_exceeded_verdict(self):
+        self.capture["requests"].pop()
+        self.assertEqual(self.evaluate_bytes(self.export())["status"], "UNAVAILABLE")
+        self.capture["wire_bits"] += 1
+        self.assertEqual(self.evaluate_bytes(self.export())["status"], "EXCEEDED")

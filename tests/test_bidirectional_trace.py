@@ -72,6 +72,16 @@ class BidirectionalTraceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build()
 
+    def test_multiple_workflows_preserve_reverse_identity(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["workflow_test_refs"].append(dict(link["workflow_test_refs"][0],
+                                                workflow=".github/workflows/target.yml"))
+        report = self.build()
+        self.assertEqual({row["workflow"] for row in report["workflow_reverse"]},
+                         {".github/workflows/test.yml", ".github/workflows/target.yml"})
+        self.assertTrue(all(row["requirement_ids"] == ["R1"] for row in report["workflow_reverse"]))
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
 
 if __name__ == "__main__":
     unittest.main()

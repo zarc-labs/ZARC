@@ -47,8 +47,11 @@ def audit(trace, allocations, blobs, reviews, completion=None):
             if len(candidates) != 1:
                 raise ValueError("missing or ambiguous ADR: "+adr)
             adr_paths.extend(candidates)
+        workflows = {ref.get("workflow", row["workflow"]) for ref in row.get("workflow_test_refs", [])}
+        if row["workflow"]:
+            workflows.add(row["workflow"])
         paths = sorted(set(row["design_paths"] + row["source_paths"] + row["test_paths"]
-                           + adr_paths + ([row["workflow"]] if row["workflow"] else [])))
+                           + adr_paths) | workflows)
         pins = {}
         for path in paths:
             digest = blobs.get(path)

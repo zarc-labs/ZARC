@@ -86,7 +86,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         if row["verification_id"]:
             reverse["verification_ids"][row["verification_id"]].add(rid)
         for ref in workflow_refs:
-            workflow_reverse[(row["workflow"], ref["job"], ref["test_path"], ref["selector"])].add(rid)
+            workflow = ref.get("workflow", row["workflow"])
+            workflow_reverse[(workflow, ref["job"], ref["test_path"], ref["selector"])].add(rid)
     for need in needs:
         reverse["needs"][need]
     return {
