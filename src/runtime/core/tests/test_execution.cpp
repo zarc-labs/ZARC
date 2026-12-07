@@ -26,7 +26,59 @@ struct Peer : Provider {
     bool reset() noexcept override { n=0; time=0; return !bad; }
     bool shutdown() noexcept override { live=false; n=0; time=0; if (log) (*log)[(*cursor)++]=-tag; return !bad; }
 };
+struct AuditPeer : Peer {
+    std::array<int,32>* audit{};
+    std::size_t* at{};
+    bool fail_stop{}, fail_init{}, fail_reset{};
+    std::uint32_t caps{cap_all};
+    void record(int code) noexcept { (*audit)[(*at)++]=code; }
+    std::uint32_t capabilities() const noexcept override { return caps; }
+    bool initialize() noexcept override { record(tag); live=true; return !fail_init; }
+    bool step(std::uint64_t t) noexcept override { record(100+tag); return Peer::step(t); }
+    bool reset() noexcept override { record(200+tag); return !fail_reset && Peer::reset(); }
+    bool shutdown() noexcept override { record(-tag); return !fail_stop && Peer::shutdown(); }
+};
+static void dependency_cleanup() {
+    std::array<int,32> log{}; std::size_t at=0;
+    AuditPeer a,b,c,d;
+    std::array<AuditPeer*,4> peers{{&a,&b,&c,&d}};
+    for (std::size_t i=0;i<peers.size();++i) {
+        peers[i]->audit=&log; peers[i]->at=&at; peers[i]->tag=static_cast<int>(i+1);
+    }
+    Execution e({4,4,15});
+    const std::uint32_t dep2=2,dep3=3;
+    assert(e.add(4,8,d)==Result::ok);
+    assert(e.add(1,1,a,&dep2,1)==Result::ok);
+    assert(e.add(3,4,c)==Result::ok);
+    assert(e.add(2,2,b,&dep3,1)==Result::ok);
+    assert(e.start()==Result::ok && at==4);
+    assert(log[0]==3 && log[1]==2 && log[2]==1 && log[3]==4);
+    assert(e.advance(1)==Result::ok && at==8);
+    assert(log[4]==103 && log[5]==102 && log[6]==101 && log[7]==104);
+    a.fail_stop=true;
+    assert(e.shutdown()==Result::fault && at==10 && log[8]==-4 && log[9]==-1);
+    assert(a.live && b.live && c.live && !d.live && !e.authorized(3,4));
+    a.fail_stop=false;
+    assert(e.shutdown()==Result::ok && at==13 && log[10]==-1 && log[11]==-2 && log[12]==-3);
+    at=0; a.fail_init=a.fail_stop=true;
+    assert(e.start()==Result::fault && at==4 && log[3]==-1 && b.live && c.live);
+    a.fail_init=a.fail_stop=false;
+    assert(e.shutdown()==Result::ok && at==7);
+    at=0; c.caps=cap_step;
+    assert(e.start()==Result::unavailable && at==0);
+    c.caps=cap_all;
+    assert(e.start()==Result::ok && at==4);
+    c.fail_reset=true;
+    assert(e.reset()==Result::fault && at==5 && log[4]==203);
+    c.fail_reset=false;
+    assert(e.shutdown()==Result::ok);
+    at=0; assert(e.start()==Result::ok);
+    c.caps=cap_step;
+    assert(e.reset()==Result::fault && at==4);
+    c.caps=cap_all; assert(e.shutdown()==Result::ok);
+}
 int main() {
+    dependency_cleanup();
     Peer a,b,c;
     Execution e({2,3,3});
     assert(e.add(2,2,b)==Result::ok);
@@ -42,12 +94,17 @@ int main() {
     t1.join(); t2.join();
     assert(e.submit(1,1,{3,2,1,2,6})==Result::ok);
     assert(e.submit(1,1,{6,3,1,2,9})==Result::full);
+    ProviderQueueHealth q{};
+    assert(e.queue_health(1,q)==Result::ok && q.queued==2 && q.high_water==2 && q.refused_full==1 && q.capacity==3 && q.epoch==1);
+    assert(e.queue_health(99,q)==Result::unavailable && q.queued==2);
     assert(e.advance(7)==Result::ok);
+    assert(e.queue_health(1,q)==Result::ok && q.queued==0 && q.high_water==2 && q.refused_full==1);
     assert(b.n==3 && b.seen[0].value==6 && b.seen[1].value==7 && b.seen[2].value==8);
     auto h=e.health(); assert(h.time==7 && h.grants==3 && h.high_water==3 && !h.queued);
     assert(e.submit(1,1,{7,3,1,2,9})==Result::invalid);
     assert(e.submit(1,1,{8,3,1,2,9})==Result::ok);
     assert(e.reset()==Result::ok && e.health().time==0 && e.health().queued==0);
+    assert(e.queue_health(1,q)==Result::ok && q.epoch==2 && !q.queued && !q.high_water && !q.refused_full);
     b.bad=true;
     assert(e.advance(5)==Result::fault && e.health().time==0 && !e.authorized(1,1));
     assert(e.advance(6)==Result::unavailable && e.reset()==Result::unavailable);
@@ -149,6 +206,7 @@ int main() {
     assert(routes.submit(1,1,{1,1,1,2,6})==Result::ok);
     assert(routes.submit(1,1,{2,2,1,2,7})==Result::ok);
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
+    assert(routes.queue_health(1,q)==Result::ok && q.capacity==2 && q.high_water==2 && q.refused_full==1);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
 }

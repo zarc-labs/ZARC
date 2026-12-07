@@ -144,9 +144,13 @@ void zarc_fault(struct zarc_runtime *rt,uint8_t service)
     if (!rt || !rt->admitted || service>=rt->count) return;
     rt->services[service].state=ZARC_FAULT;
     for (uint8_t pass=0;pass<rt->count;pass++)
-        for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
-                rt->services[i].state=ZARC_FAULT;
+        for (uint8_t i=0;i<rt->count;i++) {
+            struct zarc_service *s=&rt->services[i];
+            if (s->state!=ZARC_READY && s->state!=ZARC_QUIESCENT) continue;
+            for (uint8_t j=0;j<rt->count;j++)
+                if ((s->dependencies&(1u<<j)) && rt->services[j].state==ZARC_FAULT)
+                    s->state=ZARC_FAULT;
+        }
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
 {

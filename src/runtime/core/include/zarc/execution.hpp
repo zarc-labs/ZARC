@@ -46,6 +46,11 @@ struct ProviderInfo {
     std::size_t queue_limit{};
     bool available{};
 };
+// Source-side occupancy; includes global pool contention, per epoch.
+struct ProviderQueueHealth {
+    std::uint64_t epoch{}, refused_full{};
+    std::size_t queued{}, high_water{}, capacity{};
+};
 struct Health {
     State state{State::stopped};
     std::uint64_t time{}, grants{}, rejected{};
@@ -63,6 +68,8 @@ class Execution final {
         std::size_t dependency_count{}, max_pending{};
         bool attempted{};
         std::uint32_t capabilities{};
+        std::size_t high_water{};
+        std::uint64_t refused_full{};
     };
     struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
     Limits limits_;
@@ -100,7 +107,7 @@ class Execution final {
                         ready=false; break;
                     }
                 }
-                if (ready) { resolved[i]=true; order_[order_count_++]=i; progress=true; }
+                if (ready) { resolved[i]=true; order_[order_count_++]=i; progress=true; break; }
             }
             if (!progress) { order_count_=0; return false; }
         }
@@ -134,6 +141,40 @@ class Execution final {
             return false;
         }
         return ok;
+    }
+    // Called with an operation in progress. Do not retry failed shutdowns in
+    // the same operation or release their still-attempted prerequisites.
+    bool stop_attempted(std::unique_lock<std::mutex>& lock) {
+        std::array<bool,max_providers> blocked{};
+        bool ok=true;
+        for (std::size_t i=health_.providers; i>0; --i) {
+            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
+            auto& s=slots_[index];
+            if (!s.attempted) continue;
+            if (blocked[index] || !invoke(lock,[&]{return s.p->shutdown();})) {
+                ok=false;
+                for (std::size_t j=0;j<s.dependency_count;++j) {
+                    const auto* dep=find(s.dependencies[j]);
+                    if (dep) blocked[static_cast<std::size_t>(dep-slots_.data())]=true;
+                }
+            } else s.attempted=false;
+        }
+        return ok;
+    }
+    bool capabilities_unchanged() const noexcept {
+        for (std::size_t i=0;i<health_.providers;++i)
+            if (slots_[i].p->capabilities()!=slots_[i].capabilities) return false;
+        return true;
+    }
+    std::size_t pending_for(std::uint32_t source) const noexcept {
+        std::size_t pending=0;
+        for (std::size_t i=0;i<health_.queued;++i)
+            if (queue_[i].source==source) ++pending;
+        return pending;
+    }
+    Result reject_full(Slot& s) noexcept {
+        if (s.refused_full!=UINT64_MAX) ++s.refused_full;
+        return reject(Result::full);
     }
     static bool before(const Message& a, const Message& b) noexcept {
         return std::tie(a.time,a.source,a.sequence) < std::tie(b.time,b.source,b.sequence);
@@ -218,16 +259,14 @@ public:
         if (!valid() || !health_.providers || health_.state != State::stopped)
             return reject(Result::invalid);
         if (!resolve_order()) return reject(Result::conflict);
+        if (!capabilities_unchanged()) return reject(Result::unavailable);
         Operation operation(health_.busy);
         for (std::size_t i=0; i<order_count_; ++i) {
             auto& s=slots_[order_[i]];
             s.attempted=true;
             if (!invoke(lock,[&]{return s.p->configure(s.id,s.resources);}) ||
                 !invoke(lock,[&]{return s.p->initialize();})) {
-                for (std::size_t j=i+1;j>0;--j) {
-                    auto& active=slots_[order_[j-1]];
-                    if (invoke(lock,[&]{return active.p->shutdown();})) active.attempted=false;
-                }
+                stop_attempted(lock);
                 return fail();
             }
         }
@@ -255,14 +294,13 @@ public:
         if (m.epoch != health_.epoch || m.time <= health_.time ||
             m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
-        if (health_.queued == limits_.messages) return reject(Result::full);
-        std::size_t pending=0;
-        for (std::size_t i=0;i<health_.queued;++i)
-            if (queue_[i].source==source) ++pending;
-        if (pending>=s->max_pending) return reject(Result::full);
+        if (health_.queued == limits_.messages) return reject_full(*s);
+        const auto pending=pending_for(source);
+        if (pending>=s->max_pending) return reject_full(*s);
         std::size_t i=health_.queued++;
         while (i && before(m,queue_[i-1])) { queue_[i]=queue_[i-1]; --i; }
         queue_[i]=m; s->sequence=m.sequence;
+        if (pending+1>s->high_water) s->high_water=pending+1;
         if (health_.queued > health_.high_water) health_.high_water=health_.queued;
         return Result::ok;
     }
@@ -292,8 +330,8 @@ public:
         while (health_.time < target) {
             const auto t=health_.queued && queue_[0].time < target ? queue_[0].time : target;
             if (health_.grants == UINT64_MAX) return fail();
-            for (std::size_t i=0; i<health_.providers; ++i)
-                if (!invoke(lock,[&]{return slots_[i].p->step(t);})) return fail();
+            for (std::size_t i=0; i<order_count_; ++i)
+                if (!invoke(lock,[&]{return slots_[order_[i]].p->step(t);})) return fail();
             std::size_t n=0;
             while (n<health_.queued && queue_[n].time == t) {
                 const auto& m=queue_[n++];
@@ -309,32 +347,31 @@ public:
     Result shutdown() {
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
-        if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
-        bool ok=true;
-        for (std::size_t i=health_.providers; i>0; --i) {
-            const auto index=order_count_==health_.providers ? order_[i-1] : i-1;
-            auto& s=slots_[index];
-            if (!s.attempted) continue;
-            if (!invoke(lock,[&]{return s.p->shutdown();})) ok=false;
-            else s.attempted=false;
-        }
-        if (!ok) return fail();
+        if (!stop_attempted(lock)) return fail();
+        // Cleanup is required even if there is no representable next epoch.
+        if (health_.epoch == UINT64_MAX) return fail();
         health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
     Result reset() {
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
         if (health_.state != State::ready) return reject(Result::unavailable);
+        if (!capabilities_unchanged()) return fail();
         for (std::size_t i=0;i<health_.providers;++i)
             if (!(slots_[i].capabilities&cap_reset)) return reject(Result::unavailable);
         if (health_.epoch == UINT64_MAX) return fail();
         Operation operation(health_.busy);
-        bool ok=true;
         for (std::size_t i=0; i<order_count_; ++i)
-            if (!invoke(lock,[&]{return slots_[order_[i]].p->reset();})) ok=false;
-        if (!ok) return fail();
+            if (!invoke(lock,[&]{return slots_[order_[i]].p->reset();})) return fail();
         clear_epoch(); return Result::ok;
+    }
+    Result queue_health(std::uint32_t id,ProviderQueueHealth& out) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto* s=find(id);
+        if (!s) return Result::unavailable;
+        out={health_.epoch,s->refused_full,pending_for(id),s->high_water,s->max_pending};
+        return Result::ok;
     }
     Health health() const {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -354,6 +391,7 @@ private:
         ++health_.epoch;
         for (std::size_t i=0; i<health_.providers; ++i) {
             slots_[i].sequence=0; slots_[i].sealed=0;
+            slots_[i].high_water=0; slots_[i].refused_full=0;
         }
     }
 };

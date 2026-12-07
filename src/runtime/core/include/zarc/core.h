@@ -52,6 +52,9 @@ struct zarc_timing {
     uint32_t samples, misses, max_elapsed_ms;
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 enum zarc_result zarc_decode(const uint8_t *wire,size_t len,struct zarc_request *out);
 enum zarc_result zarc_encode(const struct zarc_request *request,uint8_t *wire,size_t len);
 void zarc_link_open(struct zarc_link *link,uint32_t session);
@@ -75,4 +78,7 @@ enum zarc_result zarc_push(struct zarc_queue *q,const struct zarc_event *event);
 enum zarc_result zarc_pop(struct zarc_queue *q,struct zarc_event *event);
 enum zarc_result zarc_measure(struct zarc_timing *t,uint32_t release_ms,
     uint32_t complete_ms,uint32_t deadline_ms);
+#ifdef __cplusplus
+}
+#endif
 #endif

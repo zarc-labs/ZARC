@@ -51,6 +51,12 @@ struct zarc_exec_provider_info {
     size_t queue_limit;
     int available;
 };
+/* Source queue counters are scoped to epoch; capacity is the admitted source
+ * limit, not a reservation unless reserved_queues is enabled. */
+struct zarc_exec_provider_queue_health {
+    uint64_t epoch, refused_full;
+    size_t queued, high_water, capacity;
+};
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
@@ -70,6 +76,7 @@ int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
 int zarc_exec_progress_read(zarc_exec *, struct zarc_exec_progress *);
+int zarc_exec_provider_queue_read(zarc_exec *,uint32_t,struct zarc_exec_provider_queue_health *);
 #ifdef __cplusplus
 }
 #endif

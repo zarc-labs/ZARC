@@ -37,7 +37,15 @@ int main() {
     assert(s.connect({1,0,4},20)==R::ok && s.epoch()!=e);
     assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));
     assert(s.begin_snapshot(s.epoch())==R::ok && s.snapshot(s.epoch(),{5,5})==R::ok && s.observe(v));
-    assert(s.tick(19)==R::invalid); s.close(); assert(!s.observe(v));
+    // A delayed callback from the previous transport must not expire requests,
+    // invalidate a fresh snapshot, or close the replacement connection.
+    assert(s.submit(s.epoch(),1)==R::ok);
+    assert(s.heartbeat(e,1000)==R::unavailable && s.available() && s.observe(v));
+    assert(s.close(e)==R::unavailable && s.available() && s.observe(v));
+    assert(s.heartbeat(s.epoch(),20)==R::ok);
+    assert(s.complete(s.epoch(),{1,55})==R::ok && s.outcome(s.epoch(),1,o)==R::ok && o.value==55);
+    assert(s.tick(19)==R::invalid);
+    assert(s.close(s.epoch())==R::ok && !s.observe(v));
     S bad({0,1,1,1,1},{1,0,0}); assert(!bad.configured());
     for (unsigned i=0;i<100000;++i) {
         assert(s.connect({1,0,4},20+i)==R::ok);

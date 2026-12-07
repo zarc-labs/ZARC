@@ -59,11 +59,17 @@ public:
         minor_=peer.high<local_.high?peer.high:local_.high; return Status::ok;
     }
     Status heartbeat(std::uint64_t epoch, std::uint64_t now) noexcept {
-        if (tick(now)!=Status::ok) return Status::invalid;
+        // Old transport callbacks must not advance or expire the new link.
         if (!up_ || epoch!=epoch_) return Status::unavailable;
+        if (tick(now)!=Status::ok) return Status::invalid;
+        if (!up_) return Status::unavailable;
         last_=now_; return Status::ok;
     }
-    void close() noexcept { disconnect(); }
+    void close() noexcept { disconnect(); } // trusted local shutdown
+    Status close(std::uint64_t epoch) noexcept {
+        if (!up_ || epoch!=epoch_) return Status::unavailable;
+        disconnect(); return Status::ok;
+    }
     std::uint64_t epoch() const noexcept { return epoch_; }
     std::uint16_t minor() const noexcept { return minor_; }
     bool available() const noexcept { return up_; }
