@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""Read-only VHAL provider boundary for explicitly selected float properties."""
+"""Read-only VHAL provider boundary for explicitly selected float and power properties."""
 from copy import deepcopy
 import re
 
 from engineering.local_exchange.serialization import sha256_object
 from .vhal_observation import AOSP_TAG, PROPERTIES, inspect_observation
 from .vhal_stream import inspect_stream
+from .vhal_power import POWER_REQUEST, POWER_REPORT, PROPERTIES as POWER_PROPERTIES, inspect_power, project_readiness
 
 
 class ReadOnlyVhalSession:
@@ -18,7 +19,7 @@ class ReadOnlyVhalSession:
     def __init__(self, provider, *, manifest, expected_manifest_sha256):
         if (not isinstance(manifest, dict) or set(manifest) !=
                 {"schema", "release", "provider", "interface_revision", "properties", "max_age_ns"}
-                or manifest["schema"] != "zarc.vhal-read-session/1" or manifest["release"] != AOSP_TAG
+                or manifest["schema"] not in ("zarc.vhal-read-session/1", "zarc.vhal-read-session/2") or manifest["release"] != AOSP_TAG
                 or not isinstance(expected_manifest_sha256, str)
                 or re.fullmatch(r"[0-9a-f]{64}", expected_manifest_sha256) is None
                 or sha256_object(manifest) != expected_manifest_sha256):
@@ -28,9 +29,12 @@ class ReadOnlyVhalSession:
             if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", value):
                 raise ValueError("invalid provider identity")
         selected = manifest["properties"]
-        if (not isinstance(selected, list) or not 1 <= len(selected) <= len(PROPERTIES)
-                or any(type(p) is not int or p not in PROPERTIES for p in selected)
+        power_enabled = manifest["schema"] == "zarc.vhal-read-session/2"
+        admitted = {**PROPERTIES, **POWER_PROPERTIES} if power_enabled else PROPERTIES
+        if (not isinstance(selected, list) or not 1 <= len(selected) <= len(admitted)
+                or any(type(p) is not int or p not in admitted for p in selected)
                 or len(set(selected)) != len(selected)
+                or (power_enabled and not {POWER_REQUEST, POWER_REPORT} <= set(selected))
                 or type(manifest["max_age_ns"]) is not int
                 or not 0 <= manifest["max_age_ns"] < 2**63):
             raise ValueError("invalid selected VHAL inventory")
@@ -38,6 +42,7 @@ class ReadOnlyVhalSession:
                 or getattr(provider, "interface_revision", None) != manifest["interface_revision"]
                 or any(not callable(getattr(provider, k, None)) for k in ("open", "read", "close"))):
             raise ValueError("provider identity or read-only interface mismatch")
+        self._power_enabled = power_enabled
         self._provider = provider
         self._manifest = deepcopy(manifest)
         self._pin = expected_manifest_sha256
@@ -73,15 +78,16 @@ class ReadOnlyVhalSession:
         self._epoch = None
         self._clock = None
 
-    def poll(self, now_ns):
+    def poll(self, now_ns, *, controller_ready=False):
         if (self._state != "OPEN" or type(now_ns) is not int or not 0 <= now_ns < 2**63
+                or type(controller_ready) is not bool
                 or (self._clock is not None and now_ns < self._clock)):
             raise ValueError("session unavailable or invalid clock")
-        records, unavailable = [], {}
+        records, unavailable, power = [], {}, {}
         for prop in self._manifest["properties"]:
             try:
                 raw = self._provider.read(prop)
-                obs = inspect_observation(raw, release=AOSP_TAG)
+                obs = (inspect_power if prop in POWER_PROPERTIES else inspect_observation)(raw, release=AOSP_TAG)
                 if obs["property_id"] != prop or obs["timestamp_ns"] > now_ns:
                     raise ValueError("unexpected property or clock")
                 prior = self._last.get(prop)
@@ -90,20 +96,32 @@ class ReadOnlyVhalSession:
                     raise ValueError("regressing or contradictory observation")
             except Exception:
                 # A failed read is unavailable, not a retained healthy value.
-                unavailable[PROPERTIES[prop][0]] = "PROVIDER_READ_UNAVAILABLE"
+                unavailable[(POWER_PROPERTIES if prop in POWER_PROPERTIES else PROPERTIES)[prop][0]] = "PROVIDER_READ_UNAVAILABLE"
                 continue
             self._last[prop] = deepcopy(raw)
-            records.append(deepcopy(raw))
+            if prop in POWER_PROPERTIES:
+                power[prop] = deepcopy(raw)
+            else:
+                records.append(deepcopy(raw))
         self._clock = now_ns
         report = inspect_stream(records, release=AOSP_TAG, epoch=self._epoch,
                                 now_ns=now_ns, max_age_ns=self._manifest["max_age_ns"])
-        selected = {PROPERTIES[p][0] for p in self._manifest["properties"]}
+        selected = {PROPERTIES[p][0] for p in self._manifest["properties"] if p in PROPERTIES}
         report["properties"] = {name: row for name, row in report["properties"].items() if name in selected}
         for name in unavailable:
-            report["properties"][name]["status"] = "UNAVAILABLE"
+            if name in report["properties"]:
+                report["properties"][name]["status"] = "UNAVAILABLE"
         report.update(schema="zarc.vhal-read-session-report/1", manifest_sha256=self._pin,
                       provider=self._manifest["provider"],
                       interface_revision=self._manifest["interface_revision"],
                       unavailable_reasons=unavailable, lifecycle=self._state,
                       provider_authentication="NOT RUN", native_interoperability="NOT RUN")
+        if self._power_enabled:
+            report["schema"] = "zarc.vhal-read-session-report/2"
+            report["power_readiness"] = project_readiness(
+                power.get(POWER_REQUEST), power.get(POWER_REPORT), release=AOSP_TAG,
+                now_ns=now_ns, max_age_ns=self._manifest["max_age_ns"],
+                controller_ready=controller_ready)
+            report["power_observations_sha256"] = sha256_object(
+                [power[p] for p in sorted(power)])
         return report
