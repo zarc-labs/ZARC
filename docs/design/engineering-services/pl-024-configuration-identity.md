@@ -9,3 +9,9 @@ Run: PYTHONPATH=src:. python -m unittest tests.platform.test_configuration_ident
 CLI: python -m engineering.platform.configuration_identity --plan plan.json --evidence evidence.json --plan-sha256 EXPECTED --evidence-sha256 EXPECTED --as-of-ms UTC_EPOCH_MS --output new-report.json
 
 Pins use the repository canonical JSON convention. Input files are bounded, duplicate JSON keys are refused, existing output is never overwritten, and a held comparison exits 1.
+
+## Local build artifact collection
+
+`engineering.platform.local_build_identity` collects the built-stage observation directly from bounded local configuration, image and component files. An externally pinned inventory allocates controller, origin, organization, scope and expected component IDs; actual identities are SHA-256 digests of the supplied file bytes. Missing or inaccessible files remain null; unexpected component IDs remain visible for reconciliation. The output record is inserted into the existing evidence inventory and independently pinned before reconciliation. This collector does not infer deployment, authenticate the source or clock, establish completeness of a compiled image or prove an immutable build snapshot. Real build-system and native inventory integration, independent review and approved configuration remain open.
+
+Verification: `PYTHONPATH=src:. python -m unittest -v tests.platform.test_local_build_identity`.
