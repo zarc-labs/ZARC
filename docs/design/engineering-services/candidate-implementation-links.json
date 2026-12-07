@@ -5074,6 +5074,448 @@
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_same_size_difference",
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected"
       ]
+    },
+    {
+      "requirement_id": "ZARC-CON-013",
+      "design": "docs/design/engineering-services/con-013-transport-budget.md",
+      "source_paths": [
+        "src/engineering/simulation/transport_budget.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_transport_budget.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate single-line and single-processor transport window compares supplied measured wire bits, processing time, queue high water and latency against pinned limits, including uncertainty and missing/lost outcomes. Actual admitted workload capture, instrumentation provenance and independent measurement review remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_exact_budget_and_refusal",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_one_over_every_budget",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_uncertainty_never_hides_boundary",
+        "tests.simulation.test_transport_budget.TransportBudgetTests.test_missing_lost_unknown_and_empty"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-019",
+      "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
+      "source_paths": [
+        "tools/ai_assessment_review.py"
+      ],
+      "test_paths": [
+        "tests/test_ai_assessment_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate AI assessment binds model/proposal, scoped execution and reviewer metadata to digests, refuses absent/nonpassing tests and self-authorization; human review is not independently authenticated and the full repository-wide equivalence of controls remains open.",
+      "unit_test_ids": [
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_ai_pass_alone_remains_open",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_matching_human_and_test_evidence_only_prepares_decision",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_missing_skipped_failed_test_and_failed_execution_hold",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_changed_proposal_or_execution_invalidates_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-012",
+      "design": "simulation/vehicle/observation-receiver.md",
+      "source_paths": [
+        "src/engineering/simulation/observation_receiver.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_observation_receiver.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected logical receiver reports stale, uncertain, unknown and invalid quality and refuses malformed observations without mutation. All allocated consumers, physical clock evidence and product-specific value/quality policy remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_age_uncertainty_quality_and_no_duplicate_refresh",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_invalid_input_does_not_mutate_observation"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-013",
+      "design": "simulation/vehicle/observation-receiver.md",
+      "source_paths": [
+        "src/engineering/simulation/observation_receiver.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_observation_receiver.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected ordered receiver distinguishes epoch, session, generation, duplicate, gap and fresh snapshot, invalidates a reset session and isolates another link. Product-wide producer and consumer allocations, native bindings and independent evidence remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_epoch_session_and_link_isolation",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_gap_and_snapshot_handover",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_reset_invalidates_actual_session_and_requires_fresh_snapshot"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-002",
+      "design": "simulation/vehicle/ipc-provider-incarnation.md",
+      "source_paths": [
+        "src/engineering/simulation/service_ipc.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_service_ipc.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected independent host-process IPC fixture rejects stale client state when the provider restarts with a new incarnation even when the logical epoch repeats; reconnect clears prior discovery assumptions. All selected host providers, outstanding operations and required restart coverage remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_service_ipc.ServiceIPC.test_process_restart_refuses_stale_epoch_one",
+        "tests.simulation.test_service_ipc.ServiceIPC.test_independent_process_service_lifecycle"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-008",
+      "design": "docs/design/engineering-services/pl-024-configuration-identity.md",
+      "source_paths": [
+        "src/engineering/platform/local_build_identity.py",
+        "src/engineering/platform/configuration_identity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_local_build_identity.py",
+        "tests/platform/test_configuration_identity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate local artifact collector hashes actual build inputs and image/component bytes, and identity reconciliation distinguishes observed build and declared stages. Actual released target inventory, complete toolchain closure, provenance and release authority remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_hash_actual_artifact_bytes",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_inaccessible_and_extra_components",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_reconciler_uses_actual_build_identity",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_exact_five_stage_match_preserves_distinct_sources",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_wrong_image_and_unexpected_component",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_absent_and_unexpected_controller",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_stale_uncertain_and_inaccessible_fields"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ASR-019",
+      "design": "docs/design/engineering-services/pl-024-configuration-identity.md",
+      "source_paths": [
+        "src/engineering/platform/configuration_identity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_configuration_identity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate five-stage controller identity reconciliation preserves separately sourced image, configuration and component digests, holds missing or mismatched identities and grants no deployment authority. Actual authorized release inventory and independently collected deployment record remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_exact_five_stage_match_preserves_distinct_sources",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_wrong_image_and_unexpected_component",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_absent_and_unexpected_controller",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_stale_uncertain_and_inaccessible_fields"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-07.1",
+      "design": "docs/design/configuration-snapshot.md",
+      "source_paths": [
+        "tools/configuration_snapshot.py"
+      ],
+      "test_paths": [
+        "tests/test_configuration_snapshot.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: immutable Git commit selection and controlled artifact comparisons detect changed or undeclared requirements paths and hold unavailable historical snapshots. Actual controlling approval, publication resolution and per-obligation added/modified/withdrawn amendment disposition remain open.",
+      "unit_test_ids": [
+        "tests.test_configuration_snapshot.ConfigurationSnapshotTests.test_revision_and_scope_difference",
+        "tests.test_configuration_snapshot.ConfigurationSnapshotTests.test_changed_artifact_and_extra_path",
+        "tests.test_configuration_snapshot.ConfigurationSnapshotTests.test_working_tree_is_not_selected_commit",
+        "tests.test_configuration_snapshot.ConfigurationSnapshotTests.test_unavailable_historical_commit"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-GOV-001.1",
+      "design": "docs/design/std-002-committee-ballot.md",
+      "source_paths": [
+        "tools/committee_ballot.py"
+      ],
+      "test_paths": [
+        "tests/test_committee_ballot.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: candidate worked ballot evaluates organization-level votes, quorum, conflicts and recusal and refuses sponsor seat multiplication. Public adopted charter, membership access, funding disclosures and an actual independent organization participation decision remain open.",
+      "unit_test_ids": [
+        "tests.test_committee_ballot.CommitteeBallotTests.test_sponsor_multiple_seats_cannot_approve",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_independent_majority_and_quorum",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_recusal_cannot_be_bypassed_by_second_seat",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_shared_affiliation_cannot_be_split"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-GOV-001",
+      "design": "docs/design/std-002-committee-ballot.md",
+      "source_paths": [
+        "tools/committee_ballot.py"
+      ],
+      "test_paths": [
+        "tests/test_committee_ballot.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate neutral voting mechanics for organizational groups, conflicts and recusal. Actual multi-vendor governance, published charter, security response, succession and authenticated decisions remain open.",
+      "unit_test_ids": [
+        "tests.test_committee_ballot.CommitteeBallotTests.test_sponsor_multiple_seats_cannot_approve",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_independent_majority_and_quorum",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_recusal_cannot_be_bypassed_by_second_seat",
+        "tests.test_committee_ballot.CommitteeBallotTests.test_shared_affiliation_cannot_be_split"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-052",
+      "design": "simulation/vehicle/provider-session.md",
+      "source_paths": [
+        "src/engineering/simulation/provider_session.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_provider_session_contract.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_capability_scope_and_isolated_snapshots",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_functional_order_boundaries_and_reset",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_native_preflight_failure_and_reconfigure",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-052.1",
+      "design": "simulation/vehicle/README.md",
+      "source_paths": [
+        "src/engineering/simulation/verification_package.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_verification_package.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: portable virtual evidence envelope binds scenario, fixture captures, source revision, image/model digests and logical comparison; synthetic replay tests reject tampering and preserve SIL classification. Independent tool reproduction, provider version/trace completeness and fidelity disposition remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_verification_package.BundleTests.test_synthetic_artifact_envelope_and_negative_cases"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-014",
+      "design": "docs/design/local-engineering/DD-003-engineering-contract.md",
+      "source_paths": [
+        "src/engineering/local_exchange/trace_integrity.py",
+        "src/engineering/local_exchange/package_integrity.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_trace_integrity.py",
+        "tests/local_exchange/test_package_integrity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate local graph and envelope checks preserve and reconcile stable trace, schema, evidence, configuration and package references, reject missing edges and mismatches. Independent versioned format exchange and complete identifier preservation across supported peers remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_valid_graph_and_no_mutation",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_reverse_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_forward_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_duplicate_identity_and_orphan_need",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_scope_and_configuration",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_exact_correspondence_and_order_independence",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_schema_identity_digest_correspondence",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_evidence_identity_and_package_item_binding",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_scope_correspondence"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-008",
+      "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+      "source_paths": [
+        "src/engineering/local_exchange/evidence_validity.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_evidence_validity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate dependency-change classification identifies invalidated, held and proposed recheck items, preserves original source outcomes and never waives required execution or authorizes reuse. Independent organization exchange, actual evidence reuse decisions and full configuration/version coverage remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-005",
+      "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+      "source_paths": [
+        "src/engineering/local_exchange/evidence_validity.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_evidence_validity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-034",
+      "design": "docs/design/dependency-review.md",
+      "source_paths": [
+        "tools/dependency_review.py"
+      ],
+      "test_paths": [
+        "tests/test_dependency_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate dependency review holds changed, unknown, missing or expired inventory records and separates inventory presence from release approval. Actual approved upgrade policy, complete dependency scope and authorized release review remain open.",
+      "unit_test_ids": [
+        "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
+        "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
+        "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-014",
+      "design": "docs/design/calibration-records.md",
+      "source_paths": [
+        "src/engineering/services/calibration_records.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_calibration_records.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected host typed calibration-record storage validates bounds, revision, lifecycle and external identity pins, preserving explicit recovery review. Native XCP/A2L and measurement authorization, actual product policy and independent peer verification remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_complete_record_restart_and_external_pin",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_refused_values_revision_and_lifecycle",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_interrupted_activation_before_and_after_replace",
+        "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-027",
+      "design": "docs/design/engineering-services/update-qualification-evidence.md",
+      "source_paths": [
+        "src/engineering/services/update_qualification.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_update_qualification.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate update evidence validates signed scoped installed identity, storage, health and recovery inputs, refuses mismatched/replayed evidence and grants no physical activation authority. Applicable regulatory allocation, actual product campaign, qualified reviewer and vehicle approval remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_failed_or_unavailable_health_is_not_accepted",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-009",
+      "design": "docs/design/engineering-services/incident-reproduction.md",
+      "source_paths": [
+        "src/engineering/local_exchange/incident_reproduction.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_incident_reproduction.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate bounded incident export preserves recorder identity, approved relative stimuli, redaction and missing-stimulus disposition; links selected regression scenario without rewriting verdict. Actual authorized history acquisition and independent failure reproduction remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_exact_versions_and_verdict_preservation"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-014",
+      "design": "docs/design/advisory-inference-admission.md",
+      "source_paths": [
+        "src/engineering/platform/inference_provider.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_provider.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate isolated advisory inference checks pinned artifact metadata, rejects unavailable/expired output, and does not grant execution authority. Product resource allocation, representative data evaluation, independent deterministic operation and assurance remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_artifact_admission_refuses_incompatible_metadata",
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_real_reference_worker_and_restart",
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_refusal_clears_previous_result",
+        "tests.platform.test_inference_provider.InferenceProviderTests.test_expired_output_withdrawn_and_busy_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PRF-001.1",
+      "design": "docs/design/configuration-applicability.md",
+      "source_paths": [
+        "src/engineering/services/configuration_applicability.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_configuration_applicability.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: executable candidate applicability resolves selected feature facts, implications and independent clause scope, holds unknowns and conflicting decisions. Complete versioned profile catalog, non-overlapping feature identifiers, approved dependencies and independent evaluator remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_implications_and_undefined_diagnostic_alias",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-018",
+      "design": "docs/design/controller-placement.md",
+      "source_paths": [
+        "src/engineering/services/controller_placement.py",
+        "src/engineering/local_exchange/trace_integrity.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_controller_placement.py",
+        "tests/local_exchange/test_trace_integrity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate placement resolves component/dependency and resource-ownership relationships; local engineering trace integrity checks configuration, profile, evidence and graph references. Unified admitted configuration graph including all deployment units, interface contracts and independently reviewed completeness remains open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_valid_graph_and_no_mutation",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_reverse_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_forward_edges",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_duplicate_identity_and_orphan_need",
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_scope_and_configuration"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-012",
+      "design": "docs/design/controller-placement.md",
+      "source_paths": [
+        "src/engineering/services/controller_placement.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_controller_placement.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate placement change checks allowed controllers, dependency order, budgets and global resource ownership without mutating baseline and grants no deployment authority. Actual local/remote native execution of unchanged algorithm, state transfer and timing verification remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-023",
+      "design": "simulation/vehicle/provider-session.md",
+      "source_paths": [
+        "src/engineering/simulation/provider_session.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_provider_session_contract.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate provider facade explicitly separates functional and recorded observation origins from native batch execution, exposes bounded device coverage and fidelity. Native application-facing virtual-device contract integration and all allocated data-origin markings remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_capability_scope_and_isolated_snapshots",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_functional_order_boundaries_and_reset",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_native_preflight_failure_and_reconfigure",
+        "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery"
+      ]
     }
   ]
 }
