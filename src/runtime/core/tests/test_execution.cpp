@@ -57,6 +57,9 @@ static void test_queue_lifecycle() {
     assert(e.submit(1,1,{2,1,1,2,1})==Result::ok);
     assert(e.submit(1,1,{2,2,1,2,2})==Result::ok);
     assert(e.submit(1,1,{2,3,1,2,3})==Result::full);
+    ProviderQueueHealth eq{};
+    assert(e.queue_health(1,eq)==Result::ok && eq.epoch==1 && eq.queued==2 && eq.high_water==2 && eq.refused_full==1 && eq.capacity==2);
+    assert(e.queue_health(99,eq)==Result::unavailable && eq.queued==2);
     assert(e.cancel(1,2,1)==Result::invalid);
     assert(e.cancel(1,1,1)==Result::ok && e.cancel(1,1,1)==Result::unavailable);
     assert(e.submit(1,1,{2,1,1,2,1})==Result::invalid);
@@ -72,6 +75,7 @@ static void test_queue_lifecycle() {
     assert(dest.last_budget_ns==0 && dest.last_queue_depth==1);
     assert(e.submit(1,1,{4,4,1,2,4})==Result::ok && e.submit(3,4,{4,1,3,2,7})==Result::ok);
     assert(e.reset()==Result::ok && e.provider_stats(1,stats)==Result::ok && stats.cancelled==2 && !stats.pending);
+    assert(e.queue_health(1,eq)==Result::ok && eq.epoch==2 && !eq.queued && !eq.high_water && !eq.refused_full && eq.capacity==2);
     assert(e.provider_stats(3,stats)==Result::ok && stats.cancelled==1 && !stats.pending);
     assert(e.submit(1,1,{1,1,1,2,9,2})==Result::ok);
     assert(e.submit(2,2,{1,1,2,1,8,2})==Result::ok);

@@ -75,6 +75,11 @@ struct QueueEvidence {
     std::uint64_t admitted{}, committed{}, cancelled{}, unresolved{}, full{};
     std::size_t queued{}, high_water{};
 };
+// Per-epoch queue evidence, distinct from lifetime provider statistics.
+struct ProviderQueueHealth {
+    std::uint64_t epoch{}, refused_full{};
+    std::size_t queued{}, high_water{}, capacity{};
+};
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
     struct Slot {
@@ -85,6 +90,8 @@ class Execution final {
         bool attempted{};
         std::uint32_t capabilities{};
         ProviderStats stats{};
+        std::uint64_t epoch_refused_full{};
+        std::size_t epoch_queue_high_water{};
         std::uint64_t committed{}, unresolved_grant{}, callback_budget_ns{};
     };
     struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
@@ -240,6 +247,13 @@ public:
         info={s->id,s->capabilities,1,s->resources,s->max_pending,
               health_.state==State::ready && !health_.busy}; return Result::ok;
     }
+    Result queue_health(std::uint32_t id,ProviderQueueHealth& out) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        const auto* s=find(id);
+        if (!s) return Result::unavailable;
+        out={health_.epoch,s->epoch_refused_full,s->stats.pending,s->epoch_queue_high_water,s->max_pending};
+        return Result::ok;
+    }
     Result provider_stats(std::uint32_t id,ProviderStats& out) {
         std::lock_guard<std::mutex> lock(mutex_);
         const auto* s=find(id);
@@ -369,13 +383,14 @@ public:
             m.time <= s->sealed || s->sequence == UINT64_MAX ||
             m.sequence != s->sequence+1) return reject(Result::invalid);
         if (health_.queued == limits_.messages || s->stats.pending>=s->max_pending) {
-            count(s->stats.saturated); return reject(Result::full);
+            count(s->stats.saturated); count(s->epoch_refused_full); return reject(Result::full);
         }
         std::size_t i=health_.queued++;
         while (i && before(m,queue_[i-1])) { queue_[i]=queue_[i-1]; --i; }
         queue_[i]=m; s->sequence=m.sequence;
         count(s->stats.accepted); ++s->stats.pending;
         if (s->stats.pending>s->stats.high_water) s->stats.high_water=s->stats.pending;
+        if (s->stats.pending>s->epoch_queue_high_water) s->epoch_queue_high_water=s->stats.pending;
         if (health_.queued > health_.high_water) health_.high_water=health_.queued;
         if (health_.queued > lifetime_high_water_) lifetime_high_water_=health_.queued;
         return Result::ok;
@@ -494,6 +509,7 @@ private:
         ++health_.epoch;
         for (std::size_t i=0; i<health_.providers; ++i) {
             slots_[i].sequence=0; slots_[i].sealed=0;
+            slots_[i].epoch_refused_full=0; slots_[i].epoch_queue_high_water=0;
         }
     }
 };

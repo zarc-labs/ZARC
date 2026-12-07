@@ -46,6 +46,9 @@ int main(void) {
     assert(zarc_exec_submit(e,1,1,&cancelled)==ZARC_EXEC_OK);
     assert(zarc_exec_cancel(e,1,1,2)==ZARC_EXEC_OK);
     assert(zarc_exec_cancel(e,1,1,2)==ZARC_EXEC_UNAVAILABLE);
+    struct zarc_exec_provider_queue_health epoch_q;
+    assert(zarc_exec_provider_queue_read(e,1,&epoch_q)==ZARC_EXEC_OK && epoch_q.epoch==1 && epoch_q.queued==1 && epoch_q.high_water==2 && epoch_q.capacity==4);
+    assert(zarc_exec_provider_queue_read(e,99,&epoch_q)==ZARC_EXEC_UNAVAILABLE && epoch_q.queued==1);
     struct zarc_exec_provider_stats stats;
     assert(zarc_exec_provider_stats_read(e,1,&stats)==ZARC_EXEC_OK && stats.accepted==2 && stats.cancelled==1 && stats.pending==1 && stats.high_water==2);
     assert(zarc_exec_seal(e,1,1,10)==ZARC_EXEC_OK);
@@ -62,7 +65,9 @@ int main(void) {
     assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
     assert(zarc_exec_health_read(e,&h)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1);
+    assert(zarc_exec_provider_queue_read(e,1,&epoch_q)==ZARC_EXEC_OK && !epoch_q.queued && epoch_q.high_water==2);
     assert(zarc_exec_reset(e)==ZARC_EXEC_OK);
+    assert(zarc_exec_provider_queue_read(e,1,&epoch_q)==ZARC_EXEC_OK && epoch_q.epoch==2 && !epoch_q.queued && !epoch_q.high_water && !epoch_q.refused_full);
     assert(zarc_exec_submit(e,1,1,&m)==ZARC_EXEC_INVALID);
     assert(zarc_exec_shutdown(e)==ZARC_EXEC_OK && !a.live && !b.live);
     struct zarc_exec_queue_evidence q;

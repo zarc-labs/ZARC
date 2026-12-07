@@ -99,6 +99,12 @@ int zarc_exec_provider_stats_read(zarc_exec *e,uint32_t id,zarc_exec_provider_st
         static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0,s.last_budget_ns,s.last_queue_depth,s.max_callback_ns};
     return status(result);
 }
+int zarc_exec_provider_queue_read(zarc_exec *e,uint32_t source,zarc_exec_provider_queue_health *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::ProviderQueueHealth q{}; const auto result=e->execution.queue_health(source,q);
+    if (result==zarc::Result::ok) *out={q.epoch,q.refused_full,q.queued,q.high_water,q.capacity};
+    return status(result);
+}
 int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {
     if (!e || !out) return ZARC_EXEC_INVALID;
     zarc::QueueEvidence q{}; const auto result=e->execution.queue_evidence(source,q);
