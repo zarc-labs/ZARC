@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from jsonschema import Draft202012Validator
 from tools.declaration_conformance_fixtures import run_suite
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,9 @@ class DeclarationConformanceFixtureTests(unittest.TestCase):
                          {"positive", "negative", "boundary"})
         self.assertEqual(result["acceptance"], "NOT RUN")
         self.assertEqual(result, self.run_kit())
+        report_schema = json.loads((SUITE.parent / "declaration-structure-report.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(report_schema)
+        Draft202012Validator(report_schema).validate(result)
 
     def test_changed_input_pin_refused(self):
         for field in ("schema_sha256", "suite_sha256"):
