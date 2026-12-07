@@ -40,10 +40,12 @@ static inline int zarc_verified_acquire(void *context)
 {
     struct zarc_verified_resource *r=(struct zarc_verified_resource *)context;
     if (!r || !r->configured || r->busy || r->attempted) return 1;
-    r->busy=true; r->attempted=true; r->ready=false; r->measurement.valid=false;
+    r->busy=true; r->ready=false; r->measurement.valid=false;
     const uint32_t begin=r->clock_ms(r->native.context);
-    if (begin>=r->last_clock && !r->native.acquire(r->native.context))
-        r->ready=zarc_verified_sample(r,begin);
+    if (begin>=r->last_clock) {
+        r->attempted=true;
+        if (!r->native.acquire(r->native.context)) r->ready=zarc_verified_sample(r,begin);
+    }
     r->busy=false;
     return !r->ready;
 }
