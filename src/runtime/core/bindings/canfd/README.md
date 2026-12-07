@@ -17,3 +17,7 @@ physical vehicle is supported. CAN IDs and wire layout are non-normative.
 CI retains raw UART, both ELFs and linker maps, static sections and actual
 main-stack observation if available. No production transport, timing,
 security or diagnostic compliance claim; acceptance NOT RUN.
+
+The selected receiver uses the bounded RequestLink over the shared LinkSession.
+The on-wire response remains admission-only; the declared peer is not authenticated.
+Host tests exercise retained outcomes, timeout, reconnect and snapshot conflicts.

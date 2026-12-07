@@ -5,6 +5,7 @@
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/core.h"
+#include "receiver_link.h"
 
 #define REQUEST_ID 0x321
 #define RESPONSE_ID 0x322
@@ -57,27 +58,17 @@ static int client(void)
     }
     metrics();printk("ZARC-BIND CLIENT PASS\n");return 0;
 }
-struct receiver_context { unsigned int calls; uint8_t value; };
-static uint32_t receiver_clock(void *p) { (void)p; return k_uptime_get_32(); }
-static bool receiver_policy(void *p,uint32_t principal,const struct zarc_request *r)
-{ (void)p; return principal==11 && r->method==1; }
-static enum zarc_result receiver_handler(void *p,const struct zarc_request *r)
-{
-    struct receiver_context *c=p; c->calls++; c->value=r->value; return ZARC_OK;
-}
+static uint32_t fixture_clock(void) { return k_uptime_get_32(); }
 static int receiver(void)
 {
-    struct receiver_context context={0}; struct zarc_invocation invocation={0};
-    /* Isolated fixture peer context; not cryptographic authentication. */
-    if(zarc_invocation_open(&invocation,7,11,0,&context,receiver_clock,receiver_policy,receiver_handler)!=ZARC_OK)
-        return failure("invocation-open");
+    if(zarc_fixture_link_begin(fixture_clock)!=ZARC_OK) return failure("link-init");
     struct zarc_queue audit={0};
     for(unsigned int i=0;i<CASES;i++){
         struct can_frame request;
-        if(k_msgq_get(&rx,&request,K_SECONDS(15))) return failure("request-timeout");
+        if(k_msgq_get(&rx,&request,K_SECONDS(15))) { zarc_fixture_link_end(); return failure("request-timeout"); }
         struct zarc_request r={0};
-        bool repeat=false;
-        enum zarc_result result=ZARC_INVALID;
+        bool repeat=false,known=false;
+        enum zarc_result result=ZARC_INVALID,outcome=ZARC_UNKNOWN;
         uint32_t id=0;
         if(request.id==REQUEST_ID && request.dlc==REQUEST_DLC && (request.flags&CAN_FRAME_FDF)){
             result=zarc_decode(request.data,ZARC_WIRE_SIZE,&r);
@@ -85,11 +76,8 @@ static int receiver(void)
                 id=r.id;
                 /* Fixed test principal; not inferred from wire bytes. A real
                  * binding needs an admitted identity/security provider. */
-                struct zarc_invocation_result outcome;
-                result=zarc_invoke(&invocation,&r,&outcome);
-                repeat=outcome.repeat;
-                if(result==ZARC_OK && (!outcome.outcome_valid || outcome.outcome!=ZARC_OK || !outcome.timing_valid))
-                    return failure("handler-outcome");
+                result=zarc_fixture_link_request(request.data,ZARC_WIRE_SIZE,&repeat,&known,&outcome);
+                if(result==ZARC_OK && (!known || outcome!=ZARC_OK)) return failure("handler-outcome");
             }
         }
         struct zarc_event event={1,i,k_uptime_get_32(),(uint16_t)result};
@@ -99,10 +87,11 @@ static int receiver(void)
         sys_put_le32(id,response.data+4);
         if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) return failure("reply");
         printk("ZARC-BIND RX %u RESULT %u REPEAT %u\n",i,result,repeat);
+        printk("ZARC-BIND HANDLER %u KNOWN %u RESULT %u\n",i,(unsigned)known,(unsigned)outcome);
     }
-    if(context.calls!=2 || context.value!=25 || zarc_invocation_close(&invocation)!=ZARC_OK)
-        return failure("handler-count");
-    printk("ZARC-BIND HANDLER CALLS %u FINAL VALUE %u\n",context.calls,(unsigned)context.value);
+    if(zarc_fixture_link_handled()!=2 || zarc_fixture_link_value()!=25) return failure("handler-oracle");
+    zarc_fixture_link_end();
+    printk("ZARC-BIND HANDLED %u LOCAL_VALUE %u\n",(unsigned)zarc_fixture_link_handled(),(unsigned)zarc_fixture_link_value());
     /* A read-only local diagnostic observation; never a remote actuator. */
     printk("ZARC-BIND AUDIT COUNT %u HIGH_WATER %u DROPPED %u\n",
            audit.count,audit.high_water,audit.dropped);
