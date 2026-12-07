@@ -4659,6 +4659,57 @@
         "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_reference_domain_and_epoch_must_match",
         "tests.simulation.test_diagnostic_native_capture.DiagnosticNativeCaptureTests.test_metadata_and_missing_clock"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-015",
+      "design": "docs/design/engineering-services/incident-reproduction.md",
+      "source_paths": [
+        "src/engineering/local_exchange/incident_reproduction.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_incident_reproduction.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Scoped synthetic scalar stimulus export, pinned disclosure and relative time; lawful authorization, trusted provenance, wider stimulus formats and independent reproduction remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_policy_and_record_pins",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_selected_invalid_and_duplicate_observation_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-016",
+      "design": "docs/design/engineering-services/incident-reproduction.md",
+      "source_paths": [
+        "src/engineering/local_exchange/incident_reproduction.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_incident_reproduction.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Versioned regression scenario linkage and explicit unresolved reason; independent execution, actual scenario verification and review remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_exact_versions_and_verdict_preservation",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_refuses_invalid_identity_and_fabricated_status"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-016.1",
+      "design": "docs/design/engineering-services/incident-reproduction.md",
+      "source_paths": [
+        "src/engineering/local_exchange/incident_reproduction.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_incident_reproduction.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Explicit authoritative recorder reference distinct from engineering export, redactions and model limitations; selected actual incident profile and recorder-rule evidence remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+        "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_policy_and_record_pins"
+      ]
     }
   ]
 }
