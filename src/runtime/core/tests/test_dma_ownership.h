@@ -6,10 +6,13 @@ struct dma_fixture {
     unsigned before,after;
     bool fail_prepare,fail_finish;
     void *expected;
+    struct zarc_dma_owner *reenter;
+    enum zarc_result reenter_result;
 };
 static enum zarc_result dma_prepare(void *p,void *buffer,size_t size,enum zarc_dma_direction d)
 {
     struct dma_fixture *f=p; ++f->before;
+    if (f->reenter) f->reenter_result=zarc_dma_complete(f->reenter,f->reenter->generation);
     if (f->fail_prepare || buffer!=f->expected || size!=32 || d>ZARC_DMA_FROM_DEVICE)
         return ZARC_INVALID;
     return ZARC_OK;
@@ -38,7 +41,10 @@ static int dma_ownership_test(void)
     CHECK(zarc_dma_cancel(&o,token)==ZARC_OK && !zarc_dma_cpu_owned(&o));
     CHECK(zarc_dma_cancel(&o,token)==ZARC_OK && f.after==0);
     CHECK(zarc_dma_complete(&o,token)==ZARC_OK && zarc_dma_cpu_owned(&o) && f.after==1);
+    f.reenter=&o;
     CHECK(zarc_dma_begin(&o,ZARC_DMA_FROM_DEVICE,&second)==ZARC_OK && second==2);
+    CHECK(f.reenter_result==ZARC_CONFLICT && f.after==1);
+    f.reenter=NULL;
     CHECK(zarc_dma_complete(&o,token)==ZARC_UNKNOWN && !zarc_dma_cpu_owned(&o));
     CHECK(zarc_dma_complete(&o,second)==ZARC_OK && f.after==2);
     CHECK(zarc_dma_init(&fail,bytes,32,32,&f,dma_prepare,dma_finish)==ZARC_OK);
