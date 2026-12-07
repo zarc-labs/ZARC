@@ -1519,19 +1519,23 @@
     },
     {
       "requirement_id": "ZARC-SVC-028",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/engineering-services/svc-028-system-observation-catalog.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_session.py"
+        "src/engineering/simulation/diagnostic_session.py",
+        "src/engineering/services/observation_catalog.py"
       ],
       "test_paths": [
-        "tests/simulation/test_diagnostic_session.py"
+        "tests/simulation/test_diagnostic_session.py",
+        "tests/engineering_services/test_observation_catalog.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Read-only local recorded diagnostic view limits observations by declared principal/role and marks live and health data unavailable or unknown. Full system object catalog, approved authorization and all resource/interface/deployment visibility limits remain open.",
+      "scope": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
-        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance"
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
+        "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_all_allocations_and_protection",
+        "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale"
       ]
     },
     {
