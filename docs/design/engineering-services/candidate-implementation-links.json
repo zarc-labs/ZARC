@@ -4154,6 +4154,26 @@
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_duplicate_missing_stage_and_pin_refusal",
         "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_local_cli_holds_and_never_overwrites"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-023",
+      "design": "docs/design/engineering-services/eng-023-ai-data-eligibility.md",
+      "source_paths": [
+        "src/engineering/services/policy.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_ai_data_eligibility.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local digest-bound preflight eligibility for external AI requests, classification, processing location, retention, training and accountable review; actual provider settings, source classification and approval authenticity remain open. No transfer or acceptance authority.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_permitted_input_preserves_approval_but_no_transfer_authority",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_mixed_classifications_hold_entire_request",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_location_purpose_retention_training_and_version",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_missing_self_and_expired_approval",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_changed_request_invalidates_existing_approval",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_invalid_inputs_and_denied_review"
+      ]
     }
   ]
 }
