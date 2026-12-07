@@ -1,0 +1,3 @@
+# ZARC-SYS-007 — candidate validate physical resource lifecycle authority
+
+A selected physical-resource inventory is compared against a versioned lifecycle matrix. Every declared resource has one authority in reset, boot, admission, operation, maintenance and shutdown. Owner-changing permitted transitions require explicit matching release/acquire declarations and a decision reference. Unknown/duplicate resources, absent phases and competing authority are refused. This validates declared allocation only; actual physical handoffs, product lifecycle transitions, authorization of decisions and independent review remain open.
