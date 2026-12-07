@@ -2,6 +2,46 @@
 #ifndef ZARC_PERIODIC_SUPERVISION_TEST_H
 #define ZARC_PERIODIC_SUPERVISION_TEST_H
 #include "zarc/periodic_supervision.h"
+#include "zarc/scheduling.h"
+
+static int scheduling_analysis_test(void)
+{
+    struct zarc_schedule_task tasks[]={
+        {.id=2,.priority=1,.period=10,.deadline=8,.execution=3,.blocking=1},
+        {.id=1,.priority=0,.period=5,.deadline=5,.execution=2,.blocking=0}
+    };
+    struct zarc_schedule_bound bounds[2]={{99,99},{99,99}};
+    CHECK(zarc_schedule_analyze(tasks,2,bounds)==ZARC_OK);
+    CHECK(bounds[0].id==2 && bounds[0].response==8);
+    CHECK(bounds[1].id==1 && bounds[1].response==2);
+    tasks[0].deadline=7; bounds[0].response=99;
+    CHECK(zarc_schedule_analyze(tasks,2,bounds)==ZARC_UNAVAILABLE && bounds[0].response==99);
+    tasks[0].deadline=8; tasks[0].priority=0;
+    CHECK(zarc_schedule_analyze(tasks,2,bounds)==ZARC_CONFLICT);
+    tasks[0].priority=1; tasks[0].deadline=11;
+    CHECK(zarc_schedule_analyze(tasks,2,bounds)==ZARC_INVALID);
+    tasks[0].deadline=8; tasks[0].blocking=UINT32_MAX;
+    CHECK(zarc_schedule_analyze(tasks,2,bounds)==ZARC_UNAVAILABLE);
+    tasks[0].blocking=1;
+    struct zarc_schedule_task unbounded[]={
+        {.id=1,.priority=0,.period=1,.deadline=1,.execution=1},
+        {.id=2,.priority=1,.period=UINT32_MAX,.deadline=UINT32_MAX,.execution=1}
+    };
+    CHECK(zarc_schedule_analyze(unbounded,2,bounds)==ZARC_UNKNOWN);
+    struct zarc_schedule_evidence a={0},b={0};
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,8,3)==ZARC_OK);
+    CHECK(a.samples==1 && a.maximum_response==8 && a.maximum_execution==3);
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,9,4)==ZARC_UNAVAILABLE);
+    CHECK(a.deadline_misses==1 && a.execution_overruns==1 && a.samples==2);
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,2,1)==ZARC_UNAVAILABLE);
+    CHECK(zarc_schedule_observe(&tasks[1],&a,1,2,2)==ZARC_CONFLICT);
+    CHECK(zarc_schedule_observe(&tasks[0],&a,2,2,1)==ZARC_UNKNOWN && a.samples==3);
+    CHECK(zarc_schedule_observe(&tasks[1],&b,1,2,2)==ZARC_OK);
+    CHECK(b.samples==1 && !b.deadline_misses && !b.execution_overruns);
+    CHECK(zarc_schedule_observe(&tasks[1],&b,1,1,2)==ZARC_INVALID && b.samples==1);
+    return 0;
+}
+
 
 static int periodic_supervision_test(void)
 {
@@ -94,6 +134,7 @@ static int independent_supervision_test(void)
     CHECK(zarc_periodic_complete(&m, 5, 11, true) == ZARC_UNAVAILABLE);
     CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
     CHECK(f.calls == 5 && f.faults == ZARC_PERIODIC_COUNTER);
+    CHECK(scheduling_analysis_test()==0);
     return 0;
 }
 #endif
