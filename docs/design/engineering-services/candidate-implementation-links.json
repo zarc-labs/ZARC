@@ -1432,11 +1432,14 @@
         "tests/platform/test_interoperability.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Local fixture preserves separate compatibility dimensions and prevents aggregate PASS when other dimensions are untested or fields are unavailable. Mixed incompatible runtime cases, per-dimension evidence identifiers and approved applicability remain open.",
+      "scope": "Local mapped observation and scoped, externally digest-pinned supplied evidence records report per-dimension applicability, configuration, evidence identity, origin and verdict. Failures, blocked and untested dimensions prevent aggregate PASS. Independent peer verification and product acceptance remain separate.",
       "unit_test_ids": [
         "tests.platform.test_interoperability.InteroperabilityTests.test_all_ecosystems_use_only_local_contract",
         "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss",
-        "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit"
+        "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_compatible_data_incompatible_runtime_distinct_evidence",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_aggregate_and_applicability",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_evidence_refuses_invalid_scope_identity_and_override"
       ]
     },
     {
