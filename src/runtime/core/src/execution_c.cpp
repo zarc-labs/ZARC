@@ -100,4 +100,20 @@ int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     *out={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
     return ZARC_EXEC_OK;
 }
+int zarc_exec_set_callback_budget(zarc_exec *e,uint32_t id,uint64_t ns) {
+    return e?status(e->execution.set_callback_budget(id,ns)):ZARC_EXEC_INVALID;
+}
+int zarc_exec_provider_measurements_read(zarc_exec *e,uint32_t id,zarc_exec_provider_measurements *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::ProviderMeasurements m{};
+    const auto r=e->execution.measurements(id,m);
+    if (r==zarc::Result::ok) *out={m.budget_ns,m.callbacks,m.max_callback_ns,m.deadline_misses,m.queue_high_water};
+    return status(r);
+}
+int zarc_exec_queue_measurements_read(zarc_exec *e,zarc_exec_queue_measurements *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    const auto m=e->execution.queue_measurements();
+    *out={m.saturated,m.canceled,m.unconfirmed,m.high_water}; return ZARC_EXEC_OK;
+}
+
 }

@@ -33,6 +33,7 @@ int main(void) {
     struct zarc_exec_provider_info info;
     assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && !info.available && info.queue_limit==1);
     assert(zarc_exec_allow_route(e,1,2,1)==ZARC_EXEC_OK);
+    assert(zarc_exec_set_callback_budget(e,2,1000000000)==ZARC_EXEC_OK);
     assert(zarc_exec_start(e)==ZARC_EXEC_OK && a.live && b.live);
     assert(zarc_exec_discover(e,2,&info)==ZARC_EXEC_OK && info.available && info.capabilities==7);
     assert(zarc_exec_destroy(e)==ZARC_EXEC_CONFLICT);
@@ -48,6 +49,10 @@ int main(void) {
     assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
     assert(zarc_exec_health_read(e,&h)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1);
+    struct zarc_exec_provider_measurements pm;
+    struct zarc_exec_queue_measurements qm;
+    assert(zarc_exec_provider_measurements_read(e,2,&pm)==ZARC_EXEC_OK && pm.callbacks==4 && pm.budget_ns==1000000000);
+    assert(zarc_exec_queue_measurements_read(e,&qm)==ZARC_EXEC_OK && qm.high_water==1 && !qm.unconfirmed);
     assert(zarc_exec_reset(e)==ZARC_EXEC_OK);
     assert(zarc_exec_submit(e,1,1,&m)==ZARC_EXEC_INVALID);
     assert(zarc_exec_shutdown(e)==ZARC_EXEC_OK && !a.live && !b.live);

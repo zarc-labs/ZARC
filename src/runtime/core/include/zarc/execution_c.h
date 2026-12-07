@@ -51,6 +51,17 @@ struct zarc_exec_provider_info {
     size_t queue_limit;
     int available;
 };
+struct zarc_exec_provider_measurements {
+    uint64_t budget_ns, callbacks, max_callback_ns, deadline_misses;
+    size_t queue_high_water;
+};
+struct zarc_exec_queue_measurements {
+    uint64_t saturated, canceled, unconfirmed;
+    size_t high_water;
+};
+int zarc_exec_set_callback_budget(zarc_exec *, uint32_t, uint64_t);
+int zarc_exec_provider_measurements_read(zarc_exec *, uint32_t, struct zarc_exec_provider_measurements *);
+int zarc_exec_queue_measurements_read(zarc_exec *, struct zarc_exec_queue_measurements *);
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);

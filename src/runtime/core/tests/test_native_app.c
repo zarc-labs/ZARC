@@ -41,7 +41,7 @@ int main(void) {
     assert(zarc_native_access(&f.rt,1,1,42)==ZARC_DENIED && f.value==0);
     assert(zarc_native_pause(&f.rt,1)==ZARC_CONFLICT && zarc_native_pause(&f.rt,2)==ZARC_OK);
     assert(zarc_native_access(&f.rt,2,1,42)==ZARC_DENIED && zarc_native_resume(&f.rt,2)==ZARC_OK);
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.producer="source"};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=1,.producer="source"};
     uint8_t wire[72]; size_t n=0; f.clock=10;
     assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     assert(zarc_native_dispatch(&f.rt,1,1,0,wire,n)==ZARC_DENIED);

@@ -22,17 +22,31 @@ private:
     bool up_=false, valid_=false, syncing_=false;
     std::uint64_t epoch_=0, now_=0, last_=0, last_id_=0, floor_=0;
     std::uint16_t minor_=0;
+    std::uint32_t floor_value_=0;
+    bool floor_known_=false, floor_conflict_=false;
     Event current_{};
     std::array<Event,capacity> events_{};
     std::array<Request,capacity> requests_{};
     std::array<Outcome,capacity> outcomes_{};
     std::size_t events_n_=0, requests_n_=0, outcomes_n_=0;
+    void advance_floor(std::uint64_t generation) noexcept {
+        if (generation>floor_) { floor_=generation; floor_known_=false; floor_conflict_=false; }
+    }
+    void remember(Event e) noexcept {
+        advance_floor(e.generation); floor_value_=e.value; floor_known_=true; floor_conflict_=false;
+    }
     void invalidate() noexcept {
-        if (events_n_ && events_[events_n_-1].generation>floor_) floor_=events_[events_n_-1].generation;
+        if (events_n_) advance_floor(events_[events_n_-1].generation);
         valid_=false; syncing_=false; current_={}; events_n_=0;
     }
-    void disconnect() noexcept { up_=false; invalidate(); requests_n_=outcomes_n_=0; last_id_=0; floor_=0; minor_=0; }
-    void lose(Event e) noexcept { if (e.generation>floor_) floor_=e.generation; invalidate(); }
+    void disconnect() noexcept { up_=false; invalidate(); requests_n_=outcomes_n_=0; last_id_=0; floor_=0; minor_=0; floor_known_=floor_conflict_=false; }
+    void lose(Event e) noexcept {
+        if (e.generation==floor_ && floor_known_ && e.value!=floor_value_) floor_conflict_=true;
+        if (events_n_ && events_[events_n_-1].generation==e.generation && events_[events_n_-1].value!=e.value) {
+            advance_floor(e.generation); floor_conflict_=true;
+        }
+        advance_floor(e.generation); invalidate();
+    }
     static bool next(std::uint64_t previous,std::uint64_t following) noexcept {
         return previous!=std::numeric_limits<std::uint64_t>::max() && following==previous+1;
     }
@@ -81,18 +95,22 @@ public:
             events_[events_n_++]=e; return Status::ok;
         }
         if (!valid_ || !next(current_.generation,e.generation)) { lose(e); return Status::unknown; }
-        current_=e; floor_=e.generation; return Status::ok;
+        current_=e; remember(e); return Status::ok;
     }
     Status snapshot(std::uint64_t epoch, Event base) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
         if (!syncing_ || !base.generation) return Status::invalid;
-        if (base.generation<floor_) return Status::unknown;
+        if (base.generation<floor_ || (base.generation==floor_ && floor_conflict_)) return Status::unknown;
+        if (base.generation==floor_ && floor_known_ && base.value!=floor_value_) { lose(base); return Status::unknown; }
         for (std::size_t i=0;i<events_n_;++i) {
+            if (events_[i].generation==base.generation && events_[i].value!=base.value) {
+                advance_floor(base.generation); floor_conflict_=true; invalidate(); return Status::unknown;
+            }
             if (events_[i].generation<=base.generation) continue;
             if (!next(base.generation,events_[i].generation)) { lose(events_[events_n_-1]); return Status::unknown; }
             base=events_[i];
         }
-        current_=base; floor_=base.generation; valid_=true; syncing_=false; events_n_=0; return Status::ok;
+        current_=base; remember(base); valid_=true; syncing_=false; events_n_=0; return Status::ok;
     }
     Status submit(std::uint64_t epoch, std::uint64_t id) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
@@ -100,6 +118,13 @@ public:
         if (requests_n_==cfg_.pending) return Status::busy;
         if (cfg_.ttl>std::numeric_limits<std::uint64_t>::max()-now_) return Status::invalid;
         requests_[requests_n_++]={id,now_+cfg_.ttl}; last_id_=id; return Status::ok;
+    }
+    Status abandon(std::uint64_t epoch, std::uint64_t id) noexcept {
+        if (!up_ || epoch!=epoch_) return Status::unavailable;
+        std::size_t i=0; while(i<requests_n_ && requests_[i].id!=id) ++i;
+        if (i==requests_n_) return Status::unknown;
+        for (;i+1<requests_n_;++i) requests_[i]=requests_[i+1];
+        --requests_n_; return Status::ok;
     }
     Status complete(std::uint64_t epoch, Outcome result) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
