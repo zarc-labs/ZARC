@@ -30,7 +30,7 @@ def workflow_jobs(text):
     return jobs
 
 
-def validate_workflow_test_refs(root, link):
+def validate_workflow_test_refs(root, link, tracked=None):
     """Require exact job and source anchors; a reference is not a test result."""
     refs = link.get("workflow_test_refs", [])
     if type(refs) is not list:
@@ -38,20 +38,29 @@ def validate_workflow_test_refs(root, link):
     if not refs:
         return []
     root = Path(root)
-    jobs = workflow_jobs((root / link["workflow"]).read_text(encoding="utf-8-sig"))
+    jobs_by_workflow = {}
     seen = set()
     for ref in refs:
-        if (type(ref) is not dict or set(ref) != _FIELDS
+        if (type(ref) is not dict or set(ref) not in (_FIELDS, _FIELDS | {"workflow"})
                 or any(type(v) is not str or not v.strip() for v in ref.values())):
             raise ValueError("invalid workflow test reference")
-        if ref["job"] not in jobs:
+        workflow = ref.get("workflow", link["workflow"])
+        location = Path(workflow)
+        if (location.is_absolute() or ".." in location.parts or "\\" in workflow
+                or location.as_posix() != workflow or not location.parts):
+            raise ValueError("invalid workflow path")
+        if tracked is not None and workflow not in tracked:
+            raise ValueError("workflow reference not tracked")
+        if workflow not in jobs_by_workflow:
+            jobs_by_workflow[workflow] = workflow_jobs((root / workflow).read_text(encoding="utf-8-sig"))
+        if ref["job"] not in jobs_by_workflow[workflow]:
             raise ValueError("unknown workflow job")
         if ref["test_path"] not in link["test_paths"]:
             raise ValueError("workflow reference outside linked test files")
         source = (root / ref["test_path"]).read_text(encoding="utf-8-sig")
         if source.count(ref["selector"]) != 1:
             raise ValueError("workflow test selector missing or ambiguous")
-        identity = (ref["job"], ref["test_path"], ref["selector"])
+        identity = (workflow, ref["job"], ref["test_path"], ref["selector"])
         if identity in seen:
             raise ValueError("duplicate workflow test reference")
         seen.add(identity)
