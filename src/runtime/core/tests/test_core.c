@@ -12,6 +12,7 @@ static enum zarc_result invoke_handler(void *p,const struct zarc_request *r)
 {
     (void)r; struct invoke_fixture *f=p; f->calls++; f->now+=f->elapsed; return f->result;
 }
+#include "test_grouped_signals.h"
 static int invoke_test(void)
 {
     struct invoke_fixture f={100,10,0,true,ZARC_UNAVAILABLE};
@@ -155,6 +156,7 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(event_count_test()==0);
     CHECK(invoke_test()==0);
+    CHECK(grouped_signals_test()==0);
     CHECK(invocation_copy_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
