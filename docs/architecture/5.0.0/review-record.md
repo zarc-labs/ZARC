@@ -63,3 +63,14 @@ The package was merged in draft state as `d0545e1` (PR #309). Merge is not sign-
 ## 5. Re-review triggers
 
 Any of the following forces a re-review: a change to the active requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, a failed CI gate, or a new external alignment or deployment profile claim.
+
+## 6. User direction — architecture development approval
+
+- Date: 2026-12-07.
+- Recorded instruction: “approving system architecture.”
+- Candidate reviewed: architecture baseline `5.0.0-draft.1`, repository revision `facf195ffa9e1f79e0b5258fe1eb81e66bf5d9e5`, ARC-005 Git blob `347031eb0cf0df54df40f45e3c5ac658e3380914`.
+- Disposition: approval direction to proceed with the current system architecture for continued software implementation and detailed design, interpreted from the user's instruction. The previously directed software-only development scope remains in effect.
+- Scope: architectural direction, not independent technical review, requirements-baseline signature, change-request disposition, residual-risk acceptance, or product/profile acceptance. No signer identity, independence declaration or cryptographic signature was supplied with this instruction.
+- Formal freeze state: unchanged. AF-14, AF-15 and applicable freeze criteria remain open under [ARC-028](28-architecture-finalization.md) and [ARC-027](27-readiness.md). The requirements approval record remains PENDING. Product acceptance remains NOT RUN.
+
+This entry preserves the user's direction without representing it as an independent reviewer verdict or a signed immutable baseline. All existing findings, risk records and change requests remain subject to their own authorized disposition.
