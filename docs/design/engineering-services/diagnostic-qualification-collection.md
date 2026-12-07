@@ -85,6 +85,18 @@ a trusted epoch allocation and bounded synchronous I/O. The test double is
 not proof of physical retention, power-loss behavior or target write budgets.
 Volatile-only gates remain candidates, not durable implementations.
 
+Persistence integrity follow-up: a failed restore or write revokes the event's
+history-write admission until a controlled runtime recreation and successful
+restore. Later measurements are still offered to the independent evidence
+sink, but cannot overwrite unavailable history. The native codec defines a
+canonical 40-byte little-endian record with service identity, version, policy,
+count, frame epoch and frame, and rejects mismatched identity, reserved fields
+and invalid record sizes. It excludes live health and authority. The codec is
+an optional provider building block, not authentication or physical
+persistence. Tests cover golden bytes, signed frame extremes, invalid records
+and refusal of subsequent writes after storage failures. Format and
+write-revocation policy are candidate choices subject to product review.
+
 Clock-reference identity correction: each pinned calibration anchor identifies
 both the common reference domain and its epoch. Numerical timestamp intervals
 are not comparable across distinct reference identities, including a reference

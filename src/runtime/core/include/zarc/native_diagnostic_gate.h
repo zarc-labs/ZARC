@@ -26,6 +26,7 @@ struct zarc_native_diagnostic_gate {
     struct zarc_native_diagnostic_storage storage;
     uint8_t count;
     bool bound, storage_bound;
+    bool history_admitted[ZARC_NATIVE_DIAG_EVENTS];
 };
 /* Bind once before first start. Policy and mapping are copied. The selected
  * service remains unavailable until its own current-epoch evidence qualifies. */

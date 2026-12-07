@@ -125,7 +125,7 @@ static bool start_and_replace(void)
     struct zarc_resource_provider replacement,verified;
     if (!compose() || zarc_resource_bank_configure(&bank,2,&original,1)!=ZARC_OK ||
         zarc_zephyr_gpio_provider_init(&gpio_output,&led,k_current_get(),1,2,1,1,1,&replacement)!=ZARC_OK ||
-        zarc_verified_provider_init(&verified_output,&replacement,sample_output,clock_ms,0,1000,&verified)!=ZARC_OK ||
+        zarc_verified_provider_init_expected(&verified_output,&replacement,sample_output,clock_ms,0,1000,0,&verified)!=ZARC_OK ||
         zarc_native_start_checked_timed(&runtime,&policy,&transitions,2000)!=ZARC_OK ||
         !dispatch_value(gpio_pin_get_dt(&button),1)) return false;
     /* Swap implementation, not the application descriptor or portable core. */
@@ -146,7 +146,7 @@ static bool start_and_replace(void)
         zarc_native_resume_checked(&runtime,2,&policy,&transitions)!=ZARC_OK ||
         !zarc_native_ready(&runtime) ||
         zarc_verified_read(&verified_output,1000,&after)!=ZARC_OK ||
-        after.generation<=before.generation) return false;
+        after.generation<=before.generation || after.value!=0 || before.value!=0) return false;
     return zarc_native_access(&runtime,1,1,1)==ZARC_DENIED;
 }
 int main(void)
@@ -167,9 +167,15 @@ int main(void)
             return 1;
         }
         if (value!=previous) {
-            /* The Renode LED oracle independently checks this command.
-             * No bench wiring or physical effect acceptance is implied. */
-            printk("ZARC-GPIO %u button=%d led=%d\n",seq++,value,value);
+            struct zarc_resource_measurement actual;
+            if (zarc_verified_read(&verified_output,1000,&actual)!=ZARC_OK || actual.value!=(uint32_t)value) {
+                (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+                printk("ZARC-GPIO FAIL feedback\n");
+                return 1;
+            }
+            /* Driver-level readback, not a copy of the requested value.
+             * Renode LED oracle independently checks the modeled effect. */
+            printk("ZARC-GPIO %u button=%d led=%d\n",seq++,value,(int)actual.value);
             previous=value;
         }
         k_msleep(10);

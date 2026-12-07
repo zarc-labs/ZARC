@@ -16,6 +16,13 @@ MAX_SERVICES = 8
 MAX_RESOURCES = 16
 MAX_ROUTES = 16
 
+# This generator is currently bound to the existing native SIL application.
+# Do not infer platform authority from the configuration being admitted.
+# Additional targets require an explicitly reviewed target inventory.
+NATIVE_FIXTURE_TARGET = "candidate-native-app"
+NATIVE_FIXTURE_CAPABILITIES = {"native": True, "physical": False}
+NATIVE_FIXTURE_MANDATORY = {"source", "sink"}
+
 
 def reject(where, reason):
     raise CompositionRejection(where, reason)
@@ -40,11 +47,20 @@ def render_native_configuration(manifest):
     resolved = resolve_service_configuration(composition)
     if composition["environment"] != "SIL":
         reject("composition.environment", "native fixture requires a SIL target")
+    if composition["target"] != NATIVE_FIXTURE_TARGET:
+        reject("composition.target", "target outside the admitted native fixture inventory")
+    if composition["capabilities"] != NATIVE_FIXTURE_CAPABILITIES:
+        reject("composition.capabilities", "capability inventory or availability differs from the native fixture")
     services = {item["id"]: item for item in composition["services"]}
     if len(services) > MAX_SERVICES or any(
         not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", sid) for sid in services
     ):
         reject("composition.services", "unsupported native service inventory")
+    if not NATIVE_FIXTURE_MANDATORY <= set(services) or any(
+        not services[sid]["mandatory"] or not services[sid]["selected"]
+        for sid in NATIVE_FIXTURE_MANDATORY
+    ):
+        reject("composition.services", "mandatory native fixture services cannot be removed or downgraded")
     # Include disabled entries in the declared dependency graph.
     sort_dependencies({sid: item["dependencies"] for sid, item in services.items()})
     capabilities = composition["capabilities"]

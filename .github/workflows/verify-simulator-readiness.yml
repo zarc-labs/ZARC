@@ -6,6 +6,8 @@ on:
       - 'simulation/providers/**'
       - 'simulation/vehicle/firmware/**'
       - 'src/engineering/simulation/vss.py'
+      - 'src/engineering/simulation/vss_release_pair.py'
+      - 'tests/simulation/test_vss_release_pair.py'
       - 'src/engineering/simulation/cross_provider.py'
       - '.github/workflows/verify-simulator-readiness.yml'
   push:
@@ -151,6 +153,21 @@ jobs:
           "$RUNNER_TEMP/vss-venv/bin/vspec" export json -u "$RUNNER_TEMP/vss/spec/units.yaml" --strict -s "$RUNNER_TEMP/vss/spec/VehicleSignalSpecification.vspec" -o build/vss-evidence/catalog.json
           python3 -m simulation.providers.verify_vss build/vss-evidence/catalog.json | tee build/vss-evidence/result.txt
           sha256sum build/vss-evidence/catalog.json > build/vss-evidence/catalog.sha256
+      - name: Check official VSS 4.2 and 5.0 release asset compatibility
+        run: |
+          set -euo pipefail
+          mkdir -p build/vss-evidence
+          repo=https://github.com/COVESA/vehicle_signal_specification
+          api=https://api.github.com/repos/COVESA/vehicle_signal_specification
+          for tag in v4.2 v5.0; do
+            git ls-remote --exit-code "$repo.git" "refs/tags/$tag" > "build/vss-evidence/$tag-ref.txt"
+            test "$(wc -l < "build/vss-evidence/$tag-ref.txt")" -eq 1
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$api/releases/tags/$tag" -o "build/vss-evidence/$tag-release.json"
+          done
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v4.2/vss_rel_4.2.json" -o build/vss-evidence/v4.2.json
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v5.0/vss.json" -o build/vss-evidence/v5.0.json
+          python3 -m unittest -v tests.simulation.test_vss_release_pair
+          python3 -m simulation.providers.verify_vss_release_pair --previous build/vss-evidence/v4.2.json --candidate build/vss-evidence/v5.0.json --previous-metadata build/vss-evidence/v4.2-release.json --candidate-metadata build/vss-evidence/v5.0-release.json --previous-commit "$(cut -f1 build/vss-evidence/v4.2-ref.txt)" --candidate-commit "$(cut -f1 build/vss-evidence/v5.0-ref.txt)" | tee build/vss-evidence/release-pair-report.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -144,3 +144,35 @@ to COMPLETE for this adapter; the operator must reconcile target capture
 faults and completion status before accepting an instrument trace.
 The native simulation tests exercise marker transitions and failure
 propagation via a fixture callback, not electrical behavior.
+
+## Native ingress occupancy acquisition
+
+The optional zephyr_measured_ingress.h binding instruments the selected
+thread-context native slab/message-queue ingress. A nonwaiting mutex
+serializes enqueue/dequeue/snapshot operations and retains the actual
+queue high-water count, capacity, epoch, accepted, consumed and refused
+counts after draining. Detectable native occupancy mismatches, counter
+exhaustion or lock contention latch invalid evidence. Saturation requires
+a separate instance or run; the peak cannot be silently reset.
+The binding requires exclusive queue/slab ownership: a balanced bypass
+between observations is not detectable, and direct access, blocking
+receivers and ISR use are prohibited. The underlying uninstrumented API
+remains unchanged. The Twister fixture exercises nominal and saturation
+instances separately and checks detectable bypass invalidation. It is
+virtual evidence only. Physical queue selection, all-route coverage,
+mutex overhead, workload and actual nominal campaign remain open.
+
+## Native indicator sampling
+
+The dedicated observation-thread sampler uses a fixed allocation table and
+fixed record ring. Per-metric IDs bind domain, owner, unit, source and
+sampling interval to reviewed composition. Delayed polls count missing slots;
+they never fabricate catch-up samples. Retention overflow drops the new
+record and counts the loss. Invalid/unavailable readings retain explicit
+reasons, not a valid zero. Native probes expose stack high-water bytes,
+slab peak blocks, thread execution cycles, task completion count and health
+fault bits. CPU cycles are not utilization. The target must select native
+features and unit conversions, schedule the separate observation owner,
+provide admitted bounded drivers for remaining domains, and allocate
+observation overhead and export resources. The virtual tests are not
+physical correlation evidence. A valid snapshot does not imply health.

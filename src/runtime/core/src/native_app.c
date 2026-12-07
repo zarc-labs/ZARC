@@ -391,6 +391,7 @@ enum zarc_result zarc_native_diagnostic_attach_storage(
         struct diagnostic_storage_call call={&g->storage,service,g->policies[j].code};
         enum zarc_result status=zarc_diag_restore_history(&g->events[j],&g->policies[j],
             diagnostic_read,&call,&g->frame_epoch[j]);
+        g->history_admitted[j]=status==ZARC_OK;
         if (status!=ZARC_OK) {
             g->events[j].evidence_failed=true;
             result=ZARC_UNAVAILABLE;
@@ -453,11 +454,13 @@ enum zarc_result zarc_native_diagnostic_sample(
     if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
         if (!e->stored) g->frame_epoch[j]=0;
         else if (new_episode && e->episode_stored) g->frame_epoch[j]=r->epoch;
-        if (g->storage_bound && (old_occurrences!=e->occurrences || old_stored!=e->stored ||
+        if (g->storage_bound && g->history_admitted[j] &&
+            (old_occurrences!=e->occurrences || old_stored!=e->stored ||
             old_saturated!=e->saturated || old_frame_epoch!=g->frame_epoch[j] ||
             old_frame_ms!=e->frame_ms || old_frame!=e->frame)) {
             struct diagnostic_storage_call call={&g->storage,service,code};
             if (zarc_diag_save_history(e,g->frame_epoch[j],diagnostic_write,&call)!=ZARC_OK) {
+                g->history_admitted[j]=false;
                 e->evidence_failed=true;
                 result=ZARC_UNAVAILABLE;
             }

@@ -57,6 +57,30 @@ class NativeConfigurationTests(unittest.TestCase):
                 with self.assertRaises(CompositionRejection):
                     render_native_configuration(candidate)
 
+    def test_fixture_authority_cannot_be_self_declared(self):
+        cases = [
+            lambda m: m["composition"]["capabilities"].update(unknown=True),
+            lambda m: m["composition"]["capabilities"].update(physical=True),
+            lambda m: m["composition"]["capabilities"].pop("physical"),
+            lambda m: m["composition"]["services"][0].update(mandatory=False),
+            lambda m: m["composition"]["services"][1].update(mandatory=False, selected=False),
+            lambda m: m["composition"]["services"].pop(),
+            lambda m: m["composition"].update(target="unadmitted-target"),
+        ]
+        for change in cases:
+            with self.subTest(change=change):
+                candidate = copy.deepcopy(self.manifest)
+                change(candidate)
+                with self.assertRaises(CompositionRejection):
+                    render_native_configuration(candidate)
+        # A mutually consistent, but unauthorized, invented capability
+        # must not become known by appearing in both input sections.
+        candidate = copy.deepcopy(self.manifest)
+        candidate["composition"]["capabilities"]["invented"] = True
+        candidate["composition"]["services"][0]["requires"].append("invented")
+        with self.assertRaises(CompositionRejection):
+            render_native_configuration(candidate)
+
     def test_controller_placement(self):
         cases = [
             lambda p: p.update(known=[]),

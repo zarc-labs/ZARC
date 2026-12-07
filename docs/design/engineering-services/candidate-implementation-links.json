@@ -139,16 +139,19 @@
     },
     {
       "requirement_id": "ZARC-SVC-003",
-      "design": "docs/design/engineering-services/native-core.md",
+      "design": "docs/design/engineering-services/svc-003-006-initial-feedback.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/runtime/core/include/zarc/resource_feedback.h",
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open.",
+      "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -161,6 +164,18 @@
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
           "scope": "Unavailable startup dependency blocks logical readiness (SIL)"
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (host)"
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
       ]
     },
@@ -193,16 +208,19 @@
     },
     {
       "requirement_id": "ZARC-SVC-006",
-      "design": "docs/design/engineering-services/native-core.md",
+      "design": "docs/design/engineering-services/svc-003-006-initial-feedback.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/runtime/core/include/zarc/resource_feedback.h",
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open.",
+      "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -215,6 +233,18 @@
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK)",
           "scope": "Logical suspension and resume transition (SIL)"
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (host)"
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
       ]
     },
@@ -4317,6 +4347,50 @@
         "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_unknown_field_or_missing_loss_owner_refused",
         "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_target_and_stale_pin_refused",
         "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_decision_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-019",
+      "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
+      "source_paths": [
+        "tools/declaration_conformance_fixtures.py",
+        "interfaces/schemas/local-engineering/conformance.schema.json"
+      ],
+      "test_paths": [
+        "tests/test_declaration_conformance_fixtures.py",
+        "tests/fixtures/conformance/declaration-structure-v1.json",
+        "tests/fixtures/conformance/declaration-structure-report.schema.json"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate offline structural fixture suite for the existing declaration schema, with pinned inputs, nine positive/negative/boundary vectors and machine-readable report. Approved public component exchange profiles, semantic and package coverage, independent execution and qualification remain open.",
+      "unit_test_ids": [
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_published_vectors_reproduce_expected_verdicts",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_changed_input_pin_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_boundary_oracle_mismatch_fails",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-EVD-001",
+      "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
+      "source_paths": [
+        "tools/declaration_conformance_fixtures.py",
+        "interfaces/schemas/local-engineering/conformance.schema.json"
+      ],
+      "test_paths": [
+        "tests/test_declaration_conformance_fixtures.py",
+        "tests/fixtures/conformance/declaration-structure-v1.json",
+        "tests/fixtures/conformance/declaration-structure-report.schema.json"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate offline structural fixture suite for the existing declaration schema, with pinned inputs, nine positive/negative/boundary vectors and machine-readable report. Approved public component exchange profiles, semantic and package coverage, independent execution and qualification remain open.",
+      "unit_test_ids": [
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_published_vectors_reproduce_expected_verdicts",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_changed_input_pin_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_boundary_oracle_mismatch_fails",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
       ]
     }
   ]
