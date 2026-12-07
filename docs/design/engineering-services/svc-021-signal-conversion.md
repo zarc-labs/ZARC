@@ -1,3 +1,5 @@
 # ZARC-SVC-021 — candidate typed integer signal conversion with explicit units and quality
 
 Uses the existing typed observation validator at both boundaries. Explicit rational source/target scales, unit multiplier/offset, signed range, ties-away rounding and reject/saturate policy preserve observation identity, timestamp and unavailable/invalid quality. Exact range checks precede rounding; unavailable values use the fixture zero placeholder. Approved mapping, independent peer golden-vector comparison and native target integration remain outstanding.
+
+The selected native scalar API `zarc_native_signal_convert` applies a precompiled affine integer transform with signed 32-bit coefficients and 64-bit intermediates, explicit local unit/scale identity, exact range comparison, and ties-away rounding. Native regression vectors cover quality, boundary, saturation and invalid mapping. Mapping compiler equivalence, admitted unit catalog, integration into selected target routes, independent peer and physical verification remain open.
