@@ -117,3 +117,57 @@ class Session:
         except (ValueError, EOFError, OSError):
             self.close()
             raise
+
+
+# Fixed synthetic identification, unrelated to any physical vehicle.
+FIXTURE_VIN = b'ZARC0000000000000'
+FIXTURE_ENTITY = 0x1000
+FIXTURE_TESTER = 0x0e00
+FIXTURE_DID = 0x1234
+
+
+def identification(data):
+    """Selected UDP vehicle-identification request/response, no broadcast."""
+    if data != encode(0x0001, b''):
+        raise ValueError('unsupported vehicle identification request')
+    body = FIXTURE_VIN + struct.pack('!H', FIXTURE_ENTITY) + b'ZARC01ZARCG1' + b'\x00'
+    return encode(0x0004, body)
+
+
+def read_only_session():
+    from .diagnostic_uds import ReadOnlyUDS
+    catalog = ReadOnlyUDS({FIXTURE_DID: bytes(range(64))})
+    # Session.handle checks the out-of-band route authority before this callback.
+    return Session(FIXTURE_TESTER, FIXTURE_ENTITY,
+                   lambda request: catalog.exchange(request, authorized=True))
+
+
+def serve_fixture(ready, *, authorized):
+    """One local UDP identification and one TCP connection; finite synthetic fixture."""
+    import socket
+    if type(authorized) is not bool:
+        raise ValueError('explicit route authority required')
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as discovery, \
+            socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+        for sock in (discovery, listener):
+            sock.bind(('127.0.0.1', 0))
+            sock.settimeout(3)
+        listener.listen(1)
+        ready.send((discovery.getsockname()[1], listener.getsockname()[1]))
+        ready.close()
+        data, address = discovery.recvfrom(HEADER.size + MAX_PAYLOAD + 1)
+        if address[0] != '127.0.0.1':
+            raise ValueError('local fixture peer required')
+        discovery.sendto(identification(data), address)
+        stream, address = listener.accept()
+        with stream:
+            if address[0] != '127.0.0.1':
+                raise ValueError('local fixture peer required')
+            stream.settimeout(2)
+            session = read_only_session()
+            try:
+                # Activation plus three selected diagnostic operations.
+                for _ in range(4):
+                    session.step(stream, authorized=authorized)
+            finally:
+                session.close()
