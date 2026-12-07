@@ -40,3 +40,28 @@ externally; the catalog result remains REVIEW_REQUIRED.
 Run candidate unit tests with PYTHONPATH=src:. python -m unittest
 tests.platform.test_physical_campaign -v (on one shell line).
 Fixtures are synthetic and never physical qualification evidence.
+
+## Native capture and analysis tooling
+
+The optional capture attached to zarc_zephyr_periodic records native release
+and completion ticks with a fixed ring. Drain via the locked reader; any
+overflow, overlapping release, invalid clock or failed completion latches a
+fault. The internal tick stream is supplemental, not the independent clock
+required by RT-010. No physical GPIO/instrument adapter or target workload
+is selected here. The virtual test is discovered by the existing Twister job.
+
+The resource header provides actual stack scanning and optional Zephyr slab
+and thread execution statistics. A disabled feature is unavailable, not zero.
+The target composition must explicitly allocate these features and budget
+their overhead. Other physical indicator providers remain board-dependent.
+
+The response_time_analysis module calculates a bounded fixed-priority
+response-time recurrence for the stated single-core scheduling model.
+It requires reviewed execution bounds, blocking and jitter and cannot
+establish WCET or approve its own assumptions.
+
+Use PYTHONPATH=src:. python tools/assess_g1_physical_campaign.py --help
+for the offline streaming assessment command. It expects independently
+acquired canonical timing CSV, plan and evidence JSON, a separately
+reviewed plan digest and a principal established by the trusted caller.
+A zero command exit only means no arithmetic HOLD, not qualification.
