@@ -594,14 +594,23 @@ static void test_diagnostic_storage_provider(void)
     ++f.clock; disk.write_ok=false;
     assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
     assert(disk.writes==2 && disk.history.stored && gate.events[0].evidence_failed);
+    assert(!gate.history_admitted[0]);
+    ++f.clock; disk.write_ok=true;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,19,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    assert(disk.writes==2 && disk.history.frame==15 && disk.history.occurrences==1);
     assert(zarc_native_access(&f.rt,4,3,8)==ZARC_DENIED && f.writes[3]==7);
     assert(zarc_native_stop(&f.rt)==ZARC_OK);
     memset(&gate,0,sizeof gate);
     checked_init(&f,services); disk.available=false;
     assert(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
     assert(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_UNAVAILABLE);
+    assert(!gate.history_admitted[0]);
     assert(zarc_native_start(&f.rt)==ZARC_OK);
     assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    const unsigned before_evidence=evidence;
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,20,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    assert(disk.writes==2 && disk.history.frame==15 && evidence==before_evidence+1);
     assert(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
     assert(zarc_native_stop(&f.rt)==ZARC_OK);
 }
