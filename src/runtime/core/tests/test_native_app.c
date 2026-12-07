@@ -536,7 +536,77 @@ static void test_diagnostic_lifecycle_requalification(void)
     assert(zarc_native_access(&f.rt,4,3,9)==ZARC_OK && evidence==4);
     assert(zarc_native_stop_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
 }
+struct gate_history_fixture {
+    struct zarc_diag_history history;
+    unsigned reads,writes;
+    bool available,write_ok;
+};
+static bool gate_history_read(void *ctx,uint32_t service,uint16_t code,struct zarc_diag_history *out)
+{
+    struct gate_history_fixture *f=ctx;
+    assert(service==4 && code==41);
+    ++f->reads;
+    if (!f->available) return false;
+    *out=f->history; return true;
+}
+static bool gate_history_write(void *ctx,uint32_t service,uint16_t code,const struct zarc_diag_history *history)
+{
+    struct gate_history_fixture *f=ctx;
+    assert(service==4 && code==41);
+    ++f->writes;
+    if (!f->write_ok) return false;
+    f->history=*history; return true;
+}
+static void test_diagnostic_storage_provider(void)
+{
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_native_diagnostic_gate gate={0};
+    const struct zarc_diag_policy policy={41,1,1,2,100,true};
+    struct gate_history_fixture disk={
+        .history={.version=ZARC_DIAG_HISTORY_VERSION,.policy=policy},
+        .available=true,.write_ok=true
+    };
+    struct zarc_native_diagnostic_storage provider={&disk,gate_history_read,gate_history_write};
+    unsigned evidence=0;
+    checked_init(&f,services);
+    assert(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    assert(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_OK && disk.reads==1);
+    assert(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_CONFLICT);
+    assert(zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,15,gate_evidence,&evidence)==ZARC_OK);
+    assert(disk.writes==1 && disk.history.occurrences==1 && disk.history.stored && disk.history.frame==15);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,16,gate_evidence,&evidence)==ZARC_OK);
+    assert(disk.writes==1); /* repeated failure does not consume write budget */
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+    /* Recreate the runtime and gate; only historical state is restored. */
+    memset(&gate,0,sizeof gate);
+    checked_init(&f,services);
+    assert(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    assert(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_OK && disk.reads==2);
+    assert(gate.events[0].stored && gate.events[0].occurrences==1 && !gate.events[0].seen);
+    assert(zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,4,3,7)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,false,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,4,3,7)==ZARC_OK && disk.writes==1);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    ++f.clock; disk.write_ok=false;
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    assert(disk.writes==2 && disk.history.stored && gate.events[0].evidence_failed);
+    assert(zarc_native_access(&f.rt,4,3,8)==ZARC_DENIED && f.writes[3]==7);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+    memset(&gate,0,sizeof gate);
+    checked_init(&f,services); disk.available=false;
+    assert(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    assert(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_UNAVAILABLE);
+    assert(zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    assert(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+}
 int main(void) {
+    test_diagnostic_storage_provider();
     test_diagnostic_lifecycle_requalification();
     test_diagnostic_execution_gate();
     test_bounded_runtime_records();
