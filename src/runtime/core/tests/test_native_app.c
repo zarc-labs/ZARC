@@ -23,6 +23,10 @@ static struct zarc_native_descriptor descriptor(struct app *a,const char *name,u
         .context=a,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     strcpy(d.producer,name); return d;
 }
+int zarc_native_queue_test(void);
+#ifdef ZARC_TEARDOWN_INTEGRATED
+int zarc_native_teardown_test(void);
+#endif
 int main(void) {
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};
     struct zarc_native_descriptor one=descriptor(&a,"source",1,true),two=descriptor(&b,"sink",2,true),three=descriptor(&c,"optional",4,false);
@@ -69,5 +73,8 @@ int main(void) {
     assert(zarc_native_register(&failed,&one)==ZARC_OK && zarc_native_register(&failed,&two)==ZARC_OK);
     assert(zarc_native_compose(&failed)==ZARC_OK && zarc_native_start(&failed)==ZARC_UNAVAILABLE);
     assert(failed.faulted && !failed.started && !failed.running && zarc_native_stop(&failed)==ZARC_OK);
-    return 0;
+#ifdef ZARC_TEARDOWN_INTEGRATED
+    if (zarc_native_teardown_test()) return 1;
+#endif
+    return zarc_native_queue_test();
 }

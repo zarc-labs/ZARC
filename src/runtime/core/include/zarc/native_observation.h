@@ -11,7 +11,13 @@ struct zarc_native_observation {
     uint32_t quality;
     char producer[33];
 };
+#ifdef __cplusplus
+extern "C" {
+#endif
 enum zarc_result zarc_native_observation_validate(const struct zarc_native_observation *);
 enum zarc_result zarc_native_observation_encode(const struct zarc_native_observation *, uint8_t *, size_t, size_t *);
 enum zarc_result zarc_native_observation_decode(const uint8_t *, size_t, struct zarc_native_observation *);
+#ifdef __cplusplus
+}
+#endif
 #endif

@@ -37,9 +37,19 @@ enum zarc_result zarc_native_route_add(struct zarc_native_app *,uint32_t,uint32_
 enum zarc_result zarc_native_compose(struct zarc_native_app *);
 enum zarc_result zarc_native_discover(const struct zarc_native_app *,uint32_t,uint32_t,enum zarc_state *);
 enum zarc_result zarc_native_start(struct zarc_native_app *);
+/* Explicit selected startup budgets, in registration-independent service IDs.
+ * Separate counters from observation timing; synchronous callback is not preempted. */
+struct zarc_native_start_budget { uint32_t id,deadline_ms; };
+enum zarc_result zarc_native_start_timed(struct zarc_native_app *,const struct zarc_native_start_budget *,size_t,struct zarc_timing *);
 enum zarc_result zarc_native_stop(struct zarc_native_app *);
 enum zarc_result zarc_native_pause(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_resume(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_access(struct zarc_native_app *,uint32_t,uint8_t,uint32_t);
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
+/* Opt-in scoped dispatch: independent services remain ready if cleanup succeeds.
+ * zarc_ready() still reports missing mandatory services; stop/start is explicit recovery.
+ * Existing dispatch retains its ABI-1 fail-all behavior. */
+enum zarc_result zarc_native_dispatch_scoped(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
+/* Trusted caller must establish snapshot authority; only for explicit resync. */
+enum zarc_result zarc_native_dispatch_snapshot(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 #endif

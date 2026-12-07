@@ -79,23 +79,50 @@ enum zarc_result zarc_native_discover(const struct zarc_native_app *r,uint32_t i
     if (r->app[i].abi!=abi) return ZARC_INCOMPATIBLE;
     *state=r->faulted?ZARC_FAULT:r->logical.admitted?r->logical.services[i].state:ZARC_STOPPED; return ZARC_OK;
 }
-static bool stop_all(struct zarc_native_app *r)
+/* A provider cannot be torn down while a dependent still needs cleanup. */
+static bool stop_selected(struct zarc_native_app *r,uint16_t mask)
 {
     bool ok=true;
     for (uint8_t n=r->count;n>0;--n) {
         uint8_t i=r->order[n-1]; uint16_t bit=(uint16_t)(1u<<i);
-        if (r->started&bit) {
-            if (r->app[i].stop(r->app[i].context)) ok=false;
-            else r->started&=(uint16_t)~bit;
-        }
+        if (!(mask&bit) || !(r->started&bit)) continue;
+        bool held=false;
+        for (uint8_t j=0;j<r->count;++j)
+            if ((r->started&(1u<<j)) && (r->logical.services[j].dependencies&bit)) held=true;
+        if (held || r->app[i].stop(r->app[i].context)) ok=false;
+        else { r->started&=(uint16_t)~bit; r->logical.services[i].hardware_ready=false; }
     }
+    return ok;
+}
+static bool stop_all(struct zarc_native_app *r)
+{
+    bool ok=stop_selected(r,(uint16_t)((1u<<r->count)-1u));
     zarc_stop(&r->logical); r->running=false; r->active=0; return ok;
 }
 static enum zarc_result fail(struct zarc_native_app *r)
 {
     r->faulted=true; stop_all(r); r->busy=false; return reject(r,ZARC_UNAVAILABLE);
 }
-enum zarc_result zarc_native_start(struct zarc_native_app *r)
+/* Scoped mode contains the failed service and every transitive dependent,
+ * including quiescent ones. If cleanup is uncertain, fail closed globally.
+ * Explicit stop/start is required for recovery; no implicit restart budget. */
+static enum zarc_result fail_service(struct zarc_native_app *r,uint8_t service)
+{
+    uint16_t affected=(uint16_t)(1u<<service);
+    for (uint8_t pass=0;pass<r->count;++pass)
+        for (uint8_t i=0;i<r->count;++i)
+            if (r->logical.services[i].dependencies&affected) affected|=(uint16_t)(1u<<i);
+    for (uint8_t i=0;i<r->count;++i)
+        if (affected&(1u<<i)) {
+            r->logical.services[i].state=ZARC_FAULT;
+            r->logical.services[i].hardware_ready=false;
+        }
+    r->active=0;
+    if (!stop_selected(r,affected)) return fail(r);
+    r->busy=false;
+    return reject(r,ZARC_UNAVAILABLE);
+}
+static enum zarc_result start(struct zarc_native_app *r,const uint32_t *budgets,struct zarc_timing *timing)
 {
     if (!r || !r->logical.admitted) return ZARC_INVALID;
     if (r->busy || r->running || r->faulted || r->started || r->epoch==UINT32_MAX) return ZARC_CONFLICT;
@@ -105,7 +132,13 @@ enum zarc_result zarc_native_start(struct zarc_native_app *r)
         struct zarc_service *s=&r->logical.services[i]; s->hardware_ready=false;
         if (s->dependencies&~r->started) continue;
         r->started|=bit;
-        if (r->app[i].start(r->app[i].context)) {
+        const uint32_t begin=budgets?r->clock_ms(r->platform):0;
+        int status=r->app[i].start(r->app[i].context);
+        if (budgets) {
+            const uint32_t end=r->clock_ms(r->platform), misses=timing->misses;
+            if (zarc_measure(timing,begin,end,budgets[i])!=ZARC_OK || misses!=timing->misses) status=1;
+        }
+        if (status) {
             if (r->app[i].stop(r->app[i].context)) return fail(r);
             r->started&=(uint16_t)~bit;
             if (s->mandatory) return fail(r);
@@ -113,6 +146,19 @@ enum zarc_result zarc_native_start(struct zarc_native_app *r)
     }
     if (zarc_start(&r->logical)!=ZARC_OK) return fail(r);
     r->running=true; r->busy=false; return ZARC_OK;
+}
+enum zarc_result zarc_native_start(struct zarc_native_app *r) { return start(r,NULL,NULL); }
+enum zarc_result zarc_native_start_timed(struct zarc_native_app *r,const struct zarc_native_start_budget *b,size_t n,struct zarc_timing *timing)
+{
+    if (!r || !r->logical.admitted || !b || !timing || n!=r->count) return ZARC_INVALID;
+    uint32_t budgets[ZARC_MAX_SERVICES]={0};
+    for (size_t i=0;i<n;++i) {
+        const int index=find(r,b[i].id);
+        if (index<0 || !b[i].deadline_ms || budgets[index]) return ZARC_INVALID;
+        budgets[index]=b[i].deadline_ms;
+    }
+    if (timing->samples>UINT32_MAX-n || timing->misses>timing->samples) return ZARC_INVALID;
+    return start(r,budgets,timing);
 }
 enum zarc_result zarc_native_stop(struct zarc_native_app *r)
 {
@@ -143,7 +189,7 @@ enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_
     if (i<0 || (r->busy && r->active!=id) || !zarc_owns(&r->logical,(uint8_t)i,resource)) return reject(r,ZARC_DENIED);
     return r->resource(r->platform,resource,value)?reject(r,ZARC_UNAVAILABLE):ZARC_OK;
 }
-enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
+static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,bool scoped,bool snapshot)
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     if (r->busy) return reject(r,ZARC_CONFLICT);
@@ -157,15 +203,30 @@ enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,
     struct zarc_native_observation o={0}; enum zarc_result result=zarc_native_observation_decode(p,n,&o);
     if (result!=ZARC_OK) return reject(r,result);
     if (strcmp(o.producer,r->app[s].producer)) return reject(r,ZARC_DENIED);
-    if (o.epoch!=r->epoch || r->generation[s]==UINT32_MAX || o.generation!=r->generation[s]+1) return reject(r,ZARC_UNKNOWN);
+    if (o.epoch!=r->epoch || !o.generation ||
+        (snapshot ? o.generation<r->generation[s] :
+         (r->generation[s]==UINT32_MAX || o.generation!=r->generation[s]+1))) return reject(r,ZARC_UNKNOWN);
     uint32_t now=r->clock_ms(r->platform);
     if (o.tick>now) return reject(r,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) return reject(r,ZARC_EXPIRED);
     r->busy=true; r->active=destination; r->generation[s]=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
-    if (zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK || end<now || callback || r->timing.misses!=misses) return fail(r);
+    if (zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK || end<now || callback || r->timing.misses!=misses)
+        return scoped?fail_service(r,(uint8_t)d):fail(r);
     r->active=0; r->busy=false;
     if (r->delivered!=UINT32_MAX) ++r->delivered;
     return ZARC_OK;
+}
+enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
+{
+    return dispatch(r,source,destination,resource,p,n,false,false);
+}
+enum zarc_result zarc_native_dispatch_scoped(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
+{
+    return dispatch(r,source,destination,resource,p,n,true,false);
+}
+enum zarc_result zarc_native_dispatch_snapshot(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
+{
+    return dispatch(r,source,destination,resource,p,n,true,true);
 }

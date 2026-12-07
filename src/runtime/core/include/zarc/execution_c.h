@@ -51,6 +51,19 @@ struct zarc_exec_provider_info {
     size_t queue_limit;
     int available;
 };
+/* Additive ABI-1 calls. Measured timestamps are relative to the execution
+ * instance's monotonic clock origin, not its logical grant or wall clock. */
+enum zarc_exec_callback_kind { ZARC_EXEC_CONFIGURE, ZARC_EXEC_INITIALIZE, ZARC_EXEC_STEP,
+    ZARC_EXEC_RECEIVE, ZARC_EXEC_RESET, ZARC_EXEC_SHUTDOWN };
+struct zarc_exec_queue_usage { size_t pending, limit, high_water; uint64_t cancelled, unresolved; };
+struct zarc_exec_callback_sample {
+    uint64_t epoch, logical_time, start_ns, end_ns, budget_ns;
+    size_t queue_depth;
+    int kind, handler_ok, overdue;
+};
+int zarc_exec_cancel(zarc_exec *, uint32_t, uint64_t, uint64_t);
+int zarc_exec_queue_usage_read(zarc_exec *, uint32_t, struct zarc_exec_queue_usage *);
+int zarc_exec_callback_sample_read(zarc_exec *, uint32_t, struct zarc_exec_callback_sample *);
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);

@@ -59,8 +59,9 @@ public:
         minor_=peer.high<local_.high?peer.high:local_.high; return Status::ok;
     }
     Status heartbeat(std::uint64_t epoch, std::uint64_t now) noexcept {
-        if (tick(now)!=Status::ok) return Status::invalid;
         if (!up_ || epoch!=epoch_) return Status::unavailable;
+        if (tick(now)!=Status::ok) return Status::invalid;
+        if (!up_) return Status::unavailable;
         last_=now_; return Status::ok;
     }
     void close() noexcept { disconnect(); }
@@ -88,6 +89,9 @@ public:
         if (!syncing_ || !base.generation) return Status::invalid;
         if (base.generation<floor_) return Status::unknown;
         for (std::size_t i=0;i<events_n_;++i) {
+            if (events_[i].generation==base.generation && events_[i].value!=base.value) {
+                lose(events_[events_n_-1]); return Status::conflict;
+            }
             if (events_[i].generation<=base.generation) continue;
             if (!next(base.generation,events_[i].generation)) { lose(events_[events_n_-1]); return Status::unknown; }
             base=events_[i];

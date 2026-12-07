@@ -100,4 +100,21 @@ int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     *out={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
     return ZARC_EXEC_OK;
 }
+int zarc_exec_cancel(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t sequence) {
+    return e?status(e->execution.cancel(source,epoch,sequence)):ZARC_EXEC_INVALID;
+}
+int zarc_exec_queue_usage_read(zarc_exec *e,uint32_t source,zarc_exec_queue_usage *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::QueueUsage value{}; const auto result=e->execution.queue_usage(source,value);
+    if (result==zarc::Result::ok) *out={value.pending,value.limit,value.high_water,value.cancelled,value.unresolved};
+    return status(result);
+}
+int zarc_exec_callback_sample_read(zarc_exec *e,uint32_t id,zarc_exec_callback_sample *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::CallbackSample value{}; const auto result=e->execution.callback_sample(id,value);
+    if (result==zarc::Result::ok) *out={value.epoch,value.logical_time,value.start_ns,value.end_ns,value.budget_ns,
+        value.queue_depth,static_cast<int>(value.kind),value.handler_ok?1:0,value.overdue?1:0};
+    return status(result);
+}
+
 }
