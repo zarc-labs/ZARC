@@ -4298,6 +4298,26 @@
         "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_duplicate_scope_and_identity_mismatch",
         "tests.engineering_services.test_component_outcomes.ComponentOutcomeTests.test_distinct_versions_are_not_conflated"
       ]
+    },
+    {
+      "requirement_id": "ZARC-R3-CH-03",
+      "design": "docs/design/engineering-services/r3-ch-03-change-history-migration.md",
+      "source_paths": [
+        "tools/change_history_migration.py"
+      ],
+      "test_paths": [
+        "tests/test_change_history_migration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate pinned decision history migration retains decision/evidence/applicability identities, reports explicit field loss and supports digest-bound rollback; admitted schema/tool pair, actual independent importer and acceptance remain open.",
+      "unit_test_ids": [
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_loss_and_original_trace_preserved",
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_lossless_and_no_acceptance",
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_rollback_and_tamper_refusal",
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_unknown_field_or_missing_loss_owner_refused",
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_target_and_stale_pin_refused",
+        "tests.test_change_history_migration.ChangeHistoryMigrationTests.test_duplicate_decision_refused"
+      ]
     }
   ]
 }
