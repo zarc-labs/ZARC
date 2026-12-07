@@ -5,20 +5,28 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <type_traits>
 namespace zarc {
 // Single-owner, bounded host link state; caller supplies trusted link identity
 // and monotonic ticks. No wire authentication or physical timing claim.
-class LinkSession final {
+template<class EventValue, class ResultValue>
+class BasicLinkSession final {
+    static_assert(std::is_trivial<EventValue>::value && std::is_standard_layout<EventValue>::value
+        && sizeof(EventValue)<=256,"bounded fixed-size event value required");
+    static_assert(std::is_trivial<ResultValue>::value && std::is_standard_layout<ResultValue>::value
+        && sizeof(ResultValue)<=256,"bounded fixed-size result required");
 public:
     enum class Status { ok, invalid, unavailable, busy, unknown, conflict };
     struct Version { std::uint16_t major, low, high; };
-    struct Config { std::size_t pending, retained, buffered; std::uint64_t ttl, timeout; };
-    struct Event { std::uint64_t generation; std::uint32_t value; };
+    // A zero result TTL retains outcomes until capacity eviction or link loss.
+    // A nonzero result TTL expires outcomes at the owner-clock deadline.
+    struct Config { std::size_t pending, retained, buffered; std::uint64_t ttl, timeout, result_ttl=0; };
+    struct Event { std::uint64_t generation; EventValue value; };
     struct Request { std::uint64_t id, expires; };
-    struct Outcome { std::uint64_t id; std::uint32_t value; };
+    struct Outcome { std::uint64_t id; ResultValue value; };
     struct Metrics {
         std::size_t pending{}, retained{}, buffered{}, pending_high_water{}, retained_high_water{}, buffered_high_water{};
-        std::uint64_t saturated{}, expired{}, cancelled{}, disconnected_pending{}, evicted{}, lost_events{}, discarded_events{};
+        std::uint64_t saturated{}, expired{}, cancelled{}, disconnected_pending{}, evicted{}, expired_retained{}, lost_events{}, discarded_events{};
     };
     static constexpr std::size_t capacity=32;
 private:
@@ -30,7 +38,8 @@ private:
     Event current_{}; // Retain the last value internally for consistency checks.
     std::array<Event,capacity> events_{};
     std::array<Request,capacity> requests_{};
-    std::array<Outcome,capacity> outcomes_{};
+    struct Retained { Outcome outcome; std::uint64_t completed; };
+    std::array<Retained,capacity> outcomes_{};
     std::size_t events_n_=0, requests_n_=0, outcomes_n_=0;
     Metrics metrics_{};
     static void count(std::uint64_t& n,std::size_t amount=1) noexcept {
@@ -70,7 +79,7 @@ private:
         return previous!=std::numeric_limits<std::uint64_t>::max() && following==previous+1;
     }
 public:
-    LinkSession(Config config, Version local) noexcept : cfg_(config), local_(local) {}
+    BasicLinkSession(Config config, Version local) noexcept : cfg_(config), local_(local) {}
     bool configured() const noexcept {
         return cfg_.pending>0 && cfg_.pending<=capacity && cfg_.retained>0 && cfg_.retained<=capacity &&
             cfg_.buffered>0 && cfg_.buffered<=capacity && cfg_.ttl>0 && cfg_.timeout>0 && local_.major>0 && local_.low<=local_.high;
@@ -83,7 +92,15 @@ public:
         for (std::size_t i=0;i<requests_n_;++i)
             if (requests_[i].expires>now_) requests_[n++]=requests_[i];
             else count(metrics_.expired);
-        requests_n_=n; return Status::ok;
+        requests_n_=n;
+        if (cfg_.result_ttl) {
+            n=0;
+            for (std::size_t i=0;i<outcomes_n_;++i)
+                if (now_-outcomes_[i].completed<cfg_.result_ttl) outcomes_[n++]=outcomes_[i];
+                else count(metrics_.expired_retained);
+            outcomes_n_=n;
+        }
+        return Status::ok;
     }
     Status connect(Version peer, std::uint64_t now) noexcept {
         if (!configured() || now<now_ || peer.major!=local_.major || peer.low>peer.high ||
@@ -208,7 +225,7 @@ public:
             for (i=1;i<outcomes_n_;++i) outcomes_[i-1]=outcomes_[i];
             --outcomes_n_;
         }
-        outcomes_[outcomes_n_++]=result; high(metrics_.retained_high_water,outcomes_n_); return Status::ok;
+        outcomes_[outcomes_n_++]={result,now_}; high(metrics_.retained_high_water,outcomes_n_); return Status::ok;
     }
     Status complete_at(std::uint64_t epoch,std::uint64_t now,Outcome result) noexcept {
         const auto status=synchronize(epoch,now);
@@ -220,9 +237,11 @@ public:
     }
     Status outcome(std::uint64_t epoch, std::uint64_t id, Outcome& out) const noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
-        for (std::size_t i=0;i<outcomes_n_;++i) if (outcomes_[i].id==id) { out=outcomes_[i]; return Status::ok; }
+        for (std::size_t i=0;i<outcomes_n_;++i) if (outcomes_[i].outcome.id==id) { out=outcomes_[i].outcome; return Status::ok; }
         return Status::unknown;
     }
 };
+// Preserve the existing fixed scalar binding and public source interface.
+using LinkSession=BasicLinkSession<std::uint32_t,std::uint32_t>;
 } // namespace zarc
 #endif

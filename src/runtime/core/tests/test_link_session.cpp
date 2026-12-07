@@ -47,8 +47,48 @@ static void test_timed_link() {
     assert(edge.complete_at(edge.epoch(),max,{1,1})==R::unknown);
     assert(edge.close(edge.epoch())==R::ok && !edge.available());
 }
+static void test_general_pending_results() {
+    using Typed=zarc::BasicLinkSession<std::array<std::uint8_t,4>,std::array<std::uint8_t,8>>;
+    using T=Typed::Status;
+    Typed s({2,2,2,5,50,3},{1,0,2});
+    assert(s.connect({1,0,1},10)==T::ok);
+    const auto epoch=s.epoch();
+    const Typed::Event base{1,{1,2,3,4}};
+    const Typed::Event next{2,{4,3,2,1}};
+    assert(s.begin_snapshot_at(epoch,10)==T::ok);
+    assert(s.event_at(epoch,11,next)==T::ok);
+    assert(s.snapshot_at(epoch,11,base)==T::ok);
+    Typed::Event observed{};
+    assert(s.observe_at(epoch,11,observed)==T::ok && observed.value==next.value);
+    const Typed::Outcome first{1,{1,2,3,4,5,6,7,8}};
+    const Typed::Outcome second{2,{8,7,6,5,4,3,2,1}};
+    Typed::Outcome out{};
+    assert(s.submit_until(epoch,1,11,20)==T::ok);
+    assert(s.submit_until(epoch,2,11,20)==T::ok);
+    assert(s.submit_until(epoch,3,11,20)==T::busy);
+    assert(s.complete_at(epoch,12,first)==T::ok);
+    assert(s.complete_at(epoch,13,second)==T::ok);
+    assert(s.outcome_at(epoch,14,1,out)==T::ok && out.value==first.value);
+    assert(s.outcome_at(epoch,15,1,out)==T::unknown && out.value==first.value);
+    assert(s.outcome_at(epoch,15,2,out)==T::ok && out.value==second.value);
+    assert(s.outcome_at(epoch,16,2,out)==T::unknown && out.value==second.value);
+    assert(s.metrics().expired_retained==2 && s.metrics().retained==0);
+    assert(s.submit_until(epoch,1,16,20)==T::conflict);
+    // Capacity and time expiry remain independent under repeated saturation.
+    for (std::uint64_t id=3;id<10003;++id) {
+        assert(s.submit(epoch,id)==T::ok);
+        assert(s.complete(epoch,{id,{1,2,3,4,5,6,7,8}})==T::ok);
+    }
+    const auto metrics=s.metrics();
+    assert(metrics.retained==2 && metrics.retained_high_water==2 && metrics.evicted==9998);
+    assert(s.outcome(epoch,3,out)==T::unknown);
+    assert(s.close(epoch)==T::ok && s.outcome(epoch,10002,out)==T::unavailable);
+    assert(s.connect({1,0,1},17)==T::ok);
+    assert(s.outcome(s.epoch(),10002,out)==T::unknown);
+}
 int main() {
     test_timed_link();
+    test_general_pending_results();
     S s({2,1,2,3,10},{1,1,4});
     assert(s.configured());
     assert(s.connect({2,0,9},0)==R::invalid);
