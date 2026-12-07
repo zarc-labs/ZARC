@@ -423,29 +423,36 @@
       "requirement": "ZARC shall identify diagnostic records by source, epoch, monotonic timestamp, quality, schema version, allocated correlation ID and build/configuration identity.",
       "acceptance_criteria": "Golden records validate fields and correlation across a benign multi-service scenario; missing clock synchronization explicit; protected data excluded. Distributed correlation follows ZARC-CON-032.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "5def1f7e83920bb4cd73d3f5de508129cdf7441e",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-008",
-        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
         "source_paths": [
-          "src/engineering/simulation/diagnostic_session.py"
+          "src/engineering/simulation/diagnostic_session.py",
+          "src/engineering/simulation/diagnostic_identity.py"
         ],
         "test_paths": [
-          "tests/simulation/test_diagnostic_session.py"
+          "tests/simulation/test_diagnostic_session.py",
+          "tests/simulation/test_diagnostic_identity.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
+        "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
-          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals"
+          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
-        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
+        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
+        "src/engineering/simulation/diagnostic_identity.py": "41c410b292e1f3225589621fd24fe0d6311ed76a",
+        "tests/simulation/test_diagnostic_identity.py": "8cf49c483718866ee391411c6f34e01505134e68",
+        "docs/design/engineering-services/svc-008-diagnostic-record-identity.md": "6698d4850bde2b554a792331c9e52fd2c77591d1"
       },
       "reviewed_allocation": {
         "kind": "requirement",
