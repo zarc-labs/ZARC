@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_app.h"
 #include "zarc/native_request.h"
+#include "zarc/resource_provider.h"
 #include <assert.h>
 #include <string.h>
 struct fixture { struct zarc_native_app rt; uint32_t clock,value; unsigned log[24],used; bool slow; };
@@ -288,7 +289,96 @@ static void test_request_clock_regression(void) {
     zarc_native_request_close(&link);
     assert(zarc_native_stop(&f.rt)==ZARC_OK);
 }
+struct provider_fixture {
+    struct zarc_resource_bank bank;
+    struct zarc_native_app rt;
+    unsigned log[32],used;
+    uint32_t clock;
+};
+struct provider_actor {
+    struct provider_fixture *f;
+    unsigned marker,writes;
+    uint32_t value;
+    bool fail_acquire,fail_release,fail_write;
+};
+static int provider_acquire(void *p) {
+    struct provider_actor *a=p;
+    a->f->log[a->f->used++]=a->marker;
+    assert(zarc_resource_bank_stop(&a->f->bank)==ZARC_CONFLICT);
+    return a->fail_acquire;
+}
+static int provider_release(void *p) {
+    struct provider_actor *a=p;
+    a->f->log[a->f->used++]=10+a->marker;
+    return a->fail_release;
+}
+static int provider_write(void *p,uint32_t value) {
+    struct provider_actor *a=p;
+    ++a->writes;
+    assert(zarc_resource_bank_write(&a->f->bank,0,value)==ZARC_CONFLICT);
+    if (a->fail_write) return 1;
+    a->value=value; return 0;
+}
+static struct zarc_resource_provider selected_provider(struct provider_actor *a,uint8_t id,uint32_t physical) {
+    return (struct zarc_resource_provider){.resource=id,.abi=ZARC_RESOURCE_PROVIDER_ABI,
+        .provider_id=a->marker,.provider_revision=1,.physical_id=physical,.semantics_id=100+id,
+        .minimum=0,.maximum=100,.context=a,.acquire=provider_acquire,.release=provider_release,.write=provider_write};
+}
+static uint32_t provider_clock(void *p) { return ((struct provider_fixture*)p)->clock; }
+static int provider_broker(void *p,uint8_t id,uint32_t value) {
+    return zarc_resource_bank_write(&((struct provider_fixture*)p)->bank,id,value)!=ZARC_OK;
+}
+static int provider_event(void *p,const struct zarc_native_observation *o) { (void)p; (void)o; return 0; }
+static void test_provider_substitution(void) {
+    struct provider_fixture f={0};
+    struct provider_actor a={.f=&f,.marker=1},b={.f=&f,.marker=2},replacement={.f=&f,.marker=3};
+    struct zarc_resource_provider choices[]={selected_provider(&b,1,20),selected_provider(&a,0,10)};
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,1)==ZARC_INVALID && !f.bank.configured);
+    choices[0].physical_id=10;
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
+    choices[0].physical_id=20;
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_OK);
+    b.fail_acquire=true; b.fail_release=true;
+    assert(zarc_resource_bank_start(&f.bank)==ZARC_UNAVAILABLE && !f.bank.running && f.bank.acquired==3);
+    assert(f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==12);
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
+    assert(zarc_resource_bank_start(&f.bank)==ZARC_CONFLICT);
+    assert(zarc_resource_bank_write(&f.bank,0,1)==ZARC_UNAVAILABLE);
+    b.fail_release=false;
+    assert(zarc_resource_bank_stop(&f.bank)==ZARC_OK && !f.bank.acquired);
+    assert(f.used==5 && f.log[3]==12 && f.log[4]==11);
+    b.fail_acquire=false;
+    assert(zarc_resource_bank_start(&f.bank)==ZARC_OK);
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
+    assert(zarc_native_init(&f.rt,2,3,&f,provider_clock,provider_broker)==ZARC_OK);
+    struct zarc_native_descriptor one={.id=1,.abi=1,.deadline_ms=10,.resources=1,.mandatory=true,
+        .producer="one",.start=change,.stop=change,.pause=change,.resume=change,.event=provider_event};
+    struct zarc_native_descriptor two=one;
+    two.id=2; two.resources=2; strcpy(two.producer,"two");
+    assert(zarc_native_register(&f.rt,&one)==ZARC_OK && zarc_native_register(&f.rt,&two)==ZARC_OK);
+    assert(zarc_native_compose(&f.rt)==ZARC_OK && zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,1,1,42)==ZARC_DENIED && !b.writes);
+    assert(zarc_native_access(&f.rt,1,0,101)==ZARC_UNAVAILABLE && !a.writes);
+    assert(zarc_native_access(&f.rt,1,0,42)==ZARC_OK && a.value==42 && a.writes==1);
+    a.fail_write=true;
+    assert(zarc_native_access(&f.rt,1,0,43)==ZARC_UNAVAILABLE && a.writes==2);
+    assert(zarc_native_access(&f.rt,1,0,43)==ZARC_UNAVAILABLE && a.writes==2);
+    assert(zarc_native_access(&f.rt,2,1,17)==ZARC_OK && b.value==17);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK && zarc_resource_bank_stop(&f.bank)==ZARC_OK);
+    choices[1]=selected_provider(&replacement,0,30);
+    choices[1].semantics_id=999;
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_INCOMPATIBLE);
+    assert(f.bank.providers[0].provider_id==1);
+    choices[1].semantics_id=100;
+    assert(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_OK);
+    assert(zarc_resource_bank_start(&f.bank)==ZARC_OK && zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_access(&f.rt,1,0,42)==ZARC_OK && replacement.value==42 && replacement.writes==1);
+    assert(a.writes==2 && f.bank.providers[0].provider_id==3);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK && zarc_resource_bank_stop(&f.bank)==ZARC_OK);
+}
+
 int main(void) {
+    test_provider_substitution();
     test_request_clock_regression();
     assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);

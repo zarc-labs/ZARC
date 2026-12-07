@@ -38,3 +38,18 @@ Native target build/run NOT RUN at authoring (tools absent). Host C tests do
 not replace native target evidence, physical deadlines or full application
 resource isolation. The 1000 ms fixture budget is not an approved product
 threshold. No requirement acceptance is inferred.
+
+## Queue occupancy observations
+
+ZARC-RT-013 / ZARC-SVC-029: the native owner queue provides an exact
+capacity and pending count, lifetime and current-epoch high-water counts
+for the whole queue and each allocated route, and cumulative refusal,
+expiry, cancellation and drop counters. The read operation is non-mutating
+and refuses stopped, stale-epoch or faulted queues. Legacy epoch synchronization
+and explicit reserved-route reset clear only epoch peaks. The capacity and
+peak numerator are retained separately; the physical nominal workload must
+still demonstrate strictly less than 80 percent occupancy, separately from
+saturation tests. The host test exercises both queue modes, fan-out,
+saturation and restart accounting. Rebuild consumers of the native queue
+structure; this additive storage change is not a binary ABI promise.
+No physical timing or product acceptance is inferred.

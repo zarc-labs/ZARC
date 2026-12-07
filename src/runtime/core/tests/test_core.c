@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
+#include "test_periodic_supervision.h"
+#include "test_event_count.h"
 struct invoke_fixture { uint32_t now, elapsed, calls; bool allow; enum zarc_result result; };
 static uint32_t invoke_clock(void *p) { return ((struct invoke_fixture*)p)->now; }
 static bool invoke_policy(void *p,uint32_t principal,const struct zarc_request *r)
@@ -11,6 +13,7 @@ static enum zarc_result invoke_handler(void *p,const struct zarc_request *r)
 {
     (void)r; struct invoke_fixture *f=p; f->calls++; f->now+=f->elapsed; return f->result;
 }
+#include "test_grouped_signals.h"
 static int invoke_test(void)
 {
     struct invoke_fixture f={100,10,0,true,ZARC_UNAVAILABLE};
@@ -36,6 +39,7 @@ static int invoke_test(void)
     CHECK(zarc_invocation_close(&v)==ZARC_OK && !v.link.available);
     return 0;
 }
+#include "test_numeric.h"
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -152,8 +156,13 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,10,20,10)==ZARC_OK && zarc_measure(&t,20,31,10)==ZARC_OK);
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
+    CHECK(event_count_test()==0);
+    CHECK(periodic_supervision_test()==0);
+    CHECK(independent_supervision_test()==0);
     CHECK(invoke_test()==0);
+    CHECK(grouped_signals_test()==0);
     CHECK(invocation_copy_test()==0);
+    CHECK(numeric_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
