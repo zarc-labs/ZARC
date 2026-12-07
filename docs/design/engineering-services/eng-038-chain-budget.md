@@ -1,0 +1,3 @@
+# ZARC-ENG-038: distributed function-chain budget
+
+Selected software trace reconciliation with immutable stage allocations, versioned plan digest, execution/communication/service categories, response and source-data freshness bounds and explicit correlation/clock epoch. Conservative time uncertainty produces an unavailable verdict rather than a false pass where a limit cannot be established. Tests cover nominal, degraded, missing and restarted-clock traces. Actual trace acquisition, approved allocated workload, independent clock correlation and physical timing are separate. No physical device needed; acceptance NOT RUN.

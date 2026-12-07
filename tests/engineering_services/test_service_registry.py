@@ -43,6 +43,18 @@ class ServiceRegistryTests(unittest.TestCase):
             self.assertFalse(result["mandatory_services_reported_ready"])
         self.assertFalse(publish_service_registry(self.manifest,self.catalog)["mandatory_services_reported_ready"])
 
+    def test_transitive_readiness(self):
+        leaf=copy.deepcopy(self.manifest["services"][0])
+        leaf.update(id="leaf",dependencies=["sink"],resources=["leaf"])
+        self.manifest["services"].append(leaf)
+        descriptor=copy.deepcopy(self.catalog["services"]["sink"])
+        descriptor["dependencies"]=["sink"]
+        self.catalog["services"]["leaf"]=descriptor
+        self.observation["manifest_sha256"]=resolve_service_configuration(self.manifest)["manifest_sha256"]
+        self.observation["services"].update(source="DEGRADED",sink="READY",leaf="READY")
+        result=publish_service_registry(self.manifest,self.catalog,self.observation)
+        self.assertFalse(result["services"][-1]["ready"])
+
     def test_missing_and_mismatched_catalog(self):
         source=self.catalog["services"].pop("source")
         with self.assertRaises(ValueError):

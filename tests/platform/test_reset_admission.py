@@ -14,7 +14,7 @@ class ResetAdmissionTests(unittest.TestCase):
     def check(self): return assess_reset(**self.args)
     def test_new_epoch_and_valid_retention(self):
         result=self.check()
-        self.assertEqual(result["prior_sessions"],"INVALIDATED")
+        self.assertEqual(result["prior_sessions"],"INVALIDATION_REQUIRED")
         self.assertEqual(result["reuse_payload"],b"fixture")
         self.assertEqual(result["acceptance"],"NOT RUN")
     def test_cause_refused(self):
@@ -38,6 +38,12 @@ class ResetAdmissionTests(unittest.TestCase):
             result=self.check()
             self.assertEqual(result["candidate_recovery"],"HOLD")
             self.assertIsNone(result["reuse_payload"])
+    def test_initial_snapshot_generation(self):
+        self.args["snapshot"]["generation"]=0
+        self.assertEqual(self.check()["reuse_payload"],b"fixture")
+        self.args["snapshot"]["generation"]=True
+        with self.assertRaises(ValueError): self.check()
+
     def test_invalid_epoch_and_policy(self):
         self.args["current_epoch"]=3
         with self.assertRaises(ValueError): self.check()

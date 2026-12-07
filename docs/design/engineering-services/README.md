@@ -26,3 +26,7 @@ as merged or verified until actual review and evidence are recorded.
 ## Candidate implementation links
 
 The [candidate implementation links](candidate-implementation-links.json) identify specific partial functions and tests outside the original H0 scope, including native core, configuration, policy, signed update and simulation. The implementation register validates tracked source, design, test and workflow references. A link is not a full requirement assessment; each link records its remaining obligations. Do not infer clause completion from parent links or treat a workflow reference as an executed result. Issue #378 tracks the outstanding complete assessment and revision-bound test trace.
+
+## Development authorization
+
+The user's 2026-12-07 detailed-design and implementation approval and reported review decisions are recorded in the [architecture review record](../../architecture/5.0.0/review-record.md). This authorizes continued software-only development, not a completed or independently verified ICD, design worklist, implementation or product acceptance verdict. All requirement-specific verification and change-control obligations remain in force.

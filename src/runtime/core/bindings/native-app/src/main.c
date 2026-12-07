@@ -3,6 +3,8 @@
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/native_queue.h"
+#include "zarc/periodic_supervision.h"
+#include "zarc/zephyr_work_buffer.h"
 #define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); return 1; } } while (0)
 struct envelope { uint32_t source,destination; uint8_t resource; size_t length; uint8_t wire[72]; };
 K_MSGQ_DEFINE(events,sizeof(struct envelope),4,_Alignof(struct envelope));
@@ -43,7 +45,107 @@ static void timer_expired(struct k_timer *timer) {
     k_sem_give(&release_sample_ready);
 }
 K_TIMER_DEFINE(release_timer,timer_expired,NULL);
+/* This fixture deliberately leaves the monitored context inactive or
+ * unfinished. A distinct Zephyr timer callback owns polling while the
+ * main thread is blocked. Handoff is serialized by the one-shot timer and
+ * semaphore; no concurrent monitor mutation is allowed. */
+K_SEM_DEFINE(supervision_done,0,1);
+static struct zarc_periodic monitored;
+static struct zarc_periodic_supervisor supervisor;
+static uint32_t reaction_epoch,reaction_faults,reaction_tick;
+static enum zarc_result supervision_result;
+static bool supervision_in_isr;
+static void record_reaction(void *unused,uint32_t epoch,uint32_t faults)
+{
+    (void)unused;
+    reaction_epoch=epoch; reaction_faults=faults; reaction_tick=k_uptime_get_32();
+}
+static void supervision_expired(struct k_timer *timer)
+{
+    (void)timer;
+    supervision_in_isr=k_is_in_isr();
+    supervision_result=zarc_periodic_supervise(&supervisor,&monitored,k_uptime_get_32(),record_reaction,NULL);
+    k_sem_give(&supervision_done);
+}
+K_TIMER_DEFINE(supervision_timer,supervision_expired,NULL);
+static int test_independent_supervision(void)
+{
+    for (uint32_t epoch=1;epoch<=2;++epoch) {
+        uint32_t start=k_uptime_get_32();
+        /* Second case has an admitted activation that never completes. */
+        CHECK(zarc_periodic_init(&monitored,epoch,start-(epoch==2?10u:0u),10,2,5)==ZARC_OK);
+        if (epoch==2) CHECK(zarc_periodic_begin(&monitored,epoch,start)==ZARC_OK);
+        reaction_faults=0; reaction_epoch=0; supervision_in_isr=false;
+        k_timer_start(&supervision_timer,K_MSEC(30),K_NO_WAIT);
+        CHECK(k_sem_take(&supervision_done,K_SECONDS(1))==0);
+        CHECK(supervision_in_isr && supervision_result==ZARC_UNAVAILABLE && reaction_epoch==epoch);
+        CHECK(reaction_faults==(epoch==1?(ZARC_PERIODIC_LIVENESS|ZARC_PERIODIC_DEADLINE):ZARC_PERIODIC_DEADLINE));
+        CHECK(reaction_tick-start<=1000u);
+        printk("ZARC-NATIVE-APP supervision epoch=%u faults=%u elapsed_ms=%u\n",
+            (unsigned)epoch,(unsigned)reaction_faults,(unsigned)(reaction_tick-start));
+    }
+    return 0;
+}
+static struct zarc_zephyr_buffer_executor buffer_executor;
+static struct k_work buffer_blocker;
+static struct k_work_sync buffer_blocker_sync;
+K_SEM_DEFINE(buffer_blocker_started,0,1);
+K_SEM_DEFINE(buffer_blocker_release,0,1);
+static bool buffer_callback_ok;
+static unsigned buffer_callbacks;
+
+static void block_buffer_queue(struct k_work *work)
+{
+    (void)work;
+    k_sem_give(&buffer_blocker_started);
+    (void)k_sem_take(&buffer_blocker_release,K_SECONDS(2));
+}
+static void buffer_callback(void *context,uint8_t *bytes,size_t size)
+{
+    struct zarc_zephyr_buffer_executor *executor=context;
+    struct zarc_buffer_ticket ticket;
+    uint8_t *other;
+    buffer_callback_ok=size==ZARC_WORK_BUFFER_SIZE && bytes[0]==42 &&
+        zarc_zephyr_buffer_acquire(executor,&ticket,&other)==ZARC_DENIED;
+    ++buffer_callbacks;
+    bytes[0]=43;
+}
+static int native_buffer_test(void)
+{
+    struct zarc_buffer_ticket tickets[ZARC_WORK_BUFFER_COUNT], extra, reused;
+    struct zarc_buffer_completion completion;
+    uint8_t *bytes;
+    CHECK(zarc_zephyr_buffer_init(&buffer_executor,&k_sys_work_q)==ZARC_OK);
+    for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) {
+        CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&tickets[i],&bytes)==ZARC_OK);
+        bytes[0]=42;
+    }
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
+    k_work_init(&buffer_blocker,block_buffer_queue);
+    CHECK(k_work_submit(&buffer_blocker)>=0);
+    CHECK(k_sem_take(&buffer_blocker_started,K_SECONDS(1))==0);
+    CHECK(zarc_zephyr_buffer_submit(&buffer_executor,tickets[0],buffer_callback,&buffer_executor)==ZARC_OK);
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
+    enum zarc_result result=zarc_zephyr_buffer_finish(&buffer_executor,tickets[0],true,&completion);
+    k_sem_give(&buffer_blocker_release);
+    (void)k_work_flush(&buffer_blocker,&buffer_blocker_sync);
+    CHECK(result==ZARC_OK && completion.outcome==ZARC_WORK_CANCELLED &&
+        completion.cancellation_requested && buffer_callbacks==0);
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&reused,&bytes)==ZARC_OK &&
+        reused.slot==tickets[0].slot && reused.generation!=tickets[0].generation && bytes[0]==0);
+    CHECK(zarc_zephyr_buffer_finish(&buffer_executor,tickets[0],true,&completion)==ZARC_UNKNOWN);
+    bytes[0]=42;
+    CHECK(zarc_zephyr_buffer_submit(&buffer_executor,reused,buffer_callback,&buffer_executor)==ZARC_OK);
+    CHECK(zarc_zephyr_buffer_finish(&buffer_executor,reused,false,&completion)==ZARC_OK &&
+        completion.outcome==ZARC_WORK_COMPLETED && !completion.cancellation_requested &&
+        buffer_callback_ok && buffer_callbacks==1);
+    for (size_t i=1;i<ZARC_WORK_BUFFER_COUNT;++i)
+        CHECK(zarc_zephyr_buffer_release_reserved(&buffer_executor,tickets[i])==ZARC_OK);
+    printk("ZARC-RT-020 native buffer ownership and cancellation PASS\n");
+    return 0;
+}
 int main(void) {
+    CHECK(test_independent_supervision()==0);
     const struct zarc_native_descriptor source={.id=1,.abi=1,.deadline_ms=1000,.producer="source",.resources=1,.mandatory=true,
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     const struct zarc_native_descriptor sink={.id=2,.abi=1,.deadline_ms=1000,.producer="sink",.resources=2,.mandatory=true,
@@ -128,5 +230,6 @@ int main(void) {
         (unsigned)sizeof dispatch_queue,(unsigned)dispatch_queue.high_water,(unsigned)dispatch_queue.refused);
     size_t unused=0;
     if (k_thread_stack_space_get(k_current_get(),&unused)==0) printk("ZARC-NATIVE-APP stack_unused=%u\n",(unsigned)unused);
+    CHECK(native_buffer_test()==0);
     printk("ZARC-NATIVE-APP PASS\n"); return 0;
 }
