@@ -12,7 +12,7 @@ define org.genivi.commonapi.someip.deployment for provider as LocalFixture {
     instance zarc.protocol.Fixture {
         InstanceId = "zarc.Fixture"
         SomeIpInstanceID = 1
+        SomeIpUnicastAddress = "127.0.0.1"
+        SomeIpUnreliableUnicastPort = 30591
     }
-    SomeIpUnicastAddress = "127.0.0.1"
-    SomeIpUnreliableUnicastPort = 30591
 }
