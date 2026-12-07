@@ -47,7 +47,11 @@ def observation_records(data: dict, variant: str, run: str) -> list:
                                     quality="RECORDED_COMMAND"))
                 signal = project(event)
                 records.append(dict(common, identifier=signal["identifier"],
-                                    catalog=signal["catalog"], datatype="boolean", unit=None,
+                                    catalog=signal["catalog"],
+                                    catalog_version=signal["catalog_version"],
+                                    mapping_version=signal["mapping_version"],
+                                    stable_id=signal["stable_id"], authority=signal["authority"],
+                                    datatype=signal["datatype"], unit=signal["unit"],
                                     value=signal["value"], quality=signal["quality"]))
     return records
 

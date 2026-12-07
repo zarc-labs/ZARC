@@ -3,7 +3,7 @@
 import json
 import sys
 from pathlib import Path
-from engineering.simulation.vss import SIGNAL, project
+from engineering.simulation.vss import SIGNAL, VSS_5_MAPPING, project, verify_catalog_mapping
 
 catalog=json.loads(Path(sys.argv[1]).read_text())
 node=catalog
@@ -11,6 +11,7 @@ for part in SIGNAL.split("."):
     node=node[part] if part in node else node["children"][part]
 if node["type"]!="actuator" or node["datatype"]!="boolean":
     raise ValueError("standard signal type or datatype changed")
+verify_catalog_mapping(VSS_5_MAPPING, catalog)
 for value in (False,True):
     p=project({"role":"body","button":value,"device_uptime_ms":1})
     if p["value"] is not value or p["reverse_authority"] or p["identifier"]!=SIGNAL:
