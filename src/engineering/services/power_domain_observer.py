@@ -69,6 +69,8 @@ class PowerDomainObserver:
         for identity in self._order:
             deps = self._domain(identity)["dependencies"]
             result[identity] = (self._raw_state(identity) == "ON" and identity not in self._holds
+                                and self._observations[identity]["current_ma"] <= self._domain(identity)["steady_current_ma"]
+                                and (self._pending is None or self._pending["domain"] != identity)
                                 and all(result[dep] for dep in deps))
         return result
 

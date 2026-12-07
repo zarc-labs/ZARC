@@ -53,10 +53,13 @@ class PowerDomainTests(unittest.TestCase):
         proposal = self.c.request("load", "ON", authorized=True)
         self.assertEqual(proposal["reserved_current_ma"], 300)
         self.observe("load", "ON", current=200)
+        self.assertFalse(self.c.snapshot()["available"]["load"])
         with self.assertRaisesRegex(ValueError, "steady"):
             self.c.confirm(proposal["ticket"], authorized=True)
         self.observe("load", "ON")
+        self.assertFalse(self.c.snapshot()["available"]["load"])
         self.c.confirm(proposal["ticket"], authorized=True)
+        self.assertTrue(self.c.snapshot()["available"]["load"])
         with self.assertRaisesRegex(ValueError, "dependent"):
             self.c.request("source", "OFF", authorized=True)
         self.transition("load", "OFF")
