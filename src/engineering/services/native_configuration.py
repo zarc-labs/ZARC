@@ -35,7 +35,7 @@ def render_native_configuration(manifest):
     Allocations describe the fixture and do not establish measured timing.
     The emitted configuration is also checked by the native runtime.
     """
-    validate_exact_fields(manifest, ("composition", "bindings", "resource_ids", "routes"))
+    validate_exact_fields(manifest, ("composition", "bindings", "resource_ids", "routes", "controller_placement"))
     composition = manifest["composition"]
     resolved = resolve_service_configuration(composition)
     if composition["environment"] != "SIL":
@@ -82,6 +82,24 @@ def render_native_configuration(manifest):
         if item["selected"] and (composition["execution_mode"] not in b["allowed_modes"] or
                                  mask(b["forbidden"], features) & available):
             reject(f"bindings.{sid}", "unsupported selected capability or mode")
+    placement = manifest["controller_placement"]
+    validate_exact_fields(placement, ("known", "local", "services"), "controller_placement")
+    known = placement["known"]
+    local = placement["local"]
+    if not has_unique_identifiers(known) or not 1 <= len(known) <= 32:
+        reject("controller_placement.known", "invalid controller inventory")
+    if not isinstance(local, str) or local not in known or local != composition["target"]:
+        reject("controller_placement.local", "local controller must match the admitted target")
+    controller_bits = {name: 1 << i for i, name in enumerate(sorted(known))}
+    selected_services = resolved["selected_versions"]
+    validate_exact_fields(placement["services"], selected_services, "controller_placement.services")
+    placement_rows = []
+    for sid, allowed in sorted(placement["services"].items()):
+        if not has_unique_identifiers(allowed) or not allowed or not set(allowed) <= set(known):
+            reject(f"controller_placement.services.{sid}", "unknown or empty controller predicate")
+        if local not in allowed:
+            reject(f"controller_placement.services.{sid}", "selected service forbidden on local controller")
+        placement_rows.append((service_ids[sid], mask(allowed, controller_bits)))
     routes = manifest["routes"]
     if not isinstance(routes, list) or len(routes) > MAX_ROUTES:
         reject("routes", "invalid native route inventory")
@@ -107,6 +125,9 @@ def render_native_configuration(manifest):
         f"#define ZARC_GENERATED_COUNT {len(services)}u",
         f"#define ZARC_GENERATED_ALLOWED {sum(resources.values())}u",
         f"#define ZARC_GENERATED_ROUTE_COUNT {len(route_rows)}u",
+        f"#define ZARC_GENERATED_KNOWN_CONTROLLERS {sum(controller_bits.values())}u",
+        f"#define ZARC_GENERATED_LOCAL_CONTROLLER {controller_bits[local]}u",
+        f"#define ZARC_GENERATED_PLACEMENT_COUNT {len(placement_rows)}u",
     ]
     for sid in sorted(services):
         item, b = services[sid], bindings[sid]
@@ -131,6 +152,9 @@ def render_native_configuration(manifest):
         f".known_modes={sum(MODES.values())}u,.mode={MODES[composition['execution_mode']]}u,"
         f".budget={allocation(composition['budgets'])}" + "};"
     )
+    lines.append("static const struct zarc_native_placement zarc_generated_placements[]={")
+    lines.extend(f"    {{{sid}u,{allowed}u}}," for sid, allowed in placement_rows)
+    lines.append("};")
     lines.append("static const struct zarc_native_route zarc_generated_routes[]={")
     lines.extend(f"    {{{source}u,{destination}u,{resource}u}}," for source, destination, resource in route_rows)
     if not route_rows:

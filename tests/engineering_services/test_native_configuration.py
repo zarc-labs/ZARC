@@ -20,6 +20,9 @@ class NativeConfigurationTests(unittest.TestCase):
         self.assertIn(".budget={8192u,65536u,800u}", result)
         self.assertIn(".dependencies={1u}", result)
         self.assertIn("{1u,2u,0u}", result)
+        self.assertIn("ZARC_GENERATED_LOCAL_CONTROLLER 1u", result)
+        self.assertIn("ZARC_GENERATED_PLACEMENT_COUNT 2u", result)
+        self.assertIn("zarc_generated_placements[]", result)
         self.assertEqual(result, render_native_configuration(self.manifest))
         self.assertEqual(before, self.manifest)
 
@@ -51,6 +54,26 @@ class NativeConfigurationTests(unittest.TestCase):
                     render_native_configuration(candidate)
                 candidate = copy.deepcopy(self.manifest)
                 del candidate["composition"]["services"][1]["allocation"][key]
+                with self.assertRaises(CompositionRejection):
+                    render_native_configuration(candidate)
+
+    def test_controller_placement(self):
+        cases = [
+            lambda p: p.update(known=[]),
+            lambda p: p.update(known=[p["local"], p["local"]]),
+            lambda p: p.update(local="unknown"),
+            lambda p: p["services"].pop("sink"),
+            lambda p: p["services"].update(sink=["unknown"]),
+            lambda p: p["services"].update(sink=[]),
+            lambda p: p["services"].update(extra=[p["local"]]),
+            lambda p: p["services"].update(sink=[p["local"], p["local"]]),
+            lambda p: (p["known"].append("other"), p["services"].update(sink=["other"])),
+            lambda p: (p["known"].append("other"), p.update(local="other")),
+        ]
+        for change in cases:
+            with self.subTest(change=change):
+                candidate = copy.deepcopy(self.manifest)
+                change(candidate["controller_placement"])
                 with self.assertRaises(CompositionRejection):
                     render_native_configuration(candidate)
 

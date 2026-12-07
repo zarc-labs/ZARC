@@ -47,7 +47,7 @@ The optional capture attached to zarc_zephyr_periodic records native release
 and completion ticks with a fixed ring. Drain via the locked reader; any
 overflow, overlapping release, invalid clock or failed completion latches a
 fault. The internal tick stream is supplemental, not the independent clock
-required by RT-010. No physical GPIO/instrument adapter or target workload
+required by RT-010. The lab GPIO marker adapter is available; no physical pin or target workload
 is selected here. The virtual test is discovered by the existing Twister job.
 
 The resource header provides actual stack scanning and optional Zephyr slab
@@ -118,7 +118,7 @@ The CLI additionally requires --instrument-edges, a normalized independent
 instrument export, and instrument_edges_sha256 in the evidence record.
 Rows are ASCII index,timestamp_ns,event,count with LF terminators. Index
 starts at zero and increases by one per event. BEGIN is the approved
-window start; RELEASE and COMPLETE identify rising markers for the selected
+window start; RELEASE and COMPLETE identify mapped marker transitions for the selected
 single outstanding task; END follows the last completion at or after the
 window end. Count must be zero; the END count is the instrument loss total.
 Clock reversals, unpaired edges, overlaps, missing end, sequence errors,
@@ -127,3 +127,20 @@ exactly match the canonical timing CSV. No instrument model, physical
 pin allocation or calibration is assumed by this parser. The actual device
 export, normalization procedure, marker placement, instrumentation overhead
 and loss reporting must be independently approved and physically verified.
+
+## Native lab timing marker
+
+The optional zarc_zephyr_periodic_attach_marker binding emits an active-high
+release transition from timer expiry, and an inactive completion transition
+from the actual worker completion boundary. The GPIO adapter in
+zephyr_timing_marker.h configures a dedicated active-high local pin.
+An approved direct GPIO driver must support bounded nonblocking ISR-safe
+writes; an external bus expander is not suitable. Composition must establish
+exclusive ownership, pin identity, overhead, and independent calibration.
+A marker write failure, overlap, or stop with an outstanding release
+latches capture loss. The stop cleanup transition is not a task completion.
+The independent instrument normalization maps rising to RELEASE and falling
+to COMPLETE for this adapter; the operator must reconcile target capture
+faults and completion status before accepting an instrument trace.
+The native simulation tests exercise marker transitions and failure
+propagation via a fixture callback, not electrical behavior.

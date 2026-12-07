@@ -48,11 +48,13 @@ static int invoke_test(void)
 struct feedback_fixture {
     uint32_t clock,generation,value,writes,acquires,releases;
     bool stale,wrong,late,fail_release,live;
+    uint32_t initialization_delay, sample_delay, sample_age;
 };
 static uint32_t feedback_clock(void *p) { return ((struct feedback_fixture *)p)->clock; }
 static int feedback_acquire(void *p)
 {
-    struct feedback_fixture *f=p; ++f->acquires; f->live=true; return 0;
+    struct feedback_fixture *f=p; ++f->acquires; f->live=true;
+    f->clock+=f->initialization_delay; return 0;
 }
 static int feedback_release(void *p)
 {
@@ -72,7 +74,8 @@ static int feedback_sample(void *p,struct zarc_resource_measurement *m)
     if (!f->live) return 1;
     if (!f->stale) ++f->generation;
     if (f->late) f->clock+=11;
-    *m=(struct zarc_resource_measurement){f->generation,f->clock,f->value,true};
+    f->clock+=f->sample_delay;
+    *m=(struct zarc_resource_measurement){f->generation,f->clock-f->sample_age,f->value,true};
     return 0;
 }
 static int verified_feedback_test(void)
@@ -118,6 +121,19 @@ static int verified_feedback_test(void)
     --f.clock;
     CHECK(zarc_resource_bank_write(&bank,0,46)==ZARC_UNAVAILABLE && f.writes==3);
     CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
+    /* A newly numbered sample taken before initialization finished cannot
+     * establish readiness. Acquisition and feedback share one deadline. */
+    f.clock+=20;
+    f.initialization_delay=5; f.sample_age=3;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live && !bank.acquired);
+    f.sample_age=0; f.sample_delay=6;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live && !verified.measurement.valid);
+    f.sample_delay=5;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK && f.live);
+    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.tick_ms==f.clock);
+    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
+    f.initialization_delay=11; f.sample_delay=0;
+    CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live && !bank.acquired);
     return 0;
 }
 

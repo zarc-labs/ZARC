@@ -51,3 +51,7 @@ approved physical target budget; runtime high-water and final acceptance
 remain unmeasured/NOT RUN. Tests cover the 20 percent boundary, overlap,
 one-byte shortfall, mismatched pins, out-of-range and wrong-memory
 allocations and report inventory.
+
+## Supplied runtime memory observations
+
+See [RT-012 runtime memory observations](../../docs/design/engineering-services/rt-012-runtime-memory-observations.md) for the separately pinned stack/pool sample summarizer and its regression cases. These supplied observations are not physical measurements or proof of continuous high-water bounds.

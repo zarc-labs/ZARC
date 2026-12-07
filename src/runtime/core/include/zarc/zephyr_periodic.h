@@ -17,6 +17,9 @@ struct zarc_zephyr_periodic {
     k_tid_t owner;
     bool running;
     struct zarc_campaign_capture *capture;
+    int (*marker_write)(void *, bool);
+    void *marker_context;
+    bool marker_high;
 };
 static inline uint32_t zarc_zephyr_periodic_now(void)
 {
@@ -28,7 +31,14 @@ static inline void zarc_zephyr_periodic_expiry(struct k_timer *timer)
     k_spinlock_key_t key=k_spin_lock(&p->lock);
     bool running=p->running;
     if (running) {
-        if (p->capture) zarc_campaign_release(p->capture, (uint64_t)k_uptime_ticks());
+        if (p->capture) {
+            if (p->marker_write && !p->capture->fault) {
+                if (p->marker_high || p->marker_write(p->marker_context,true))
+                    zarc_campaign_loss(p->capture);
+                else p->marker_high=true;
+            }
+            zarc_campaign_release(p->capture, (uint64_t)k_uptime_ticks());
+        }
         (void)zarc_periodic_poll(&p->monitor,zarc_zephyr_periodic_now());
     }
     k_spin_unlock(&p->lock,key);
@@ -44,6 +54,19 @@ static inline enum zarc_result zarc_zephyr_periodic_attach_capture(
         capture->released || capture->completed || capture->lost || capture->fault)
         return ZARC_INVALID;
     p->capture=capture;
+    return ZARC_OK;
+}
+/* Lab-only marker provider, installed before start and after capture.
+ * Provider must already drive inactive and be bounded, nonblocking,
+ * ISR-safe, exclusively allocated and safe under this spinlock.
+ * Failure invalidates evidence, not the existing control policy. */
+static inline enum zarc_result zarc_zephyr_periodic_attach_marker(
+    struct zarc_zephyr_periodic *p,int (*write)(void *,bool),void *context)
+{
+    if (!p || !p->capture || !write || !context || k_is_in_isr() ||
+        p->monitor.configured || p->marker_write) return ZARC_INVALID;
+    p->marker_write=write;
+    p->marker_context=context;
     return ZARC_OK;
 }
 static inline enum zarc_result zarc_zephyr_periodic_capture_read(
@@ -92,8 +115,14 @@ static inline enum zarc_result zarc_zephyr_periodic_complete(
     enum zarc_result result=p->running ?
         zarc_periodic_complete(&p->monitor,p->monitor.epoch,zarc_zephyr_periodic_now(),logical_ok) :
         ZARC_UNAVAILABLE;
-    if (p->capture && p->running)
+    if (p->capture && p->running) {
+        if (p->marker_write && p->marker_high) {
+            if (p->marker_write(p->marker_context,false))
+                zarc_campaign_loss(p->capture);
+            else p->marker_high=false;
+        }
         zarc_campaign_complete(p->capture,(uint64_t)k_uptime_ticks(),result==ZARC_OK && logical_ok);
+    }
     k_spin_unlock(&p->lock,key);
     return result;
 }
@@ -114,6 +143,12 @@ static inline enum zarc_result zarc_zephyr_periodic_stop(struct zarc_zephyr_peri
     if (!p || k_is_in_isr() || p->owner!=k_current_get()) return ZARC_DENIED;
     k_spinlock_key_t key=k_spin_lock(&p->lock);
     p->running=false;
+    if (p->capture && (p->capture->active || p->marker_high)) {
+        zarc_campaign_loss(p->capture);
+        /* Cleanup transition is not a valid completion. */
+        if (p->marker_high && p->marker_write &&
+            !p->marker_write(p->marker_context,false)) p->marker_high=false;
+    }
     k_spin_unlock(&p->lock,key);
     k_timer_stop(&p->timer);
     /* Terminal stop: the object stays allocated; no restart/reinit. */

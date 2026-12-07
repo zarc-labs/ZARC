@@ -71,3 +71,16 @@ function access. Historical occurrence and freeze-frame data and sticky
 evidence failure are retained. Native regression tests exercise pause/resume,
 fault recovery and same-epoch refusal with historical retention. This is a
 candidate conservative policy for review, not a physical acceptance claim.
+
+Native selected history-provider integration: bind one storage provider before
+first start; restore versioned per-service/event history without restoring
+current quality or authority, and persist changes to count, saturation or
+freeze-frame history automatically. Identical repeated samples do not write
+history. Explicit empty records are distinct from unavailable storage.
+Read/write failures latch evidence unavailability and deny selected function
+access; raw measured evidence remains independently handled. Tests recreate
+the runtime, restore history and exercise both read and write failure.
+The provider contract requires authenticated rollback-protected persistence,
+a trusted epoch allocation and bounded synchronous I/O. The test double is
+not proof of physical retention, power-loss behavior or target write budgets.
+Volatile-only gates remain candidates, not durable implementations.

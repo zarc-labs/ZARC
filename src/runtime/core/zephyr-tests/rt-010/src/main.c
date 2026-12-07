@@ -5,12 +5,24 @@
 
 static struct zarc_zephyr_periodic periodic;
 static struct zarc_campaign_capture capture;
+struct marker_fixture { unsigned rising,falling; bool high,fail; };
+static struct marker_fixture marker;
+static int marker_write(void *context,bool high)
+{
+    struct marker_fixture *m=context;
+    if (m->fail || m->high==high) return -1;
+    m->high=high;
+    if (high) ++m->rising;
+    else ++m->falling;
+    return 0;
+}
 
 ZTEST(rt010,test_native_capture)
 {
     struct zarc_campaign_sample row;
     struct zarc_campaign_status status;
     zassert_equal(zarc_zephyr_periodic_attach_capture(&periodic,&capture),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_attach_marker(&periodic,marker_write,&marker),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_start(&periodic,1,k_ms_to_ticks_ceil32(100),
         k_ms_to_ticks_ceil32(40),k_ms_to_ticks_ceil32(80)),ZARC_OK);
     for (uint64_t n=0;n<3;++n) {
@@ -24,6 +36,9 @@ ZTEST(rt010,test_native_capture)
         zassert_false(status.fault);
     }
     zassert_equal(zarc_zephyr_periodic_stop(&periodic),ZARC_OK);
+    zassert_equal(marker.rising,3);
+    zassert_equal(marker.falling,3);
+    zassert_false(marker.high);
     struct zarc_stack_measurement stack;
     zassert_equal(zarc_measure_stack(k_current_get(),&stack),ZARC_OK);
     zassert_equal(stack.used_peak+stack.unused,stack.usable);
@@ -57,5 +72,23 @@ ZTEST(rt010,test_overlapping_release)
     zassert_true(c.fault);
     zassert_equal(c.released,2);
     zassert_equal(c.count,0);
+}
+ZTEST(rt010,test_marker_failure_latches)
+{
+    static struct zarc_zephyr_periodic p;
+    static struct zarc_campaign_capture c;
+    static struct marker_fixture failed={.fail=true};
+    struct zarc_campaign_sample row;
+    struct zarc_campaign_status status;
+    zassert_equal(zarc_zephyr_periodic_attach_capture(&p,&c),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_attach_marker(&p,marker_write,&failed),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_start(&p,1,k_ms_to_ticks_ceil32(100),
+        k_ms_to_ticks_ceil32(40),k_ms_to_ticks_ceil32(80)),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_begin(&p,K_MSEC(300)),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_complete(&p,true),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_stop(&p),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_capture_read(&p,&row,&status),ZARC_UNAVAILABLE);
+    zassert_true(status.fault);
+    zassert_true(status.lost>0);
 }
 ZTEST_SUITE(rt010,NULL,NULL,NULL,NULL,NULL);
