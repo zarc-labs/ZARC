@@ -39,6 +39,7 @@ static int invoke_test(void)
     return 0;
 }
 #include "test_numeric.h"
+#include "test_work_buffer.h"
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -160,6 +161,7 @@ int zarc_core_test(void)
     CHECK(grouped_signals_test()==0);
     CHECK(invocation_copy_test()==0);
     CHECK(numeric_test()==0);
+    CHECK(work_buffer_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
