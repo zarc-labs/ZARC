@@ -4,6 +4,7 @@
 #include <zephyr/sys/printk.h>
 #include "zarc/native_queue.h"
 #include "zarc/periodic_supervision.h"
+#include "zarc/scheduling.h"
 #include "zarc/zephyr_work_buffer.h"
 #include "zarc/zephyr_host_outbox.h"
 #define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); return 1; } } while (0)
@@ -181,20 +182,39 @@ static int local_during_host_outage(struct zarc_native_observation observation)
     const uint32_t baseline=runtime.delivered;
     const uint32_t prior_misses=runtime.timing.misses;
     uint32_t max_elapsed=0;
+    /* Existing virtual fixture's 1000 ms response allocation, expressed in us.
+     * Bracket elapsed is a conservative execution upper bound including
+     * preemption; not CPU execution time or a product allocation. */
+    const struct zarc_schedule_task local_budget={.id=2,.priority=0,.period=1000000,
+        .deadline=1000000,.execution=1000000};
+    struct zarc_schedule_evidence local_evidence={0};
     for (uint32_t i=0;i<6;++i) {
+        const uint32_t release_cycles=k_cycle_get_32();
         observation.generation=9+i;
         observation.tick=k_uptime_get_32();
         uint8_t bytes[72]; size_t length=0;
         CHECK(zarc_native_observation_encode(&observation,bytes,sizeof bytes,&length)==ZARC_OK);
         CHECK(zarc_native_enqueue(&dispatch_queue,1,2,0,bytes,length)==ZARC_OK);
+        const uint32_t dispatch_cycles=k_cycle_get_32();
         CHECK(zarc_native_run_next(&dispatch_queue)==ZARC_OK);
         CHECK(k_sem_take(&sink_resource,K_NO_WAIT)==0);
+        const uint32_t end_cycles=k_cycle_get_32();
         const uint32_t elapsed=k_uptime_get_32()-observation.tick;
+        const uint64_t response_us=(k_cyc_to_ns_floor64(end_cycles-release_cycles)+999u)/1000u;
+        const uint64_t execution_us=(k_cyc_to_ns_floor64(end_cycles-dispatch_cycles)+999u)/1000u;
+        CHECK(response_us<=UINT32_MAX && execution_us<=UINT32_MAX);
+        CHECK(zarc_schedule_observe(&local_budget,&local_evidence,runtime.epoch,
+            (uint32_t)response_us,(uint32_t)execution_us)==ZARC_OK);
         if (elapsed>max_elapsed) max_elapsed=elapsed;
         CHECK(elapsed<=1000u);
         if (!i) CHECK(k_sem_take(&host_waiting,K_SECONDS(1))==0);
     }
     CHECK(runtime.delivered==baseline+6 && runtime.timing.misses==prior_misses);
+    CHECK(local_evidence.samples==6 && !local_evidence.deadline_misses && !local_evidence.execution_overruns);
+    printk("ZARC-RT-004 independent function=%u epoch=%u response_us=%u bracket_us=%u samples=%u virtual fixture\n",
+        (unsigned)local_evidence.id,(unsigned)local_evidence.epoch,
+        (unsigned)local_evidence.maximum_response,(unsigned)local_evidence.maximum_execution,
+        (unsigned)local_evidence.samples);
     CHECK(host_outbox.offered==6 && host_outbox.accepted==4 && host_outbox.dropped==2);
     CHECK(k_msgq_num_used_get(&host_events)==3);
     /* Only after all local work has completed does the host become available. */
