@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: MIT
+import copy
+import hashlib
+import unittest
+
+from engineering.local_exchange.serialization import sha256_object
+from engineering.platform.physical_campaign import DAY_NS, DOMAINS, assessment
+
+
+class PhysicalCampaignTests(unittest.TestCase):
+    def setUp(self):
+        inventory = [{"kind": "service", "id": "local", "classification": "engineering"}]
+        policy = {"profile": "G1-C-LAB", "grants": {"reader": ["engineering"]}}
+        self.plan = {
+            "profile": "G1-C-LAB", "target": "fixture", "workload_sha256": "a"*64,
+            "configuration_sha256": "b"*64, "source_commit": "c"*40,
+            "response_time_analysis_sha256": "d"*64,
+            "deadline_ns": 10_000_000, "period_ns": DAY_NS//2,
+            "uncertainty_ns": 100, "release_jitter_ns": 0,
+            "memory": {"flash": {"budget_bytes": 100, "allocations": ["image"], "high_water_allocations": []},
+                       "ram": {"budget_bytes": 100, "allocations": ["stack"], "high_water_allocations": ["stack"]}},
+            "queues": {"local": 10},
+            "indicators": {d: {"allocated": False, "reason": "fixture exclusion"} for d in DOMAINS},
+            "inventory": inventory, "inventory_sha256": sha256_object(inventory),
+            "observation_policy": policy, "observation_policy_sha256": sha256_object(policy),
+        }
+        self.plan["indicators"]["cpu"] = {"allocated": True, "owner": "runtime",
+            "unit": "ns", "interval_ns": 100, "tolerance": 1}
+        self.rows = [(0, 0, 1000), (1, DAY_NS//2, DAY_NS//2+1000)]
+        self.evidence = {
+            "plan_sha256": sha256_object(self.plan), "scope": "PHYSICAL_TARGET",
+            "instrument_calibration_sha256": "a"*64, "start_ns": 0, "stop_ns": DAY_NS,
+            "timing_drops": 0,
+            "linker_map_sha256": "b"*64, "memory_trace_sha256": "c"*64,
+            "memory": {"flash": {"allocated_bytes": {"image": 80}, "high_water_bytes": {}},
+                       "ram": {"allocated_bytes": {"stack": 80}, "high_water_bytes": {"stack": 60}}},
+            "queues": {"local": 7}, "queue_trace_sha256": "d"*64,
+            "separate_saturation_report_sha256": "e"*64,
+            "indicators": {d: {"validity": "UNAVAILABLE", "reason": "fixture exclusion"} for d in DOMAINS},
+            "observations": [],
+        }
+        self.evidence["indicators"]["cpu"] = {"validity": "VALID", "unit": "ns",
+            "owner": "runtime", "source_sha256": "1"*64, "independent_sha256": "2"*64,
+            "timestamp_ns": 100, "independent_timestamp_ns": 101,
+            "value": 20, "independent_value": 21, "drops": 0}
+
+    def run_assessment(self):
+        self.evidence["timing_sha256"] = hashlib.sha256("".join(
+            f"{s},{r},{c}\n" for s,r,c in self.rows).encode("ascii")).hexdigest()
+        return assessment(self.plan, self.evidence, iter(self.rows),
+                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader")
+
+    def test_candidate_not_acceptance(self):
+        result = self.run_assessment()
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        for key in ("RT-010", "RT-012", "RT-013", "SVC-029"):
+            self.assertEqual(result["results"][key]["result"], "PASS")
+        self.assertEqual(result["results"]["SVC-028"]["catalog"]["descriptors"][0]["state"], "UNKNOWN")
+
+    def test_thresholds(self):
+        self.rows[0] = (0, 0, 10_000_000)
+        self.evidence["memory"]["flash"]["allocated_bytes"]["image"] = 81
+        self.evidence["queues"]["local"] = 8
+        self.evidence["indicators"]["cpu"]["drops"] = 1
+        result = self.run_assessment()["results"]
+        for key in ("RT-010", "RT-012", "RT-013", "SVC-029"):
+            self.assertEqual(result[key]["result"], "HOLD")
+
+    def test_missing_release_and_simulation(self):
+        self.rows.pop()
+        with self.assertRaises(ValueError):
+            self.run_assessment()
+        self.evidence["scope"] = "SIMULATION"
+        with self.assertRaises(ValueError):
+            self.run_assessment()
+
+    def test_external_digest_and_allocation(self):
+        with self.assertRaises(ValueError):
+            assessment(self.plan, self.evidence, iter(self.rows),
+                       reviewed_plan_sha256="0"*64, principal="reader")
+        self.evidence["queues"] = {}
+        with self.assertRaises(ValueError):
+            self.run_assessment()
+
+    def test_unavailable_indicator(self):
+        self.evidence["indicators"]["cpu"] = {"validity": "UNAVAILABLE", "reason": "instrument offline"}
+        self.assertEqual(self.run_assessment()["results"]["SVC-029"]["result"], "HOLD")
