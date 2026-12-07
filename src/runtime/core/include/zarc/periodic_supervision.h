@@ -12,15 +12,15 @@
 struct zarc_periodic {
     uint64_t elapsed, due;
     uint32_t last_tick, period, release_slack, deadline;
-    uint32_t epoch, completed;
+    uint32_t epoch, completed, fed;
     bool configured, active, clock_fault, liveness_fault, deadline_fault,
-         counter_fault;
+         logical_fault, counter_fault;
 };
 
 static inline bool zarc_periodic_healthy(const struct zarc_periodic *m)
 {
     return m && m->configured && !m->clock_fault && !m->liveness_fault &&
-        !m->deadline_fault && !m->counter_fault;
+        !m->deadline_fault && !m->logical_fault && !m->counter_fault;
 }
 
 /* Zero-initialize first. Restart requires a strictly increasing epoch.
@@ -76,13 +76,14 @@ static inline enum zarc_result zarc_periodic_begin(struct zarc_periodic *m,
 }
 
 static inline enum zarc_result zarc_periodic_complete(struct zarc_periodic *m,
-    uint32_t epoch, uint32_t tick)
+    uint32_t epoch, uint32_t tick, bool logical_ok)
 {
     if (!m || !m->configured) return ZARC_INVALID;
     if (epoch != m->epoch) return ZARC_UNAVAILABLE;
     enum zarc_result s = zarc_periodic_poll(m, tick);
     if (!m->active) return ZARC_CONFLICT;
-    if (s != ZARC_OK) return ZARC_UNAVAILABLE;
+    if (!logical_ok) m->logical_fault = true;
+    if (s != ZARC_OK || !logical_ok) return ZARC_UNAVAILABLE;
     if (m->completed == UINT32_MAX || UINT64_MAX - m->due < m->period) {
         m->counter_fault = true;
         return ZARC_UNAVAILABLE;
