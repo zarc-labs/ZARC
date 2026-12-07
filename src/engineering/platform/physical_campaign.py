@@ -31,7 +31,7 @@ def exact(rows, fields):
     require(isinstance(rows, dict) and set(rows) == set(fields), "allocation mismatch")
 
 
-def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal):
+def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, indicator_rows=None):
     """Assess one externally reviewed plan and a streamed independent timing trace.
 
     The expected plan digest must come from an external approval authority,
@@ -162,6 +162,17 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal):
     results["SVC-029"] = {"result": "PASS" if "HOLD" not in indicators.values()
                           and "PASS" in indicators.values() else "HOLD", "indicators": indicators}
 
+    if indicator_rows is None:
+        results["SVC-029"]["result"] = "HOLD"
+        results["SVC-029"]["coverage"] = "NOT RUN"
+    else:
+        from .continuous_indicators import compare_stream
+        coverage = compare_stream(plan["indicators"], indicator_rows, start=start, stop=stop,
+                                  expected_sha256=evidence["indicator_trace_sha256"])
+        results["SVC-029"]["coverage"] = coverage
+        if coverage["result"] != "PASS":
+            results["SVC-029"]["result"] = "HOLD"
+
     catalog = observation_catalog(
         plan["inventory"], evidence["observations"], plan["observation_policy"],
         profile=plan["profile"], expected_inventory_sha256=plan["inventory_sha256"],
@@ -171,5 +182,5 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal):
             "results": results, "acceptance": "NOT RUN",
             "limitations": ["Arithmetic and input consistency only; physical origin and authority not authenticated.",
                             "Response-time analysis and RT-005 saturation disposition need separate review.",
-                            "Single indicator comparison is not continuous sampling coverage.",
+                            "Continuous coverage depends on the reviewed sampling schedule and authentic source artifacts.",
                             "Inventory completeness and observer authority require independent inspection."]}

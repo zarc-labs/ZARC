@@ -25,18 +25,26 @@ def timing_rows(path):
             yield values
 
 
+def indicator_rows(path):
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            yield json.loads(line)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--timing", type=Path, required=True)
+    parser.add_argument("--indicators", type=Path, required=True)
     parser.add_argument("--reviewed-plan-sha256", required=True)
     parser.add_argument("--principal", required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     try:
         report = assessment(read_json(args.plan), read_json(args.evidence), timing_rows(args.timing),
-                            reviewed_plan_sha256=args.reviewed_plan_sha256, principal=args.principal)
+                            reviewed_plan_sha256=args.reviewed_plan_sha256, principal=args.principal,
+                            indicator_rows=indicator_rows(args.indicators))
         with args.report.open("x", encoding="utf-8") as stream:
             json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
             stream.write("\n")

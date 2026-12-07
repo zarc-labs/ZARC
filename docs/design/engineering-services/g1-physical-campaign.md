@@ -29,9 +29,9 @@ Existing native queue metrics are an available source, not a physical verdict.
 
 For each indicator domain record owner, unit, interval, tolerance, source
 and independent sample timestamps, integer measurements, and loss count.
-An unavailable allocated metric is HOLD with reason. This checker compares
-one pair per domain; the actual continuous sampling, bounds and instrumentation
-remain to be integrated and independently verified.
+An unavailable allocated metric is HOLD with reason. A single comparison is supplemental; candidate PASS also requires a complete
+stream of paired observations for every allocated interval. Continuous
+instrumentation and independent verification remain target-dependent.
 
 Reuse the default-denied observation catalog with the reviewed inventory
 and policy. Verify product inventory completeness and authorization basis
@@ -65,3 +65,9 @@ for the offline streaming assessment command. It expects independently
 acquired canonical timing CSV, plan and evidence JSON, a separately
 reviewed plan digest and a principal established by the trusted caller.
 A zero command exit only means no arithmetic HOLD, not qualification.
+
+The CLI requires --indicators with one JSON object per line. Trace identity
+is the SHA-256 of canonical sorted compact ASCII JSON rows with LF. Each
+allocated indicator has exactly one pair per half-open sampling slot; unavailable
+rows carry a reason and hold the result. Missing slots, invalid values and
+nonzero loss counts cannot produce a candidate pass.

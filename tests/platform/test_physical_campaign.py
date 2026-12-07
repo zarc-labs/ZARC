@@ -5,6 +5,7 @@ import unittest
 
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.physical_campaign import DAY_NS, DOMAINS, assessment
+from engineering.platform.continuous_indicators import canonical_row
 
 
 class PhysicalCampaignTests(unittest.TestCase):
@@ -25,7 +26,7 @@ class PhysicalCampaignTests(unittest.TestCase):
             "observation_policy": policy, "observation_policy_sha256": sha256_object(policy),
         }
         self.plan["indicators"]["cpu"] = {"allocated": True, "owner": "runtime",
-            "unit": "ns", "interval_ns": 100, "tolerance": 1}
+            "unit": "ns", "interval_ns": DAY_NS//2, "tolerance": 1}
         self.rows = [(0, 0, 1000), (1, DAY_NS//2, DAY_NS//2+1000)]
         self.evidence = {
             "plan_sha256": sha256_object(self.plan), "scope": "PHYSICAL_TARGET",
@@ -45,10 +46,19 @@ class PhysicalCampaignTests(unittest.TestCase):
             "value": 20, "independent_value": 21, "drops": 0}
 
     def run_assessment(self):
+        rows = [dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=0),
+                dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=1)]
+        if rows[0]["validity"] != "VALID":
+            rows = [dict(row, owner="runtime", unit="ns", source_sha256="1"*64, drops=0,
+                         timestamp_ns=index*(DAY_NS//2)+100) for index,row in enumerate(rows)]
+        else:
+            rows[1]["timestamp_ns"] += DAY_NS//2
+            rows[1]["independent_timestamp_ns"] += DAY_NS//2
+        self.evidence["indicator_trace_sha256"] = hashlib.sha256(b"".join(map(canonical_row,rows))).hexdigest()
         self.evidence["timing_sha256"] = hashlib.sha256("".join(
             f"{s},{r},{c}\n" for s,r,c in self.rows).encode("ascii")).hexdigest()
         return assessment(self.plan, self.evidence, iter(self.rows),
-                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader")
+                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader", indicator_rows=iter(rows))
 
     def test_candidate_not_acceptance(self):
         result = self.run_assessment()
