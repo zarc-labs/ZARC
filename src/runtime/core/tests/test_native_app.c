@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_app.h"
+#include "zarc/native_diagnostic_gate.h"
 #include "zarc/native_request.h"
 #include "zarc/resource_provider.h"
 #include <assert.h>
@@ -443,7 +444,63 @@ static void test_bounded_runtime_records(void) {
     }
     assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
+static bool gate_evidence(void *ctx,uint16_t code,uint32_t now,
+                          enum zarc_diag_quality quality,bool enabled,bool storage,int32_t measurement)
+{
+    unsigned *count=ctx;
+    (void)code; (void)now; (void)quality; (void)enabled; (void)storage; (void)measurement;
+    ++*count; return true;
+}
+static void test_diagnostic_execution_gate(void)
+{
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_native_diagnostic_gate gate={0};
+    struct zarc_diag_policy policies[]={{21,1,1,2,10,true},{22,1,1,2,10,true}};
+    const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    const struct zarc_native_lifecycle_policy lifecycle={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    unsigned evidence=0;
+    checked_init_routes(&f,services,true);
+    assert(zarc_native_diagnostic_bind(&f.rt,2,&gate,policies,2,false)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_bind(&f.rt,2,&gate,policies,2,true)==ZARC_OK);
+    policies[0].code=99; /* admitted copy remains unchanged */
+    assert(zarc_native_start_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+    assert(zarc_native_function_available(&f.rt,2,f.clock)==ZARC_DENIED);
+    assert(checked_send(&f,1,&lifecycle)==ZARC_DENIED && !f.writes[1] && !f.rt.delivered);
+    assert(zarc_native_access(&f.rt,2,1,7)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_sample(&f.rt,2,99,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_INVALID);
+    assert(zarc_native_diagnostic_sample(&f.rt,2,21,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(checked_send(&f,1,&lifecycle)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_sample(&f.rt,2,22,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_function_available(&f.rt,2,f.clock)==ZARC_OK);
+    assert(checked_send(&f,1,&lifecycle)==ZARC_OK && f.writes[1]==42);
+    struct zarc_native_request_link link={0};
+    struct zarc_native_request_outcome outcome={0};
+    struct zarc_request request={1,1,17,0,7,1,200,11};
+    uint8_t wire[ZARC_WIRE_SIZE];
+    assert(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&services[1],checked_request_handler)==ZARC_OK);
+    assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,2,21,ZARC_DIAG_FAIL,true,false,5,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&outcome)==ZARC_DENIED && f.writes[1]==42);
+    assert(checked_send(&f,2,&lifecycle)==ZARC_DENIED && f.writes[1]==42);
+    assert(zarc_native_access(&f.rt,4,3,7)==ZARC_OK && f.writes[3]==7);
+    ++f.clock;
+    assert(zarc_native_diagnostic_sample(&f.rt,2,21,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&outcome)==ZARC_OK && f.writes[1]==17);
+    f.clock+=10;
+    assert(checked_send(&f,2,&lifecycle)==ZARC_DENIED);
+    assert(zarc_native_stop_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+    assert(zarc_native_start_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+    assert(zarc_native_function_available(&f.rt,2,f.clock)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_sample(&f.rt,2,21,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_function_available(&f.rt,2,f.clock)==ZARC_DENIED);
+    assert(zarc_native_diagnostic_sample(&f.rt,2,22,ZARC_DIAG_PASS,true,true,0,gate_evidence,&evidence)==ZARC_OK);
+    assert(zarc_native_function_available(&f.rt,2,f.clock)==ZARC_OK && gate.events[0].occurrences==1);
+    assert(evidence==6);
+    assert(zarc_native_stop_checked(&f.rt,&lifecycle,&f.report)==ZARC_OK);
+}
 int main(void) {
+    test_diagnostic_execution_gate();
     test_bounded_runtime_records();
     test_provider_substitution();
     test_request_clock_regression();

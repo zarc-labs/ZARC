@@ -53,6 +53,8 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
         zarc_link_close(&l->admission); return ZARC_UNAVAILABLE;
     }
     l->last_clock=begin;
+    if (zarc_native_function_available(r,l->destination,begin)!=ZARC_OK)
+        return ZARC_DENIED;
     bool repeat=false;
     status=zarc_admit(&l->admission,&request,principal,authorized,begin,&repeat);
     if (status!=ZARC_OK) return status;

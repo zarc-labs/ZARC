@@ -1,0 +1,64 @@
+# Diagnostic qualification and collection increment
+
+Scope: ZARC-SVC-008, ZARC-SVC-015, ZARC-SVC-016, ZARC-SVC-025,
+ZARC-SVC-026; related ZARC-CON-032 and ZARC-ADOPT-017.
+This increment does not change the frozen requirement baseline or claim acceptance.
+
+| Requirement | Candidate implementation | Evidence still required |
+| --- | --- | --- |
+| SVC-008 | Finite per-source capture collection; allocated identities; source/epoch clock calibration intervals; loss, missing spans and uncertain ordering | Actual multi-controller source capture, approved clock calibration, restart/loss measurements and allocated budgets |
+| SVC-015 | Native fixed-size qualification, one count per qualified episode, saturating count, freeze frame and aging | Approved event-code and aging policies, target persistence and reset retention, native integration |
+| SVC-016 | Existing isolated ISO-TP/UDS/DoIP candidates; explicit DoIP route idle, lifetime and operation budgets | Approved independent tester, native target integration, simultaneous client limits and selected catalog |
+| SVC-025 | Native enable/storage sample matrix with separate raw measured quality, independent evidence sink, sticky sink failure | Product-approved transitions, target durable evidence retention and power-loss verification |
+| SVC-026 | Native dispatch refuses stale, unknown, failed or evidence-unavailable dependencies; independent admitted functions unaffected | Approved function dependency policies, sole actual function path integration and physical inhibition evidence |
+
+Candidate policy decisions: qualification uses consecutive samples; disabled or unknown
+measurements reset qualification but not history; storage-disabled samples do not erase
+history; count-without-storage is an explicit product option; storage may begin during
+an already confirmed episode without double-counting; aging counts qualified passing
+samples only while storage is enabled. These are candidate decisions requiring product
+approval. Evidence sink failure is sticky until controlled reinitialization. Function
+dispatch is single-owner and calls only the allocated benign callback; it is not a
+physical safety mechanism. The supplied admission boolean is trusted composition input,
+not proof of policy approval. No external diagnostic endpoint is added.
+
+Tests: existing native core CI runs the new C test; Python tests:
+`PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p 'test_diagnostic*.py' -v`.
+Clock calibration inputs must be independently pinned; the collector does not measure
+or assert actual synchronization. Capture streams are finite, not live transport.
+All acceptance remains NOT RUN until the approved evidence is available.
+
+Native history increment: policy identity is bound on first sample or restore;
+substituting another code, threshold or policy is refused. Versioned historical
+records contain occurrence count, saturation, freeze frame and frame epoch.
+The storage provider owns authenticated, rollback-protected serialization;
+failed read/write leaves an explicit unavailable state. Reset never restores
+measured health or function authority. Tests cover 96 combinations of previous
+and next enable/storage conditions, measured quality and occurrence policies.
+The in-memory test provider is not evidence of physical persistence. The
+capture owner supplies the retained frame epoch; product integration must bind
+it to actual source records. No product approval or acceptance is asserted.
+
+Native SIL collection integration: the existing vehicle evidence campaign now
+projects both actual four-role UART captures into metadata-only correlation
+reports using observed local ticks, scoped run epochs, selected configuration
+identity, and checked ELF digests. The generated artifact is
+`diagnostic-native-correlation.json`. Same-run evidence pins are not independent
+attestation. The fixture sequence allocates logical correlation but does not
+establish distributed clock synchronization or physical loss accounting.
+Physical clocks and loss remain explicitly unavailable. Aggregate capture bytes,
+allocated span count, and per-correlation source count are bounded.
+
+Selected native execution integration: an admitted per-service gate copies up
+to four event policies and is evaluated before the normal native event,
+request and mediated resource execution paths. Unselected services preserve
+their existing behavior. Lifecycle readiness is distinct from diagnostic
+function availability; the new query returns the latter. An epoch change
+invalidates all live qualification while retaining history and sticky evidence
+failures. A gated function requires fresh passing samples for every dependency.
+The test exercises actual callback refusal, no generation consumption on refusal,
+request admission, independent service execution, stale evidence and restart.
+This is a candidate benign-service path, not physical inhibition or approved
+product policy. Gate storage is caller-owned; the trusted composition/runtime
+owner must preserve its lifetime and serialize access. Limits and fail-closed
+all-pass semantics are candidate decisions requiring product approval.

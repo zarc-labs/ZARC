@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Bounded DoIP generic-header stream candidate for local synthetic fixtures."""
 import struct
+from time import monotonic_ns
 
 HEADER = struct.Struct('!BBHI')
 VERSION = 2
@@ -64,12 +65,24 @@ def receive(stream):
 class Session:
     """One explicitly allocated synthetic route; no vehicle access or external listener."""
 
-    def __init__(self, tester, entity, handler):
+    def __init__(self, tester, entity, handler, *, idle_ms=5000, lifetime_ms=15000,
+                 max_operations=32, clock=lambda: monotonic_ns() // 1000000):
         if (type(tester) is not int or type(entity) is not int
                 or not 1 <= tester <= 0xfffe or not 1 <= entity <= 0xfffe
                 or tester == entity or not callable(handler)):
             raise ValueError('route allocation')
         self.tester, self.entity, self.handler = tester, entity, handler
+        if (type(idle_ms) is not int or type(lifetime_ms) is not int or
+                not 0 < idle_ms <= lifetime_ms <= 60000 or
+                type(max_operations) is not int or not 1 <= max_operations <= 64 or
+                not callable(clock)):
+            raise ValueError('invalid route budgets')
+        now = clock()
+        if type(now) is not int or now < 0:
+            raise ValueError('invalid route clock')
+        self._clock, self._last = clock, now
+        self._idle, self._expiry = idle_ms, now + lifetime_ms
+        self._limit, self._operations = max_operations, 0
         self.active = False
         self.closed = False
 
@@ -80,6 +93,11 @@ class Session:
     def handle(self, kind, body, *, authorized):
         if self.closed:
             raise ValueError('closed route')
+        now = self._clock()
+        if (type(now) is not int or now < self._last or now >= self._expiry or
+                now - self._last >= self._idle or self._operations >= self._limit):
+            self.close()
+            raise ValueError('route budget exhausted or clock invalid')
         if type(body) is not bytes:
             raise ValueError('payload type')
         validate(kind, len(body))
@@ -91,6 +109,10 @@ class Session:
             if source != self.tester or activation != 0 or body[3:] != bytes(4):
                 self.close()
                 raise ValueError('activation outside allocated route')
+            if self.active:
+                self.close()
+                raise ValueError('duplicate route activation')
+            self._last = now
             self.active = True
             return (encode(0x0006, struct.pack('!HHB4x', self.tester, self.entity, 0x10)),)
         if kind != 0x8001 or not self.active:
@@ -100,6 +122,8 @@ class Session:
         if (source, target) != (self.tester, self.entity):
             self.close()
             raise ValueError('logical address outside allocated route')
+        self._operations += 1
+        self._last = now
         response = self.handler(body[4:])
         if type(response) is not bytes or not 1 <= len(response) <= MAX_PAYLOAD - 4:
             self.close()

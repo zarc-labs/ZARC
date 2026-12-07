@@ -1,0 +1,134 @@
+/* SPDX-License-Identifier: MIT */
+#include "zarc/diagnostic_event.h"
+struct diag_fixture { unsigned evidence, calls; bool retain; };
+static bool diag_sink(void *ctx, uint16_t code, uint32_t now,
+                      enum zarc_diag_quality q, bool enabled, bool storage, int32_t value)
+{
+    struct diag_fixture *f = ctx;
+    (void)code; (void)now; (void)q; (void)enabled; (void)storage; (void)value;
+    ++f->evidence;
+    return f->retain;
+}
+static enum zarc_result diag_call(void *ctx)
+{
+    ++((struct diag_fixture *)ctx)->calls;
+    return ZARC_OK;
+}
+static int diagnostic_event_test(void)
+{
+    const struct zarc_diag_policy p = {1, 2, 2, 2, 10, true};
+    struct zarc_diag_event e = {0};
+    struct diag_fixture f = {0, 0, true};
+    const struct zarc_diag_dependency dep = {&e, &p};
+    CHECK(zarc_diag_dispatch(true, &dep, 1, 0, diag_call, &f) == ZARC_DENIED);
+    CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,false,42,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_PENDING && !e.occurrences);
+    CHECK(zarc_diag_sample(&e,&p,2,ZARC_DIAG_FAIL,true,false,43,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_CONFIRMED && e.occurrences==1 && !e.stored);
+    CHECK(zarc_diag_sample(&e,&p,3,ZARC_DIAG_FAIL,true,true,44,diag_sink,&f)==ZARC_OK);
+    CHECK(e.stored && e.frame==44 && e.occurrences==1);
+    CHECK(zarc_diag_sample(&e,&p,4,ZARC_DIAG_FAIL,false,false,45,diag_sink,&f)==ZARC_OK);
+    CHECK(e.measured==ZARC_DIAG_FAIL && e.status==ZARC_DIAG_UNQUALIFIED && e.stored);
+    CHECK(zarc_diag_dispatch(true,&dep,1,4,diag_call,&f)==ZARC_DENIED && !f.calls);
+    CHECK(zarc_diag_dispatch(true,NULL,0,4,diag_call,&f)==ZARC_OK && f.calls==1);
+    CHECK(zarc_diag_sample(&e,&p,5,ZARC_DIAG_PASS,false,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.measured==ZARC_DIAG_PASS && e.stored && !zarc_diag_available(&e,&p,5));
+    CHECK(zarc_diag_sample(&e,&p,6,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_sample(&e,&p,7,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.stored && zarc_diag_available(&e,&p,7));
+    CHECK(zarc_diag_dispatch(false,&dep,1,7,diag_call,&f)==ZARC_DENIED);
+    CHECK(zarc_diag_dispatch(true,&dep,1,7,diag_call,&f)==ZARC_OK && f.calls==2);
+    CHECK(zarc_diag_dispatch(true,&dep,1,17,diag_call,&f)==ZARC_DENIED && f.calls==2);
+    CHECK(zarc_diag_sample(&e,&p,8,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_OK && e.stored);
+    CHECK(zarc_diag_sample(&e,&p,9,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_OK && !e.stored);
+    CHECK(f.evidence==9);
+    e.occurrences=UINT16_MAX;
+    CHECK(zarc_diag_sample(&e,&p,10,ZARC_DIAG_FAIL,true,true,1,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_sample(&e,&p,11,ZARC_DIAG_FAIL,true,true,2,diag_sink,&f)==ZARC_OK);
+    CHECK(e.saturated && e.occurrences==UINT16_MAX);
+    f.retain=false;
+    CHECK(zarc_diag_sample(&e,&p,12,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    f.retain=true;
+    CHECK(zarc_diag_sample(&e,&p,13,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    CHECK(e.status==ZARC_DIAG_PASSED && !zarc_diag_available(&e,&p,13));
+    CHECK(zarc_diag_sample(&e,&p,13,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_INVALID);
+    return 0;
+}
+
+struct diag_history_fixture {
+    struct zarc_diag_history record;
+    bool ok;
+};
+static bool diag_write_history(void *ctx, const struct zarc_diag_history *record)
+{
+    struct diag_history_fixture *f=ctx;
+    if (!f->ok) return false;
+    f->record=*record;
+    return true;
+}
+static bool diag_read_history(void *ctx, struct zarc_diag_history *record)
+{
+    struct diag_history_fixture *f=ctx;
+    if (!f->ok) return false;
+    *record=f->record;
+    return true;
+}
+static int diagnostic_history_test(void)
+{
+    const struct zarc_diag_policy p={12,1,1,2,10,true};
+    struct zarc_diag_policy changed=p;
+    changed.code=13;
+    struct zarc_diag_event e={0}, restored={0}, bad={0}, unavailable={0};
+    struct diag_fixture f={0,0,true};
+    struct diag_history_fixture disk={.ok=true};
+    uint32_t epoch=0;
+    CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,true,123,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_sample(&e,&changed,2,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_CONFLICT);
+    CHECK(f.evidence==1);
+    CHECK(zarc_diag_save_history(&e,4,diag_write_history,&disk)==ZARC_OK);
+    CHECK(zarc_diag_restore_history(&restored,&p,diag_read_history,&disk,&epoch)==ZARC_OK);
+    CHECK(epoch==4 && restored.stored && restored.occurrences==1 && restored.frame==123);
+    CHECK(restored.measured==ZARC_DIAG_UNKNOWN && !restored.seen);
+    CHECK(!zarc_diag_available(&restored,&p,0));
+    CHECK(zarc_diag_restore_history(&restored,&p,diag_read_history,&disk,&epoch)==ZARC_CONFLICT);
+    CHECK(zarc_diag_restore_history(&bad,&changed,diag_read_history,&disk,&epoch)==ZARC_INCOMPATIBLE);
+    CHECK(bad.evidence_failed);
+    disk.ok=false;
+    CHECK(zarc_diag_restore_history(&unavailable,&p,diag_read_history,&disk,&epoch)==ZARC_UNAVAILABLE);
+    CHECK(unavailable.evidence_failed);
+    CHECK(zarc_diag_sample(&restored,&p,0,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_available(&restored,&p,0) && !zarc_diag_available(&restored,&changed,0));
+    CHECK(zarc_diag_save_history(&restored,epoch,diag_write_history,&disk)==ZARC_UNAVAILABLE);
+    CHECK(!zarc_diag_available(&restored,&p,0));
+    return 0;
+}
+static int diagnostic_transition_matrix_test(void)
+{
+    /* Every previous/next enable-storage pair, both occurrence policies,
+     * and all three measured qualities. Existing evidence must be retained
+     * independently from storage, including disabled transitions. */
+    for (unsigned count=0;count<2;++count)
+        for (unsigned before=0;before<4;++before)
+            for (unsigned after=0;after<4;++after)
+                for (unsigned q=0;q<3;++q) {
+                    const struct zarc_diag_policy p={1,1,1,3,10,count!=0};
+                    struct zarc_diag_event e={0};
+                    struct diag_fixture f={0,0,true};
+                    CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,true,99,diag_sink,&f)==ZARC_OK);
+                    CHECK(zarc_diag_sample(&e,&p,2,ZARC_DIAG_UNKNOWN,(before&2)!=0,(before&1)!=0,
+                                           0,diag_sink,&f)==ZARC_OK);
+                    CHECK(zarc_diag_sample(&e,&p,3,(enum zarc_diag_quality)q,(after&2)!=0,
+                                           (after&1)!=0,17,diag_sink,&f)==ZARC_OK);
+                    CHECK(e.measured==(enum zarc_diag_quality)q && e.stored && f.evidence==3);
+                    CHECK(e.enabled==((after&2)!=0) && e.storage==((after&1)!=0));
+                    CHECK(zarc_diag_available(&e,&p,3)==((after&2)!=0 && q==ZARC_DIAG_PASS));
+                    if (!(after&2) || q==ZARC_DIAG_UNKNOWN)
+                        CHECK(e.status==ZARC_DIAG_UNQUALIFIED);
+                    if ((after&2) && q==ZARC_DIAG_FAIL) {
+                        CHECK(e.status==ZARC_DIAG_CONFIRMED);
+                        CHECK(e.occurrences==((count || (after&1))?2:1));
+                        CHECK(e.frame==((after&1)?17:99));
+                    } else CHECK(e.occurrences==1 && e.frame==99);
+                }
+    return 0;
+}

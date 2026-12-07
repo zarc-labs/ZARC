@@ -8,7 +8,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from engineering.local_exchange.serialization import load_json, sha256_file, write_json
+from engineering.local_exchange.serialization import load_json, sha256_file, sha256_object, write_json
+from engineering.simulation.diagnostic_native_capture import collect_native_vehicle
 from engineering.simulation.provider import ROLES, VARIANTS, RenodeArtifactProvider, compare_replays
 from simulation.vehicle.verify_multi_stream import verify as verify_multi_stream
 from simulation.vehicle.verify_stream import verify_stream
@@ -99,6 +100,24 @@ def main() -> None:
     args = parser.parse_args()
     evidence = interface_observations(args.folder, args.variant, args.commit)
     write_json(args.folder / "interface-observations.json", evidence)
+    provenance = load_json(args.folder / "provenance.json")
+    builds = {role: sha256_file(args.folder / "elfs" / f"{role}.elf") for role in ROLES}
+    if builds != provenance["elfs"]:
+        raise ValueError("native ELF identity mismatch")
+    # Use the same execution's artifact inventory; this is not an independent
+    # attestation. Distinguish both run epochs and selected configuration.
+    configuration = sha256_object({"variant": args.variant,
+                                   "scenario_sha256": provenance["scenario_sha256"],
+                                   "models": provenance["models"]})
+    raw_pins = evidence["observations"][0]["raw_sha256"]
+    diagnostic = {
+        run: collect_native_vehicle(args.folder / run, args.variant, epoch=f"run-{run}",
+                                    expected_captures={role: raw_pins[f"{run}/{role}.uart"]
+                                                       for role in ROLES},
+                                    build_digests=builds, configuration_sha256=configuration)
+        for run in ("a", "b")
+    }
+    write_json(args.folder / "diagnostic-native-correlation.json", diagnostic)
 
 
 if __name__ == "__main__":
