@@ -1,0 +1,157 @@
+/* SPDX-License-Identifier: MIT */
+#include "zarc/native_app.h"
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "%s:%d: %s\n", __func__, __LINE__, #x); return 1; } } while (0)
+
+struct fixture;
+struct service {
+    struct fixture *f;
+    unsigned id;
+    bool live, fail_stop, fail_start, fail_event;
+};
+struct fixture {
+    struct zarc_native_app rt;
+    struct service s[4];
+    unsigned log[32], used;
+    uint32_t now, effects;
+};
+static int record(struct service *s,unsigned offset)
+{
+    if (s->f->used>=sizeof s->f->log/sizeof s->f->log[0]) return 1;
+    s->f->log[s->f->used++]=s->id+offset;
+    return 0;
+}
+static int start(void *p)
+{
+    struct service *s=p;
+    if (s->live || record(s,0)) return 1;
+    s->live=true; /* A failed start may have acquired resources. */
+    return s->fail_start;
+}
+static int stop(void *p)
+{
+    struct service *s=p;
+    if (!s->live || record(s,10)) return 1;
+    if (s->fail_stop) return 1;
+    s->live=false;
+    return 0;
+}
+static int change(void *p) { return !((struct service *)p)->live; }
+static int event(void *p,const struct zarc_native_observation *o)
+{
+    struct service *s=p;
+    if (!s->live || s->fail_event) return 1;
+    return zarc_native_access(&s->f->rt,s->id,(uint8_t)(s->id-1),(uint32_t)o->value)!=ZARC_OK;
+}
+static uint32_t clock_ms(void *p) { return ((struct fixture *)p)->now; }
+static int resource(void *p,uint8_t id,uint32_t value)
+{
+    struct fixture *f=p;
+    if (id>=4 || !f->s[id].live || value!=42) return 1;
+    ++f->effects;
+    return 0;
+}
+static int setup(struct fixture *f)
+{
+    static const char *names[]={"provider","middle","leaf","independent"};
+    static const unsigned registration[]={2,3,0,1};
+    CHECK(zarc_native_init(&f->rt,4,15,f,clock_ms,resource)==ZARC_OK);
+    for (unsigned i=0;i<4;++i) {
+        f->s[i].f=f; f->s[i].id=i+1;
+    }
+    for (unsigned n=0;n<4;++n) {
+        unsigned i=registration[n];
+        struct zarc_native_descriptor d={.id=i+1,.abi=ZARC_NATIVE_APP_ABI,
+            .deadline_ms=10,.resources=(uint16_t)(1u<<i),.mandatory=true,
+            .context=&f->s[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+        strcpy(d.producer,names[i]);
+        if (i==1 || i==2) { d.dependency_count=1; d.dependencies[0]=i; }
+        CHECK(zarc_native_register(&f->rt,&d)==ZARC_OK);
+    }
+    CHECK(zarc_native_route_add(&f->rt,1,3,0)==ZARC_OK);
+    CHECK(zarc_native_compose(&f->rt)==ZARC_OK);
+    return 0;
+}
+static int verify_blocked_chain(struct fixture *f)
+{
+    CHECK(f->s[0].live && f->s[1].live && f->s[2].live);
+    CHECK(!f->s[3].live);
+    CHECK(f->rt.faulted && !f->rt.running && f->rt.epoch==1);
+    CHECK(zarc_native_start(&f->rt)==ZARC_CONFLICT);
+    CHECK(zarc_native_access(&f->rt,1,0,42)==ZARC_UNAVAILABLE);
+    CHECK(zarc_native_access(&f->rt,3,2,42)==ZARC_UNAVAILABLE);
+    return 0;
+}
+static int shutdown_retry(void)
+{
+    struct fixture f={0};
+    CHECK(setup(&f)==0);
+    CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    CHECK(f.used==4 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==4);
+    f.s[2].fail_stop=true;
+    CHECK(zarc_native_stop(&f.rt)==ZARC_UNAVAILABLE);
+    CHECK(verify_blocked_chain(&f)==0);
+    CHECK(f.used==6 && f.log[4]==14 && f.log[5]==13);
+    CHECK(zarc_native_stop(&f.rt)==ZARC_UNAVAILABLE);
+    CHECK(verify_blocked_chain(&f)==0);
+    CHECK(f.used==7 && f.log[6]==13);
+    f.s[2].fail_stop=false;
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    CHECK(f.used==10 && f.log[7]==13 && f.log[8]==12 && f.log[9]==11);
+    CHECK(!f.rt.started && !f.rt.faulted && f.rt.epoch==2);
+    for (unsigned i=0;i<4;++i) CHECK(!f.s[i].live);
+    CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    CHECK(zarc_native_access(&f.rt,4,3,42)==ZARC_OK && f.effects==1);
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK && f.rt.epoch==3);
+    return 0;
+}
+static int startup_rollback(void)
+{
+    struct fixture f={0};
+    CHECK(setup(&f)==0);
+    f.s[2].fail_start=true; f.s[2].fail_stop=true;
+    CHECK(zarc_native_start(&f.rt)==ZARC_UNAVAILABLE);
+    CHECK(verify_blocked_chain(&f)==0);
+    CHECK(f.used==5 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==13 && f.log[4]==13);
+    f.s[2].fail_stop=false; f.s[2].fail_start=false;
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    CHECK(f.used==8 && f.log[5]==13 && f.log[6]==12 && f.log[7]==11);
+    CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    return 0;
+}
+static int dispatch_rollback(void)
+{
+    struct fixture f={0};
+    CHECK(setup(&f)==0 && zarc_native_start(&f.rt)==ZARC_OK);
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.producer="provider"};
+    uint8_t wire[72]; size_t n=0; f.now=10;
+    CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+    CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_OK && f.effects==1);
+    f.s[2].fail_event=true; f.s[2].fail_stop=true;
+    o.generation=2;
+    CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+    CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_UNAVAILABLE && f.effects==1);
+    CHECK(verify_blocked_chain(&f)==0);
+    CHECK(f.used==6 && f.log[4]==14 && f.log[5]==13);
+    f.s[2].fail_event=false; f.s[2].fail_stop=false;
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK && zarc_native_start(&f.rt)==ZARC_OK);
+    CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_UNKNOWN && f.effects==1);
+    o.epoch=2; o.generation=1;
+    CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+    CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_OK && f.effects==2);
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    return 0;
+}
+int zarc_native_teardown_test(void)
+{
+    if (shutdown_retry() || startup_rollback() || dispatch_rollback()) return 1;
+    puts("native teardown: 3 scenarios PASS");
+    return 0;
+}
+
+#ifndef ZARC_TEARDOWN_INTEGRATED
+int main(void) { return zarc_native_teardown_test(); }
+#endif

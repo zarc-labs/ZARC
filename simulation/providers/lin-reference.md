@@ -25,3 +25,8 @@ event-triggered/sporadic schedules, wake/sleep, LDF import, physical transceiver
 native controller/responder firmware, or SIL Kit integration. Those remain open
 for the coordinated native workstream. Independent peer verification and physical
 acceptance remain NOT RUN. The frozen requirements and C0 are unchanged.
+
+Selected functional model capacity: 1024 slots per call, with at most one
+response entry per admitted slot. Iterable admission reads at most the limit
+plus one before refusing excess input; it never silently truncates. These
+are fixture resource limits, not LIN standard limits.
