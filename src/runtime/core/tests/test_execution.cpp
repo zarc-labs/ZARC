@@ -151,4 +151,25 @@ int main() {
     assert(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     assert(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     assert(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
+    // A provider with a lower ID must still advance after its prerequisite.
+    struct Ordered : Peer {
+        Peer* prerequisite{};
+        bool step(std::uint64_t t) noexcept override {
+            return prerequisite->time==t && Peer::step(t);
+        }
+    } ordered;
+    Peer prerequisite; ordered.prerequisite=&prerequisite;
+    Execution order({2,3,3});
+    assert(order.add(1,1,ordered,&dep,1)==Result::ok);
+    assert(order.add(2,2,prerequisite)==Result::ok && order.start()==Result::ok);
+    assert(order.advance(1)==Result::ok);
+    assert(order.submit(1,1,{2,1,1,2,1})==Result::ok);
+    ordered.bad=true;
+    assert(order.advance(2)==Result::fault);
+    assert(order.shutdown()==Result::fault && prerequisite.live);
+    ordered.bad=false;
+    assert(order.shutdown()==Result::ok && !prerequisite.live);
+    QueueUsage usage{};
+    assert(order.queue_usage(1,usage)==Result::ok && usage.pending==0 && usage.cancelled==0 && usage.unresolved==1);
+
 }
