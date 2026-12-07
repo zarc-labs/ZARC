@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+import unittest
+
+from engineering.simulation.communication_flexray import Slot, StaticSchedule
+
+
+class FlexRayTests(unittest.TestCase):
+    def test_admission(self):
+        schedule = StaticSchedule((Slot(1, 'A', 1, 2, 4), Slot(1, 'B', 0, 1, 2)))
+        self.assertEqual(schedule.observe('A', 1, 63, b'ZARC', valid=True), b'ZARC')
+        self.assertEqual(schedule.observe('B', 1, 0, b'OK', valid=True), b'OK')
+        self.assertIsNone(schedule.observe('A', 1, 1, b'', valid=False))
+        for args in (('A', 1, 0, b'ZARC'), ('A', 1, 1, b'x'), ('C', 1, 1, b'ZARC')):
+            with self.assertRaises(ValueError):
+                schedule.observe(*args, valid=True)
+
+    def test_overlap_and_bounds(self):
+        with self.assertRaises(ValueError):
+            StaticSchedule((Slot(1, 'A', 0, 2, 2), Slot(1, 'A', 0, 4, 2)))
+        for args in ((0, 'A', 0, 1, 2), (1, 'A', 2, 2, 2),
+                     (1, 'A', 0, 3, 2), (1, 'A', 0, 1, 255),
+                     (1, 'A', 0, 1, 3)):
+            with self.assertRaises(ValueError):
+                Slot(*args)
