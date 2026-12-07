@@ -65,6 +65,13 @@ struct ProviderStats {
     CallbackKind last_kind{CallbackKind::none};
     bool last_callback_ok{}, last_overdue{};
 };
+// Lifetime grant-level disposition, separate from individual handler results.
+// A partially failed grant cannot certify earlier handler acknowledgments as
+// committed. Work never dispatched is cancelled only on explicit removal.
+struct QueueEvidence {
+    std::uint64_t admitted{}, committed{}, cancelled{}, unresolved{}, full{};
+    std::size_t queued{}, high_water{};
+};
 class Execution final {
     static constexpr std::size_t max_providers = 16, max_messages = 64;
     struct Slot {
@@ -75,6 +82,7 @@ class Execution final {
         bool attempted{};
         std::uint32_t capabilities{};
         ProviderStats stats{};
+        std::uint64_t committed{}, unresolved_grant{};
     };
     struct Route { std::uint32_t source{}, destination{}; std::uint64_t resource{}; };
     Limits limits_;
@@ -85,6 +93,7 @@ class Execution final {
     std::array<Slot, max_providers> slots_{};
     std::array<Message, max_messages> queue_{};
     Health health_{};
+    std::size_t lifetime_high_water_{};
     const std::chrono::steady_clock::time_point created_=std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point callback_started_{};
     std::array<std::size_t,max_providers> order_{};
@@ -229,6 +238,31 @@ public:
         if (!s) return reject(Result::unavailable);
         out=s->stats; return Result::ok;
     }
+    // Source 0 aggregates all registered sources. Do not expose a partially
+    // classified grant while an owner callback has temporarily released the lock.
+    Result queue_evidence(std::uint32_t source,QueueEvidence& out) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (health_.busy) return Result::conflict;
+        QueueEvidence value{};
+        const auto add=[](std::uint64_t& a,std::uint64_t b) {
+            a=b>UINT64_MAX-a?UINT64_MAX:a+b;
+        };
+        for (std::size_t i=0;i<health_.providers;++i) {
+            const auto& slot=slots_[i];
+            if (source && slot.id!=source) continue;
+            const auto& stats=slot.stats;
+            add(value.admitted,stats.accepted);
+            add(value.committed,slot.committed);
+            add(value.cancelled,stats.cancelled);
+            add(value.unresolved,slot.unresolved_grant);
+            add(value.full,stats.saturated);
+            value.queued+=stats.pending;
+            if (source) { value.high_water=stats.high_water; out=value; return Result::ok; }
+        }
+        if (source) return Result::unavailable;
+        value.high_water=lifetime_high_water_;
+        out=value; return Result::ok;
+    }
     // Adapter lifetimes must exceed the execution object and its explicit shutdown.
     Result add(std::uint32_t id, std::uint64_t resources, Provider& p,
                const std::uint32_t* dependencies=nullptr, std::size_t dependency_count=0,
@@ -325,6 +359,7 @@ public:
         count(s->stats.accepted); ++s->stats.pending;
         if (s->stats.pending>s->stats.high_water) s->stats.high_water=s->stats.pending;
         if (health_.queued > health_.high_water) health_.high_water=health_.queued;
+        if (health_.queued > lifetime_high_water_) lifetime_high_water_=health_.queued;
         return Result::ok;
     }
     // Cancel only undispatched work before a source seals the timestamp. A
@@ -373,6 +408,8 @@ public:
                 auto& slot=slots_[order_[i]];
                 if (!invoke(lock,slot,CallbackKind::step,t,[&]{return slot.p->step(t);})) return fail();
             }
+            std::array<std::size_t,max_providers> attempted{};
+            bool grant_ok=true;
             while (health_.queued && queue_[0].time==t) {
                 const auto m=queue_[0];
                 auto& destination=*find(m.destination);
@@ -381,9 +418,14 @@ public:
                 // A failed/late handler may have performed an effect: do not
                 // retain the attempted request as safe-to-replay pending work.
                 if (ok) count(source.stats.delivered); else count(source.stats.uncertain);
+                ++attempted[static_cast<std::size_t>(&source-slots_.data())];
                 remove_message(0);
-                if (!ok) return fail();
+                if (!ok) { grant_ok=false; break; }
             }
+            for (std::size_t i=0;i<health_.providers;++i)
+                for (std::size_t n=0;n<attempted[i];++n)
+                    count(grant_ok?slots_[i].committed:slots_[i].unresolved_grant);
+            if (!grant_ok) return fail();
             health_.time=t; ++health_.grants;
         }
         return Result::ok;

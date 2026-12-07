@@ -61,6 +61,13 @@ struct zarc_exec_provider_stats {
     uint64_t callbacks, deadline_misses, last_begin_ns, last_end_ns, last_logical_time, last_epoch;
     int last_kind, last_callback_ok, last_overdue;
 };
+/* Additive lifetime grant evidence; source 0 aggregates all sources.
+ * Refuses while a callback/grant is active; output remains unchanged on refusal. */
+struct zarc_exec_queue_evidence {
+    uint64_t admitted, committed, cancelled, unresolved, full;
+    size_t queued, high_water;
+};
+int zarc_exec_queue_evidence_read(zarc_exec *,uint32_t source,struct zarc_exec_queue_evidence *);
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);

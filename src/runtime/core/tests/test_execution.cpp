@@ -80,11 +80,16 @@ static void test_queue_lifecycle() {
     assert(e.advance(2)==Result::fault && e.health().time==0 && e.health().queued==1);
     assert(e.provider_stats(1,stats)==Result::ok && stats.delivered==3 && !stats.pending);
     assert(e.provider_stats(2,stats)==Result::ok && stats.uncertain==1 && !stats.pending);
+    QueueEvidence q{};
+    assert(e.queue_evidence(1,q)==Result::ok && q.admitted==5 && q.committed==2 && q.cancelled==2 && q.unresolved==1 && q.full==1 && !q.queued);
+    assert(e.queue_evidence(0,q)==Result::ok && q.admitted==8 && q.committed==2 && q.cancelled==3 && q.unresolved==2 && q.queued==1 && q.high_water==3);
+    assert(e.queue_evidence(99,q)==Result::unavailable && q.admitted==8);
     child.fail_cleanup=true;
     assert(e.shutdown()==Result::fault && parent.live && child.live && !independent.live);
     assert(e.provider_stats(3,stats)==Result::ok && stats.cancelled==2 && !stats.pending);
     child.fail_cleanup=false;
     assert(e.shutdown()==Result::ok && !parent.live && !child.live && e.health().epoch==3);
+    assert(e.queue_evidence(0,q)==Result::ok && q.admitted==8 && q.committed==2 && q.cancelled==4 && q.unresolved==2 && !q.queued && q.high_water==3);
 }
 int zarc_execution_teardown_test();
 int main() {

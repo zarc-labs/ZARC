@@ -60,5 +60,8 @@ int main(void) {
     assert(zarc_exec_reset(e)==ZARC_EXEC_OK);
     assert(zarc_exec_submit(e,1,1,&m)==ZARC_EXEC_INVALID);
     assert(zarc_exec_shutdown(e)==ZARC_EXEC_OK && !a.live && !b.live);
+    struct zarc_exec_queue_evidence q;
+    assert(zarc_exec_queue_evidence_read(e,0,&q)==ZARC_EXEC_OK && q.admitted==2 && q.committed==1 && q.cancelled==1 && q.unresolved==0 && q.queued==0 && q.high_water==2);
+    assert(zarc_exec_queue_evidence_read(e,99,&q)==ZARC_EXEC_UNAVAILABLE && q.admitted==2);
     assert(zarc_exec_destroy(e)==ZARC_EXEC_OK); free(storage); return 0;
 }

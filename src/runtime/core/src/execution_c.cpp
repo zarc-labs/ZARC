@@ -96,6 +96,12 @@ int zarc_exec_provider_stats_read(zarc_exec *e,uint32_t id,zarc_exec_provider_st
         static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0};
     return status(result);
 }
+int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::QueueEvidence q{}; const auto result=e->execution.queue_evidence(source,q);
+    if (result==zarc::Result::ok) *out={q.admitted,q.committed,q.cancelled,q.unresolved,q.full,q.queued,q.high_water};
+    return status(result);
+}
 int zarc_exec_reset(zarc_exec *e) { return e?status(e->execution.reset()):ZARC_EXEC_INVALID; }
 int zarc_exec_shutdown(zarc_exec *e) { return e?status(e->execution.shutdown()):ZARC_EXEC_INVALID; }
 int zarc_exec_health_read(zarc_exec *e,zarc_exec_health *out) {
