@@ -62,3 +62,12 @@ This is a candidate benign-service path, not physical inhibition or approved
 product policy. Gate storage is caller-owned; the trusted composition/runtime
 owner must preserve its lifetime and serialize access. Limits and fail-closed
 all-pass semantics are candidate decisions requiring product approval.
+
+Lifecycle requalification correction: pause, resume, stop and local fault
+recovery revoke selected live diagnostic qualification even within an unchanged
+controller epoch. Non-ready services refuse new qualifying samples; after a
+successful transition to READY, each event requires fresh evidence before
+function access. Historical occurrence and freeze-frame data and sticky
+evidence failure are retained. Native regression tests exercise pause/resume,
+fault recovery and same-epoch refusal with historical retention. This is a
+candidate conservative policy for review, not a physical acceptance claim.
