@@ -14,6 +14,8 @@ class Monitor:
         self._values = {}
         self._tick = 0
         self._awake = True
+        self._last_start = {}
+        self._not_before = 0
 
     def _time(self, tick):
         if type(tick) is not int or not self._tick <= tick < 2**63:
@@ -21,16 +23,18 @@ class Monitor:
         self._tick = tick
 
     def observe(self, result, tick):
-        if (type(result) is not SlotResult or type(result.frame_id) is not int
+        if (type(tick) is not int or type(result) is not SlotResult or type(result.frame_id) is not int
                 or result.frame_id not in self._ages or type(result.start_ns) is not int
-                or not 0 <= result.start_ns <= tick or type(result.status) is not SlotStatus):
+                or not self._not_before <= result.start_ns <= tick or type(result.status) is not SlotStatus
+                or result.start_ns <= self._last_start.get(result.frame_id, -1)):
             raise ValueError('unallocated or invalid slot result')
         if result.status is SlotStatus.RECEIVED and (
                 type(result.payload) is not bytes or not 1 <= len(result.payload) <= 8):
             raise ValueError('received payload')
-        self._time(tick)
         if not self._awake:
             raise ValueError('LIN cluster asleep')
+        self._time(tick)
+        self._last_start[result.frame_id] = result.start_ns
         if result.status is SlotStatus.RECEIVED:
             self._values[result.frame_id] = (result.start_ns, result.payload)
         else:
@@ -48,9 +52,41 @@ class Monitor:
     def sleep(self, tick):
         self._time(tick)
         self._awake = False
+        self._not_before = tick
         self._values.clear()
 
     def wake(self, tick):
         self._time(tick)
         self._awake = True
+        self._not_before = tick
         self._values.clear()
+
+
+def capture(fd, profile, *, start_ns, tick, monitor, timeout=.2):
+    """Read one selected encoded LIN response from an allocated raw serial fixture.
+
+    PTY only in the host test; break/sync and electrical timing are not modeled.
+    A failed or partial stream read must be followed by owner transport reset.
+    """
+    import os
+    from time import monotonic
+    from .communication_uart import read_exact
+    from .lin import FrameProfile, decode_frame
+    if type(profile) is not FrameProfile or type(monitor) is not Monitor:
+        raise ValueError('allocated LIN profile and monitor required')
+    if type(timeout) not in (int, float) or not 0 < timeout <= 2:
+        raise ValueError('finite fixture timeout required')
+    if not os.isatty(fd) or os.get_blocking(fd):
+        raise ValueError('allocated nonblocking raw terminal required')
+    try:
+        raw = read_exact(fd, profile.length + 2, monotonic() + timeout)
+    except (TimeoutError, EOFError, OSError):
+        monitor.observe(SlotResult(start_ns, profile.frame_id, SlotStatus.NO_RESPONSE, None), tick)
+        raise
+    try:
+        payload = decode_frame(profile, raw)
+    except ValueError:
+        monitor.observe(SlotResult(start_ns, profile.frame_id, SlotStatus.INVALID_RESPONSE, None), tick)
+        raise
+    monitor.observe(SlotResult(start_ns, profile.frame_id, SlotStatus.RECEIVED, payload), tick)
+    return payload
