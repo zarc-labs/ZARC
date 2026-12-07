@@ -375,17 +375,27 @@
     },
     {
       "requirement_id": "ZARC-VER-023",
-      "design": "docs/design/engineering-services/engineering-control.md",
+      "design": "docs/design/engineering-services/ver-023-obligation-applicability.md",
       "source_paths": [
-        "src/engineering/services/composition.py"
+        "src/engineering/services/composition.py",
+        "src/engineering/services/configuration_applicability.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_services.py"
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_configuration_applicability.py"
       ],
-      "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles.",
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Versioned manifest-derived 380-requirement image applicability and independently reviewed 46-clause reconciliation; explicit owner, unresolved scope and portfolio separation, topology-binding refusal and digest-pinned scope facts. Approved product manifests, additional independent profile rules, portfolio requirement resolution and acceptance remain open.",
       "unit_test_ids": [
-        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_implications_and_undefined_diagnostic_alias",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_topologies_and_qualifier_facts",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_unknown_alias_conflicting_absence_and_bad_pins_refused",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_binding_facts_cannot_contradict_topology",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_clause_pins_and_unallocated_reviews_refused"
       ]
     },
     {
