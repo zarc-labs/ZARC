@@ -86,6 +86,37 @@ class TypedCborTests(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaises(CborError):
                 RecordSchema(version, fields)
 
+    def test_schema_specific_collection_limits(self):
+        schema = RecordSchema(1, (("samples", list), ("meta", dict)),
+                              collection_limits=((("samples",), 2),
+                                                 (("samples", None), 1),
+                                                 (("meta",), 1)))
+        valid = {"samples": [[1], [2]], "meta": {"a": 0}}
+        self.assertEqual(schema.decode(schema.encode(valid)), valid)
+        for bad in ({"samples": [[1], [2], [3]], "meta": {}},
+                    {"samples": [[1, 2]], "meta": {}},
+                    {"samples": [], "meta": {"a": 1, "b": 2}}):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(CborError, "ITEM_LIMIT"):
+                    schema.encode(bad)
+                with self.assertRaisesRegex(CborError, "ITEM_LIMIT"):
+                    schema.decode(encode({"version": 1, "fields": bad}))
+                self.assertEqual(schema.decode(schema.encode(valid)), valid)
+
+    def test_collection_header_refused_before_children(self):
+        # The declared count exceeds the allocated bound even without a payload.
+        with self.assertRaisesRegex(CborError, "ITEM_LIMIT"):
+            decode(bytes.fromhex("83"), collection_limits=(((), 2),))
+        with self.assertRaisesRegex(CborError, "ITEM_LIMIT"):
+            decode(bytes.fromhex("a2"), collection_limits=(((), 1),))
+        self.assertEqual(decode(b"\\x80", collection_limits=(((), 0),)), [])
+
+    def test_collection_rule_configuration(self):
+        for rules in (((("absent",), 1),), ((("x",), -1),),
+                      ((("x",), True),), ((("x",), 1), (("x",), 2))):
+            with self.subTest(rules=rules), self.assertRaises(CborError):
+                RecordSchema(1, (("x", list),), collection_limits=rules)
+
     @unittest.skipUnless(importlib.util.find_spec("cbor2"), "optional cbor2 peer unavailable")
     def test_independent_peer(self):
         import cbor2
