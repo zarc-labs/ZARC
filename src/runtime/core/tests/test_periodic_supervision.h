@@ -60,4 +60,26 @@ static int periodic_supervision_test(void)
     CHECK(a.counter_fault && a.completed == UINT32_MAX);
     return 0;
 }
+struct periodic_reaction_fixture { unsigned calls; uint32_t epoch; bool live, deadline; };
+static void periodic_reaction(void *p, uint32_t epoch, bool live, bool deadline)
+{
+    struct periodic_reaction_fixture *f = p;
+    ++f->calls; f->epoch = epoch; f->live = live; f->deadline = deadline;
+}
+static int independent_supervision_test(void)
+{
+    struct zarc_periodic m = {0};
+    struct zarc_periodic_supervisor s = {0};
+    struct periodic_reaction_fixture f = {0};
+    CHECK(zarc_periodic_init(&m, 1, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 12, periodic_reaction, &f) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 13, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE && f.calls == 1);
+    CHECK(zarc_periodic_init(&m, 2, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_begin(&m, 2, 10) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline);
+    return 0;
+}
 #endif
