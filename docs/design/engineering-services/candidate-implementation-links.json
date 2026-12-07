@@ -1503,18 +1503,22 @@
     },
     {
       "requirement_id": "ZARC-SVC-008",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_session.py"
+        "src/engineering/simulation/diagnostic_session.py",
+        "src/engineering/simulation/diagnostic_identity.py"
       ],
       "test_paths": [
-        "tests/simulation/test_diagnostic_session.py"
+        "tests/simulation/test_diagnostic_session.py",
+        "tests/simulation/test_diagnostic_identity.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
+      "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
-        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals"
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
+        "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused"
       ]
     },
     {
