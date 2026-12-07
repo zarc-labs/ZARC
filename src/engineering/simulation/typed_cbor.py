@@ -46,8 +46,31 @@ def _text(value, limits):
     return _head(3, len(raw)) + raw
 
 
-def encode(value, limits=Limits()):
+def _collection_rules(rules, limits):
+    """Compile immutable path limits; None denotes an array element."""
+    if type(rules) is not tuple or len(rules) > limits.max_items:
+        raise CborError("SCHEMA_COLLECTION_RULES")
+    compiled = {}
+    for rule in rules:
+        if type(rule) is not tuple or len(rule) != 2:
+            raise CborError("SCHEMA_COLLECTION_RULES")
+        path, bound = rule
+        if (type(path) is not tuple or len(path) > limits.max_depth
+                or any(part is not None and (type(part) is not str or not part)
+                       for part in path)
+                or type(bound) is not int or not 0 <= bound <= limits.max_items
+                or path in compiled):
+            raise CborError("SCHEMA_COLLECTION_RULES")
+        for part in path:
+            if part is not None:
+                _text(part, limits)
+        compiled[path] = bound
+    return compiled
+
+
+def encode(value, limits=Limits(), *, collection_limits=()):
     """Return one preferred, definite-length item; reject unsupported types."""
+    rules = _collection_rules(collection_limits, limits)
     out = bytearray()
 
     def emit(raw):
@@ -55,7 +78,7 @@ def encode(value, limits=Limits()):
             raise CborError("BYTE_LIMIT")
         out.extend(raw)
 
-    def visit(item, depth):
+    def visit(item, depth, path):
         if depth > limits.max_depth:
             raise CborError("DEPTH_LIMIT")
         kind = type(item)
@@ -73,12 +96,12 @@ def encode(value, limits=Limits()):
         elif kind is str:
             emit(_text(item, limits))
         elif kind in (list, dict):
-            if len(item) > limits.max_items:
+            if len(item) > rules.get(path, limits.max_items):
                 raise CborError("ITEM_LIMIT")
             emit(_head(4 if kind is list else 5, len(item)))
             if kind is list:
                 for child in item:
-                    visit(child, depth + 1)
+                    visit(child, depth + 1, path + (None,))
             else:
                 if item and depth == limits.max_depth:
                     raise CborError("DEPTH_LIMIT")
@@ -94,20 +117,21 @@ def encode(value, limits=Limits()):
                     keys.append((raw, key))
                 for raw, key in sorted(keys):
                     emit(raw)
-                    visit(item[key], depth + 1)
+                    visit(item[key], depth + 1, path + (key,))
         else:
             raise CborError("UNSUPPORTED_TYPE")
 
-    visit(value, 0)
+    visit(value, 0, ())
     return bytes(out)
 
 
-def decode(data, limits=Limits()):
+def decode(data, limits=Limits(), *, collection_limits=()):
     """Decode exactly one item, bounding lengths before slicing or iteration."""
     if type(data) is not bytes:
         raise CborError("INPUT_TYPE")
     if len(data) > limits.max_bytes:
         raise CborError("BYTE_LIMIT")
+    rules = _collection_rules(collection_limits, limits)
     pos = 0
 
     def take(count):
@@ -128,7 +152,7 @@ def decode(data, limits=Limits()):
             raise CborError("NON_MINIMAL")
         return n
 
-    def visit(depth):
+    def visit(depth, path):
         if depth > limits.max_depth:
             raise CborError("DEPTH_LIMIT")
         first = take(1)[0]
@@ -158,27 +182,27 @@ def decode(data, limits=Limits()):
                 return raw.decode("utf-8", errors="strict")
             except UnicodeError as exc:
                 raise CborError("UTF8") from exc
-        if n > limits.max_items:
+        if n > rules.get(path, limits.max_items):
             raise CborError("ITEM_LIMIT")
         if n * (2 if major == 5 else 1) > len(data) - pos:
             raise CborError("TRUNCATED")
         if major == 4:
-            return [visit(depth + 1) for _ in range(n)]
+            return [visit(depth + 1, path + (None,)) for _ in range(n)]
         result = {}
         previous = None
         for _ in range(n):
             start = pos
             if pos == len(data) or data[pos] >> 5 != 3:
                 raise CborError("MAP_KEY_TYPE")
-            key = visit(depth + 1)
+            key = visit(depth + 1, path)
             raw = data[start:pos]
             if previous is not None and raw <= previous:
                 raise CborError("MAP_KEY_ORDER_OR_DUPLICATE")
             previous = raw
-            result[key] = visit(depth + 1)
+            result[key] = visit(depth + 1, path + (key,))
         return result
 
-    value = visit(0)
+    value = visit(0, ())
     if pos != len(data):
         raise CborError("TRAILING_DATA")
     return value
@@ -190,12 +214,14 @@ class RecordSchema:
     version: int
     fields: tuple
     limits: Limits = Limits()
+    collection_limits: tuple = ()
 
     def __post_init__(self):
         if type(self.version) is not int or not 1 <= self.version < 2**64:
             raise CborError("SCHEMA_VERSION")
         if type(self.fields) is not tuple or len(self.fields) > self.limits.max_items:
             raise CborError("SCHEMA_FIELDS")
+        rules = _collection_rules(self.collection_limits, self.limits)
         names = set()
         for spec in self.fields:
             if type(spec) is not tuple or len(spec) != 2:
@@ -207,6 +233,13 @@ class RecordSchema:
                 raise CborError("SCHEMA_FIELDS")
             _text(name, self.limits)
             names.add(name)
+        if any(path and path[0] not in names for path in rules):
+            raise CborError("SCHEMA_COLLECTION_RULES")
+        _collection_rules(self._wire_rules(), self.limits)
+
+    def _wire_rules(self):
+        return tuple((("fields",) + path, bound)
+                     for path, bound in self.collection_limits)
 
     def _validate(self, record):
         if (type(record) is not dict or len(record) != len(self.fields)
@@ -218,10 +251,11 @@ class RecordSchema:
 
     def encode(self, record):
         self._validate(record)
-        return encode({"version": self.version, "fields": record}, self.limits)
+        return encode({"version": self.version, "fields": record}, self.limits,
+                      collection_limits=self._wire_rules())
 
     def decode(self, wire):
-        envelope = decode(wire, self.limits)
+        envelope = decode(wire, self.limits, collection_limits=self._wire_rules())
         if type(envelope) is not dict or set(envelope) != {"version", "fields"}:
             raise CborError("RECORD_ENVELOPE")
         if type(envelope["version"]) is not int or envelope["version"] != self.version:
