@@ -9,7 +9,8 @@ from engineering.simulation.diagnostic_collection import collect
 class DiagnosticCollectionTests(unittest.TestCase):
     def setUp(self):
         self.allocation = {"trace": ["sensor", "gateway"]}
-        self.clocks = [dict(source=s, epoch="boot", local_ms=10, reference_ms=t,
+        self.clocks = [dict(source=s, epoch="boot", reference_domain="lab-clock",
+                            reference_epoch="run-1", local_ms=10, reference_ms=t,
                             uncertainty_ms=1, drift_ppm=100, valid_from_ms=0, valid_until_ms=100)
                        for s, t in (("sensor", 100), ("gateway", 120))]
         self.captures = {}
@@ -26,6 +27,7 @@ class DiagnosticCollectionTests(unittest.TestCase):
     def test_order_and_uncertainty(self):
         result = self.run_collection()
         self.assertEqual(result["precedence"], [["sensor", "gateway"]])
+        self.assertEqual(result["reference_consistency"], "COMMON_DECLARED_REFERENCE")
         self.assertTrue(result["distributed_time_order_verified"])
         self.assertEqual(result["reference_intervals_ms"]["sensor"], [99, 101])
         self.clocks[1]["reference_ms"] = 102
@@ -41,6 +43,7 @@ class DiagnosticCollectionTests(unittest.TestCase):
         self.assertIsNone(self.run_collection()["reference_intervals_ms"]["sensor"])
         del self.captures["gateway"]
         self.assertEqual(self.run_collection()["missing_sources"], ["gateway"])
+        self.assertIsNone(self.run_collection()["reference_intervals_ms"]["gateway"])
 
     def test_truncation_source_and_pin(self):
         self.captures["sensor"]["data"] = self.captures["gateway"]["data"]
@@ -52,3 +55,20 @@ class DiagnosticCollectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collect({}, self.allocation, allocation_sha256=sha256_object(self.allocation),
                     clocks=self.clocks, clocks_sha256="0"*64)
+
+    def test_reference_domain_and_epoch_must_match(self):
+        for field, value in (("reference_domain", "another-clock"), ("reference_epoch", "run-2")):
+            with self.subTest(field=field):
+                original = self.clocks[1][field]
+                self.clocks[1][field] = value
+                result = self.run_collection()
+                self.assertEqual(result["reference_consistency"], "MISMATCH")
+                self.assertEqual(result["precedence"], [])
+                self.assertFalse(result["distributed_time_order_verified"])
+                self.clocks[1][field] = original
+        self.assertTrue(self.run_collection()["distributed_time_order_verified"])
+
+    def test_unidentified_reference_is_not_a_calibration(self):
+        del self.clocks[1]["reference_domain"]
+        with self.assertRaises(ValueError):
+            self.run_collection()
