@@ -2,7 +2,7 @@
 
 Requirement: ZARC-NET-005.
 
-Candidate scope: Selected static-slot schedule declaration, cycle multiplexing, channel separation, fixed word size, collision refusal and invalid observation handling. Caller-supplied validity is not CRC verification. No physical driver, startup, clock synchronization, dynamic segments, on-wire encoding or independent peer.
+Candidate scope: Selected static-slot schedule declaration, cycle multiplexing, channel separation, uniform static-segment payload word size, collision refusal and invalid observation handling. Caller-supplied validity is not CRC verification. No physical driver, startup, clock synchronization, dynamic segments, on-wire encoding or independent peer.
 
 Public technical reference: https://www.mdpi.com/2073-8994/17/5/696
 

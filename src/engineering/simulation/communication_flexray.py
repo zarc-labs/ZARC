@@ -36,9 +36,14 @@ class StaticSchedule:
         if type(slots) is not tuple or not 1 <= len(slots) <= 256:
             raise ValueError('bounded slot inventory')
         self._expected = {}
+        payload_size = None
         for slot in slots:
             if type(slot) is not Slot:
                 raise ValueError('slot type')
+            if payload_size is None:
+                payload_size = slot.size
+            elif slot.size != payload_size:
+                raise ValueError('inconsistent static segment payload size')
             for cycle in range(slot.base_cycle, 64, slot.repetition):
                 key = (slot.channel, slot.frame_id, cycle)
                 if key in self._expected:
