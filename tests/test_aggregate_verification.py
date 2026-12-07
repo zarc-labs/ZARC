@@ -34,3 +34,25 @@ class AggregateVerificationTests(unittest.TestCase):
         runs = self.runs()
         runs[0]["event"] = "pull_request"
         self.assertEqual(aggregate("a", runs)["verdict"], "INCOMPLETE")
+
+    def test_virtual_runtime_is_mandatory(self):
+        name = "Verify virtual Zephyr runtime"
+        self.assertIn(name, EXPECTED)
+        runs = [r for r in self.runs() if r["name"] != name]
+        result = aggregate("a", runs)
+        self.assertEqual(result["verdict"], "INCOMPLETE")
+        self.assertFalse(result["terminal"])
+        self.assertIn({"name": name, "state": "MISSING"}, result["workflows"])
+        runtime = next(r for r in self.runs() if r["name"] == name)
+        for fields, verdict in [
+            ({"head_sha": "b"}, "INCOMPLETE"),
+            ({"event": "pull_request"}, "INCOMPLETE"),
+            ({"status": "queued", "conclusion": None}, "INCOMPLETE"),
+            ({"conclusion": "failure"}, "FAIL"),
+            ({"conclusion": "cancelled"}, "INCOMPLETE"),
+            ({}, "PASS"),
+        ]:
+            with self.subTest(fields=fields):
+                result = aggregate("a", runs + [{**runtime, **fields}])
+                self.assertEqual(result["verdict"], verdict)
+                self.assertEqual(result["acceptance"], "NOT RUN")
