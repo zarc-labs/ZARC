@@ -57,9 +57,20 @@ static int client(void)
     }
     metrics();printk("ZARC-BIND CLIENT PASS\n");return 0;
 }
+struct receiver_context { unsigned int calls; uint8_t value; };
+static uint32_t receiver_clock(void *p) { (void)p; return k_uptime_get_32(); }
+static bool receiver_policy(void *p,uint32_t principal,const struct zarc_request *r)
+{ (void)p; return principal==11 && r->method==1; }
+static enum zarc_result receiver_handler(void *p,const struct zarc_request *r)
+{
+    struct receiver_context *c=p; c->calls++; c->value=r->value; return ZARC_OK;
+}
 static int receiver(void)
 {
-    struct zarc_link link={0};zarc_link_open(&link,7);
+    struct receiver_context context={0}; struct zarc_invocation invocation={0};
+    /* Isolated fixture peer context; not cryptographic authentication. */
+    if(zarc_invocation_open(&invocation,7,11,0,&context,receiver_clock,receiver_policy,receiver_handler)!=ZARC_OK)
+        return failure("invocation-open");
     struct zarc_queue audit={0};
     for(unsigned int i=0;i<CASES;i++){
         struct can_frame request;
@@ -74,7 +85,11 @@ static int receiver(void)
                 id=r.id;
                 /* Fixed test principal; not inferred from wire bytes. A real
                  * binding needs an admitted identity/security provider. */
-                result=zarc_admit(&link,&r,11,true,k_uptime_get_32(),&repeat);
+                struct zarc_invocation_result outcome;
+                result=zarc_invoke(&invocation,&r,&outcome);
+                repeat=outcome.repeat;
+                if(result==ZARC_OK && (!outcome.outcome_valid || outcome.outcome!=ZARC_OK || !outcome.timing_valid))
+                    return failure("handler-outcome");
             }
         }
         struct zarc_event event={1,i,k_uptime_get_32(),(uint16_t)result};
@@ -85,6 +100,9 @@ static int receiver(void)
         if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) return failure("reply");
         printk("ZARC-BIND RX %u RESULT %u REPEAT %u\n",i,result,repeat);
     }
+    if(context.calls!=2 || context.value!=25 || zarc_invocation_close(&invocation)!=ZARC_OK)
+        return failure("handler-count");
+    printk("ZARC-BIND HANDLER CALLS %u FINAL VALUE %u\n",context.calls,(unsigned)context.value);
     /* A read-only local diagnostic observation; never a remote actuator. */
     printk("ZARC-BIND AUDIT COUNT %u HIGH_WATER %u DROPPED %u\n",
            audit.count,audit.high_water,audit.dropped);

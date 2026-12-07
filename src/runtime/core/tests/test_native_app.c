@@ -23,7 +23,145 @@ static struct zarc_native_descriptor descriptor(struct app *a,const char *name,u
         .context=a,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     strcpy(d.producer,name); return d;
 }
+/* Explicit test policy only; these deadlines are not an admitted profile. */
+struct checked_fixture {
+    struct zarc_native_app rt;
+    struct zarc_native_transition_report report;
+    uint32_t clock, writes[4];
+    unsigned log[64], used;
+};
+struct checked_service {
+    struct checked_fixture *f;
+    unsigned id;
+    uint32_t start_delay, stop_delay, event_delay, pause_delay, resume_delay;
+    bool start_fail, stop_fail, event_fail, pause_fail, resume_fail, clock_regress;
+};
+static uint32_t checked_clock(void *p) { return ((struct checked_fixture*)p)->clock; }
+static int checked_resource(void *p,uint8_t id,uint32_t value) {
+    struct checked_fixture *f=p;
+    if (id>=4) return 1;
+    f->writes[id]=value; return 0;
+}
+static int checked_start(void *p) {
+    struct checked_service *s=p; s->f->log[s->f->used++]=s->id;
+    if (s->clock_regress) --s->f->clock; else s->f->clock+=s->start_delay;
+    return s->start_fail;
+}
+static int checked_stop(void *p) {
+    struct checked_service *s=p; s->f->log[s->f->used++]=10+s->id;
+    s->f->clock+=s->stop_delay; return s->stop_fail;
+}
+static int checked_pause(void *p) {
+    struct checked_service *s=p; s->f->clock+=s->pause_delay; return s->pause_fail;
+}
+static int checked_resume(void *p) {
+    struct checked_service *s=p; s->f->clock+=s->resume_delay; return s->resume_fail;
+}
+static int checked_event(void *p,const struct zarc_native_observation *o) {
+    struct checked_service *s=p;
+    s->f->clock+=s->event_delay;
+    if (s->event_fail) return 1;
+    return zarc_native_access(&s->f->rt,s->id,(uint8_t)(s->id-1),(uint32_t)o->value)!=ZARC_OK;
+}
+static void checked_init(struct checked_fixture *f,struct checked_service *s) {
+    static const char *names[]={"source","sink","dependent","independent"};
+    memset(f,0,sizeof *f); f->clock=100;
+    memset(s,0,4*sizeof *s);
+    assert(zarc_native_init(&f->rt,4,15,f,checked_clock,checked_resource)==ZARC_OK);
+    for (unsigned j=4;j>0;--j) {
+        unsigned i=j-1; s[i].f=f; s[i].id=j;
+        struct zarc_native_descriptor d={.id=j,.abi=1,.deadline_ms=10,.resources=(uint16_t)(1u<<i),.mandatory=true,
+            .context=&s[i],.start=checked_start,.stop=checked_stop,.pause=checked_pause,.resume=checked_resume,.event=checked_event};
+        strcpy(d.producer,names[i]);
+        if (j==2 || j==3) { d.dependency_count=1; d.dependencies[0]=j-1; }
+        assert(zarc_native_register(&f->rt,&d)==ZARC_OK);
+    }
+    assert(zarc_native_route_add(&f->rt,1,2,0)==ZARC_OK);
+    assert(zarc_native_compose(&f->rt)==ZARC_OK);
+}
+static enum zarc_state checked_state(struct checked_fixture *f,uint32_t id) {
+    enum zarc_state state=ZARC_STOPPED;
+    assert(zarc_native_discover(&f->rt,id,1,&state)==ZARC_OK); return state;
+}
+static enum zarc_result checked_send(struct checked_fixture *f,uint32_t generation,
+                                     const struct zarc_native_lifecycle_policy *p) {
+    struct zarc_native_observation o={.version=1,.epoch=f->rt.epoch,.generation=generation,.tick=f->clock,.value=42,.producer="source"};
+    uint8_t bytes[72]; size_t n=0;
+    assert(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
+    return zarc_native_dispatch_checked(&f->rt,1,2,0,bytes,n,p,&f->report);
+}
+static void test_checked_lifecycle(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init(&f,s);
+    policy.count=3;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_INVALID && f.used==0 && !f.rt.started);
+    policy.count=4; limits[3].id=3;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_INVALID && f.used==0);
+    limits[3].id=4; limits[0].pause_ms=0;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_INVALID && f.used==0);
+    limits[0].pause_ms=10; s[0].start_delay=10; s[1].start_delay=11;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.started && !f.rt.running);
+    assert(f.report.count==4 && !f.report.omitted && f.report.records[0].result==ZARC_OK);
+    assert(f.report.records[1].result==ZARC_EXPIRED && f.report.records[1].callback_succeeded && f.report.records[1].timing_valid);
+    assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    s[1].start_delay=0;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK && zarc_ready(&f.rt.logical));
+    assert(f.report.count==4 && f.report.records[0].service==1 && f.report.records[3].service==4);
+    assert(checked_send(&f,1,&policy)==ZARC_OK && f.writes[1]==42 && f.rt.delivered==1);
+    assert(checked_send(&f,1,&policy)==ZARC_UNKNOWN && f.rt.delivered==1);
+    assert(zarc_native_pause_checked(&f.rt,3,&policy,&f.report)==ZARC_OK);
+    s[1].event_delay=11;
+    unsigned before=f.used;
+    assert(checked_send(&f,2,&policy)==ZARC_UNAVAILABLE && f.rt.timing.misses==1);
+    assert(f.rt.running && !f.rt.faulted && !zarc_ready(&f.rt.logical));
+    assert(f.used==before+2 && f.log[before]==13 && f.log[before+1]==12);
+    assert(checked_state(&f,1)==ZARC_READY && checked_state(&f,2)==ZARC_FAULT && checked_state(&f,3)==ZARC_FAULT && checked_state(&f,4)==ZARC_READY);
+    assert(zarc_native_access(&f.rt,2,1,99)==ZARC_DENIED && zarc_native_access(&f.rt,4,3,7)==ZARC_OK && f.writes[3]==7);
+    assert(zarc_native_recover_checked(&f.rt,2,&policy,&f.report)==ZARC_UNAVAILABLE); /* route requires reconciliation */
+    assert(zarc_native_recover_checked(&f.rt,3,&policy,&f.report)==ZARC_UNAVAILABLE); /* failed dependency */
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    s[1].event_delay=0;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK && checked_send(&f,1,&policy)==ZARC_OK);
+    s[3].pause_delay=11;
+    assert(zarc_native_pause_checked(&f.rt,4,&policy,&f.report)==ZARC_UNAVAILABLE && checked_state(&f,4)==ZARC_FAULT);
+    assert(f.report.count==2 && f.report.records[0].result==ZARC_EXPIRED);
+    s[3].pause_delay=0;
+    assert(zarc_native_recover_checked(&f.rt,4,&policy,&f.report)==ZARC_OK && checked_state(&f,4)==ZARC_READY);
+    assert(zarc_native_pause_checked(&f.rt,4,&policy,&f.report)==ZARC_OK);
+    s[3].resume_delay=11;
+    assert(zarc_native_resume_checked(&f.rt,4,&policy,&f.report)==ZARC_UNAVAILABLE && checked_state(&f,4)==ZARC_FAULT);
+    assert(zarc_native_recover_checked(&f.rt,4,&policy,&f.report)==ZARC_OK);
+    s[2].stop_delay=11; before=f.used;
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.started && f.rt.faulted);
+    assert(f.used==before+4 && f.log[before]==14 && f.log[before+1]==13 && f.log[before+2]==12 && f.log[before+3]==11);
+    assert(f.report.records[1].result==ZARC_EXPIRED && f.report.records[1].callback_succeeded);
+    before=f.used;
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && f.used==before);
+}
+static void test_checked_failed_cleanup(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    const struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init(&f,s);
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    s[1].event_fail=true; s[2].stop_fail=true;
+    unsigned before=f.used;
+    assert(checked_send(&f,1,&policy)==ZARC_UNAVAILABLE && f.rt.faulted && !f.rt.running);
+    for (unsigned i=before;i<f.used;++i) assert(f.log[i]!=11 && f.log[i]!=12); /* no provider teardown underneath uncleared dependent */
+    assert(zarc_native_access(&f.rt,4,3,1)==ZARC_UNAVAILABLE);
+    s[2].stop_fail=false;
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
+    checked_init(&f,s); s[0].clock_regress=true;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.running);
+    assert(f.report.records[0].result==ZARC_INVALID && !f.report.records[0].timing_valid);
+}
+
 int main(void) {
+    test_checked_lifecycle();
+    test_checked_failed_cleanup();
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};
     struct zarc_native_descriptor one=descriptor(&a,"source",1,true),two=descriptor(&b,"sink",2,true),three=descriptor(&c,"optional",4,false);
     two.dependency_count=1; two.dependencies[0]=1;

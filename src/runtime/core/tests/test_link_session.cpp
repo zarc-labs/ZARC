@@ -3,7 +3,50 @@
 #include <cassert>
 using S=zarc::LinkSession;
 using R=S::Status;
+static void test_timed_link() {
+    S s({2,1,2,5,10},{1,0,2});
+    S::Outcome result{99,99}; S::Event event{99,99};
+    assert(s.connect({1,0,2},100)==R::ok);
+    auto e=s.epoch();
+    assert(s.begin_snapshot_at(e,100)==R::ok);
+    assert(s.event_at(e,101,{2,20})==R::ok && s.event_at(e,101,{3,30})==R::ok);
+    assert(s.event_at(e,101,{4,40})==R::busy);
+    assert(s.observe_at(e,101,event)==R::unknown && event.value==99);
+    assert(s.begin_snapshot_at(e,102)==R::ok && s.snapshot_at(e,102,{3,30})==R::unknown);
+    assert(s.snapshot_at(e,102,{4,40})==R::ok && s.observe_at(e,102,event)==R::ok && event.value==40);
+    assert(s.submit_until(e,1,102,102)==R::invalid);
+    assert(s.submit_until(e,1,102,104)==R::ok && s.submit_until(e,2,102,200)==R::ok);
+    assert(s.submit_until(e,3,102,105)==R::busy);
+    assert(s.cancel_at(e,2,103)==R::ok && s.complete_at(e,103,{2,20})==R::unknown);
+    assert(s.complete_at(e,104,{1,10})==R::unknown); // explicit deadline, not caller's late outcome
+    assert(s.submit_until(e,3,104,200)==R::ok && s.complete_at(e,105,{3,30})==R::ok);
+    assert(s.submit_until(e,4,105,200)==R::ok && s.complete_at(e,106,{4,40})==R::ok);
+    assert(s.outcome_at(e,106,3,result)==R::unknown && result.value==99);
+    assert(s.outcome_at(e,106,4,result)==R::ok && result.value==40);
+    assert(s.submit_until(e,5,106,200)==R::ok);
+    auto m=s.metrics();
+    assert(m.pending==1 && m.retained==1 && !m.buffered && m.pending_high_water==2 && m.retained_high_water==1 && m.buffered_high_water==2);
+    assert(m.expired==1 && m.cancelled==1 && m.evicted==1 && m.saturated==2 && m.lost_events==1 && m.discarded_events==2);
+    assert(s.connect({1,0,2},109)==R::conflict);
+    assert(s.connect({1,0,2},110)==R::ok && s.epoch()!=e); // reconnect exactly at timeout
+    assert(s.metrics().disconnected_pending==1);
+    assert(s.heartbeat(e,999)==R::unavailable); // stale epoch cannot expire the new link
+    assert(s.available() && s.submit_until(s.epoch(),1,110,115)==R::ok);
+    assert(s.heartbeat(s.epoch(),119)==R::ok);
+    assert(s.complete_at(s.epoch(),119,{1,123})==R::unknown);
+    assert(s.metrics().expired==2);
+    assert(s.observe_at(s.epoch(),119,event)==R::unknown);
+    assert(s.begin_snapshot_at(s.epoch(),119)==R::ok && s.snapshot_at(s.epoch(),119,{1,1})==R::ok);
+    assert(s.observe_at(s.epoch(),129,event)==R::unavailable && !s.available());
+    S edge({1,1,1,5,10},{1,0,0});
+    const auto max=std::numeric_limits<std::uint64_t>::max();
+    assert(edge.connect({1,0,0},max-1)==R::ok);
+    assert(edge.submit(edge.epoch(),1)==R::invalid);
+    assert(edge.submit_until(edge.epoch(),1,max-1,max)==R::ok);
+    assert(edge.complete_at(edge.epoch(),max,{1,1})==R::unknown);
+}
 int main() {
+    test_timed_link();
     S s({2,1,2,3,10},{1,1,4});
     assert(s.configured());
     assert(s.connect({2,0,9},0)==R::invalid);

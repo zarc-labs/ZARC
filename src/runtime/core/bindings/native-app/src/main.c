@@ -8,6 +8,7 @@ struct envelope { uint32_t source,destination; uint8_t resource; size_t length; 
 K_MSGQ_DEFINE(events,sizeof(struct envelope),4,_Alignof(struct envelope));
 K_SEM_DEFINE(sink_resource,0,1);
 static struct zarc_native_app runtime;
+static struct zarc_native_transition_report transitions;
 static struct envelope release_event;
 static atomic_t enqueue_failed;
 static unsigned starts,stops;
@@ -36,11 +37,17 @@ int main(void) {
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     const struct zarc_native_descriptor sink={.id=2,.abi=1,.deadline_ms=1000,.producer="sink",.resources=2,.mandatory=true,
         .dependency_count=1,.dependencies={1},.context=&sink_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+    /* Reuse the existing fixture budget; this is not a product allocation. */
+    const struct zarc_native_transition_limits limits[]={
+        {source.id,source.deadline_ms,source.deadline_ms,source.deadline_ms,source.deadline_ms},
+        {sink.id,sink.deadline_ms,sink.deadline_ms,sink.deadline_ms,sink.deadline_ms}};
+    const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
     CHECK(zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)==ZARC_OK);
     CHECK(zarc_native_register(&runtime,&sink)==ZARC_OK);
     CHECK(zarc_native_register(&runtime,&source)==ZARC_OK);
     CHECK(zarc_native_route_add(&runtime,1,2,0)==ZARC_OK);
-    CHECK(zarc_native_compose(&runtime)==ZARC_OK && zarc_native_start(&runtime)==ZARC_OK && starts==12);
+    CHECK(zarc_native_compose(&runtime)==ZARC_OK && zarc_native_start_checked(&runtime,&policy,&transitions)==ZARC_OK && starts==12);
+    CHECK(transitions.count==2 && !transitions.omitted && transitions.records[0].service==1 && transitions.records[1].service==2);
     CHECK(zarc_native_access(&runtime,1,1,42)==ZARC_DENIED && k_sem_take(&sink_resource,K_NO_WAIT)!=0);
     struct envelope item={0};
     for (unsigned i=0;i<4;++i) CHECK(k_msgq_put(&events,&item,K_NO_WAIT)==0);
@@ -52,12 +59,14 @@ int main(void) {
     CHECK(zarc_native_observation_encode(&observation,release_event.wire,sizeof release_event.wire,&release_event.length)==ZARC_OK);
     k_timer_start(&release_timer,K_MSEC(10),K_NO_WAIT);
     CHECK(k_msgq_get(&events,&item,K_SECONDS(1))==0 && !atomic_get(&enqueue_failed));
-    CHECK(zarc_native_dispatch(&runtime,item.source,item.destination,item.resource,item.wire,item.length)==ZARC_OK);
+    CHECK(zarc_native_dispatch_checked(&runtime,item.source,item.destination,item.resource,item.wire,item.length,&policy,&transitions)==ZARC_OK);
     CHECK(k_sem_take(&sink_resource,K_NO_WAIT)==0 && runtime.delivered==1 && runtime.timing.samples==1);
-    CHECK(zarc_native_dispatch(&runtime,item.source,item.destination,item.resource,item.wire,item.length)==ZARC_UNKNOWN);
-    CHECK(zarc_native_pause(&runtime,1)==ZARC_CONFLICT && zarc_native_pause(&runtime,2)==ZARC_OK);
-    CHECK(zarc_native_resume(&runtime,2)==ZARC_OK);
-    CHECK(zarc_native_stop(&runtime)==ZARC_OK && stops==21 && runtime.epoch==2);
+    CHECK(zarc_native_dispatch_checked(&runtime,item.source,item.destination,item.resource,item.wire,item.length,&policy,&transitions)==ZARC_UNKNOWN);
+    CHECK(zarc_native_pause_checked(&runtime,1,&policy,&transitions)==ZARC_CONFLICT && zarc_native_pause_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
+    CHECK(zarc_native_resume_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
+    CHECK(zarc_native_stop_checked(&runtime,&policy,&transitions)==ZARC_OK && stops==21 && runtime.epoch==2);
+    CHECK(transitions.count==2 && !transitions.omitted && transitions.records[0].service==2 && transitions.records[1].service==1);
+    printk("ZARC-NATIVE-APP transition_report_bytes=%u\n",(unsigned)sizeof transitions);
     printk("ZARC-NATIVE-APP runtime_bytes=%u queue_capacity=4 elapsed_ms=%u\n",(unsigned)sizeof runtime,(unsigned)runtime.timing.max_elapsed_ms);
     size_t unused=0;
     if (k_thread_stack_space_get(k_current_get(),&unused)==0) printk("ZARC-NATIVE-APP stack_unused=%u\n",(unsigned)unused);

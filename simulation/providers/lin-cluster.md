@@ -24,3 +24,8 @@ simulation configuration labels, not authenticated identities. It is not a
 real-time or electrical model. All such capabilities remain open, as do
 independent conformance, product acceptance and physical qualification.
 The frozen requirements remain unchanged.
+
+Selected functional model capacity: 64 nodes, 62 frame bindings, 63
+subscribers per binding, 64 characters per node label. Iterable admission
+reads at most the limit plus one before refusal; no silent truncation.
+These are fixture resource limits, not normative LIN network limits.

@@ -42,4 +42,39 @@ enum zarc_result zarc_native_pause(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_resume(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_access(struct zarc_native_app *,uint32_t,uint8_t,uint32_t);
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
+/* Additive checked lifecycle API. Limits are caller-selected, per service;
+ * no default or product timing allocation is implied. Callbacks are synchronous
+ * and must return; observed elapsed time is not a preemption guarantee. */
+enum zarc_native_transition_kind { ZARC_NATIVE_START, ZARC_NATIVE_STOP,
+    ZARC_NATIVE_PAUSE, ZARC_NATIVE_RESUME };
+enum zarc_native_fault_policy { ZARC_NATIVE_FAIL_STOP, ZARC_NATIVE_CONTAIN_DEPENDENTS };
+struct zarc_native_transition_limits {
+    uint32_t id, start_ms, stop_ms, pause_ms, resume_ms;
+};
+struct zarc_native_lifecycle_policy {
+    const struct zarc_native_transition_limits *limits;
+    size_t count;
+    enum zarc_native_fault_policy fault_policy;
+};
+struct zarc_native_transition_record {
+    uint32_t service, begin_ms, end_ms, limit_ms;
+    enum zarc_native_transition_kind kind;
+    enum zarc_result result;
+    bool callback_succeeded, timing_valid;
+};
+/* At most one start and two cleanup attempts per registered service. */
+#define ZARC_NATIVE_TRANSITION_RECORDS (3u * ZARC_MAX_SERVICES)
+struct zarc_native_transition_report {
+    struct zarc_native_transition_record records[ZARC_NATIVE_TRANSITION_RECORDS];
+    size_t count;
+    uint32_t omitted;
+};
+enum zarc_result zarc_native_start_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+enum zarc_result zarc_native_stop_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+enum zarc_result zarc_native_pause_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+enum zarc_result zarc_native_resume_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+/* Explicit local recovery; routed services require a new runtime epoch and
+ * validated external reconciliation, so this API refuses them. */
+enum zarc_result zarc_native_recover_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 #endif

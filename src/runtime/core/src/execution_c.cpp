@@ -85,6 +85,17 @@ int zarc_exec_seal(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t t) {
     return e?status(e->execution.seal(source,epoch,t)):ZARC_EXEC_INVALID;
 }
 int zarc_exec_step(zarc_exec *e,uint64_t t) { return e?status(e->execution.advance(t)):ZARC_EXEC_INVALID; }
+int zarc_exec_cancel(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t sequence) {
+    return e?status(e->execution.cancel(source,epoch,sequence)):ZARC_EXEC_INVALID;
+}
+int zarc_exec_provider_stats_read(zarc_exec *e,uint32_t id,zarc_exec_provider_stats *out) {
+    if (!e || !out) return ZARC_EXEC_INVALID;
+    zarc::ProviderStats s{}; const auto result=e->execution.provider_stats(id,s);
+    if (result==zarc::Result::ok) *out={s.pending,s.high_water,s.accepted,s.delivered,s.cancelled,s.uncertain,s.saturated,
+        s.callbacks,s.deadline_misses,s.last_begin_ns,s.last_end_ns,s.last_logical_time,s.last_epoch,
+        static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0};
+    return status(result);
+}
 int zarc_exec_reset(zarc_exec *e) { return e?status(e->execution.reset()):ZARC_EXEC_INVALID; }
 int zarc_exec_shutdown(zarc_exec *e) { return e?status(e->execution.shutdown()):ZARC_EXEC_INVALID; }
 int zarc_exec_health_read(zarc_exec *e,zarc_exec_health *out) {

@@ -12,6 +12,10 @@ wire producer text alone is not authentication. This is not hardware MPU/MMU
 or hostile-application isolation. The application clock is a non-wrapping
 32-bit millisecond test domain; restart before rollover. Callback failure or
 deadline miss latches a selected fail-stop policy, reverse cleanup is retryable.
+The binding selects the checked lifecycle path with the existing fixture
+limits, validates callback ordering and reports transition storage separately.
+Dependent-only containment and local recovery are exercised by host tests;
+routed recovery refuses until external epoch reconciliation.
 
 The restricted native Protobuf codec implements the exact seven scalar field
 candidate from Agent03's typed-observation commit `9fe947e93b3a13991dd803b46c991d0048b33dbc`.

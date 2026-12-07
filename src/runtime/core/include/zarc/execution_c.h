@@ -51,6 +51,16 @@ struct zarc_exec_provider_info {
     size_t queue_limit;
     int available;
 };
+/* Additive API; existing C ABI records and wire layout are unchanged. */
+enum zarc_exec_callback_kind { ZARC_EXEC_CALLBACK_NONE, ZARC_EXEC_CALLBACK_CONFIGURE,
+    ZARC_EXEC_CALLBACK_INITIALIZE, ZARC_EXEC_CALLBACK_RECEIVE, ZARC_EXEC_CALLBACK_STEP,
+    ZARC_EXEC_CALLBACK_RESET, ZARC_EXEC_CALLBACK_SHUTDOWN };
+struct zarc_exec_provider_stats {
+    size_t pending, high_water;
+    uint64_t accepted, delivered, cancelled, uncertain, saturated;
+    uint64_t callbacks, deadline_misses, last_begin_ns, last_end_ns, last_logical_time, last_epoch;
+    int last_kind, last_callback_ok, last_overdue;
+};
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);
@@ -66,6 +76,8 @@ int zarc_exec_submit_wire(zarc_exec *, uint32_t, uint64_t, const uint8_t *, size
 int zarc_exec_encode(const struct zarc_exec_message *, uint8_t *, size_t);
 int zarc_exec_seal(zarc_exec *, uint32_t, uint64_t, uint64_t);
 int zarc_exec_step(zarc_exec *, uint64_t);
+int zarc_exec_cancel(zarc_exec *,uint32_t source,uint64_t epoch,uint64_t sequence);
+int zarc_exec_provider_stats_read(zarc_exec *,uint32_t,struct zarc_exec_provider_stats *);
 int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
