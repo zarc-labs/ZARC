@@ -12,7 +12,7 @@ import unittest
 from uuid import uuid4
 from engineering.simulation.service_native import (require, DDSAdapter, ZenohAdapter, QUICAdapter,
     serve_dds, serve_zenoh, serve_quic, apply)
-from engineering.simulation.service_ipc import Registry
+from engineering.simulation.service_ipc import Registry, IncarnationEndpoint, encode
 
 
 def port(kind):
@@ -98,6 +98,25 @@ class NativeService(unittest.TestCase):
             p = port(socket.SOCK_DGRAM)
             with endpoint(serve_quic, p, cert, key):
                 self.lifecycle(QUICAdapter(p, cert))
+                client = QUICAdapter(p, cert)
+                first = client.reconnect()['incarnation']
+            with endpoint(serve_quic, p, cert, key):
+                # Both providers can use the same certificate; the incarnation
+                # still distinguishes their service state.
+                self.assertFalse(client.request('reset')['ok'])
+                self.assertIsNone(client.epoch)
+                self.assertNotEqual(client.reconnect()['incarnation'], first)
+                self.assertEqual(client.epoch, 1)
+                self.assertEqual(client.request('reset')['stamp']['epoch'], 2)
+
+    def test_provider_identity_admission(self):
+        a, b = IncarnationEndpoint(), IncarnationEndpoint()
+        first = apply(a, b'{"wire":1,"op":"hello"}')
+        self.assertNotEqual(a.incarnation, b.incarnation)
+        request = encode(dict(wire=1, op='reset', epoch=1, incarnation=first['incarnation']))[4:]
+        self.assertFalse(apply(b, request)['ok'])
+        self.assertEqual(b.registry.epoch, 1)
+        self.assertEqual(apply(a, request)['stamp']['epoch'], 2)
 
     def test_common_payload_refusal(self):
         registry = Registry()
