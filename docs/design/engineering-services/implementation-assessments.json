@@ -607,30 +607,37 @@
       "requirement": "ZARC shall distinguish installation completion from approved post-activation health and compatibility acceptance for each selected deployment unit.",
       "acceptance_criteria": "Use approved benign update fixture; show installed but not accepted, accepted and failed health states with exact identities and authorized recovery disposition.",
       "disposition": "PARTIAL",
-      "finding": "Isolated virtual image lifecycle distinguishes staging, trial, commit and rollback using supplied health outcome and revision identity; acceptance remains NOT RUN. Separate approved post-activation health/compatibility decisions per deployment unit, durable recovery and actual authority remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Selected host deployment-unit decision store distinguishes installed health-pending state, signed health/compatibility acceptance, failed or blocked state, and separately authorized observed recovery. Physical activation, actual health collectors, independent approval and storage qualification remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "92ec6335cfbf7d75a26925e9a4c567698f129d94",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-033",
-        "design": "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md",
+        "design": "docs/design/engineering-services/eng-033-post-activation-health-decision.md",
         "source_paths": [
-          "src/engineering/platform/update_review.py"
+          "src/engineering/platform/update_review.py",
+          "src/engineering/services/post_activation_health.py"
         ],
         "test_paths": [
-          "tests/platform/test_update_review.py"
+          "tests/platform/test_update_review.py",
+          "tests/engineering_services/test_post_activation_health.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Isolated virtual image lifecycle distinguishes staging, trial, commit and rollback using supplied health outcome and revision identity; acceptance remains NOT RUN. Separate approved post-activation health/compatibility decisions per deployment unit, durable recovery and actual authority remain open.",
+        "scope": "Selected host deployment-unit decision store distinguishes installed health-pending state, signed health/compatibility acceptance, failed or blocked state, and separately authorized observed recovery. Physical activation, actual health collectors, independent approval and storage qualification remain open.",
         "unit_test_ids": [
           "tests.platform.test_update_review.UpdateReviewTests.test_integrity_scope",
           "tests.platform.test_update_review.UpdateReviewTests.test_trial_and_rollback",
-          "tests.platform.test_update_review.UpdateReviewTests.test_interruption_and_order"
+          "tests.platform.test_update_review.UpdateReviewTests.test_interruption_and_order",
+          "tests.engineering_services.test_post_activation_health.PostActivationHealthTests.test_installed_is_not_accepted_and_restart",
+          "tests.engineering_services.test_post_activation_health.PostActivationHealthTests.test_failed_health_and_authorized_recovery"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
         "src/engineering/platform/update_review.py": "60eeb270758818f37f1740e1432f186ca47b1563",
-        "tests/platform/test_update_review.py": "eba4a4ec6823d56a0a5034a61441ffc7bb952cff"
+        "tests/platform/test_update_review.py": "eba4a4ec6823d56a0a5034a61441ffc7bb952cff",
+        "src/engineering/services/post_activation_health.py": "f3597b0f9669aca1b35fd6834749cc0376dc2994",
+        "tests/engineering_services/test_post_activation_health.py": "1ca18252dc96abffb2878ea5c3467e666ac7641c",
+        "docs/design/engineering-services/eng-033-post-activation-health-decision.md": "3710f954ff950414733b1032f3e81dab179b2389"
       },
       "reviewed_allocation": {
         "kind": "requirement",
