@@ -82,6 +82,17 @@ def duration(a,b):
     return max(0,nominal-uncertainty),nominal+uncertainty
 
 
+def causal_order(a,b):
+    """Prove nondecreasing order using the full timestamp uncertainty."""
+    if (a.clock,a.epoch)!=(b.clock,b.epoch):
+        return 'UNAVAILABLE'
+    low=b.ns-b.uncertainty_ns-a.ns-a.uncertainty_ns
+    high=b.ns+b.uncertainty_ns-a.ns+a.uncertainty_ns
+    if high<0:
+        return 'INVALID'
+    return 'WITHIN_BUDGET' if low>=0 else 'UNAVAILABLE'
+
+
 def verdict(bounds,budget):
     if bounds is None:
         return 'UNAVAILABLE'
@@ -134,13 +145,17 @@ class Chain:
                 continue
             response=duration(span.start,span.end)
             freshness=duration(source,span.end)
-            ordering=duration(previous,span.start) if previous else (0,0)
+            ordering=causal_order(previous,span.start) if previous else causal_order(source,span.start)
+            source_order=causal_order(source,span.start)
+            internal_order=causal_order(span.start,span.end)
             first=span.start if first is None else first
             previous=span.end
             states=(verdict(response,stage.response_ns),verdict(freshness,stage.freshness_ns),
-                    verdict(ordering,MAX_NS))
+                    ordering,source_order,internal_order)
             status=next((v for v in ('INVALID','EXCEEDED','UNAVAILABLE') if v in states),'WITHIN_BUDGET')
-            rows.append(dict(stage=stage.id,response_bounds_ns=response,freshness_bounds_ns=freshness,status=status))
+            rows.append(dict(stage=stage.id,response_bounds_ns=response,freshness_bounds_ns=freshness,
+                             predecessor_order=ordering,source_order=source_order,
+                             internal_order=internal_order,status=status))
         complete=len(by_id)==len(self._stages) and all(s.quality=='VALID' for s in by_id.values())
         response=duration(first,previous) if complete and first and previous else None
         freshness=duration(source,previous) if complete and previous else None

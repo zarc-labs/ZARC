@@ -35,3 +35,31 @@ class ChainBudgetTests(unittest.TestCase):
             self.chain.evaluate('other',self.point(95),self.trace())
         with self.assertRaises(ValueError):
             self.chain.evaluate('run',self.point(95),self.trace()+self.trace()[:1])
+
+    def test_causality_is_not_inferred_from_overlapping_uncertainty(self):
+        p=self.point
+        original=self.trace(end=152)
+        overlap=(original[0],Span('network','run',p(111),p(125),'VALID'),original[2])
+        result=self.chain.evaluate('run',p(95),overlap)
+        self.assertEqual(result['status'],'UNAVAILABLE')
+        self.assertEqual(result['stages'][1]['predecessor_order'],'UNAVAILABLE')
+        reversed_trace=(original[0],Span('network','run',p(107),p(125),'VALID'),original[2])
+        result=self.chain.evaluate('run',p(95),reversed_trace)
+        self.assertEqual(result['status'],'INVALID')
+
+    def test_source_must_precede_execution(self):
+        result=self.chain.evaluate('run',self.point(101),self.trace(end=152))
+        self.assertEqual(result['status'],'UNAVAILABLE')
+        self.assertEqual(result['stages'][0]['source_order'],'UNAVAILABLE')
+        result=self.chain.evaluate('run',self.point(104),self.trace(end=152))
+        self.assertEqual(result['status'],'INVALID')
+
+    def test_uncertain_internal_order_and_exact_boundary(self):
+        p=self.point
+        trace=self.trace(end=152)
+        uncertain=(Span('sensor','run',p(100),p(101),'VALID'),*trace[1:])
+        self.assertEqual(self.chain.evaluate('run',p(95),uncertain)['status'],'UNAVAILABLE')
+        exact=(Span('sensor','run',p(100,u=0),p(110,u=0),'VALID'),
+               Span('network','run',p(110,u=0),p(130,u=0),'VALID'),
+               Span('service','run',p(130,u=0),p(150,u=0),'VALID'))
+        self.assertEqual(self.chain.evaluate('run',p(100,u=0),exact)['status'],'WITHIN_BUDGET')
