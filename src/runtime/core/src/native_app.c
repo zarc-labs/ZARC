@@ -292,7 +292,7 @@ enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_
     r->active=owner; r->busy=busy;
     return status?reject(r,ZARC_UNAVAILABLE):ZARC_OK;
 }
-static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct lifecycle *c,bool snapshot,uint32_t *cursor)
+static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct lifecycle *c,bool snapshot,uint32_t *cursor,uint32_t minimum,struct zarc_native_callback_sample *sample)
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     if (r->busy) return reject(r,ZARC_CONFLICT);
@@ -315,11 +315,16 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
      * an operational callback or acquire its mediated resource authority. */
     if (o.quality!=1) return reject(r,ZARC_UNAVAILABLE);
     uint32_t now=r->clock_ms(r->platform);
+    if (now<minimum) {
+        if (sample) sample->clock_regressed=true;
+        return reject(r,ZARC_UNAVAILABLE);
+    }
     if (o.tick>now) return reject(r,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) return reject(r,ZARC_EXPIRED);
     r->busy=true; r->active=destination; *generation=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
+    if (sample) *sample=(struct zarc_native_callback_sample){now,end,true,end<now};
     if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) return fail(r,c);
     if (callback || r->timing.misses!=misses) return contain(r,(uint8_t)d,c);
     r->active=0; r->busy=false;
@@ -328,23 +333,24 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
 }
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n)
 {
-    return dispatch(r,source,destination,resource,p,n,NULL,false,NULL);
+    return dispatch(r,source,destination,resource,p,n,NULL,false,NULL,0,NULL);
 }
 enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report)
 {
     const struct lifecycle c={policy,report}; enum zarc_result result=prepare(r,&c);
-    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,false,NULL):result;
+    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,false,NULL,0,NULL):result;
 }
 enum zarc_result zarc_native_dispatch_snapshot_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report)
 {
     const struct lifecycle c={policy,report}; enum zarc_result result=prepare(r,&c);
-    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,true,NULL):result;
+    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,true,NULL,0,NULL):result;
 }
 
 /* Internal owner-queue route cursor; same validation and callback path. */
-enum zarc_result zarc_native_dispatch_route_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report,uint32_t *cursor,bool snapshot)
+enum zarc_result zarc_native_dispatch_route_checked(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report,uint32_t *cursor,bool snapshot,uint32_t minimum,struct zarc_native_callback_sample *sample)
 {
-    if (!cursor) return ZARC_INVALID;
+    if (!cursor || !sample) return ZARC_INVALID;
+    memset(sample,0,sizeof *sample);
     const struct lifecycle c={policy,report}; enum zarc_result result=prepare(r,&c);
-    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,snapshot,cursor):result;
+    return result==ZARC_OK?dispatch(r,source,destination,resource,p,n,&c,snapshot,cursor,minimum,sample):result;
 }

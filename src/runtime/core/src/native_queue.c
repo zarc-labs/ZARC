@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_queue.h"
 #include <string.h>
-enum zarc_result zarc_native_dispatch_route_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *,uint32_t *,bool);
 static void count(uint32_t *p) { if (*p!=UINT32_MAX) ++*p; }
 static int find(const struct zarc_native_app *r,uint32_t id)
 {
@@ -44,13 +43,26 @@ static void invalidate(struct zarc_native_queue *q,int route,uint32_t floor)
         else ++i;
     }
 }
+static void invalidate_all(struct zarc_native_queue *q)
+{
+    for (uint8_t i=0;i<q->app->route_count;++i) invalidate(q,i,0);
+}
+static bool clock_read(struct zarc_native_queue *q,uint32_t *now)
+{
+    *now=q->app->clock_ms(q->app->platform);
+    if (q->reserved_routes && q->clock_seen && *now<q->last_clock) {
+        q->clock_fault=true; invalidate_all(q); return false;
+    }
+    q->clock_seen=true; q->last_clock=*now; return true;
+}
 static bool usable(const struct zarc_native_queue *q)
 {
-    return q && q->app && q->limit && q->app->running && !q->app->faulted && !q->app->busy;
+    return q && q->app && q->limit && q->app->running && !q->app->faulted && !q->app->busy &&
+        (!q->reserved_routes || (q->epoch==q->app->epoch && !q->clock_fault));
 }
 static void sync_epoch(struct zarc_native_queue *q)
 {
-    if (q->epoch!=q->app->epoch) {
+    if (!q->reserved_routes && q->epoch!=q->app->epoch) {
         while (q->count) { --q->count; count(&q->cancelled); }
         q->epoch=q->app->epoch; q->invalid_routes=q->reserved_routes?all_routes(q->app):0;
         memset(q->floor,0,sizeof q->floor); memset(q->generation,0,sizeof q->generation);
@@ -96,7 +108,7 @@ enum zarc_result zarc_native_queue_init(struct zarc_native_queue *q,struct zarc_
 }
 enum zarc_result zarc_native_queue_init_routes(struct zarc_native_queue *q,struct zarc_native_app *app,uint8_t limit,const struct zarc_native_route_limit *limits,size_t n,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report)
 {
-    if (!app || !limits || !n || n!=app->route_count || n>ZARC_NATIVE_ROUTES) return ZARC_INVALID;
+    if (!app || !limits || !n || n!=app->route_count || n>ZARC_NATIVE_ROUTES || app->started || app->faulted) return ZARC_INVALID;
     uint8_t capacities[ZARC_NATIVE_ROUTES]={0}; unsigned total=0;
     for (size_t i=0;i<n;++i) {
         int route=route_index(app,limits[i].source,limits[i].destination,limits[i].resource);
@@ -107,6 +119,17 @@ enum zarc_result zarc_native_queue_init_routes(struct zarc_native_queue *q,struc
     enum zarc_result result=init(q,app,limit,limit,policy,report,true);
     if (result==ZARC_OK) memcpy(q->route_capacity,capacities,sizeof capacities);
     return result;
+}
+enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *q)
+{
+    if (!q || !q->app || !q->reserved_routes) return ZARC_INVALID;
+    if (q->app->running || q->app->started || q->app->faulted || q->app->busy || q->app->epoch<=q->epoch) return ZARC_CONFLICT;
+    invalidate_all(q);
+    q->epoch=q->app->epoch; q->invalid_routes=all_routes(q->app);
+    memset(q->floor,0,sizeof q->floor); memset(q->generation,0,sizeof q->generation);
+    memset(q->latest,0,sizeof q->latest);
+    q->clock_seen=q->clock_fault=q->sample_valid=false; q->last_clock=0;
+    return ZARC_OK;
 }
 enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *wire,size_t size)
 {
@@ -122,11 +145,13 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     if (result!=ZARC_OK) return reject(q,result);
     if (strcmp(o.producer,r->app[s].producer)) return reject(q,ZARC_DENIED);
     if (o.epoch!=q->epoch) return reject(q,ZARC_UNKNOWN);
+    uint32_t now;
+    if (!clock_read(q,&now)) return reject(q,ZARC_UNAVAILABLE);
     if (q->invalid_routes&(1u<<route)) {
         if (o.generation>q->floor[route]) q->floor[route]=o.generation;
         return reject(q,ZARC_UNKNOWN);
     }
-    uint32_t prev=previous(q,route), last_tick=0; unsigned pending=0;
+    uint32_t prev=previous(q,route), last_tick=q->reserved_routes?q->latest[route].tick:0; unsigned pending=0;
     for (uint8_t i=0;i<q->count;++i) if (matches(&q->items[i],&r->routes[route])) {
         if (q->items[i].generation>prev) { prev=q->items[i].generation; last_tick=q->items[i].tick; }
         ++pending;
@@ -135,13 +160,12 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
         if (q->reserved_routes) { invalidate(q,route,o.generation); return reject(q,ZARC_UNKNOWN); }
         return reject(q,ZARC_CONFLICT);
     }
-    if (prev==UINT32_MAX || o.generation!=prev+1 || (pending && o.tick<last_tick)) {
+    if (prev==UINT32_MAX || o.generation!=prev+1 || ((pending || q->reserved_routes) && o.tick<last_tick)) {
         invalidate(q,route,o.generation); return reject(q,ZARC_UNKNOWN);
     }
     if (o.quality!=1) {
         invalidate(q,route,o.generation); return reject(q,ZARC_UNAVAILABLE);
     }
-    const uint32_t now=r->clock_ms(r->platform);
     if (o.tick>now) return reject(q,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) { count(&q->expired); invalidate(q,route,o.generation); return reject(q,ZARC_EXPIRED); }
     if (q->count==q->limit || pending==q->route_capacity[route]) {
@@ -163,6 +187,25 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     if (q->count>q->high_water) q->high_water=q->count;
     return ZARC_OK;
 }
+static enum zarc_result dispatch_reserved(struct zarc_native_queue *q,int route,const uint8_t *wire,size_t size,bool snapshot)
+{
+    struct zarc_native_observation o={0}; enum zarc_result result=zarc_native_observation_decode(wire,size,&o);
+    if (result!=ZARC_OK) return result;
+    const struct zarc_native_route *binding=&q->app->routes[route];
+    struct zarc_native_callback_sample sample={0};
+    uint32_t now;
+    if (!clock_read(q,&now)) return ZARC_UNAVAILABLE;
+    result=zarc_native_dispatch_route_checked(q->app,binding->source,binding->destination,binding->resource,wire,size,q->policy,q->report,&q->generation[route],snapshot,now,&sample);
+    if (sample.attempted) {
+        int d=find(q->app,binding->destination);
+        q->last_sample=(struct zarc_native_dispatch_sample){binding->source,binding->destination,o.epoch,o.generation,o.tick,sample.begin_ms,sample.end_ms,q->app->app[d].deadline_ms,binding->resource,q->count,result};
+        q->sample_valid=true; q->last_clock=sample.end_ms;
+    }
+    if (sample.clock_regressed) { q->clock_fault=true; invalidate_all(q); }
+    if (result==ZARC_OK) q->latest[route]=o;
+    else invalidate(q,route,o.generation);
+    return result;
+}
 enum zarc_result zarc_native_run_next(struct zarc_native_queue *q)
 {
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
@@ -172,7 +215,7 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *q)
     const int route=route_index(q->app,p.source,p.destination,p.resource);
     if (route<0) return reject(q,ZARC_DENIED);
     const enum zarc_result result=q->reserved_routes?
-        zarc_native_dispatch_route_checked(q->app,p.source,p.destination,p.resource,p.wire,p.size,q->policy,q->report,&q->generation[route],false):
+        dispatch_reserved(q,route,p.wire,p.size,false):
         zarc_native_dispatch_checked(q->app,p.source,p.destination,p.resource,p.wire,p.size,q->policy,q->report);
     if (result!=ZARC_OK) {
         if (result==ZARC_EXPIRED) count(&q->expired);
@@ -206,9 +249,25 @@ enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t
     if (strcmp(o.producer,q->app->app[s].producer)) return reject(q,ZARC_DENIED);
     if (o.epoch!=q->epoch || o.generation<q->floor[route] || (q->reserved_routes && o.generation==q->floor[route])) return reject(q,ZARC_UNKNOWN);
     result=q->reserved_routes?
-        zarc_native_dispatch_route_checked(q->app,source,destination,resource,wire,size,q->policy,q->report,&q->generation[route],true):
+        dispatch_reserved(q,route,wire,size,true):
         zarc_native_dispatch_snapshot_checked(q->app,source,destination,resource,wire,size,q->policy,q->report);
-    if (result!=ZARC_OK) return reject(q,result);
+    if (result!=ZARC_OK) { if (q->reserved_routes && result==ZARC_EXPIRED) count(&q->expired); return reject(q,result); }
     q->invalid_routes&=(uint16_t)~(1u<<route); q->floor[route]=0;
     return ZARC_OK;
+}
+enum zarc_result zarc_native_queue_observe(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,struct zarc_native_observation *out)
+{
+    if (!out || !q || !q->reserved_routes) return ZARC_INVALID;
+    if (!usable(q)) return ZARC_UNAVAILABLE;
+    int route=route_index(q->app,source,destination,resource),s=find(q->app,source),d=find(q->app,destination);
+    if (route<0 || s<0 || d<0) return ZARC_DENIED;
+    uint32_t now;
+    if (!clock_read(q,&now) || (q->invalid_routes&(1u<<route))) return ZARC_UNAVAILABLE;
+    if (!zarc_owns(&q->app->logical,(uint8_t)s,resource) || q->app->logical.services[d].state!=ZARC_READY) {
+        invalidate(q,route,0); return ZARC_UNAVAILABLE;
+    }
+    if (q->latest[route].tick>now || now-q->latest[route].tick>q->app->app[d].deadline_ms) {
+        invalidate(q,route,0); return ZARC_EXPIRED;
+    }
+    *out=q->latest[route]; return ZARC_OK;
 }

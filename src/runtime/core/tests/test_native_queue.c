@@ -74,7 +74,13 @@ static void test_reserved_fanout(void) {
     assert(send(&f,1,3,3,10,33,false)==ZARC_OK);
     assert(send(&f,1,2,3,10,13,false)==ZARC_OK);
     assert(send(&f,1,2,4,10,14,false)==ZARC_OK && f.q.high_water==4);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(f.q.sample_valid && f.q.last_sample.destination==2 && f.q.last_sample.release_ms==10 &&
+        f.q.last_sample.dispatch_ms==10 && f.q.last_sample.complete_ms==10 && f.q.last_sample.queued==3);
     while (f.q.count) assert(zarc_native_run_next(&f.q)==ZARC_OK);
+    struct zarc_native_observation out={0};
+    assert(zarc_native_queue_observe(&f.q,1,2,0,&out)==ZARC_OK && out.generation==4);
+    assert(zarc_native_queue_observe(&f.q,1,3,0,&out)==ZARC_OK && out.generation==3);
     assert(f.n==7 && f.events[3]==13 && f.events[4]==33 && f.events[5]==14 && f.events[6]==42);
     assert(send(&f,1,2,5,10,15,false)==ZARC_OK);
     assert(send(&f,1,2,6,10,16,false)==ZARC_OK);
@@ -82,11 +88,21 @@ static void test_reserved_fanout(void) {
     assert(!f.q.count && send(&f,1,2,7,10,17,true)==ZARC_UNKNOWN);
     assert(send(&f,1,3,4,10,34,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
     assert(send(&f,4,5,3,10,43,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(zarc_native_queue_observe(&f.q,1,2,0,&out)==ZARC_UNAVAILABLE);
+    assert(zarc_native_queue_observe(&f.q,1,3,0,&out)==ZARC_OK);
     assert(send(&f,1,2,8,10,18,true)==ZARC_OK);
     zarc_native_queue_cancel(&f.q);
     assert(send(&f,1,3,5,10,35,false)==ZARC_UNKNOWN);
     assert(send(&f,1,3,6,10,36,true)==ZARC_OK);
-    assert(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
+    f.clock=21;
+    assert(zarc_native_queue_observe(&f.q,1,3,0,&out)==ZARC_EXPIRED);
+    assert(send(&f,1,3,7,21,37,true)==ZARC_OK);
+    f.clock=20;
+    assert(zarc_native_queue_observe(&f.q,1,3,0,&out)==ZARC_UNAVAILABLE && f.q.clock_fault);
+    assert(zarc_native_queue_reset(&f.q)==ZARC_CONFLICT);
+    assert(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_queue_reset(&f.q)==ZARC_OK);
+    assert(zarc_native_start(&f.app)==ZARC_OK);
+    f.clock=10;
     assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
     assert(send(&f,1,3,1,10,31,true)==ZARC_OK);
     assert(zarc_native_stop(&f.app)==ZARC_OK);

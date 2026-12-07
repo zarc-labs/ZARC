@@ -81,6 +81,9 @@ enum zarc_result zarc_native_resume_checked(struct zarc_native_app *,uint32_t,co
 enum zarc_result zarc_native_dispatch_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 /* Trusted transport must establish snapshot authority before recovery. */
 enum zarc_result zarc_native_dispatch_snapshot_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+/* Internal single-owner route cursor, with actual callback boundary evidence. */
+struct zarc_native_callback_sample { uint32_t begin_ms,end_ms; bool attempted,clock_regressed; };
+enum zarc_result zarc_native_dispatch_route_checked(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *,uint32_t *,bool,uint32_t,struct zarc_native_callback_sample *);
 /* Explicit local recovery; routed services require a new runtime epoch and
  * validated external reconciliation, so this API refuses them. */
 enum zarc_result zarc_native_recover_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
