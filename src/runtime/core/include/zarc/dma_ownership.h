@@ -7,7 +7,7 @@
  * for actual target cache maintenance, barriers and synchronization.
  * Neither callbacks nor tokens authorize access to arbitrary memory. */
 enum zarc_dma_direction { ZARC_DMA_TO_DEVICE, ZARC_DMA_FROM_DEVICE };
-enum zarc_dma_state { ZARC_DMA_IDLE, ZARC_DMA_ACTIVE, ZARC_DMA_CANCEL_PENDING, ZARC_DMA_FAULT };
+enum zarc_dma_state { ZARC_DMA_IDLE, ZARC_DMA_PREPARING, ZARC_DMA_ACTIVE, ZARC_DMA_CANCEL_PENDING, ZARC_DMA_FAULT };
 typedef enum zarc_result (*zarc_dma_boundary)(void *,void *,size_t,enum zarc_dma_direction);
 struct zarc_dma_owner {
     void *buffer, *context;
@@ -46,11 +46,12 @@ static inline enum zarc_result zarc_dma_begin(struct zarc_dma_owner *o,
     o->direction=direction;
     /* Block re-entry before calling the native boundary. A failed
      * boundary leaves ownership unknown and cannot permit CPU reuse. */
-    o->state=ZARC_DMA_ACTIVE;
+    o->state=ZARC_DMA_PREPARING;
     if (o->prepare(o->context,o->buffer,o->size,direction)!=ZARC_OK) {
         o->state=ZARC_DMA_FAULT; return ZARC_UNAVAILABLE;
     }
     *token=++o->generation;
+    o->state=ZARC_DMA_ACTIVE;
     return ZARC_OK;
 }
 static inline enum zarc_result zarc_dma_cancel(struct zarc_dma_owner *o,uint32_t token)
