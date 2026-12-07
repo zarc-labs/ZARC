@@ -12,6 +12,10 @@ static enum zarc_result reject(struct zarc_native_app *r,enum zarc_result result
     return result;
 }
 static bool active(const struct zarc_native_app *r) { return r && r->running && !r->faulted; }
+bool zarc_native_ready(const struct zarc_native_app *r)
+{
+    return active(r) && !r->busy && zarc_ready(&r->logical);
+}
 enum zarc_result zarc_native_init(struct zarc_native_app *r,uint8_t capacity,uint16_t resources,void *platform,
                                   uint32_t (*clock_ms)(void *),int (*resource)(void *,uint8_t,uint32_t))
 {
@@ -273,6 +277,12 @@ enum zarc_result zarc_native_start_checked(struct zarc_native_app *r,const struc
 {
     const struct lifecycle c={p,report}; enum zarc_result result=prepare(r,&c);
     return result==ZARC_OK?start_internal(r,&c,0):result;
+}
+enum zarc_result zarc_native_start_checked_timed(struct zarc_native_app *r,const struct zarc_native_lifecycle_policy *p,struct zarc_native_transition_report *report,uint32_t startup_window_ms)
+{
+    if (!startup_window_ms) return ZARC_INVALID;
+    const struct lifecycle c={p,report}; enum zarc_result result=prepare(r,&c);
+    return result==ZARC_OK?start_internal(r,&c,startup_window_ms):result;
 }
 enum zarc_result zarc_native_stop_checked(struct zarc_native_app *r,const struct zarc_native_lifecycle_policy *p,struct zarc_native_transition_report *report)
 {
