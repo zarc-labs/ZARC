@@ -178,7 +178,40 @@ static void test_unavailable_quality(void) {
     assert(send(&f,1,2,3,10,13,true)==ZARC_OK && f.n==2 && f.events[1]==13);
     assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
+static void test_core_capacity_under_bulk(void) {
+    struct fixture f; struct actor a[5]; setup_mode(&f,a,true);
+    assert(zarc_native_queue_set_core_routes(&f.q,1u,1)==ZARC_CONFLICT);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+    assert(zarc_native_queue_reset(&f.q)==ZARC_OK);
+    /* Route 4->5 is reserved core traffic; the first two are bulk. */
+    assert(zarc_native_queue_set_core_routes(&f.q,2u,0)==ZARC_INVALID);
+    assert(zarc_native_queue_set_core_routes(&f.q,7u,1)==ZARC_INVALID);
+    assert(zarc_native_queue_set_core_routes(&f.q,2u,1)==ZARC_OK);
+    assert(zarc_native_queue_set_core_routes(&f.q,1u,1)==ZARC_CONFLICT);
+    assert(zarc_native_start_checked(&f.app,&policy,&f.report)==ZARC_OK);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
+    assert(send(&f,1,3,1,10,31,true)==ZARC_OK);
+    assert(send(&f,4,5,1,10,41,true)==ZARC_OK);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_OK);
+    assert(send(&f,1,2,3,10,13,false)==ZARC_OK);
+    assert(send(&f,1,3,2,10,32,false)==ZARC_OK);
+    /* All bulk reservations are occupied, but the core slot is available. */
+    assert(send(&f,4,5,2,10,42,false)==ZARC_OK && f.q.count==4);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[3]==42);
+    assert(send(&f,4,5,3,10,43,false)==ZARC_OK);
+    /* The configured burst bound gives bulk one grant before another core. */
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[4]==12);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[5]==43);
+    assert(send(&f,1,2,4,10,14,false)==ZARC_OK);
+    assert(send(&f,1,2,5,10,15,false)==ZARC_FULL);
+    /* Bulk overflow invalidates only its own route, not core. */
+    assert(send(&f,4,5,4,10,44,false)==ZARC_OK);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[6]==32);
+    assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[7]==44);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+}
 int zarc_native_queue_test(void) {
+    test_core_capacity_under_bulk();
     test_occupancy_metrics();
     test_reserved_fanout();
     test_unavailable_quality();
