@@ -480,18 +480,22 @@
     },
     {
       "requirement_id": "ZARC-ASR-007",
-      "design": "src/engineering/services/signed-evidence.md",
+      "design": "docs/design/engineering-services/asr-007-durable-update-recovery.md",
       "source_paths": [
         "src/engineering/services/signed_update.py",
-        "src/engineering/services/deployment.py"
+        "src/engineering/services/deployment.py",
+        "src/engineering/services/deployment_journal.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_signed_evidence.py"
+        "tests/engineering_services/test_signed_evidence.py",
+        "tests/engineering_services/test_deployment_journal.py"
       ],
-      "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open.",
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
       "unit_test_ids": [
-        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+        "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_restart_at_each_boundary",
+        "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_stale_transition_and_blocked_recovery"
       ]
     },
     {
