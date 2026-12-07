@@ -2,6 +2,7 @@
 #ifndef ZARC_NATIVE_APP_H
 #define ZARC_NATIVE_APP_H
 #include "zarc/native_observation.h"
+#include "zarc/native_records.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -27,6 +28,7 @@ struct zarc_native_app {
     struct zarc_native_descriptor app[ZARC_MAX_SERVICES];
     struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
     struct zarc_timing timing;
+    struct zarc_records *records;
     uint32_t epoch, generation[ZARC_MAX_SERVICES], active, delivered, refused;
     uint8_t count, capacity, route_count, order[ZARC_MAX_SERVICES];
     uint16_t allowed, started;
@@ -36,6 +38,8 @@ struct zarc_native_app {
     int (*resource)(void *,uint8_t,uint32_t);
 };
 enum zarc_result zarc_native_init(struct zarc_native_app *,uint8_t,uint16_t,void *,uint32_t (*)(void *),int (*)(void *,uint8_t,uint32_t));
+/* Optional bounded records owned by this runtime; attach before first start. */
+enum zarc_result zarc_native_attach_records(struct zarc_native_app *,struct zarc_records *);
 enum zarc_result zarc_native_register(struct zarc_native_app *,const struct zarc_native_descriptor *);
 enum zarc_result zarc_native_route_add(struct zarc_native_app *,uint32_t,uint32_t,uint8_t);
 enum zarc_result zarc_native_compose(struct zarc_native_app *);

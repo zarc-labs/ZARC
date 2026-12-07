@@ -377,7 +377,49 @@ static void test_provider_substitution(void) {
     assert(zarc_native_stop(&f.rt)==ZARC_OK && zarc_resource_bank_stop(&f.bank)==ZARC_OK);
 }
 
+static void test_bounded_runtime_records(void) {
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_records records={0};
+    struct zarc_record_policy policies[]={{2,1,false},{2,1,false},{2,2,true},{1,1,false}};
+    struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init(&f,services);
+    policies[0].sample_every=2;
+    assert(zarc_records_init(&records,policies,4)==ZARC_INVALID);
+    policies[0].sample_every=1;
+    assert(zarc_records_init(&records,policies,4)==ZARC_OK);
+    assert(zarc_native_attach_records(&f.rt,&records)==ZARC_OK);
+    assert(zarc_native_attach_records(&f.rt,&records)==ZARC_CONFLICT);
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    assert(records.lanes[ZARC_RECORD_LOG].count==2 && records.lanes[ZARC_RECORD_LOG].dropped==2);
+    for (uint32_t i=1;i<=7;++i) assert(checked_send(&f,i,&policy)==ZARC_OK);
+    assert(f.rt.delivered==7 && f.rt.timing.misses==0);
+    struct zarc_record_lane *lane=&records.lanes[ZARC_RECORD_TELEMETRY];
+    assert(lane->offered==7 && lane->sampled_out==3 && lane->admitted==4 &&
+           lane->evicted==2 && lane->count==2 && lane->high_water==2);
+    assert(zarc_records_offer(&records,ZARC_RECORD_TRACE,1,100,1,5,0)==ZARC_OK);
+    assert(zarc_records_offer(&records,ZARC_RECORD_TRACE,1,100,1,5,0)==ZARC_FULL);
+    services[1].event_delay=11;
+    assert(checked_send(&f,8,&policy)==ZARC_UNAVAILABLE);
+    assert(records.lanes[ZARC_RECORD_FAULT].count==1 && f.rt.timing.misses==1);
+    struct zarc_record item;
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_FAULT &&
+           item.service==2 && item.code==4 && item.value==ZARC_EXPIRED);
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_LOG);
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_LOG);
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_TELEMETRY && item.sequence==5);
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_TELEMETRY && item.sequence==7);
+    assert(zarc_records_take(&records,&item)==ZARC_OK && item.kind==ZARC_RECORD_TRACE);
+    assert(zarc_records_take(&records,&item)==ZARC_UNAVAILABLE);
+    for (size_t i=0;i<ZARC_RECORD_CLASSES;++i) {
+        lane=&records.lanes[i];
+        assert(lane->offered==lane->sampled_out+lane->admitted+lane->dropped);
+        assert(lane->admitted==lane->evicted+lane->drained+lane->count);
+    }
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+}
 int main(void) {
+    test_bounded_runtime_records();
     test_provider_substitution();
     test_request_clock_regression();
     assert(zarc_native_teardown_test()==0);
