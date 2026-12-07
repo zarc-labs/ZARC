@@ -71,6 +71,12 @@ struct zarc_exec_queue_evidence {
     size_t queued, high_water;
 };
 int zarc_exec_queue_evidence_read(zarc_exec *,uint32_t source,struct zarc_exec_queue_evidence *);
+/* Per-epoch source queue evidence; capacity is the admitted source limit. */
+struct zarc_exec_provider_queue_health {
+    uint64_t epoch, refused_full;
+    size_t queued, high_water, capacity;
+};
+int zarc_exec_provider_queue_read(zarc_exec *,uint32_t,struct zarc_exec_provider_queue_health *);
 size_t zarc_exec_size(void);
 size_t zarc_exec_alignment(void);
 zarc_exec *zarc_exec_create(void *, size_t, const struct zarc_exec_limits *);

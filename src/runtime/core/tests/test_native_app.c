@@ -106,6 +106,22 @@ static enum zarc_result checked_send(struct checked_fixture *f,uint32_t generati
     assert(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
     return zarc_native_dispatch_checked(&f->rt,1,2,0,bytes,n,p,&f->report);
 }
+static void test_startup_window(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    checked_init(&f,s);
+    assert(zarc_native_start_timed(&f.rt,0)==ZARC_INVALID && f.used==0);
+    s[0].start_delay=4; s[1].start_delay=6;
+    assert(zarc_native_start_timed(&f.rt,10)==ZARC_OK && f.clock==110 && f.rt.running);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+    checked_init(&f,s); s[0].start_delay=4; s[1].start_delay=7;
+    assert(zarc_native_start_timed(&f.rt,10)==ZARC_UNAVAILABLE && f.rt.faulted && !f.rt.running && !f.rt.started);
+    assert(f.used==4 && f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+    checked_init(&f,s); f.clock=UINT32_MAX-1; s[0].start_delay=2;
+    assert(zarc_native_start_timed(&f.rt,10)==ZARC_UNAVAILABLE && f.rt.faulted && !f.rt.started);
+    assert(f.used==2 && f.log[0]==1 && f.log[1]==11);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+}
 static void test_checked_lifecycle(void) {
     struct checked_fixture f; struct checked_service s[4];
     struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
@@ -276,6 +292,7 @@ int main(void) {
     test_request_clock_regression();
     assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);
+    test_startup_window();
     test_checked_lifecycle();
     test_independent_routed_service();
     test_checked_failed_cleanup();

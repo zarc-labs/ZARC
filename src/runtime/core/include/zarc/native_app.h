@@ -41,6 +41,9 @@ enum zarc_result zarc_native_route_add(struct zarc_native_app *,uint32_t,uint32_
 enum zarc_result zarc_native_compose(struct zarc_native_app *);
 enum zarc_result zarc_native_discover(const struct zarc_native_app *,uint32_t,uint32_t,enum zarc_state *);
 enum zarc_result zarc_native_start(struct zarc_native_app *);
+/* Aggregate caller-supplied startup window; synchronous callbacks must return.
+ * No production timing allocation or callback preemption is implied. */
+enum zarc_result zarc_native_start_timed(struct zarc_native_app *,uint32_t startup_window_ms);
 enum zarc_result zarc_native_stop(struct zarc_native_app *);
 enum zarc_result zarc_native_pause(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_resume(struct zarc_native_app *,uint32_t);
