@@ -60,6 +60,35 @@ def sections(document, kind):
     return result
 
 
+def check_icd_dispositions(interface_doc, decisions):
+    """Compare rendered ICD dispositions with the reviewed registry, not acceptance."""
+    actual = sections(interface_doc, "interface")
+    if not isinstance(decisions, dict) or decisions.get("schema") != "zarc.interface-anchor-reconciliation/1":
+        raise ValueError("unsupported interface anchor reconciliation")
+    records = decisions.get("secondary_anchors")
+    if not isinstance(records, list):
+        raise ValueError("invalid secondary anchor registry")
+    by_interface = {key: [] for key in actual}
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict):
+            raise ValueError("invalid secondary anchor record")
+        iid, rid, finding = (record.get(k) for k in ("interface_id", "requirement_id", "finding"))
+        if (not all(isinstance(v, str) and v.strip() for v in (iid, rid, finding))
+                or iid not in actual or not RID.fullmatch(rid) or len(finding.splitlines()) != 1):
+            raise ValueError("invalid secondary anchor record")
+        if (iid, rid) in seen:
+            raise ValueError(f"duplicate secondary anchor: {iid}/{rid}")
+        seen.add((iid, rid))
+        by_interface[iid].append(f"{rid}: {finding}")
+    prefix = "**Secondary anchor dispositions:**"
+    for key, (_, _, section) in actual.items():
+        expected = prefix + " " + (" ".join(by_interface[key]) or "None outside primary allocation.")
+        if [line for line in section.splitlines() if line.startswith(prefix)] != [expected]:
+            raise ValueError(f"{key} secondary anchor disposition drift")
+    return len(seen)
+
+
 def check(requirements, clauses, requirement_trace, clause_trace, components,
           interfaces, component_doc, interface_doc, tracked):
     req = index(requirements, "ID")
@@ -153,13 +182,19 @@ def main():
         if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root):
             raise ValueError("tracked checkout is dirty")
         tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0"))
+        anchor_path = DESIGN / "interface-anchor-reconciliation.json"
+        if anchor_path.as_posix() not in tracked:
+            raise ValueError("untracked interface anchor registry")
+        interface_doc = (root / DESIGN / "interface-control-documents.md").read_text(encoding="utf-8")
         report = check(
             read_rows(root, SRS / "requirements.csv"), read_rows(root, SRS / "clauses.csv"),
             read_rows(root, ARCH / "traceability/requirements-traceability.csv"),
             read_rows(root, ARCH / "traceability/clause-traceability.csv"),
             read_rows(root, ARCH / "components.csv"), read_rows(root, ARCH / "interfaces.csv"),
             (root / DESIGN / "component-detailed-design.md").read_text(encoding="utf-8"),
-            (root / DESIGN / "interface-control-documents.md").read_text(encoding="utf-8"), tracked)
+            interface_doc, tracked)
+        report["secondary_anchor_dispositions"] = check_icd_dispositions(
+            interface_doc, json.loads((root / anchor_path).read_text(encoding="utf-8")))
         report["revision"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
         print(json.dumps(report, sort_keys=True))
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
