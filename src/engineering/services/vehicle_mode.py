@@ -63,6 +63,15 @@ class VehicleModeCoordinator:
         self._pending = None
         self._last_transition = None
         self._observations = {key: None for key in endpoints}
+        # A dependency incarnation changes on restart or availability boundary.
+        # Track the transitive closure so a leaf cannot regain availability from
+        # a stale report merely because an intermediate service reports again.
+        self._incarnation = dict.fromkeys(endpoints, 0)
+        self._ancestors = {}
+        for key in self._order:
+            parents = endpoints[key]["dependencies"]
+            self._ancestors[key] = sorted(set(parents).union(
+                *(self._ancestors[d] for d in parents)))
         self._wake_last = {key: 0 for key, ep in endpoints.items() if ep["kind"] == "NETWORK"}
         self._wake_loss = set()
         self._wakes = []
@@ -82,7 +91,10 @@ class VehicleModeCoordinator:
             ready[key] = (obs is not None and obs["state"] == expected[key]
                           and self._tick - obs["tick"] <= ep["fresh_ticks"]
                           and (after is None or obs["serial"] > after[key])
-                          and (expected[key] != "AVAILABLE" or all(ready[d] for d in ep["dependencies"])))
+                          and (expected[key] != "AVAILABLE" or
+                               (all(ready[d] for d in ep["dependencies"]) and
+                                all(obs["dependency_incarnations"][d] == self._incarnation[d]
+                                    for d in self._ancestors[key]))))
         return ready
 
     def advance(self, tick, *, trusted):
@@ -111,8 +123,13 @@ class VehicleModeCoordinator:
         serial = 1 if prev is None else prev["serial"] + 1
         if serial > MAX_BUDGET:
             raise ValueError("observation inventory exhausted")
+        if (prev is None or restart or
+                (prev["state"] == "AVAILABLE") != (state == "AVAILABLE")):
+            self._incarnation[endpoint] = serial
         self._observations[endpoint] = {"epoch": epoch, "sequence": sequence, "state": state,
-                                        "tick": self._tick, "serial": serial}
+                                        "tick": self._tick, "serial": serial,
+                                        "dependency_incarnations": {
+                                            d: self._incarnation[d] for d in self._ancestors[endpoint]}}
         if restart:
             if ep["kind"] == "NETWORK":
                 self._wake_last[endpoint] = 0
