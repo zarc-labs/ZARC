@@ -3,6 +3,7 @@
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/native_queue.h"
+#include "zarc/zephyr_work_buffer.h"
 #define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); return 1; } } while (0)
 struct envelope { uint32_t source,destination; uint8_t resource; size_t length; uint8_t wire[72]; };
 K_MSGQ_DEFINE(events,sizeof(struct envelope),4,_Alignof(struct envelope));
@@ -43,6 +44,64 @@ static void timer_expired(struct k_timer *timer) {
     k_sem_give(&release_sample_ready);
 }
 K_TIMER_DEFINE(release_timer,timer_expired,NULL);
+static struct zarc_zephyr_buffer_executor buffer_executor;
+static struct k_work buffer_blocker;
+static struct k_work_sync buffer_blocker_sync;
+K_SEM_DEFINE(buffer_blocker_started,0,1);
+K_SEM_DEFINE(buffer_blocker_release,0,1);
+static bool buffer_callback_ok;
+static unsigned buffer_callbacks;
+
+static void block_buffer_queue(struct k_work *work)
+{
+    (void)work;
+    k_sem_give(&buffer_blocker_started);
+    (void)k_sem_take(&buffer_blocker_release,K_SECONDS(2));
+}
+static void buffer_callback(void *context,uint8_t *bytes,size_t size)
+{
+    struct zarc_zephyr_buffer_executor *executor=context;
+    struct zarc_buffer_ticket ticket;
+    uint8_t *other;
+    buffer_callback_ok=size==ZARC_WORK_BUFFER_SIZE && bytes[0]==42 &&
+        zarc_zephyr_buffer_acquire(executor,&ticket,&other)==ZARC_DENIED;
+    ++buffer_callbacks;
+    bytes[0]=43;
+}
+static int native_buffer_test(void)
+{
+    struct zarc_buffer_ticket tickets[ZARC_WORK_BUFFER_COUNT], extra, reused;
+    struct zarc_buffer_completion completion;
+    uint8_t *bytes;
+    zarc_zephyr_buffer_init(&buffer_executor,&k_sys_work_q);
+    for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) {
+        CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&tickets[i],&bytes)==ZARC_OK);
+        bytes[0]=42;
+    }
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
+    k_work_init(&buffer_blocker,block_buffer_queue);
+    CHECK(k_work_submit(&buffer_blocker)>=0);
+    CHECK(k_sem_take(&buffer_blocker_started,K_SECONDS(1))==0);
+    CHECK(zarc_zephyr_buffer_submit(&buffer_executor,tickets[0],buffer_callback,&buffer_executor)==ZARC_OK);
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
+    enum zarc_result result=zarc_zephyr_buffer_finish(&buffer_executor,tickets[0],true,&completion);
+    k_sem_give(&buffer_blocker_release);
+    (void)k_work_flush(&buffer_blocker,&buffer_blocker_sync);
+    CHECK(result==ZARC_OK && completion.outcome==ZARC_WORK_CANCELLED &&
+        completion.cancellation_requested && buffer_callbacks==0);
+    CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&reused,&bytes)==ZARC_OK &&
+        reused.slot==tickets[0].slot && reused.generation!=tickets[0].generation && bytes[0]==0);
+    CHECK(zarc_zephyr_buffer_finish(&buffer_executor,tickets[0],true,&completion)==ZARC_UNKNOWN);
+    bytes[0]=42;
+    CHECK(zarc_zephyr_buffer_submit(&buffer_executor,reused,buffer_callback,&buffer_executor)==ZARC_OK);
+    CHECK(zarc_zephyr_buffer_finish(&buffer_executor,reused,false,&completion)==ZARC_OK &&
+        completion.outcome==ZARC_WORK_COMPLETED && !completion.cancellation_requested &&
+        buffer_callback_ok && buffer_callbacks==1);
+    for (size_t i=1;i<ZARC_WORK_BUFFER_COUNT;++i)
+        CHECK(zarc_zephyr_buffer_release_reserved(&buffer_executor,tickets[i])==ZARC_OK);
+    printk("ZARC-RT-020 native buffer ownership and cancellation PASS\\n");
+    return 0;
+}
 int main(void) {
     const struct zarc_native_descriptor source={.id=1,.abi=1,.deadline_ms=1000,.producer="source",.resources=1,.mandatory=true,
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
@@ -128,5 +187,6 @@ int main(void) {
         (unsigned)sizeof dispatch_queue,(unsigned)dispatch_queue.high_water,(unsigned)dispatch_queue.refused);
     size_t unused=0;
     if (k_thread_stack_space_get(k_current_get(),&unused)==0) printk("ZARC-NATIVE-APP stack_unused=%u\n",(unsigned)unused);
+    CHECK(native_buffer_test()==0);
     printk("ZARC-NATIVE-APP PASS\n"); return 0;
 }
