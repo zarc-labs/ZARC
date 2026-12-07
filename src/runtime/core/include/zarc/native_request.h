@@ -15,6 +15,7 @@ struct zarc_native_request_link {
     struct zarc_link admission;
     struct zarc_native_app *runtime;
     uint32_t last_session,epoch,principal,source,destination;
+    uint32_t last_clock; /* Local nonwrapping clock, scoped to this session. */
     uint8_t resource;
     void *context;
     enum zarc_result (*handler)(void *,const struct zarc_request *);

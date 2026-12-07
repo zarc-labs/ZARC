@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_app.h"
+#include "zarc/native_request.h"
 #include <assert.h>
 #include <string.h>
 struct fixture { struct zarc_native_app rt; uint32_t clock,value; unsigned log[24],used; bool slow; };
@@ -205,7 +206,38 @@ static void test_checked_failed_cleanup(void) {
 extern int zarc_native_cpp_regression(void);
 int zarc_native_queue_test(void);
 extern int zarc_native_teardown_test(void);
+static enum zarc_result checked_request_handler(void *p,const struct zarc_request *request) {
+    struct checked_service *s=p;
+    return zarc_native_access(&s->f->rt,s->id,(uint8_t)(s->id-1),request->value);
+}
+static void test_request_clock_regression(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    struct zarc_native_request_link link={0};
+    struct zarc_native_request_outcome outcome={0};
+    checked_init(&f,s);
+    assert(zarc_native_start(&f.rt)==ZARC_OK);
+    assert(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
+    struct zarc_request request={1,1,42,0,7,1,200,11};
+    uint8_t bytes[ZARC_WIRE_SIZE];
+    f.clock=101;
+    assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_OK && f.writes[1]==42);
+    request.id=2; request.value=17; f.clock=100;
+    assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==42);
+    assert(!link.admission.available && outcome.id==1);
+    assert(zarc_native_request_outcome_read(&link,11,true,7,1,&outcome)==ZARC_UNAVAILABLE);
+    zarc_native_request_close(&link);
+    assert(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_CONFLICT);
+    assert(zarc_native_request_open(&link,&f.rt,8,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
+    request.session=8; request.id=1;
+    assert(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
+    assert(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_OK && f.writes[1]==17);
+    zarc_native_request_close(&link);
+    assert(zarc_native_stop(&f.rt)==ZARC_OK);
+}
 int main(void) {
+    test_request_clock_regression();
     assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);
     test_checked_lifecycle();
