@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: MIT
 import copy
 import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 import unittest
 
-from tools.technology_change_review import assess_changes, TRIGGERS, DECISIONS
+from tools.technology_change_review import assess_changes, main, TRIGGERS, DECISIONS, ARTIFACT_FIELDS
 
 TODAY = dt.date(2026, 12, 7)
 
@@ -70,3 +75,55 @@ class TechnologyChangeTests(unittest.TestCase):
                 proposal["changes"][0][field] = value
                 with self.assertRaises(ValueError):
                     assess_changes(proposal, [], TODAY)
+
+    def test_artifact_bound_cli_and_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            argv = ["technology_change_review", "--as-of", TODAY.isoformat()]
+            for field in ARTIFACT_FIELDS:
+                file = root / field
+                raw = field.encode("ascii")
+                file.write_bytes(raw)
+                self.proposal[field] = hashlib.sha256(raw).hexdigest()
+                argv.extend(["--" + field.replace("_", "-"), str(file)])
+            digest = assess_changes(self.proposal, [], TODAY)["proposal_sha256"]
+            for review in self.reviews:
+                review["proposal_sha256"] = digest
+            for name, value in (("proposal", self.proposal), ("reviews", self.reviews)):
+                file = root / (name + ".json")
+                file.write_text(json.dumps(value), encoding="utf-8")
+                argv.extend(["--" + name, str(file)])
+            output = root / "report.json"
+            argv.extend(["--output", str(output)])
+            with patch("sys.argv", argv):
+                self.assertEqual(main(), 0)
+                report = json.loads(output.read_text(encoding="utf-8"))
+                self.assertEqual(report["verified_artifact_sha256"],
+                                 {field: self.proposal[field] for field in ARTIFACT_FIELDS})
+                self.assertFalse(report["authorized_decision_verified"])
+                with self.assertRaises(FileExistsError):
+                    main()
+                output.unlink()
+                (root / "proposed_core").write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "artifact digest mismatch"):
+                    main()
+                self.assertFalse(output.exists())
+
+    def test_cli_hold_metadata_only_and_partial_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            proposal, reviews, output = (root / name for name in ("p.json", "r.json", "o.json"))
+            proposal.write_text(json.dumps(self.proposal), encoding="utf-8")
+            reviews.write_text("[]", encoding="utf-8")
+            argv = ["review", "--proposal", str(proposal), "--reviews", str(reviews),
+                    "--output", str(output), "--as-of", TODAY.isoformat()]
+            with patch("sys.argv", argv):
+                self.assertEqual(main(), 1)
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIsNone(result["verified_artifact_sha256"])
+            self.assertEqual(result["holds"], 3)
+            output.unlink()
+            with patch("sys.argv", argv + ["--current-baseline", str(proposal)]):
+                with self.assertRaises(ValueError):
+                    main()
+            self.assertFalse(output.exists())

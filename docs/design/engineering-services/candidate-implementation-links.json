@@ -2171,6 +2171,28 @@
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-030",
+      "design": "docs/design/technology-change-review.md",
+      "source_paths": [
+        "tools/technology_change_review.py"
+      ],
+      "test_paths": [
+        "tests/test_technology_change_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate governance proposal review validates three triggers, dispositions, artifact digests, stale review refusal, and exclusive report creation. Authorized owner decisions, external evidence, and controlled admission integration remain open.",
+      "unit_test_ids": [
+        "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_invalid_reviews_fail_closed",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_invalid_trigger_and_source",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_artifact_bound_cli_and_existing_output",
+        "tests.test_technology_change_review.TechnologyChangeTests.test_cli_hold_metadata_only_and_partial_artifacts"
+      ]
     }
   ]
 }
