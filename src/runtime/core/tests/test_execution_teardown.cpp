@@ -107,11 +107,36 @@ void startup_rollback() {
     assert(f.log.count==7 && f.log.entries[4]==-3 && f.log.entries[5]==-2 && f.log.entries[6]==-1);
     assert(f.execution.start()==Result::ok && f.execution.shutdown()==Result::ok);
 }
+// Unlike the first rollback fixture, the independent provider starts before
+// the failing dependency leaf and must be released while its peers remain live.
+void startup_rollback_independent() {
+    Log log;
+    Peer independent{log,1}, leaf{log,2}, middle{log,3}, provider{log,4};
+    Execution e({4,4,15});
+    const std::uint32_t three=3,four=4;
+    assert(e.add(2,2,leaf,&three,1)==Result::ok);
+    assert(e.add(3,4,middle,&four,1)==Result::ok);
+    assert(e.add(4,8,provider)==Result::ok);
+    assert(e.add(1,1,independent)==Result::ok);
+    leaf.fail_init=true; leaf.fail_stop=true;
+    assert(e.start()==Result::fault);
+    assert(leaf.live && middle.live && provider.live && !independent.live);
+    const std::array<int,6> first{{1,4,3,2,-2,-1}};
+    assert(log.count==first.size());
+    for (std::size_t i=0;i<first.size();++i) assert(log.entries[i]==first[i]);
+    assert(e.health().state==State::fault && !e.available(4));
+    leaf.fail_stop=false; leaf.fail_init=false;
+    assert(e.shutdown()==Result::ok && log.count==9);
+    assert(log.entries[6]==-2 && log.entries[7]==-3 && log.entries[8]==-4);
+    assert(!leaf.live && !middle.live && !provider.live && !independent.live);
+    assert(e.start()==Result::ok && e.shutdown()==Result::ok);
+}
 }
 int zarc_execution_teardown_test() {
     shutdown_retry();
     startup_rollback();
-    std::puts("execution teardown: 2 scenarios PASS");
+    startup_rollback_independent();
+    std::puts("execution teardown: 3 scenarios PASS");
     return 0;
 }
 
