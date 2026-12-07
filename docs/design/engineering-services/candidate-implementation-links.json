@@ -139,16 +139,19 @@
     },
     {
       "requirement_id": "ZARC-SVC-003",
-      "design": "docs/design/engineering-services/native-core.md",
+      "design": "docs/design/engineering-services/svc-003-006-initial-feedback.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/runtime/core/include/zarc/resource_feedback.h",
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open.",
+      "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -161,6 +164,18 @@
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2))",
           "scope": "Unavailable startup dependency blocks logical readiness (SIL)"
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (host)"
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
       ]
     },
@@ -193,16 +208,19 @@
     },
     {
       "requirement_id": "ZARC-SVC-006",
-      "design": "docs/design/engineering-services/native-core.md",
+      "design": "docs/design/engineering-services/svc-003-006-initial-feedback.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/runtime/core/include/zarc/resource_feedback.h",
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "simulation/renode/peripherals/gpio/src/main.c"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open.",
+      "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open. Selected GPIO acquisition now requires fresh measured inactive state on startup and reacquisition; scoped host tests passed, full native and Renode evidence pending.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -215,6 +233,18 @@
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK)",
           "scope": "Logical suspension and resume transition (SIL)"
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (host)"
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(verified_initial_state_test()==0)",
+          "scope": "Expected initialization feedback refusal and successful reacquisition (native)"
         }
       ]
     },
