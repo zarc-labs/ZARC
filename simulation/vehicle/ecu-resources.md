@@ -28,3 +28,26 @@ inferred from those unit vectors. Per-role linker region allocation,
 reserved sections, stack/pool high-water observations, interference and
 approved budgets remain open under ZARC-RT-012 and applicable placement and
 runtime obligations. No acceptance or physical timing claim; C0.
+
+## Declared allocation accounting (ZARC-RT-012)
+
+The same command optionally takes `--allocation <json>` and
+`--allocation-sha256 <canonical-object-sha256>`. Supply schema
+`zarc.virtual-memory-allocations/1`, the verified report's source_commit
+and manifest_sha256, and one row per variant/ecu_role. Each row has an
+allocation containing elf_sha256, linker_map_sha256, regions (flash and
+ram lists of half-open byte-address intervals), and explicit reserved,
+stack and pool interval lists. Stack and pool intervals must be in RAM.
+All load and extra intervals must fit a declared region. Disjoint budget
+regions and union counting avoid duplicate accounting; a region crossing
+is refused rather than silently split. The exact integer comparison
+checks remaining bytes * 5 >= budget bytes separately for flash and RAM.
+Basis points are rounded down for display only. The existing report is
+unchanged when the optional inputs are absent. The allocation manifest
+is independently pinned by the caller and each allocation binds the ELF
+digest. The linker map identity is supplied, not independently verified
+against a map file. Allocations are declared candidate inputs, not an
+approved physical target budget; runtime high-water and final acceptance
+remain unmeasured/NOT RUN. Tests cover the 20 percent boundary, overlap,
+one-byte shortfall, mismatched pins, out-of-range and wrong-memory
+allocations and report inventory.
