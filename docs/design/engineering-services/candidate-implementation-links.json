@@ -463,19 +463,23 @@
     },
     {
       "requirement_id": "ZARC-ASR-006",
-      "design": "src/engineering/services/signed-evidence.md",
+      "design": "docs/design/engineering-services/asr-006-update-admission-dependencies.md",
       "source_paths": [
         "src/engineering/services/signed_update.py",
         "src/engineering/services/trust.py",
-        "src/engineering/services/deployment.py"
+        "src/engineering/services/deployment.py",
+        "src/engineering/services/update_admission.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_signed_evidence.py"
+        "tests/engineering_services/test_signed_evidence.py",
+        "tests/engineering_services/test_update_admission.py"
       ],
-      "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open.",
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
       "unit_test_ids": [
-        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+        "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
+        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals"
       ]
     },
     {

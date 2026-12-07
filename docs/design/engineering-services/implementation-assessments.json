@@ -1835,24 +1835,28 @@
       "requirement": "Before activation, update admission shall verify authenticity, artifact identity, target hardware, configuration and dependent deployment-unit compatibility. Every selected update configuration shall declare its trust anchor, signing authority, key custody and revocation path. Verified boot remains a separately selected control, but admission of an unsigned or unattributed artifact is not permitted.",
       "acceptance_criteria": "Approved test artifacts cover valid and incompatible image/component/configuration combinations; unapproved authenticity, hardware, dependency or eligibility causes refusal. A configuration without a declared trust anchor, key custodian and revocation path is refused at approval. Physical trust and recovery follow ZARC-ASR-026 and ZARC-ASR-007 where selected.",
       "disposition": "PARTIAL",
-      "finding": "admit verifies a detached Ed25519 signature through OpenSSL against the externally pinned public-key digest before parsing metadata and staging. It checks exact target, configuration, artifact digest and counter; compatibility and maintenance authority are caller booleans. The signed update test rejects wrong target/configuration, altered artifact and false compatibility/authorization. No production trust custodian, revocation path, dependent-unit compatibility evaluation, actual hardware identification or approved key policy.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "4c776795c9734187311c2b6d9b8c4363fc3da9ac",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-006",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-006-update-admission-dependencies.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
           "src/engineering/services/trust.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/update_admission.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_update_admission.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
+          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals"
         ]
       },
       "reviewed_files": {
@@ -1860,7 +1864,10 @@
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/trust.py": "710715007fec09c8a40a87f47558d0cdae48d54d",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/update_admission.py": "9feadc1a5292e83843557d7f476452ebfe9c4903",
+        "tests/engineering_services/test_update_admission.py": "fc200f2ad2d701e8068ee2d0b82e612b529c40d1",
+        "docs/design/engineering-services/asr-006-update-admission-dependencies.md": "bbebad9cb49aa4079630eba1cc5af4070c68c651"
       },
       "reviewed_allocation": {
         "kind": "requirement",
