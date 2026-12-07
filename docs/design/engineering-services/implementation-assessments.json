@@ -1951,12 +1951,12 @@
       "requirement": "Applicable vehicle signals shall use versioned COVESA VSS mappings with stable identifiers and declared schema-evolution compatibility.",
       "acceptance_criteria": "Golden mappings preserve units, quality and authority; old/new schema fixtures explicitly report unsupported fields and refuse incompatible mappings without silent reinterpretation.",
       "disposition": "PARTIAL",
-      "finding": "project maps the body fixture boolean to one named VSS 5.0 actuator path, labels it simulated command and denies reverse authority. verify_vss checks catalog type/datatype and both boolean values; observation_records carries source, capture, device-local time and historical freshness. VehicleSceneTests checks recorded values and no reverse authority. No old/new schema pair, mapping version evolution policy, general units/quality inventory or actual physical signal evidence.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
+      "review_method": "AI-assisted changed-source and test inspection on the candidate branch; full checkout execution not repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "8051999bd8e1b85e00e066ca0de9f82a079381d5",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-019",
-        "design": "simulation/providers/README.md",
+        "design": "docs/design/engineering-services/adopt-019-vss-mapping-evolution.md",
         "source_paths": [
           "src/engineering/simulation/vss.py",
           "simulation/providers/verify_vss.py",
@@ -1964,12 +1964,19 @@
         ],
         "test_paths": [
           "simulation/providers/verify_vss.py",
-          "tests/simulation/test_vehicle_scene.py"
+          "tests/simulation/test_vehicle_scene.py",
+          "tests/simulation/test_vss_mapping.py"
         ],
         "workflow": ".github/workflows/verify-simulator-readiness.yml",
-        "scope": "Pinned VSS boolean command mapping and read-only synthetic projection. Complete units, quality, authority and old/new schema compatibility remain open.",
+        "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
         "unit_test_ids": [
-          "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations"
+          "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_selected_golden_projection",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_compatible_extension_and_unsupported_old_field",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_refuse_removal_and_semantic_reinterpretation",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_units_and_bounds_and_revision_refusals",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_catalog_type_unit_and_path",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_unit_change_is_incompatible"
         ],
         "workflow_test_refs": [
           {
@@ -1977,15 +1984,22 @@
             "test_path": "simulation/providers/verify_vss.py",
             "selector": "if node[\"type\"]!=\"actuator\" or node[\"datatype\"]!=\"boolean\":",
             "scope": "Pinned catalog identifier and datatype check for one selected signal"
+          },
+          {
+            "job": "vss",
+            "test_path": "simulation/providers/verify_vss.py",
+            "selector": "verify_catalog_mapping(VSS_5_MAPPING, catalog)",
+            "scope": "Selected catalog path, kind, datatype and unit validation"
           }
         ]
       },
       "reviewed_files": {
-        "simulation/providers/README.md": "8247d81e2b49f16a3e40c36df9f1e625f6fabafd",
-        "src/engineering/simulation/vss.py": "bea464931920d4ddb2d8dd66db4e3836be465ae5",
-        "simulation/providers/verify_vss.py": "904ce2dcbc66ae7bd6c76c9416204cfef4ee7403",
-        "src/engineering/simulation/vehicle_scene.py": "ca8c604ad0473f600a844815861548f29f24db23",
-        "tests/simulation/test_vehicle_scene.py": "2757a0a2910fe791f532e39179f68e854c26d32a"
+        "docs/design/engineering-services/adopt-019-vss-mapping-evolution.md": "e8ecba7eb6ae634a153fab4f60e9e411d9db86be",
+        "src/engineering/simulation/vss.py": "f85231163cf50af85041f32c28f48f6084de5fdb",
+        "simulation/providers/verify_vss.py": "f7969e7ad9829f70fb1554ceceeb2b644d85ca33",
+        "src/engineering/simulation/vehicle_scene.py": "4cc835f91eef5c24959f0ec03c7457d0bf43ba33",
+        "tests/simulation/test_vehicle_scene.py": "407ba320d9b962eb2fd2b1ef57a0804c84629bf6",
+        "tests/simulation/test_vss_mapping.py": "2d23ed5c3640dafac2eafbe404a860a2c7237c1b"
       },
       "reviewed_allocation": {
         "kind": "requirement",

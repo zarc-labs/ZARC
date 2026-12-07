@@ -512,7 +512,7 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-019",
-      "design": "simulation/providers/README.md",
+      "design": "docs/design/engineering-services/adopt-019-vss-mapping-evolution.md",
       "source_paths": [
         "src/engineering/simulation/vss.py",
         "simulation/providers/verify_vss.py",
@@ -520,12 +520,19 @@
       ],
       "test_paths": [
         "simulation/providers/verify_vss.py",
-        "tests/simulation/test_vehicle_scene.py"
+        "tests/simulation/test_vehicle_scene.py",
+        "tests/simulation/test_vss_mapping.py"
       ],
       "workflow": ".github/workflows/verify-simulator-readiness.yml",
-      "scope": "Pinned VSS boolean command mapping and read-only synthetic projection. Complete units, quality, authority and old/new schema compatibility remain open.",
+      "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
       "unit_test_ids": [
-        "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations"
+        "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_selected_golden_projection",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_compatible_extension_and_unsupported_old_field",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_refuse_removal_and_semantic_reinterpretation",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_units_and_bounds_and_revision_refusals",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_catalog_type_unit_and_path",
+        "tests.simulation.test_vss_mapping.VssMappingTests.test_unit_change_is_incompatible"
       ],
       "workflow_test_refs": [
         {
@@ -533,6 +540,12 @@
           "test_path": "simulation/providers/verify_vss.py",
           "selector": "if node[\"type\"]!=\"actuator\" or node[\"datatype\"]!=\"boolean\":",
           "scope": "Pinned catalog identifier and datatype check for one selected signal"
+        },
+        {
+          "job": "vss",
+          "test_path": "simulation/providers/verify_vss.py",
+          "selector": "verify_catalog_mapping(VSS_5_MAPPING, catalog)",
+          "scope": "Selected catalog path, kind, datatype and unit validation"
         }
       ]
     },
