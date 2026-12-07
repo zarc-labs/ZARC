@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_queue.h"
 #include "zarc/native_request.h"
+#include "zarc/native_arbitration.h"
 #include <assert.h>
 #include <string.h>
 #include <stdio.h>
@@ -244,7 +245,63 @@ static void test_quiescent_admission(void) {
     zarc_native_request_close(&link);
     assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
+static bool approve_arbitration(void *context,const struct zarc_arbitration_policy *p)
+{
+    return *(const bool *)context && p->approval_id==100 && p->broker==2 &&
+        p->resource==1 && p->count==2 && p->participants[0].principal==11 &&
+        p->participants[0].source==1 && p->participants[0].route_resource==0 &&
+        p->participants[1].principal==44 && p->participants[1].source==4 &&
+        p->participants[1].route_resource==3;
+}
+static void test_approved_arbitration(void)
+{
+    struct fixture f={0}; struct actor a[5];
+    struct zarc_native_arbitration arbitration={0};
+    struct zarc_arbitration_policy p={.approval_id=100,.broker=2,.resource=1,.count=2,
+        .participants={{11,1,0},{44,4,3}}};
+    struct zarc_native_request_link one={0},four={0},refused={0};
+    struct zarc_native_request_outcome outcome={0};
+    bool approved=false;
+    f.clock=10;
+    assert(zarc_native_init(&f.app,3,11,&f,clock_ms,broker)==ZARC_OK);
+    for (unsigned i=0;i<5;++i) a[i]=(struct actor){&f,i+1};
+    add(&f,&a[0],"one",0); add(&f,&a[1],"two",0); add(&f,&a[3],"four",0);
+    assert(zarc_native_route_add(&f.app,1,2,0)==ZARC_OK);
+    assert(zarc_native_route_add(&f.app,4,2,3)==ZARC_OK);
+    assert(zarc_native_compose(&f.app)==ZARC_OK);
+    assert(zarc_native_arbitration_init(&arbitration,&f.app,&p,approve_arbitration,&approved)==ZARC_DENIED);
+    assert(!arbitration.configured && !f.app.busy);
+    approved=true; p.participants[1].principal=11;
+    assert(zarc_native_arbitration_init(&arbitration,&f.app,&p,approve_arbitration,&approved)==ZARC_CONFLICT);
+    p.participants[1].principal=44; p.participants[1].route_resource=0;
+    assert(zarc_native_arbitration_init(&arbitration,&f.app,&p,approve_arbitration,&approved)==ZARC_DENIED);
+    p.participants[1].route_resource=3;
+    assert(zarc_native_arbitration_init(&arbitration,&f.app,&p,approve_arbitration,&approved)==ZARC_OK);
+    p.participants[0].principal=99; /* admitted copy does not change */
+    assert(zarc_native_start(&f.app)==ZARC_OK);
+    assert(zarc_native_access(&f.app,1,1,42)==ZARC_DENIED && !f.n);
+    assert(zarc_native_access(&f.app,4,1,42)==ZARC_DENIED && !f.n);
+    struct zarc_request request={1,1,42,0,7,1,30,11};
+    uint8_t wire[ZARC_WIRE_SIZE];
+    assert(zarc_native_arbitration_handle(&arbitration,&request)==ZARC_DENIED && !f.n);
+    assert(zarc_native_arbitration_open(&arbitration,&refused,7,99)==ZARC_DENIED);
+    assert(zarc_native_arbitration_open(&arbitration,&one,7,11)==ZARC_OK);
+    assert(zarc_native_arbitration_open(&arbitration,&four,8,44)==ZARC_OK);
+    assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    assert(zarc_native_request_invoke(&one,44,true,wire,sizeof wire,&outcome)==ZARC_DENIED && !f.n);
+    assert(zarc_native_request_invoke(&one,11,true,wire,sizeof wire,&outcome)==ZARC_OK && f.n==1);
+    assert(zarc_native_request_invoke(&one,11,true,wire,sizeof wire,&outcome)==ZARC_OK && f.n==1);
+    request.session=8; request.principal=44; request.value=43;
+    assert(zarc_encode(&request,wire,sizeof wire)==ZARC_OK);
+    assert(zarc_native_request_invoke(&four,44,true,wire,sizeof wire,&outcome)==ZARC_OK && f.n==2);
+    assert(f.events[0]==42 && f.events[1]==43);
+    assert(zarc_native_pause(&f.app,2)==ZARC_OK);
+    assert(zarc_native_request_invoke(&four,44,true,wire,sizeof wire,&outcome)==ZARC_UNAVAILABLE && f.n==2);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+    assert(zarc_native_request_invoke(&one,11,true,wire,sizeof wire,&outcome)==ZARC_UNAVAILABLE);
+}
 int zarc_native_queue_test(void) {
+    test_approved_arbitration();
     test_quiescent_admission();
     test_core_capacity_under_bulk();
     test_occupancy_metrics();
