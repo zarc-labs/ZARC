@@ -57,13 +57,17 @@ def build_reproduction(record, authorization, *, authorized_policy_sha256):
     Unsupported observations, e.g. images, are never copied. Time is relative
     to the first approved observed stimulus, not the recorder's absolute time.
     """
-    _fields(record, ("schema", "incident_id", "recorder", "observations"), "record")
+    _fields(record, ("schema", "incident_id", "recorder", "clock", "observations"), "record")
     _require(record["schema"] == "zarc.incident-observations/1"
              and _identifier(record["incident_id"]), "record identity")
     recorder = record["recorder"]
     _fields(recorder, ("id", "version", "record_ref", "record_sha256"), "recorder")
     _require(all(_identifier(recorder[k]) for k in ("id", "version", "record_ref"))
              and _digest(recorder["record_sha256"]), "recorder identity")
+    clock = record["clock"]
+    _fields(clock, ("id", "ticks_per_second"), "clock")
+    _require(_identifier(clock["id"]) and type(clock["ticks_per_second"]) is int
+             and 0 < clock["ticks_per_second"] <= MAX_TICK, "clock identity/scale")
     _fields(authorization, ("schema", "id", "purpose", "record_sha256",
                             "approved_stimuli", "model"), "authorization")
     _require(authorization["schema"] == "zarc.incident-disclosure/1"
@@ -109,7 +113,8 @@ def build_reproduction(record, authorization, *, authorized_policy_sha256):
                      "valid": o["valid"], "value": o["value"]} for o in selected],
         "missing_stimuli": sorted(set(approved) - seen),
         "redacted_count": len(observations) - len(selected),
-        "time_basis": "relative-to-first-approved-observation",
+        "time_basis": {"kind": "relative-to-first-approved-observation",
+                       "clock_id": clock["id"], "ticks_per_second": clock["ticks_per_second"]},
         "limitations": [LIMITATION, "No independent recipient or recorder compliance claim."],
         "acceptance": "NOT RUN",
     }
