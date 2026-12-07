@@ -11,8 +11,8 @@ MAX_LINE = 128
 def edge_rows(path, *, start, stop, expected_sha256):
     """Parse bounded canonical ASCII event rows: index,timestamp_ns,event,count.
 
-    BEGIN and END delimit the capture. RELEASE and COMPLETE are rising
-    markers emitted by the selected target, captured by the independent
+    BEGIN and END delimit the capture. RELEASE and COMPLETE identify mapped
+    marker transitions emitted by the selected target, captured by the independent
     instrument. The count field is zero except END, which records instrument
     losses and must also be zero. Export normalization and marker placement
     must be independently reviewed; this is not an instrument driver or
