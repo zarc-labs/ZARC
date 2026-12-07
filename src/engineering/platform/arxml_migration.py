@@ -167,19 +167,27 @@ def migrate_arxml(raw, xsd, allocation, *, expected_source_sha256, expected_xsd_
                     unit = get(_reference(unit_ref, "UNIT"), "UNIT")
                     _, display = _children(unit, ["SHORT-NAME", "DISPLAY-NAME"])
                     compu = get(_reference(compu_ref, "COMPU-METHOD"), "COMPU-METHOD")
-                    _, category, transform = _children(compu, ["SHORT-NAME", "CATEGORY", "COMPU-INTERNAL-TO-PHYS"])
-                    if _leaf(category) != "LINEAR":
-                        raise ValueError("unsupported computation method")
-                    scales, = _children(transform, ["COMPU-SCALES"])
-                    scale, = _many(scales, "COMPU-SCALE")
-                    coeffs, = _children(scale, ["COMPU-RATIONAL-COEFFS"])
-                    numerator, denominator = _children(coeffs, ["COMPU-NUMERATOR", "COMPU-DENOMINATOR"])
-                    n0,n1 = _children(numerator, ["V","V"])
-                    d0, = _children(denominator, ["V"])
-                    d = Fraction(_leaf(d0, NUMBER))
-                    if d == 0:
-                        raise ValueError("zero scale denominator")
-                    offset, factor = Fraction(_leaf(n0, NUMBER))/d, Fraction(_leaf(n1, NUMBER))/d
+                    # IDENTICAL is representable without a native schema change.
+                    # Reject any extra transform on this selected identity form.
+                    if [c.tag for c in compu] == [NS+"SHORT-NAME", NS+"CATEGORY"]:
+                        _, category = _children(compu, ["SHORT-NAME", "CATEGORY"])
+                        if _leaf(category) != "IDENTICAL":
+                            raise ValueError("unsupported computation method without transform")
+                        offset, factor = Fraction(0), Fraction(1)
+                    else:
+                        _, category, transform = _children(compu, ["SHORT-NAME", "CATEGORY", "COMPU-INTERNAL-TO-PHYS"])
+                        if _leaf(category) != "LINEAR":
+                            raise ValueError("unsupported computation method")
+                        scales, = _children(transform, ["COMPU-SCALES"])
+                        scale, = _many(scales, "COMPU-SCALE")
+                        coeffs, = _children(scale, ["COMPU-RATIONAL-COEFFS"])
+                        numerator, denominator = _children(coeffs, ["COMPU-NUMERATOR", "COMPU-DENOMINATOR"])
+                        n0,n1 = _children(numerator, ["V","V"])
+                        d0, = _children(denominator, ["V"])
+                        d = Fraction(_leaf(d0, NUMBER))
+                        if d == 0:
+                            raise ValueError("zero scale denominator")
+                        offset, factor = Fraction(_leaf(n0, NUMBER))/d, Fraction(_leaf(n1, NUMBER))/d
                     value_spec, = _children(initial, ["NUMERICAL-VALUE-SPECIFICATION"])
                     value, = _children(value_spec, ["VALUE"])
                     policy = allocation["signals"].get(source_id)
