@@ -645,13 +645,15 @@
       "design": "src/runtime/core/README.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "tools/audit_provider_pair.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/test_provider_pair_audit.py"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open.",
+      "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open. Candidate POSIX GCC/Clang dependency-record audit and compiled host provider-pair fixture are linked; admitted actual target pair, full dependency provenance and acceptance remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -665,6 +667,13 @@
           "selector": "int zarc_core_test(void)",
           "scope": "Same portable C fixture invoked by host and native builds; no full dependency audit (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.test_provider_pair_audit.ProviderPairTest.test_pair_and_changed_generic_bytes",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_vendor_and_missing_source",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_depfile_syntax",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_compiler_transitive_header",
+        "tests.test_provider_pair_audit.ProviderPairTest.test_actual_provider_builds_without_generic_edits"
       ]
     },
     {
@@ -4212,6 +4221,47 @@
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_reviewer_identity_conflict_and_nonpass_hold",
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_changed_proposal_or_execution_invalidates_review",
         "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_bad_pins_scope_and_self_authorization_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-012",
+      "design": "docs/design/engineering-services/ver-012-structural-coverage-gate.md",
+      "source_paths": [
+        "tools/structural_coverage_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_structural_coverage_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate scoped Python statement coverage evaluator checks pinned plan, revision and execution/coverage identities; holds unreviewed exclusions and deficits. Actual approved scope, CI gate integration, native and assurance-specific coverage and independent review remain open.",
+      "unit_test_ids": [
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_scoped_review_does_not_authorize_acceptance",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_unreviewed_deficit_and_threshold_hold",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_missing_coverage_and_failed_execution",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_wrong_digest_and_revision_refused",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_bad_inventory_and_unreviewed_exclusion_refused",
+        "tests.test_structural_coverage_gate.StructuralCoverageGateTests.test_empty_measurable_scope_cannot_pass"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-004",
+      "design": "docs/design/engineering-services/sup-004-supplier-responsibility-gate.md",
+      "source_paths": [
+        "tools/supplier_responsibility_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_supplier_responsibility_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate pinned supplier responsibility record reconciliation, with per-dependency maintenance and impact owner/scope, escalation and approval reference. Actual admission integration and authorized approval remain open.",
+      "unit_test_ids": [
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_complete_records_not_acceptance",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_dependency_assignment_holds",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_owner_scope_and_approval_hold",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_rejected_or_pending_approval_holds",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_changed_dependency_identity_refused",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_wrong_supplier_and_extra_assignment_refused",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_modified_pinned_record_refused"
       ]
     }
   ]
