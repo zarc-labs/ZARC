@@ -144,3 +144,20 @@ to COMPLETE for this adapter; the operator must reconcile target capture
 faults and completion status before accepting an instrument trace.
 The native simulation tests exercise marker transitions and failure
 propagation via a fixture callback, not electrical behavior.
+
+## Native ingress occupancy acquisition
+
+The optional zephyr_measured_ingress.h binding instruments the selected
+thread-context native slab/message-queue ingress. A nonwaiting mutex
+serializes enqueue/dequeue/snapshot operations and retains the actual
+queue high-water count, capacity, epoch, accepted, consumed and refused
+counts after draining. Detectable native occupancy mismatches, counter
+exhaustion or lock contention latch invalid evidence. Saturation requires
+a separate instance or run; the peak cannot be silently reset.
+The binding requires exclusive queue/slab ownership: a balanced bypass
+between observations is not detectable, and direct access, blocking
+receivers and ISR use are prohibited. The underlying uninstrumented API
+remains unchanged. The Twister fixture exercises nominal and saturation
+instances separately and checks detectable bypass invalidation. It is
+virtual evidence only. Physical queue selection, all-route coverage,
+mutex overhead, workload and actual nominal campaign remain open.
