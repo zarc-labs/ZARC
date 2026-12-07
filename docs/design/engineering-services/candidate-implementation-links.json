@@ -4392,6 +4392,26 @@
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-PL-010",
+      "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+      "source_paths": [
+        "src/engineering/platform/capability_maturity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_capability_maturity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate exact-target gate record reconciliation; separate software, simulation, physical and independent reported verdicts, digest-bound scope, missing gate hold and no cross-configuration inheritance. Evidence authentication, approved release gate policy, performance envelopes and public matrix publication remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_unavailable_cannot_cite_execution",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_pin_and_duplicate_refusal"
+      ]
     }
   ]
 }
