@@ -74,7 +74,7 @@ static int checked_event(void *p,const struct zarc_native_observation *o) {
     if (s->event_fail) return 1;
     return zarc_native_access(&s->f->rt,s->id,(uint8_t)(s->id-1),(uint32_t)o->value)!=ZARC_OK;
 }
-static void checked_init(struct checked_fixture *f,struct checked_service *s) {
+static void checked_init_routes(struct checked_fixture *f,struct checked_service *s,bool independent_route) {
     static const char *names[]={"source","sink","dependent","independent"};
     memset(f,0,sizeof *f); f->clock=100;
     memset(s,0,4*sizeof *s);
@@ -88,7 +88,11 @@ static void checked_init(struct checked_fixture *f,struct checked_service *s) {
         assert(zarc_native_register(&f->rt,&d)==ZARC_OK);
     }
     assert(zarc_native_route_add(&f->rt,1,2,0)==ZARC_OK);
+    if (independent_route) assert(zarc_native_route_add(&f->rt,4,4,3)==ZARC_OK);
     assert(zarc_native_compose(&f->rt)==ZARC_OK);
+}
+static void checked_init(struct checked_fixture *f,struct checked_service *s) {
+    checked_init_routes(f,s,false);
 }
 static enum zarc_state checked_state(struct checked_fixture *f,uint32_t id) {
     enum zarc_state state=ZARC_STOPPED;
@@ -116,6 +120,8 @@ static void test_checked_lifecycle(void) {
     assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.started && !f.rt.running);
     assert(f.report.count==4 && !f.report.omitted && f.report.records[0].result==ZARC_OK);
     assert(f.report.records[1].result==ZARC_EXPIRED && f.report.records[1].callback_succeeded && f.report.records[1].timing_valid);
+    assert(f.report.records[0].end_ms-f.report.records[0].begin_ms==10);
+    assert(f.report.records[1].end_ms-f.report.records[1].begin_ms==11);
     assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
     assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
     s[1].start_delay=0;
@@ -152,6 +158,24 @@ static void test_checked_lifecycle(void) {
     before=f.used;
     assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && f.used==before);
 }
+/* Preserve the #426 independent routed-service regression using the canonical
+ * checked lifecycle API, rather than duplicate its superseded start API. */
+static void test_independent_routed_service(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    const struct zarc_native_transition_limits limits[]={{4,10,10,10,10},{2,10,10,10,10},{1,10,10,10,10},{3,10,10,10,10}};
+    const struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init_routes(&f,s,true);
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    s[1].event_fail=true;
+    assert(checked_send(&f,1,&policy)==ZARC_UNAVAILABLE && f.rt.running && !f.rt.faulted);
+    assert(checked_state(&f,1)==ZARC_READY && checked_state(&f,2)==ZARC_FAULT && checked_state(&f,3)==ZARC_FAULT && checked_state(&f,4)==ZARC_READY);
+    struct zarc_native_observation o={.version=1,.epoch=f.rt.epoch,.generation=1,.tick=f.clock,.value=42,.quality=1,.producer="independent"};
+    uint8_t bytes[72]; size_t n=0;
+    assert(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
+    assert(zarc_native_dispatch_checked(&f.rt,4,4,3,bytes,n,&policy,&f.report)==ZARC_OK);
+    assert(f.writes[3]==42 && f.rt.delivered==1);
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
+}
 static void test_checked_failed_cleanup(void) {
     struct checked_fixture f; struct checked_service s[4];
     const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
@@ -185,6 +209,7 @@ int main(void) {
     assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);
     test_checked_lifecycle();
+    test_independent_routed_service();
     test_checked_failed_cleanup();
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};
     struct zarc_native_descriptor one=descriptor(&a,"source",1,true),two=descriptor(&b,"sink",2,true),three=descriptor(&c,"optional",4,false);
