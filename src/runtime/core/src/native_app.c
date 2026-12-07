@@ -148,9 +148,18 @@ static bool stop_all(struct zarc_native_app *r,const struct lifecycle *c)
     bool ok=stop_mask(r,UINT16_MAX,c);
     zarc_stop(&r->logical); r->running=false; r->active=0; return ok;
 }
+/* A failed cleanup is retained for an explicit later stop. Escalation
+ * releases other independent services but never retries an attempted closure. */
+static enum zarc_result fail_remaining(struct zarc_native_app *r,const struct lifecycle *c,uint16_t attempted)
+{
+    r->faulted=true;
+    (void)stop_mask(r,(uint16_t)~attempted,c);
+    zarc_stop(&r->logical); r->running=false; r->active=0; r->busy=false;
+    return reject(r,ZARC_UNAVAILABLE);
+}
 static enum zarc_result fail(struct zarc_native_app *r,const struct lifecycle *c)
 {
-    r->faulted=true; stop_all(r,c); r->busy=false; return reject(r,ZARC_UNAVAILABLE);
+    return fail_remaining(r,c,0);
 }
 static enum zarc_result contain(struct zarc_native_app *r,uint8_t failed,const struct lifecycle *c)
 {
@@ -164,7 +173,7 @@ static enum zarc_result contain(struct zarc_native_app *r,uint8_t failed,const s
     r->active=0;
     for (uint8_t i=0;i<r->count;++i)
         if (mask&(1u<<i)) r->logical.services[i].state=ZARC_FAULT;
-    if (!stop_mask(r,mask,c)) return fail(r,c);
+    if (!stop_mask(r,mask,c)) return fail_remaining(r,c,mask);
     r->busy=false; return reject(r,ZARC_UNAVAILABLE);
 }
 static enum zarc_result start_internal(struct zarc_native_app *r,const struct lifecycle *c)
@@ -185,7 +194,7 @@ static enum zarc_result start_internal(struct zarc_native_app *r,const struct li
             if (started==ZARC_INVALID || s->mandatory) return fail(r,c);
             enum zarc_result cleanup=transition(r,i,ZARC_NATIVE_STOP,c,&completed);
             if (completed) r->started&=(uint16_t)~bit;
-            if (cleanup!=ZARC_OK) return fail(r,c);
+            if (cleanup!=ZARC_OK) return fail_remaining(r,c,bit);
         } else s->hardware_ready=true;
     }
     if (zarc_start(&r->logical)!=ZARC_OK) return fail(r,c);

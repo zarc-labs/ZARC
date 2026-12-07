@@ -186,7 +186,10 @@ static void test_checked_failed_cleanup(void) {
     s[1].event_fail=true; s[2].stop_fail=true;
     unsigned before=f.used;
     assert(checked_send(&f,1,&policy)==ZARC_UNAVAILABLE && f.rt.faulted && !f.rt.running);
-    for (unsigned i=before;i<f.used;++i) assert(f.log[i]!=11 && f.log[i]!=12); /* no provider teardown underneath uncleared dependent */
+    assert(f.used==before+2 && f.log[before]==13 && f.log[before+1]==14);
+    assert(f.report.count==2 && f.report.records[0].service==3 && !f.report.records[0].callback_succeeded);
+    assert(f.report.records[1].service==4 && f.report.records[1].callback_succeeded);
+    /* Neither the failed leaf nor its retained prerequisites are retried implicitly. */
     assert(zarc_native_access(&f.rt,4,3,1)==ZARC_UNAVAILABLE);
     s[2].stop_fail=false;
     assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
@@ -201,6 +204,18 @@ static void test_checked_failed_cleanup(void) {
     checked_init(&f,s); s[0].clock_regress=true;
     assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.running);
     assert(f.report.records[0].result==ZARC_INVALID && !f.report.records[0].timing_valid);
+    checked_init(&f,s);
+    /* Optional service 3 still owns resources after a failed start and stop. */
+    for (unsigned i=0;i<f.rt.count;++i) if (f.rt.app[i].id==3) {
+        f.rt.app[i].mandatory=false; f.rt.logical.services[i].mandatory=false;
+    }
+    s[2].start_fail=true; s[2].stop_fail=true;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && f.rt.faulted);
+    assert(f.used==4 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==13);
+    assert(f.report.count==4 && !f.report.records[3].callback_succeeded && f.rt.started);
+    s[2].stop_fail=false;
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
+    assert(f.used==7 && f.log[4]==13 && f.log[5]==12 && f.log[6]==11);
 }
 
 extern int zarc_native_cpp_regression(void);

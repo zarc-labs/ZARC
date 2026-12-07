@@ -66,7 +66,8 @@ struct zarc_native_transition_record {
     enum zarc_result result;
     bool callback_succeeded, timing_valid;
 };
-/* At most one start and two cleanup attempts per registered service. */
+/* Each operation attempts cleanup at most once per service; failed cleanup
+ * is retried only by an explicit later stop. Retain the report capacity. */
 #define ZARC_NATIVE_TRANSITION_RECORDS (3u * ZARC_MAX_SERVICES)
 struct zarc_native_transition_report {
     struct zarc_native_transition_record records[ZARC_NATIVE_TRANSITION_RECORDS];
