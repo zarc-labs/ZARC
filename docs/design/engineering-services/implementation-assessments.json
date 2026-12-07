@@ -142,32 +142,40 @@
       "requirement": "Diagnostic sessions and operations shall specify state preconditions, authorization, timeout, response semantics and resource limits.",
       "acceptance_criteria": "Independent benign diagnostic client verifies allowed and refused requests, session expiration and simultaneous client limits.",
       "disposition": "PARTIAL",
-      "finding": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Selected host-only read-only JSON request/response binding over the existing diagnostic sessions. Preauthenticated connection principal is supplied by the transport owner, never the request; strict frames, response codes, expiration and concurrency exercised. Native ISO-TP, UDS, DoIP and approved independent protocol peer remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "11a2527ecea01f99fc0c18ea27dad10c8ff4dcbb",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-016",
-        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "design": "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md",
         "source_paths": [
-          "src/engineering/simulation/diagnostic_session.py"
+          "src/engineering/simulation/diagnostic_session.py",
+          "src/engineering/simulation/diagnostic_protocol.py"
         ],
         "test_paths": [
-          "tests/simulation/test_diagnostic_session.py"
+          "tests/simulation/test_diagnostic_session.py",
+          "tests/simulation/test_diagnostic_protocol.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Read-only local recorded-capture session fixture checks injected principal and role grants, idle and lifetime timeout, simultaneous session limit, explicit refusal, closed state and bounded audit. External authentication, selected native protocol binding, approved ICD and independent benign client verification remain open.",
+        "scope": "Selected host-only read-only JSON request/response binding over the existing diagnostic sessions. Preauthenticated connection principal is supplied by the transport owner, never the request; strict frames, response codes, expiration and concurrency exercised. Native ISO-TP, UDS, DoIP and approved independent protocol peer remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_expiration_and_concurrency",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_closed_and_clock_invalid",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_audit_limit",
-          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits"
+          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_bad_pins_and_limits",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_allowed_and_refused_wire_operations",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_expiry_limit_and_close",
+          "tests.simulation.test_diagnostic_protocol.DiagnosticProtocolTests.test_malformed_and_bounds"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
-        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
+        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
+        "src/engineering/simulation/diagnostic_protocol.py": "e7a9681edac031eacc73e07c4ed926e08e038fb4",
+        "tests/simulation/test_diagnostic_protocol.py": "87098c16223d7f457be735b5011505a1fd6777d9",
+        "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md": "3cdafd1d24aa5f912d1cb5816c543257def6528e"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -282,32 +290,39 @@
       "requirement": "ZARC shall enable an independent evidence recipient to verify the identity, origin, integrity and declared scope of a supplier evidence package, including the supplier's competence and independence claims.",
       "acceptance_criteria": "An independent recipient verifies a known benign package, rejects altered identity or unsupported scope, and records unavailable proprietary material without inferring compliance. The recipient's decision identifies the evidence identifier, scope and unresolved gaps.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Offline signed supplier package and separate signed recipient decision, independently pinned trust and scope, explicit competence and independence claim evidence references, unavailable proprietary items and unresolved gaps. Real organizations, competence validation, lawful access and independent H1 acceptance remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "6f588ca39ca33fa890edf74048f2201a29439715",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-006",
-        "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+        "design": "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md",
         "source_paths": [
-          "src/engineering/local_exchange/recipient_review.py"
+          "src/engineering/local_exchange/recipient_review.py",
+          "src/engineering/local_exchange/supplier_evidence_review.py"
         ],
         "test_paths": [
-          "tests/local_exchange/test_recipient_review.py"
+          "tests/local_exchange/test_recipient_review.py",
+          "tests/local_exchange/test_supplier_evidence_review.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Synthetic recipient review checks externally supplied digest pins, recipient/source scope, declared comparisons and disclosure boundaries. Actual supplier origin, competence and independence, lawful proprietary access and independent recipient decision remain open.",
+        "scope": "Offline signed supplier package and separate signed recipient decision, independently pinned trust and scope, explicit competence and independence claim evidence references, unavailable proprietary items and unresolved gaps. Real organizations, competence validation, lawful access and independent H1 acceptance remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_change_refused_by_expected_pin",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
           "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_resealed_but_source_inconsistent_value_refused",
-          "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused"
+          "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused",
+          "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_verified_scope_and_independent_hold",
+          "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_wrong_scope_origin_and_altered_content"
         ]
       },
       "reviewed_files": {
         "docs/design/local-engineering/candidate-exchange-contract.md": "86c94e9b0c14f8c1cf5f88447baa66d2699ebf85",
         "src/engineering/local_exchange/recipient_review.py": "9e7b916d00e3a7dfa02cfb99a0a4acb2de726195",
-        "tests/local_exchange/test_recipient_review.py": "d3c9156132148071508784a7cd14a5ad5fc4392a"
+        "tests/local_exchange/test_recipient_review.py": "d3c9156132148071508784a7cd14a5ad5fc4392a",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "fe039fbe8cf7be74d452c944bcd05ff9a4125000",
+        "tests/local_exchange/test_supplier_evidence_review.py": "ca93f74f60aaafd066941ff3e95178dcb5ed4ac1",
+        "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md": "324afdac3048499370c37f80e092fdfedcfc0baa"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -330,30 +345,37 @@
       "requirement": "Supplier deliverables shall support explicit licensing boundaries, isolation of proprietary application components and customer-specific configuration without mandatory core forks.",
       "acceptance_criteria": "For H1 demonstrate one authorized supplier evidence exchange, named IP and license boundaries, no disclosure outside approved scope, and trace to recipient decision. For a multi-customer deployment claim, separately build two controlled variants from common core without cross-customer data. Customer contractual acceptance uses the selected ZARC-SUP-017 allocation.",
       "disposition": "PARTIAL",
-      "finding": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "d4c1af1ab931f62491ac591a1bde0b77fb3cdabf",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-011",
-        "design": "docs/design/local-engineering/DD-002-detailed-software-design.md",
+        "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
         "source_paths": [
-          "src/engineering/local_exchange/permissions.py"
+          "src/engineering/local_exchange/permissions.py",
+          "src/engineering/local_exchange/customer_builds.py"
         ],
         "test_paths": [
-          "tests/local_exchange/test_impact_trace_permissions.py"
+          "tests/local_exchange/test_impact_trace_permissions.py",
+          "tests/local_exchange/test_customer_builds.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Local synthetic role/sensitivity filtering denies restricted fact values and records denial reasons. Named contractual IP and licensing boundaries, independent recipient decision and common-core multi-customer build verification remain open.",
+        "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
-          "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
+          "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes",
+          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
+          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
         ]
       },
       "reviewed_files": {
         "docs/design/local-engineering/DD-002-detailed-software-design.md": "9944b103149cded99cad70cfa06e7a35429f706a",
         "src/engineering/local_exchange/permissions.py": "9d29738752ed91aa48fbc38201efdbef9b26f35a",
-        "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f"
+        "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f",
+        "src/engineering/local_exchange/customer_builds.py": "9c21e3f8a3ea4ea9fee2457caa3821cc632bc9a8",
+        "tests/local_exchange/test_customer_builds.py": "4180a8aa7ba8703401c093f70cf34b9f0b235320",
+        "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md": "d45acfd8741ee7ffc2572927b2710ce4baaf812e"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -423,29 +445,37 @@
       "requirement": "ZARC shall identify diagnostic records by source, epoch, monotonic timestamp, quality, schema version, allocated correlation ID and build/configuration identity.",
       "acceptance_criteria": "Golden records validate fields and correlation across a benign multi-service scenario; missing clock synchronization explicit; protected data excluded. Distributed correlation follows ZARC-CON-032.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
+      "review_method": "AI-assisted candidate source and regression test inspection; targeted tests and full checkout CI not yet executed at this revision; independent approval and acceptance not recorded.",
+      "reviewed_base": "9787d06bb998f8cc8385927f41ee2a2820d4c304",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-008",
-        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
         "source_paths": [
-          "src/engineering/simulation/diagnostic_session.py"
+          "src/engineering/simulation/diagnostic_session.py",
+          "src/engineering/simulation/diagnostic_identity.py"
         ],
         "test_paths": [
-          "tests/simulation/test_diagnostic_session.py"
+          "tests/simulation/test_diagnostic_session.py",
+          "tests/simulation/test_diagnostic_identity.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Synthetic recorded diagnostic observations carry source, schema, capture-scoped epoch, quality, configuration and capture digests, local timestamp and correlation ID. Clock synchronization and build identity explicitly unavailable; historical rejection marker lacks timestamp. Complete multi-service identity/correlation and protected-data review remain open.",
+        "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
-          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals"
+          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused",
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
-        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
+        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
+        "src/engineering/simulation/diagnostic_identity.py": "2ac6f683dabaa1850097e5cf2162167490ce0b2f",
+        "tests/simulation/test_diagnostic_identity.py": "e279c6cb31a9e550ccf55be40dc6f96c22ce160e",
+        "docs/design/engineering-services/svc-008-diagnostic-record-identity.md": "1d4882c7203c67221da9ebc83c9c06b14c669734"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -468,30 +498,37 @@
       "requirement": "ZARC shall expose authorized observation descriptors or explicit visibility limits for each admitted system object through selected local or host engineering views. Visibility shall be bounded, provenance-bearing and denied by default where authorization is absent.",
       "acceptance_criteria": "Reconcile every allocated component, service, resource, interface and deployment unit to the catalog; verify state, validity and access classification. Missing or protected detail is explicit, never healthy by default. The minimal local view requires no network or cloud; the report identifies the profile and authorization basis.",
       "disposition": "PARTIAL",
-      "finding": "Read-only local recorded diagnostic view limits observations by declared principal/role and marks live and health data unavailable or unknown. Full system object catalog, approved authorization and all resource/interface/deployment visibility limits remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "2228069c0f870a9227bb3bd77454fd53fe1bed84",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-028",
-        "design": "docs/architecture/5.0.0/06-software-design.md",
+        "design": "docs/design/engineering-services/svc-028-system-observation-catalog.md",
         "source_paths": [
-          "src/engineering/simulation/diagnostic_session.py"
+          "src/engineering/simulation/diagnostic_session.py",
+          "src/engineering/services/observation_catalog.py"
         ],
         "test_paths": [
-          "tests/simulation/test_diagnostic_session.py"
+          "tests/simulation/test_diagnostic_session.py",
+          "tests/engineering_services/test_observation_catalog.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Read-only local recorded diagnostic view limits observations by declared principal/role and marks live and health data unavailable or unknown. Full system object catalog, approved authorization and all resource/interface/deployment visibility limits remain open.",
+        "scope": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
-          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance"
+          "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
+          "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_all_allocations_and_protection",
+          "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
         "src/engineering/simulation/diagnostic_session.py": "628f1217117c03d66314af25df549e794aeed750",
-        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4"
+        "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
+        "src/engineering/services/observation_catalog.py": "a5446041c95204761ba995340650542b69484a58",
+        "tests/engineering_services/test_observation_catalog.py": "e55d8cc7e5ed28a841baa819272092c90b4b09f4",
+        "docs/design/engineering-services/svc-028-system-observation-catalog.md": "31bf585375850a0824df28565f9d591aa3708887"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -615,30 +652,37 @@
       "requirement": "ZARC shall distinguish installation completion from approved post-activation health and compatibility acceptance for each selected deployment unit.",
       "acceptance_criteria": "Use approved benign update fixture; show installed but not accepted, accepted and failed health states with exact identities and authorized recovery disposition.",
       "disposition": "PARTIAL",
-      "finding": "Isolated virtual image lifecycle distinguishes staging, trial, commit and rollback using supplied health outcome and revision identity; acceptance remains NOT RUN. Separate approved post-activation health/compatibility decisions per deployment unit, durable recovery and actual authority remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Selected host deployment-unit decision store distinguishes installed health-pending state, signed health/compatibility acceptance, failed or blocked state, and separately authorized observed recovery. Physical activation, actual health collectors, independent approval and storage qualification remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "92ec6335cfbf7d75a26925e9a4c567698f129d94",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-033",
-        "design": "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md",
+        "design": "docs/design/engineering-services/eng-033-post-activation-health-decision.md",
         "source_paths": [
-          "src/engineering/platform/update_review.py"
+          "src/engineering/platform/update_review.py",
+          "src/engineering/services/post_activation_health.py"
         ],
         "test_paths": [
-          "tests/platform/test_update_review.py"
+          "tests/platform/test_update_review.py",
+          "tests/engineering_services/test_post_activation_health.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Isolated virtual image lifecycle distinguishes staging, trial, commit and rollback using supplied health outcome and revision identity; acceptance remains NOT RUN. Separate approved post-activation health/compatibility decisions per deployment unit, durable recovery and actual authority remain open.",
+        "scope": "Selected host deployment-unit decision store distinguishes installed health-pending state, signed health/compatibility acceptance, failed or blocked state, and separately authorized observed recovery. Physical activation, actual health collectors, independent approval and storage qualification remain open.",
         "unit_test_ids": [
           "tests.platform.test_update_review.UpdateReviewTests.test_integrity_scope",
           "tests.platform.test_update_review.UpdateReviewTests.test_trial_and_rollback",
-          "tests.platform.test_update_review.UpdateReviewTests.test_interruption_and_order"
+          "tests.platform.test_update_review.UpdateReviewTests.test_interruption_and_order",
+          "tests.engineering_services.test_post_activation_health.PostActivationHealthTests.test_installed_is_not_accepted_and_restart",
+          "tests.engineering_services.test_post_activation_health.PostActivationHealthTests.test_failed_health_and_authorized_recovery"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
         "src/engineering/platform/update_review.py": "60eeb270758818f37f1740e1432f186ca47b1563",
-        "tests/platform/test_update_review.py": "eba4a4ec6823d56a0a5034a61441ffc7bb952cff"
+        "tests/platform/test_update_review.py": "eba4a4ec6823d56a0a5034a61441ffc7bb952cff",
+        "src/engineering/services/post_activation_health.py": "f3597b0f9669aca1b35fd6834749cc0376dc2994",
+        "tests/engineering_services/test_post_activation_health.py": "1ca18252dc96abffb2878ea5c3467e666ac7641c",
+        "docs/design/engineering-services/eng-033-post-activation-health-decision.md": "3710f954ff950414733b1032f3e81dab179b2389"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -661,29 +705,38 @@
       "requirement": "Every model artifact shall carry immutable identity, input/output schema, preprocessing version, supported precision, runtime compatibility and provenance.",
       "acceptance_criteria": "Model admission fixtures accept matched artifact and reject wrong shape, version, digest and unsupported operation.",
       "disposition": "PARTIAL",
-      "finding": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
+      "review_method": "AI-assisted candidate source and regression test inspection; targeted tests and full checkout CI not yet executed at this revision; independent approval and acceptance not recorded.",
+      "reviewed_base": "a0b74aab2a2db7d2738b37ee3e542fe68cafbb27",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-056",
-        "design": "docs/architecture/5.0.0/15-ai.md",
+        "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
         "source_paths": [
-          "src/engineering/platform/virtual_mobility.py"
+          "src/engineering/platform/virtual_mobility.py",
+          "src/engineering/platform/model_admission.py"
         ],
         "test_paths": [
-          "tests/platform/test_virtual_mobility.py"
+          "tests/platform/test_virtual_mobility.py",
+          "tests/platform/test_model_admission.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Bounded declarative linear-model evaluation records model and sample digests, model version and rejects unsupported shape and numeric inputs. Full artifact identity admission against independent expected pins, input/output schema, preprocessing, precision, runtime compatibility and provenance remain open.",
+        "scope": "Selected declarative linear fixture admission, with externally pinned manifest, artifact digest, explicit input/output schemas, preprocessing, precision, runtime and provenance. Independent model supplier authorization, broader executable model formats and deployment approval remain open.",
         "unit_test_ids": [
           "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_evaluation",
-          "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals"
+          "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact",
+          "tests.platform.test_model_admission.ModelAdmissionTests.test_schema_aliases_and_unimplemented_preprocessing"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
         "src/engineering/platform/virtual_mobility.py": "d54b41f30d6f43adcdbb22790c9f0dd59f098de0",
-        "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0"
+        "tests/platform/test_virtual_mobility.py": "608b9d10856aed31081fa44dc1bee37259d63fd0",
+        "src/engineering/platform/model_admission.py": "244d3864ac9ec725ecce116e493a5ffae028f551",
+        "tests/platform/test_model_admission.py": "a58e94d7bd1dd83a02c3cbad4d8135515263798f",
+        "docs/design/engineering-services/adopt-056-model-admission-provenance.md": "6a1969e4739236dca1b9b86515362754a49dd820"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1819,24 +1872,28 @@
       "requirement": "Before activation, update admission shall verify authenticity, artifact identity, target hardware, configuration and dependent deployment-unit compatibility. Every selected update configuration shall declare its trust anchor, signing authority, key custody and revocation path. Verified boot remains a separately selected control, but admission of an unsigned or unattributed artifact is not permitted.",
       "acceptance_criteria": "Approved test artifacts cover valid and incompatible image/component/configuration combinations; unapproved authenticity, hardware, dependency or eligibility causes refusal. A configuration without a declared trust anchor, key custodian and revocation path is refused at approval. Physical trust and recovery follow ZARC-ASR-026 and ZARC-ASR-007 where selected.",
       "disposition": "PARTIAL",
-      "finding": "admit verifies a detached Ed25519 signature through OpenSSL against the externally pinned public-key digest before parsing metadata and staging. It checks exact target, configuration, artifact digest and counter; compatibility and maintenance authority are caller booleans. The signed update test rejects wrong target/configuration, altered artifact and false compatibility/authorization. No production trust custodian, revocation path, dependent-unit compatibility evaluation, actual hardware identification or approved key policy.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "4c776795c9734187311c2b6d9b8c4363fc3da9ac",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-006",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-006-update-admission-dependencies.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
           "src/engineering/services/trust.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/update_admission.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_update_admission.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
+          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals"
         ]
       },
       "reviewed_files": {
@@ -1844,7 +1901,10 @@
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/trust.py": "710715007fec09c8a40a87f47558d0cdae48d54d",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/update_admission.py": "9feadc1a5292e83843557d7f476452ebfe9c4903",
+        "tests/engineering_services/test_update_admission.py": "fc200f2ad2d701e8068ee2d0b82e612b529c40d1",
+        "docs/design/engineering-services/asr-006-update-admission-dependencies.md": "bbebad9cb49aa4079630eba1cc5af4070c68c651"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1867,30 +1927,37 @@
       "requirement": "ZARC shall validate recovery for each admitted deployment-unit and storage/activation configuration, including flash and boot behavior when firmware activation applies.",
       "acceptance_criteria": "Interrupt approved activation at each allocated durable state boundary and restart the admitted configuration. Verify an approved compatible artifact, recoverable state or explicitly allocated unavailable disposition with actual identity reported; use physical flash/boot evidence when firmware activation is selected. State-schema compatibility follows ZARC-ASR-030; model-specific recovery follows ZARC-ADOPT-062.",
       "disposition": "PARTIAL",
-      "finding": "The immutable deployment model distinguishes STAGED, HEALTH_PENDING, READY and RECOVERY_BLOCKED; health failure with prior digest returns previous accepted image identity and counter. The signed update fixture exercises logical rollback. No durable state store, storage/activation configuration inventory, interruption at durable boundaries, reboot or flash/boot recovery verification.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "94a6d5cbd3d63701db61908731765cc565ae4171",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-007",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-007-durable-update-recovery.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/deployment_journal.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_deployment_journal.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_restart_at_each_boundary",
+          "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_stale_transition_and_blocked_recovery"
         ]
       },
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/deployment_journal.py": "95cdcced2406f6ec6248574eff64aa4f76bc58d8",
+        "tests/engineering_services/test_deployment_journal.py": "967ffe3d0ba217bfbc2a9cdc1ee714424ca4cea4",
+        "docs/design/engineering-services/asr-007-durable-update-recovery.md": "cb663ecab8e658ea04787a9b920f7af521f4c2d1"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1913,30 +1980,37 @@
       "requirement": "For each admitted update artifact, update policy shall distinguish artifact release version, compatibility version and applicable anti-rollback security epoch; recovery authorization is governed by ZARC-TEC-004.",
       "acceptance_criteria": "For each admitted artifact class, review independent release, interface/state compatibility and security-epoch fields and exercise compatible activation, incompatible target, policy-refused rollback and authorized recovery with approved test artifacts. An inapplicable security epoch requires approved rationale. Physical trust-chain evidence follows ZARC-ASR-026 where selected.",
       "disposition": "PARTIAL",
-      "finding": "Metadata uses one bounded integer counter and exact target/configuration/artifact digest; stage refuses a counter not greater than active_counter. Recovery retains the previous accepted counter when the candidate was never accepted. The linked test exercises scope refusal and logical recovery but not a distinct security epoch, release and interface/state compatibility version, or a separately authorized rollback/recovery policy.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Independent version dimensions and digest-pinned policy for selected artifact classes. Separately signed exact-scope recovery authorization with time validity and monotonic security floor; no physical rollback or production authority.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "a01e2f0e49a1be721e950351ee8e89a1b50ca342",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-017",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-017-update-version-policy.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/update_versions.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_update_versions.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Independent version dimensions and digest-pinned policy for selected artifact classes. Separately signed exact-scope recovery authorization with time validity and monotonic security floor; no physical rollback or production authority.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_update_versions.UpdateVersionTests.test_upgrade_and_incompatibility",
+          "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery"
         ]
       },
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/update_versions.py": "37ddcdc6e882c88a6d49422336dd38127b67b485",
+        "tests/engineering_services/test_update_versions.py": "3b0b4c0496ac1df60ef048a7aed20850667484f7",
+        "docs/design/engineering-services/asr-017-update-version-policy.md": "bb1ad3e856560d96f19b9078d6733e8d58e32e07"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1959,12 +2033,12 @@
       "requirement": "Applicable vehicle signals shall use versioned COVESA VSS mappings with stable identifiers and declared schema-evolution compatibility.",
       "acceptance_criteria": "Golden mappings preserve units, quality and authority; old/new schema fixtures explicitly report unsupported fields and refuse incompatible mappings without silent reinterpretation.",
       "disposition": "PARTIAL",
-      "finding": "project maps the body fixture boolean to one named VSS 5.0 actuator path, labels it simulated command and denies reverse authority. verify_vss checks catalog type/datatype and both boolean values; observation_records carries source, capture, device-local time and historical freshness. VehicleSceneTests checks recorded values and no reverse authority. No old/new schema pair, mapping version evolution policy, general units/quality inventory or actual physical signal evidence.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
+      "review_method": "AI-assisted changed-source and test inspection on the candidate branch; full checkout execution not repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "8051999bd8e1b85e00e066ca0de9f82a079381d5",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-019",
-        "design": "simulation/providers/README.md",
+        "design": "docs/design/engineering-services/adopt-019-vss-mapping-evolution.md",
         "source_paths": [
           "src/engineering/simulation/vss.py",
           "simulation/providers/verify_vss.py",
@@ -1972,12 +2046,19 @@
         ],
         "test_paths": [
           "simulation/providers/verify_vss.py",
-          "tests/simulation/test_vehicle_scene.py"
+          "tests/simulation/test_vehicle_scene.py",
+          "tests/simulation/test_vss_mapping.py"
         ],
         "workflow": ".github/workflows/verify-simulator-readiness.yml",
-        "scope": "Pinned VSS boolean command mapping and read-only synthetic projection. Complete units, quality, authority and old/new schema compatibility remain open.",
+        "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
         "unit_test_ids": [
-          "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations"
+          "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_selected_golden_projection",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_compatible_extension_and_unsupported_old_field",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_refuse_removal_and_semantic_reinterpretation",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_units_and_bounds_and_revision_refusals",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_catalog_type_unit_and_path",
+          "tests.simulation.test_vss_mapping.VssMappingTests.test_unit_change_is_incompatible"
         ],
         "workflow_test_refs": [
           {
@@ -1985,15 +2066,22 @@
             "test_path": "simulation/providers/verify_vss.py",
             "selector": "if node[\"type\"]!=\"actuator\" or node[\"datatype\"]!=\"boolean\":",
             "scope": "Pinned catalog identifier and datatype check for one selected signal"
+          },
+          {
+            "job": "vss",
+            "test_path": "simulation/providers/verify_vss.py",
+            "selector": "verify_catalog_mapping(VSS_5_MAPPING, catalog)",
+            "scope": "Selected catalog path, kind, datatype and unit validation"
           }
         ]
       },
       "reviewed_files": {
-        "simulation/providers/README.md": "8247d81e2b49f16a3e40c36df9f1e625f6fabafd",
-        "src/engineering/simulation/vss.py": "bea464931920d4ddb2d8dd66db4e3836be465ae5",
-        "simulation/providers/verify_vss.py": "904ce2dcbc66ae7bd6c76c9416204cfef4ee7403",
-        "src/engineering/simulation/vehicle_scene.py": "ca8c604ad0473f600a844815861548f29f24db23",
-        "tests/simulation/test_vehicle_scene.py": "2757a0a2910fe791f532e39179f68e854c26d32a"
+        "docs/design/engineering-services/adopt-019-vss-mapping-evolution.md": "e8ecba7eb6ae634a153fab4f60e9e411d9db86be",
+        "src/engineering/simulation/vss.py": "f85231163cf50af85041f32c28f48f6084de5fdb",
+        "simulation/providers/verify_vss.py": "f7969e7ad9829f70fb1554ceceeb2b644d85ca33",
+        "src/engineering/simulation/vehicle_scene.py": "4cc835f91eef5c24959f0ec03c7457d0bf43ba33",
+        "tests/simulation/test_vehicle_scene.py": "407ba320d9b962eb2fd2b1ef57a0804c84629bf6",
+        "tests/simulation/test_vss_mapping.py": "2d23ed5c3640dafac2eafbe404a860a2c7237c1b"
       },
       "reviewed_allocation": {
         "kind": "requirement",
