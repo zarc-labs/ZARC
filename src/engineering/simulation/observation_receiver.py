@@ -47,6 +47,10 @@ class Clock:
     sync_epoch: int
     offset: int
     uncertainty: int
+    # None/zero defaults retain the exact logical-time fixture contract.
+    producer_anchor: int | None = None
+    receiver_valid_until: int | None = None
+    drift_ppm: int = 0
 
     def __post_init__(self):
         _id(self.producer_clock)
@@ -55,6 +59,17 @@ class Clock:
         if type(self.offset) is not int or not -wire.U32 <= self.offset <= wire.U32:
             raise ReceiverError("OFFSET")
         _uint(self.uncertainty)
+        _uint(self.drift_ppm, 1000000)
+        if (self.producer_anchor is None) != (self.receiver_valid_until is None):
+            raise ReceiverError("CLOCK_VALIDITY")
+        if self.producer_anchor is None:
+            if self.drift_ppm:
+                raise ReceiverError("CLOCK_VALIDITY")
+        else:
+            _uint(self.producer_anchor)
+            _uint(self.receiver_valid_until, 2**63 - 1)
+            if self.receiver_valid_until < self.producer_anchor + self.offset + self.uncertainty:
+                raise ReceiverError("CLOCK_VALIDITY")
 
 
 @dataclass
@@ -100,6 +115,8 @@ class Receiver:
     def _check_clock(self, state, clock):
         if type(clock) is not Clock or clock.producer_clock != state.route.producer_clock or clock.receiver_clock != self._clock_id:
             raise ReceiverError("CLOCK_IDENTITY")
+        if clock.receiver_valid_until is not None and self._now > clock.receiver_valid_until:
+            raise ReceiverError("CLOCK_EXPIRED")
         if clock.sync_epoch <= state.sync_epoch:
             raise ReceiverError("SYNC_EPOCH")
 
@@ -175,12 +192,22 @@ class Receiver:
         state.last = record
         state.needs_snapshot = False
         state.conflict_generation = None
-        state.arrival_age = None if state.clock is None else self._age(state, record)
+        state.arrival_age = self._age(state, record)
         return "ACCEPTED"
 
     def _age(self, state, record):
-        age = self._now - record["tick"] - state.clock.offset
-        return age - state.clock.uncertainty, age + state.clock.uncertainty
+        clock = state.clock
+        if clock is None or (clock.receiver_valid_until is not None and self._now > clock.receiver_valid_until):
+            return None
+        uncertainty = clock.uncertainty
+        if clock.producer_anchor is not None:
+            if record["tick"] < clock.producer_anchor:
+                return None
+            distance = record["tick"] - clock.producer_anchor
+            # Round outward, never underestimate the declared drift bound.
+            uncertainty += (distance * clock.drift_ppm + 999999) // 1000000
+        age = self._now - record["tick"] - clock.offset
+        return age - uncertainty, age + uncertainty
 
     def view(self, link):
         state = self._link(link)
@@ -189,19 +216,23 @@ class Receiver:
                   "epoch": state.epoch, "generation": None if record is None else record["generation"],
                   "producer_clock": state.route.producer_clock, "receiver_clock": self._clock_id,
                   "sync_epoch": None if state.clock is None else state.clock.sync_epoch,
+                  "clock_valid_until": None if state.clock is None else state.clock.receiver_valid_until,
+                  "clock_drift_ppm": None if state.clock is None else state.clock.drift_ppm,
                   "arrival_age_interval": state.arrival_age, "age_interval": None, "quality": None if record is None else record["quality"], "value": None}
         if not state.opened:
             status = "LINK_DOWN"
         elif state.clock is None:
             status = "UNSYNCHRONIZED"
+        elif state.clock.receiver_valid_until is not None and self._now > state.clock.receiver_valid_until:
+            status = "UNSYNCHRONIZED"
         elif state.needs_snapshot or record is None:
             status = "SNAPSHOT_REQUIRED"
         else:
-            low, high = self._age(state, record)
-            result["age_interval"] = (low, high)
-            if low < 0 or state.arrival_age is None or state.arrival_age[0] < 0:
+            interval = self._age(state, record)
+            result["age_interval"] = interval
+            if interval is None or interval[0] < 0 or state.arrival_age is None or state.arrival_age[0] < 0:
                 status = "TIME_UNCERTAIN"
-            elif high > state.route.max_age:
+            elif interval[1] > state.route.max_age:
                 status = "STALE"
             elif record["quality"] != 1:
                 status = "UNKNOWN_QUALITY" if record["quality"] == 0 else "INVALID_QUALITY"
