@@ -33,6 +33,34 @@ static int work_buffer_test(void)
     CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_OK && again.slot == 1);
     CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL);
     CHECK(zarc_buffer_acquire(NULL,&again,&ptr) == ZARC_INVALID);
+
+    /* A request to cancel is not a terminal result or measured feedback. */
+    struct zarc_work_buffer_pool q = {0};
+    struct zarc_buffer_ticket first = {0}, next = {0};
+    struct zarc_buffer_completion result = {{99,3}, ZARC_WORK_OUTCOME_UNKNOWN, false};
+    CHECK(zarc_buffer_acquire(&q,&first,&ptr) == ZARC_OK);
+    CHECK(zarc_buffer_ack_outcome(&q,first,ZARC_WORK_COMPLETED,&result) == ZARC_CONFLICT);
+    CHECK(result.ticket.generation == 99);
+    CHECK(zarc_buffer_submit(&q,first) == ZARC_OK);
+    CHECK(zarc_buffer_ack_outcome(&q,first,ZARC_WORK_CANCELLED,&result) == ZARC_CONFLICT);
+    CHECK(q.slots[first.slot].state == ZARC_BUFFER_PENDING && result.ticket.generation == 99);
+    CHECK(zarc_buffer_cancel(&q,first) == ZARC_OK);
+    CHECK(q.slots[first.slot].state == ZARC_BUFFER_CANCEL_PENDING && result.ticket.generation == 99);
+    CHECK(zarc_buffer_ack_outcome(&q,first,ZARC_WORK_COMPLETED,&result) == ZARC_OK);
+    CHECK(result.outcome == ZARC_WORK_COMPLETED && result.cancellation_requested);
+    CHECK(zarc_buffer_acquire(&q,&next,&ptr) == ZARC_OK);
+    CHECK(zarc_buffer_submit(&q,next) == ZARC_OK);
+    CHECK(zarc_buffer_ack_outcome(&q,first,ZARC_WORK_CANCELLED,&result) == ZARC_UNKNOWN);
+    CHECK(result.ticket.generation == first.generation && q.slots[next.slot].state == ZARC_BUFFER_PENDING);
+    CHECK(zarc_buffer_cancel(&q,next) == ZARC_OK);
+    CHECK(zarc_buffer_ack_outcome(&q,next,ZARC_WORK_CANCELLED,&result) == ZARC_OK);
+    CHECK(result.outcome == ZARC_WORK_CANCELLED && result.cancellation_requested);
+    CHECK(zarc_buffer_acquire(&q,&next,&ptr) == ZARC_OK);
+    CHECK(zarc_buffer_submit(&q,next) == ZARC_OK);
+    CHECK(zarc_buffer_ack_outcome(&q,next,(enum zarc_buffer_outcome)99,&result) == ZARC_INVALID);
+    CHECK(result.outcome == ZARC_WORK_CANCELLED && q.slots[next.slot].state == ZARC_BUFFER_PENDING);
+    CHECK(zarc_buffer_ack_outcome(&q,next,ZARC_WORK_OUTCOME_UNKNOWN,&result) == ZARC_OK);
+    CHECK(result.outcome == ZARC_WORK_OUTCOME_UNKNOWN && !result.cancellation_requested);
     return 0;
 }
 #endif
