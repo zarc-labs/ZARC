@@ -161,3 +161,18 @@ remains unchanged. The Twister fixture exercises nominal and saturation
 instances separately and checks detectable bypass invalidation. It is
 virtual evidence only. Physical queue selection, all-route coverage,
 mutex overhead, workload and actual nominal campaign remain open.
+
+## Native indicator sampling
+
+The dedicated observation-thread sampler uses a fixed allocation table and
+fixed record ring. Per-metric IDs bind domain, owner, unit, source and
+sampling interval to reviewed composition. Delayed polls count missing slots;
+they never fabricate catch-up samples. Retention overflow drops the new
+record and counts the loss. Invalid/unavailable readings retain explicit
+reasons, not a valid zero. Native probes expose stack high-water bytes,
+slab peak blocks, thread execution cycles, task completion count and health
+fault bits. CPU cycles are not utilization. The target must select native
+features and unit conversions, schedule the separate observation owner,
+provide admitted bounded drivers for remaining domains, and allocate
+observation overhead and export resources. The virtual tests are not
+physical correlation evidence. A valid snapshot does not imply health.
