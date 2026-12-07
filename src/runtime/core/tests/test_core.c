@@ -42,6 +42,7 @@ static int invoke_test(void)
 #include "test_numeric.h"
 #include "test_work_buffer.h"
 #include "test_trigger_observation.h"
+#include "test_dma_ownership.h"
 /* Preserve #425: independent invocation owners and admitted-copy execution. */
 struct copy_fixture {
     struct zarc_invocation *owner;
@@ -167,6 +168,7 @@ int zarc_core_test(void)
     CHECK(numeric_test()==0);
     CHECK(work_buffer_test()==0);
     CHECK(trigger_observation_test()==0);
+    CHECK(dma_ownership_test()==0);
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
