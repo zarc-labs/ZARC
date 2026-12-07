@@ -7,3 +7,5 @@ Candidate scope: TLS 1.3 provider context for selected host transport, certifica
 Technical reference: https://docs.python.org/3/library/ssl.html
 
 Evidence: candidate software only; acceptance NOT RUN. Run `PYTHONPATH=src python -m unittest discover -s tests/simulation -p 'test_tls_protection.py'`. No approved edition, independent hardware or safety claim.
+
+Native test additionally generates temporary fixture-only CA and distinct leaf certificates, exercises mutual TLS on private socket pairs, and rejects hostname mismatch and absent client certificate. No keys are committed; the test does not constitute independent-peer or production certificate lifecycle evidence.
