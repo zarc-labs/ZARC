@@ -127,7 +127,7 @@ static int dispatch_rollback(void)
 {
     struct fixture f={0};
     CHECK(setup(&f)==0 && zarc_native_start(&f.rt)==ZARC_OK);
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.producer="provider"};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=1,.producer="provider"};
     uint8_t wire[72]; size_t n=0; f.now=10;
     CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     CHECK(zarc_native_dispatch(&f.rt,1,3,0,wire,n)==ZARC_OK && f.effects==1);

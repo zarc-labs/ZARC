@@ -96,6 +96,9 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     if (prev==UINT32_MAX || o.generation!=prev+1 || (pending && o.tick<last_tick)) {
         invalidate(q,s,o.generation); return reject(q,ZARC_UNKNOWN);
     }
+    if (o.quality!=1) {
+        invalidate(q,s,o.generation); return reject(q,ZARC_UNAVAILABLE);
+    }
     const uint32_t now=r->clock_ms(r->platform);
     if (o.tick>now) return reject(q,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) { count(&q->expired); invalidate(q,s,o.generation); return reject(q,ZARC_EXPIRED); }

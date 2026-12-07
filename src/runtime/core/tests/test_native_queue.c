@@ -26,12 +26,15 @@ static void add(struct fixture *f,struct actor *a,const char *name,unsigned depe
     strcpy(d.producer,name); if (dependency) { d.dependency_count=1; d.dependencies[0]=dependency; }
     assert(zarc_native_register(&f->app,&d)==ZARC_OK);
 }
-static enum zarc_result send(struct fixture *f,unsigned source,unsigned dest,unsigned gen,unsigned tick,unsigned val,bool snapshot) {
-    struct zarc_native_observation o={.version=1,.epoch=f->app.epoch,.generation=gen,.tick=tick,.value=(int32_t)val};
+static enum zarc_result send_quality(struct fixture *f,unsigned source,unsigned dest,unsigned gen,unsigned tick,unsigned val,unsigned quality,bool snapshot) {
+    struct zarc_native_observation o={.version=1,.epoch=f->app.epoch,.generation=gen,.tick=tick,.value=(int32_t)val,.quality=quality};
     strcpy(o.producer,source==1?"one":"four");
     uint8_t wire[72]; size_t n=0; assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     return snapshot?zarc_native_queue_snapshot(&f->q,source,dest,(uint8_t)(source-1),wire,n):
         zarc_native_enqueue(&f->q,source,dest,(uint8_t)(source-1),wire,n);
+}
+static enum zarc_result send(struct fixture *f,unsigned source,unsigned dest,unsigned gen,unsigned tick,unsigned val,bool snapshot) {
+    return send_quality(f,source,dest,gen,tick,val,1,snapshot);
 }
 static const struct zarc_native_transition_limits limits[]={
     {1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10},{5,10,10,10,10}
@@ -52,7 +55,20 @@ static void setup(struct fixture *f,struct actor *a) {
     assert(zarc_native_queue_init(&f->q,&f->app,3,2,&policy,&f->report)==ZARC_OK);
     assert(zarc_native_start_checked(&f->app,&policy,&f->report)==ZARC_OK);
 }
+static void test_unavailable_quality(void) {
+    struct fixture f; struct actor a[5]; setup(&f,a);
+    assert(send(&f,1,2,1,10,11,false)==ZARC_OK);
+    assert(send_quality(&f,1,2,2,10,12,0,false)==ZARC_UNAVAILABLE);
+    assert(!f.q.count && f.q.cancelled==1 && !f.n);
+    assert(send_quality(&f,1,2,2,10,12,2,true)==ZARC_UNAVAILABLE && !f.n);
+    assert(send(&f,1,2,2,10,12,false)==ZARC_UNKNOWN && !f.n);
+    assert(send(&f,1,2,2,10,12,true)==ZARC_OK && f.n==1 && f.events[0]==12);
+    assert(send_quality(&f,1,2,3,10,13,2,false)==ZARC_UNAVAILABLE && f.n==1);
+    assert(send(&f,1,2,3,10,13,true)==ZARC_OK && f.n==2 && f.events[1]==13);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
+}
 int zarc_native_queue_test(void) {
+    test_unavailable_quality();
     struct fixture f; struct actor a[5]; setup(&f,a);
     assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==4 && f.log[4]==5);
     assert(send(&f,4,5,1,10,41,false)==ZARC_OK);

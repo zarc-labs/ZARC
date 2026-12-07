@@ -300,6 +300,10 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     if (o.epoch!=r->epoch || !o.generation ||
         (snapshot ? o.generation<r->generation[s] :
          (r->generation[s]==UINT32_MAX || o.generation!=r->generation[s]+1))) return reject(r,ZARC_UNKNOWN);
+    /* The selected typed-observation contract assigns 0=unknown,
+     * 1=available, 2=invalid. Only an available measurement may invoke
+     * an operational callback or acquire its mediated resource authority. */
+    if (o.quality!=1) return reject(r,ZARC_UNAVAILABLE);
     uint32_t now=r->clock_ms(r->platform);
     if (o.tick>now) return reject(r,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) return reject(r,ZARC_EXPIRED);

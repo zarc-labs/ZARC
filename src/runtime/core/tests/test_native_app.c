@@ -96,7 +96,7 @@ static enum zarc_state checked_state(struct checked_fixture *f,uint32_t id) {
 }
 static enum zarc_result checked_send(struct checked_fixture *f,uint32_t generation,
                                      const struct zarc_native_lifecycle_policy *p) {
-    struct zarc_native_observation o={.version=1,.epoch=f->rt.epoch,.generation=generation,.tick=f->clock,.value=42,.producer="source"};
+    struct zarc_native_observation o={.version=1,.epoch=f->rt.epoch,.generation=generation,.tick=f->clock,.value=42,.quality=1,.producer="source"};
     uint8_t bytes[72]; size_t n=0;
     assert(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
     return zarc_native_dispatch_checked(&f->rt,1,2,0,bytes,n,p,&f->report);
@@ -203,11 +203,21 @@ int main(void) {
     assert(zarc_native_access(&f.rt,1,1,42)==ZARC_DENIED && f.value==0);
     assert(zarc_native_pause(&f.rt,1)==ZARC_CONFLICT && zarc_native_pause(&f.rt,2)==ZARC_OK);
     assert(zarc_native_access(&f.rt,2,1,42)==ZARC_DENIED && zarc_native_resume(&f.rt,2)==ZARC_OK);
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.producer="source"};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=1,.producer="source"};
     uint8_t wire[72]; size_t n=0; f.clock=10;
     assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     assert(zarc_native_dispatch(&f.rt,1,1,0,wire,n)==ZARC_DENIED);
     assert(zarc_native_dispatch(&f.rt,2,2,1,wire,n)==ZARC_DENIED);
+    /* Unavailable quality is not an operational measurement. Neither
+     * refusal consumes the generation nor invokes the resource handler. */
+    for (uint32_t quality=0;quality<=2;quality+=2) {
+        o.quality=quality;
+        assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+        assert(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_UNAVAILABLE);
+        assert(!f.value && !f.rt.delivered && !f.rt.timing.samples);
+    }
+    o.quality=1;
+    assert(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     assert(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_OK && f.value==42 && f.rt.delivered==1);
     assert(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_UNKNOWN);
     o.generation=2; o.tick=10; f.clock=21;

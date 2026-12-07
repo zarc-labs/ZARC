@@ -22,6 +22,10 @@ candidate from Agent03's typed-observation commit `9fe947e93b3a13991dd803b46c991
 It is not a general-purpose Protobuf implementation or approved schema. Host
 peer tests compare 5,000 canonical byte sequences with real Protobuf. The
 fixture also rejects stale generation and unauthorized resource access.
+The operational dispatch accepts only quality=1 (available); quality=0
+(unknown) and quality=2 (invalid) cannot reach an operational callback.
+The owner queue invalidates the affected source on unavailable quality;
+explicit valid snapshot reconciliation is required before incremental delivery.
 
 Provision Zephyr v4.2.0, SDK 0.17.2 and actual QEMU binaries. Run:
 

@@ -57,7 +57,7 @@ int main(void) {
     CHECK(k_msgq_num_used_get(&events)==4 && k_msgq_put(&events,&item,K_NO_WAIT)!=0);
     k_msgq_purge(&events);
     struct zarc_native_observation observation={.version=1,.epoch=runtime.epoch,.generation=1,
-        .tick=k_uptime_get_32(),.value=42,.producer="source"};
+        .tick=k_uptime_get_32(),.value=42,.quality=1,.producer="source"};
     release_event.source=1; release_event.destination=2; release_event.resource=0;
     CHECK(zarc_native_observation_encode(&observation,release_event.wire,sizeof release_event.wire,&release_event.length)==ZARC_OK);
     k_timer_start(&release_timer,K_MSEC(10),K_NO_WAIT);
