@@ -28,7 +28,7 @@ class UpdateQualificationTests(unittest.TestCase):
             "revocation_path": "revocation-register",
             "role_keys": {r: sha256_bytes(self.public[r]) for r in ROLES},
             "required_checks": ["startup", "interface"],
-            "durable_boundaries": ["staged", "boot-pending"],
+            "durable_boundaries": {"staged": ["PREVIOUS"], "boot-pending": ["CANDIDATE"]},
             "max_age_seconds": 60,
         }
         self.pin = sha256_object(self.policy)
@@ -123,6 +123,12 @@ class UpdateQualificationTests(unittest.TestCase):
                 rows[role]["body"][field] = value
                 with self.assertRaises(ValueError):
                     self.verify(self.signed(rows))
+
+    def test_refuses_unallocated_unavailable_outcome(self):
+        self.rows["recovery"]["body"]["interruptions"]["staged"].update(
+            disposition="UNAVAILABLE", observed_digest=None)
+        with self.assertRaises(ValueError):
+            self.verify()
 
     def test_refuses_capture_tampering_and_unbound_review(self):
         captures = dict(self.captures)
