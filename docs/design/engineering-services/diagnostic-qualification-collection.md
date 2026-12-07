@@ -48,3 +48,17 @@ attestation. The fixture sequence allocates logical correlation but does not
 establish distributed clock synchronization or physical loss accounting.
 Physical clocks and loss remain explicitly unavailable. Aggregate capture bytes,
 allocated span count, and per-correlation source count are bounded.
+
+Selected native execution integration: an admitted per-service gate copies up
+to four event policies and is evaluated before the normal native event,
+request and mediated resource execution paths. Unselected services preserve
+their existing behavior. Lifecycle readiness is distinct from diagnostic
+function availability; the new query returns the latter. An epoch change
+invalidates all live qualification while retaining history and sticky evidence
+failures. A gated function requires fresh passing samples for every dependency.
+The test exercises actual callback refusal, no generation consumption on refusal,
+request admission, independent service execution, stale evidence and restart.
+This is a candidate benign-service path, not physical inhibition or approved
+product policy. Gate storage is caller-owned; the trusted composition/runtime
+owner must preserve its lifetime and serialize access. Limits and fail-closed
+all-pass semantics are candidate decisions requiring product approval.

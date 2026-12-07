@@ -23,12 +23,14 @@ struct zarc_native_descriptor {
     int (*event)(void *,const struct zarc_native_observation *);
 };
 struct zarc_native_route { uint32_t source,destination; uint8_t resource; };
+struct zarc_native_diagnostic_gate;
 struct zarc_native_app {
     struct zarc_runtime logical;
     struct zarc_native_descriptor app[ZARC_MAX_SERVICES];
     struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
     struct zarc_timing timing;
     struct zarc_records *records;
+    struct zarc_native_diagnostic_gate *diagnostic[ZARC_MAX_SERVICES];
     uint32_t epoch, generation[ZARC_MAX_SERVICES], active, delivered, refused;
     uint8_t count, capacity, route_count, order[ZARC_MAX_SERVICES];
     uint16_t allowed, started;
@@ -51,6 +53,9 @@ enum zarc_result zarc_native_start_timed(struct zarc_native_app *,uint32_t start
 enum zarc_result zarc_native_stop(struct zarc_native_app *);
 enum zarc_result zarc_native_pause(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_resume(struct zarc_native_app *,uint32_t);
+/* Function availability is separate from service lifecycle readiness.
+ * Evaluate using the serialized owner's current monotonic time. */
+enum zarc_result zarc_native_function_available(const struct zarc_native_app *,uint32_t service,uint32_t now);
 enum zarc_result zarc_native_access(struct zarc_native_app *,uint32_t,uint8_t,uint32_t);
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 /* Additive checked lifecycle API. Limits are caller-selected, per service;

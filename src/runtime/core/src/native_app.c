@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_app.h"
+#include "zarc/native_diagnostic_gate.h"
 #include <string.h>
 static int find(const struct zarc_native_app *r,uint32_t id)
 {
@@ -309,11 +310,98 @@ enum zarc_result zarc_native_recover_checked(struct zarc_native_app *r,uint32_t 
     if (result!=ZARC_OK) return contain(r,(uint8_t)i,&c);
     s->hardware_ready=true; s->state=ZARC_READY; r->busy=false; return ZARC_OK;
 }
+enum zarc_result zarc_native_diagnostic_bind(
+    struct zarc_native_app *r,uint32_t service,struct zarc_native_diagnostic_gate *gate,
+    const struct zarc_diag_policy *policies,size_t count,bool composition_admitted)
+{
+    if (!r || !gate || !policies || !count || count>ZARC_NATIVE_DIAG_EVENTS)
+        return ZARC_INVALID;
+    if (!composition_admitted) return ZARC_DENIED;
+    int i=find(r,service);
+    if (i<0) return ZARC_INVALID;
+    if (!r->logical.admitted || r->busy || r->running || r->started ||
+        r->epoch!=1 || r->faulted || r->diagnostic[i] || gate->bound)
+        return ZARC_CONFLICT;
+    for (size_t j=0;j<count;++j) {
+        if (!zarc_diag_policy_valid(&policies[j])) return ZARC_INVALID;
+        for (size_t k=0;k<j;++k)
+            if (policies[j].code==policies[k].code) return ZARC_CONFLICT;
+    }
+    memset(gate,0,sizeof *gate);
+    for (size_t j=0;j<count;++j) gate->policies[j]=policies[j];
+    gate->count=(uint8_t)count; gate->bound=true; r->diagnostic[i]=gate;
+    return ZARC_OK;
+}
+enum zarc_result zarc_native_function_available(const struct zarc_native_app *r,
+                                                 uint32_t service,uint32_t now)
+{
+    if (!active(r)) return ZARC_UNAVAILABLE;
+    int i=find(r,service);
+    if (i<0) return ZARC_INVALID;
+    if (r->logical.services[i].state!=ZARC_READY) return ZARC_UNAVAILABLE;
+    const struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
+    if (!g) return ZARC_OK; /* unselected profile */
+    if (!g->bound || g->epoch!=r->epoch || !g->count ||
+        g->count>ZARC_NATIVE_DIAG_EVENTS) return ZARC_DENIED;
+    for (size_t j=0;j<g->count;++j)
+        if (!zarc_diag_available(&g->events[j],&g->policies[j],now)) return ZARC_DENIED;
+    return ZARC_OK;
+}
+enum zarc_result zarc_native_diagnostic_sample(
+    struct zarc_native_app *r,uint32_t service,uint16_t code,
+    enum zarc_diag_quality quality,bool enabled,bool storage,int32_t measurement,
+    zarc_diag_evidence sink,void *ctx)
+{
+    if (!active(r)) return ZARC_UNAVAILABLE;
+    if (r->busy) return ZARC_CONFLICT;
+    int i=find(r,service);
+    if (i<0 || !sink || (quality!=ZARC_DIAG_UNKNOWN && quality!=ZARC_DIAG_PASS &&
+        quality!=ZARC_DIAG_FAIL)) return ZARC_INVALID;
+    struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
+    if (!g || !g->bound || !g->count || g->count>ZARC_NATIVE_DIAG_EVENTS)
+        return ZARC_DENIED;
+    size_t j=0;
+    while (j<g->count && g->policies[j].code!=code) ++j;
+    if (j==g->count) return ZARC_INVALID;
+    /* Epoch transition invalidates live qualification, never retained history
+     * or sticky evidence failures. A new measured sample is required per event. */
+    if (g->epoch!=r->epoch) {
+        for (size_t k=0;k<g->count;++k) {
+            struct zarc_diag_event *e=&g->events[k];
+            zarc_diag_unqualify(e);
+            e->seen=false; e->enabled=false; e->storage=false;
+            e->measured=ZARC_DIAG_UNKNOWN; e->last_ms=0;
+        }
+        g->epoch=r->epoch;
+    }
+    r->busy=true; r->active=0;
+    uint32_t now=r->clock_ms(r->platform);
+    struct zarc_diag_event *e=&g->events[j];
+    if (e->seen && now<e->last_ms) {
+        e->evidence_failed=true; r->busy=false; return ZARC_UNAVAILABLE;
+    }
+    const bool new_episode=!e->episode_stored || (e->seen && now-e->last_ms>=g->policies[j].stale_ms);
+    enum zarc_result result=zarc_diag_sample(e,&g->policies[j],now,quality,enabled,
+                                             storage,measurement,sink,ctx);
+    if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
+        if (!e->stored) g->frame_epoch[j]=0;
+        else if (new_episode && e->episode_stored) g->frame_epoch[j]=r->epoch;
+    }
+    r->busy=false;
+    return result;
+}
 enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_t resource,uint32_t value)
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     const int i=find(r,id);
     if (i<0 || (r->busy && r->active!=id) || !zarc_owns(&r->logical,(uint8_t)i,resource)) return reject(r,ZARC_DENIED);
+    if (r->diagnostic[i]) {
+        const bool was_busy=r->busy; const uint32_t previous=r->active;
+        r->busy=true; r->active=0;
+        const uint32_t now=r->clock_ms(r->platform);
+        r->active=previous; r->busy=was_busy;
+        if (zarc_native_function_available(r,id,now)!=ZARC_OK) return reject(r,ZARC_DENIED);
+    }
     /* A synchronous broker must not reenter lifecycle, dispatch or recursively
      * inherit the current service authority. Restore the outer owner context. */
     const bool busy=r->busy; const uint32_t owner=r->active;
@@ -351,6 +439,8 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     }
     if (o.tick>now) return reject(r,ZARC_INVALID);
     if (now-o.tick>r->app[d].deadline_ms) return reject(r,ZARC_EXPIRED);
+    if (zarc_native_function_available(r,destination,now)!=ZARC_OK)
+        return reject(r,ZARC_DENIED);
     r->busy=true; r->active=destination; *generation=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
