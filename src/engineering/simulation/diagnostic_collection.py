@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: MIT
+"""Bounded collection of finite, source-owned diagnostic captures and clock bounds."""
+from itertools import combinations
+from engineering.local_exchange.serialization import sha256_object
+from engineering.platform.oci_layout import json_object
+from engineering.services.composition import is_valid_identifier
+from .diagnostic_identity import reconcile_records
+
+MAX_RECORDS = 16384
+MAX_LINE = 2048
+MAX_TIME = 2**63 - 1
+
+
+def integer(x, low, high):
+    return type(x) is int and low <= x <= high
+
+
+def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
+    """Collect newline-delimited records from finite captures, never raw device access.
+
+    Capture owners explicitly report loss (None means unknown). Clock anchors are
+    independently pinned calibration inputs, not evidence that a clock was measured.
+    A clock interval is valid only in its declared source epoch and validity window.
+    """
+    if (type(captures) is not dict or len(captures) > 256 or
+            type(clocks) is not list or len(clocks) > 4096 or
+            sha256_object(clocks) != clocks_sha256):
+        raise ValueError("invalid collection or calibration identity")
+    anchors = {}
+    fields = {"source", "epoch", "local_ms", "reference_ms", "uncertainty_ms",
+              "drift_ppm", "valid_from_ms", "valid_until_ms"}
+    for anchor in clocks:
+        if (type(anchor) is not dict or set(anchor) != fields or
+                not all(is_valid_identifier(anchor[k]) for k in ("source", "epoch")) or
+                not all(integer(anchor[k], 0, MAX_TIME) for k in fields -
+                        {"source", "epoch", "drift_ppm"}) or
+                not integer(anchor["drift_ppm"], 0, 1000000) or
+                not anchor["valid_from_ms"] <= anchor["local_ms"] <= anchor["valid_until_ms"]):
+            raise ValueError("invalid clock anchor")
+        key = (anchor["source"], anchor["epoch"])
+        if key in anchors:
+            raise ValueError("duplicate clock anchor")
+        anchors[key] = anchor
+    rows, losses = [], {}
+    for source, capture in captures.items():
+        if (not is_valid_identifier(source) or type(capture) is not dict or
+                set(capture) != {"data", "lost"} or type(capture["data"]) is not bytes or
+                len(capture["data"]) > MAX_RECORDS * MAX_LINE or
+                not (capture["lost"] is None or integer(capture["lost"], 0, MAX_TIME))):
+            raise ValueError("invalid source capture")
+        data = capture["data"]
+        if data and not data.endswith(b"\n"):
+            raise ValueError("truncated capture")
+        losses[source] = capture["lost"]
+        for line in data.splitlines():
+            if not 1 <= len(line) <= MAX_LINE or len(rows) >= MAX_RECORDS:
+                raise ValueError("collection budget exceeded")
+            record = json_object(line)
+            if record.get("source") != source:
+                raise ValueError("capture source mismatch")
+            rows.append(record)
+    result = reconcile_records(rows, allocation, expected_allocation_sha256=allocation_sha256)
+    for group in result["correlations"]:
+        expected = allocation[group["correlation_id"]]
+        group["loss_by_source"] = {s: losses.get(s) for s in expected}
+        intervals = {}
+        for record in group["records"]:
+            source, epoch = record["source"], record["epoch"]
+            anchor = anchors.get((source, epoch))
+            local = record["monotonic_timestamp_ms"]
+            if (anchor is None or record["quality"] != "VALID" or
+                    record["clock_synchronization"] != "SYNCHRONIZED" or
+                    not anchor["valid_from_ms"] <= local <= anchor["valid_until_ms"]):
+                intervals[source] = None
+                continue
+            delta = local - anchor["local_ms"]
+            error = anchor["uncertainty_ms"] + (abs(delta) * anchor["drift_ppm"] + 999999) // 1000000
+            center = anchor["reference_ms"] + delta
+            intervals[source] = [center - error, center + error] if 0 <= center - error <= center + error <= MAX_TIME else None
+        group["reference_intervals_ms"] = intervals
+        group["precedence"] = []
+        complete = (group["complete"] and all(losses.get(s) == 0 for s in expected)
+                    and all(intervals.get(s) is not None for s in expected))
+        if complete:
+            for a, b in combinations(sorted(intervals), 2):
+                if intervals[a][1] < intervals[b][0]:
+                    group["precedence"].append([a, b])
+                elif intervals[b][1] < intervals[a][0]:
+                    group["precedence"].append([b, a])
+        group["distributed_time_order_verified"] = bool(
+            complete and len(expected) >= 2 and
+            len(group["precedence"]) == len(expected) * (len(expected) - 1) // 2)
+    result["clock_calibration_sha256"] = clocks_sha256
+    result["clock_evidence"] = "CALLER_PINNED_CALIBRATION"
+    return result

@@ -5,6 +5,7 @@
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
 #include "test_periodic_supervision.h"
 #include "test_event_count.h"
+#include "test_diagnostic_event.h"
 struct invoke_fixture { uint32_t now, elapsed, calls; bool allow; enum zarc_result result; };
 static uint32_t invoke_clock(void *p) { return ((struct invoke_fixture*)p)->now; }
 static bool invoke_policy(void *p,uint32_t principal,const struct zarc_request *r)
@@ -160,6 +161,7 @@ int zarc_core_test(void)
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(event_count_test()==0);
+    CHECK(diagnostic_event_test()==0);
     CHECK(periodic_supervision_test()==0);
     CHECK(independent_supervision_test()==0);
     CHECK(invoke_test()==0);

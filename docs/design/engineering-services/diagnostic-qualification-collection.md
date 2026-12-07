@@ -1,0 +1,29 @@
+# Diagnostic qualification and collection increment
+
+Scope: ZARC-SVC-008, ZARC-SVC-015, ZARC-SVC-016, ZARC-SVC-025,
+ZARC-SVC-026; related ZARC-CON-032 and ZARC-ADOPT-017.
+This increment does not change the frozen requirement baseline or claim acceptance.
+
+| Requirement | Candidate implementation | Evidence still required |
+| --- | --- | --- |
+| SVC-008 | Finite per-source capture collection; allocated identities; source/epoch clock calibration intervals; loss, missing spans and uncertain ordering | Actual multi-controller source capture, approved clock calibration, restart/loss measurements and allocated budgets |
+| SVC-015 | Native fixed-size qualification, one count per qualified episode, saturating count, freeze frame and aging | Approved event-code and aging policies, target persistence and reset retention, native integration |
+| SVC-016 | Existing isolated ISO-TP/UDS/DoIP candidates; explicit DoIP route idle, lifetime and operation budgets | Approved independent tester, native target integration, simultaneous client limits and selected catalog |
+| SVC-025 | Native enable/storage sample matrix with separate raw measured quality, independent evidence sink, sticky sink failure | Product-approved transitions, target durable evidence retention and power-loss verification |
+| SVC-026 | Native dispatch refuses stale, unknown, failed or evidence-unavailable dependencies; independent admitted functions unaffected | Approved function dependency policies, sole actual function path integration and physical inhibition evidence |
+
+Candidate policy decisions: qualification uses consecutive samples; disabled or unknown
+measurements reset qualification but not history; storage-disabled samples do not erase
+history; count-without-storage is an explicit product option; storage may begin during
+an already confirmed episode without double-counting; aging counts qualified passing
+samples only while storage is enabled. These are candidate decisions requiring product
+approval. Evidence sink failure is sticky until controlled reinitialization. Function
+dispatch is single-owner and calls only the allocated benign callback; it is not a
+physical safety mechanism. The supplied admission boolean is trusted composition input,
+not proof of policy approval. No external diagnostic endpoint is added.
+
+Tests: existing native core CI runs the new C test; Python tests:
+`PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p 'test_diagnostic*.py' -v`.
+Clock calibration inputs must be independently pinned; the collector does not measure
+or assert actual synchronization. Capture streams are finite, not live transport.
+All acceptance remains NOT RUN until the approved evidence is available.
