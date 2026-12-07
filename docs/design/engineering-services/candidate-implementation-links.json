@@ -295,14 +295,22 @@
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h",
-        "src/engineering/platform/independent_timing_capture.py"
+        "src/engineering/platform/independent_timing_capture.py",
+        "src/engineering/platform/physical_campaign.py",
+        "src/engineering/platform/response_time_analysis.py",
+        "src/runtime/core/include/zarc/campaign_capture.h",
+        "src/runtime/core/include/zarc/zephyr_periodic.h",
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c",
-        "tests/platform/test_independent_timing_capture.py"
+        "tests/platform/test_independent_timing_capture.py",
+        "tests/platform/test_physical_campaign.py",
+        "tests/platform/test_response_time_analysis.py",
+        "src/runtime/core/zephyr-tests/rt-010/src/main.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment. Independent instrument export parser checks bounded edges, loss, clock order, capture digest and timing-row parity on synthetic input; actual 24-hour physical acquisition and analysis remain open.",
+      "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -325,7 +333,10 @@
         "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_clock_reversal",
         "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_pair_mismatch",
         "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_digest_mismatch",
-        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_completion_after_window"
+        "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_completion_after_window",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_missing_release_and_simulation"
       ]
     },
     {
@@ -333,13 +344,20 @@
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
         "src/runtime/core/src/core.c",
-        "src/runtime/core/include/zarc/core.h"
+        "src/runtime/core/include/zarc/core.h",
+        "src/engineering/platform/physical_campaign.py",
+        "src/engineering/platform/resource_high_water.py",
+        "src/runtime/core/include/zarc/native_queue.h",
+        "src/runtime/core/include/zarc/zephyr_measured_ingress.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/platform/test_physical_campaign.py",
+        "tests/platform/test_resource_high_water.py",
+        "src/runtime/core/zephyr-tests/rt-013/src/main.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Bounded FIFO and high-water counter tested at saturation; nominal workload below 80 percent is not measured.",
+      "scope": "Native bounded queue metrics and measured ingress plus strict nominal peak/capacity reconciliation; all allocated physical queues, approved workload and separate saturation disposition remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -353,6 +371,11 @@
           "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
           "scope": "Intentional queue saturation and high-water count; not nominal occupancy (SIL)"
         }
+      ],
+      "unit_test_ids": [
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+        "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_false_summary",
+        "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_missing_terminal"
       ]
     },
     {
@@ -1084,14 +1107,19 @@
       "design": "simulation/vehicle/ecu-resources.md",
       "source_paths": [
         "src/engineering/simulation/ecu_resources.py",
-        "src/engineering/simulation/runtime_memory.py"
+        "src/engineering/simulation/runtime_memory.py",
+        "src/engineering/platform/physical_campaign.py",
+        "src/engineering/platform/resource_high_water.py",
+        "src/runtime/core/include/zarc/zephyr_resource_measurement.h"
       ],
       "test_paths": [
         "tests/simulation/test_ecu_resources.py",
-        "tests/simulation/test_runtime_memory.py"
+        "tests/simulation/test_runtime_memory.py",
+        "tests/platform/test_physical_campaign.py",
+        "tests/platform/test_resource_high_water.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Static ELF and declared flash/RAM allocation accounting plus digest-bound supplied stack/pool samples, coverage gaps and observed peak limits. Sampling is not continuous measurement; approved physical budget, target collectors, linker-map verification and acceptance remain open.",
+      "scope": "Static ELF and supplied runtime memory evidence, native stack/slab probes, headroom and full-window peak reconciliation; actual approved physical allocations and measurements remain open.",
       "unit_test_ids": [
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
@@ -1104,7 +1132,10 @@
         "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_missing_region_and_sampling_gap",
         "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_over_budget_takes_precedence_over_incomplete",
         "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_bad_samples_refused",
-        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_invalid_plan_and_digest_refused"
+        "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_invalid_plan_and_digest_refused",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+        "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_complete",
+        "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_reset"
       ]
     },
     {
@@ -1678,20 +1709,25 @@
       "design": "docs/design/engineering-services/svc-028-system-observation-catalog.md",
       "source_paths": [
         "src/engineering/simulation/diagnostic_session.py",
-        "src/engineering/services/observation_catalog.py"
+        "src/engineering/services/observation_catalog.py",
+        "src/engineering/platform/physical_campaign.py",
+        "src/engineering/platform/physical_approval.py"
       ],
       "test_paths": [
         "tests/simulation/test_diagnostic_session.py",
-        "tests/engineering_services/test_observation_catalog.py"
+        "tests/engineering_services/test_observation_catalog.py",
+        "tests/platform/test_physical_campaign.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
+      "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
         "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_all_allocations_and_protection",
-        "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale"
+        "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_external_digest_and_allocation"
       ]
     },
     {
@@ -1721,14 +1757,20 @@
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/simulation/ecu_resources.py",
-        "src/engineering/platform/continuous_indicators.py"
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/platform/physical_campaign.py",
+        "src/runtime/core/include/zarc/native_indicator_sampler.h",
+        "src/runtime/core/include/zarc/zephyr_indicator_probes.h",
+        "src/runtime/core/include/zarc/zephyr_resource_measurement.h"
       ],
       "test_paths": [
         "tests/simulation/test_ecu_resources.py",
-        "tests/platform/test_continuous_indicators.py"
+        "tests/platform/test_continuous_indicators.py",
+        "tests/platform/test_physical_campaign.py",
+        "src/runtime/core/zephyr-tests/svc-029/src/main.c"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open. Streaming supplied indicator comparison checks owner/unit, slot, drops, validity and independently attributed values; actual independently acquired measurements remain open.",
+      "scope": "Bounded native indicator sampling and actual stack/slab/CPU/task/health adapters with continuous independent comparison and explicit loss; target-specific remaining providers and physical correlation remain open.",
       "unit_test_ids": [
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
@@ -1738,7 +1780,8 @@
         "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_missing_tail",
         "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_gap_and_wrong_slot",
         "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_loss_and_disagreement",
-        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_unavailable"
+        "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_unavailable",
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_unavailable_indicator"
       ]
     },
     {
@@ -4481,7 +4524,7 @@
         "tests/engineering_services/test_component_contract.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Placement-independent typed component contracts and synthetic composition/replacement checks; actual native execution and independent substitution remain open.",
+      "scope": "Placement-independent descriptor and typed composition validation; actual independent native implementation replacement and isolation remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_component_contract.ComponentContractTests.test_standalone_and_two_components",
         "tests.engineering_services.test_component_contract.ComponentContractTests.test_replace_implementation_identity",
