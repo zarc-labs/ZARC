@@ -84,3 +84,58 @@ class VhalBackendTests(unittest.TestCase):
         self.provider.open_ok = True
         self.session.open("boot-2")
         self.assertEqual(self.provider.calls, ["open", "close", "close", "open"])
+
+
+class VhalPowerSessionTests(unittest.TestCase):
+    def setUp(self):
+        from engineering.platform.vhal_power import POWER_REQUEST, POWER_REPORT
+        self.request, self.report = POWER_REQUEST, POWER_REPORT
+        self.provider = FixtureProvider()
+        self.manifest = {"schema": "zarc.vhal-read-session/2", "release": AOSP_TAG,
+                         "provider": "fixture", "interface_revision": "local-1",
+                         "properties": [SPEED, self.request, self.report], "max_age_ns": 10}
+        self.session = self.create(self.manifest)
+
+    def create(self, manifest):
+        return ReadOnlyVhalSession(self.provider, manifest=manifest,
+                                   expected_manifest_sha256=sha256_object(manifest))
+
+    def power(self, prop, timestamp, state):
+        return {"prop": prop, "area_id": 0, "timestamp_ns": timestamp,
+                "status": "AVAILABLE", "int32_values": [state, 0]}
+
+    def test_power_poll_in_same_epoch_and_fail_closed(self):
+        self.session.open("boot-1")
+        self.provider.rows = {
+            SPEED: {"prop": SPEED, "area_id": 0, "timestamp_ns": 95,
+                    "status": "AVAILABLE", "float_values": [3]},
+            self.request: self.power(self.request, 95, 0),
+            self.report: self.power(self.report, 95, 6),
+        }
+        report = self.session.poll(100, controller_ready=True)
+        self.assertEqual(report["schema"], "zarc.vhal-read-session-report/2")
+        self.assertEqual(report["properties"]["PERF_VEHICLE_SPEED"]["value"], 3)
+        self.assertTrue(report["power_readiness"]["ready"])
+        self.assertFalse(self.session.poll(101)["power_readiness"]["ready"])
+        self.assertFalse(self.session.poll(106, controller_ready=True)["power_readiness"]["ready"])
+        self.provider.rows[self.request] = self.power(self.request, 107, 0)
+        self.provider.rows[self.report] = self.power(self.report, 107, 6)
+        self.assertTrue(self.session.poll(107, controller_ready=True)["power_readiness"]["ready"])
+        self.provider.rows[self.request] = self.power(self.request, 107, 1)
+        result = self.session.poll(108, controller_ready=True)
+        self.assertFalse(result["power_readiness"]["ready"])
+        self.assertIn("AP_POWER_STATE_REQ", result["unavailable_reasons"])
+        del self.provider.rows[self.report]
+        self.assertFalse(self.session.poll(109, controller_ready=True)["power_readiness"]["ready"])
+        self.session.close()
+        self.session.open("boot-2")
+        self.provider.rows[self.request] = self.power(self.request, 1, 0)
+        self.provider.rows[self.report] = self.power(self.report, 1, 6)
+        self.assertTrue(self.session.poll(2, controller_ready=True)["power_readiness"]["ready"])
+
+    def test_manifest_admission(self):
+        for manifest in (dict(self.manifest, schema="zarc.vhal-read-session/1"),
+                         dict(self.manifest, properties=[self.request]),
+                         dict(self.manifest, properties=[self.report, self.report])):
+            with self.subTest(manifest=manifest), self.assertRaises(ValueError):
+                self.create(manifest)
