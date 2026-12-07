@@ -28,6 +28,8 @@ struct zarc_native_queue {
     uint8_t route_capacity[ZARC_NATIVE_ROUTES];
     uint8_t epoch_high_water, route_high_water[ZARC_NATIVE_ROUTES], route_epoch_high_water[ZARC_NATIVE_ROUTES];
     bool reserved_routes;
+    uint16_t core_routes;
+    uint8_t core_burst_limit, core_burst_used;
     uint32_t dropped,last_clock;
     struct zarc_native_observation latest[ZARC_NATIVE_ROUTES];
     struct zarc_native_dispatch_sample last_sample;
@@ -57,6 +59,11 @@ enum zarc_result zarc_native_queue_init(struct zarc_native_queue *,struct zarc_n
  * Reset while stopped at a new epoch before restarting reserved delivery.
  * Do not mix direct and queued delivery for a reserved route. */
 enum zarc_result zarc_native_queue_init_routes(struct zarc_native_queue *,struct zarc_native_app *,uint8_t,const struct zarc_native_route_limit *,size_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+/* Optional fixed dispatch policy for a reserved-route queue. Configure once
+ * before first start; route bits follow the composed app route inventory.
+ * Consecutive core grants are bounded when bulk work is pending. This is
+ * grant-order isolation, not a physical CPU or deadline guarantee. */
+enum zarc_result zarc_native_queue_set_core_routes(struct zarc_native_queue *,uint16_t,uint8_t);
 enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *);
 /* Non-mutating owner-thread observation of a live current-epoch queue.
  * A refused read leaves the output untouched. Neither a stale nor a stopped

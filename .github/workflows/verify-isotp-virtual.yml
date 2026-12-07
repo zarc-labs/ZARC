@@ -6,6 +6,9 @@ on:
       - 'src/engineering/simulation/communication_isotp.py'
       - 'src/engineering/simulation/communication_socketcan.py'
       - 'tests/simulation/test_communication_isotp.py'
+      - 'src/engineering/simulation/diagnostic_isotp.py'
+      - 'src/engineering/simulation/diagnostic_uds.py'
+      - 'tests/simulation/test_diagnostic_isotp.py'
       - '.github/workflows/verify-isotp-virtual.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +32,9 @@ jobs:
           sudo ip link add dev vcan-zarc type vcan
           sudo ip link set dev vcan-zarc mtu 72 up
       - name: Run real kernel ISO-TP tests
-        run: python3 -m unittest discover -s tests/simulation -p test_communication_isotp.py -v
+        run: |
+          python3 -m unittest discover -s tests/simulation -p test_communication_isotp.py -v
+          python3 -m unittest discover -s tests/simulation -p test_diagnostic_isotp.py -v
       - name: Remove isolated interface
         if: always()
         run: sudo ip link del dev vcan-zarc || true

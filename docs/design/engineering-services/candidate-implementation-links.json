@@ -1593,6 +1593,344 @@
         "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_evaluation",
         "tests.platform.test_virtual_mobility.VirtualMobilityTests.test_model_refusals"
       ]
+    },
+    {
+      "requirement_id": "ZARC-RT-008",
+      "design": "docs/design/engineering-services/rt-008-periodic.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/periodic_supervision.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_periodic_supervision.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Wrap-aware monotonic tick, nominal release and late-cycle checks; target timing allocation and wall-clock independence evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.completed == 1 && a.due == 20 && a.elapsed == 15)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.completed == 1 && a.due == 20 && a.elapsed == 15)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.deadline_fault && a.completed == 1)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.deadline_fault && a.completed == 1)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-015",
+      "design": "docs/design/engineering-services/rt-015-periodic.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/periodic_supervision.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_periodic_supervision.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Separate logical, liveness and deadline fault flags in a serialized periodic owner; full runtime health reporting integration remains open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.liveness_fault && !a.deadline_fault && !a.logical_fault)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.liveness_fault && !a.deadline_fault && !a.logical_fault)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(!a.liveness_fault && a.deadline_fault)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(!a.liveness_fault && a.deadline_fault)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-016",
+      "design": "docs/design/engineering-services/rt-016-periodic.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/periodic_supervision.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_periodic_supervision.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Fresh-progress gate for two required contexts; actual watchdog service, allocation and independent reaction evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 11) == ZARC_UNAVAILABLE && a.fed == 0)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 11) == ZARC_UNAVAILABLE && a.fed == 0)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_OK)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_OK)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_UNAVAILABLE)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_UNAVAILABLE)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-034",
+      "design": "docs/design/engineering-services/rt-034-periodic.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/periodic_supervision.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_periodic_supervision.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Logical independent polling and one reaction notification per epoch for missed activation and overrun; native scheduling independence and approved reaction bounds remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-017",
+      "design": "docs/design/engineering-services/native-occurrence-and-grouped-signals.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/event_count.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_event_count.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Bounded single-owner occurrence accounting with explicit overflow; integration with work submission, native synchronization and inventory remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_take(&c, 100, &n) == ZARC_OK && n == 75)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_take(&c, 100, &n) == ZARC_OK && n == 75)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_record(&c, 1) == ZARC_FULL && c.overflow)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_record(&c, 1) == ZARC_FULL && c.overflow)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_take(&c, 1, &n) == ZARC_UNKNOWN && n == 75)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_event_count.h",
+          "selector": "CHECK(zarc_event_count_take(&c, 1, &n) == ZARC_UNKNOWN && n == 75)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-028",
+      "design": "docs/design/engineering-services/native-occurrence-and-grouped-signals.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/grouped_signals.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_grouped_signals.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Serialized bounded group staging, explicit incomplete publication and rejection of old generation; concurrent native producer synchronization remains open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(!out.complete && out.received == 1 && out.values[0] == INT32_MIN)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(!out.complete && out.received == 1 && out.values[0] == INT32_MIN)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(zarc_group_put(&g, 1, 2, 0, 5) == ZARC_UNAVAILABLE)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(zarc_group_put(&g, 1, 2, 0, 5) == ZARC_UNAVAILABLE)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(out.complete && out.generation == 3 && out.received == 0x8003u)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+          "selector": "CHECK(out.complete && out.generation == 3 && out.received == 0x8003u)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-025",
+      "design": "docs/design/engineering-services/rt-025-numeric.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/numeric.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_numeric.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Integer scaling with defined rounding, invalid denominator and overflow refusal; full selected numeric and floating-point context evidence remains open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(-1, 1, 2, &out) == ZARC_OK && out == -1)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(-1, 1, 2, &out) == ZARC_OK && out == -1)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(INT32_MAX, 2, 1, &out) == ZARC_FULL && out == INT32_MIN)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(INT32_MAX, 2, 1, &out) == ZARC_FULL && out == INT32_MIN)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(7, 1, 0, &out) == ZARC_INVALID && out == INT32_MIN)",
+          "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_numeric.h",
+          "selector": "CHECK(zarc_scale_i32(7, 1, 0, &out) == ZARC_INVALID && out == INT32_MIN)",
+          "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ]
     }
   ]
 }

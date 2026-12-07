@@ -126,6 +126,16 @@ enum zarc_result zarc_native_queue_init_routes(struct zarc_native_queue *q,struc
     if (result==ZARC_OK) memcpy(q->route_capacity,capacities,sizeof capacities);
     return result;
 }
+enum zarc_result zarc_native_queue_set_core_routes(struct zarc_native_queue *q,uint16_t mask,uint8_t burst)
+{
+    if (!q || !q->app || !q->reserved_routes || !mask || !burst ||
+        burst>ZARC_EVENT_CAPACITY || (mask&~all_routes(q->app)) ||
+        mask==all_routes(q->app)) return ZARC_INVALID;
+    if (q->app->running || q->app->started || q->app->busy || q->app->faulted ||
+        q->count || q->core_routes || q->epoch!=q->app->epoch) return ZARC_CONFLICT;
+    q->core_routes=mask; q->core_burst_limit=burst; q->core_burst_used=0;
+    return ZARC_OK;
+}
 enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *q)
 {
     if (!q || !q->app || !q->reserved_routes) return ZARC_INVALID;
@@ -136,6 +146,7 @@ enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *q)
     memset(q->latest,0,sizeof q->latest);
     reset_epoch_peaks(q);
     q->clock_seen=q->clock_fault=q->sample_valid=false; q->last_clock=0;
+    q->core_burst_used=0;
     return ZARC_OK;
 }
 enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *wire,size_t size)
@@ -222,7 +233,25 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *q)
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     sync_epoch(q);
     if (!q->count) return ZARC_UNAVAILABLE;
-    struct zarc_native_pending p=q->items[0]; remove_at(q,0);
+    uint8_t selected=0;
+    if (q->core_routes) {
+        int core=-1,bulk=-1;
+        for (uint8_t i=0;i<q->count;++i) {
+            const struct zarc_native_pending *item=&q->items[i];
+            int route=route_index(q->app,item->source,item->destination,item->resource);
+            if (route<0) return reject(q,ZARC_DENIED);
+            if (q->core_routes&(1u<<route)) {
+                if (core<0) core=i;
+            } else if (bulk<0) bulk=i;
+        }
+        if (core>=0 && (bulk<0 || q->core_burst_used<q->core_burst_limit)) {
+            selected=(uint8_t)core;
+            if (q->core_burst_used<q->core_burst_limit) ++q->core_burst_used;
+        } else if (bulk>=0) {
+            selected=(uint8_t)bulk; q->core_burst_used=0;
+        }
+    }
+    struct zarc_native_pending p=q->items[selected]; remove_at(q,selected);
     const int route=route_index(q->app,p.source,p.destination,p.resource);
     if (route<0) return reject(q,ZARC_DENIED);
     const enum zarc_result result=q->reserved_routes?

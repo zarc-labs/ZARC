@@ -63,3 +63,51 @@ class Monitor:
         age = tick - previous[0]
         state = previous[1] if age < self._limits[node] else 'UNAVAILABLE'
         return Observation(state, generation, age)
+
+
+def exchange_virtual():
+    """Observe synthetic heartbeat and TPDO on two dedicated virtual CAN sockets."""
+    import socket
+    from struct import Struct
+    from .communication_socketcan import INTERFACE, virtual_interface
+
+    index = virtual_interface()
+    layout = Struct('=IB3x8s')
+    monitor = Monitor({1: 100})
+    observations = []
+    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as source, \
+            socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as sink:
+        for peer in (source, sink):
+            peer.settimeout(2)
+            peer.bind((INTERFACE,))
+        # Only the selected node's heartbeat and first transmit PDO.
+        sink.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+                        Struct('=IIII').pack(0x701, 0xffffffff, 0x181, 0xffffffff))
+        def receive(identifier, data):
+            if virtual_interface() != index:
+                raise RuntimeError('virtual interface changed')
+            frame = layout.pack(identifier, len(data), data)
+            if source.send(frame) != len(frame):
+                raise RuntimeError('incomplete fixture frame')
+            raw = sink.recv(layout.size + 1)
+            if len(raw) != layout.size:
+                raise ValueError('classical CAN frame required')
+            observed_id, length, payload = layout.unpack(raw)
+            if observed_id != identifier or length > 8 or payload[:length] != data:
+                raise ValueError('unexpected CANopen fixture frame')
+            return observed_id, payload[:length]
+        for tick, state in ((1, 0), (2, 127), (3, 5)):
+            identifier, data = receive(0x701, bytes((state,)))
+            observation = monitor.observe(identifier, data, tick)
+            observations.append(observation.state)
+        identifier, data = receive(0x181, b'\x34\x12')
+        if identifier != 0x181 or len(data) != 2 or monitor.status(1, 4).state != 'OPERATIONAL':
+            raise ValueError('PDO outside selected node state or mapping')
+        value = int.from_bytes(data, 'little')
+        observations.append(monitor.status(1, 103).state)
+        identifier, data = receive(0x701, b'\x00')
+        restart = monitor.observe(identifier, data, 104)
+        observations.append(restart.state)
+    return {'transport': 'LINUX_CANOPEN_VCAN', 'states': observations,
+            'pdo_value': value, 'generation': restart.generation,
+            'acceptance': 'NOT RUN'}
