@@ -29,6 +29,7 @@ struct checked_fixture {
     struct zarc_native_transition_report report;
     uint32_t clock, writes[4];
     unsigned log[64], used;
+    bool broker_probe;
 };
 struct checked_service {
     struct checked_fixture *f;
@@ -40,6 +41,12 @@ static uint32_t checked_clock(void *p) { return ((struct checked_fixture*)p)->cl
 static int checked_resource(void *p,uint8_t id,uint32_t value) {
     struct checked_fixture *f=p;
     if (id>=4) return 1;
+    if (!f->broker_probe) {
+        f->broker_probe=true;
+        assert(zarc_native_access(&f->rt,(uint32_t)id+1,id,value)==ZARC_DENIED);
+        assert(zarc_native_stop(&f->rt)==ZARC_CONFLICT);
+        f->broker_probe=false;
+    }
     f->writes[id]=value; return 0;
 }
 static int checked_start(void *p) {

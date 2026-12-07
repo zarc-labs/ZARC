@@ -31,6 +31,7 @@ static void test_timed_link() {
     assert(s.connect({1,0,2},110)==R::ok && s.epoch()!=e); // reconnect exactly at timeout
     assert(s.metrics().disconnected_pending==1);
     assert(s.heartbeat(e,999)==R::unavailable); // stale epoch cannot expire the new link
+    assert(s.close(e)==R::unavailable && s.available());
     assert(s.available() && s.submit_until(s.epoch(),1,110,115)==R::ok);
     assert(s.heartbeat(s.epoch(),119)==R::ok);
     assert(s.complete_at(s.epoch(),119,{1,123})==R::unknown);
@@ -44,6 +45,7 @@ static void test_timed_link() {
     assert(edge.submit(edge.epoch(),1)==R::invalid);
     assert(edge.submit_until(edge.epoch(),1,max-1,max)==R::ok);
     assert(edge.complete_at(edge.epoch(),max,{1,1})==R::unknown);
+    assert(edge.close(edge.epoch())==R::ok && !edge.available());
 }
 int main() {
     test_timed_link();

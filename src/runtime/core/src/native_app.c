@@ -275,7 +275,13 @@ enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     const int i=find(r,id);
     if (i<0 || (r->busy && r->active!=id) || !zarc_owns(&r->logical,(uint8_t)i,resource)) return reject(r,ZARC_DENIED);
-    return r->resource(r->platform,resource,value)?reject(r,ZARC_UNAVAILABLE):ZARC_OK;
+    /* A synchronous broker must not reenter lifecycle, dispatch or recursively
+     * inherit the current service authority. Restore the outer owner context. */
+    const bool busy=r->busy; const uint32_t owner=r->active;
+    r->busy=true; r->active=0;
+    const int status=r->resource(r->platform,resource,value);
+    r->active=owner; r->busy=busy;
+    return status?reject(r,ZARC_UNAVAILABLE):ZARC_OK;
 }
 static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *p,size_t n,const struct lifecycle *c)
 {

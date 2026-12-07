@@ -102,7 +102,11 @@ public:
         if (status!=Status::ok) return status;
         last_=now_; return Status::ok;
     }
-    void close() noexcept { disconnect(); }
+    void close() noexcept { disconnect(); } // trusted local shutdown
+    Status close(std::uint64_t epoch) noexcept {
+        if (!current_epoch(epoch)) return Status::unavailable;
+        disconnect(); return Status::ok;
+    }
     std::uint64_t epoch() const noexcept { return epoch_; }
     std::uint16_t minor() const noexcept { return minor_; }
     bool available() const noexcept { return up_; }
