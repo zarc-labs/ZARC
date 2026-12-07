@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.virtual_mobility import digest
-from engineering.platform.model_admission import evaluate_admitted_model
+from engineering.platform.model_admission import admit_model, evaluate_admitted_model
 
 
 class ModelAdmissionTests(unittest.TestCase):
@@ -40,6 +40,24 @@ class ModelAdmissionTests(unittest.TestCase):
                 manifest[key] = value
                 with self.assertRaises(ValueError):
                     self.run_model(manifest)
+
+    def test_schema_aliases_and_unimplemented_preprocessing(self):
+        for shape in ([2.0], [True]):
+            manifest = deepcopy(self.manifest)
+            manifest["inputs"][0]["shape"] = shape
+            with self.assertRaises(ValueError):
+                self.run_model(manifest)
+        manifest = deepcopy(self.manifest)
+        manifest["outputs"][0]["shape"] = [True]
+        with self.assertRaises(ValueError):
+            self.run_model(manifest)
+        manifest = dict(self.manifest, preprocessing="unimplemented-1")
+        with self.assertRaises(ValueError):
+            admit_model(self.model, manifest, expected_manifest_sha256=sha256_object(manifest),
+                        runtime="reference/1", preprocessing="unimplemented-1")
+        report = self.run_model(self.manifest)
+        report["admission"]["inputs"][0]["shape"][0] = 9
+        self.assertEqual(self.manifest["inputs"][0]["shape"], [2])
 
     def test_independent_pin_and_artifact(self):
         with self.assertRaises(ValueError):
