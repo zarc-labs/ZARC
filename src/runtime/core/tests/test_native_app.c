@@ -52,10 +52,14 @@ static int checked_stop(void *p) {
     s->f->clock+=s->stop_delay; return s->stop_fail;
 }
 static int checked_pause(void *p) {
-    struct checked_service *s=p; s->f->clock+=s->pause_delay; return s->pause_fail;
+    struct checked_service *s=p; enum zarc_state state=ZARC_STOPPED;
+    assert(zarc_native_discover(&s->f->rt,s->id,1,&state)==ZARC_OK && state==ZARC_READY);
+    s->f->clock+=s->pause_delay; return s->pause_fail;
 }
 static int checked_resume(void *p) {
-    struct checked_service *s=p; s->f->clock+=s->resume_delay; return s->resume_fail;
+    struct checked_service *s=p; enum zarc_state state=ZARC_STOPPED;
+    assert(zarc_native_discover(&s->f->rt,s->id,1,&state)==ZARC_OK && state==ZARC_QUIESCENT);
+    s->f->clock+=s->resume_delay; return s->resume_fail;
 }
 static int checked_event(void *p,const struct zarc_native_observation *o) {
     struct checked_service *s=p;
@@ -154,6 +158,14 @@ static void test_checked_failed_cleanup(void) {
     assert(zarc_native_access(&f.rt,4,3,1)==ZARC_UNAVAILABLE);
     s[2].stop_fail=false;
     assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
+    checked_init(&f,s); s[2].start_fail=true; s[2].stop_fail=true;
+    assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && f.rt.faulted);
+    assert(f.used==4 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==13);
+    assert(f.report.count==4 && f.report.records[3].kind==ZARC_NATIVE_STOP);
+    assert(!f.report.records[3].callback_succeeded && f.rt.started);
+    s[2].stop_fail=false;
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !f.rt.started);
+    assert(f.used==7 && f.log[4]==13 && f.log[5]==12 && f.log[6]==11);
     checked_init(&f,s); s[0].clock_regress=true;
     assert(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE && !f.rt.running);
     assert(f.report.records[0].result==ZARC_INVALID && !f.report.records[0].timing_valid);

@@ -180,9 +180,12 @@ static enum zarc_result start_internal(struct zarc_native_app *r,const struct li
         bool completed=false;
         enum zarc_result started=transition(r,i,ZARC_NATIVE_START,c,&completed);
         if (started!=ZARC_OK) {
+            /* Mandatory or invalid-clock startup failure is rolled back once,
+             * in dependency order. A failed cleanup stays owned for retry. */
+            if (started==ZARC_INVALID || s->mandatory) return fail(r,c);
             enum zarc_result cleanup=transition(r,i,ZARC_NATIVE_STOP,c,&completed);
             if (completed) r->started&=(uint16_t)~bit;
-            if (cleanup!=ZARC_OK || started==ZARC_INVALID || s->mandatory) return fail(r,c);
+            if (cleanup!=ZARC_OK) return fail(r,c);
         } else s->hardware_ready=true;
     }
     if (zarc_start(&r->logical)!=ZARC_OK) return fail(r,c);
@@ -203,13 +206,19 @@ static enum zarc_result change(struct zarc_native_app *r,uint32_t id,bool pause,
     if (!active(r)) return ZARC_UNAVAILABLE;
     if (r->busy) return ZARC_CONFLICT;
     int i=find(r,id); if (i<0) return ZARC_INVALID;
+    /* A single owner serializes transitions. Validate the logical change,
+     * but retain the preceding state until the callback has completed. */
+    const enum zarc_state previous=r->logical.services[i].state;
     enum zarc_result result=pause?zarc_quiesce(&r->logical,(uint8_t)i):zarc_resume(&r->logical,(uint8_t)i);
     if (result!=ZARC_OK) return result;
+    const enum zarc_state next=r->logical.services[i].state;
+    r->logical.services[i].state=previous;
     r->busy=true;
     bool completed=false;
     result=transition(r,(uint8_t)i,pause?ZARC_NATIVE_PAUSE:ZARC_NATIVE_RESUME,c,&completed);
     if (result==ZARC_INVALID) return fail(r,c); /* shared clock invalid */
     if (result!=ZARC_OK) return contain(r,(uint8_t)i,c);
+    r->logical.services[i].state=next;
     r->busy=false; return ZARC_OK;
 }
 enum zarc_result zarc_native_pause(struct zarc_native_app *r,uint32_t id) { return change(r,id,true,NULL); }
