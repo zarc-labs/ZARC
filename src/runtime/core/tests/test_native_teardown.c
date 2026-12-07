@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_app.h"
+#include "zarc/native_selection.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -146,10 +147,72 @@ static int dispatch_rollback(void)
     CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
     return 0;
 }
+static int selection_admission(void)
+{
+    struct fixture f={0};
+    struct zarc_native_selection_entry e[4]={0};
+    const char *names[]={"provider","middle","leaf","independent"};
+    struct zarc_native_selection_target target={
+        .known_features=3,.available_features=1,.known_modes=3,.mode=1,
+        .budget={300,600,300}};
+    const struct zarc_native_route route={1,3,0};
+    struct zarc_native_allocation totals={99,99,99};
+    CHECK(zarc_native_init(&f.rt,4,15,&f,clock_ms,resource)==ZARC_OK);
+    for (unsigned i=0;i<4;++i) {
+        f.s[i].f=&f; f.s[i].id=i+1;
+        e[i].descriptor=(struct zarc_native_descriptor){
+            .id=i+1,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=10,
+            .resources=(uint16_t)(1u<<i),.mandatory=i<3,
+            .context=&f.s[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+        strcpy(e[i].descriptor.producer,names[i]);
+        e[i].selected=i<3; e[i].allocation_declared=true;
+        e[i].allowed_modes=1; e[i].required_features=1;
+        e[i].allocation=(struct zarc_native_allocation){100,200,100};
+        if (i==1 || i==2) {
+            e[i].descriptor.dependency_count=1; e[i].descriptor.dependencies[0]=i;
+        }
+    }
+    e[0].selected=false;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_UNAVAILABLE);
+    e[0].selected=true; e[1].required_features=4;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_INVALID);
+    e[1].required_features=1; e[1].forbidden_features=1;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_INVALID);
+    e[1].forbidden_features=0; e[1].allowed_modes=2;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_UNAVAILABLE);
+    e[1].allowed_modes=1; e[1].allocation_declared=false;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_INVALID);
+    e[1].allocation_declared=true; e[1].allocation.ram_bytes=101;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_FULL);
+    e[1].allocation.ram_bytes=100; e[1].allocation.flash_bytes=201;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_FULL);
+    e[1].allocation.flash_bytes=200; e[1].allocation.cpu_permille=101;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_FULL);
+    e[1].allocation.cpu_permille=100; e[1].descriptor.resources=1;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_CONFLICT);
+    e[1].descriptor.resources=2; e[2].descriptor.dependencies[0]=4;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_UNAVAILABLE);
+    e[2].descriptor.dependencies[0]=2; e[0].descriptor.dependency_count=1;
+    e[0].descriptor.dependencies[0]=3;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_CONFLICT);
+    e[0].descriptor.dependency_count=0; e[3].descriptor.dependency_count=1;
+    e[3].descriptor.dependencies[0]=9;
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_INVALID);
+    e[3].descriptor.dependency_count=0;
+    CHECK(!f.rt.count && !f.rt.logical.admitted && !f.used && totals.ram_bytes==99);
+    CHECK(zarc_native_select(&f.rt,&target,e,4,&route,1,&totals)==ZARC_OK);
+    CHECK(totals.ram_bytes==300 && totals.flash_bytes==600 && totals.cpu_permille==300);
+    CHECK(f.rt.count==3 && f.rt.logical.admitted);
+    CHECK(zarc_native_start(&f.rt)==ZARC_OK && f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3);
+    CHECK(!f.s[3].live && zarc_native_access(&f.rt,4,3,42)==ZARC_DENIED);
+    CHECK(zarc_native_stop(&f.rt)==ZARC_OK && f.used==6);
+    CHECK(f.log[3]==13 && f.log[4]==12 && f.log[5]==11);
+    return 0;
+}
 int zarc_native_teardown_test(void)
 {
-    if (shutdown_retry() || startup_rollback() || dispatch_rollback()) return 1;
-    puts("native teardown: 3 scenarios PASS");
+    if (shutdown_retry() || startup_rollback() || dispatch_rollback() || selection_admission()) return 1;
+    puts("native teardown and selection: 4 scenarios PASS");
     return 0;
 }
 
