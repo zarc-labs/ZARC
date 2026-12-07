@@ -281,8 +281,11 @@ enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t
 {
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     sync_epoch(q);
-    const int s=find(q->app,source), route=route_index(q->app,source,destination,resource);
-    if (s<0 || route<0) return reject(q,ZARC_DENIED);
+    const int s=find(q->app,source), d=find(q->app,destination), route=route_index(q->app,source,destination,resource);
+    /* Quiescence denies new snapshot work before reading the clock or
+     * changing recovery floors. A snapshot is not a maintenance exception. */
+    if (s<0 || d<0 || route<0 || !zarc_owns(&q->app->logical,(uint8_t)s,resource)) return reject(q,ZARC_DENIED);
+    if (q->app->logical.services[d].state!=ZARC_READY) return reject(q,ZARC_UNAVAILABLE);
     if (!(q->invalid_routes&(1u<<route))) return reject(q,ZARC_CONFLICT);
     struct zarc_native_observation o={0}; enum zarc_result result=zarc_native_observation_decode(wire,size,&o);
     if (result!=ZARC_OK) return reject(q,result);

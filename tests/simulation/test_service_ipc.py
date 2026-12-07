@@ -79,6 +79,43 @@ class ServiceIPC(unittest.TestCase):
                 server.join(3)
 
 
+    def test_process_restart_refuses_stale_epoch_one(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'service.sock'
+            ctx = mp.get_context('spawn')
+            client = LocalAdapter(str(path))
+            def start(count):
+                ready = ctx.Event()
+                server = ctx.Process(target=serve, args=(str(path), ready, count))
+                server.start()
+                self.assertTrue(ready.wait(5))
+                return server
+            old = start(1)
+            new = None
+            try:
+                first = client.reconnect()['incarnation']
+                old.join(6)
+                self.assertEqual(old.exitcode, 0)
+                path.unlink()
+                new = start(4)
+                self.assertFalse(client.request('reset')['ok'])
+                self.assertIsNone(client.epoch)
+                with self.assertRaises(RuntimeError):
+                    client.request('discover')
+                self.assertNotEqual(client.reconnect()['incarnation'], first)
+                self.assertEqual(client.epoch, 1)
+                self.assertEqual(client.request('discover')['services'], [])
+                self.assertEqual(client.request('reset')['stamp']['epoch'], 2)
+                new.join(6)
+                self.assertEqual(new.exitcode, 0)
+            finally:
+                for server in (old, new):
+                    if server is not None:
+                        if server.is_alive():
+                            server.terminate()
+                        server.join(3)
+
+
 class GrpcService(unittest.TestCase):
     def test_independent_grpc_endpoint(self):
         try:
