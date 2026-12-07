@@ -576,18 +576,23 @@
         "src/engineering/services/signed_update.py",
         "src/engineering/services/trust.py",
         "src/engineering/services/deployment.py",
-        "src/engineering/services/update_admission.py"
+        "src/engineering/services/update_admission.py",
+        "src/engineering/services/update_qualification.py"
       ],
       "test_paths": [
         "tests/engineering_services/test_signed_evidence.py",
-        "tests/engineering_services/test_update_admission.py"
+        "tests/engineering_services/test_update_admission.py",
+        "tests/engineering_services/test_update_qualification.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
+      "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
         "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
         "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
-        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals"
+        "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage"
       ]
     },
     {
@@ -1201,14 +1206,16 @@
       "source_paths": [
         "src/engineering/local_exchange/trace.py",
         "src/engineering/local_exchange/validate.py",
-        "src/engineering/local_exchange/trace_integrity.py"
+        "src/engineering/local_exchange/trace_integrity.py",
+        "tools/bidirectional_trace.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_impact_trace_permissions.py",
-        "tests/local_exchange/test_trace_integrity.py"
+        "tests/local_exchange/test_trace_integrity.py",
+        "tests/test_bidirectional_trace.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",
-      "scope": "Synthetic trace inventory checks orphan and unresolved records and blocks closure; full stable-identifier, profile, source and responsible-owner audit remains open. Candidate reciprocal structural trace integrity and evidence scope; full implementation allocation, semantic verification and independent acceptance remain open.",
+      "scope": "Synthetic trace inventory checks orphan and unresolved records and blocks closure; full stable-identifier, profile, source and responsible-owner audit remains open. Candidate reciprocal structural trace integrity and evidence scope; full implementation allocation, semantic verification and independent acceptance remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
         "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_no_orphan_records",
         "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_closure_is_blocked_by_unresolved_claims",
@@ -1221,7 +1228,10 @@
         "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_scope_and_configuration",
         "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_profile_and_declaration_revision",
         "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_missing_evidence_allowed_as_incomplete_graph",
-        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_nonpassing_evidence_not_structural_error"
+        "tests.local_exchange.test_trace_integrity.TraceIntegrityTests.test_nonpassing_evidence_not_structural_error",
+        "tests.test_bidirectional_trace.BidirectionalTraceTests.test_reverse_links_and_independent_clause",
+        "tests.test_bidirectional_trace.BidirectionalTraceTests.test_refuses_missing_need_duplicate_identity_and_evidence_drift",
+        "tests.test_bidirectional_trace.BidirectionalTraceTests.test_refuses_clause_parent_and_missing_verification"
       ]
     },
     {
@@ -1264,18 +1274,25 @@
         "src/engineering/local_exchange/trace.py",
         "docs/verify_requirements_5.py",
         "tools/generate_implementation_register.py",
-        "tools/reconcile_completion.py"
+        "tools/reconcile_completion.py",
+        "tools/deep_obligation_trace.py"
       ],
       "test_paths": [
         "tests/test_implementation_register.py",
         "tests/test_completion_inventory.py",
-        "docs/verify_requirements_5.py"
+        "docs/verify_requirements_5.py",
+        "tests/test_deep_obligation_trace.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open.",
+      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
         "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_unassessed_clauses",
-        "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion"
+        "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_independent_clause_and_reverse",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_missing_blob_refuses",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_missing_allocation_refuses",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_duplicate_planned_id_refuses",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_execution_is_separate_and_revision_bound"
       ],
       "workflow_test_refs": [
         {
@@ -2466,16 +2483,21 @@
       "requirement_id": "ZARC-CON-014",
       "design": "docs/design/engineering-services/con-014-software-implementation.md",
       "source_paths": [
-        "src/engineering/simulation/transport_freshness.py"
+        "src/engineering/simulation/transport_freshness.py",
+        "src/engineering/simulation/observation_receiver.py"
       ],
       "test_paths": [
-        "tests/simulation/test_transport_freshness.py"
+        "tests/simulation/test_transport_freshness.py",
+        "tests/simulation/test_observation_receiver.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open.",
+      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
         "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_independent_clocks_drift_and_bounds",
-        "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_restart_unknown_sync_and_expiry"
+        "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_restart_unknown_sync_and_expiry",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_age_uncertainty_quality_and_no_duplicate_refresh",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_drift_bound_expiry_and_resynchronization",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_pre_anchor_observation_and_invalid_drift_policy"
       ]
     },
     {
@@ -4729,6 +4751,328 @@
         "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates",
         "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_unavailable_cannot_cite_execution",
         "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_pin_and_duplicate_refusal"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-003.1",
+      "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
+      "source_paths": [
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "tools/compare_release_artifacts.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_supply_chain_statement.py",
+        "tests/platform/test_dependency_inventory.py",
+        "tests/test_compare_release_artifacts.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate exact local provenance subject-byte correspondence, selected installed dependency metadata pins and retained build artifact comparison; complete resolved SBOM, authenticated build provenance, supported deployment inventory and independent rebuild remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_subject_correspondence_not_authenticity",
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_wrong_content",
+        "tests.platform.test_supply_chain_statement.SupplyChainStatementTests.test_wrong_builder_and_duplicate",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_actual_metadata_discovery_and_determinism",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_missing_and_version_mismatch",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_ambiguous_distribution",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_invalid_pins",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_equal_bytes",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_same_size_difference",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_identity_validation"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-AD-01.1",
+      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "source_paths": [
+        "tools/exchange_recipient_verifier.py",
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_engineering_studio.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic local recipient checks permitted scoped review, wrong recipient, unexpected disclosure and producer self-acceptance refusal. Actual approved export/deploy authority separation and independent recipient operation remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_actual_campaign_output_verifies_without_producer_import",
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_wrong_recipient_and_producer_acceptance_refused",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_producer_cannot_self_accept",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_unexpected_disclosed_field_refused",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PRF-003.1",
+      "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
+      "source_paths": [
+        "src/engineering/local_exchange/trace.py",
+        "src/engineering/local_exchange/package.py",
+        "src/engineering/local_exchange/package_integrity.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_impact_trace_permissions.py",
+        "tests/local_exchange/test_package.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause sub-behavior: C0 declaration contains no verdict and evidence claims, synthetic source execution stays distinct from recipient decisions, held source evidence remains unclaimed. Independently reproduced and certified maturity states and approved claim scope remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_impact_trace_permissions.TraceabilityTests.test_c0_declaration_asserts_no_claim",
+        "tests.local_exchange.test_package.PackageTests.test_manifest_identity_is_derived_from_content",
+        "tests.local_exchange.test_package.PackageTests.test_source_evidence_is_unclaimed",
+        "tests.local_exchange.test_package.PackageTests.test_open_items_explain_blockers"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-CO-02.1",
+      "design": "docs/design/local-engineering/candidate-exchange-contract.md",
+      "source_paths": [
+        "tools/exchange_recipient_verifier.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_engineering_studio.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause sub-behavior: selected version and mandatory capability refusal. Extension namespace policy, compatible optional extensions and round-trip loss classes remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_engineering_studio.EngineeringStudioTests.test_contract_version_and_unknown_capability_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-006.1",
+      "design": "docs/design/engineering-services/eng-006-signed-supplier-recipient-review.md",
+      "source_paths": [
+        "src/engineering/local_exchange/supplier_evidence_review.py",
+        "src/engineering/local_exchange/recipient_review.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_supplier_evidence_review.py",
+        "tests/local_exchange/test_recipient_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct scoped offline source/recipient identity and separate decision tests using synthetic keys and local fixtures. Real lawful independent recipient, competence and authority remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_verified_scope_and_independent_hold",
+        "tests.local_exchange.test_supplier_evidence_review.SupplierEvidenceReviewTests.test_wrong_scope_origin_and_altered_content",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_wrong_recipient_or_source_refused",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_source_backed_review_for_every_recipient",
+        "tests.local_exchange.test_recipient_review.RecipientReviewTests.test_producer_cannot_self_accept"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-004.1",
+      "design": "docs/design/dependency-review.md",
+      "source_paths": [
+        "tools/dependency_review.py",
+        "tools/supplier_responsibility_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_dependency_review.py",
+        "tests/test_supplier_responsibility_gate.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: dependency version/license/support/owner reconciliation and maintenance responsibility inventory. Actual indispensable and sole-source classification, compatible replacement demonstration and approved supplier decision remain open.",
+      "unit_test_ids": [
+        "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
+        "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
+        "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_complete_records_not_acceptance",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_dependency_assignment_holds",
+        "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_owner_scope_and_approval_hold"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-VER-012.1",
+      "design": "docs/design/engineering-services/implementation-assessment.md",
+      "source_paths": [
+        "tools/deep_obligation_trace.py",
+        "tools/bidirectional_trace.py"
+      ],
+      "test_paths": [
+        "tests/test_deep_obligation_trace.py",
+        "tests/test_bidirectional_trace.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause work-item and explicit missing-link, stale review and exact-execution gap handling; fixture limits, uncertainty, complete per-clause verdict rules and independent audit remain open.",
+      "unit_test_ids": [
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_independent_clause_and_reverse",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_execution_is_separate_and_revision_bound",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_missing_allocation_refuses",
+        "tests.test_deep_obligation_trace.DeepTraceTests.test_duplicate_planned_id_refuses",
+        "tests.test_bidirectional_trace.BidirectionalTraceTests.test_reverse_links_and_independent_clause"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-EC-03.1",
+      "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+      "source_paths": [
+        "src/engineering/local_exchange/benchmark_compare.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_matched_benchmark.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause behavior: matched declared assurance scope, per-trial arithmetic and cost-transfer holds without commercial benefit claim. Actual independent measurements, repeatability thresholds, variance and negative result publication remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_complete_comparison_is_per_party_and_trial",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused",
+        "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-043.1",
+      "design": "docs/requirements/5.0.0/README.md",
+      "source_paths": [
+        "tools/verify_publications.py"
+      ],
+      "test_paths": [
+        "tests/test_publication_consistency.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause contribution: compare controlled normative records and authority with active PDF, reject changed, missing, duplicated or reordered content. Stable artifact index, all published editions, reproducible generation and approved deviations remain open.",
+      "unit_test_ids": [
+        "tests.test_publication_consistency.PublicationTests.test_changed_bound_is_rejected",
+        "tests.test_publication_consistency.PublicationTests.test_changed_clause_is_rejected",
+        "tests.test_publication_consistency.PublicationTests.test_missing_heading_is_rejected",
+        "tests.test_publication_consistency.PublicationTests.test_duplicate_clause_is_rejected",
+        "tests.test_publication_consistency.PublicationTests.test_reordered_fields_are_rejected",
+        "tests.test_publication_consistency.PublicationTests.test_committed_pdf_and_altered_extracted_records",
+        "tests.test_publication_consistency.PublicationTests.test_committed_pdf_authority_tables_and_mutations"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-EVD-001.1",
+      "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
+      "source_paths": [
+        "tools/declaration_conformance_fixtures.py",
+        "interfaces/schemas/local-engineering/conformance.schema.json"
+      ],
+      "test_paths": [
+        "tests/test_declaration_conformance_fixtures.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause contribution: versioned declaration structure kit, positive/negative/boundary fixtures, pinned oracle and deterministic report. Semantic technology compatibility, unsupported provider behavior and independent external runner remain open.",
+      "unit_test_ids": [
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_published_vectors_reproduce_expected_verdicts",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_changed_input_pin_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_boundary_oracle_mismatch_fails",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
+        "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-017.1",
+      "design": "docs/design/engineering-services/con-014-clock-freshness.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_observation.py",
+        "src/engineering/simulation/observation_receiver.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_observation_receiver.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause behavior: source/epoch/generation, snapshot requirement, freshness, clock uncertainty, invalid/unknown and restart semantics in local fixture. Unit allocation, coherent multi-signal snapshot and approved calibrated/native scope remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_epoch_session_and_link_isolation",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_reset_invalidates_actual_session_and_requires_fresh_snapshot",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_gap_and_snapshot_handover",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_age_uncertainty_quality_and_no_duplicate_refresh",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_drift_bound_expiry_and_resynchronization",
+        "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_pre_anchor_observation_and_invalid_drift_policy"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-024.1",
+      "design": "docs/design/engineering-services/pl-024-configuration-identity.md",
+      "source_paths": [
+        "src/engineering/platform/configuration_identity.py",
+        "src/engineering/platform/local_build_identity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_configuration_identity.py",
+        "tests/platform/test_local_build_identity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct clause behavior: five distinct stages and source organizations, stale/mismatched retained observations, actual local build byte fingerprints. Independently acquired deployment and observed identities and trusted handoff remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_exact_five_stage_match_preserves_distinct_sources",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_wrong_image_and_unexpected_component",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_stale_uncertain_and_inaccessible_fields",
+        "tests.platform.test_configuration_identity.ConfigurationIdentityTests.test_unavailable_and_wrong_source",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_hash_actual_artifact_bytes",
+        "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_reconciler_uses_actual_build_identity"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-027.1",
+      "design": "docs/design/engineering-services/update-qualification-evidence.md",
+      "source_paths": [
+        "src/engineering/services/update_qualification.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_update_qualification.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Direct partial clause contribution: candidate signed installed identity, scoped custody/storage/health/recovery evidence and approved/pending/failed health records. Actual campaign classification, production authorization, physical recovery and regulated vehicle review remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_failed_or_unavailable_health_is_not_accepted",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage",
+        "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-STD-028",
+      "design": "docs/design/local-engineering/DD-006-requirement-allocation.csv",
+      "source_paths": [
+        "src/engineering/local_exchange/package.py",
+        "src/engineering/local_exchange/package_integrity.py",
+        "src/engineering/local_exchange/verify_package.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_package.py",
+        "tests/local_exchange/test_package_integrity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic envelope contains artifact IDs, media types, schema registry/version, paths and SHA-256; local verification checks exact references. Second independent reader and withheld/unavailable evidence across approved profiles remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_package.PackageTests.test_artifacts_are_declared_and_match_digests",
+        "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
+        "tests.local_exchange.test_package.PackageTests.test_tampered_artifact_fails_verification",
+        "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing",
+        "tests.local_exchange.test_package.PackageTests.test_manifest_digest_tamper_is_refused",
+        "tests.local_exchange.test_package.PackageTests.test_undeclared_file_is_refused",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_schema_identity_digest_correspondence",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_evidence_identity_and_package_item_binding",
+        "tests.local_exchange.test_package_integrity.PackageIntegrityTests.test_conformance_artifact_binding"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-021",
+      "design": "docs/design/dependency-review.md",
+      "source_paths": [
+        "tools/dependency_review.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "tools/compare_release_artifacts.py"
+      ],
+      "test_paths": [
+        "tests/test_dependency_review.py",
+        "tests/platform/test_dependency_inventory.py",
+        "tests/test_compare_release_artifacts.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial reconstruction support: selected dependency version/license/source/owner review, installed metadata pins and retained artifact byte comparison. Complete legally accessible versioned archive, maintenance horizon, toolchain inputs, actual earlier release rebuild and fallback ownership remain open.",
+      "unit_test_ids": [
+        "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
+        "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
+        "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_actual_metadata_discovery_and_determinism",
+        "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_missing_and_version_mismatch",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_equal_bytes",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_same_size_difference",
+        "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected"
       ]
     }
   ]
