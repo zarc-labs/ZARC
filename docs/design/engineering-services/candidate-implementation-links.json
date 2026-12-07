@@ -4392,6 +4392,27 @@
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_and_missing_categories_refused",
         "tests.test_declaration_conformance_fixtures.DeclarationConformanceFixtureTests.test_duplicate_json_and_schema_reference_refused"
       ]
+    },
+    {
+      "requirement_id": "ZARC-CON-030",
+      "design": "docs/design/engineering-services/con-030-cyclic-signal-timing.md",
+      "source_paths": [
+        "src/engineering/simulation/cyclic_signal.py",
+        "src/engineering/simulation/transport_freshness.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_cyclic_signal.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected host single-owner, single-clock signed integer cyclic signal gate; configured transmit admission and receive deadline, conservative uncertainty, no catch-up, stale and duplicate rejection, skipped-slot accounting. Actual native scheduler/transport integration, terminal loss accounting and independently measured network timing remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_nominal_and_boundary",
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_early_late_and_no_catchup",
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_uncertainty_and_unavailable",
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_duplicate_and_reordered",
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_invalid_inputs_and_restart",
+        "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_invalid_profile"
+      ]
     }
   ]
 }
