@@ -56,7 +56,11 @@ def verify_update_qualification(policy, records, captures, *,
                       "candidate_digest", "trust_anchor"))
              and policy["previous_digest"] != policy["candidate_digest"]
              and _identifiers(policy["required_checks"])
-             and _identifiers(policy["durable_boundaries"])
+             and isinstance(policy["durable_boundaries"], dict)
+             and _identifiers(list(policy["durable_boundaries"]))
+             and all(isinstance(v, list) and 1 <= len(v) <= 3
+                     and all(isinstance(x, str) and x in ("PREVIOUS", "CANDIDATE", "UNAVAILABLE") for x in v)
+                     and len(v) == len(set(v)) for v in policy["durable_boundaries"].values())
              and is_bounded_integer(policy["max_age_seconds"], 86400)
              and policy["max_age_seconds"] > 0, "invalid qualification allocation")
     keys = policy["role_keys"]
@@ -144,12 +148,13 @@ def verify_update_qualification(policy, records, captures, *,
              and recovery["recovered_digest"] == policy["previous_digest"],
              "recovery identity mismatch")
     validate_exact_fields(recovery["interruptions"], policy["durable_boundaries"])
-    for row in recovery["interruptions"].values():
+    for boundary, row in recovery["interruptions"].items():
         validate_exact_fields(row, ("disposition", "observed_digest", "capture"))
         disposition = row["disposition"]
         expected = {"PREVIOUS": policy["previous_digest"],
                     "CANDIDATE": policy["candidate_digest"], "UNAVAILABLE": None}
         _require(isinstance(disposition, str) and disposition in expected
+                 and disposition in policy["durable_boundaries"][boundary]
                  and row["observed_digest"] == expected[disposition],
                  "unallocated interruption outcome")
         capture(row["capture"])
