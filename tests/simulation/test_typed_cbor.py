@@ -109,7 +109,7 @@ class TypedCborTests(unittest.TestCase):
             decode(bytes.fromhex("83"), collection_limits=(((), 2),))
         with self.assertRaisesRegex(CborError, "ITEM_LIMIT"):
             decode(bytes.fromhex("a2"), collection_limits=(((), 1),))
-        self.assertEqual(decode(b"\\x80", collection_limits=(((), 0),)), [])
+        self.assertEqual(decode(bytes.fromhex("80"), collection_limits=(((), 0),)), [])
 
     def test_collection_rule_configuration(self):
         for rules in (((("absent",), 1),), ((("x",), -1),),
