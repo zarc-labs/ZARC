@@ -2595,19 +2595,30 @@
       "requirement_id": "ZARC-SVC-021",
       "design": "docs/design/engineering-services/svc-021-signal-conversion.md",
       "source_paths": [
-        "src/engineering/simulation/signal_conversion.py"
+        "src/engineering/simulation/signal_conversion.py",
+        "src/engineering/platform/native_conversion_mapping.py",
+        "src/runtime/core/include/zarc/native_signal_conversion.h",
+        "src/runtime/core/include/zarc/native_observation.h",
+        "src/runtime/core/src/native_observation.c"
       ],
       "test_paths": [
-        "tests/simulation/test_signal_conversion.py"
+        "tests/simulation/test_signal_conversion.py",
+        "tests/platform/test_native_conversion_mapping.py",
+        "tests/platform/test_native_conversion_arithmetic.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Selected typed integer conversion with explicit units, scale, rounding, saturation and quality; approved mappings, independent peer and native integration remain open.",
+      "scope": "Selected host and native scalar conversion, exact rational mapping compilation, explicit unit/scale, timestamp and quality, signed boundary/rounding/saturation regression. Scoped actual native arithmetic test passed 10,066 vectors; full compiler suite, approved mappings, selected runtime route, independent peer and acceptance remain open.",
       "unit_test_ids": [
         "tests.simulation.test_signal_conversion.SignalConversionTests.test_signed_ties_and_metadata",
         "tests.simulation.test_signal_conversion.SignalConversionTests.test_range_and_saturation",
         "tests.simulation.test_signal_conversion.SignalConversionTests.test_unavailable_and_invalid",
         "tests.simulation.test_signal_conversion.SignalConversionTests.test_signed_limits_and_offset",
-        "tests.simulation.test_signal_conversion.SignalConversionTests.test_malformed_contract"
+        "tests.simulation.test_signal_conversion.SignalConversionTests.test_malformed_contract",
+        "tests.platform.test_native_conversion_mapping.NativeConversionMappingTests.test_exact_common_denominator",
+        "tests.platform.test_native_conversion_mapping.NativeConversionMappingTests.test_equivalent_scale_is_canonical",
+        "tests.platform.test_native_conversion_mapping.NativeConversionMappingTests.test_bad_registry_and_unrepresentable_transform",
+        "tests.platform.test_native_conversion_mapping.NativeConversionMappingTests.test_compiled_native_matches_host_reference",
+        "tests.platform.test_native_conversion_arithmetic.NativeConversionArithmeticTests.test_seeded_signed_affine_boundary_vectors"
       ]
     },
     {
