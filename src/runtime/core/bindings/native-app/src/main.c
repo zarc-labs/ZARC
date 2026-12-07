@@ -73,7 +73,7 @@ static int native_buffer_test(void)
     struct zarc_buffer_ticket tickets[ZARC_WORK_BUFFER_COUNT], extra, reused;
     struct zarc_buffer_completion completion;
     uint8_t *bytes;
-    zarc_zephyr_buffer_init(&buffer_executor,&k_sys_work_q);
+    CHECK(zarc_zephyr_buffer_init(&buffer_executor,&k_sys_work_q)==ZARC_OK);
     for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) {
         CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&tickets[i],&bytes)==ZARC_OK);
         bytes[0]=42;
@@ -99,7 +99,7 @@ static int native_buffer_test(void)
         buffer_callback_ok && buffer_callbacks==1);
     for (size_t i=1;i<ZARC_WORK_BUFFER_COUNT;++i)
         CHECK(zarc_zephyr_buffer_release_reserved(&buffer_executor,tickets[i])==ZARC_OK);
-    printk("ZARC-RT-020 native buffer ownership and cancellation PASS\\n");
+    printk("ZARC-RT-020 native buffer ownership and cancellation PASS\n");
     return 0;
 }
 int main(void) {

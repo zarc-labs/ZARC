@@ -31,18 +31,23 @@ static inline void zarc_zephyr_buffer_handler(struct k_work *work)
     job->execute(job->context,job->bytes,ZARC_WORK_BUFFER_SIZE);
     atomic_set(&job->executed,1);
 }
-static inline void zarc_zephyr_buffer_init(struct zarc_zephyr_buffer_executor *e,
+static inline enum zarc_result zarc_zephyr_buffer_init(struct zarc_zephyr_buffer_executor *e,
     struct k_work_q *queue)
 {
     /* Zero-initialized, unused static storage; running native queue. */
+    if (!e || !queue || k_is_in_isr()) return ZARC_INVALID;
+    if (e->queue) return ZARC_CONFLICT;
+    if (k_current_get()==k_work_queue_thread_get(queue)) return ZARC_DENIED;
     e->queue=queue;
     e->owner=k_current_get();
     for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i)
         k_work_init(&e->jobs[i].work,zarc_zephyr_buffer_handler);
+    return ZARC_OK;
 }
 static inline bool zarc_zephyr_buffer_owner(struct zarc_zephyr_buffer_executor *e)
 {
-    return e && !k_is_in_isr() && e->owner==k_current_get();
+    return e && e->queue && !k_is_in_isr() && e->owner==k_current_get() &&
+        k_current_get()!=k_work_queue_thread_get(e->queue);
 }
 static inline enum zarc_result zarc_zephyr_buffer_acquire(
     struct zarc_zephyr_buffer_executor *e,struct zarc_buffer_ticket *ticket,
