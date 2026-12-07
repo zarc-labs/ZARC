@@ -33,7 +33,7 @@ set_tests_properties(host_execution_c PROPERTIES TIMEOUT 15)
 
 # Default uses the existing tracked core. Separate read-only snapshot may be used for a scoped local build.
 set(ZARC_NATIVE_BASE "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "Existing native core source root")
-add_library(native_observation SHARED ../src/native_observation.c)
+add_library(native_observation SHARED ../src/native_observation.c ../src/cbor_schema.c)
 target_include_directories(native_observation PUBLIC ../include "${ZARC_NATIVE_BASE}/include")
 target_compile_features(native_observation PRIVATE c_std_11)
 add_executable(test_native_observation test_native_observation.c)
