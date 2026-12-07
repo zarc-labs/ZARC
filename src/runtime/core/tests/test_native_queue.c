@@ -40,7 +40,7 @@ static const struct zarc_native_transition_limits limits[]={
     {1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10},{5,10,10,10,10}
 };
 static const struct zarc_native_lifecycle_policy policy={limits,5,ZARC_NATIVE_CONTAIN_DEPENDENTS};
-static void setup(struct fixture *f,struct actor *a) {
+static void setup_mode(struct fixture *f,struct actor *a,bool fanout) {
     memset(f,0,sizeof *f); f->clock=10;
     assert(zarc_native_init(&f->app,5,31,f,clock_ms,broker)==ZARC_OK);
     for (unsigned i=0;i<5;++i) a[i]=(struct actor){f,i+1};
@@ -48,12 +48,48 @@ static void setup(struct fixture *f,struct actor *a) {
     add(f,&a[4],"five",4); add(f,&a[3],"four",0);
     assert(zarc_native_route_add(&f->app,1,2,0)==ZARC_OK);
     assert(zarc_native_route_add(&f->app,4,5,3)==ZARC_OK);
+    if (fanout) assert(zarc_native_route_add(&f->app,1,3,0)==ZARC_OK);
     assert(zarc_native_compose(&f->app)==ZARC_OK);
     const struct zarc_native_lifecycle_policy invalid={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
     assert(zarc_native_queue_init(&f->q,&f->app,0,1,&policy,&f->report)==ZARC_INVALID);
     assert(zarc_native_queue_init(&f->q,&f->app,3,2,&invalid,&f->report)==ZARC_INVALID);
-    assert(zarc_native_queue_init(&f->q,&f->app,3,2,&policy,&f->report)==ZARC_OK);
+    if (fanout) {
+        const struct zarc_native_route_limit reserved[]={{1,2,0,2},{1,3,0,1},{4,5,3,1}};
+        assert(zarc_native_queue_init(&f->q,&f->app,4,2,&policy,&f->report)==ZARC_CONFLICT);
+        assert(zarc_native_queue_init_routes(&f->q,&f->app,3,reserved,3,&policy,&f->report)==ZARC_FULL);
+        assert(zarc_native_queue_init_routes(&f->q,&f->app,4,reserved,2,&policy,&f->report)==ZARC_INVALID);
+        assert(zarc_native_queue_init_routes(&f->q,&f->app,4,reserved,3,&policy,&f->report)==ZARC_OK);
+    } else assert(zarc_native_queue_init(&f->q,&f->app,3,2,&policy,&f->report)==ZARC_OK);
     assert(zarc_native_start_checked(&f->app,&policy,&f->report)==ZARC_OK);
+}
+static void setup(struct fixture *f,struct actor *a) { setup_mode(f,a,false); }
+static void test_reserved_fanout(void) {
+    struct fixture f; struct actor a[5]; setup_mode(&f,a,true);
+    assert(send(&f,1,2,1,10,11,false)==ZARC_UNKNOWN && !f.n);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_UNKNOWN);
+    assert(send(&f,1,2,2,10,12,true)==ZARC_OK);
+    assert(send(&f,1,3,2,10,32,true)==ZARC_OK);
+    assert(send(&f,4,5,1,10,41,true)==ZARC_OK);
+    assert(send(&f,4,5,2,10,42,false)==ZARC_OK);
+    assert(send(&f,1,3,3,10,33,false)==ZARC_OK);
+    assert(send(&f,1,2,3,10,13,false)==ZARC_OK);
+    assert(send(&f,1,2,4,10,14,false)==ZARC_OK && f.q.high_water==4);
+    while (f.q.count) assert(zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(f.n==7 && f.events[3]==13 && f.events[4]==33 && f.events[5]==14 && f.events[6]==42);
+    assert(send(&f,1,2,5,10,15,false)==ZARC_OK);
+    assert(send(&f,1,2,6,10,16,false)==ZARC_OK);
+    assert(send(&f,1,2,7,10,17,false)==ZARC_FULL && f.q.dropped==1 && f.q.cancelled==2);
+    assert(!f.q.count && send(&f,1,2,7,10,17,true)==ZARC_UNKNOWN);
+    assert(send(&f,1,3,4,10,34,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(send(&f,4,5,3,10,43,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
+    assert(send(&f,1,2,8,10,18,true)==ZARC_OK);
+    zarc_native_queue_cancel(&f.q);
+    assert(send(&f,1,3,5,10,35,false)==ZARC_UNKNOWN);
+    assert(send(&f,1,3,6,10,36,true)==ZARC_OK);
+    assert(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
+    assert(send(&f,1,2,1,10,11,true)==ZARC_OK);
+    assert(send(&f,1,3,1,10,31,true)==ZARC_OK);
+    assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
 static void test_unavailable_quality(void) {
     struct fixture f; struct actor a[5]; setup(&f,a);
@@ -68,6 +104,7 @@ static void test_unavailable_quality(void) {
     assert(zarc_native_stop(&f.app)==ZARC_OK);
 }
 int zarc_native_queue_test(void) {
+    test_reserved_fanout();
     test_unavailable_quality();
     struct fixture f; struct actor a[5]; setup(&f,a);
     assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==3 && f.log[3]==4 && f.log[4]==5);
