@@ -63,7 +63,7 @@ static int native_occurrence_test(void)
         } else if (observed_result!=ZARC_UNKNOWN || observed!=0 ||
                    !zarc_zephyr_event_fault(&occurrences)) return 1;
     }
-    printk("ZARC-RT-017 native ISR coalescing and overflow PASS\\n");
+    printk("ZARC-RT-017 native ISR coalescing and overflow PASS\n");
     return 0;
 }
 int main(void)
