@@ -123,6 +123,31 @@ static void test_startup_window(void) {
     assert(f.used==2 && f.log[0]==1 && f.log[1]==11);
     assert(zarc_native_stop(&f.rt)==ZARC_OK);
 }
+static void test_checked_startup_window(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
+    const struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init(&f,s);
+    assert(!zarc_native_ready(&f.rt) && !zarc_native_ready(NULL));
+    assert(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,0)==ZARC_INVALID && f.used==0);
+    s[0].start_delay=4; s[1].start_delay=6;
+    assert(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_OK);
+    assert(zarc_native_ready(&f.rt) && f.report.count==4 && f.clock==110);
+    assert(zarc_native_pause_checked(&f.rt,3,&policy,&f.report)==ZARC_OK);
+    assert(!zarc_native_ready(&f.rt));
+    assert(zarc_native_resume_checked(&f.rt,3,&policy,&f.report)==ZARC_OK && zarc_native_ready(&f.rt));
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK && !zarc_native_ready(&f.rt));
+    checked_init(&f,s); s[0].start_delay=4; s[1].start_delay=7;
+    assert(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_UNAVAILABLE);
+    assert(!zarc_native_ready(&f.rt) && f.rt.faulted && !f.rt.started);
+    assert(f.report.count==4 && f.report.records[0].result==ZARC_OK && f.report.records[1].result==ZARC_OK);
+    assert(f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    checked_init(&f,s); s[0].start_delay=11;
+    assert(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,20)==ZARC_UNAVAILABLE);
+    assert(!zarc_native_ready(&f.rt) && f.report.count==2 && f.report.records[0].result==ZARC_EXPIRED);
+    assert(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+}
 static void test_checked_lifecycle(void) {
     struct checked_fixture f; struct checked_service s[4];
     struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
@@ -425,6 +450,7 @@ int main(void) {
     assert(zarc_native_teardown_test()==0);
     assert(zarc_native_cpp_regression()==0);
     test_startup_window();
+    test_checked_startup_window();
     test_checked_lifecycle();
     test_independent_routed_service();
     test_checked_failed_cleanup();

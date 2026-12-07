@@ -82,6 +82,10 @@ struct zarc_native_transition_report {
     uint32_t omitted;
 };
 enum zarc_result zarc_native_start_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
+/* Combine per-transition limits and a nonzero aggregate startup window. */
+enum zarc_result zarc_native_start_checked_timed(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *,uint32_t startup_window_ms);
+/* Controller readiness is published only outside transitions. Query on the owner thread. */
+bool zarc_native_ready(const struct zarc_native_app *);
 enum zarc_result zarc_native_stop_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 enum zarc_result zarc_native_pause_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 enum zarc_result zarc_native_resume_checked(struct zarc_native_app *,uint32_t,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
