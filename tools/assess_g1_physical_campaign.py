@@ -6,6 +6,8 @@ from pathlib import Path
 import sys
 
 from engineering.platform.physical_campaign import assessment
+from engineering.platform.physical_approval import verify_plan_decision
+from engineering.services.trust import read_exact, MAX_RECORD, MAX_KEY, SIGNATURE_BYTES
 
 
 def read_json(path):
@@ -39,16 +41,25 @@ def main():
     parser.add_argument("--indicators", type=Path, required=True)
     parser.add_argument("--memory-trace", type=Path, required=True)
     parser.add_argument("--queue-trace", type=Path, required=True)
-    parser.add_argument("--reviewed-plan-sha256", required=True)
+    parser.add_argument("--decision", type=Path, required=True)
+    parser.add_argument("--signature", type=Path, required=True)
+    parser.add_argument("--public-key", type=Path, required=True)
+    parser.add_argument("--trusted-key-sha256", required=True)
     parser.add_argument("--principal", required=True)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     try:
-        report = assessment(read_json(args.plan), read_json(args.evidence), timing_rows(args.timing),
-                            reviewed_plan_sha256=args.reviewed_plan_sha256, principal=args.principal,
+        plan = read_json(args.plan)
+        approval = verify_plan_decision(plan, read_exact(args.decision, MAX_RECORD),
+                                        read_exact(args.signature, SIGNATURE_BYTES),
+                                        read_exact(args.public_key, MAX_KEY),
+                                        trusted_key_sha256=args.trusted_key_sha256)
+        report = assessment(plan, read_json(args.evidence), timing_rows(args.timing),
+                            reviewed_plan_sha256=approval["plan_sha256"], principal=args.principal,
                             indicator_rows=indicator_rows(args.indicators),
                             memory_rows=indicator_rows(args.memory_trace),
                             queue_rows=indicator_rows(args.queue_trace))
+        report["plan_approval"] = approval
         with args.report.open("x", encoding="utf-8") as stream:
             json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
             stream.write("\n")

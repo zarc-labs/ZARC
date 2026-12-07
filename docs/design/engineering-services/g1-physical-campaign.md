@@ -85,3 +85,15 @@ cannot produce a candidate pass. The terminal counter must match the summary.
 The acquisition source must measure peaks at mutation boundaries rather
 than infer them from point samples; board-level integration remains open.
 The command requires --memory-trace and --queue-trace.
+
+## Authenticated plan decision
+
+The CLI now requires --decision, --signature, --public-key and
+--trusted-key-sha256 instead of a caller-entered plan digest. A detached
+Ed25519 decision binds the full plan digest, target, configuration and
+five requirement identities. The trust anchor must be provisioned
+independently by the authorized owner, not taken from the evidence bundle.
+The signed plan includes inventory, policy, workload, budgets and analysis
+references. This authenticates the decision bytes, not the physical
+measurements, reviewer role delegation or product acceptance. Tests use
+ephemeral development keys; no production approval is created.
