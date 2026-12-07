@@ -1,7 +1,13 @@
 """Synthetic fixture event manager regression tests."""
 # SPDX-License-Identifier: MIT
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from engineering.simulation.diagnostic_events import EventManager, EventPolicy, MAX_COUNT
+from unittest.mock import patch
+from engineering.simulation.diagnostic_events import (
+    EventManager, EventPolicy, MAX_COUNT, MAX_SNAPSHOT_BYTES,
+    load_event_history, save_event_history,
+)
 
 
 class DiagnosticEventsTests(unittest.TestCase):
@@ -91,3 +97,54 @@ class DiagnosticEventsTests(unittest.TestCase):
         self.sample(1, True)
         self.assertEqual(self.sample(11, True)["status"], "PENDING")
         self.assertEqual(self.sample(12, True)["status"], "CONFIRMED")
+
+
+    def test_file_history_restart_and_refusal(self):
+        self.sample(1, True)
+        self.sample(2, True)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history.json"
+            digest = save_event_history(self.manager, path, now=3)
+            restarted = EventManager([EventPolicy(self.code, 2, 2, 2, 10)],
+                                     {"lamp_indicator": [self.code], "independent": []})
+            before = restarted.observe(0)
+            original = path.read_bytes()
+            for data in (original[:-1], b"x" * (MAX_SNAPSHOT_BYTES + 1)):
+                path.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "fingerprint"):
+                    load_event_history(restarted, path, digest, now=4)
+                self.assertEqual(restarted.observe(0), before)
+            path.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "fingerprint"):
+                load_event_history(restarted, path, "0" * 64, now=4)
+            self.assertEqual(restarted.observe(0), before)
+            restored = load_event_history(restarted, path, digest, now=4)
+            event = restored["events"][self.code]
+            self.assertEqual(event["occurrences"], 1)
+            self.assertEqual(event["freeze_frame"], {"fixture_time_ms": 2, "measurement": 7})
+            self.assertEqual(event["measured"], "UNKNOWN")
+            self.assertEqual(restored["availability"]["lamp_indicator"], "UNKNOWN")
+            with self.assertRaisesRegex(ValueError, "reset required"):
+                load_event_history(restarted, path, digest, now=5)
+
+    def test_failed_replace_preserves_previous_history(self):
+        self.sample(1, True)
+        self.sample(2, True)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history.json"
+            save_event_history(self.manager, path, now=3)
+            original = path.read_bytes()
+            self.sample(4, False)
+            with patch("engineering.simulation.diagnostic_events.os.replace", side_effect=OSError("fixture failure")):
+                with self.assertRaises(OSError):
+                    save_event_history(self.manager, path, now=5)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_occurrence_counter_saturates_across_episodes(self):
+        manager = EventManager([EventPolicy(self.code, 1, 1, 1, 10)], {})
+        for episode in range(MAX_COUNT + 1):
+            event = manager.sample(self.code, failed=True, now=2 * episode, measurement=episode)
+            manager.sample(self.code, failed=False, now=2 * episode + 1, measurement=None)
+        self.assertEqual(event["occurrences"], MAX_COUNT)
+        self.assertEqual(event["freeze_frame"]["measurement"], MAX_COUNT)

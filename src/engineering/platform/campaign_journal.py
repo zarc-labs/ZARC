@@ -28,8 +28,9 @@ def _plan(nodes, order, compatibility):
                          for edge, pairs in sorted(plan.compatibility.items())]}))
 
 
-def checkpoint_campaign(nodes, order, compatibility, images, trusted_keys, steps):
-    result = run_campaign(nodes, order, compatibility, images, trusted_keys, steps)
+def checkpoint_campaign(nodes, order, compatibility, images, trusted_keys, steps, *, recovery_authorized=False):
+    result = run_campaign(nodes, order, compatibility, images, trusted_keys, steps,
+                          recovery_authorized=recovery_authorized)
     raw = _encode({"schema": "zarc.synthetic-campaign-checkpoint.v1",
                    "plan_sha256": _plan(nodes, order, compatibility), "steps": result["report"]["steps"],
                    "report_sha256": result["sha256"]})
@@ -63,7 +64,8 @@ def write_checkpoint(path, raw):
     return _sha(raw)
 
 
-def resume_campaign(path, expected_checkpoint_sha256, nodes, order, compatibility, images, trusted_keys, more_steps):
+def resume_campaign(path, expected_checkpoint_sha256, nodes, order, compatibility, images, trusted_keys, more_steps,
+                    *, recovery_authorized=False):
     """Require an independently retained digest; reverify all inputs and replay prior steps."""
     if not isinstance(expected_checkpoint_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_checkpoint_sha256):
         raise ValueError("invalid trusted checkpoint fingerprint")
@@ -81,7 +83,9 @@ def resume_campaign(path, expected_checkpoint_sha256, nodes, order, compatibilit
     old_steps = tuple(saved["steps"])
     if not 1 <= len(old_steps) < 256 or len(old_steps) + len(more_steps) > 256:
         raise ValueError("continuation step budget exceeded")
-    previous = run_campaign(nodes, order, compatibility, images, trusted_keys, old_steps)
+    previous = run_campaign(nodes, order, compatibility, images, trusted_keys, old_steps,
+                            recovery_authorized=recovery_authorized)
     if previous["sha256"] != saved["report_sha256"]:
         raise ValueError("checkpoint replay mismatch")
-    return checkpoint_campaign(nodes, order, compatibility, images, trusted_keys, old_steps + more_steps)
+    return checkpoint_campaign(nodes, order, compatibility, images, trusted_keys, old_steps + more_steps,
+                               recovery_authorized=recovery_authorized)
