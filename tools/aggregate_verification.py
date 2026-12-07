@@ -21,6 +21,7 @@ EXPECTED = (
     "Verify local engineering workflow",
     "Verify native alpha CAN FD binding",
     "Verify candidate native core",
+    "Verify virtual Zephyr runtime",
     "Verify Renode host evidence tooling",
     "Verify parallel Renode peripherals",
     "Verify Renode virtual prototype",
