@@ -4611,6 +4611,54 @@
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_scope_and_inventory_mismatch_refused",
         "tests.local_exchange.test_matched_benchmark.MatchedBenchmarkTests.test_cost_transfer_is_not_autoapproved"
       ]
+    },
+    {
+      "requirement_id": "ZARC-SVC-027",
+      "design": "docs/design/engineering-services/svc-027-power-loss-response.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/power_loss_response.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_power_loss_response.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Selected benign native one-shot notification response, copied action, hold-up admission and observed completion checks; physical hold-up, target operation and storage recovery remain unverified.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(power_loss_response_test()==0)",
+          "scope": "Invokes bounded notification fixture; no physical power-loss acceptance."
+        },
+        {
+          "job": "native",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(power_loss_response_test()==0)",
+          "scope": "Invokes bounded notification fixture; no physical power-loss acceptance."
+        }
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-032",
+      "design": "docs/design/engineering-services/diagnostic-qualification-collection.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_collection.py",
+        "src/engineering/simulation/diagnostic_identity.py",
+        "src/engineering/simulation/diagnostic_native_capture.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_collection.py",
+        "tests/simulation/test_diagnostic_native_capture.py"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+      "scope": "Bounded native recorded multi-role correlation with explicit unavailable source spans, loss and pinned reference epoch/domain uncertainty; physical synchronization, measured control budgets and independent distributed acceptance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_order_and_uncertainty",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_loss_missing_and_expired_clock",
+        "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_reference_domain_and_epoch_must_match",
+        "tests.simulation.test_diagnostic_native_capture.DiagnosticNativeCaptureTests.test_metadata_and_missing_clock"
+      ]
     }
   ]
 }
