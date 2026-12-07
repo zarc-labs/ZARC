@@ -69,6 +69,7 @@ static void test_queue_lifecycle() {
     assert(stats.accepted==3 && stats.delivered==2 && stats.cancelled==1 && stats.uncertain==0 && stats.saturated==1);
     assert(e.provider_stats(2,dest)==Result::ok && dest.last_kind==CallbackKind::receive && dest.last_epoch==1 && dest.last_logical_time==3);
     assert(dest.last_end_ns>=dest.last_begin_ns && dest.last_callback_ok && !dest.last_overdue);
+    assert(dest.last_budget_ns==0 && dest.last_queue_depth==1);
     assert(e.submit(1,1,{4,4,1,2,4})==Result::ok && e.submit(3,4,{4,1,3,2,7})==Result::ok);
     assert(e.reset()==Result::ok && e.provider_stats(1,stats)==Result::ok && stats.cancelled==2 && !stats.pending);
     assert(e.provider_stats(3,stats)==Result::ok && stats.cancelled==1 && !stats.pending);
@@ -176,6 +177,7 @@ int main() {
     assert(timed.provider_stats(1,measured)==Result::ok && measured.last_kind==CallbackKind::step);
     assert(measured.last_overdue && measured.last_callback_ok && measured.deadline_misses==1);
     assert(measured.last_end_ns-measured.last_begin_ns>=100000000 && measured.last_logical_time==1);
+    assert(measured.last_budget_ns==100000000 && measured.last_queue_depth==0);
     other.slow=false; assert(timed.shutdown()==Result::ok);
     Peer watched;
     std::atomic<bool> release{false}; watched.gate=&release;

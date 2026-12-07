@@ -64,6 +64,8 @@ struct ProviderStats {
     std::uint64_t callbacks{}, deadline_misses{}, last_begin_ns{}, last_end_ns{}, last_logical_time{}, last_epoch{};
     CallbackKind last_kind{CallbackKind::none};
     bool last_callback_ok{}, last_overdue{};
+    std::uint64_t last_budget_ns{};
+    std::size_t last_queue_depth{};
 };
 // Lifetime grant-level disposition, separate from individual handler results.
 // A partially failed grant cannot certify earlier handler acknowledgments as
@@ -149,6 +151,7 @@ class Execution final {
         callback_started_=std::chrono::steady_clock::now();
         health_.callback_active=true;
         const auto start=callback_started_;
+        const auto queue_depth=health_.queued;
         lock.unlock();
         const bool ok=callback();
         const auto end=std::chrono::steady_clock::now();
@@ -165,6 +168,7 @@ class Execution final {
         stats.last_end_ns=static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(end-created_).count());
         stats.last_logical_time=logical_time; stats.last_epoch=health_.epoch; stats.last_kind=kind;
         stats.last_callback_ok=ok; stats.last_overdue=overdue;
+        stats.last_budget_ns=limits_.callback_budget_ns; stats.last_queue_depth=queue_depth;
         if (overdue) { count(health_.deadline_misses); count(stats.deadline_misses); }
         if (completed) *completed=ok;
         return ok && !overdue;

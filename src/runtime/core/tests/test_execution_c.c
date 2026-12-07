@@ -53,6 +53,7 @@ int main(void) {
     assert(zarc_exec_step(e,10)==ZARC_EXEC_OK && b.value==42);
     assert(zarc_exec_provider_stats_read(e,1,&stats)==ZARC_EXEC_OK && stats.delivered==1 && stats.pending==0);
     assert(zarc_exec_provider_stats_read(e,2,&stats)==ZARC_EXEC_OK && stats.last_kind==ZARC_EXEC_CALLBACK_RECEIVE && stats.last_logical_time==10 && stats.last_callback_ok);
+    assert(stats.last_end_ns>=stats.last_begin_ns && stats.last_epoch==1 && stats.last_budget_ns==0 && stats.last_queue_depth==1);
     struct zarc_exec_progress progress;
     assert(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;

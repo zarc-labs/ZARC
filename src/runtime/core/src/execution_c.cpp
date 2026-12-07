@@ -93,7 +93,7 @@ int zarc_exec_provider_stats_read(zarc_exec *e,uint32_t id,zarc_exec_provider_st
     zarc::ProviderStats s{}; const auto result=e->execution.provider_stats(id,s);
     if (result==zarc::Result::ok) *out={s.pending,s.high_water,s.accepted,s.delivered,s.cancelled,s.uncertain,s.saturated,
         s.callbacks,s.deadline_misses,s.last_begin_ns,s.last_end_ns,s.last_logical_time,s.last_epoch,
-        static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0};
+        static_cast<int>(s.last_kind),s.last_callback_ok?1:0,s.last_overdue?1:0,s.last_budget_ns,s.last_queue_depth};
     return status(result);
 }
 int zarc_exec_queue_evidence_read(zarc_exec *e,uint32_t source,zarc_exec_queue_evidence *out) {

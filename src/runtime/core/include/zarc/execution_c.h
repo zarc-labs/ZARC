@@ -60,6 +60,8 @@ struct zarc_exec_provider_stats {
     uint64_t accepted, delivered, cancelled, uncertain, saturated;
     uint64_t callbacks, deadline_misses, last_begin_ns, last_end_ns, last_logical_time, last_epoch;
     int last_kind, last_callback_ok, last_overdue;
+    uint64_t last_budget_ns;
+    size_t last_queue_depth;
 };
 /* Additive lifetime grant evidence; source 0 aggregates all sources.
  * Refuses while a callback/grant is active; output remains unchanged on refusal. */
