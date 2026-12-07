@@ -111,3 +111,54 @@ def evaluate_transport_budget(plan, capture):
                 offered=offered, missing_ordinals=missing,
                 requests=[rows[i] for i in sorted(rows)], status=status,
                 scope="CALLER_SUPPLIED_SINGLE_LINE_CAPTURE", acceptance="NOT RUN")
+
+
+# Bound normalized export bytes before parsing; no instrument driver is implied.
+MAX_CAPTURE_BYTES = 4 * 1024 * 1024
+
+
+def _unique_capture_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate capture field")
+        result[key] = value
+    return result
+
+
+def _reject_capture_constant(value):
+    raise ValueError("nonfinite capture value")
+
+
+def evaluate_capture_bytes(plan, raw, *, expected_evidence_sha256,
+                           expected_source_commit):
+    """Reconcile a normalized export against independently retained identities.
+
+    The export uses the transport-capture/1 fields except evidence_sha256,
+    which is derived from these exact bytes. The caller retains the expected
+    digest and source revision outside the export. This binds the evaluator to
+    the provided bytes; it does not authenticate the instrument, normalization
+    procedure, clock or operator.
+    """
+    if (type(raw) is not bytes or not 1 <= len(raw) <= MAX_CAPTURE_BYTES
+            or type(expected_evidence_sha256) is not str
+            or not re.fullmatch(r"[0-9a-f]{64}", expected_evidence_sha256)
+            or type(expected_source_commit) is not str
+            or not re.fullmatch(r"[0-9a-f]{40}", expected_source_commit)):
+        raise ValueError("invalid capture binding")
+    if sha256(raw).hexdigest() != expected_evidence_sha256:
+        raise ValueError("capture bytes differ from retained digest")
+    try:
+        capture = json.loads(raw.decode("utf-8"),
+                             object_pairs_hook=_unique_capture_fields,
+                             parse_constant=_reject_capture_constant)
+    except (UnicodeError, RecursionError) as error:
+        raise ValueError("invalid normalized capture encoding") from error
+    _fields(capture, "schema plan_sha256 source_commit window_uncertainty_ns wire_bits processing_ns queue_high_water offered requests")
+    if capture["source_commit"] != expected_source_commit:
+        raise ValueError("capture source revision mismatch")
+    result = evaluate_transport_budget(
+        plan, {**capture, "evidence_sha256": expected_evidence_sha256})
+    return {**result, "capture_byte_identity": "MATCH",
+            "instrument_authentication": "NOT RUN",
+            "normalization_review": "NOT RUN"}
