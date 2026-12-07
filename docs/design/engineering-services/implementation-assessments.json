@@ -1905,30 +1905,37 @@
       "requirement": "For each admitted update artifact, update policy shall distinguish artifact release version, compatibility version and applicable anti-rollback security epoch; recovery authorization is governed by ZARC-TEC-004.",
       "acceptance_criteria": "For each admitted artifact class, review independent release, interface/state compatibility and security-epoch fields and exercise compatible activation, incompatible target, policy-refused rollback and authorized recovery with approved test artifacts. An inapplicable security epoch requires approved rationale. Physical trust-chain evidence follows ZARC-ASR-026 where selected.",
       "disposition": "PARTIAL",
-      "finding": "Metadata uses one bounded integer counter and exact target/configuration/artifact digest; stage refuses a counter not greater than active_counter. Recovery retains the previous accepted counter when the candidate was never accepted. The linked test exercises scope refusal and logical recovery but not a distinct security epoch, release and interface/state compatibility version, or a separately authorized rollback/recovery policy.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Independent version dimensions and digest-pinned policy for selected artifact classes. Separately signed exact-scope recovery authorization with time validity and monotonic security floor; no physical rollback or production authority.",
+      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
+      "reviewed_base": "a01e2f0e49a1be721e950351ee8e89a1b50ca342",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-017",
-        "design": "src/engineering/services/signed-evidence.md",
+        "design": "docs/design/engineering-services/asr-017-update-version-policy.md",
         "source_paths": [
           "src/engineering/services/signed_update.py",
-          "src/engineering/services/deployment.py"
+          "src/engineering/services/deployment.py",
+          "src/engineering/services/update_versions.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_signed_evidence.py"
+          "tests/engineering_services/test_signed_evidence.py",
+          "tests/engineering_services/test_update_versions.py"
         ],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-        "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open.",
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Independent version dimensions and digest-pinned policy for selected artifact classes. Separately signed exact-scope recovery authorization with time validity and monotonic security floor; no physical rollback or production authority.",
         "unit_test_ids": [
-          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
+          "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
+          "tests.engineering_services.test_update_versions.UpdateVersionTests.test_upgrade_and_incompatibility",
+          "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery"
         ]
       },
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
-        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152"
+        "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
+        "src/engineering/services/update_versions.py": "37ddcdc6e882c88a6d49422336dd38127b67b485",
+        "tests/engineering_services/test_update_versions.py": "3b0b4c0496ac1df60ef048a7aed20850667484f7",
+        "docs/design/engineering-services/asr-017-update-version-policy.md": "bb1ad3e856560d96f19b9078d6733e8d58e32e07"
       },
       "reviewed_allocation": {
         "kind": "requirement",
