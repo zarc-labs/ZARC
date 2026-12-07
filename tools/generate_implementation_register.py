@@ -216,6 +216,16 @@ def main():
     (args.out / "bidirectional-trace.json").write_text(
         json.dumps(bidirectional, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8")
+    # Derive a deeper ledger from the same authoritative inputs, with exact
+    # tracked blob identities and separately scoped clause work items.
+    from tools.deep_obligation_trace import audit
+    from tools.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH
+    allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
+    blobs = tracked_blobs(ROOT)
+    reviews = reviewed_rows(result, json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8")), blobs)
+    deep = audit(bidirectional, allocations, blobs, reviews)
+    (args.out / "deep-obligation-trace.json").write_text(
+        json.dumps(deep, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",
             "interfaces","adrs","verification_strategy","candidate","implementation_state",
             "verification_state","semantic_review","acceptance","review_finding","reviewer","actual_evidence"]

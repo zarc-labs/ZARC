@@ -1,0 +1,87 @@
+"""Derive the complete revision-bound obligation trace and explicit gap ledger."""
+# SPDX-License-Identifier: MIT
+from collections import Counter, defaultdict
+import re
+
+
+def audit(trace, allocations, blobs, reviews):
+    """No new normative source: derive planned work IDs and preserve missing evidence."""
+    rows = trace["rows"]
+    ids = {row["id"] for row in rows}
+    if len(ids) != len(rows) or ids != set(allocations):
+        raise ValueError("deep trace allocation inventory mismatch")
+    if not set(reviews) <= ids:
+        raise ValueError("unknown technical review")
+    reverse = defaultdict(lambda: defaultdict(set))
+    output, gaps, plan_ids = [], Counter(), set()
+    for row in rows:
+        rid = row["id"]
+        allocation = allocations[rid]
+        clause = row["kind"] == "clause"
+        # This is an engineering work-item ID, not a new SRS verification ID.
+        planned = "PLAN-" + rid if clause else row["verification_id"]
+        if not planned or planned in plan_ids:
+            raise ValueError("duplicate or missing planned verification identity")
+        plan_ids.add(planned)
+        if allocation["Component_ID"] != row["component"]:
+            raise ValueError("architecture component mismatch")
+        if clause and allocation["Parent_ID"] != row["parent_id"]:
+            raise ValueError("architecture clause parent mismatch")
+        for field in ("Capability_ID", "Subsystem", "Disposition", "Evidence_Plan"):
+            if not allocation.get(field):
+                raise ValueError("missing architecture trace field")
+        adr_paths = []
+        for adr in row["adrs"]:
+            candidates = [p for p in blobs if p.startswith("docs/architecture/5.0.0/adr/"+adr+"-")
+                          and p.endswith(".md")]
+            if len(candidates) != 1:
+                raise ValueError("missing or ambiguous ADR: "+adr)
+            adr_paths.extend(candidates)
+        paths = sorted(set(row["design_paths"] + row["source_paths"] + row["test_paths"]
+                           + adr_paths + ([row["workflow"]] if row["workflow"] else [])))
+        pins = {}
+        for path in paths:
+            digest = blobs.get(path)
+            if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{40}", digest):
+                raise ValueError("missing tracked trace artifact: "+path)
+            pins[path] = digest
+        review = reviews.get(rid, {})
+        flags = []
+        if not row["design_paths"]: flags.append("DESIGN_LINK_MISSING")
+        if not row["source_paths"]: flags.append("SOURCE_OR_RESPONSIBILITY_LINK_MISSING")
+        if not row["test_paths"]: flags.append("TEST_ARTIFACT_LINK_MISSING")
+        if row["test_link_state"] != "SELECTOR LINKED": flags.append("TEST_SELECTOR_MISSING")
+        state = review.get("review_status", "PENDING")
+        if state != "RECORDED": flags.append("TECHNICAL_REVIEW_"+state)
+        flags.extend(("EXACT_EXECUTION_NOT_JOINED", "ACCEPTANCE_NOT_RECORDED"))
+        gaps.update(flags)
+        entry = {**row, "planned_verification_work_id": planned,
+                 "planned_id_authority": "DERIVED_WORK_ITEM" if clause else "FROZEN_REGISTER",
+                 "architecture_capability": allocation["Capability_ID"],
+                 "architecture_subsystem": allocation["Subsystem"],
+                 "architecture_disposition": allocation["Disposition"],
+                 "architecture_evidence_plan": allocation["Evidence_Plan"],
+                 "adr_paths": adr_paths, "artifact_git_blobs": pins,
+                 "review_status": state, "review_disposition": review.get("disposition"),
+                 "review_stale_reasons": review.get("stale_reasons", []),
+                 "review_finding": review.get("review_finding"),
+                 "open_points": flags}
+        output.append(entry)
+        for key, values in {
+            "planned_verification_work_id": [planned], "capability": [entry["architecture_capability"]],
+            "subsystem": [entry["architecture_subsystem"]], "adr": row["adrs"],
+            "artifact": paths, "scope": [row["scope"]],
+            "parent_context": [row["parent_id"]] if clause else [],
+            "open_point": flags,
+        }.items():
+            for value in values:
+                reverse[key][value].add(rid)
+    return {"schema": "zarc.deep-obligation-trace/1",
+            "source_commit": trace["source_commit"],
+            "requirements_manifest_sha256": trace["requirements_manifest_sha256"],
+            "summary": {"obligations": len(output), "planned_verification_ids": len(plan_ids),
+                        "open_points": dict(sorted(gaps.items()))},
+            "rows": output,
+            "reverse": {k: {v: sorted(r) for v,r in sorted(index.items())}
+                        for k,index in sorted(reverse.items())},
+            "acceptance": "NOT RUN"}

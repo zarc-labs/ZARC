@@ -30,3 +30,15 @@ and relevant verification. No parent assessment is inherited by a clause.
 The independent and physical evidence gates remain unchanged.
 
 The normal verification workflow also generates `build/coverage/implementation-register/bidirectional-trace.json`. The index maps controlled needs, requirements, independently scoped clauses, architecture allocations, candidate designs, source and test paths, test selectors and reserved verification identifiers in both directions. Missing candidate links and selectors remain explicit; test execution and acceptance are not inferred from links. This complements rather than replaces the technical assessment and exact-revision execution reports.
+
+The register also derives `deep-obligation-trace.json` for every controlled
+requirement and clause. It binds architecture capability/subsystem,
+disposition, evidence plan, exact tracked artifact blobs, technical review
+state and explicit open-point codes to the current source revision. Reverse
+indexes support change impact by artifact, ADR, capability, subsystem,
+scope, parent context and gap. Clause PLAN- identifiers are derived
+engineering work items, not additions to the frozen verification register.
+They never inherit parent test execution or acceptance. The existing
+unit selectors are reconciled by the unit execution report independently
+of native workflow anchors. The deep ledger does not join execution or
+authorize acceptance. Open points remain visible until actually resolved.

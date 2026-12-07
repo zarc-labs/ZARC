@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+import copy
+import unittest
+from tools.deep_obligation_trace import audit
+
+
+class DeepTraceTests(unittest.TestCase):
+    def setUp(self):
+        row = {"id":"R1","kind":"requirement","parent_id":"","scope":"LAB",
+               "component":"CMP-1","adrs":["ADR-0001"],"verification_id":"V-R1",
+               "design_paths":["docs/design.md"],"source_paths":["src/a.c"],
+               "test_paths":["tests/a.c"],"workflow":None,"test_link_state":"SELECTOR LINKED"}
+        self.trace={"source_commit":"a"*40,"requirements_manifest_sha256":"b"*64,
+                    "rows":[row,dict(row,id="R1.1",kind="clause",parent_id="R1",
+                                     verification_id=None,source_paths=[],test_paths=[],
+                                     test_link_state="NOT LINKED")]}
+        alloc={"Component_ID":"CMP-1","Capability_ID":"CAP-1","Subsystem":"SYS-1",
+               "Disposition":"COMPONENT","Evidence_Plan":"planned"}
+        self.alloc={"R1":alloc,"R1.1":dict(alloc,Parent_ID="R1")}
+        self.blobs=dict.fromkeys(("docs/design.md","src/a.c","tests/a.c",
+                          "docs/architecture/5.0.0/adr/ADR-0001-example.md"),"c"*40)
+        self.reviews={"R1":{"review_status":"STALE","disposition":"STALE_REVIEW",
+                            "stale_reasons":["REVIEWED_FILE_CHANGED_OR_MISSING"]}}
+
+    def test_independent_clause_and_reverse(self):
+        report=audit(self.trace,self.alloc,self.blobs,self.reviews)
+        self.assertEqual(report["summary"]["planned_verification_ids"],2)
+        clause=report["rows"][1]
+        self.assertEqual(clause["planned_verification_work_id"],"PLAN-R1.1")
+        self.assertEqual(clause["planned_id_authority"],"DERIVED_WORK_ITEM")
+        self.assertIn("SOURCE_OR_RESPONSIBILITY_LINK_MISSING",clause["open_points"])
+        self.assertEqual(report["reverse"]["artifact"]["src/a.c"],["R1"])
+        self.assertIn("TECHNICAL_REVIEW_STALE",report["rows"][0]["open_points"])
+        self.assertEqual(report["acceptance"],"NOT RUN")
+
+    def test_missing_blob_refuses(self):
+        del self.blobs["src/a.c"]
+        with self.assertRaises(ValueError):
+            audit(self.trace,self.alloc,self.blobs,self.reviews)
+
+    def test_missing_allocation_refuses(self):
+        del self.alloc["R1.1"]
+        with self.assertRaises(ValueError):
+            audit(self.trace,self.alloc,self.blobs,self.reviews)
+
+    def test_duplicate_planned_id_refuses(self):
+        trace=copy.deepcopy(self.trace)
+        trace["rows"][0]["verification_id"]="PLAN-R1.1"
+        with self.assertRaises(ValueError):
+            audit(trace,self.alloc,self.blobs,self.reviews)
