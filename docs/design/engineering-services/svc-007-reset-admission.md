@@ -1,3 +1,7 @@
 # ZARC-SVC-007 — candidate reset-cause retained-state and fresh-snapshot admission
 
 A selected reset-recovery gate requires a strictly greater boot epoch, invalidates prior session assumptions, classifies retained-state cause, epoch, schema and payload-integrity checks, and withholds candidate reuse until a complete valid snapshot from the current epoch. The conservative retention policy excludes power-on, brownout and unknown causes. Metadata authenticity, persistent epoch generation, actual native session closure, independent snapshot acquisition and physical reset testing remain outstanding.
+
+## Receiver integration
+
+The standalone assessor reports invalidation required rather than claiming it occurred. The existing single-owner observation receiver now consumes a trusted reset notification, closes logical session admission, clears observations, advances the producer epoch and retains validated recovery inputs. A new session with a new synchronization mapping must supply a current-epoch available snapshot before retained bytes may be returned once. The receiver rejects old session and epoch traffic, preserves unrelated links, and refuses unapproved retention causes. Generation zero is valid for an initial typed snapshot. External socket teardown, trusted reset-cause provider and persistent boot epoch storage remain separate native obligations. No physical or product acceptance is claimed.

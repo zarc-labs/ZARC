@@ -1,6 +1,8 @@
 """Bounded read-only observation receiver and local stream fixture."""
 # SPDX-License-Identifier: MIT
 from dataclasses import dataclass
+from copy import deepcopy
+from engineering.platform.reset_admission import assess_reset
 import re
 import time
 
@@ -84,6 +86,8 @@ class _Link:
     needs_snapshot: bool = True
     conflict_generation: int | None = None
     arrival_age: tuple[int, int] | None = None
+    reset_policy: dict | None = None
+    last_accepted_snapshot: bool = False
 
 
 class Receiver:
@@ -132,6 +136,8 @@ class Receiver:
         _uint(epoch, lower=1)
         if state.opened or session <= state.session or epoch < state.epoch:
             raise ReceiverError("OPEN_STATE")
+        if state.reset_policy is not None and epoch != state.epoch:
+            raise ReceiverError("RESET_EPOCH")
         if clock is not None:
             self._check_clock(state, clock)
         if epoch != state.epoch:
@@ -163,6 +169,47 @@ class Receiver:
         state.arrival_age = None
         state.needs_snapshot = True
 
+    def begin_reset(self, link, session, *, new_epoch, cause,
+                    allowed_retention_causes, expected_schema, retained):
+        """Trusted producer reset notification; invalidate the actual link state.
+
+        This single-owner receiver does not authenticate reset metadata or
+        close an externally owned socket. The old session is immediately
+        unusable even if that socket remains open. Retention is copied,
+        never exposed before a new synchronized, current snapshot.
+        """
+        state = self._session(link, session)
+        args = dict(previous_epoch=state.epoch, current_epoch=new_epoch,
+                    cause=cause, allowed_retention_causes=deepcopy(allowed_retention_causes),
+                    expected_schema=expected_schema, retained=deepcopy(retained))
+        result = assess_reset(**args, snapshot=None)
+        self.close(link, session)
+        state.epoch = new_epoch
+        state.last = None
+        state.conflict_generation = None
+        state.reset_policy = args
+        return {**result, "prior_sessions": "INVALIDATED_RECEIVER_LINK"}
+
+    def complete_reset(self, link, session):
+        """Release retained bytes once, only after actual receiver recovery.
+
+        Admission requires a new session, new clock mapping and an accepted
+        current-epoch snapshot with available quality and bounded freshness.
+        An observation event cannot substitute for snapshot recovery.
+        """
+        state = self._session(link, session)
+        if state.reset_policy is None:
+            raise ReceiverError("RESET_NOT_PENDING")
+        view = self.view(link)
+        snapshot = None
+        if view["status"] == "AVAILABLE" and not state.needs_snapshot and state.last_accepted_snapshot:
+            snapshot = dict(epoch=state.epoch, generation=state.last["generation"],
+                            complete=True, valid=True)
+        result = assess_reset(**state.reset_policy, snapshot=snapshot)
+        if result["candidate_recovery"] == "REVIEW_READY":
+            state.reset_policy = None
+        return {**result, "prior_sessions": "INVALIDATED_RECEIVER_LINK"}
+
     def receive(self, link, session, kind, payload):
         state = self._session(link, session)
         if kind not in ("snapshot", "event"):
@@ -190,6 +237,7 @@ class Receiver:
             state.arrival_age = None
             return "SNAPSHOT_REQUIRED"
         state.last = record
+        state.last_accepted_snapshot = kind == "snapshot"
         state.needs_snapshot = False
         state.conflict_generation = None
         state.arrival_age = self._age(state, record)
