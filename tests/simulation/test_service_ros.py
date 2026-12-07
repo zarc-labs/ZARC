@@ -67,6 +67,25 @@ class ROSService(unittest.TestCase):
             finally:
                 client.close()
 
+    def test_provider_restart(self):
+        self.dependency()
+        domain = 70 + int(uuid4().hex[:2], 16) % 30
+        service = '/zarc_fixture_' + uuid4().hex
+        client = None
+        try:
+            with endpoint(domain, service):
+                client = ROSAdapter(domain, service)
+                old = client.reconnect()['incarnation']
+            with endpoint(domain, service):
+                self.assertFalse(client.request('reset')['ok'])
+                self.assertIsNone(client.epoch)
+                self.assertNotEqual(client.reconnect()['incarnation'], old)
+                self.assertEqual(client.epoch, 1)
+                self.assertEqual(client.request('reset')['stamp']['epoch'], 2)
+        finally:
+            if client is not None:
+                client.close()
+
     def test_native_micro_ros_peer(self):
         self.dependency()
         agent = os.environ.get('ZARC_MICRO_ROS_AGENT', '')

@@ -27,8 +27,8 @@ static bool exchange(rcl_client_t *client, rclc_executor_t *executor,
         rcl_ret_t rc = rclc_executor_spin_some(executor, RCL_MS_TO_NS(50));
         if (rc != RCL_RET_OK && rc != RCL_RET_TIMEOUT) return false;
     }
-    return received && res->response_json.size == strlen(expected) &&
-        !memcmp(res->response_json.data, expected, strlen(expected));
+    return received && (!expected || (res->response_json.size == strlen(expected) &&
+        !memcmp(res->response_json.data, expected, strlen(expected))));
 }
 
 int main(int argc, char **argv) {
@@ -62,12 +62,40 @@ int main(int argc, char **argv) {
     rclc_executor_t executor = rclc_executor_get_zero_initialized_executor();
     CHECK(rclc_executor_init(&executor, &support.context, 1, &allocator));
     CHECK(rclc_executor_add_client(&executor, &client, &res, callback));
-    bool ok = exchange(&client, &executor, &req, &res,
-        "{\"wire\":1,\"op\":\"register\",\"epoch\":1,\"service\":\"micro-speed\",\"major\":1,\"minor\":0}",
-        "{\"ok\":true,\"stamp\":{\"domain\":\"fixture-logical-tick\",\"epoch\":1,\"tick\":0,\"sequence\":0}}") &&
-        exchange(&client, &executor, &req, &res,
-        "{\"wire\":1,\"op\":\"call\",\"epoch\":1,\"service\":\"micro-speed\",\"major\":1,\"minor\":0,\"method\":\"echo\",\"value\":42}",
-        "{\"ok\":true,\"value\":42,\"stamp\":{\"domain\":\"fixture-logical-tick\",\"epoch\":1,\"tick\":0,\"sequence\":0}}");
+    /* Handshake with the independent service. Only the exact fixture response
+     * is accepted, and the 32 hexadecimal identity bytes are copied. */
+    static const char prefix[] = "{\"ok\":true,\"stamp\":{\"domain\":\"fixture-logical-tick\",\"epoch\":1,\"tick\":0,\"sequence\":0},\"qos\":\"bounded-replay-detect-gap\",\"incarnation\":\"";
+    char incarnation[33] = {0}, request[384], expected[384];
+    bool ok = exchange(&client, &executor, &req, &res, "{\"wire\":1,\"op\":\"hello\"}", NULL);
+    const size_t n = sizeof(prefix)-1;
+    if (ok) {
+        const char *raw = res.response_json.data;
+        ok = raw && res.response_json.size == n+34 && !memcmp(raw,prefix,n)
+             && raw[n+32]=='"' && raw[n+33]=='}';
+        if (ok) {
+            for (size_t i=0;i<32;i++) {
+                const char ch=raw[n+i];
+                if (!((ch>='0'&&ch<='9')||(ch>='a'&&ch<='f'))) {ok=false;break;}
+                incarnation[i]=ch;
+            }
+        }
+    }
+    if (ok) {
+        int a=snprintf(request,sizeof request,
+            "{\"wire\":1,\"op\":\"register\",\"epoch\":1,\"service\":\"micro-speed\",\"major\":1,\"minor\":0,\"incarnation\":\"%s\"}",incarnation);
+        int b=snprintf(expected,sizeof expected,
+            "{\"ok\":true,\"stamp\":{\"domain\":\"fixture-logical-tick\",\"epoch\":1,\"tick\":0,\"sequence\":0},\"incarnation\":\"%s\"}",incarnation);
+        ok=a>0&&(size_t)a<sizeof request&&b>0&&(size_t)b<sizeof expected&&
+            exchange(&client,&executor,&req,&res,request,expected);
+    }
+    if (ok) {
+        int a=snprintf(request,sizeof request,
+            "{\"wire\":1,\"op\":\"call\",\"epoch\":1,\"service\":\"micro-speed\",\"major\":1,\"minor\":0,\"method\":\"echo\",\"value\":42,\"incarnation\":\"%s\"}",incarnation);
+        int b=snprintf(expected,sizeof expected,
+            "{\"ok\":true,\"value\":42,\"stamp\":{\"domain\":\"fixture-logical-tick\",\"epoch\":1,\"tick\":0,\"sequence\":0},\"incarnation\":\"%s\"}",incarnation);
+        ok=a>0&&(size_t)a<sizeof request&&b>0&&(size_t)b<sizeof expected&&
+            exchange(&client,&executor,&req,&res,request,expected);
+    }
     CHECK(rclc_executor_fini(&executor));
     zarc_service_fixture_interfaces__srv__Exchange_Request__fini(&req);
     zarc_service_fixture_interfaces__srv__Exchange_Response__fini(&res);
