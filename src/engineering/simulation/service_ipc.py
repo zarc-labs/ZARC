@@ -9,6 +9,7 @@ import socket
 import struct
 from time import monotonic
 from typing import Protocol
+from uuid import uuid4
 
 MAX_FRAME = 8192
 MAX_SERVICES = 8
@@ -167,9 +168,27 @@ class Registry:
         return {'stamp': self.stamp()}
 
 
+class IncarnationEndpoint:
+    """Private fixture restart identity, not authentication or a durable replay cache."""
+    def __init__(self):
+        self.registry = Registry()
+        self.incarnation = uuid4().hex
+
+    def refuse(self):
+        return {'ok': False, 'error': 'request refused', 'incarnation': self.incarnation}
+
+    def run(self, request):
+        if request.get('op') != 'hello' and request.get('incarnation') != self.incarnation:
+            return self.refuse()
+        try:
+            return {'ok': True, **self.registry.run(request), 'incarnation': self.incarnation}
+        except (ValueError, UnicodeError, RecursionError):
+            return self.refuse()
+
+
 def serve(path, ready, requests):
     """Finite private Unix-socket endpoint; caller owns private directory."""
-    registry = Registry()
+    endpoint = IncarnationEndpoint()
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind(path)
         listener.listen(4)
@@ -180,9 +199,9 @@ def serve(path, ready, requests):
             with conn:
                 conn.settimeout(2)
                 try:
-                    result = {'ok': True, **registry.run(receive(conn))}
+                    result = endpoint.run(receive(conn))
                 except (ValueError, EOFError, UnicodeError, RecursionError, OSError):
-                    result = {'ok': False, 'error': 'request refused'}
+                    result = endpoint.refuse()
                 try:
                     conn.sendall(encode(result))
                 except OSError:
@@ -207,12 +226,43 @@ class Client:
         return result
 
 
-class LocalAdapter(Client):
+class IncarnationClient(Client):
+    """Refuse an old provider incarnation before mutation, without implicit retry."""
+    def __init__(self):
+        super().__init__()
+        self.incarnation = None
+
+    def exchange(self, request):
+        hello = request.get('op') == 'hello'
+        if not hello and self.incarnation is None:
+            raise RuntimeError('provider handshake required')
+        try:
+            result = self._exchange({**request, 'incarnation': self.incarnation})
+            incarnation = result.get('incarnation')
+            if (type(incarnation) is not str or len(incarnation) != 32
+                    or any(ch not in '0123456789abcdef' for ch in incarnation)):
+                raise ValueError('missing or malformed provider incarnation')
+            if not hello and incarnation != self.incarnation:
+                self.incarnation = self.epoch = None
+                if result.get('ok') is False:
+                    return result
+                raise RuntimeError('provider restarted; outcome unknown')
+            if hello:
+                if result.get('ok') is not True:
+                    raise RuntimeError('handshake refused')
+                self.incarnation = incarnation
+            return result
+        except BaseException:
+            self.incarnation = self.epoch = None
+            raise
+
+
+class LocalAdapter(IncarnationClient):
     def __init__(self, path):
         super().__init__()
         self.path = path
 
-    def exchange(self, request):
+    def _exchange(self, request):
         with socket.socket(socket.AF_UNIX) as conn:
             conn.settimeout(3)
             conn.connect(self.path)
@@ -234,14 +284,14 @@ def grpc_dependencies():
 def serve_grpc(ready, stop):
     """Independent actual gRPC process; fixture only, no production authority."""
     grpc, BytesValue = grpc_dependencies()
-    registry = Registry()
+    endpoint = IncarnationEndpoint()
     options = (('grpc.max_receive_message_length', MAX_FRAME + 16),
                ('grpc.max_send_message_length', MAX_FRAME + 16))
     def exchange(request, context):
         try:
-            result = {'ok': True, **registry.run(decode(request.value))}
+            result = endpoint.run(decode(request.value))
         except (ValueError, UnicodeError, RecursionError):
-            result = {'ok': False, 'error': 'request refused'}
+            result = endpoint.refuse()
         return BytesValue(value=encode(result)[4:])
     with ThreadPoolExecutor(max_workers=1) as pool:
         server = grpc.server(pool, maximum_concurrent_rpcs=1, options=options)
@@ -262,12 +312,12 @@ def serve_grpc(ready, stop):
             server.stop(0).wait(5)
 
 
-class GrpcAdapter(Client):
+class GrpcAdapter(IncarnationClient):
     def __init__(self, port):
         super().__init__()
         self.port = integer(port, 1, 65535)
 
-    def exchange(self, request):
+    def _exchange(self, request):
         grpc, BytesValue = grpc_dependencies()
         with grpc.insecure_channel(f'127.0.0.1:{self.port}', options=(
                 ('grpc.max_receive_message_length', MAX_FRAME + 16),)) as channel:
