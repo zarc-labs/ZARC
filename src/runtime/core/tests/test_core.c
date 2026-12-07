@@ -162,6 +162,8 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
     CHECK(event_count_test()==0);
     CHECK(diagnostic_event_test()==0);
+    CHECK(diagnostic_history_test()==0);
+    CHECK(diagnostic_transition_matrix_test()==0);
     CHECK(periodic_supervision_test()==0);
     CHECK(independent_supervision_test()==0);
     CHECK(invoke_test()==0);

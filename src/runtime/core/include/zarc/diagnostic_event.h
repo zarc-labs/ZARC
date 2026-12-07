@@ -21,6 +21,8 @@ struct zarc_diag_event {
     int32_t frame;
     bool seen, stored, counted, episode_stored, saturated, evidence_failed;
     bool enabled, storage;
+    struct zarc_diag_policy bound_policy;
+    bool policy_bound;
 };
 typedef bool (*zarc_diag_evidence)(void *, uint16_t, uint32_t,
                                    enum zarc_diag_quality, bool, bool, int32_t);
@@ -28,6 +30,13 @@ static inline bool zarc_diag_policy_valid(const struct zarc_diag_policy *p)
 {
     return p && p->code && p->fail_samples && p->pass_samples &&
            p->aging_samples && p->stale_ms;
+}
+static inline bool zarc_diag_policy_equal(const struct zarc_diag_policy *a,
+                                          const struct zarc_diag_policy *b)
+{
+    return a->code == b->code && a->fail_samples == b->fail_samples &&
+           a->pass_samples == b->pass_samples && a->aging_samples == b->aging_samples &&
+           a->stale_ms == b->stale_ms && a->count_without_storage == b->count_without_storage;
 }
 static inline uint16_t zarc_diag_increment(uint16_t n)
 {
@@ -49,6 +58,10 @@ static inline enum zarc_result zarc_diag_sample(
     if (!e || !zarc_diag_policy_valid(p) || !sink ||
         (quality != ZARC_DIAG_UNKNOWN && quality != ZARC_DIAG_PASS && quality != ZARC_DIAG_FAIL) ||
         (e->seen && now <= e->last_ms)) return ZARC_INVALID;
+    if (e->policy_bound && !zarc_diag_policy_equal(&e->bound_policy, p))
+        return ZARC_CONFLICT;
+    e->bound_policy = *p;
+    e->policy_bound = true;
     if (e->seen && now - e->last_ms >= p->stale_ms) zarc_diag_unqualify(e);
     e->seen = true;
     e->last_ms = now;
@@ -101,10 +114,82 @@ static inline enum zarc_result zarc_diag_sample(
 static inline bool zarc_diag_available(const struct zarc_diag_event *e,
                                         const struct zarc_diag_policy *p, uint32_t now)
 {
-    return e && zarc_diag_policy_valid(p) && e->seen && e->enabled &&
+    return e && zarc_diag_policy_valid(p) && e->policy_bound && zarc_diag_policy_equal(&e->bound_policy, p) && e->seen && e->enabled &&
            !e->evidence_failed && e->status == ZARC_DIAG_PASSED &&
            e->measured == ZARC_DIAG_PASS && now >= e->last_ms &&
            now - e->last_ms < p->stale_ms;
+}
+/* Historical storage record: intentionally no current health, qualification
+ * state, or authority. Store implementations must serialize fields explicitly,
+ * authenticate the record and protect against rollback; never persist C padding.
+ * The frame epoch is assigned by the trusted capture owner, not inferred from
+ * a reset clock. A selected product defines the storage implementation. */
+#define ZARC_DIAG_HISTORY_VERSION 1u
+struct zarc_diag_history {
+    uint32_t version, frame_epoch, frame_ms;
+    struct zarc_diag_policy policy;
+    uint16_t occurrences;
+    int32_t frame;
+    bool stored, saturated;
+};
+typedef bool (*zarc_diag_history_write)(void *, const struct zarc_diag_history *);
+typedef bool (*zarc_diag_history_read)(void *, struct zarc_diag_history *);
+static inline bool zarc_diag_history_valid(const struct zarc_diag_history *h,
+                                            const struct zarc_diag_policy *p)
+{
+    return h && zarc_diag_policy_valid(p) &&
+           h->version == ZARC_DIAG_HISTORY_VERSION &&
+           zarc_diag_policy_equal(&h->policy, p) &&
+           (!h->saturated || h->occurrences == UINT16_MAX) &&
+           (h->stored ? (h->frame_epoch && h->occurrences) :
+            (!h->frame_epoch && !h->frame_ms && !h->frame));
+}
+/* frame_epoch tracks the source of the retained freeze frame, not the current
+ * boot epoch. The owner must retain it across restarts until frame replacement. */
+static inline enum zarc_result zarc_diag_save_history(
+    struct zarc_diag_event *e, uint32_t frame_epoch,
+    zarc_diag_history_write write, void *ctx)
+{
+    if (!e || !e->policy_bound || !write) return ZARC_INVALID;
+    const struct zarc_diag_history h = {
+        .version=ZARC_DIAG_HISTORY_VERSION,
+        .frame_epoch=e->stored ? frame_epoch : 0,
+        .frame_ms=e->stored ? e->frame_ms : 0,
+        .policy=e->bound_policy, .occurrences=e->occurrences,
+        .frame=e->stored ? e->frame : 0,
+        .stored=e->stored, .saturated=e->saturated
+    };
+    if (!zarc_diag_history_valid(&h, &e->bound_policy)) return ZARC_INVALID;
+    if (!write(ctx, &h)) {
+        e->evidence_failed = true;
+        return ZARC_UNAVAILABLE;
+    }
+    return ZARC_OK;
+}
+/* Zero-initialized reset state only. The reader must establish integrity and
+ * authorized freshness before returning true. No stored health is restored. */
+static inline enum zarc_result zarc_diag_restore_history(
+    struct zarc_diag_event *e, const struct zarc_diag_policy *p,
+    zarc_diag_history_read read, void *ctx, uint32_t *frame_epoch)
+{
+    if (!e || !zarc_diag_policy_valid(p) || !read || !frame_epoch)
+        return ZARC_INVALID;
+    if (e->seen || e->policy_bound || e->evidence_failed) return ZARC_CONFLICT;
+    struct zarc_diag_history h = {0};
+    if (!read(ctx, &h)) {
+        e->evidence_failed = true;
+        return ZARC_UNAVAILABLE;
+    }
+    if (!zarc_diag_history_valid(&h, p)) {
+        e->evidence_failed = true;
+        return ZARC_INCOMPATIBLE;
+    }
+    *e = (struct zarc_diag_event){
+        .bound_policy=*p, .policy_bound=true, .occurrences=h.occurrences,
+        .stored=h.stored, .saturated=h.saturated, .frame_ms=h.frame_ms, .frame=h.frame
+    };
+    *frame_epoch = h.frame_epoch;
+    return ZARC_OK;
 }
 /* Dispatch for an allocated benign function. Each dependency must have fresh
  * qualified passing evidence. The owner supplies policy admission; this gate

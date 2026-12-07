@@ -27,3 +27,14 @@ Tests: existing native core CI runs the new C test; Python tests:
 Clock calibration inputs must be independently pinned; the collector does not measure
 or assert actual synchronization. Capture streams are finite, not live transport.
 All acceptance remains NOT RUN until the approved evidence is available.
+
+Native history increment: policy identity is bound on first sample or restore;
+substituting another code, threshold or policy is refused. Versioned historical
+records contain occurrence count, saturation, freeze frame and frame epoch.
+The storage provider owns authenticated, rollback-protected serialization;
+failed read/write leaves an explicit unavailable state. Reset never restores
+measured health or function authority. Tests cover 96 combinations of previous
+and next enable/storage conditions, measured quality and occurrence policies.
+The in-memory test provider is not evidence of physical persistence. The
+capture owner supplies the retained frame epoch; product integration must bind
+it to actual source records. No product approval or acceptance is asserted.
