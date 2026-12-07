@@ -1767,25 +1767,25 @@
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
-          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline)",
+          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
         },
         {
           "job": "native",
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
-          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.live && !f.deadline)",
+          "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         },
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
-          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline)",
+          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
         },
         {
           "job": "native",
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
-          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && !f.live && f.deadline)",
+          "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
         }
       ]
