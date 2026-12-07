@@ -47,3 +47,24 @@ log SHA256 0e7c9e8baa9ba5d6efe9e5aada94d8dae744db25e1e16a9656d492b4a2411ab3.
 Baseline dependencies also include exact vhal_observation.py,
 inference_runtime.py and virtual_mobility.py blobs from main 0e81364e.
 Full checkout/CI not run.
+
+
+## Explicit virtual recovery and diagnostic file history
+
+ZARC-ADOPT-028 / ZARC-ASR-007: the coordinated update model permits explicit
+reverse-order recovery of an already accepted virtual node only during a held
+or completed campaign. A caller must explicitly declare recovery authorization;
+all intermediate compatibility constraints remain enforced. The signed
+campaign and its checkpoint replay accept this operation only with that
+declaration. No real artifact downgrade, security-epoch override, flash, boot
+or physical power-loss behavior is implemented or authorized. Tests cover
+refusal, reverse recovery, resume and exact checkpoint replay.
+
+ZARC-SVC-015: the synthetic event manager can save its explicit historical
+snapshot to a trusted local directory with bounded bytes, atomic replacement and
+filesystem synchronization. Restore requires a separately retained exact digest,
+matching policy and reset state. Health remains unknown after restore. Tests
+cover restart retention, altered/truncated/oversized file refusal, failed
+replacement preserving old history and occurrence counter saturation. This is
+host filesystem evidence, not target storage qualification. Product acceptance
+remains NOT RUN.

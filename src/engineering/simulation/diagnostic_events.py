@@ -4,7 +4,10 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 import hashlib
 import json
+import os
+from pathlib import Path
 import re
+import tempfile
 
 MAX_EVENTS = 32
 MAX_COUNT = 65535
@@ -178,3 +181,63 @@ class EventManager:
         self._advance(now)
         self._events = candidate
         return self.observe(now)
+
+
+MAX_SNAPSHOT_BYTES = 64 * 1024
+
+
+def save_event_history(manager, path, *, now):
+    """Persist an explicit synthetic history snapshot in a trusted directory.
+
+    The caller owns the directory and must retain the returned digest separately.
+    Atomic replacement and fsync are host filesystem operations, not proof of
+    physical ECU persistence or power-loss durability on a selected target.
+    """
+    if type(manager) is not EventManager:
+        raise ValueError("invalid event manager")
+    path = Path(path)
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("invalid history destination")
+    snapshot = manager.snapshot(now)
+    raw = json.dumps(snapshot["record"], sort_keys=True, separators=(",", ":"),
+                     allow_nan=False).encode("utf-8")
+    if len(raw) > MAX_SNAPSHOT_BYTES:
+        raise ValueError("history exceeds storage budget")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        if os.name == "posix":
+            fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return snapshot["sha256"]
+
+
+def load_event_history(manager, path, expected_sha256, *, now):
+    """Restore only the expected exact history; do not restore measured health."""
+    if type(manager) is not EventManager:
+        raise ValueError("invalid event manager")
+    if type(expected_sha256) is not str or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        raise ValueError("invalid trusted history fingerprint")
+    path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("history unavailable")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_SNAPSHOT_BYTES + 1)
+    if not 1 <= len(raw) <= MAX_SNAPSHOT_BYTES or hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("history size or fingerprint mismatch")
+    try:
+        record = json.loads(raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise ValueError("invalid history encoding") from exc
+    return manager.restore(record, expected_sha256, now)

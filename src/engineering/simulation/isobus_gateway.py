@@ -63,3 +63,45 @@ class Gateway:
         if not result:
             raise ValueError('unmapped observation')
         return result
+
+
+def observe_record(gateway, record, *, version, authorized):
+    """Map one existing Linux classical CAN ABI record via the J1939 decoder."""
+    from struct import Struct
+    from .communication_j1939 import decode
+    layout = Struct('=IB3x8s')
+    if type(gateway) is not Gateway or authorized is not True:
+        raise ValueError('allocated read-only gateway authority required')
+    if type(record) is not bytes or len(record) != layout.size:
+        raise ValueError('classical CAN ABI record required')
+    identifier, size, data = layout.unpack(record)
+    if identifier & 0xe0000000 != 0x80000000 or not 1 <= size <= 8:
+        raise ValueError('extended data frame required')
+    observation = decode(identifier & 0x1fffffff, data[:size])
+    return gateway.observe(version=version, pgn=observation.pgn, source=observation.source,
+                           destination=observation.destination, payload=observation.data,
+                           authorized=authorized)
+
+
+def exchange_virtual():
+    """Fixed synthetic read-only gateway observation on dedicated vcan only."""
+    import socket
+    from struct import Struct
+    from .communication_socketcan import INTERFACE, virtual_interface
+    index = virtual_interface()
+    layout = Struct('=IB3x8s')
+    # Synthetic proprietary PGN; no standardized agricultural command mapping.
+    gateway = Gateway('synthetic-1', (Mapping(0xef00, 0x80, 0x81, 0, 2, 'sample'),))
+    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as source, \
+            socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as sink:
+        for peer in (source, sink):
+            peer.settimeout(2)
+            peer.bind((INTERFACE,))
+        identifier = 0x98ef8180
+        sink.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
+                        Struct('=II').pack(identifier, 0xffffffff))
+        raw = layout.pack(identifier, 2, b'\x34\x12')
+        if virtual_interface() != index or source.send(raw) != len(raw):
+            raise RuntimeError('virtual transport unavailable')
+        result = observe_record(gateway, sink.recv(layout.size + 1), version='synthetic-1', authorized=True)
+    return {'transport': 'LINUX_ISOBUS_GATEWAY_VCAN', 'values': result, 'acceptance': 'NOT RUN'}
