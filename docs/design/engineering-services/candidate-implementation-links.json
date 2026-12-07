@@ -4174,6 +4174,28 @@
         "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_changed_request_invalidates_existing_approval",
         "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_invalid_inputs_and_denied_review"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-024",
+      "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
+      "source_paths": [
+        "tools/ai_assessment_review.py",
+        "tools/acceptance_verdict.py",
+        "tools/test_category_gate.py"
+      ],
+      "test_paths": [
+        "tests/test_ai_assessment_review.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "AI-generated assessment remains OPEN without separately pinned exact-revision passing unit evidence and allocated separate human reviewer record. Reuses VER-022 metadata review; actual identity authentication, non-unit evidence and authorized final decision remain open.",
+      "unit_test_ids": [
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_ai_pass_alone_remains_open",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_matching_human_and_test_evidence_only_prepares_decision",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_missing_skipped_failed_test_and_failed_execution_hold",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_reviewer_identity_conflict_and_nonpass_hold",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_changed_proposal_or_execution_invalidates_review",
+        "tests.test_ai_assessment_review.AIAssessmentReviewTests.test_bad_pins_scope_and_self_authorization_refused"
+      ]
     }
   ]
 }
