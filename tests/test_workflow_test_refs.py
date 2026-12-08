@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.workflow_test_refs import validate_workflow_test_refs, workflow_jobs
+from engineering.pipeline.workflow_test_refs import validate_workflow_test_refs, workflow_jobs
 
 
 class WorkflowTestReferenceTests(unittest.TestCase):
