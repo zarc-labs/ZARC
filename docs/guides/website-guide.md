@@ -30,12 +30,12 @@ The output directory must be empty. The build contains no clock value; the same 
 | Path | Purpose |
 | --- | --- |
 | `tools/build_requirements_site.py` | CLI; verifies the baseline, then delegates to the generator |
-| `tools/website/data.py` | Reads registers and architecture files; asserts catalog invariants |
-| `tools/website/layout.py` | Page shell, navigation, metadata, footer, shared components |
-| `tools/website/overview_pages.py` | Home, audience start, industry, ecosystem, evolution, roadmap, requirements, needs, clauses, glossary |
-| `tools/website/architecture_pages.py` | Architecture, decisions, conceptual demonstration, transparency |
-| `tools/website/project_pages.py` | Commercial, partners, participate, documentation, design, QA, release, German, 404 |
-| `tools/website/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
+| `src/website/data.py` | Reads registers and architecture files; asserts catalog invariants |
+| `src/website/layout.py` | Page shell, navigation, metadata, footer, shared components |
+| `src/website/overview_pages.py` | Home, audience start, industry, ecosystem, evolution, roadmap, requirements, needs, clauses, glossary |
+| `src/website/architecture_pages.py` | Architecture, decisions, conceptual demonstration, transparency |
+| `src/website/project_pages.py` | Commercial, partners, participate, documentation, design, QA, release, German, 404 |
+| `src/website/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
 | `tools/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
 | `website/style.css` | Design tokens, themes, components, responsive and print styles |
 | `website/app.js` | Theme, navigation, filters, demonstration stepper and diagram zoom |
@@ -46,7 +46,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 1. Requirement and clause text is never edited in the generator. An approved amendment is a new immutable baseline and a corresponding change to the generated views.
 2. Architecture content is read from the draft package. Regenerate rendered views with Mermaid before building; the Mermaid source remains normative.
-3. Narrative pages may be edited in the page modules under `tools/website/`. Keep statements consistent with the project status: requirements approval is pending; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
+3. Narrative pages may be edited in the page modules under `src/website/`. Keep statements consistent with the project status: requirements approval is pending; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
 4. Cite external context with a publisher, title, date and URL from `data.py`. Never imply that a cited organisation endorses ZARC.
 5. Do not load remote scripts, fonts, images or analytics. Use locally vendored reviewed dependencies and system fonts.
 
@@ -81,15 +81,15 @@ Every public page must remain consistent with `transparency.html`. In particular
 
 ## Executive automotive experience
 
-The English landing page is rebuilt in `tools/website/overview.py` with independent local `website/executive.css` and `website/executive.js` assets. The six public navigation sections summarize the proposition, complete stack, all 21 draft deployment profiles, future mobility, hypothetical economics and evidence gates. Profile identifiers are checked against ARC-030 on each build. Existing engineering deep links and the German summary remain generated for compatibility; the executive navigation links directly to the repository for detailed engineering. The single laboratory vehicle and its selectable topology and optional ZARC overlay are conceptual, not live telemetry. Motion can be paused and respects reduced-motion preferences. The scenario calculator uses user-supplied assumptions, not pilot results. Offline H0/H1 and embedded LAB/P remain separate. No approved requirements or architecture artefacts are modified.
+The English landing page is rebuilt in `src/website/overview.py` with independent local `website/executive.css` and `website/executive.js` assets. The six public navigation sections summarize the proposition, complete stack, all 21 draft deployment profiles, future mobility, hypothetical economics and evidence gates. Profile identifiers are checked against ARC-030 on each build. Existing engineering deep links and the German summary remain generated for compatibility; the executive navigation links directly to the repository for detailed engineering. The single laboratory vehicle and its selectable topology and optional ZARC overlay are conceptual, not live telemetry. Motion can be paused and respects reduced-motion preferences. The scenario calculator uses user-supplied assumptions, not pilot results. Offline H0/H1 and embedded LAB/P remain separate. No approved requirements or architecture artefacts are modified.
 
 ## Architecture atlas
 
-`tools/website/architecture_sections.py` supplies ten architecture reading routes. The index retains existing anchors and all 24 controlled views. The component and interface explorers render the controlled registers, link to requirement records and each other, and remain readable without JavaScript. Explanatory HTML diagrams summarize the draft only; Mermaid sources and registers retain authority. The architecture route list is shared with the builder and sitemap. No new product or approval claims are introduced.
+`src/website/architecture_sections.py` supplies ten architecture reading routes. The index retains existing anchors and all 24 controlled views. The component and interface explorers render the controlled registers, link to requirement records and each other, and remain readable without JavaScript. Explanatory HTML diagrams summarize the draft only; Mermaid sources and registers retain authority. The architecture route list is shared with the builder and sitemap. No new product or approval claims are introduced.
 
 ## Prototype plan
 
-`prototype.html` is generated by `tools/website/prototype_plan.py`. It captures the proposed DD-001–010 design work, H0 scope and cases, conditional LAB experiments, candidate hardware, proposed source layout and illustrative schedule. The H0 requirement table is generated from the active register. The page links from the main navigation, overview, roadmap and architecture atlas. It is not a design approval, purchase authorization, implementation or acceptance record.
+`prototype.html` is generated by `src/website/prototype_plan.py`. It captures the proposed DD-001–010 design work, H0 scope and cases, conditional LAB experiments, candidate hardware, proposed source layout and illustrative schedule. The H0 requirement table is generated from the active register. The page links from the main navigation, overview, roadmap and architecture atlas. It is not a design approval, purchase authorization, implementation or acceptance record.
 
 ## SDV innovation laboratory
 

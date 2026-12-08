@@ -9,12 +9,8 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-if __package__:
-    from .website.architecture_sections import TOPICS, url
-    from .website.data import load
-else:
-    from website.architecture_sections import TOPICS, url
-    from website.data import load
+from website.architecture_sections import TOPICS, url
+from website.data import load
 
 SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
