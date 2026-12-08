@@ -91,8 +91,10 @@ enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service 
     if (rt->admitted) return ZARC_CONFLICT;
     if (!s || !n || n>ZARC_MAX_SERVICES) return ZARC_INVALID;
     uint16_t claims=0,done=0,mask=(uint16_t)((1u<<n)-1u);
+    uint16_t resource_mask=(uint16_t)((1u<<ZARC_MAX_RESOURCES)-1u);
     for (size_t i=0;i<n;i++) {
         if ((s[i].dependencies&~mask) || (s[i].dependencies&(1u<<i))) return ZARC_INVALID;
+        if (s[i].resources&~resource_mask) return ZARC_INVALID;
         if (claims&s[i].resources) return ZARC_CONFLICT;
         claims|=s[i].resources;
     }
@@ -145,7 +147,8 @@ void zarc_fault(struct zarc_runtime *rt,uint8_t service)
     rt->services[service].state=ZARC_FAULT;
     for (uint8_t pass=0;pass<rt->count;pass++)
         for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
+            if ((rt->services[i].state==ZARC_READY || rt->services[i].state==ZARC_QUIESCENT)
+                && !deps_ready(rt,i))
                 rt->services[i].state=ZARC_FAULT;
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
