@@ -89,3 +89,22 @@ class P01Plant:
     def finish_plant(self, expected_steps):
         if self.step!=int(expected_steps):
             raise ValueError("incomplete plant campaign")
+# Robot can import this library by filename as a module. Reset its owned
+# instance at scenario start; no state is shared between scenario runs.
+_plant = None
+def start_plant(evidence):
+    global _plant
+    _plant = P01Plant()
+    return _plant.start_plant(evidence)
+
+def sensor_voltage(role):
+    return _plant.sensor_voltage(role)
+
+def observe_sample(role, log, demand, output):
+    return _plant.observe_sample(role, log, demand, output)
+
+def commit_grant(front, rear, hpc=False):
+    return _plant.commit_grant(front, rear, hpc)
+
+def finish_plant(expected_steps):
+    return _plant.finish_plant(expected_steps)

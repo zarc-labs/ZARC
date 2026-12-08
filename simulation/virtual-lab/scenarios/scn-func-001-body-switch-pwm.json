@@ -4,9 +4,8 @@
   "category": "FUNCTIONAL",
   "description": "A virtual driver operates a switch. The virtual GPIO changes, the actual MCU driver reads it, ZARC processes the signal, the zonal controller sends a network message, the destination ECU processes it, and its real firmware changes the virtual PWM output. The test controller observes the final result without artificially creating it.",
   "requirements": [
-    "ZARC-FUNC-001",
-    "ZARC-FUNC-002",
-    "ZARC-COMM-001"
+    "ZARC-ADOPT-006",
+    "ZARC-ADOPT-011"
   ],
   "ecus": [
     "ECU-BODY-001",
@@ -53,5 +52,6 @@
     "execution_log": null,
     "observations": [],
     "artifacts": []
-  }
+  },
+  "requirement_context": "Selected virtual exercise of peripheral and CAN binding behaviour only. The controlled requirements have physical conformance criteria; this scenario cannot close either."
 }
