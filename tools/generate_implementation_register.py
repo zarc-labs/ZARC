@@ -238,7 +238,12 @@ def main():
         writer=csv.DictWriter(out,fieldnames=fields);writer.writeheader()
         for row in result["rows"]:
             writer.writerow({k:json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(dict,list)) else v for k,v in row.items()})
-    print(json.dumps({"requirements":380,"clauses":46,"components":30,"interfaces":28,"summary":result["summary"],"accepted":0},sort_keys=True))
+    counts = Counter(row["kind"] for row in result["rows"])
+    print(json.dumps({"requirements":counts["requirement"],"clauses":counts["clause"],
+                      "components":len(result["component_worklists"]),
+                      "interfaces":len(result["interface_worklists"]),
+                      "summary":result["summary"],
+                      "accepted":0},sort_keys=True))
 
 if __name__=="__main__":
     main()
