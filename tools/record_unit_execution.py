@@ -80,6 +80,18 @@ def _suite_ids(suite):
         yield suite.id()
 
 
+def discovered_test_ids(suite):
+    """Reject empty discovery and invalid or duplicate unit-test identities."""
+    discovered = list(_suite_ids(suite))
+    if not discovered:
+        raise ValueError("empty discovered unit test inventory")
+    if any(not isinstance(case, str) or not case.strip() for case in discovered):
+        raise ValueError("invalid discovered unit test identity")
+    if len(set(discovered)) != len(discovered):
+        raise ValueError("duplicate discovered unit test identity")
+    return discovered
+
+
 def checkout_identity(root):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
                                        text=True).strip()
@@ -101,6 +113,10 @@ def join_outcomes(trace, outcomes, revision):
     rows = []
     for row in trace["rows"]:
         cases = row["unit_test_ids"]
+        if (not isinstance(cases, list)
+                or any(not isinstance(case, str) or not case.strip() for case in cases)
+                or len(set(cases)) != len(cases)):
+            raise ValueError("invalid or duplicate explicit unit test selector")
         results = [{"test_id": case, "execution": outcomes.get(case, "NOT RUN")}
                    for case in cases]
         if not cases:
@@ -129,9 +145,7 @@ def run(root, output):
     register = make(root)
     trace = make_test_trace(register)
     suite = unittest.defaultTestLoader.discover(str(root / "tests"), top_level_dir=str(root))
-    discovered = list(_suite_ids(suite))
-    if len(set(discovered)) != len(discovered):
-        raise ValueError("duplicate discovered unit test identity")
+    discovered = discovered_test_ids(suite)
     result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
     if checkout_identity(root) != revision:
         raise ValueError("checkout revision changed during test execution")
