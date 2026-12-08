@@ -343,7 +343,7 @@ python tools/verify_site.py build/requirements-site"""
         actions='<a class="btn primary" href="#ledger">Read the project status</a><a class="btn ghost" href="#risks">Risks</a><a class="btn ghost" href="qa.html">Site QA</a>',
         visual="",
     )
-    body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"])}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"])}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
+    body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"] or "Not recorded")}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"] or "Not recorded")}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
     body += section(
         "Requirements approval and product acceptance",
         f"""
@@ -358,7 +358,7 @@ python tools/verify_site.py build/requirements-site"""
     <li>No product, runtime, board or profile is accepted</li>
     <li>Candidate development tests cover declared scopes. Independent acceptance remains {e(site.approval["decision"]["acceptance_evidence"])}.</li>
     <li>No certification, conformity or market approval exists</li>
-    <li>No sponsor, partner or customer has endorsed ZARC</li>
+    <li>No sponsor, partner or customer endorsement is recorded for publication</li>
   </ul></div>
 </div>""",
         anchor="approval",
@@ -415,7 +415,7 @@ python tools/verify_site.py build/requirements-site"""
   <li>Scoped development verification has run; no physical correlation campaign or independent product acceptance</li>
   <li>No independent human review of the architecture package</li>
   <li>No accepted profile, deployment, portfolio outcome or formal recognition</li>
-  <li>No confirmed sponsor, partner, pilot, customer or production user</li>
+  <li>No confirmed sponsor, partner, pilot, customer or production user is recorded for publication</li>
   <li>No measured cost, saving, return or market share</li>
 </ul>""",
         anchor="limits",

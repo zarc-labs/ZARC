@@ -25,3 +25,13 @@ Agent 1 retains contract governance; Agent 2 may consume resolved identity
 without interpreting it as actual hardware identity; Agent 4 may call the
 host API after integration. Agent 5 owns final integration and CI. No
 requirement acceptance or production readiness is inferred.
+
+## Selected native Kconfig input generation
+
+`engineering.platform.native_variant.generate_kconfig_fragment` emits a deterministic ASCII Kconfig input fragment from explicitly allocated and normalized Kconfig selections. It supports the existing Boolean, bounded integer and printable string scalar convention, rejects missing, duplicate or invalid symbol allocations and unsupported scalar types, and records the normalized input, resolved selection and output fragment digests. Native Kconfig is still responsible for resolving the final configuration; the existing `resolve_native` reader can reconcile selected actual output values. This addition is an input generator, not a complete devicetree generator, build invocation, build provenance, native qualification or independent acceptance. The earlier paragraph describes the original normalized-only fixture; selected native extraction and fragment generation are now separate candidate functions.
+
+`generate_devicetree_overlay` adds deterministic selected node-label/property overlays for uint32 cells and printable strings, with explicit allocation checks, duplicate-target rejection and output digest manifest. Other value kinds and ambiguous target definitions are refused rather than guessed. Empty selected native layers are valid, but extraction still requires actual nonempty artifact bytes and a complete declared allocation. Native devicetree compilation, binding/schema validation, observed build results, target qualification and acceptance remain NOT RUN.
+
+## Selected two-variant artifact reconciliation
+
+`engineering.platform.native_variant_pair.review_variant_pair` checks two distinct variants with identical selection ownership and an explicit, exact set of changed keys. It regenerates the selected input fragments and overlays, compares their supplied bytes, and reconciles supplied resolved Kconfig/devicetree artifact bytes using the existing native resolver. The result retains per-variant input, selection and artifact digests. This is a bounded offline consistency review; source equivalence, actual build provenance, native compilation, deployment and acceptance remain NOT RUN. The fixture demonstrates an isolated policy delta with unchanged board wiring; it does not certify generic source or actual target builds.

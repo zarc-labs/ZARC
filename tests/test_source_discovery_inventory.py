@@ -58,3 +58,18 @@ class SourceDiscoveryInventoryTests(unittest.TestCase):
         entries["src/b.py"]["git_object"] = "invalid"
         with self.assertRaisesRegex(ValueError, "invalid tracked object"):
             inventory(self.register, entries)
+
+    def test_secondary_workflow_references_are_included(self):
+        extra = self.register["rows"][0]["candidate"]["additional_links"]
+        path = ".github/workflows/native.yml"
+        self.entries[path] = {"mode": "100644", "kind": "blob", "git_object": "a" * 40}
+        extra["workflow_test_refs"] = [{"workflow": path, "job": "native",
+                                        "test_path": "tests/test_a.py",
+                                        "selector": "fixture", "scope": "selected"}]
+        report = inventory(self.register, self.entries)
+        rows = {row["path"]: row for row in report["files"]}
+        self.assertEqual(rows[path]["links"]["workflow"], ["R1"])
+        self.assertEqual(rows[".github/workflows/verify.yml"]["links"]["workflow"], ["R1"])
+        del self.entries[path]
+        with self.assertRaisesRegex(ValueError, "outside tracked inventory"):
+            inventory(self.register, self.entries)
