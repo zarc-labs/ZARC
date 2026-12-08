@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: MIT
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.compare_release_artifacts import compare
+
+
+class ReleaseComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.left = Path(self.temp.name) / "left"
+        self.right = Path(self.temp.name) / "right"
+        for root in (self.left, self.right):
+            (root / "bin").mkdir(parents=True)
+            (root / "bin/app").write_bytes(b"abc")
+
+    def compare(self, paths=None, source="a" * 40, config="b" * 64):
+        return compare(self.left, self.right, ["bin/app"] if paths is None else paths, source, config)
+
+    def test_equal_bytes(self):
+        result = self.compare()
+        self.assertEqual(result["verdict"], "MATCH")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(result["artifacts"][0]["left"]["sha256"],
+                         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        self.assertEqual(result, self.compare())
+
+    def test_same_size_difference(self):
+        (self.right / "bin/app").write_bytes(b"abd")
+        result = self.compare()
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual(result["artifacts"][0]["state"], "DIFFERENT")
+
+    def test_missing_and_unexpected(self):
+        (self.right / "bin/app").unlink()
+        (self.left / "extra").write_bytes(b"")
+        (self.right / "extra").write_bytes(b"")
+        result = self.compare()
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual([row["state"] for row in result["artifacts"]], ["MISSING", "UNEXPECTED"])
+
+    def test_invalid_paths(self):
+        for paths in ([], ["../app"], ["/app"], ["bin//app"], ["bin/./app"],
+                      ["bin/app", "bin/app"], ["bin/app", "BIN/APP"], ["C:/app"], [None]):
+            with self.subTest(paths=paths), self.assertRaises(ValueError):
+                self.compare(paths)
+
+    def test_identity_validation(self):
+        for source, config in (("main", "b" * 64), ("a" * 40, "unknown")):
+            with self.assertRaises(ValueError):
+                self.compare(source=source, config=config)
+
+    def test_same_root_refused(self):
+        with self.assertRaises(ValueError):
+            compare(self.left, self.left, ["bin/app"], "a" * 40, "b" * 64)
+
+    def test_symlink_refused(self):
+        (self.right / "link").symlink_to(self.right / "bin/app")
+        with self.assertRaises(ValueError):
+            self.compare()
+
+
+if __name__ == "__main__":
+    unittest.main()

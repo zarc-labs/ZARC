@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT
+from copy import deepcopy
+import json
+import shutil
+import socket
+from threading import Thread
+import unittest
+from unittest.mock import patch
+from urllib.request import urlopen
+
+from engineering.simulation.reference_socket_campaign import run_socket_campaign, verify_delivery
+from engineering.simulation.reference_studio import StudioRun, make_server
+from engineering.simulation.reference_topology import fingerprint
+
+
+@unittest.skipUnless(hasattr(socket, "AF_UNIX") and shutil.which("cc"), "local sockets or C compiler unavailable")
+class IntegratedStudioTests(unittest.TestCase):
+    def test_completed_socket_studio_and_all_projections(self):
+        session = StudioRun(socket_transport=True)
+        original = session._observe
+        def observe(frame):
+            original(frame)
+            interim = session.snapshot()
+            self.assertEqual(interim["state"], "RUNNING")
+            self.assertIsNone(interim["delivery"])
+            self.assertIsNone(interim["transport_evidence_sha256"])
+        session._observe = observe
+        host = session.run()
+        state = session.snapshot()
+        self.assertEqual(state["state"], "COMPLETED")
+        self.assertEqual(state["delivery"]["connection_deliveries"], 1008)
+        self.assertEqual(state["delivery"]["hop_deliveries"], 1704)
+        self.assertEqual(state["evidence_sha256"], host["record_sha256"])
+        self.assertEqual(len(state["transport_evidence_sha256"]), 64)
+        self.assertEqual(state["acceptance"], "NOT RUN")
+        self.assertFalse(state["reverse_authority"])
+        server = make_server(session)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_port}"
+            with urlopen(base+"/state", timeout=3) as response:
+                self.assertEqual(json.load(response), state)
+            for i in range(24):
+                with urlopen(base+f"/scene/{i}", timeout=3) as response:
+                    self.assertIn(b'data-role="observer"', response.read())
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
+
+    def test_resealed_wrong_delivery_refused(self):
+        result = run_socket_campaign()
+        record = result["record"]
+        frames = record["host_run"]["record"]["host_graph"]["record"]["graph_run"]["record"]["frames"]
+        changed = deepcopy(record["delivery"])
+        changed["records"][0]["value"] += 1
+        changed["records_sha256"] = fingerprint(changed["records"])
+        with self.assertRaisesRegex(ValueError, "transcript"):
+            verify_delivery(changed, frames)
+        record["delivery"] = changed
+        result["record_sha256"] = fingerprint(record)
+        def forged(*, observer):
+            for frame in frames:
+                observer(frame)
+            return result
+        session = StudioRun(socket_transport=True)
+        with patch("engineering.simulation.reference_studio.run_socket_campaign", side_effect=forged):
+            with self.assertRaises(ValueError):
+                session.run()
+        self.assertEqual(session.snapshot()["state"], "FAILED")
+        self.assertIsNone(session.snapshot()["transport_evidence_sha256"])
+        self.assertIsNone(session.snapshot()["delivery"])

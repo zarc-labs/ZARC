@@ -4,6 +4,20 @@ This lab combines existing native Zephyr/Renode fixtures in one revision-bound d
 
 ## Run the lab
 
+For GitHub-hosted execution, use **Actions → Virtual lab campaign → Run workflow**.
+Choose `smoke` for the smallest run, `vehicle` for the four-node baseline/revised
+builds, `peripherals` for the peripheral matrix, `ecosystem` for QEMU/SIL Kit/VSS
+and synchronized simulation, or `full` to launch all suites. The campaign runs on
+GitHub-hosted Ubuntu workers and uploads a summary plus each called workflow's
+existing evidence artifacts. `full` starts several hosted jobs and can consume
+more Actions minutes and artifact storage than a single suite. No simulator is
+installed on the user's workstation for this route.
+
+The campaign is finite CI execution, not a persistent interactive virtual
+machine. A green run demonstrates only the checks actually completed; the report
+continues to mark requirement acceptance NOT RUN and does not claim physical
+vehicle equivalence.
+
 Use a Linux host or Linux virtual machine, a clean Git checkout, the Zephyr v4.2.0 workspace, SDK 0.17.2 (arm-zephyr-eabi), and the Renode 1.17.1 portable distribution with its Robot dependencies installed. Follow the pinned installation in [the smoke workflow](../../.github/workflows/verify-renode.yml). Use paths without spaces. The runner does not provision external dependencies, use sudo, flash devices or connect to a physical vehicle.
 
 List the cases:
@@ -44,6 +58,6 @@ A separate existing SIL Kit job verifies an isolated virtual CAN exchange with e
 
 The top-level summary identifies the source commit, selected cases, native results and tool versions. Each case retains the console log, exact firmware and model digests, resolved workspace identity, Robot report and raw outputs under its isolated checkout. Missing native reports, missing or reordered declared test cases, failed assertions, build failures or timeouts prevent PASS. Compiler identity and ELF section reports are retained for static footprint comparison; they are not dynamic memory measurements. An interrupted campaign retains INCOMPLETE in its summary. The lab records only the selected run and does not infer a result for unselected cases.
 
-The GPIO and integrated cases also generate the existing offline replays; the four-node cases validate both complete native UART capture sets, compare logical replay, and retain a digest-bound lab-replay.json report for subsequent use with the existing telemetry tools. The local lab does not reproduce the CI-only live-stream comparison and engineering exchange package; use the [vehicle workflow](../../.github/workflows/verify-vehicle-demonstrator.yml) for those checks.
+The GPIO and integrated cases also generate the existing offline replays; the four-node cases validate both complete native UART capture sets, compare logical replay, and retain a digest-bound lab-replay.json report for subsequent use with the existing telemetry tools. Both vehicle variants also use the shared native execution script from the vehicle workflow to capture and compare body and multi-role live streams with native UART, record fixture provenance, and retain interface observations and diagnostic correlation. The lab summary binds the resulting evidence digests. Selecting both vehicle cases (including `--all`) now runs the same cross-variant engineering exchange script used by the [vehicle workflow](../../.github/workflows/verify-vehicle-demonstrator.yml). Both native cases must pass on the campaign revision before exchange begins. The script generates and compares repeat envelopes, verifies the recipient envelope, produces the offline presentation and recipient review, measures ECU static resources and fixture coverage, and exports four portable scenes. Outputs remain under `vehicle-baseline/checkout/build`; `exchange-result.json` and the top-level summary bind their digests. A failed exchange fails the campaign. One selected variant leaves exchange NOT RUN. The local recipient check does not establish OS network isolation; CI retains its isolated namespace verification. Local vehicle cases require curl and the existing loopback ports 8766 and 8767 to be available.
 
 Next extensions require explicit model and test implementation: LIN and additional ECU targets, DMA/cache interference, timing and memory measurements, richer sensor and actuator models, cross-provider message exchange with time authority, and physical correlation. Native model results do not prove electrical characteristics, physical timing, safety, security or production readiness. No physical procurement or deployment is part of this lab.

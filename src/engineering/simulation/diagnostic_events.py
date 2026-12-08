@@ -4,20 +4,16 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass
 import hashlib
 import json
+import os
+from pathlib import Path
 import re
+import tempfile
+
+from ._utilities import integer, require
 
 MAX_EVENTS = 32
 MAX_COUNT = 65535
 MAX_TIME = 2**53 - 1
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def integer(value, low, high):
-    return type(value) is int and low <= value <= high
 
 
 @dataclass(frozen=True)
@@ -37,7 +33,12 @@ class EventPolicy:
 
 
 class EventManager:
-    """Single-threaded deterministic fixture with explicit snapshot retention."""
+    """Single-threaded deterministic fixture with explicit snapshot retention.
+
+    Function dependencies accept a list of event codes (confirmed-fault
+    inhibition) or a mapping of codes to inhibit states. Pending and unknown
+    may additionally inhibit; neither can ever report available.
+    """
 
     def __init__(self, policies, functions):
         require(type(policies) in (tuple, list) and 0 < len(policies) <= MAX_EVENTS
@@ -46,12 +47,28 @@ class EventManager:
         require(len(self._policies) == len(policies), "duplicate code")
         require(type(functions) is dict and len(functions) <= MAX_EVENTS, "invalid functions")
         self._functions = {}
+        self._inhibit_conditions = {}
         for name, codes in functions.items():
             require(type(name) is str and 0 < len(name) <= 64
-                    and type(codes) in (tuple, list) and len(codes) <= MAX_EVENTS
+                    and type(codes) in (tuple, list, dict)
+                    and len(codes) <= MAX_EVENTS
                     and all(type(c) is str and c in self._policies for c in codes)
                     and len(codes) == len(set(codes)), "invalid function dependencies")
-            self._functions[name] = tuple(codes)
+            if type(codes) is dict:
+                conditions = {}
+                for code, states in codes.items():
+                    require(type(states) in (tuple, list) and 1 <= len(states) <= 3
+                            and all(type(s) is str and s in ("CONFIRMED", "PENDING", "UNKNOWN")
+                                    for s in states)
+                            and len(states) == len(set(states)) and "CONFIRMED" in states,
+                            "invalid inhibit conditions")
+                    conditions[code] = tuple(sorted(states))
+                self._functions[name] = conditions
+                self._inhibit_conditions[name] = conditions
+            else:
+                # Preserve the policy identity of the original list-form snapshots.
+                self._functions[name] = tuple(codes)
+                self._inhibit_conditions[name] = {code: ("CONFIRMED",) for code in codes}
         self._time = None
         self._events = {code: self._empty() for code in self._policies}
 
@@ -117,10 +134,12 @@ class EventManager:
                 event["status"] = "UNKNOWN"
                 event["measured"] = "UNKNOWN"
         availability = {}
-        for name, codes in self._functions.items():
-            states = [events[c]["status"] for c in codes]
-            availability[name] = ("INHIBITED" if "CONFIRMED" in states else
-                                  "AVAILABLE" if all(s == "PASSED" for s in states) else "UNKNOWN")
+        for name, conditions in self._inhibit_conditions.items():
+            states = {c: events[c]["status"] for c in conditions}
+            availability[name] = ("INHIBITED" if any(state in conditions[c]
+                                                      for c, state in states.items()) else
+                                  "AVAILABLE" if all(s == "PASSED" for s in states.values())
+                                  else "UNKNOWN")
         return {"schema": "zarc.synthetic-diagnostic-events/1", "fixture_time_ms": now,
                 "events": events, "availability": availability,
                 "persistence": "EXPLICIT_SNAPSHOT_ONLY", "environment": "SYNTHETIC_HOST",
@@ -178,3 +197,63 @@ class EventManager:
         self._advance(now)
         self._events = candidate
         return self.observe(now)
+
+
+MAX_SNAPSHOT_BYTES = 64 * 1024
+
+
+def save_event_history(manager, path, *, now):
+    """Persist an explicit synthetic history snapshot in a trusted directory.
+
+    The caller owns the directory and must retain the returned digest separately.
+    Atomic replacement and fsync are host filesystem operations, not proof of
+    physical ECU persistence or power-loss durability on a selected target.
+    """
+    if type(manager) is not EventManager:
+        raise ValueError("invalid event manager")
+    path = Path(path)
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("invalid history destination")
+    snapshot = manager.snapshot(now)
+    raw = json.dumps(snapshot["record"], sort_keys=True, separators=(",", ":"),
+                     allow_nan=False).encode("utf-8")
+    if len(raw) > MAX_SNAPSHOT_BYTES:
+        raise ValueError("history exceeds storage budget")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        if os.name == "posix":
+            fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return snapshot["sha256"]
+
+
+def load_event_history(manager, path, expected_sha256, *, now):
+    """Restore only the expected exact history; do not restore measured health."""
+    if type(manager) is not EventManager:
+        raise ValueError("invalid event manager")
+    if type(expected_sha256) is not str or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        raise ValueError("invalid trusted history fingerprint")
+    path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("history unavailable")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_SNAPSHOT_BYTES + 1)
+    if not 1 <= len(raw) <= MAX_SNAPSHOT_BYTES or hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("history size or fingerprint mismatch")
+    try:
+        record = json.loads(raw)
+    except (ValueError, UnicodeError, RecursionError) as exc:
+        raise ValueError("invalid history encoding") from exc
+    return manager.restore(record, expected_sha256, now)

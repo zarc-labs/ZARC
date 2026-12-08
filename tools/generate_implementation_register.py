@@ -11,9 +11,11 @@ from pathlib import Path
 if __package__:
     from .generate_independent_review_pack import ARC, ROOT, pack, read
     from .workflow_test_refs import validate_workflow_test_refs
+    from .bidirectional_trace import build_trace
 else:
     from generate_independent_review_pack import ARC, ROOT, pack, read
     from workflow_test_refs import validate_workflow_test_refs
+    from bidirectional_trace import build_trace
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]
@@ -142,7 +144,7 @@ def make(root):
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)
-        validate_workflow_test_refs(root, link)
+        validate_workflow_test_refs(root, link, tracked=tracked)
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
                                "test_reference": "; ".join(link["test_paths"]),
@@ -197,6 +199,7 @@ def make(root):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--execution",type=Path,help="Exact-revision unit execution report")
     args=parser.parse_args()
     result=make(ROOT)
     args.out.mkdir(parents=True,exist_ok=False)
@@ -204,6 +207,30 @@ def main():
     trace = make_test_trace(result)
     (args.out / "requirement-test-trace.json").write_text(
         json.dumps(trace, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    controlled = Path("docs/requirements/5.0.0")
+    bidirectional = build_trace(
+        result, read(ROOT, controlled / "needs.csv", "ID"),
+        read(ROOT, controlled / "requirements.csv", "ID"),
+        read(ROOT, controlled / "clauses.csv", "Clause_ID"),
+        read(ROOT, controlled / "trace.csv", "Requirement_ID"),
+    )
+    (args.out / "bidirectional-trace.json").write_text(
+        json.dumps(bidirectional, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    # Derive a deeper ledger from the same authoritative inputs, with exact
+    # tracked blob identities and separately scoped clause work items.
+    from tools.deep_obligation_trace import audit
+    from tools.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH
+    allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
+    blobs = tracked_blobs(ROOT)
+    reviews = reviewed_rows(result, json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8")), blobs)
+    completion = None
+    if args.execution:
+        from tools.reconcile_completion import reconcile
+        completion = reconcile(result, json.loads(args.execution.read_text(encoding="utf-8")))
+    deep = audit(bidirectional, allocations, blobs, reviews, completion)
+    (args.out / "deep-obligation-trace.json").write_text(
+        json.dumps(deep, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     fields=["id","kind","parent_id","scope","gate","requirement","acceptance_criteria","component",
             "interfaces","adrs","verification_strategy","candidate","implementation_state",
             "verification_state","semantic_review","acceptance","review_finding","reviewer","actual_evidence"]
@@ -211,7 +238,12 @@ def main():
         writer=csv.DictWriter(out,fieldnames=fields);writer.writeheader()
         for row in result["rows"]:
             writer.writerow({k:json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(dict,list)) else v for k,v in row.items()})
-    print(json.dumps({"requirements":380,"clauses":46,"components":30,"interfaces":28,"summary":result["summary"],"accepted":0},sort_keys=True))
+    counts = Counter(row["kind"] for row in result["rows"])
+    print(json.dumps({"requirements":counts["requirement"],"clauses":counts["clause"],
+                      "components":len(result["component_worklists"]),
+                      "interfaces":len(result["interface_worklists"]),
+                      "summary":result["summary"],
+                      "accepted":0},sort_keys=True))
 
 if __name__=="__main__":
     main()

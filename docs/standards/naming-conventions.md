@@ -42,3 +42,17 @@ Prefer clear website navigation such as Getting Started, Architecture, Documenta
 Review every changed name together with the definition, usage, tests, documentation and any generated output. Do not rename external standard tokens or use a global text replacement where a name has multiple meanings.
 
 GitHub's recognized `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE.md` filenames follow the platform convention; their contents remain subject to every terminology and review rule.
+
+### Native toolchain path conventions
+
+The following exact path exceptions retain required upstream or build-system spellings. Owners below denote responsible maintenance workstreams, not an approval or a claimed independent review.
+
+| Exact path | Reason | Maintenance owner |
+| --- | --- | --- |
+| `simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h` | FreeRTOS kernel configuration include name | OS profile maintainers |
+| `simulation/os-profiles/freertos-mps2/startup.S` | Uppercase assembly suffix selects compiler preprocessing | OS profile maintainers |
+| `simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv` | ROS interface type name matches generated bindings | ROS service fixture maintainers |
+| `simulation/vehicle/ros-service/zarc_service_fixture_interfaces` | Directory matches the declared ROS interface package name | ROS service fixture maintainers |
+| `simulation/vehicle/ros-service/zarc_micro_service_peer` | Directory matches the declared ROS peer package name | ROS service fixture maintainers |
+
+The checker still scans all file content. The directory exceptions require a matching package.xml name. Ordinary web assets follow lowercase kebab-case.

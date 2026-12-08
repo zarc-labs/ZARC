@@ -1,0 +1,104 @@
+{
+  "schema": "zarc.virtual-processor-fixtures/1",
+  "scope": "Standalone candidate profiles; not connected vehicle topology or admitted ECU configurations.",
+  "os": {
+    "name": "Zephyr",
+    "version": "4.2.0"
+  },
+  "provider": "QEMU via pinned upstream board runner",
+  "firmware": "src/main.c",
+  "configuration": "prj.conf",
+  "test_manifest": "testcase.yaml",
+  "test_selector": "zarc.processor_profiles.kernel",
+  "capabilities": [
+    {
+      "id": "timer-one-shot",
+      "test": "test_one_shot_irq"
+    },
+    {
+      "id": "timer-periodic",
+      "test": "test_periodic_irq"
+    },
+    {
+      "id": "timer-cancel",
+      "test": "test_cancel_and_timeout"
+    },
+    {
+      "id": "memory-copy-bounds",
+      "test": "test_memory_copy"
+    }
+  ],
+  "ecus": [
+    {
+      "id": "zone-m3-fixture",
+      "role": "zone-controller candidate",
+      "cpu": "ARM Cortex-M3",
+      "board": "qemu_cortex_m3",
+      "executable": "qemu-system-arm",
+      "status": "IMPLEMENTED NOT RUN",
+      "firmware": "src/main.c",
+      "configuration": "prj.conf",
+      "test_selector": "zarc.processor_profiles.kernel"
+    },
+    {
+      "id": "realtime-r5-fixture",
+      "role": "real-time controller candidate",
+      "cpu": "ARM Cortex-R5",
+      "board": "qemu_cortex_r5",
+      "executable": "qemu-system-xilinx-aarch64",
+      "note": "Pinned board runner requires Xilinx QEMU arm-generic-fdt machine, not generic QEMU.",
+      "status": "IMPLEMENTED NOT RUN",
+      "firmware": "src/main.c",
+      "configuration": "prj.conf",
+      "test_selector": "zarc.processor_profiles.kernel"
+    },
+    {
+      "id": "central-a53-fixture",
+      "role": "central-compute candidate",
+      "cpu": "ARM Cortex-A53",
+      "board": "qemu_cortex_a53",
+      "executable": "qemu-system-aarch64",
+      "status": "IMPLEMENTED NOT RUN",
+      "firmware": "src/main.c",
+      "configuration": "prj.conf",
+      "test_selector": "zarc.processor_profiles.kernel"
+    },
+    {
+      "id": "zone-rv32-fixture",
+      "role": "zone-controller candidate",
+      "cpu": "RISC-V RV32",
+      "board": "qemu_riscv32",
+      "executable": "qemu-system-riscv32",
+      "status": "IMPLEMENTED NOT RUN",
+      "firmware": "src/main.c",
+      "configuration": "prj.conf",
+      "test_selector": "zarc.processor_profiles.kernel"
+    },
+    {
+      "id": "central-rv64-fixture",
+      "role": "central-compute candidate",
+      "cpu": "RISC-V RV64",
+      "board": "qemu_riscv64",
+      "executable": "qemu-system-riscv64",
+      "status": "IMPLEMENTED NOT RUN",
+      "firmware": "src/main.c",
+      "configuration": "prj.conf",
+      "test_selector": "zarc.processor_profiles.kernel"
+    }
+  ],
+  "networks": [],
+  "requirement_context": [
+    "ZARC-RT-003",
+    "ZARC-RT-009",
+    "ZARC-RT-019",
+    "ZARC-ADOPT-047"
+  ],
+  "excluded": [
+    "Physical timing and WCET",
+    "DMA/cache/MPU behavior",
+    "Hardware qualification",
+    "Vehicle-level synchronization",
+    "FreeRTOS and embedded Linux",
+    "Other peripheral drivers"
+  ]
+}

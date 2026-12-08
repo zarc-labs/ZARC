@@ -1,0 +1,3 @@
+# ZARC-RT-003 — candidate exercise bounded nonblocking native ISR ingress
+
+Extends the existing Zephyr native-app fixture to exercise real timer ISR ingress both at full queue capacity and with available space. Measures wrapping 32-bit cycle elapsed time around nonblocking queue submission, reports the endpoints and cycle frequency, and checks a selected 10 ms fixture limit. A native semaphore synchronizes sample publication. The measured interval excludes instrumentation bookkeeping and notification; this is virtual fixture evidence only until executed. Whole ISR path review, approved target allocations, physical measurements and uncertainty remain open.

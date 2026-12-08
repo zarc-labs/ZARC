@@ -36,6 +36,8 @@ The output directory must be empty. The build contains no clock value; the same 
 | `src/website/architecture_pages.py` | Architecture, decisions, conceptual demonstration, transparency |
 | `src/website/project_pages.py` | Commercial, partners, participate, documentation, design, QA, release, German, 404 |
 | `src/website/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
+| `src/website/engineering_evidence.py` | Projects exact-checkout candidate engineering evidence and its limitations |
+| `src/website/studio_page.py` | Generates the engineering studio page |
 | `tools/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
 | `website/style.css` | Design tokens, themes, components, responsive and print styles |
 | `website/app.js` | Theme, navigation, filters, demonstration stepper and diagram zoom |
@@ -73,9 +75,9 @@ The verifier does not fetch external links, run a full WCAG audit, test a browse
 
 Every public page must remain consistent with `transparency.html`. In particular:
 
-- "Approved" refers to the signed internal requirements-only baseline, not product acceptance.
-- Architecture decisions are accepted in a draft package; merge is not approval.
-- Evidence plans are not results. The register contains no executed evidence.
+- The active requirements decision is pending. The historical signed requirements-only release does not approve the active revision or establish product acceptance.
+- Architecture decisions are recorded in a draft package. Development direction, merge, independent review and formal freeze are separate.
+- Evidence plans are not results. The controlled requirements register records acceptance as NOT RUN; separately identified candidate development runs do not establish acceptance.
 - Commercial figures are hypotheses with tests and falsifiers.
 - No organisation is listed as a sponsor or partner without recorded publication authorisation.
 

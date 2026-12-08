@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+name: Verify virtual Zephyr runtime
+on:
+  pull_request:
+    paths:
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-zephyr-runtime-virtual.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision pinned native build
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gperf device-tree-compiler python3-venv gcc g++ gcc-multilib g++-multilib make file
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          source "$RUNNER_TEMP/zephyr-venv/bin/activate"
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/virtual-runtime-evidence"
+      - name: Run virtual runtime fixtures
+        env:
+          ZEPHYR_TOOLCHAIN_VARIANT: host
+        run: |
+          set -euxo pipefail
+          source "$RUNNER_TEMP/zephyr-venv/bin/activate"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west twister -T "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests" -p native_sim/native/64 --inline-logs --keep-artifacts generated/zarc_runnable_allocations.h --keep-artifacts zephyr/zephyr.exe --keep-artifacts zephyr/.config --outdir "$GITHUB_WORKSPACE/build/virtual-runtime-results"
+      - name: Bind generated runnable declarations to actual ELF and Kconfig
+        run: |
+          source "$RUNNER_TEMP/zephyr-venv/bin/activate"
+          python "$GITHUB_WORKSPACE/src/engineering/platform/generate_runnable_allocations.py" --source "$GITHUB_WORKSPACE/src/runtime/core/zephyr-tests/rt-002/allocations.json" --results "$GITHUB_WORKSPACE/build/virtual-runtime-results"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: virtual-runtime-evidence
+          path: |
+            build/virtual-runtime-evidence/
+            build/virtual-runtime-results/

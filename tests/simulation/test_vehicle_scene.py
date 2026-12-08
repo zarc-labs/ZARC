@@ -24,6 +24,13 @@ class VehicleSceneTests(unittest.TestCase):
         self.assertTrue(all(not row["reverse_authority"] and row["freshness"]=="HISTORICAL" for row in rows))
         self.assertEqual([row["value"] for row in rows if row["identifier"]=="Zarc.Bench.PwmDutyCommand"],[0,25,0])
         self.assertEqual([row["value"] for row in rows if row["identifier"]=="Vehicle.Body.Lights.Beam.Low.IsOn"],[False,True,False])
+        vss = [row for row in rows if row["identifier"] == "Vehicle.Body.Lights.Beam.Low.IsOn"]
+        self.assertTrue(all(row["stable_id"] == "zarc.bench.low-beam-command"
+                            and row["catalog_version"] == "5.0"
+                            and row["mapping_version"] == "1"
+                            and row["authority"] == "READ_ONLY_PROJECTION"
+                            and row["datatype"] == "boolean" and row["unit"] is None
+                            for row in vss))
         with self.assertRaises(ValueError):
             observation_records(fixture(),"missing","first")
 

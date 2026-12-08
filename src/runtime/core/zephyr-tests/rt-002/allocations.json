@@ -1,0 +1,26 @@
+{
+  "schema": "zarc.runnable-allocation-source/1",
+  "priority_min": -2,
+  "priority_max": 3,
+  "contexts": [
+    {
+      "id": "zarc-selected",
+      "kind": "thread",
+      "owner": "fixture-owner",
+      "trigger": "periodic",
+      "trigger_ref": "fixture-native-delay",
+      "period_ns": 100000000,
+      "deadline_ns": 80000000,
+      "priority": 1,
+      "blocking_ns": 0,
+      "limits": {
+        "cpu_ns": 1000000,
+        "stack_bytes": 2048,
+        "heap_bytes": 0,
+        "queue_items": 1,
+        "io_bytes_per_activation": 0
+      },
+      "approval_ref": "candidate-fixture-not-approved"
+    }
+  ]
+}

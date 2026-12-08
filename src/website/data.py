@@ -224,6 +224,10 @@ class Site:
         return "approved" if self.approval["decision"]["status"] == "APPROVED" else "pending approval"
 
     @property
+    def maintainer_status(self) -> str:
+        return self.architecture_baseline.get("maintainer_approval", {}).get("status", "NOT RECORDED")
+
+    @property
     def publication_metadata(self) -> dict[str, str]:
         decision = self.approval["decision"]
         return {
@@ -232,6 +236,8 @@ class Site:
             "zarc-requirements-approval": decision["status"],
             "zarc-architecture-revision": self.architecture_baseline["architecture_baseline"],
             "zarc-independent-acceptance": decision["acceptance_evidence"],
+            "zarc-maintainer-decision": self.maintainer_status,
+            "zarc-maintainer-reviewed-revision": self.architecture_baseline.get("maintainer_approval", {}).get("reviewed_commit", "NOT RECORDED"),
         }
 
     @property
@@ -487,6 +493,15 @@ def _check(site: Site) -> None:
             or not architecture_requirements["version"]
             or decision["baseline"] != f'requirements-v{architecture_requirements["version"]}'):
         raise ValueError("architecture and requirements baseline status records differ")
+    owner = site.architecture_baseline.get("maintainer_approval")
+    if owner is not None:
+        if (owner.get("status") != "APPROVED"
+                or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_commit", ""))
+                or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_tree", ""))
+                or owner.get("requirements_manifest_sha256") != site.architecture_baseline["artifact_sha256"]["docs/requirements/5.0.0/manifest.json"]
+                or not owner.get("scope")
+                or owner.get("product_acceptance") != decision["acceptance_evidence"]):
+            raise ValueError("invalid or unbound maintainer decision")
     if "-draft." not in site.architecture_baseline["architecture_baseline"]:
         raise ValueError("architecture revision changed maturity; review the portal claims")
     if {row["Scope"] for row in site.requirements} != set(SCOPES):

@@ -48,9 +48,12 @@ class CampaignTests(unittest.TestCase):
                 runs[run] = RenodeArtifactProvider().observe(target, variant)["nodes"]
             self.data["variants"][variant] = {"runs": runs}
         # Do not claim that upstream verification or native scene generation ran.
-        self.loader = patch.object(campaign, "load_presentation", side_effect=lambda *a: deepcopy(self.data)).start()
-        self.addCleanup(patch.stopall)
-        self.generator = patch.object(campaign, "create_scene", side_effect=self.scene).start()
+        self._loader_patcher = patch.object(campaign, "load_presentation", side_effect=lambda *a: deepcopy(self.data))
+        self._generator_patcher = patch.object(campaign, "create_scene", side_effect=self.scene)
+        self.loader = self._loader_patcher.start()
+        self.addCleanup(self._loader_patcher.stop)
+        self.generator = self._generator_patcher.start()
+        self.addCleanup(self._generator_patcher.stop)
 
     def scene(self, data, variant, run):
         extra = {"schema": "zarc.vehicle-scene/1", "scenario": data["scenario"],
@@ -156,11 +159,14 @@ class VerifiedBundleIntegrationTests(unittest.TestCase):
             evidence = root / "captures"
             for variant, duty in VARIANTS.items():
                 target = evidence / variant
+                # Model a live subscription before creating the synthetic capture.
+                subscription = events(target / "a/body.uart", True, variant=variant)
                 for run in ("a", "b"):
                     (target / run).mkdir(parents=True)
                     for role in ROLES:
                         (target / run / f"{role}.uart").write_bytes(synthetic(role, duty))
-                rows = list(events(target / "a/body.uart", True, variant=variant))
+                rows = list(subscription)
+                self.assertEqual({row["mode"] for row in rows}, {"LIVE_CAPTURE"})
                 (target / "live.sse").write_text("".join("data: " + json.dumps(row) + "\n\n" for row in rows)
                                                  + "event: done\ndata: {}\n\n")
                 (target / "elfs").mkdir()

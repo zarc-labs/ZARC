@@ -42,10 +42,11 @@ def _chapters():
 def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
-        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
-        [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
+        ["Maintainer decision", badge(site.maintainer_status, "approved" if site.maintainer_status == "APPROVED" else "neutral"), "Reviewed source snapshot; see architecture baseline record", "Separate from formal signature, independent review and acceptance."],
+        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Formal requirements signature pending.") + " It is not product acceptance."],
+        [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Independent review and formal freeze remain separate from the maintainer decision."],
         ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],
-        ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Host and virtual tests cover declared candidate configurations."],
+        ["Development verification", badge("REVISION-SPECIFIC", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Check the linked revision for actual results; prior successful runs do not establish this build result."],
         ["Physical validation", badge("NOT RUN", "notrun"), "Physical correlation and qualification remain outstanding", "Virtual results apply to the configurations tested."],
         ["Independent acceptance", badge(decision["acceptance_evidence"], "notrun"), f"{site.counts['evidence_run']} of {site.counts['requirements']} evidence records run", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
@@ -169,7 +170,7 @@ def architecture(site: Site) -> str:
     return page(
         site,
         title="Architecture",
-        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Draft, not approved.",
+        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Formal independent review and freeze remain outstanding.",
         path="architecture.html",
         body=body,
         nav="architecture",
@@ -343,7 +344,7 @@ python tools/verify_site.py build/requirements-site"""
         actions='<a class="btn primary" href="#ledger">Read the project status</a><a class="btn ghost" href="#risks">Risks</a><a class="btn ghost" href="qa.html">Site QA</a>',
         visual="",
     )
-    body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"])}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"])}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
+    body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"] or "Not recorded")}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"] or "Not recorded")}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
     body += section(
         "Requirements approval and product acceptance",
         f"""
@@ -358,7 +359,7 @@ python tools/verify_site.py build/requirements-site"""
     <li>No product, runtime, board or profile is accepted</li>
     <li>Candidate development tests cover declared scopes. Independent acceptance remains {e(site.approval["decision"]["acceptance_evidence"])}.</li>
     <li>No certification, conformity or market approval exists</li>
-    <li>No sponsor, partner or customer has endorsed ZARC</li>
+    <li>No sponsor, partner or customer endorsement is recorded for publication</li>
   </ul></div>
 </div>""",
         anchor="approval",
@@ -412,10 +413,10 @@ python tools/verify_site.py build/requirements-site"""
         """
 <ul class="crosslist">
   <li>Candidate application source and runtime exist; no approved physical hardware or laboratory configuration</li>
-  <li>Scoped development verification has run; no physical correlation campaign or independent product acceptance</li>
+  <li>Development verification results apply to the exact tested revision and configuration; physical correlation and independent acceptance remain open</li>
   <li>No independent human review of the architecture package</li>
   <li>No accepted profile, deployment, portfolio outcome or formal recognition</li>
-  <li>No confirmed sponsor, partner, pilot, customer or production user</li>
+  <li>No confirmed sponsor, partner, pilot, customer or production user is recorded for publication</li>
   <li>No measured cost, saving, return or market share</li>
 </ul>""",
         anchor="limits",

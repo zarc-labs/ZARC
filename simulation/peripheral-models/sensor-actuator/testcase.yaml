@@ -1,0 +1,12 @@
+tests:
+  zarc.virtual.sensor_actuator.functional:
+    platform_allow:
+      - qemu_cortex_m3
+      - qemu_riscv32
+    integration_platforms:
+      - qemu_cortex_m3
+      - qemu_riscv32
+    tags:
+      - zarc
+      - virtual
+    harness: ztest

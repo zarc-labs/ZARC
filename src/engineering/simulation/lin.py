@@ -2,6 +2,20 @@
 """Bounded functional LIN reference, without electrical or native timing claims."""
 from dataclasses import dataclass
 from enum import Enum
+from itertools import islice
+
+MAX_SCHEDULE_SLOTS = 1024
+
+
+def _bounded_tuple(values, limit, name):
+    """Consume at most limit + 1 entries, including for generator inputs."""
+    try:
+        result = tuple(islice(iter(values), limit + 1))
+    except TypeError as exc:
+        raise ValueError(f"invalid {name}") from exc
+    if len(result) > limit:
+        raise ValueError(f"{name} exceeds configured model capacity")
+    return result
 
 
 class ChecksumMode(Enum):
@@ -122,7 +136,8 @@ def execute_schedule(slots, responses, start_ns=0):
     The half-open slot interval is [start, start + duration).
     """
     _integer(start_ns, 0, 2**63 - 1, "start time")
-    slots, responses = tuple(slots), tuple(responses)
+    slots = _bounded_tuple(slots, MAX_SCHEDULE_SLOTS, "schedule slots")
+    responses = _bounded_tuple(responses, len(slots), "schedule responses")
     if not slots or len(slots) != len(responses):
         raise ValueError("one response entry per nonempty schedule slot required")
     if any(not isinstance(slot, ScheduleSlot) for slot in slots):
