@@ -12,6 +12,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "protocol.h"
+#include "grant.h"
 #include "zarc/native_queue.h"
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 struct zone {
@@ -23,6 +24,8 @@ struct zone {
     uint8_t role;
 };
 static struct zone zones[2];
+static uint32_t logical_step, grant_front, grant_rear;
+static uint8_t last_grant[P01_GRANT_SIZE];
 static const struct zarc_native_transition_limits limits[]={{SOURCE,1000,1000,1000,1000},{SINK,1000,1000,1000,1000}};
 static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
 static uint32_t clock_ms(void *p)
@@ -100,13 +103,34 @@ int main(void)
         bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
     puts("ZARC-P01-HPC READY runtime=1 zones=2");
     for (;;) {
-        uint8_t packet[P01_SIZE+1],v; uint32_t seq;
+        uint8_t packet[P01_GRANT_SIZE+1],v; uint32_t seq;
         struct sockaddr_in peer={0}; socklen_t npeer=sizeof peer;
         ssize_t n=recvfrom(fd,packet,sizeof packet,0,(struct sockaddr *)&peer,&npeer);
         if (n<0) { if (errno==EINTR) continue; goto fail; }
         uint32_t ip=ntohl(peer.sin_addr.s_addr);
-        if (npeer!=sizeof peer||peer.sin_family!=AF_INET||peer.sin_port!=htons(P01_PORT)||
-            (ip!=0xc000020bu&&ip!=0xc000020cu)) continue;
+        if (npeer!=sizeof peer||peer.sin_family!=AF_INET||peer.sin_port!=htons(P01_PORT)) continue;
+        if (ip==0xc0000209u) {
+            /* The isolated lab master may advance observation time only.
+             * No actuator operations are exposed here. Retry exact ACKs. */
+            if (n==P01_GRANT_SIZE&&logical_step&&
+                memcmp(packet,last_grant,P01_GRANT_SIZE)==0) {
+                packet[2]=P01_GRANT_ACK;
+                if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) goto fail;
+                continue;
+            }
+            if (!p01_grant_valid(packet,(size_t)n,logical_step,zones[0].received,zones[1].received,
+                zones[0].value,zones[1].value)||p01_u32(packet+8)<=grant_front||
+                p01_u32(packet+12)<=grant_rear) continue;
+            logical_step=p01_u32(packet+4);
+            grant_front=p01_u32(packet+8); grant_rear=p01_u32(packet+12);
+            memcpy(last_grant,packet,P01_GRANT_SIZE);
+            packet[2]=P01_GRANT_ACK;
+            if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) goto fail;
+            printf("ZARC-P01-GRANT step=%u logical_ms=%u front=%u rear=%u bits=%u\n",
+                logical_step,logical_step*P01_GRANT_MS,grant_front,grant_rear,packet[3]);
+            continue;
+        }
+        if (ip!=0xc000020bu&&ip!=0xc000020cu) continue;
         struct zone *z=&zones[ip==0xc000020bu?0:1];
         if (!p01_decode(packet,(size_t)n,z->role,&seq,&v)||seq<=z->received) continue;
         int old=z->value;

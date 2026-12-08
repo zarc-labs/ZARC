@@ -26,7 +26,8 @@ for tap in "$ren" "$qtap"; do
   sudo ip link set "$tap" up
 done
 sudo ip link set "$bridge" up
-# No IP, gateway, physical uplink or NAT is configured by this script.
+sudo ip addr add 192.0.2.9/24 dev "$bridge"
+# Only this isolated bridge has the grant master address; no gateway, uplink or NAT.
 qemu-system-aarch64 -machine virt -cpu cortex-a53 -m 512 -smp 1 \
   -nographic -monitor none -no-reboot \
   -kernel build/p01-hpc/buildroot/images/Image \
@@ -52,4 +53,31 @@ python3 simulation/renode/verify-p01-hpc.py "$e/hpc-uart.log"
 sha256sum -c build/p01-network-evidence/artifacts.sha256
 sha256sum -c "$e/artifacts.sha256"
 sha256sum "$e/hpc-uart.log" "$e/renode-console.log" > "$e/capture.sha256"
+# Start a fresh guest for the separate plant scenario: sequence identities
+# are not transferable across simulator restarts.
+qemu-system-aarch64 -machine virt -cpu cortex-a53 -m 512 -smp 1 \
+  -nographic -monitor none -no-reboot \
+  -kernel build/p01-hpc/buildroot/images/Image \
+  -append 'rootwait root=/dev/vda ro init=/p01-hpc console=ttyAMA0 panic=1' \
+  -drive file=build/p01-hpc/buildroot/images/rootfs.ext4,if=none,format=raw,id=root,readonly=on \
+  -device virtio-blk-pci,drive=root \
+  -netdev "tap,id=p01,ifname=$qtap,script=no,downscript=no" \
+  -device virtio-net-pci,netdev=p01,mac=02:00:00:00:00:10 \
+  > "$e/plant-hpc-uart.log" 2>&1 </dev/null &
+qpid=$!
+for ((i=0;i<180;i++)); do
+  kill -0 "$qpid"
+  if grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"; then break; fi
+  sleep 1
+done
+grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"
+renode-test --results-dir build/p01-plant-hpc-results --include plant-hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/plant-console.log"
+kill -0 "$qpid"
+kill "$qpid"
+wait "$qpid" || true
+qpid=""
+python3 simulation/renode/verify-p01-plant.py build/p01-plant-evidence/hpc/grants.jsonl "$e/plant-hpc-uart.log"
+sha256sum -c build/p01-network-evidence/artifacts.sha256
+sha256sum -c "$e/artifacts.sha256"
+sha256sum "$e/plant-hpc-uart.log" "$e/plant-console.log" build/p01-plant-evidence/hpc/grants.jsonl > "$e/plant-capture.sha256"
 printf 'PASS: selected five-node virtual telemetry integration; physical acceptance NOT RUN\n' > "$e/scope.txt"

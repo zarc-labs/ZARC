@@ -3,11 +3,13 @@
  * The two physical CAN segments are independent. HPC telemetry cannot command outputs. */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/can.h>
+#include <zephyr/drivers/adc.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
 #include "protocol.h"
+#include "thermal.h"
 #include "zarc/native_queue.h"
 #if P01_ROLE <= 2
 #include <zephyr/net/socket.h>
@@ -35,6 +37,9 @@ static uint32_t peer_received, peer_generation;
 static int peer_value=-1;
 static uint32_t received, state_start, acknowledged;
 static int current=-1, ack_value=-1;
+static bool inhibited;
+static uint16_t thermal_counts;
+static const struct device *const adc=DEVICE_DT_GET(DT_NODELABEL(adc1));
 #else
 static const struct gpio_dt_spec button=GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
 static uint32_t transmitted;
@@ -59,7 +64,21 @@ static int output(uint32_t value)
     int b=pwm_set_dt(&pwm,PERIOD,value?PERIOD/2u:0);
     return a||b?-1:0;
 }
-static int source_start(void *p) { (void)p; return 0; }
+static int source_start(void *p)
+{
+    (void)p;
+    struct adc_channel_cfg cfg={.gain=ADC_GAIN_1,.reference=ADC_REF_INTERNAL,
+        .acquisition_time=ADC_ACQ_TIME_DEFAULT,.channel_id=15};
+    return device_is_ready(adc)?adc_channel_setup(adc,&cfg):-1;
+}
+static int sample_thermal(void)
+{
+    struct adc_sequence seq={.channels=BIT(15),.buffer=&thermal_counts,
+        .buffer_size=sizeof thermal_counts,.resolution=16};
+    if (adc_read(adc,&seq)) return -1;
+    inhibited=p01_thermal_inhibit(inhibited,thermal_counts);
+    return 0;
+}
 static int sink_start(void *p)
 {
     (void)p;
@@ -90,8 +109,13 @@ static int broker(void *p,uint8_t resource,uint32_t value)
 static int event(void *p,const struct zarc_native_observation *o)
 {
     (void)p;
-    return (o->value==0||o->value==1) &&
-        zarc_native_access(&runtime,SINK,OUTPUT,(uint32_t)o->value)==ZARC_OK ? 0 : -1;
+    if (o->value!=0&&o->value!=1) return -1;
+    uint32_t value=(uint32_t)o->value;
+#if P01_ROLE <= 2
+    if (sample_thermal()) return -1;
+    if (inhibited) value=0;
+#endif
+    return zarc_native_access(&runtime,SINK,OUTPUT,value)==ZARC_OK ? 0 : -1;
 }
 static const struct zarc_native_descriptor source={
     .id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="input",
@@ -245,12 +269,15 @@ int main(void)
             reason="dispatch";
             if (publish(v)) goto fail;
             received=seq;
-            if (current!=v) {
-                current=v; state_start=seq;
+            uint8_t actual=inhibited?0:v;
+            if (current!=actual) {
+                current=actual; state_start=seq;
                 printk("ZARC-P01-NET %s STATE %u seq=%u delivered=%u\n",
-                       names[P01_ROLE],v,(unsigned)seq,(unsigned)runtime.delivered);
+                       names[P01_ROLE],actual,(unsigned)seq,(unsigned)runtime.delivered);
             }
-            telemetry(seq,v);
+            printk("ZARC-P01-PLANT %s adc=%u demand=%u output=%u seq=%u\n",
+                names[P01_ROLE],(unsigned)thermal_counts,v,actual,(unsigned)seq);
+            telemetry(seq,actual);
         }
         reason="peer-observation";
         if (observe_network()) goto fail;

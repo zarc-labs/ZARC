@@ -6,6 +6,7 @@ on:
       - 'tools/verify-dependency-source.sh'
       - 'tools/install-native-host-tools.sh'
       - 'simulation/renode/**'
+      - 'simulation/virtual-lab/models/**'
       - 'src/runtime/core/**'
       - 'tools/verify_binary_identity.py'
       - 'tests/test_vhl_infrastructure.py'
@@ -121,6 +122,11 @@ jobs:
           mkdir -p build/p01-network-evidence
           cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_protocol.c -o build/p01-protocol-test
           build/p01-protocol-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_thermal.c -o build/p01-thermal-test
+          build/p01-thermal-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
+          build/p01-grant-test
+          python3 simulation/renode/test_p01_plant.py
           python3 simulation/renode/test_p01_hpc_oracle.py
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-network-evidence"
@@ -139,6 +145,7 @@ jobs:
           path: |
             build/p01-network-evidence/
             build/p01-network-results/
+            build/p01-plant-evidence/embedded/
             build/p01-network/*/zephyr/zephyr.elf
             build/p01-network/*/zephyr/zephyr.bin
             build/p01-network/*/zephyr/zephyr.hex
@@ -219,6 +226,8 @@ jobs:
           path: |
             build/p01-hpc-evidence/
             build/p01-hpc-results/
+            build/p01-plant-hpc-results/
+            build/p01-plant-evidence/hpc/
             build/p01-hpc/overlay/p01-hpc
             build/p01-hpc/buildroot/images/Image
             build/p01-hpc/buildroot/images/rootfs.ext4

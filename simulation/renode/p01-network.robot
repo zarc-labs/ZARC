@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: MIT
+*** Settings ***
+Library    OperatingSystem
+Library    P01Plant.py
 *** Variables ***
 ${ROOT}    ${CURDIR}/../..
 ${TAP}    none
+${PLANT_OUT}    ${ROOT}/build/p01-plant-evidence
 *** Keywords ***
 Create Node
     [Arguments]    ${role}    ${hub}    ${zone}
@@ -79,6 +83,75 @@ Run Four
     Set Switch    rear    power    ${rear}    ${rled}    0    ${hpc}
     Check Peer    front    ${front}    0
     Assert LED State    false    testerId=${fled}
+Create Plant Node
+    [Arguments]    ${role}    ${hub}    ${zone}    ${directory}
+    Execute Command    mach create "${role}"
+    Execute Command    machine LoadPlatformDescription @${CURDIR}/nucleo_h743zi.repl
+    Execute Command    sysbus LoadELF @${ROOT}/build/p01-network/${role}/zephyr/zephyr.elf
+    Execute Command    connector Connect sysbus.fdcan1 ${hub}
+    IF    ${zone}
+        Execute Command    connector Connect sysbus.ethernet p01switch
+        Execute Command    sysbus.adcM1S2 SetVoltage 0 15
+    END
+    Execute Command    sysbus.usart3 CreateFileBackend @${directory}/${role}.uart true
+    ${uart}=    Create Terminal Tester    sysbus.usart3    machine=${role}    defaultPauseEmulation=true
+    RETURN    ${uart}
+Run Thermal Plant
+    [Arguments]    ${hpc}    ${directory}
+    Create Directory    ${directory}
+    Start Plant    ${directory}/grants.jsonl
+    Setup Topology
+    IF    ${hpc}
+        Should Not Be Equal    ${TAP}    none
+        Execute Command    emulation CreateTap "${TAP}" "tap" true
+        Execute Command    connector Connect host.tap p01switch
+    END
+    ${front}=    Create Plant Node    front    frontbus    ${True}    ${directory}
+    ${rear}=    Create Plant Node    rear    rearbus    ${True}    ${directory}
+    ${body}=    Create Plant Node    body    frontbus    ${False}    ${directory}
+    ${power}=    Create Plant Node    power    rearbus    ${False}    ${directory}
+    ${fled}=    Create LED Tester    sysbus.gpioPortB.green    machine=front
+    ${rled}=    Create LED Tester    sysbus.gpioPortB.green    machine=rear
+    ${fpwm}=    Create LED Tester    sysbus.gpioPortB.red    machine=front
+    ${rpwm}=    Create LED Tester    sysbus.gpioPortB.red    machine=rear
+    Wait For Line On Uart    ZARC-P01-NET front READY runtime=1    testerId=${front}    timeout=90
+    Wait For Line On Uart    ZARC-P01-NET rear READY runtime=1    testerId=${rear}    timeout=90
+    Wait For Line On Uart    ZARC-P01-NET body READY runtime=1    testerId=${body}    timeout=30
+    Wait For Line On Uart    ZARC-P01-NET power READY runtime=1    testerId=${power}    timeout=30
+    Execute Command    mach set "body"
+    Execute Command    sysbus.gpioPortC.button Press
+    Execute Command    mach set "power"
+    Execute Command    sysbus.gpioPortC.button Press
+    # Demand remains asserted. Thermal inhibition and recovery must be
+    # produced by the actual firmware as the plant changes ADC voltage.
+    FOR    ${expected}    IN    1    1    1    0    0    0    1
+        ${fv}=    Sensor Voltage    front
+        ${rv}=    Sensor Voltage    rear
+        Execute Command    mach set "front"
+        Execute Command    sysbus.adcM1S2 SetVoltage ${fv} 15
+        Execute Command    mach set "rear"
+        Execute Command    sysbus.adcM1S2 SetVoltage ${rv} 15
+        Execute Command    emulation RunFor "1.0"
+        IF    ${expected} == 1
+            Assert LED State    true    testerId=${fled}
+            Assert LED State    true    testerId=${rled}
+            Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${fpwm}
+            Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${rpwm}
+        ELSE
+            Assert LED State    false    testerId=${fled}
+            Assert LED State    false    testerId=${rled}
+            Assert LED State    false    testerId=${fpwm}
+            Assert LED State    false    testerId=${rpwm}
+        END
+        ${f}=    Observe Sample    front    ${directory}/front.uart    1    ${expected}
+        ${r}=    Observe Sample    rear    ${directory}/rear.uart    1    ${expected}
+        Commit Grant    ${f}    ${r}    ${hpc}
+    END
+    Finish Plant    7
+    FOR    ${role}    IN    front    rear    body    power
+        Execute Command    mach set "${role}"
+        Execute Command    sysbus.usart3 CloseFileBackend @${directory}/${role}.uart
+    END
 *** Test Cases ***
 Two Actual Runtime Applications Communicate Over CAN FD
     [Tags]    embedded
@@ -92,3 +165,10 @@ Four Actual Runtime Applications On Independent CAN FD Segments
 Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry
     [Tags]    hpc
     Run Four    ${True}
+
+Four Native ECUs Close Thermal Feedback Through ADC And PWM
+    [Tags]    embedded
+    Run Thermal Plant    ${False}    ${PLANT_OUT}/embedded
+Five Node Thermal Plant With Native HPC Logical Grant Barrier
+    [Tags]    plant-hpc
+    Run Thermal Plant    ${True}    ${PLANT_OUT}/hpc
