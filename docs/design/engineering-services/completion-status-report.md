@@ -1,0 +1,17 @@
+# ZARC Main Integration - Completion Status Report
+
+Snapshot of main 00476201981d095080c562a1be27e8d463a020fe, reconciled during PR #693 integration.
+
+| Measure | Recorded status |
+| --- | --- |
+| Controlled obligations | 426 (380 requirements + 46 clauses) |
+| Explicit candidate mappings | 347 |
+| Unmapped obligations | 79 |
+| Product acceptance | NOT RUN |
+| Exact-revision CI | Not verified by this reconciliation |
+| Independent verification | Not established by this reconciliation |
+| Physical validation | Not established by this reconciliation |
+
+The newer main candidate mappings, assessment records, historical reconciliation and trace regression remain authoritative. The PR's gap documents are retained as planning inputs rather than implementation or test evidence. The original PR's zero-stale and 100% implementation claims were not supported by its row-level records; no acceptance or assessment freshness has been promoted. Test counts from the original PR are not independently validated and are omitted from this status summary.
+
+See the [gap analysis](unmapped-obligations-gap-analysis.json) and [closure plan](unmapped-obligations-closure-plan.md). Further software work and external evidence must be decided per obligation.
