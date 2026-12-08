@@ -18,6 +18,7 @@
       "NET-CANFD-001",
       "NET-CANFD-002",
       "NET-ETH-001",
+      "NET-FR-001",
       "NET-LIN-001"
     ],
     "complete": false,

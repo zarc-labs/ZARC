@@ -38,13 +38,22 @@
       "processor": "ARM Cortex-R5",
       "candidate_virtual": "QEMU / vendor model",
       "status": "CANDIDATE VALIDATION"
+    },
+    {
+      "id": "HG-006",
+      "name": "RISC-V processing elements",
+      "processor": "RISC-V 32/64",
+      "candidate_virtual": "QEMU / Renode",
+      "status": "SELECTED FIXTURES EXIST"
     }
   ],
   "counts": {
-    "hardware_groups": 5,
+    "hardware_groups": 6,
     "established": 0,
-    "candidate_exists": 2,
-    "not_established": 3
+    "candidate_exists": 1,
+    "selected_fixtures_exist": 2,
+    "candidate_validation": 1,
+    "not_established": 2
   },
   "limitations": [
     "Planning inventory, not admitted hardware or verified models",

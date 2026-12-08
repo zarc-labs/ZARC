@@ -22,41 +22,38 @@ virtualised.
 
 ## CI/CD Pipeline
 
-The virtual laboratory integrates into an 11-step CI/CD pipeline:
+The virtual laboratory target pipeline (section 8 of the review):
 
-1. Source revision locked
-2. Target configuration selected
-3. Toolchain invoked
-4. Firmware image built
-5. Artifact SHA-256 recorded
-6. Binary manifest updated
-7. Artifact deployed to virtual hardware
-8. Virtual hardware executes firmware
-9. Test scenarios run against virtual vehicle
-10. Results collected and verified
-11. Binary identity compared with physical deployment path
+1. Validate SRS and configuration — establish the exact controlled baseline
+2. Build all target software — generate deployable artifacts for every selected ECU and host
+3. Publish immutable binaries — record SHA-256, toolchain, source revision and configuration
+4. Provision virtual hardware — instantiate the complete hardware topology
+5. Deploy original binaries — download artifacts without rebuilding
+6. Boot the complete vehicle — start every selected ECU and required OS
+7. Establish communication — connect all virtual networks, sensors and actuators
+8. Execute scenarios — functional, integration, recovery, resource and endurance tests
+9. Collect evidence — binary identity, UART, network traffic, signals, resource observations and results
+10. Generate verification verdict — trace results to applicable requirements and report all gaps
+11. Promote the same binaries — make artifacts available for physical deployment after admission
 
 ## Completion Checklist
 
-- [ ] Hardware inventory complete and validated
-- [ ] ECU instances defined and provisioned
-- [ ] Capability gaps documented and tracked
-- [ ] Vehicle topology approved
-- [ ] Network topology implemented
-- [ ] Wiring definitions complete
-- [ ] Binary manifest populated with production artifacts
-- [ ] Artifact verification process operational
-- [ ] Orchestration layer coordinating full vehicle boot
-- [ ] Test scenarios defined and passing
-- [ ] Monitoring, verification and visualization operational
-- [ ] Binary identity verified between virtual and physical deployment
+0 / 12 complete. Proposed acceptance criteria (intentionally unchecked until supporting evidence is reviewed):
 
-## Current State
+- [ ] Every selected physical ECU has an admitted virtual hardware equivalent
+- [ ] Every target software component has a deployable artifact
+- [ ] Virtual and physical deployment artifacts have verified matching identities
+- [ ] Every selected ECU boots its actual target software
+- [ ] All selected networks and peripheral models are connected
+- [ ] All applicable ZARC runtime components execute in their intended locations
+- [ ] Closed-loop vehicle scenarios execute without software substitution
+- [ ] Fault detection and recovery scenarios pass
+- [ ] Time synchronization and resource evidence meet declared virtual-scope criteria
+- [ ] All applicable SRS requirements and clauses have traceable verification dispositions
+- [ ] Missing models and unsupported capabilities block full-scope completion
+- [ ] The exact-main CI campaign passes with retained evidence
 
-**0 / 12 complete.**
-
-All areas are in planning or candidate status. No firmware artifacts have been built for virtual
-deployment. Binary identity verification is pending production-target builds.
+All 380 parent requirements and 46 independently scoped clauses should be accounted for. Requirements that genuinely require physical testing or independent qualification must remain open for those verification methods rather than being incorrectly passed through simulation.
 
 ## Relationship to Existing Simulation Infrastructure
 

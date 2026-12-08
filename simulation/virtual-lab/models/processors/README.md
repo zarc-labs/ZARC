@@ -16,7 +16,8 @@ Candidate virtual processor models for each selected physical processor family.
 ## Status
 
 - **Established**: 0
-- **Candidate exists**: 3
+- **Candidate exists**: 1
+- **Selected fixtures exist**: 2
 - **Candidate validation**: 2
 - **Not established**: 1
 

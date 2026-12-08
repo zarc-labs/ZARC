@@ -36,6 +36,13 @@
       ]
     },
     {
+      "id": "NET-FR-001",
+      "type": "FlexRay",
+      "virtual_backend": "SIL Kit and native controller model",
+      "status": "PARTIAL",
+      "connected_ecus": []
+    },
+    {
       "id": "NET-LIN-001",
       "type": "LIN",
       "virtual_backend": "Native peripheral models",
@@ -46,10 +53,10 @@
     }
   ],
   "summary": {
-    "total": 4,
+    "total": 5,
     "established": 0,
+    "candidate": 2,
     "partial": 2,
-    "gap": 1,
-    "candidate": 1
+    "gap": 1
   }
 }
