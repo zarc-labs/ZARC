@@ -5805,6 +5805,1107 @@
         "verification_strategy": "Review and Analysis"
       },
       "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-011",
+      "requirement": "ZARC shall meet admitted physical CAN/CAN FD profiles and report bus state and recovery disposition for selected bindings.",
+      "acceptance_criteria": "Independent physical peer passes approved frame sizes, nominal and allocated peak bus load, lost-link and approved recovery fixtures. Report unavailable state until approved recovery and no unsupported link claim.",
+      "disposition": "PARTIAL",
+      "finding": "The read-only Bus model admits only ERROR-ACTIVE after explicit approved recovery, suppresses availability on BUS-OFF and link loss, rejects stale controller ticks and advances the generation on recovery. The linked test exercises that sequence, including refusal of recovery while bus-off or unapproved. Existing isolated CAN FD and virtual SocketCAN fixtures exercise selected software exchanges, not independent physical frame-size, nominal/peak load or recovery qualification. Physical CAN/CAN FD profile and independent peer remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-011",
+        "design": "simulation/vehicle/can-bus-lifecycle.md",
+        "source_paths": [
+          "src/engineering/simulation/can_bus_lifecycle.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_can_bus_lifecycle.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected CAN/CAN FD state and explicit recovery policy; actual controller behavior, bus workload and independent physical evidence remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_can_bus_lifecycle.BusLifecycle.test_error_and_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/can-bus-lifecycle.md": "f6b3b051c8c60d5cd7f1ef6eb01dc0a536652c1b",
+        "src/engineering/simulation/can_bus_lifecycle.py": "2f7ecec9263b0384dbbd82924857d6fa884a46a9",
+        "tests/simulation/test_can_bus_lifecycle.py": "d9db98548d0c13b671997dd5ca829b43116f6a1c",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-010",
+        "interfaces": [
+          "INT-025"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-014",
+      "requirement": "ZARC shall expose synchronized time together with uncertainty and loss-of-synchronization quality.",
+      "acceptance_criteria": "Independent clock comparison meets allocated accuracy and degraded policy.",
+      "disposition": "PARTIAL",
+      "finding": "ClockQuality consumes trusted grandmaster identity, lock, offset, supplied uncertainty and measurement age; exposes conservative absolute offset plus uncertainty, expires unavailable state, and increments epoch on reacquisition or master change. Linked tests inspect expiry, excessive error, unlocked state, reacquisition and stale timestamps. It does not discipline a physical clock or expose independently measured synchronized time; native provider and calibrated error evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-014",
+        "design": "simulation/vehicle/gptp-quality.md",
+        "source_paths": [
+          "src/engineering/simulation/gptp_quality.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_gptp_quality.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Trusted PTP quality observations, loss and reacquisition epochs; actual clock synchronization engine and calibrated measurements remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_gptp_quality.ClockTests.test_loss_reacquisition_and_master_change"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/gptp-quality.md": "162398af88cffe09646f735b1252ba03be670663",
+        "src/engineering/simulation/gptp_quality.py": "e5ac1f7de3167692a4705c685f3fa5a4afea0f70",
+        "tests/simulation/test_gptp_quality.py": "9bab95e31800dc7085f78eccd50312b571499a12",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-004",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-015",
+      "requirement": "ZARC shall meet allocated bandwidth, latency, queue mapping, switch/offload and time-aware scheduling rules for selected time-sensitive traffic under valid and invalid synchronization.",
+      "acceptance_criteria": "Independent competing-traffic and switch/offload tests verify selected schedule, queue mapping and latency bounds; loss of synchronization triggers defined traffic disposition. Clock quality follows ZARC-ADOPT-014.",
+      "disposition": "PARTIAL",
+      "finding": "GateSchedule validates bounded traffic classes, cycle entries, rate and logical base time; admits only synchronized transmissions fitting the open class window using rounded-up serialization time. Tests cover exact fit, one-nanosecond overrun, closed gate, repeated cycle and synchronization loss. No actual switch/offload, queuing contention, measured bandwidth/latency or approved TSN profile evidence is established by the model.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-015",
+        "design": "simulation/vehicle/tsn-gate.md",
+        "source_paths": [
+          "src/engineering/simulation/tsn_gate.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_tsn_gate.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Logical time-aware gate and serialization budget; actual queue latency, switch/offload and physical timing remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_tsn_gate.GateTests.test_boundaries"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/tsn-gate.md": "2834551803277506204bf097190745ad82b7bcf2",
+        "src/engineering/simulation/tsn_gate.py": "704b08a7942275e3d125a4feffa36fdbbc11da09",
+        "tests/simulation/test_tsn_gate.py": "281b584720dbc3e7917579e261bb4106bd0f10fc",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-016",
+      "requirement": "Selected 10BASE-T1S segments shall conform to the admitted physical and access configuration, including node identity, access scheme and supported coexistence constraints; verification follows the allocated acceptance criteria.",
+      "acceptance_criteria": "Independent physical multidrop segment verifies declared access, timing, node configuration and peer loss; unsupported PHY/access combination fails admission.",
+      "disposition": "PARTIAL",
+      "finding": "The selected PLCA admission model requires a contiguous 2–8 node identity inventory with consistent count and enabled state, rejects duplicates and mismatches, and marks absent or beacon-lost nodes unavailable. Tests check ordering, missing/beacon loss and invalid configuration. Actual 10BASE-T1S electrical topology, access timing, coexistence constraints, physical nodes and independent peer remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-016",
+        "design": "simulation/vehicle/t1s-plca.md",
+        "source_paths": [
+          "src/engineering/simulation/t1s_plca.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_t1s_plca.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected PLCA logical segment admission and loss reporting; actual PHY, coexistence and independent conformance remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_t1s_plca.PlcaTests.test_admit_and_loss"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/t1s-plca.md": "9fff09eba3cc9cb7846c6957399744e00415381a",
+        "src/engineering/simulation/t1s_plca.py": "587b9aac1d73bea71b77ce5e6d8efb96bd4d34f4",
+        "tests/simulation/test_t1s_plca.py": "657b36bcc13cdca873ff9d11a40e78ca29c8ebe4",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-NET-001",
+      "requirement": "Each selected Ethernet binding shall interoperate with an independent peer under its admitted protocol and network profile, including version mismatch, link loss and recovery. The binding shall declare its conformance profile and supported optional features.",
+      "acceptance_criteria": "An independent protocol peer verifies supported normal exchange, version mismatch, link loss and recovery on the admitted configuration, including Ethernet edge where selected. Physical PHY evidence is governed separately by ZARC-ADOPT-013 and ZARC-ADOPT-016. The report identifies the exact binding, profile and unsupported features.",
+      "disposition": "PARTIAL",
+      "finding": "The opt-in Cyclone DDS fixture validates a three-field uint32 observation and creates two loopback participants using selected reliable volatile bounded QoS, unique topic and finite match/receive wait. Linked tests check field bounds and invoke the SDK exchange in an opt-in subprocess. This is one middleware implementation; version-mismatch negotiation, loss/recovery, Ethernet edge/profile coverage, independent peer and supported optional-feature conformance remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-NET-001",
+        "design": "simulation/vehicle/communication-dds.md",
+        "source_paths": [
+          "src/engineering/simulation/communication_dds.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_communication_dds.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected DDS typed sample admission; optional native DDS and independent middleware interoperability remain separate.",
+        "unit_test_ids": [
+          "tests.simulation.test_communication_dds.DDSTests.test_ranges"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/communication-dds.md": "a124e86713012af0651cf13576b67e25117e28d5",
+        "src/engineering/simulation/communication_dds.py": "5eb744aeef78c35c5a28801bcac6169349676a9f",
+        "tests/simulation/test_communication_dds.py": "9ff95e219d0ebb355ca84d998d3a360655dd5aa6",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-010",
+      "requirement": "ZARC shall expose bounded transmission/reception, readiness and lifecycle through each transport provider.",
+      "acceptance_criteria": "Provider conformance passes declared capabilities.",
+      "disposition": "PARTIAL",
+      "finding": "Native CAN FD candidate checks device readiness, configures a selected isolated driver binding, bounds receive queue, send and receive waits, and exchanges fixed 20-byte requests and eight-byte admission replies. Eight client/receiver cases and the two-node Renode Robot fixture assert typed refusal, retained retry and local handler outcome. Full provider lifecycle including link loss/recovery, bounded queues under contention, selected production profile and actual execution are open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-010",
+        "design": "src/runtime/core/bindings/canfd/README.md",
+        "source_paths": [
+          "src/runtime/core/bindings/canfd/src/main.c",
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/bindings/canfd/binding.robot"
+        ],
+        "workflow": ".github/workflows/verify-native-binding.yml",
+        "scope": "Isolated CAN FD request/response admission, bounded errors and local diagnostic fixture; full transport lifecycle and conformance remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "binding",
+            "test_path": "src/runtime/core/bindings/canfd/binding.robot",
+            "selector": "Native Contract Request And Response Over Isolated CAN FD",
+            "scope": "Actual bounded isolated two-node native request/response; not full provider conformance"
+          }
+        ]
+      },
+      "reviewed_files": {
+        "src/runtime/core/bindings/canfd/README.md": "adf8e8f5b6ded98ece47df87107caa602ee6dfe0",
+        "src/runtime/core/bindings/canfd/src/main.c": "fa96638e6dc661c10f0a04e06b6e6b33056c6880",
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/bindings/canfd/binding.robot": "b449499f9e487777993e652caac01976d2a96dd0",
+        ".github/workflows/verify-native-binding.yml": "cfb8780b47d912c7ad6e7dfa3311c29e1a2c80c7"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-019",
+      "requirement": "ZARC shall support the admitted ISO-TP CAN diagnostic profile with segmentation, flow-control bounds, timeouts and explicit delivery failure reporting.",
+      "acceptance_criteria": "Independent ISO-TP peer exchanges benign short and segmented payloads; boundary size, timeout and capacity tests pass.",
+      "disposition": "PARTIAL",
+      "finding": "The selected Linux ISO-TP candidate uses a dedicated virtual interface, bounded application payload, finite socket waits and read-back of configured flow-control values. Tests check payload limits and the kernel fixture's short/segmented transfers, idle timeout and resumed delivery. Both peers use the same kernel implementation; independent peer, approved profile, physical timing and full failure/capacity qualification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-019",
+        "design": "simulation/vehicle/communication-isotp.md",
+        "source_paths": [
+          "src/engineering/simulation/communication_isotp.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_communication_isotp.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open.",
+        "unit_test_ids": [
+          "tests.simulation.test_communication_isotp.IsoTpTests.test_payload_bounds"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/communication-isotp.md": "0ba85ebfcc92e586eca1cc86f0a7613768bb72db",
+        "src/engineering/simulation/communication_isotp.py": "08bb39536ec82d0f6d84e3952ba76675bba6e7b9",
+        "tests/simulation/test_communication_isotp.py": "e5e27452e5be65717daae1fdcf7b8285812e19a0",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-020",
+      "requirement": "The selected DoIP binding shall preserve approved diagnostic authority, connection lifecycle and routing activation policy while bounding resource use.",
+      "acceptance_criteria": "Independent compliant peer validates admitted discovery and diagnostic exchange, inactive routing and connection-limit handling.",
+      "disposition": "PARTIAL",
+      "finding": "The bounded DoIP candidate validates version, type and length before body read, applies a single receive deadline, explicit route authority and fixed logical address mapping. Session closes on invalid authority or inactive routing and enforces idle, lifetime and operation budgets. The local test source exercises separate-process loopback identification/diagnostic exchange, negative responses and route refusals. Approved independent tester, production connection limits, actual vehicle-network policy and full profile conformance remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-020",
+        "design": "simulation/vehicle/diagnostic-doip.md",
+        "source_paths": [
+          "src/engineering/simulation/diagnostic_doip.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_diagnostic_doip.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected private DoIP framing, route and loopback diagnostic exchange; actual vehicle-network peer and production policy remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_golden_and_two_messages",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_reject_header_before_body",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_eof_and_timeout",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_selected_private_route_exchange",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_route_authority_and_inactive_refusal",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_actual_loopback_udp_discovery_and_tcp_uds",
+          "tests.simulation.test_diagnostic_doip.DoIPFramingTests.test_identification_rejects_other_requests"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/diagnostic-doip.md": "ac5be79412d2520ca1a63f78e191e9db969e5ce9",
+        "src/engineering/simulation/diagnostic_doip.py": "c30f0ad3008841e0fc041720e342474fa6c85b66",
+        "tests/simulation/test_diagnostic_doip.py": "4d84e58576ad87f889f0a3c72138600392da9bb1",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-002",
+      "requirement": "ZARC shall maintain independent session state for each physical link.",
+      "acceptance_criteria": "Two simulated links reset independently without shared stale state.",
+      "disposition": "PARTIAL",
+      "finding": "BasicLinkSession retains bounded pending requests, outcomes and event/snapshot state per object; disconnect invalidates only that instance. Tests exercise two separate instances, heartbeat expiry, stale epochs and recovery while the independent link remains available. Physical link identities, native transport ownership and independent physical fault injection remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-002",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/link_session.hpp"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_link_session.cpp"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected independently scoped logical links and stale epoch rejection; actual selected physical links and independent transport evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_link_session.cpp",
+            "selector": "assert(independent.tick(19)==R::ok && independent.observe(v) && v.value==77);",
+            "scope": "Independent link remains available."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_link_session.cpp",
+            "selector": "assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));",
+            "scope": "Old session event refused."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/include/zarc/link_session.hpp": "9d6508c1358827486363e44395764677a92aa48a",
+        "src/runtime/core/tests/test_link_session.cpp": "741621a2f0de51ba6e2ac883124f6dafe60ed80a",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-003",
+      "requirement": "ZARC shall refuse writes when major contract versions are incompatible.",
+      "acceptance_criteria": "Mismatch fixtures return incompatible and no state change.",
+      "disposition": "PARTIAL",
+      "finding": "RequestLink refuses incompatible major or disjoint minor ranges before establishing a peer session; fixed request decoder independently rejects a major other than one without publishing decoded output. Linked test asserts incompatible connect and later compatible negotiation; core test checks the unchanged decoded value on mismatched wire version. Full selected production contract negotiation and independent no-effect transport fixtures remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-003",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/request_link.hpp"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_request_link.cpp"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected native request link rejects incompatible major versions before admission; complete transport and independent peer verification remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(link.connect(peer,{2,0,0},7)==ZARC_INCOMPATIBLE);",
+            "scope": "Incompatible major contract refused."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-005",
+      "requirement": "ZARC shall bound request validity and disallow admission outside the approved time window.",
+      "acceptance_criteria": "Expired request refused without effect; retention governed by ZARC-CON-016.",
+      "disposition": "PARTIAL",
+      "finding": "Core admission validates wire fields, session, principal and authorization before comparing a caller-supplied nonwrapping local clock to the request validity limit. Tests check an expired request returns EXPIRED without incrementing handler calls. The C++ candidate also rejects expired requests before dispatch. Approved time allocation, independent timing boundary/clock evidence and full retention interactions remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-005",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Selected native request admission validity window refusal without handler invocation; approved product time allocation and physical timing remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "r.id=3; f.now=201; CHECK(zarc_invoke(&v,&r,&out)==ZARC_EXPIRED && f.calls==2);",
+            "scope": "Expired request refused without handler effect."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "r.id=3; f.now=201; CHECK(zarc_invoke(&v,&r,&out)==ZARC_EXPIRED && f.calls==2);",
+            "scope": "Expired request refused without handler effect."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-006",
+      "requirement": "ZARC shall preserve consistent outcomes for repeated desired-state requests within retention scope; reject reuse of identity for different intent.",
+      "acceptance_criteria": "Same session/principal/method/ID fixture matches retained outcome; changed payload refused.",
+      "disposition": "PARTIAL",
+      "finding": "The core retains one admitted request and corresponding handler result; an identical same-session/principal/method/ID request returns the retained result without another invocation, changed intent conflicts and older IDs return UNKNOWN. Tests inspect the exact repeat and changed-payload assertions. The C++ link extends bounded retention and rejects evicted identities without reexecution. Approved retention duration/capacity, restart semantics and independent peer verification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-006",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/src/core.c",
+          "src/runtime/core/include/zarc/core.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_core.c"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Selected native request retention and repeated desired-state outcome with conflicting identity refusal; complete retention scope and actual peer evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && out.outcome==ZARC_UNAVAILABLE && f.calls==1);",
+            "scope": "Retained repeat outcome."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "r.value=51; CHECK(zarc_invoke(&v,&r,&out)==ZARC_CONFLICT && f.calls==1);",
+            "scope": "Changed intent refused."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && out.outcome==ZARC_UNAVAILABLE && f.calls==1);",
+            "scope": "Retained repeat outcome."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_core.c",
+            "selector": "r.value=51; CHECK(zarc_invoke(&v,&r,&out)==ZARC_CONFLICT && f.calls==1);",
+            "scope": "Changed intent refused."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/include/zarc/link_session.hpp": "9d6508c1358827486363e44395764677a92aa48a",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-007",
+      "requirement": "ZARC shall separate acknowledgment of a request from completion confirmed by feedback.",
+      "acceptance_criteria": "Event fixture reports actual outcome independently of acceptance.",
+      "disposition": "PARTIAL",
+      "finding": "RequestLink Receipt independently represents admission, repeat, completion-known and handler result; timeout or ambiguous handler result does not manufacture confirmed completion. A separate event/snapshot stream supplies observed values and invalidates conflicting generations. Tests assert admitted unknown completion and an independent snapshot value. Local handler outcome is not physical-effect feedback; actual independent measured feedback and selected peer integration remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-007",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/request_link.hpp"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_request_link.cpp"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected native receipt separates admission, completion-known and independent observation snapshot; actual measured physical effect and peer verification remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+            "scope": "Accepted request has unknown completion."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(link.observe(observed) && observed.value==50);",
+            "scope": "Independent snapshot value."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-008",
+      "requirement": "ZARC shall report unknown outcome after timeout when confirmation is absent.",
+      "acceptance_criteria": "Client reconciles snapshot rather than declaring false failure.",
+      "disposition": "PARTIAL",
+      "finding": "RequestLink leaves completion unknown when handler result is unknown, the completion misses request validity or pending retention expires; LinkSession refuses late completion and invalidates availability on heartbeat loss. Tests cover late completion, non-reexecution, conflicting snapshots and reconnect requiring a new epoch. The C native request path also separates handler status from a late-completion verdict. No automatic snapshot-driven reconciliation of a specific timed-out intent or independent end-to-end timing is established; these remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-008",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/request_link.hpp",
+          "src/runtime/core/include/zarc/link_session.hpp"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_request_link.cpp",
+          "src/runtime/core/tests/test_link_session.cpp"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected timeout leaves unknown completion and requires independent snapshot reconciliation; approved end-to-end timing and actual peer recovery remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_link_session.cpp",
+            "selector": "assert(s.complete_at(e,104,{1,10})==R::unknown);",
+            "scope": "Late completion stays unknown."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(link.tick()==ZARC_UNAVAILABLE && !link.observe(observed));",
+            "scope": "Link loss withdraws observation."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/include/zarc/link_session.hpp": "9d6508c1358827486363e44395764677a92aa48a",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
+        "src/runtime/core/tests/test_link_session.cpp": "741621a2f0de51ba6e2ac883124f6dafe60ed80a",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/runtime/core/src/native_request.c": "0b238b202398fca1d027182a6039742e68436605"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-SYS-003.1",
+      "requirement": "A selected intent contract shall define authority, idempotency, precedence, refusal, timeout and actual-output separation.",
+      "acceptance_criteria": "A benign fixture demonstrates a denied action, duplicate delivery, ambiguous completion and an observed state independent of the requested state.",
+      "disposition": "PARTIAL",
+      "finding": "Selected fixed intent API binds trusted endpoint/principal and policy, rejects denied requests, detects duplicate/conflicting identity, distinguishes retained handler result from unknown timeout and keeps observed snapshots separate. Test source checks denial, duplicate without another call, ambiguous completion and independently supplied snapshot. Full approved precedence/intent-arbitration policy and actual measured physical effect remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-SYS-003.1",
+        "design": "docs/architecture/5.0.0/08-interfaces.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/request_link.hpp"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_request_link.cpp"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected request authority refusal, idempotent repeats, unknown completion and independent observation; complete precedence allocation and physical feedback remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(send(link,other,epoch,r).admission==ZARC_DENIED && f.calls==0);",
+            "scope": "Native request-link candidate assertion."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+            "scope": "Native request-link candidate assertion."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(link.observe(observed) && observed.value==50);",
+            "scope": "Native request-link candidate assertion."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_request_link.cpp",
+            "selector": "assert(receipt.admission==ZARC_OK && receipt.repeat && receipt.handler_result==ZARC_OK && f.calls==1);",
+            "scope": "Native request-link candidate assertion."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+        "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
+        "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-SYS-003",
+        "scope": "D",
+        "gate": "",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-SVC-001",
+      "requirement": "ZARC shall publish a versioned descriptor for each selected service with stable identity, dependencies, readiness, lifecycle, resource budget and access classification.",
+      "acceptance_criteria": "Registry is complete and unique; compare resolved service manifest to authorized catalog; unavailable, stopped and degraded services distinguishable. Missing mandatory service blocks readiness under ZARC-SYS-006.",
+      "disposition": "PARTIAL",
+      "finding": "Service registry re-resolves selected composition, checks the exact descriptor inventory, version, dependency and resource allocation, requires access classification and readiness/lifecycle policy references, and gates reported readiness transitively on dependencies. Tests exercise deterministic order, missing catalog, allocation mismatch, degraded and unavailable observations, invalid lifecycle/access and stale configuration. Catalog authenticity, actual native readiness and selected production descriptor admission remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-001",
+        "design": "docs/design/engineering-services/svc-001-service-registry.md",
+        "source_paths": [
+          "src/engineering/services/service_registry.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_service_registry.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected service descriptors and dependency-sensitive readiness reporting; authenticated catalog and native product readiness remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_exact_registry_and_order",
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_unavailable_stopped_and_degraded_distinct",
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_transitive_readiness",
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_missing_and_mismatched_catalog",
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_lifecycle_and_access",
+          "tests.engineering_services.test_service_registry.ServiceRegistryTests.test_observation_identity_and_unknown_service"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/svc-001-service-registry.md": "66738e87098c2e186cef4c24adc8ba3ad1242f2b",
+        "src/engineering/services/service_registry.py": "ceac38fe4b26cacec9f046e73ce2eb3a613a7054",
+        "tests/engineering_services/test_service_registry.py": "ce090373b9c990068144c5ef057332c38617156f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-SVC-005",
+      "requirement": "During quiescence, services shall reject new work outside explicitly permitted scope.",
+      "acceptance_criteria": "Approved state transitions and request results observed.",
+      "disposition": "PARTIAL",
+      "finding": "Native request and queue admission require ready destination and source resource ownership; native dispatch repeats these checks. Quiescence regression asserts snapshot/request refusal without disturbing the independent route, then explicit resume and successful work. This is default-deny for selected fixture routes; complete approved maintenance exceptions and actual target lifecycle execution remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-005",
+        "design": "docs/design/engineering-services/svc-005-quiescence-admission.md",
+        "source_paths": [
+          "src/runtime/core/src/native_queue.c",
+          "src/runtime/core/src/native_request.c",
+          "src/runtime/core/src/native_app.c"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_native_queue.c"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Native fixture rejects new snapshot, ordinary queue and request work during selected endpoint quiescence, preserves unrelated admitted work and resumes explicitly; approved maintenance exceptions and physical runtime acceptance remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_native_queue.c",
+            "selector": "assert(send(&f,1,2,1,9,11,true)==ZARC_UNAVAILABLE);",
+            "scope": "Host native_app CTest fixture; snapshot admission refusal before clock mutation."
+          },
+          {
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_native_queue.c",
+            "selector": "assert(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);",
+            "scope": "Host native_app CTest fixture; unrelated route and queued work preserved."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/svc-005-quiescence-admission.md": "37c9bba6200a1e51ddaafb4347d64c0abab9a7a7",
+        "src/runtime/core/src/native_queue.c": "c3cd426999aafecfc5b6a0a37cbf51bcce3cf44d",
+        "src/runtime/core/src/native_request.c": "0b238b202398fca1d027182a6039742e68436605",
+        "src/runtime/core/src/native_app.c": "03fbabebbaa7bbc6236d588e2cef94f58766c9f8",
+        "src/runtime/core/tests/test_native_queue.c": "df1308eca33b7e2180e6ef1417649258cb5a905e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-SVC-011",
+      "requirement": "ZARC shall specify preconditions, deadline and failure disposition for every service transition.",
+      "acceptance_criteria": "Review each allocated lifecycle transition for preconditions, deadline and defined failure disposition. Exercise valid, disallowed and deadline-expired transitions; verify resulting state and bounded completion against the approved transition table.",
+      "disposition": "PARTIAL",
+      "finding": "Transition declares source, target, owner, prerequisites, finite deadline and failure state. Logical Lifecycle admits one pending ticket, requires trusted observed completion and moves to failure at the deadline; stale tickets cannot complete later attempts. Tests cover denial, missing prerequisites, busy, failure, exact deadline and stale observation. All allocated product transitions, native executor integration and timing qualification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-011",
+        "design": "docs/design/engineering-services/svc-011-software-implementation.md",
+        "source_paths": [
+          "src/engineering/services/transition_contract.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_transition_contract.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Logical lifecycle transition preconditions, deadlines and failure dispositions; complete product transition tables and executor integration remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_transition_contract.TransitionContractTests.test_valid_preconditions_authority_and_completion",
+          "tests.engineering_services.test_transition_contract.TransitionContractTests.test_deadline_and_stale_observation"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/svc-011-software-implementation.md": "c621e158aa1c7b2d693f344f117c1f481e31a333",
+        "src/engineering/services/transition_contract.py": "1daff4329528d44b2c5ccd0b3fbc65f6a0dd4afe",
+        "tests/engineering_services/test_transition_contract.py": "ecdbaa0518832a172cabbb5b541e311d17c8e90f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-CON-021",
+      "requirement": "ZARC shall report versioned service instances, availability, subscription lifetime and restart behavior in selected SOME/IP discovery.",
+      "acceptance_criteria": "Independent peer tests service appearance, withdrawal, expiry, version mismatch and recovery without stale availability.",
+      "disposition": "PARTIAL",
+      "finding": "Discovery uses the selected SOME/IP SD parser, tracks monotonic time, TTL, endpoint and availability generation, withdraws on expiry/stop offer/disconnect and rejects incompatible minor versions. Linked test covers appearance, expiry, withdrawal, recovery and version mismatch. Subscription lifetime, SD reboot/session identity, full service instances, actual independent discovery peer and approved production stack remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-021",
+        "design": "simulation/vehicle/someip-discovery.md",
+        "source_paths": [
+          "src/engineering/simulation/someip_discovery.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_someip_discovery.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected SOME/IP availability, expiry and recovery mapping; full discovery profile and native peer remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_someip_discovery.DiscoveryTests.test_expiry_withdrawal_and_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/someip-discovery.md": "2f76ff388d68e2bceb0b72eeac51f9652222b174",
+        "src/engineering/simulation/someip_discovery.py": "47908216467f030545439ccfc55ade66f8837b57",
+        "tests/simulation/test_someip_discovery.py": "845ab35ddc6fad90060c71d903b24f5db6b1026e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-HOST-006",
+      "requirement": "ZARC shall use approved service, method, event, instance and version identifiers for the selected host SOME/IP binding.",
+      "acceptance_criteria": "An independent peer verifies the pinned method, event and version fixtures; CommonAPI conformance is tested when selected. Discovery/subscription behavior is separately verified under ZARC-CON-021. No CommonAPI dependency is mandatory on a resource-constrained controller.",
+      "disposition": "PARTIAL",
+      "finding": "Deployment checks bounded service/instance/major/minor and distinct method/event ID ranges, refuses incompatible or unmapped members. FixtureProxy resolves the selected echo mapping and validates the loopback response correlation; tests inspect version/member refusals and a separately spawned SOME/IP fixture process. Generated CommonAPI proxy/stub/runtime, actual event exchange, approved ID catalog and independent external stack remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-HOST-006",
+        "design": "simulation/vehicle/commonapi-contract.md",
+        "source_paths": [
+          "src/engineering/simulation/commonapi_contract.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_commonapi_contract.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected CommonAPI/SOME-IP mapping and local socket exchange; actual independent native runtime and admitted middleware contract remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_commonapi_contract.DeploymentTests.test_versions_and_members",
+          "tests.simulation.test_commonapi_contract.DeploymentTests.test_deployment_proxy_actual_someip_socket"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/commonapi-contract.md": "6f52e50bd3b01379b5b5c60181b9a48a53ccfe61",
+        "src/engineering/simulation/commonapi_contract.py": "d38b35420d7d8957b25d34cff7068d6d321ddcb1",
+        "tests/simulation/test_commonapi_contract.py": "4c6beb62dc5cdc994745720843cdded1a66ffd35",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-019",
+        "interfaces": [
+          "INT-015"
+        ],
+        "adrs": [
+          "ADR-0013"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
+    },
+    {
+      "requirement_id": "ZARC-HOST-002",
+      "requirement": "ZARC shall invalidate host-side validity and outstanding assumptions after restart.",
+      "acceptance_criteria": "New session and fresh snapshot required.",
+      "disposition": "PARTIAL",
+      "finding": "The selected IPC endpoint creates a new provider incarnation independent of its registry epoch; old incarnation requests are refused before registry mutation. Client clears epoch/incarnation on mismatch or communication failure, with no automatic replay. Linked restart regression starts two independent Unix endpoint processes and checks stale-session refusal, explicit reconnect and new registry state. Production host restart, durable outstanding-work reconciliation and independent operational policy remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
+      "candidate_link": {
+        "requirement_id": "ZARC-HOST-002",
+        "design": "simulation/vehicle/ipc-provider-incarnation.md",
+        "source_paths": [
+          "src/engineering/simulation/service_ipc.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_service_ipc.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected independent host-process IPC fixture rejects stale client state when the provider restarts with a new incarnation even when the logical epoch repeats; reconnect clears prior discovery assumptions. All selected host providers, outstanding operations and required restart coverage remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_service_ipc.ServiceIPC.test_process_restart_refuses_stale_epoch_one",
+          "tests.simulation.test_service_ipc.ServiceIPC.test_independent_process_service_lifecycle"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/ipc-provider-incarnation.md": "5d6c2be6eec3c4ae09455dc3af963e714e00f13a",
+        "src/engineering/simulation/service_ipc.py": "f97c93fdc90dd247b227105e91b18c97a7cbd3e5",
+        "tests/simulation/test_service_ipc.py": "41a1501bf0bb7e51130f4167a3cacb8f4128a43f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-019",
+        "interfaces": [
+          "INT-015"
+        ],
+        "adrs": [
+          "ADR-0013"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf"
     }
   ]
 }
