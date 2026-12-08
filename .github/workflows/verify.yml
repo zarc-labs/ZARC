@@ -14,8 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15]
+        include:
+          - os: windows-2025
+            separator: ";"
+          - os: macos-15
+            separator: ":"
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src${{ matrix.separator }}${{ github.workspace }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -28,11 +34,13 @@ jobs:
       - name: Record portable host and run scoped engineering checks
         run: |
           python -c "import pathlib,platform,sys,json; p=pathlib.Path('build/portable-host'); p.mkdir(parents=True,exist_ok=True); (p/'environment.json').write_text(json.dumps({'os':platform.platform(),'machine':platform.machine(),'python':sys.version,'scope':'candidate portable host; native qualification not run'}),encoding='utf-8')"
-          git rev-parse HEAD
+          git rev-parse HEAD > build/portable-host/commit.txt
+          python -m pip inspect > build/portable-host/python-environment.json
           python -m compileall -q src
           python -m unittest discover -s tests -p test_dependency_review.py -v
           python tools/build_requirements_site.py --output build/requirements-site
           python tools/verify_site.py build/requirements-site
+          python -c "import pathlib,hashlib,json; p=pathlib.Path('build/requirements-site'); data={f.relative_to(p).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(p.rglob('*')) if f.is_file()}; pathlib.Path('build/portable-host/portal-hashes.json').write_text(json.dumps(data,sort_keys=True),encoding='utf-8')"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
