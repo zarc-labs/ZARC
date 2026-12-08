@@ -14,7 +14,32 @@ static int step(void *p,uint64_t t) {
 }
 static int reset(void *p) { struct peer *a=p; a->time=0; a->value=0; return 0; }
 static int stop(void *p) { ((struct peer *)p)->live=0; return reset(p); }
+/* Capability declarations must match optional callback availability. */
+static void test_optional_callbacks(void) {
+    const struct zarc_exec_limits limits={1,2,1,0,0};
+    size_t alignment=zarc_exec_alignment(), size=zarc_exec_size();
+    void *storage=aligned_alloc(alignment,((size+alignment-1)/alignment)*alignment);
+    assert(storage);
+    zarc_exec *e=zarc_exec_create(storage,size,&limits); assert(e);
+    struct peer p={0};
+    struct zarc_exec_callbacks c={ZARC_EXEC_ABI,ZARC_EXEC_CAP_ABSOLUTE_STEP,&p,config,init,0,step,0,stop};
+    assert(zarc_exec_register(e,1,1,&c,0,0,1)==ZARC_EXEC_UNAVAILABLE);
+    assert(zarc_exec_set_policy(e,ZARC_EXEC_CAP_ABSOLUTE_STEP,0,0)==ZARC_EXEC_OK);
+    c.capabilities|=ZARC_EXEC_CAP_MESSAGE;
+    assert(zarc_exec_register(e,1,1,&c,0,0,1)==ZARC_EXEC_INVALID);
+    c.capabilities=ZARC_EXEC_CAP_ABSOLUTE_STEP|ZARC_EXEC_CAP_RESET;
+    assert(zarc_exec_register(e,1,1,&c,0,0,1)==ZARC_EXEC_INVALID);
+    c.capabilities=ZARC_EXEC_CAP_ABSOLUTE_STEP;
+    assert(zarc_exec_register(e,1,1,&c,0,0,1)==ZARC_EXEC_OK);
+    assert(zarc_exec_start(e)==ZARC_EXEC_OK);
+    assert(zarc_exec_reset(e)==ZARC_EXEC_UNAVAILABLE);
+    assert(zarc_exec_step(e,1)==ZARC_EXEC_OK);
+    assert(zarc_exec_shutdown(e)==ZARC_EXEC_OK);
+    assert(zarc_exec_destroy(e)==ZARC_EXEC_OK);
+    free(storage);
+}
 int main(void) {
+    test_optional_callbacks();
     struct zarc_exec_limits limits={2,4,3,0,1};
     size_t align=zarc_exec_alignment(), size=zarc_exec_size();
     void *storage=aligned_alloc(align,((size+align-1)/align)*align);

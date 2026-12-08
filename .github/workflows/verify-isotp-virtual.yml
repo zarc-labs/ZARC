@@ -10,6 +10,8 @@ on:
       - 'src/engineering/simulation/diagnostic_uds.py'
       - 'tests/simulation/test_diagnostic_isotp.py'
       - '.github/workflows/verify-isotp-virtual.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

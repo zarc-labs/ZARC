@@ -6,6 +6,8 @@ on:
       - 'src/engineering/simulation/communication_canxl.py'
       - 'tests/simulation/test_communication_canxl.py'
       - '.github/workflows/verify-canxl-virtual.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

@@ -195,6 +195,11 @@ int main() {
     assert(measured.last_budget_ns==100000000 && measured.max_callback_ns>=measured.last_budget_ns);
     assert(measured.last_end_ns-measured.last_begin_ns>=100000000 && measured.last_logical_time==1);
     assert(measured.last_budget_ns==100000000 && measured.last_queue_depth==0);
+    CallbackSample last{};
+    assert(timed.last_callback(last) && last.kind==CallbackKind::step && last.provider==1 &&
+           last.logical_time==1 && last.epoch==1 && !last.source && !last.sequence &&
+           last.callback_ok && !last.deadline_met && last.budget_ns==100000000 &&
+           last.complete_ns-last.release_ns>=last.budget_ns);
     other.slow=false; assert(timed.shutdown()==Result::ok);
     Peer watched;
     std::atomic<bool> release{false}; watched.gate=&release;
