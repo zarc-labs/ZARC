@@ -23,6 +23,7 @@ jobs:
           mkdir -p build/source-quality-tools
           sudo apt-get update
           sudo apt-get install -y cppcheck shellcheck python3-pyflakes
+          bash tools/record-host-packages.sh build/source-quality-tools/host-packages
           npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
           cp "$RUNNER_TEMP/zarc-quality/package-lock.json" build/source-quality-tools/
           echo "$RUNNER_TEMP/zarc-quality/node_modules/.bin" >> "$GITHUB_PATH"
