@@ -13,3 +13,8 @@ while IFS='|' read -r name path revision; do
   fi
 done < "$out/west-projects.txt" > "$out/west-checkouts.tsv"
 test "$(git -C zephyr rev-parse HEAD)" = "$(git -C zephyr rev-parse 'v4.2.0^{commit}')"
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+python "$repo_root/tools/export_native_workspace_sbom.py" --checkouts "$out/west-checkouts.tsv" --out "$out/native-workspace-sbom.cdx.json"
+python "$repo_root/tools/export_python_sbom.py" --out "$out/python-environment-sbom.cdx.json"
+python -m pip inspect > "$out/pip-inspect.json"
+
