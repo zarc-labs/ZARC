@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-2025
+          - os: windows-latest
             separator: ";"
-          - os: macos-15
+          - os: macos-latest
             separator: ":"
     runs-on: ${{ matrix.os }}
     env:
@@ -49,7 +49,7 @@ jobs:
           path: build/portable-host/
           if-no-files-found: error
   source-quality:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -90,7 +90,7 @@ jobs:
             build/source-quality-tools/
           if-no-files-found: error
   aosp-vhal-source:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -111,7 +111,7 @@ jobs:
           path: build/aosp-vhal-evidence/
           if-no-files-found: warn
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

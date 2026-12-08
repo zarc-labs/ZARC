@@ -23,7 +23,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -70,7 +70,7 @@ jobs:
           path: build/priority-evidence/
           if-no-files-found: error
   review-inputs:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

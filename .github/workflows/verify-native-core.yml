@@ -17,7 +17,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -57,7 +57,7 @@ jobs:
           name: core-host-evidence
           path: build/core-evidence/
   native:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

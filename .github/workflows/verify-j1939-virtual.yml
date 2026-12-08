@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   j1939-virtual:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       PYTHONPATH: ${{ github.workspace }}/src

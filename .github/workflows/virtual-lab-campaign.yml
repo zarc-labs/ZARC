@@ -55,7 +55,7 @@ jobs:
       - peripherals
       - simulator-ecosystem
       - synchronized-simulation
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Record campaign outcomes
         env:

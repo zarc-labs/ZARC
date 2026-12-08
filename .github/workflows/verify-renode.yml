@@ -20,7 +20,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   sil:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
       run:

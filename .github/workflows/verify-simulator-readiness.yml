@@ -22,7 +22,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   qemu:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -110,7 +110,7 @@ jobs:
             ${{ runner.temp }}/zarc-qemu-native-campaign/*/build/zephyr/zephyr.map
           if-no-files-found: warn
   coordinated-time:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -120,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/time-evidence "$RUNNER_TEMP/silkit"
-          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/silkit/archive.zip"
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-latest-x86_64-gcc.zip -o "$RUNNER_TEMP/silkit/archive.zip"
           echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $RUNNER_TEMP/silkit/archive.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/silkit/archive.zip" -d "$RUNNER_TEMP/silkit/package"
           registry="$(find "$RUNNER_TEMP/silkit/package" -type f -name sil-kit-registry -print -quit)"
@@ -142,7 +142,7 @@ jobs:
           name: silkit-coordinated-time-evidence
           path: build/time-evidence/
   vss:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
