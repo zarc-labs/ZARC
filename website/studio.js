@@ -22,7 +22,26 @@
     }
     return {schema, name: value.name, source_commit: revision, cases: value.cases.slice(), timeout: value.timeout};
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = {validate};
+  // A single explicitly saved draft per exact revision. Never migrate implicitly.
+  function projectStore(storage, revision, catalog) {
+    if (!/^[0-9a-f]{40}$/.test(revision)) throw new Error('Invalid source revision');
+    const key = 'zarc.studio.project/1:' + revision;
+    return {
+      save(value) {
+        const normalized = validate(value, revision, catalog);
+        storage.setItem(key, JSON.stringify(normalized));
+        return normalized;
+      },
+      restore() {
+        const raw = storage.getItem(key);
+        if (raw === null) return null;
+        if (raw.length > 16384) throw new Error('Saved draft exceeds 16 KiB');
+        return validate(JSON.parse(raw), revision, catalog);
+      },
+      clear() { storage.removeItem(key); }
+    };
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {validate, projectStore};
   if (typeof document === 'undefined') return;
   const root = document.getElementById('studio-project');
   if (!root) return;
@@ -35,6 +54,21 @@
   const status = document.getElementById('studio-status');
   const file = document.getElementById('studio-import');
   const download = document.getElementById('studio-download');
+  const save = document.getElementById('studio-save');
+  const restore = document.getElementById('studio-restore');
+  const clear = document.getElementById('studio-clear');
+  const storageStatus = document.getElementById('studio-storage-status');
+  const newProject = document.getElementById('studio-new');
+  function apply(value) {
+    name.value = value.name;
+    timeout.value = String(value.timeout);
+    choices.forEach(x => { x.checked = value.cases.includes(x.value); });
+    preview();
+  }
+  function storageAction(action) {
+    try { storageStatus.textContent = action(projectStore(window.localStorage, revision, catalog)); }
+    catch (error) { storageStatus.textContent = 'Local draft operation refused: ' + error.message + '. JSON download remains available.'; }
+  }
   function current() {
     return validate({schema, name: name.value, source_commit: revision,
       cases: choices.filter(x => x.checked).map(x => x.value), timeout: Number(timeout.value)}, revision, catalog);
@@ -59,10 +93,7 @@
       // Normalize validated fields before any export; never preserve raw input.
       const raw = await selected.text();
       const value = validate(JSON.parse(raw), revision, catalog);
-      name.value = value.name;
-      timeout.value = String(value.timeout);
-      choices.forEach(x => { x.checked = value.cases.includes(x.value); });
-      preview();
+      apply(value);
     } catch (error) {
       status.textContent = 'Import refused: ' + error.message;
     } finally { file.value = ''; }
@@ -79,6 +110,25 @@
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) { status.textContent = error.message; }
+  });
+  save.addEventListener('click', () => storageAction(store => {
+    store.save(current());
+    return 'Draft saved in this browser for this exact source revision.';
+  }));
+  restore.addEventListener('click', () => storageAction(store => {
+    const value = store.restore();
+    if (value === null) return 'No saved draft for this source revision.';
+    apply(value);
+    return 'Saved draft restored. Native execution NOT RUN.';
+  }));
+  clear.addEventListener('click', () => storageAction(store => {
+    store.clear();
+    return 'Saved draft removed. Current editor contents unchanged.';
+  }));
+  newProject.addEventListener('click', () => {
+    root.reset();
+    preview();
+    storageStatus.textContent = 'New project initialized. Any saved browser draft remains unchanged.';
   });
   preview();
 }());

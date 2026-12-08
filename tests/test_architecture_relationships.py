@@ -37,3 +37,9 @@ class ArchitectureRelationshipTests(unittest.TestCase):
         errors = relationship_errors(caps, comps, interfaces)
         for message in ("duplicate", "unknown endpoint", "malformed"):
             self.assertTrue(any(message in e for e in errors))
+
+    def test_missing_provider_is_refused(self):
+        caps, comps, interfaces = self.records()
+        interfaces[0]["Provider"] = "-"
+        self.assertTrue(any("missing provider" in error
+                            for error in relationship_errors(caps, comps, interfaces)))

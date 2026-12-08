@@ -1,10 +1,11 @@
 """Run the portable native logical fixture on an explicitly selected QEMU target."""
 # SPDX-License-Identifier: MIT
 import argparse
-import os
 import re
-import selectors
+from queue import Empty, Queue
 import subprocess
+import sys
+from threading import Thread
 import time
 from pathlib import Path
 
@@ -18,8 +19,9 @@ def command(binary, elf, board=BOARDS[0]):
     if board == "qemu_cortex_m3":
         target = ["-cpu", "cortex-m3", "-machine", "lm3s6965evb", "-vga", "none"]
     elif board == "qemu_riscv32":
-        # Zephyr v4.2.0 boards/qemu/riscv32/board.cmake: RV32 virt, no BIOS, 256 MB.
-        target = ["-cpu", "riscv32", "-machine", "virt", "-bios", "none", "-m", "256"]
+        # Zephyr v4.2.0 uses the virt board; its riscv32 CPU label is not a QEMU CPU model.
+        # QEMU v10.0.2 TYPE_RISCV_CPU_BASE32 is rv32.
+        target = ["-cpu", "rv32", "-machine", "virt", "-bios", "none", "-m", "256"]
     else:
         raise ValueError("unsupported QEMU board")
     return [str(binary), *target, "-nographic", "-monitor", "none", "-serial", "stdio", "-kernel", str(elf)]
@@ -27,6 +29,10 @@ def command(binary, elf, board=BOARDS[0]):
 
 def run(binary, elf, out, board=BOARDS[0]):
     argv = command(binary, elf, board)
+    # Allow a Python fixture executable for portable host-side subprocess tests.
+    # Real QEMU binaries continue to receive the native argument vector unchanged.
+    if Path(binary).suffix.lower() == ".py":
+        argv.insert(0, sys.executable)
     expected = [f"ZARC-QEMU {v} {i} {b} {d if b else 0}"
                 for v, d in enumerate((50, 25)) for i, b in enumerate((0, 1, 0))]
     observed = []
@@ -35,44 +41,61 @@ def run(binary, elf, out, board=BOARDS[0]):
     deadline = time.monotonic() + 30
     with out.open("wb") as log, subprocess.Popen(argv, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL) as proc:
-        try:
-            with selectors.DefaultSelector() as selector:
-                selector.register(proc.stdout, selectors.EVENT_READ)
-                pending = b""
-                while time.monotonic() < deadline:
-                    if not selector.select(timeout=.25):
-                        if proc.poll() is not None:
-                            break
-                        continue
-                    data = os.read(proc.stdout.fileno(), 4096)
-                    if not data:
+        chunks = Queue(maxsize=2)
+
+        def pump_stdout():
+            try:
+                while True:
+                    chunk = proc.stdout.read1(4096)
+                    if not chunk:
                         break
-                    total += len(data)
-                    if total > MAX_CAPTURE:
-                        raise ValueError("QEMU capture limit exceeded")
-                    log.write(data)
-                    pending += data
-                    while b"\n" in pending:
-                        raw, pending = pending.split(b"\n", 1)
-                        if len(raw) > MAX_LINE:
-                            raise ValueError("unbounded UART line")
-                        line = raw.decode("utf-8", "replace").strip()
-                        if line.startswith("ZARC-QEMU FAIL"):
-                            raise ValueError("native QEMU fixture reported failure")
-                        if line.startswith("ZARC-QEMU STACK"):
-                            if stack or observed != expected or not STACK.fullmatch(line):
-                                raise ValueError("invalid QEMU stack marker")
-                            stack = True
-                        elif line == "ZARC-QEMU DONE":
-                            if observed != expected or not stack:
-                                raise ValueError("logical oracle or stack marker mismatch")
-                            return
-                        elif line.startswith("ZARC-QEMU "):
-                            if stack or len(observed) >= len(expected) or line != expected[len(observed)]:
-                                raise ValueError("logical oracle mismatch")
-                            observed.append(line)
-                    if len(pending) > MAX_LINE:
+                    chunks.put(chunk)
+            except Exception as error:
+                chunks.put(error)
+            finally:
+                chunks.put(None)
+
+        reader = Thread(target=pump_stdout, daemon=True)
+        reader.start()
+        try:
+            pending = b""
+            while time.monotonic() < deadline:
+                try:
+                    data = chunks.get(timeout=min(.25, max(0, deadline - time.monotonic())))
+                except Empty:
+                    if proc.poll() is not None and not reader.is_alive():
+                        break
+                    continue
+                if data is None:
+                    break
+                if isinstance(data, BaseException):
+                    raise data
+                total += len(data)
+                if total > MAX_CAPTURE:
+                    raise ValueError("QEMU capture limit exceeded")
+                log.write(data)
+                pending += data
+                while b"\n" in pending:
+                    raw, pending = pending.split(b"\n", 1)
+                    if len(raw) > MAX_LINE:
                         raise ValueError("unbounded UART line")
+                    line = raw.decode("utf-8", "replace").strip()
+                    if line.startswith("ZARC-QEMU FAIL"):
+                        raise ValueError("native QEMU fixture reported failure")
+                    if line.startswith("ZARC-QEMU STACK"):
+                        if stack or observed != expected or not STACK.fullmatch(line):
+                            raise ValueError("invalid QEMU stack marker")
+                        stack = True
+                    elif line == "ZARC-QEMU DONE":
+                        if observed != expected or not stack:
+                            raise ValueError("logical oracle or stack marker mismatch")
+                        return
+                    elif line.startswith("ZARC-QEMU "):
+                        if stack or len(observed) >= len(expected) or line != expected[len(observed)]:
+                            raise ValueError("logical oracle mismatch")
+                        observed.append(line)
+                if len(pending) > MAX_LINE:
+                    raise ValueError("unbounded UART line")
             raise ValueError("native QEMU completion marker missing")
         finally:
             if proc.poll() is None:
@@ -82,6 +105,14 @@ def run(binary, elf, out, board=BOARDS[0]):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            # Drain bounded queued output while the reader observes EOF. This
+            # also prevents a full queue from stranding the reader on failures.
+            while reader.is_alive():
+                try:
+                    chunks.get(timeout=.05)
+                except Empty:
+                    pass
+            reader.join()
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ def verify_stream(folder: Path, variant: str):
             value.get("quality") != "UNVERIFIED_OBSERVATION" or
             value.get("acceptance") != "NOT RUN"):
             raise ValueError("unexpected telemetry classification")
+        if not all(key in value for key in ("role","sequence","device_uptime_ms","button","duty")):
+            raise ValueError("telemetry event missing required keys")
         events.append({key:value[key] for key in ("role","sequence","device_uptime_ms","button","duty")})
     expected = parse_capture(read_capture(folder / "a/body.uart"), "body", variant)["events"]
     if done != 1 or events != expected:

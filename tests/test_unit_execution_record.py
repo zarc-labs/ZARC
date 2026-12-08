@@ -3,7 +3,7 @@
 import io
 import unittest
 
-from tools.record_unit_execution import RecordedResult, join_outcomes
+from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes
 
 
 class UnitExecutionRecordTests(unittest.TestCase):
@@ -68,6 +68,36 @@ class UnitExecutionRecordTests(unittest.TestCase):
         trace = {"source_commit": "a", "requirements_manifest_sha256": "b", "rows": []}
         with self.assertRaisesRegex(ValueError, "invalid test"):
             join_outcomes(trace, {"x": "ACCEPTED"}, "a")
+
+
+    def test_discovery_rejects_empty_and_duplicate_inventory(self):
+        class Fixture(unittest.TestCase):
+            def test_case(self):
+                pass
+
+        case = Fixture("test_case")
+        suite = unittest.TestSuite([unittest.TestSuite([case])])
+        self.assertEqual(discovered_test_ids(suite), [case.id()])
+        with self.assertRaisesRegex(ValueError, "empty discovered"):
+            discovered_test_ids(unittest.TestSuite())
+        with self.assertRaisesRegex(ValueError, "duplicate discovered"):
+            discovered_test_ids(unittest.TestSuite([case, case]))
+
+    def test_discovery_rejects_invalid_identity(self):
+        class Fixture(unittest.TestCase):
+            def id(self):
+                return " "
+
+        with self.assertRaisesRegex(ValueError, "invalid discovered"):
+            discovered_test_ids(unittest.TestSuite([Fixture()]))
+
+    def test_invalid_or_duplicate_selectors_are_refused(self):
+        trace = {"source_commit": "a", "requirements_manifest_sha256": "b",
+                 "rows": [{"requirement_id": "R", "unit_test_ids": []}]}
+        for selectors in (["a", "a"], [""], [" "], [None], [[]], "a", None):
+            trace["rows"][0]["unit_test_ids"] = selectors
+            with self.subTest(selectors=selectors), self.assertRaisesRegex(ValueError, "selector"):
+                join_outcomes(trace, {"a": "PASS"}, "a")
 
 
 if __name__ == "__main__":

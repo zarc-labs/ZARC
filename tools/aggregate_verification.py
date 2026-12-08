@@ -21,6 +21,7 @@ EXPECTED = (
     "Verify local engineering workflow",
     "Verify native alpha CAN FD binding",
     "Verify candidate native core",
+    "Verify virtual Zephyr runtime",
     "Verify Renode host evidence tooling",
     "Verify parallel Renode peripherals",
     "Verify Renode virtual prototype",
@@ -28,6 +29,14 @@ EXPECTED = (
     "Verify portable simulator checks",
     "Verify isolated Renode SIL Kit clock bridge",
     "Verify integrated virtual vehicle demonstrator",
+    "Verify priority host and virtual regressions",
+    "Verify isolated native CANopen",
+    "Verify isolated native CAN XL",
+    "Verify isolated native FlexRay SIL Kit event path",
+    "Verify isolated native ISOBUS gateway",
+    "Verify isolated native ISO-TP",
+    "Verify isolated native J1939",
+    "Verify isolated native TAPRIO",
 )
 
 

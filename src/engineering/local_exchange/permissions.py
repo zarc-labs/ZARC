@@ -7,7 +7,7 @@ from .input_inspection import normalize_fact
 from .model import LoadedWorkspace, fact_key
 
 
-class PermissionError(ValueError):
+class ViewPermissionError(ValueError):
     pass
 
 
@@ -28,7 +28,7 @@ def build_view(workspace: LoadedWorkspace, role: str) -> tuple[dict, dict]:
         None,
     )
     if role_entry is None:
-        raise PermissionError(f"unknown role: {role}")
+        raise ViewPermissionError(f"unknown role: {role}")
     allowed = set(role_entry.get("allowed_sensitivities", []))
     active_revision = workspace.manifest.get("active_revision")
     view_id = f"VIEW-{role.upper()}-{workspace.configuration_id}"

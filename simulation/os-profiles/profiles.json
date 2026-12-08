@@ -1,0 +1,43 @@
+{
+  "schema": "zarc.virtual-os-fixtures/1",
+  "scope": "isolated reference configurations, not admitted production ECUs",
+  "profiles": [
+    {
+      "id": "freertos-m3",
+      "cpu": "ARM Cortex-M3",
+      "role": "zone controller candidate",
+      "os": "FreeRTOS",
+      "source": "https://github.com/FreeRTOS/FreeRTOS/tree/881f542f23a85141254a73b3326a66e24dfbcd31/FreeRTOS/Demo/CORTEX_LM3S6965_GCC_QEMU",
+      "machine": "lm3s6965evb",
+      "runner": "run.py",
+      "oracle": "Three increasing native health ticks",
+      "state": "IMPLEMENTED NOT RUN"
+    },
+    {
+      "id": "linux-a53",
+      "cpu": "ARM Cortex-A53",
+      "role": "central compute candidate",
+      "os": "Linux via Buildroot 2025.02.1",
+      "source": "https://github.com/buildroot/buildroot/tree/3815d578c5759fa824322ea3d95ad51b55ab888e",
+      "configuration": "qemu_aarch64_virt_defconfig",
+      "machine": "virt",
+      "runner": "run.py",
+      "guest": "guest-check.sh",
+      "oracle": "CPU architecture, read-only virtio PCI block device and filesystem signature",
+      "state": "IMPLEMENTED NOT RUN"
+    },
+    {
+      "id": "linux-rv64",
+      "cpu": "RISC-V RV64",
+      "role": "central compute candidate",
+      "os": "Linux via Buildroot 2025.02.1",
+      "source": "https://github.com/buildroot/buildroot/tree/3815d578c5759fa824322ea3d95ad51b55ab888e",
+      "configuration": "qemu_riscv64_virt_defconfig",
+      "machine": "virt",
+      "runner": "run.py",
+      "guest": "guest-check.sh",
+      "oracle": "CPU architecture, read-only virtio MMIO block device and filesystem signature",
+      "state": "IMPLEMENTED NOT RUN"
+    }
+  ]
+}

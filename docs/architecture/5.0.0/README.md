@@ -1,6 +1,8 @@
 # ZARC 5.0.0 System Architecture and High-Level Design
 
-Status: **DRAFT `5.0.0-draft.1`** - architecture under review; not approved.
+Status: **Maintainer APPROVED**; formal architecture baseline `5.0.0-draft.1` remains pending independent review and freeze.
+
+Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
 Requirements revision: **`requirements-v5.0.0-terminology-draft.1`, PENDING, acceptance NOT RUN** (see [baseline.json](baseline.json)).
 Architecture recorded against commit `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`; merged in draft state as `d0545e1` (PR #309). Merge is not approval.
 
@@ -8,7 +10,9 @@ This package is the architecture for the active ZARC 5.0.0 requirements. It does
 
 ## Deliverable register
 
-| ID | Deliverable | Artefact | Status |
+The formal maturity column below is distinct from the maintainer decision, which covers all listed deliverables.
+
+| ID | Deliverable | Artefact | Formal maturity |
 | --- | --- | --- | --- |
 | ARC-001 | Architecture context, scope and constraints | [01-context-and-scope.md](01-context-and-scope.md) | Draft |
 | ARC-002 | Architecture principles and modelling conventions | [02-principles.md](02-principles.md), [conventions.md](conventions.md) | Draft |

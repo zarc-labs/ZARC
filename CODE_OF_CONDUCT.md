@@ -59,9 +59,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-conduct@zarc-labs.org.
-All complaints will be reviewed and investigated promptly and fairly.
+reported to the community leaders responsible for enforcement through the maintainer listed in [AUTHORS.md](AUTHORS.md), using a private contact route agreed with the maintainer. Do not post confidential complaints in public issues.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

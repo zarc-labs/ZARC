@@ -15,8 +15,8 @@ Start with the [README](README.md) and [Engineering Portal](https://zarc-labs.gi
 
 For general questions, usage help, or design discussions:
 
-- **GitHub Discussions**: Use the [Q&A category](https://github.com/zarc-labs/ZARC/discussions) for questions
-- **GitHub Discussions**: Use the [Ideas category](https://github.com/zarc-labs/ZARC/discussions) for feature requests
+- **GitHub Discussions**: Use [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions) for questions, if enabled
+- **GitHub Discussions**: Use [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions) for feature requests, if enabled
 
 ## Bug Reports
 
@@ -49,13 +49,7 @@ For suspected vulnerabilities, use [private vulnerability reporting](https://git
 
 ## Response Time
 
-We aim to respond to:
-
-- Security reports: Within 48 hours
-- Bug reports: Within 1 week
-- Questions and discussions: Within 2 weeks
-
-Response times may vary based on maintainer availability.
+Response times depend on maintainer availability. No service-level commitment is established.
 
 ## Community Resources
 

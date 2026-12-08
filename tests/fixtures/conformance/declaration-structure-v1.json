@@ -1,0 +1,221 @@
+{
+  "schema": "zarc.declaration-structure-fixtures/1",
+  "profile": "zarc.conformance/1.0.0",
+  "cases": [
+    {
+      "id": "valid-c0",
+      "category": "positive",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "required-scope",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "unknown-level",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C4",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "extra-field",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ],
+        "certified": true
+      }
+    },
+    {
+      "id": "one-profile",
+      "category": "boundary",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "zero-profiles",
+      "category": "boundary",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "one-limitation",
+      "category": "boundary",
+      "expected_valid": true,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    },
+    {
+      "id": "zero-limitations",
+      "category": "boundary",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": []
+      }
+    },
+    {
+      "id": "duplicate-evidence-ids",
+      "category": "negative",
+      "expected_valid": false,
+      "input": {
+        "schema": "zarc.conformance/1.0.0",
+        "declaration_id": "CD-FIXTURE-001",
+        "level": "C0",
+        "product_revision": "fixture-1",
+        "configuration_id": "CFG-FIXTURE-001",
+        "profiles": [
+          "H0"
+        ],
+        "requirement_set": "5.0.0",
+        "scope": "synthetic structural fixture",
+        "disposition": "DECLARED",
+        "evidence_ids": [
+          "EVD-1",
+          "EVD-1"
+        ],
+        "verdicts": [],
+        "deviations": [],
+        "limitations": [
+          "synthetic-only"
+        ]
+      }
+    }
+  ]
+}

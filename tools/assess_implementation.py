@@ -10,9 +10,9 @@ from pathlib import Path
 import re
 import subprocess
 
-from .generate_implementation_register import make
-from .record_unit_execution import checkout_identity
-from .reconcile_completion import reconcile
+from engineering.pipeline.generate_implementation_register import make
+from engineering.pipeline.record_unit_execution import checkout_identity
+from engineering.pipeline.reconcile_completion import reconcile
 
 ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
 ANCHOR_PATH = Path("docs/design/engineering-services/interface-anchor-reconciliation.json")
@@ -161,14 +161,31 @@ def assess(register, execution, reviews, blobs):
         review = dict(review)
         if review["disposition"] == "IMPLEMENTED" and row["execution_state"] != "LINKED UNIT TESTS PASSED":
             review.update(disposition="NOT_VERIFIED", review_status="REQUIRES_EVIDENCE")
+        # An evidence-gap disposition records coverage of the inventory, not
+        # completed source-level review. Keep the existing record status for
+        # merge compatibility, and expose separate conservative review depth.
+        method = review["review_method"]
+        if review["review_status"] != "RECORDED":
+            depth = "PENDING"
+        elif method.startswith("Evidence adequacy review"):
+            depth = "EVIDENCE_GAP_ONLY"
+        elif method.startswith("Targeted tracked-source and evidence discovery"):
+            depth = "DISCOVERY_ONLY"
+        else:
+            depth = "TECHNICAL_REVIEW_RECORDED"
+        review["review_depth"] = depth
         action = ("REVIEW_CHANGED_INPUTS" if review["review_status"] == "STALE"
                   else row["next_action"] if review["review_status"] != "RECORDED"
+                  else "INSPECT_SOURCE_AND_TEST_SEMANTICS" if depth == "EVIDENCE_GAP_ONLY" and link
+                  else "DISCOVER_IMPLEMENTATION_OR_RECORD_GAP" if depth == "EVIDENCE_GAP_ONLY"
+                  else "RECONCILE_CANDIDATE_MAPPING_AND_REQUIRED_EVIDENCE" if depth == "DISCOVERY_ONLY"
                   else "REVIEW_REMAINING_ACCEPTANCE_CRITERIA" if review["disposition"] == "PARTIAL"
                   else "RETAIN_AND_REVIEW_TECHNICAL_DISPOSITION")
         rows.append({**row, **review, "candidate_design": link.get("design", candidate.get("design")),
                      "candidate_test_paths": link.get("test_paths", []), "next_action": action,
                      "acceptance": "NOT RUN"})
     pending = sum(row["review_status"] != "RECORDED" for row in rows)
+    semantic_pending = sum(row["review_depth"] != "TECHNICAL_REVIEW_RECORDED" for row in rows)
     def design_worklist(entries, key):
         result = []
         for entry in entries:
@@ -198,6 +215,9 @@ def assess(register, execution, reviews, blobs):
             "development_verdict": inventory["development_verdict"], "acceptance": "NOT RUN",
             "assessment_counts": dict(Counter(row["disposition"] for row in rows)),
             "recorded_reviews": len(rows) - pending, "pending_reviews": pending,
+            "technical_reviews_recorded": len(rows) - semantic_pending,
+            "semantic_reviews_pending": semantic_pending,
+            "review_depth_counts": dict(Counter(row["review_depth"] for row in rows)),
             "rows": rows, "component_worklists": components, "interface_worklists": interfaces,
             "limitations": ["Technical dispositions are explicit review records, not inferred from links.",
                             "Changed controlled text, allocation, candidate links or reviewed files invalidate a record.",
@@ -226,8 +246,10 @@ def write_reports(report, out):
                              if isinstance(v, (list, dict)) else v for k, v in row.items()})
     lines = ["# Technical implementation assessment", "",
              "Source commit: " + report["source_commit"], "",
-             "Recorded technical reviews: " + str(report["recorded_reviews"]),
-             "Pending or stale reviews: " + str(report["pending_reviews"]),
+             "Recorded dispositions: " + str(report["recorded_reviews"]),
+             "Pending or stale dispositions: " + str(report["pending_reviews"]),
+             "Recorded source-level technical reviews: " + str(report["technical_reviews_recorded"]),
+             "Pending source-level reviews or discovery: " + str(report["semantic_reviews_pending"]),
              "Acceptance: NOT RUN", "", "## Dispositions", ""]
     lines.extend("- " + state + ": " + str(count) for state, count in sorted(report["assessment_counts"].items()))
     lines.extend(["", "## Limitations", ""] + ["- " + item for item in report["limitations"]])
@@ -255,8 +277,11 @@ def main():
     write_reports(report, out)
     print(json.dumps({"recorded_reviews": report["recorded_reviews"],
                       "pending_reviews": report["pending_reviews"],
+                      "technical_reviews_recorded": report["technical_reviews_recorded"],
+                      "semantic_reviews_pending": report["semantic_reviews_pending"],
                       "assessment_counts": report["assessment_counts"], "acceptance": "NOT RUN"}, sort_keys=True))
-    return int(args.require_complete and report["pending_reviews"] != 0)
+    return int(args.require_complete and (report["pending_reviews"] != 0
+                                          or report["semantic_reviews_pending"] != 0))
 
 
 if __name__ == "__main__":

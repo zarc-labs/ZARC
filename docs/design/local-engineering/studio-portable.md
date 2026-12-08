@@ -34,3 +34,5 @@ Test with:
 ```sh
 python -m unittest tests.test_studio_portable -v
 ```
+
+The snapshot and launcher check the expanded Studio source inventory, including the capture projection, provider facade, viewer and reference topology. After installation, run `python PATH_OUTSIDE_CHECKOUT/launch.py --check` to inspect the recorded interpreter's Tk import and Python version. This does not open a window or validate a native toolchain. The ordinary launcher still checks the exact clean tracked revision before launch.

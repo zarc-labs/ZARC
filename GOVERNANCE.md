@@ -33,7 +33,7 @@ Domain experts who provide technical review on specific areas:
 
 ### Requirements Changes
 
-Requirements changes follow a controlled process per `ZARC-R3-GV-07`:
+Requirements changes follow the controlled process in the [requirements register](docs/requirements/5.0.0/README.md):
 
 1. Propose changes via issue or discussion
 2. Impact analysis across affected requirements and clauses
@@ -59,13 +59,13 @@ Code changes follow standard pull request workflow:
 3. Run workspace checks (see README)
 4. Submit pull request with clear description
 5. Review by at least one maintainer
-6. CI must pass before merge
+6. CI must pass for a verified baseline; development merges without completed CI remain unverified and require explicit maintainer direction.
 
 ## Release Process
 
 ### Requirements Baseline
 
-Requirements baselines are versioned (e.g., 5.0.0) and represent frozen, approved requirement sets. Each baseline:
+Approved requirements baselines are versioned (e.g., 5.0.0). The active terminology revision remains pending formal signing and freeze. Each published, approved baseline:
 
 - Has a unique tag in the repository
 - Includes approval decision record
@@ -118,6 +118,6 @@ All parties are expected to engage respectfully per the [Code of Conduct](CODE_O
 Changes to governance require:
 
 1. Pull request proposing the change
-2. Review period of at least 7 days
-3. Approval by all current maintainers
+2. Review period appropriate to the change
+3. Recorded maintainer approval
 4. Documentation of rationale in commit message

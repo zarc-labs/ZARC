@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: MIT
+import copy
+import unittest
+
+from tools.bidirectional_trace import build_trace
+
+
+class BidirectionalTraceTests(unittest.TestCase):
+    def setUp(self):
+        self.needs = {"N1": {}, "N2": {}, "N3": {}}
+        self.requirements = {"R1": {
+            "Stakeholder_needs": "N1;N2", "Parent": "N1", "Scope": "LAB",
+            "Owner": "Quality", "Profile": "Core", "Requirement": "Required behavior",
+            "Acceptance": "Check behavior", "Verification_method": "Test", "Evidence": "NOT RUN"}}
+        self.clauses = {"R1.1": {"Parent_ID": "R1", "Scope": "P",
+                                  "Requirement": "Scoped behavior", "Acceptance": "Check scope"}}
+        self.verification = {"R1": {"Verification_ID": "V-R1", "Method": "Test", "Evidence": "NOT RUN"}}
+        self.register = {"source_commit": "a" * 40, "requirements_manifest_sha256": "b" * 64, "rows": [
+            {"id": "R1", "kind": "requirement", "parent_id": "", "scope": "LAB", "gate": "G2",
+             "requirement": "Required behavior", "acceptance_criteria": "Check behavior",
+             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": [],
+             "verification_strategy": "Test", "acceptance": "NOT RUN",
+             "candidate": {"design": "docs/design.md", "paths": ["src/a.py"], "additional_links": {
+                 "design": "docs/detail.md", "test_paths": ["tests/test_a.py"],
+                 "unit_test_ids": ["tests.test_a.Case.test_a"], "workflow": ".github/workflows/test.yml",
+                 "workflow_test_refs": [{"job": "native", "test_path": "tests/test_a.py", "selector": "case a"}]}}},
+            {"id": "R1.1", "kind": "clause", "parent_id": "R1", "scope": "P", "gate": "",
+             "requirement": "Scoped behavior", "acceptance_criteria": "Check scope",
+             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": [],
+             "verification_strategy": "Test", "candidate": None, "acceptance": "NOT RUN"}]}
+
+    def build(self):
+        return build_trace(self.register, self.needs, self.requirements, self.clauses, self.verification)
+
+    def test_reverse_links_and_independent_clause(self):
+        report = self.build()
+        reverse = report["reverse"]
+        self.assertEqual(reverse["needs"], {"N1": ["R1"], "N2": ["R1"], "N3": []})
+        self.assertEqual(reverse["components"]["CMP-001"], ["R1", "R1.1"])
+        self.assertEqual(reverse["verification_ids"], {"V-R1": ["R1"]})
+        self.assertEqual(reverse["unit_tests"]["tests.test_a.Case.test_a"], ["R1"])
+        self.assertEqual(report["workflow_reverse"][0]["requirement_ids"], ["R1"])
+        self.assertEqual(report["without_test_selectors"], ["R1.1"])
+        self.assertEqual(report["needs_without_requirements"], ["N3"])
+        clause = report["rows"][1]
+        self.assertEqual(clause["stakeholder_needs"], [])
+        self.assertEqual(clause["parent_need_context"], ["N1", "N2"])
+        self.assertIsNone(clause["verification_id"])
+        self.assertEqual(clause["parent_verification_context"], "V-R1")
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_refuses_missing_need_duplicate_identity_and_evidence_drift(self):
+        before = copy.deepcopy(self.register)
+        self.register["rows"].append(copy.deepcopy(self.register["rows"][0]))
+        with self.assertRaises(ValueError):
+            self.build()
+        self.register = before
+        self.requirements["R1"]["Stakeholder_needs"] = "N1;N99"
+        with self.assertRaises(ValueError):
+            self.build()
+        self.requirements["R1"]["Stakeholder_needs"] = "N1;N2"
+        self.verification["R1"]["Evidence"] = "PASS"
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_refuses_clause_parent_and_missing_verification(self):
+        self.clauses["R1.1"]["Parent_ID"] = "R99"
+        with self.assertRaises(ValueError):
+            self.build()
+        self.clauses["R1.1"]["Parent_ID"] = "R1"
+        self.verification.clear()
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_multiple_workflows_preserve_reverse_identity(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["workflow_test_refs"].append(dict(link["workflow_test_refs"][0],
+                                                workflow=".github/workflows/target.yml"))
+        report = self.build()
+        self.assertEqual({row["workflow"] for row in report["workflow_reverse"]},
+                         {".github/workflows/test.yml", ".github/workflows/target.yml"})
+        self.assertTrue(all(row["requirement_ids"] == ["R1"] for row in report["workflow_reverse"]))
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+
+if __name__ == "__main__":
+    unittest.main()

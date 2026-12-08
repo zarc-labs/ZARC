@@ -9,6 +9,7 @@ from html import escape
 import struct
 
 from engineering.local_exchange.serialization import sha256_object
+from ._utilities import require
 from .provider import VARIANTS
 
 SCHEMA = "zarc.fixture-diagnostic-workflow/1"
@@ -17,11 +18,6 @@ MAX_STEPS = 16
 # Private example identifier, valid only within the isolated test fixture.
 FIXTURE_DID = b"\xf2\xa0"
 READS = ("inventory", "observations", "events", "availability")
-
-
-def require(condition, reason):
-    if not condition:
-        raise ValueError(reason)
 
 
 def segment(payload):
