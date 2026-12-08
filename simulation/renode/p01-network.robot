@@ -15,6 +15,7 @@ Create Node
     Execute Command    connector Connect sysbus.fdcan1 ${hub}
     IF    ${zone}
         Execute Command    connector Connect sysbus.ethernet p01switch
+        Execute Command    sysbus.adcM1S2 SetVoltage 0 15
     END
     ${uart}=    Create Terminal Tester    sysbus.usart3    machine=${role}    defaultPauseEmulation=true
     RETURN    ${uart}

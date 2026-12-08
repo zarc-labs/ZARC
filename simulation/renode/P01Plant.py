@@ -32,10 +32,14 @@ class P01Plant:
 
     def observe_sample(self, role, log, demand, output):
         # Read actual UART backend, not a host-generated expected result.
-        text=Path(log).read_text(encoding="utf-8",errors="strict")
-        if len(text)>16*1024*1024 or " FAIL " in text:
+        path=Path(log)
+        if path.stat().st_size>16*1024*1024:
+            raise ValueError("firmware capture exceeds bound")
+        text=path.read_text(encoding="utf-8",errors="strict")
+        if " FAIL " in text:
             raise ValueError("invalid firmware capture")
-        rows=[m.groups() for m in PATTERN.finditer(text) if m[1]==role]
+        rows=[m.groups() for line in text.splitlines()
+              if (m:=PATTERN.fullmatch(line)) and m[1]==role]
         if not rows:
             raise ValueError("missing native ADC observation")
         _,counts,d,v,seq=rows[-1]
