@@ -87,6 +87,22 @@ jobs:
       - name: Install pinned development coverage tool
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/verification-requirements.txt
+      - name: Resolve and replay candidate platform and CPU wheel locks
+        run: |
+          set -euo pipefail
+          mkdir -p build/coverage/dependency-locks
+          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple -r tools/platform-verification-requirements.txt --report build/coverage/dependency-locks/platform.json
+          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu' --report build/coverage/dependency-locks/cpu.json
+          for profile in platform cpu; do
+            python -m tools.lock_python_report "build/coverage/dependency-locks/$profile.json" --out "build/coverage/dependency-locks/$profile.txt"
+            index=https://pypi.org/simple
+            if [[ "$profile" = cpu ]]; then index=https://download.pytorch.org/whl/cpu; fi
+            python -m venv "$RUNNER_TEMP/zarc-lock-$profile"
+            peer="$RUNNER_TEMP/zarc-lock-$profile/bin/python"
+            "$peer" -m pip --isolated install --index-url "$index" --only-binary=:all: --require-hashes -r "build/coverage/dependency-locks/$profile.txt"
+            "$peer" -m pip check
+            "$peer" -m pip inspect > "build/coverage/dependency-locks/$profile-inspect.json"
+          done
       - name: Provision selected real Python verification peers
         run: |
           set -euo pipefail
