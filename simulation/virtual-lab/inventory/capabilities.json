@@ -1,0 +1,79 @@
+{
+  "schema": "zarc.vhl-capabilities/1",
+  "description": "Virtual laboratory capabilities and gaps",
+  "status": "ASSESSMENT",
+  "acceptance": "NOT RUN",
+  "capabilities": [
+    {
+      "id": "CAP-001",
+      "name": "Native ARM firmware execution",
+      "status": "CANDIDATE",
+      "evidence": "Renode smoke tests and QEMU fixtures exist",
+      "gap": "Complete ZARC runtime not integrated into target deployment images"
+    },
+    {
+      "id": "CAP-002",
+      "name": "Zephyr target configuration",
+      "status": "CANDIDATE",
+      "evidence": "STM32H743ZI configuration available",
+      "gap": "Not validated for complete vehicle deployment"
+    },
+    {
+      "id": "CAP-003",
+      "name": "Binary-equivalent execution",
+      "status": "NOT ESTABLISHED",
+      "evidence": "Current firmware compiles demonstration main.c",
+      "gap": "Does not integrate complete ZARC runtime; no binary identity enforcement"
+    },
+    {
+      "id": "CAP-004",
+      "name": "Virtual sensors and peripherals",
+      "status": "PARTIAL",
+      "evidence": "Selected Renode peripheral models exist",
+      "gap": "Complete vehicle sensor and actuator population not established"
+    },
+    {
+      "id": "CAP-005",
+      "name": "Multiple communicating ECUs",
+      "status": "CANDIDATE",
+      "evidence": "Four-node demonstrator exists",
+      "gap": "Complete vehicle ECU population not established"
+    },
+    {
+      "id": "CAP-006",
+      "name": "Heterogeneous processor execution",
+      "status": "PARTIAL",
+      "evidence": "QEMU and cross-compiled fixtures for selected processors",
+      "gap": "Complete production-target software execution not established"
+    },
+    {
+      "id": "CAP-007",
+      "name": "Unified virtual vehicle execution",
+      "status": "NOT ESTABLISHED",
+      "evidence": "Separate verification suites exist",
+      "gap": "No single coordinated complete vehicle execution"
+    },
+    {
+      "id": "CAP-008",
+      "name": "Closed-loop vehicle simulation",
+      "status": "NOT ESTABLISHED",
+      "evidence": "Individual component tests exist",
+      "gap": "End-to-end closed-loop scenarios not implemented"
+    },
+    {
+      "id": "CAP-009",
+      "name": "Physical hardware equivalence",
+      "status": "UNVERIFIED",
+      "evidence": "Virtual and physical paths defined separately",
+      "gap": "Binary identity between virtual and physical not verified"
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "established": 0,
+    "candidate": 3,
+    "partial": 2,
+    "not_established": 3,
+    "unverified": 1
+  }
+}

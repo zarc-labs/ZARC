@@ -1,0 +1,25 @@
+{
+  "schema": "zarc.vhl-binary-manifest/1",
+  "description": "Immutable binary artifacts for virtual and physical deployment",
+  "status": "NOT POPULATED",
+  "acceptance": "NOT RUN",
+  "principle": "Build once per target. Deploy unchanged artifacts to virtual and physical hardware.",
+  "artifacts": [],
+  "identity_requirements": [
+    "Same source revision",
+    "Same compiler and linker",
+    "Same target configuration and device tree",
+    "Same OS and drivers",
+    "Same application and middleware",
+    "Same bootloader and firmware memory layout",
+    "Same artifact SHA-256",
+    "No simulator-specific replacement of production software",
+    "No recompilation during virtual deployment",
+    "No hidden substitution with host Python or C++ implementations"
+  ],
+  "limitations": [
+    "No firmware artifacts have been built yet",
+    "Binary identity verification is pending",
+    "Virtual and physical deployment paths must use identical artifacts"
+  ]
+}

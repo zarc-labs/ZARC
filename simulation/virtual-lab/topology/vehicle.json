@@ -1,0 +1,26 @@
+{
+  "schema": "zarc.vhl-vehicle-topology/1",
+  "description": "Proposed reference vehicle topology for virtual laboratory",
+  "status": "PROPOSED",
+  "acceptance": "NOT RUN",
+  "topology": {
+    "name": "ZARC Reference Vehicle",
+    "version": "0.1.0-proposed",
+    "ecus": [
+      "ECU-HPC-001",
+      "ECU-ZONAL-001",
+      "ECU-ZONAL-002",
+      "ECU-BODY-001",
+      "ECU-PWR-001",
+      "ECU-SAF-001"
+    ],
+    "networks": [
+      "NET-CANFD-001",
+      "NET-CANFD-002",
+      "NET-ETH-001",
+      "NET-LIN-001"
+    ],
+    "complete": false,
+    "notes": "Proposed topology, not an implemented or approved vehicle design."
+  }
+}

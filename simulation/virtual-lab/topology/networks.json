@@ -1,0 +1,55 @@
+{
+  "schema": "zarc.vhl-network-topology/1",
+  "description": "Proposed vehicle network topology",
+  "status": "PROPOSED",
+  "acceptance": "NOT RUN",
+  "networks": [
+    {
+      "id": "NET-CANFD-001",
+      "type": "CAN FD",
+      "virtual_backend": "Renode / SIL Kit",
+      "status": "SELECTED NATIVE TESTS EXIST",
+      "connected_ecus": [
+        "ECU-ZONAL-001",
+        "ECU-BODY-001"
+      ]
+    },
+    {
+      "id": "NET-CANFD-002",
+      "type": "CAN FD",
+      "virtual_backend": "Renode / SIL Kit",
+      "status": "SELECTED NATIVE TESTS EXIST",
+      "connected_ecus": [
+        "ECU-ZONAL-002",
+        "ECU-PWR-001"
+      ]
+    },
+    {
+      "id": "NET-ETH-001",
+      "type": "Automotive Ethernet / TSN",
+      "virtual_backend": "Native models and network simulation",
+      "status": "PARTIAL",
+      "connected_ecus": [
+        "ECU-HPC-001",
+        "ECU-ZONAL-001",
+        "ECU-ZONAL-002"
+      ]
+    },
+    {
+      "id": "NET-LIN-001",
+      "type": "LIN",
+      "virtual_backend": "Native peripheral models",
+      "status": "GAP",
+      "connected_ecus": [
+        "ECU-BODY-001"
+      ]
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "established": 0,
+    "partial": 2,
+    "gap": 1,
+    "candidate": 1
+  }
+}

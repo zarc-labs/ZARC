@@ -1,0 +1,54 @@
+{
+  "schema": "zarc.vhl-hardware-inventory/1",
+  "description": "Selected physical hardware components requiring virtual equivalents",
+  "status": "PLANNING",
+  "acceptance": "NOT RUN",
+  "hardware_groups": [
+    {
+      "id": "HG-001",
+      "name": "High-performance computing",
+      "processor": "ARM Cortex-A53",
+      "candidate_virtual": "QEMU / vendor virtual platform",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "HG-002",
+      "name": "Zonal controllers",
+      "processor": "ARM Cortex-M7",
+      "candidate_virtual": "Renode STM32H743ZI model",
+      "status": "CANDIDATE EXISTS"
+    },
+    {
+      "id": "HG-003",
+      "name": "Body and chassis ECUs",
+      "processor": "ARM Cortex-M3",
+      "candidate_virtual": "QEMU / Renode",
+      "status": "SELECTED FIXTURES EXIST"
+    },
+    {
+      "id": "HG-004",
+      "name": "Power and energy management",
+      "processor": "ARM Cortex-M4",
+      "candidate_virtual": "Candidate validation required",
+      "status": "NOT ESTABLISHED"
+    },
+    {
+      "id": "HG-005",
+      "name": "Safety-critical controllers",
+      "processor": "ARM Cortex-R5",
+      "candidate_virtual": "QEMU / vendor model",
+      "status": "CANDIDATE VALIDATION"
+    }
+  ],
+  "counts": {
+    "hardware_groups": 5,
+    "established": 0,
+    "candidate_exists": 2,
+    "not_established": 3
+  },
+  "limitations": [
+    "Planning inventory, not admitted hardware or verified models",
+    "Every selected physical component needs a corresponding virtual model entry",
+    "Modelling gaps must be explicitly recorded"
+  ]
+}

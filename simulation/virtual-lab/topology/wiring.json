@@ -1,0 +1,8 @@
+{
+  "schema": "zarc.vhl-wiring/1",
+  "description": "Proposed ECU interconnections and signal routing",
+  "status": "PROPOSED",
+  "acceptance": "NOT RUN",
+  "connections": [],
+  "notes": "Wiring definitions pending complete topology approval."
+}
