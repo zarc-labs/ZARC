@@ -11,6 +11,9 @@
 #include "protocol.h"
 #include "thermal.h"
 #include "recovery.h"
+#ifdef CONFIG_ZARC_P01_PERSIST_DIAG
+#include "journal.h"
+#endif
 #include "zarc/native_queue.h"
 #if P01_ROLE <= 2
 #include <zephyr/net/socket.h>
@@ -140,8 +143,12 @@ static const struct zarc_native_descriptor sink={
 };
 static int diagnostic(enum zarc_record_class kind,uint32_t code,uint32_t value)
 {
-    return zarc_records_offer(&records,kind,runtime.epoch,clock_ms(NULL),
-        SINK,code,value)==ZARC_OK?0:-1;
+    uint32_t tick=clock_ms(NULL);
+    if (zarc_records_offer(&records,kind,runtime.epoch,tick,SINK,code,value)!=ZARC_OK) return -1;
+#ifdef CONFIG_ZARC_P01_PERSIST_DIAG
+    if (p01_journal_append((uint32_t)kind,code,value,tick,runtime.epoch)) return -1;
+#endif
+    return 0;
 }
 static void drain_records(void)
 {
@@ -281,6 +288,10 @@ int main(void)
     if (can_add_rx_filter_msgq(bus,&rx,&filter)<0) goto fail;
 #endif
     if (can_start(bus)) goto fail;
+#ifdef CONFIG_ZARC_P01_PERSIST_DIAG
+    reason="persistent-journal";
+    if (p01_journal_open()) goto fail;
+#endif
     reason="runtime";
     if (zarc_records_init(&records,record_policy,ZARC_RECORD_CLASSES)!=ZARC_OK||
         zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)!=ZARC_OK||
@@ -386,6 +397,9 @@ fail:
     if (sock>=0) (void)zsock_close(sock);
 #endif
     drain_records();
+#ifdef CONFIG_ZARC_P01_PERSIST_DIAG
+    p01_journal_close();
+#endif
     printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
     return 1;
 }

@@ -9,3 +9,10 @@ config ZARC_P01_PWM_PERMILLE
     help
       Bench configuration, not a production actuator allocation.
       This application admits only 250 or 500 permille.
+
+config ZARC_P01_PERSIST_DIAG
+    bool "Persistent diagnostic journal on admitted storage partition"
+    depends on FLASH && FLASH_MAP
+    default n
+    help
+      Opt-in bench storage. Never erases flash automatically.

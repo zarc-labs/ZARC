@@ -10,6 +10,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from p01_metrics import verify as verify_metrics
 from p01_replay import verify as verify_replay
+from p01_images import verify as verify_images
 
 ROLES=("front","rear","body","power")
 EXPECTED={
@@ -62,8 +63,9 @@ def verify_manifest(root, directory, expected, commit):
     return actual
 
 def verify_robot(folder, expected):
-    paths=sorted(p for p in folder.rglob("*.xml") if p.name in ("robot_output.xml","output.xml"))
-    if not paths: raise ValueError(f"{folder}: missing Robot result")
+    # The runner retains the single aggregate. Nested suite reports are not independent executions.
+    paths=[folder/"robot_output.xml"]
+    if not paths[0].is_file(): raise ValueError(f"{folder}: missing Robot result")
     seen=set()
     for path in paths:
         raw=bounded(path,32*1024*1024)
@@ -91,6 +93,9 @@ def assess(root, commit):
     hashes={}
     for d,expected in MANIFESTS.items():
         hashes.update(verify_manifest(root,d,expected,commit))
+    image_equivalence={}
+    for role,folder in [("single",root/"build/p01/zephyr")]+[(r,root/"build/p01-network"/r/"zephyr") for r in (*ROLES,"front-variant")]:
+        image_equivalence[role]=verify_images(folder/"zephyr.elf",folder/"zephyr.bin",folder/"zephyr.hex")
     tests={d:verify_robot(root/"build"/d,expected) for d,expected in EXPECTED.items()}
     renode=root/"simulation/renode"; hpc=root/"build/p01-hpc-evidence"
     oracle(renode/"verify_p01_hpc.py")(bounded(hpc/"hpc-uart.log",16*1024*1024))
@@ -103,6 +108,7 @@ def assess(root, commit):
             "physical_acceptance":"NOT RUN","product_acceptance":"NOT RUN",
             "tests":tests,"artifacts":hashes,"plant_trace_sha256":digest(trace),
             "native_owner_metrics":metrics,"logical_replay":replay,
+            "embedded_image_equivalence":image_equivalence,
             "blockers":BLOCKERS,"provenance":"local evidence consistency; independent review required"}
 def main():
     p=argparse.ArgumentParser(description=__doc__)
