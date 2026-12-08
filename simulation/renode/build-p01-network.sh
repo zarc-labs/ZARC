@@ -15,6 +15,11 @@ for i in "${!roles[@]}"; do
   west build -p always -b nucleo_h743zi "$app" -d "$out/$role" -- "-DP01_ROLE=$((i+1))" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "${args[@]}"
   cp "$out/$role/zephyr/.config" "$out/$role/zephyr/zephyr.config"
 done
+west build -p always -b nucleo_h743zi "$app" -d "$out/front-variant" -- -DP01_ROLE=1 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON "-DEXTRA_CONF_FILE=$app/front.conf;$app/variant-25.conf" "-DDTC_OVERLAY_FILE=$app/front.overlay"
+cp "$out/front-variant/zephyr/.config" "$out/front-variant/zephyr/zephyr.config"
+grep -Fx 'CONFIG_ZARC_P01_PWM_PERMILLE=250' "$out/front-variant/zephyr/zephyr.config"
+grep -Fx 'CONFIG_ZARC_P01_PWM_PERMILLE=500' "$out/front/zephyr/zephyr.config"
+roles+=(front-variant)
 cd "$root"
 git rev-parse HEAD > build/p01-network-evidence/source-commit.txt
 for role in "${roles[@]}"; do

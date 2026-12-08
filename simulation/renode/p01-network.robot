@@ -8,10 +8,13 @@ ${TAP}    none
 ${PLANT_OUT}    ${ROOT}/build/p01-plant-evidence
 *** Keywords ***
 Create Node
-    [Arguments]    ${role}    ${hub}    ${zone}
+    [Arguments]    ${role}    ${hub}    ${zone}    ${image}=default
+    IF    '${image}' == 'default'
+        ${image}=    Set Variable    ${role}
+    END
     Execute Command    mach create "${role}"
     Execute Command    machine LoadPlatformDescription @${CURDIR}/nucleo_h743zi.repl
-    Execute Command    sysbus LoadELF @${ROOT}/build/p01-network/${role}/zephyr/zephyr.elf
+    Execute Command    sysbus LoadELF @${ROOT}/build/p01-network/${image}/zephyr/zephyr.elf
     Execute Command    connector Connect sysbus.fdcan1 ${hub}
     IF    ${zone}
         Execute Command    connector Connect sysbus.ethernet p01switch
@@ -26,8 +29,8 @@ Setup Topology
     Execute Command    emulation SetGlobalQuantum "0.000025"
     Execute Command    emulation SetGlobalSerialExecution True
 Create Pair
-    [Arguments]    ${zone}    ${edge}    ${hub}
-    ${z}=    Create Node    ${zone}    ${hub}    ${True}
+    [Arguments]    ${zone}    ${edge}    ${hub}    ${image}=default
+    ${z}=    Create Node    ${zone}    ${hub}    ${True}    ${image}
     ${e}=    Create Node    ${edge}    ${hub}    ${False}
     ${led}=    Create LED Tester    sysbus.gpioPortB.green    machine=${zone}
     Wait For Line On Uart    ZARC-P01-NET ${zone} READY runtime=1    testerId=${z}    timeout=90
@@ -170,7 +173,7 @@ Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry
     Run Four    ${True}
 
 Four Native ECUs Close Thermal Feedback Through ADC And PWM
-    [Tags]    embedded
+    [Tags]    embedded    plant-replay
     Run Thermal Plant    ${False}    ${PLANT_OUT}/embedded
 Five Node Thermal Plant With Native HPC Logical Grant Barrier
     [Tags]    plant-hpc
@@ -196,3 +199,13 @@ Native Maintenance Hold Requires Fresh Zero Demand Before Recovery
     Assert LED State    false    testerId=${led}
     Set Switch    front    body    ${z}    ${led}    1    ${False}
     Set Switch    front    body    ${z}    ${led}    0    ${False}
+
+Native Configuration Variant Changes PWM Without Changing Domain Source
+    [Tags]    embedded
+    Setup Topology
+    ${z}    ${e}    ${led}=    Create Pair    front    body    frontbus    front-variant
+    ${pwm}=    Create LED Tester    sysbus.gpioPortB.red    machine=front
+    Set Switch    front    body    ${z}    ${led}    1    ${False}
+    Assert LED Is Blinking    testDuration=0.1    onDuration=0.005    offDuration=0.015    tolerance=0.1    pauseEmulation=true    testerId=${pwm}
+    Set Switch    front    body    ${z}    ${led}    0    ${False}
+    Assert LED State    false    testerId=${pwm}

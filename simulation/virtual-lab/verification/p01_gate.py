@@ -9,6 +9,7 @@ import re
 import subprocess
 import xml.etree.ElementTree as ET
 from p01_metrics import verify as verify_metrics
+from p01_replay import verify as verify_replay
 
 ROLES=("front","rear","body","power")
 EXPECTED={
@@ -17,14 +18,16 @@ EXPECTED={
         "Two Actual Runtime Applications Communicate Over CAN FD",
         "Four Actual Runtime Applications On Independent CAN FD Segments",
         "Four Native ECUs Close Thermal Feedback Through ADC And PWM",
-        "Native Maintenance Hold Requires Fresh Zero Demand Before Recovery"},
+        "Native Maintenance Hold Requires Fresh Zero Demand Before Recovery",
+        "Native Configuration Variant Changes PWM Without Changing Domain Source"},
+    "p01-replay-results": {"Four Native ECUs Close Thermal Feedback Through ADC And PWM"},
     "p01-hpc-results": {"Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry"},
     "p01-plant-hpc-results": {"Five Node Thermal Plant With Native HPC Logical Grant Barrier"},
 }
 MANIFESTS={
     "p01-evidence": {f"build/p01/zephyr/zephyr.{ext}" for ext in ("elf","bin","hex")},
     "p01-network-evidence": {f"build/p01-network/{role}/zephyr/zephyr.{ext}"
-                            for role in ROLES for ext in ("elf","bin","hex")},
+                            for role in (*ROLES,"front-variant") for ext in ("elf","bin","hex")},
     "p01-hpc-evidence": {"build/p01-hpc/overlay/p01-hpc",
                           "build/p01-hpc/buildroot/images/Image",
                           "build/p01-hpc/buildroot/images/rootfs.ext4"},
@@ -94,11 +97,12 @@ def assess(root, commit):
     trace=root/"build/p01-plant-evidence/hpc/grants.jsonl"
     oracle(renode/"verify_p01_plant.py")(bounded(trace,65536),bounded(hpc/"plant-hpc-uart.log",16*1024*1024))
     metrics=verify_metrics(root/"build/p01-plant-evidence/hpc")
+    replay=verify_replay(root/"build/p01-plant-evidence/embedded/grants.jsonl",root/"build/p01-replay-plant/embedded/grants.jsonl")
     return {"schema":"zarc.p01-selected-evidence/1","commit":commit,
             "selected_verdict":"PASS_SCOPED","full_virtual_acceptance":"BLOCKED",
             "physical_acceptance":"NOT RUN","product_acceptance":"NOT RUN",
             "tests":tests,"artifacts":hashes,"plant_trace_sha256":digest(trace),
-            "native_owner_metrics":metrics,
+            "native_owner_metrics":metrics,"logical_replay":replay,
             "blockers":BLOCKERS,"provenance":"local evidence consistency; independent review required"}
 def main():
     p=argparse.ArgumentParser(description=__doc__)

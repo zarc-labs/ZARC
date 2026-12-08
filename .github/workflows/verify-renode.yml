@@ -50,6 +50,7 @@ jobs:
           python3 simulation/renode/test_p01_hpc_oracle.py
           python3 simulation/virtual-lab/verification/test_p01_gate.py
           python3 simulation/virtual-lab/verification/test_p01_metrics.py
+          python3 simulation/virtual-lab/verification/test_p01_replay.py
           python3 simulation/virtual-lab/verification/test_p01_physical.py
           python3 simulation/virtual-lab/visualization/test_p01_studio.py
           python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
@@ -171,6 +172,17 @@ jobs:
           test -s robot_output.xml
           mv robot_output.xml build/p01-network-results/robot_output.xml
           sha256sum -c build/p01-network-evidence/images.sha256
+      - name: Repeat native thermal scenario using unchanged firmware
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-network-evidence/images.sha256
+          rm -f robot_output.xml
+          renode-test --results-dir build/p01-replay-results --include plant-replay --variable "PLANT_OUT:$GITHUB_WORKSPACE/build/p01-replay-plant" simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/replay-console.log
+          mkdir -p build/p01-replay-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-replay-results/robot_output.xml
+          python3 simulation/virtual-lab/verification/p01_replay.py build/p01-plant-evidence/embedded/grants.jsonl build/p01-replay-plant/embedded/grants.jsonl | tee build/p01-network-evidence/replay.json
+          sha256sum -c build/p01-network-evidence/images.sha256
       - name: Retain P01 network artifacts and evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -179,6 +191,8 @@ jobs:
           path: |
             build/p01-network-evidence/
             build/p01-network-results/
+            build/p01-replay-results/
+            build/p01-replay-plant/
             build/p01-plant-evidence/embedded/
             build/p01-network/*/zephyr/zephyr.elf
             build/p01-network/*/zephyr/zephyr.bin

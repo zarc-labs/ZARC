@@ -21,6 +21,8 @@
 #define PEER (P01_ROLE==1 ? P01_BODY : P01_POWER)
 #define BUS_ID (P01_ROLE==1 || P01_ROLE==3 ? 0x321u : 0x322u)
 #define PERIOD PWM_MSEC(20)
+BUILD_ASSERT(CONFIG_ZARC_P01_PWM_PERMILLE==250 || CONFIG_ZARC_P01_PWM_PERMILLE==500);
+#define ACTIVE_PULSE ((PERIOD/1000u)*CONFIG_ZARC_P01_PWM_PERMILLE)
 #define LIMIT 100u
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 static const char *const names[]={"invalid","front","rear","body","power"};
@@ -68,7 +70,7 @@ static int output(uint32_t value)
 {
     if (value>1) return -1;
     int a=gpio_pin_set_dt(&led,(int)value);
-    int b=pwm_set_dt(&pwm,PERIOD,value?PERIOD/2u:0);
+    int b=pwm_set_dt(&pwm,PERIOD,value?ACTIVE_PULSE:0);
     return a||b?-1:0;
 }
 static int source_start(void *p)
