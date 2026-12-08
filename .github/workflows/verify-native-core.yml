@@ -21,6 +21,19 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Compile core with GCC and Clang and run static analyzers
+        run: |
+          set -euo pipefail
+          mkdir -p build/core-evidence
+          git rev-parse HEAD > build/core-evidence/commit.txt
+          source_file=src/runtime/core/src/core.c
+          include_dir=src/runtime/core/include
+          for compiler in gcc clang; do
+            "$compiler" --version > "build/core-evidence/$compiler-version.txt"
+            "$compiler" -std=c11 -Wall -Wextra -Werror -pedantic -Wconversion -Wsign-conversion -I "$include_dir" -fsyntax-only "$source_file" 2>&1 | tee "build/core-evidence/$compiler-strict.txt"
+          done
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic -fanalyzer -I "$include_dir" -c "$source_file" -o build/core-analyzer.o 2>&1 | tee build/core-evidence/gcc-analyzer.txt
+          clang --analyze -Xanalyzer -analyzer-werror -std=c11 -Wall -Wextra -Werror -pedantic -I "$include_dir" "$source_file" -o build/core-evidence/clang-analyzer.plist 2>&1 | tee build/core-evidence/clang-analyzer.txt
       - name: Test RT-001 dependency gate
         run: python3 -m unittest discover -s src/runtime/core/zephyr -p test_verify_execution_dependencies.py -v
       - run: |
@@ -28,6 +41,8 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
           set -o pipefail
           build/core-test | tee build/core-evidence/host.txt
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test-clang
+          build/core-test-clang 2>&1 | tee build/core-evidence/host-clang-sanitizers.txt
           # Separate host instrumentation; not target timing or target coverage.
           cc -std=c11 -Wall -Wextra -Werror -pedantic --coverage -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-coverage
           build/core-coverage

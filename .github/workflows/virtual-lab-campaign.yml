@@ -84,4 +84,17 @@ jobs:
         with:
           name: virtual-lab-campaign-summary
           path: ${{ runner.temp }}/virtual-lab-campaign.md
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require all selected suites to pass
+        env:
+          CAMPAIGN: ${{ inputs.campaign }}
+          SMOKE: ${{ needs.renode-smoke.result }}
+          VEHICLE: ${{ needs.vehicle.result }}
+          PERIPHERALS: ${{ needs.peripherals.result }}
+          ECOSYSTEM: ${{ needs.simulator-ecosystem.result }}
+          SYNCHRONIZED: ${{ needs.synchronized-simulation.result }}
+        run: |
+          python3 -m tools.virtual_lab_campaign_verdict "$CAMPAIGN" "$SMOKE" "$VEHICLE" "$PERIPHERALS" "$ECOSYSTEM" "$SYNCHRONIZED"
 

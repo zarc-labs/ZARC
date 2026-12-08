@@ -84,7 +84,7 @@ def studio(site):
         rows.append([e(case), e(suite), e(len(images)), "NOT RUN"])
     body += section("Native case catalog", table(["Case", "Robot suite", "ELFs", "Editor execution"],
                      rows, caption="Native fixtures available to the provisioned local runner"), anchor="catalog")
-    body += section("Local Studio and evidence", 
+    body += section("Local Studio and evidence",
                     '<p>The desktop runs functional ECU stimuli, native fixtures and synthetic supplier exchange, '
                     'and inspects scoped recorded diagnostic and digital twin evidence. The browser does not run firmware.</p>'
                     '<p>Install a source-checkout launcher: <code>python tools/install_studio.py PATH_OUTSIDE_CHECKOUT</code>. '

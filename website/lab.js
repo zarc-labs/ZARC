@@ -36,7 +36,7 @@
   let modelWidth=1,modelHeight=1,visible=true,frame=0,lastPaint=0,phase=0,activeTopology="";
   let nodeMap=new Map(),routes=[],packets=[],labels=[],nodeMeshes=[];
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  
+
   const mat=(color,metalness=0,roughness=.5,extra={})=>new T.MeshStandardMaterial({color,metalness,roughness,...extra});
   const physical=(color,metalness,roughness,extra={})=>new T.MeshPhysicalMaterial({color,metalness,roughness,clearcoat:.65,clearcoatRoughness:.16,...extra});
   const glow=(color,intensity=2)=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,metalness:.15,roughness:.28});
