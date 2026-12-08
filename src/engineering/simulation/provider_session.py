@@ -3,6 +3,8 @@
 from copy import deepcopy
 from pathlib import Path
 
+from ._utilities import require
+
 
 CAPABILITIES = {
     "functional": {"clock": "LOGICAL_TICK", "step": True, "stimulus": True, "batch": False,
@@ -24,11 +26,6 @@ CAPABILITIES = {
                     "limitations": ["no live control through this facade", "no hardware peripheral equivalence",
                                     "no physical timing or cross-provider synchronization"]},
 }
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def exact(record, fields):

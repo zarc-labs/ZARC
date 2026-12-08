@@ -9,18 +9,11 @@ from pathlib import Path
 import re
 import tempfile
 
+from ._utilities import integer, require
+
 MAX_EVENTS = 32
 MAX_COUNT = 65535
 MAX_TIME = 2**53 - 1
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def integer(value, low, high):
-    return type(value) is int and low <= value <= high
 
 
 @dataclass(frozen=True)

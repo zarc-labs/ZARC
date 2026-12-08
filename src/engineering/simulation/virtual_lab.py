@@ -3,16 +3,9 @@
 from copy import deepcopy
 from heapq import heappop, heappush
 
+from ._utilities import integer, require
+
 LIMITS = {"gpio": 1, "adc": 65535, "dac": 65535, "pwm": 10000, "timer": 2147483647}
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def integer(value, low, high):
-    return type(value) is int and low <= value <= high
 
 
 def valid_name(value):

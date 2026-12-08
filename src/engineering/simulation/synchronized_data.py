@@ -7,15 +7,11 @@ from pathlib import Path
 import re
 
 from engineering.local_exchange.serialization import sha256_bytes, sha256_file, sha256_object, write_json
+from ._utilities import require
 
 STEP_NS = 50_000_000
 GRANTS = 10
 MAX_CAPTURE = 2 * 1024 * 1024
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def verify_capture(trace, uart):
