@@ -204,11 +204,14 @@ def create_change_plan(manifest, changes, dependency_graph, mandatory_tests):
     resolved=resolve_service_configuration(manifest)
     if not isinstance(dependency_graph,dict) or len(dependency_graph)>256:
         raise ValueError("invalid dependency graph")
-    if not all(isinstance(v,(set,list,tuple)) and all(isinstance(x,str) for x in v)
-               for v in dependency_graph.values()):
+    if not all(isinstance(k, str) and isinstance(v, (set, list, tuple))
+               and all(isinstance(x, str) for x in v)
+               for k, v in dependency_graph.items()):
         raise ValueError("invalid dependency graph entries")
     if not isinstance(changes,(list,set,tuple)) or not isinstance(mandatory_tests,(list,set,tuple)):
         raise ValueError("invalid changes or mandatory_tests")
+    if not all(isinstance(x, str) for x in changes) or not all(isinstance(x, str) for x in mandatory_tests):
+        raise ValueError("invalid change or mandatory test identifier")
     order=sort_dependencies(dependency_graph)
     if not changes or not set(changes)<=set(order) or not set(mandatory_tests)<=set(order):
         raise ValueError("unknown change or mandatory test")

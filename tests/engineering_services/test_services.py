@@ -105,6 +105,19 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(result["reuse_candidates"],["other"])
         self.assertEqual(result["acceptance"],"NOT RUN")
         with self.assertRaises(ValueError): create_change_plan(fixture(),["unknown"],graph,[])
+    def test_change_plan_rejects_malformed_inputs(self):
+        for graph, changes, mandatory in (
+            ({1: []}, ["body"], []),
+            ({"body": "sensor"}, ["body"], []),
+            ({"body": [1]}, ["body"], []),
+            ({"body": []}, "body", []),
+            ({"body": []}, [[]], []),
+            ({"body": []}, ["body"], [None]),
+        ):
+            with self.subTest(graph=graph, changes=changes, mandatory=mandatory):
+                with self.assertRaises(ValueError):
+                    create_change_plan(fixture(), changes, graph, mandatory)
+
     def test_provider_rejects_unsupported(self):
         with self.assertRaises(ValueError): observe(RecordedRenodeProvider(),"unknown","baseline",Path("."))
 class PolicyTests(unittest.TestCase):
@@ -137,6 +150,16 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(health(a,healthy=False,observed_digest="b"*64,recovery_digest="a"*64),original)
         self.assertEqual(health(a,healthy=False,observed_digest="b"*64).phase,"RECOVERY_BLOCKED")
 class EvidenceTests(unittest.TestCase):
+    def test_invalid_configuration_type_is_refused(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "raw.txt").write_text("fixture", encoding="utf-8")
+            for value in (None, [], "configuration", 1):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    record(root, identity="case1", configuration=value,
+                           observations=["raw.txt"], source_commit="a"*40,
+                           environment="SYNTHETIC_HOST", state="PASS")
+
     def test_integrity_does_not_change_source_verdict(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);(root/"raw.txt").write_text("failed fixture")
