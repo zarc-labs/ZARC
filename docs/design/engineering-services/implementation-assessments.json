@@ -15376,8 +15376,8 @@
       "requirement": "ZARC shall enforce configured transmit period, receive deadline and unavailable-state policy for selected cyclic signal exchange.",
       "acceptance_criteria": "Nominal, boundary and missed-period fixtures demonstrate transmission timing and timeout quality within allocated uncertainty; stale data is not represented as current.",
       "disposition": "PARTIAL",
-      "finding": "Direct review of the selected cyclic signal gate and six declared tests: configured transmit period and receive deadline, bounded clock uncertainty, missed-slot accounting, duplicate/reordered input and stale expiry are implemented in a host fixture. No actual native scheduler/transport timing, terminal loss accounting or independently measured peer/network evidence. Existing logical link and clock correlation mappings retained; exact integrated execution remains pending.",
-      "review_method": "AI-assisted scoped source and test inspection of cyclic signal candidate, not independent review or execution; individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed)",
+      "finding": "Direct review of the selected cyclic signal gate and six declared tests: configured transmit period and receive deadline, bounded clock uncertainty, missed-slot accounting, duplicate/reordered input and stale expiry are implemented in a host fixture. No actual native scheduler/transport timing, terminal loss accounting or independently measured peer/network evidence. Existing logical link and clock correlation mappings retained; exact integrated execution remains pending. Exact-main change-impact review at 41e05a8adfb4e91b44bf53300cca76059af9a182: compared both source blobs; only require and integer moved to the identical shared utility definitions, with name validation, limits and all subsequent code unchanged. Shared utility pinned; prior findings and timing limitations retained.",
+      "review_method": "AI-assisted scoped source and test inspection of cyclic signal candidate, not independent review or execution; individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); scoped dependency extraction reconciliation (no execution or acceptance)",
       "reviewed_base": "ea1cfb602578f43ef971f01fa192fc5c2c0f56f3",
       "candidate_link": {
         "requirement_id": "ZARC-CON-030",
@@ -15413,9 +15413,10 @@
         "tests/simulation/test_cyclic_signal.py": "777dc8389dfc721f273be738cef0b5916e07e6f2",
         "src/engineering/simulation/transport_freshness.py": "13d8f906a2222e02a1a1dc464fac130e7f27303b",
         "docs/design/engineering-services/candidate-implementation-links.json": "395dbb0a9b5924c635f70792b51ec9c2581bc6a3",
-        "src/engineering/simulation/communication_session.py": "f3c484b89093042b6a7472d03eb063e0d49b2900",
+        "src/engineering/simulation/communication_session.py": "d8c7ea419ce64ab2a0681b6a0eed35c31d6bcec0",
         "tests/simulation/test_communication_session.py": "612ae769b0ad289fdc65a80e7be158c68b75aa65",
-        "tests/simulation/test_transport_freshness.py": "7ed1625a8c893521bb1e474379e7c5de7782d5ce"
+        "tests/simulation/test_transport_freshness.py": "7ed1625a8c893521bb1e474379e7c5de7782d5ce",
+        "src/engineering/simulation/_utilities.py": "70d65a26546e05e9989bcda337f7873d6a6ac217"
       },
       "reviewed_allocation": {
         "kind": "requirement",
