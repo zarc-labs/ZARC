@@ -27,6 +27,7 @@ public:
     struct Metrics {
         std::size_t pending{}, retained{}, buffered{}, pending_high_water{}, retained_high_water{}, buffered_high_water{};
         std::uint64_t saturated{}, expired{}, cancelled{}, disconnected_pending{}, evicted{}, expired_retained{}, lost_events{}, discarded_events{};
+        std::uint64_t pending_full{}, buffered_full{}, clock_regressions{};
     };
     static constexpr std::size_t capacity=32;
 private:
@@ -41,13 +42,19 @@ private:
     struct Retained { Outcome outcome; std::uint64_t completed; };
     std::array<Retained,capacity> outcomes_{};
     std::size_t events_n_=0, requests_n_=0, outcomes_n_=0;
-    Metrics metrics_{};
+    Metrics metrics_{}, epoch_metrics_{};
     static void count(std::uint64_t& n,std::size_t amount=1) noexcept {
         const auto max=std::numeric_limits<std::uint64_t>::max();
         n=amount>max-n?max:n+amount;
     }
     static void high(std::size_t& peak,std::size_t current) noexcept {
         if (current>peak) peak=current;
+    }
+    void count_both(std::uint64_t Metrics::*field,std::size_t amount=1) noexcept {
+        count(metrics_.*field,amount); count(epoch_metrics_.*field,amount);
+    }
+    void high_both(std::size_t Metrics::*field,std::size_t current) noexcept {
+        high(metrics_.*field,current); high(epoch_metrics_.*field,current);
     }
     bool current_epoch(std::uint64_t epoch) const noexcept { return up_ && epoch==epoch_; }
     Status synchronize(std::uint64_t epoch,std::uint64_t now) noexcept {
@@ -62,15 +69,15 @@ private:
     }
     void invalidate() noexcept {
         if (events_n_ && events_[events_n_-1].generation>floor_) floor_=events_[events_n_-1].generation;
-        count(metrics_.discarded_events,events_n_);
+        count_both(&Metrics::discarded_events,events_n_);
         valid_=false; syncing_=false; events_n_=0;
     }
     void disconnect() noexcept {
-        count(metrics_.disconnected_pending,requests_n_);
+        count_both(&Metrics::disconnected_pending,requests_n_);
         up_=false; invalidate(); requests_n_=outcomes_n_=0;
         last_id_=floor_=conflict_generation_=0; minor_=0; current_={};
     }
-    void lose(Event e) noexcept { count(metrics_.lost_events); if (e.generation>floor_) floor_=e.generation; invalidate(); }
+    void lose(Event e) noexcept { count_both(&Metrics::lost_events); if (e.generation>floor_) floor_=e.generation; invalidate(); }
     Status contradict(Event e) noexcept {
         if (e.generation>conflict_generation_) conflict_generation_=e.generation;
         lose(e); return Status::conflict;
@@ -85,25 +92,29 @@ public:
             cfg_.buffered>0 && cfg_.buffered<=capacity && cfg_.ttl>0 && cfg_.timeout>0 && local_.major>0 && local_.low<=local_.high;
     }
     Status tick(std::uint64_t now) noexcept {
-        if (now<now_) return Status::invalid;
+        if (now<now_) {
+            if (up_) { count_both(&Metrics::clock_regressions); disconnect(); }
+            return Status::invalid;
+        }
         now_=now;
         if (up_ && now_-last_>=cfg_.timeout) disconnect();
         std::size_t n=0;
         for (std::size_t i=0;i<requests_n_;++i)
             if (requests_[i].expires>now_) requests_[n++]=requests_[i];
-            else count(metrics_.expired);
+            else count_both(&Metrics::expired);
         requests_n_=n;
         if (cfg_.result_ttl) {
             n=0;
             for (std::size_t i=0;i<outcomes_n_;++i)
                 if (now_-outcomes_[i].completed<cfg_.result_ttl) outcomes_[n++]=outcomes_[i];
-                else count(metrics_.expired_retained);
+                else count_both(&Metrics::expired_retained);
             outcomes_n_=n;
         }
         return Status::ok;
     }
     Status connect(Version peer, std::uint64_t now) noexcept {
-        if (!configured() || now<now_ || peer.major!=local_.major || peer.low>peer.high ||
+        if (now<now_) return tick(now);
+        if (!configured() || peer.major!=local_.major || peer.low>peer.high ||
             peer.low>local_.high || local_.low>peer.high || epoch_==std::numeric_limits<std::uint64_t>::max()) return Status::invalid;
         // The caller supplies local monotonic time; a new valid negotiation
         // at or after the heartbeat deadline may recover a timed-out link.
@@ -111,7 +122,7 @@ public:
             if (now-last_<cfg_.timeout) return Status::conflict;
             tick(now);
         }
-        disconnect(); now_=last_=now; ++epoch_; up_=true;
+        disconnect(); epoch_metrics_={}; now_=last_=now; ++epoch_; up_=true;
         minor_=peer.high<local_.high?peer.high:local_.high; return Status::ok;
     }
     Status heartbeat(std::uint64_t epoch, std::uint64_t now) noexcept {
@@ -138,6 +149,11 @@ public:
     Metrics metrics() const noexcept {
         auto m=metrics_; m.pending=requests_n_; m.retained=outcomes_n_; m.buffered=events_n_; return m;
     }
+    // Lifetime metrics remain the existing default. Per-link counters are
+    // retained after close, then reset only on successful new negotiation.
+    Metrics epoch_metrics() const noexcept {
+        auto m=epoch_metrics_; m.pending=requests_n_; m.retained=outcomes_n_; m.buffered=events_n_; return m;
+    }
     Status begin_snapshot(std::uint64_t epoch) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
         invalidate(); syncing_=true; return Status::ok;
@@ -154,9 +170,9 @@ public:
             for (std::size_t i=0;i<events_n_;++i)
                 if (events_[i].generation==e.generation)
                     return events_[i].value==e.value ? Status::ok : contradict(e);
-            if (events_n_==cfg_.buffered) { count(metrics_.saturated); lose(e); return Status::busy; }
+            if (events_n_==cfg_.buffered) { count_both(&Metrics::saturated); count_both(&Metrics::buffered_full); lose(e); return Status::busy; }
             if (events_n_ && !next(events_[events_n_-1].generation,e.generation)) { lose(e); return Status::unknown; }
-            events_[events_n_++]=e; high(metrics_.buffered_high_water,events_n_); return Status::ok;
+            events_[events_n_++]=e; high_both(&Metrics::buffered_high_water,events_n_); return Status::ok;
         }
         if (!valid_ || !next(current_.generation,e.generation)) { lose(e); return Status::unknown; }
         current_=e; floor_=e.generation; return Status::ok;
@@ -189,10 +205,10 @@ public:
     Status submit(std::uint64_t epoch, std::uint64_t id) noexcept {
         if (!up_ || epoch!=epoch_) return Status::unavailable;
         if (!id || id<=last_id_) return Status::conflict;
-        if (requests_n_==cfg_.pending) { count(metrics_.saturated); return Status::busy; }
+        if (requests_n_==cfg_.pending) { count_both(&Metrics::saturated); count_both(&Metrics::pending_full); return Status::busy; }
         if (cfg_.ttl>std::numeric_limits<std::uint64_t>::max()-now_) return Status::invalid;
         requests_[requests_n_++]={id,now_+cfg_.ttl}; last_id_=id;
-        high(metrics_.pending_high_water,requests_n_); return Status::ok;
+        high_both(&Metrics::pending_high_water,requests_n_); return Status::ok;
     }
     Status submit_until(std::uint64_t epoch,std::uint64_t id,std::uint64_t now,std::uint64_t deadline) noexcept {
         const auto status=synchronize(epoch,now);
@@ -200,10 +216,10 @@ public:
         if (deadline<=now_) return Status::invalid;
         // Both limits are in the same declared local clock domain.
         if (!id || id<=last_id_) return Status::conflict;
-        if (requests_n_==cfg_.pending) { count(metrics_.saturated); return Status::busy; }
+        if (requests_n_==cfg_.pending) { count_both(&Metrics::saturated); count_both(&Metrics::pending_full); return Status::busy; }
         const auto remaining=deadline-now_;
         requests_[requests_n_++]={id,now_+(remaining<cfg_.ttl?remaining:cfg_.ttl)};
-        last_id_=id; high(metrics_.pending_high_water,requests_n_); return Status::ok;
+        last_id_=id; high_both(&Metrics::pending_high_water,requests_n_); return Status::ok;
     }
     // Cancellation removes an admitted pending correlation, not an already
     // observed effect. Never manufacture a successful result for a cancelled ID.
@@ -211,7 +227,7 @@ public:
         const auto status=synchronize(epoch,now);
         if (status!=Status::ok) return status;
         for (std::size_t i=0;i<requests_n_;++i) if (requests_[i].id==id) {
-            remove_request(i); count(metrics_.cancelled); return Status::ok;
+            remove_request(i); count_both(&Metrics::cancelled); return Status::ok;
         }
         return Status::unknown;
     }
@@ -221,11 +237,11 @@ public:
         if (i==requests_n_) return Status::unknown;
         remove_request(i);
         if (outcomes_n_==cfg_.retained) {
-            count(metrics_.evicted);
+            count_both(&Metrics::evicted);
             for (i=1;i<outcomes_n_;++i) outcomes_[i-1]=outcomes_[i];
             --outcomes_n_;
         }
-        outcomes_[outcomes_n_++]={result,now_}; high(metrics_.retained_high_water,outcomes_n_); return Status::ok;
+        outcomes_[outcomes_n_++]={result,now_}; high_both(&Metrics::retained_high_water,outcomes_n_); return Status::ok;
     }
     Status complete_at(std::uint64_t epoch,std::uint64_t now,Outcome result) noexcept {
         const auto status=synchronize(epoch,now);

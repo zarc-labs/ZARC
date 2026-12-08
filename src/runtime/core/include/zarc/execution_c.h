@@ -64,6 +64,20 @@ struct zarc_exec_provider_stats {
     size_t last_queue_depth;
     uint64_t max_callback_ns;
 };
+/* Latest completed callback; output unchanged if no sample exists. */
+struct zarc_exec_callback_sample {
+    uint64_t epoch, logical_time, release_ns, complete_ns, budget_ns, sequence;
+    uint32_t provider, source;
+    size_t queued;
+    int kind, callback_ok, deadline_met; /* zarc_exec_callback_kind; zero budget is not assessed */
+};
+int zarc_exec_last_callback_read(zarc_exec *,struct zarc_exec_callback_sample *);
+/* Previous completed epoch and lifetime lifecycle-discard count. */
+struct zarc_exec_queue_metrics {
+    uint64_t previous_epoch, discarded_entries;
+    size_t queued, high_water, previous_queued, previous_high_water;
+};
+int zarc_exec_queue_metrics_read(zarc_exec *,struct zarc_exec_queue_metrics *);
 /* Additive lifetime grant evidence; source 0 aggregates all sources.
  * Refuses while a callback/grant is active; output remains unchanged on refusal. */
 struct zarc_exec_queue_evidence {

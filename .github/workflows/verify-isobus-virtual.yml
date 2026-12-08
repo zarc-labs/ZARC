@@ -8,6 +8,8 @@ on:
       - 'src/engineering/simulation/communication_socketcan.py'
       - 'tests/simulation/test_isobus_gateway.py'
       - '.github/workflows/verify-isobus-virtual.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

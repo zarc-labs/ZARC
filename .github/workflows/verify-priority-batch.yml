@@ -14,6 +14,8 @@ on:
       - 'tools/run_priority_verification.py'
       - 'tools/assess_implementation.py'
       - '.github/workflows/verify-priority-batch.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

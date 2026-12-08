@@ -6,6 +6,8 @@ on:
       - 'src/runtime/core/bindings/flexray/**'
       - 'simulation/providers/flexray/**'
       - '.github/workflows/verify-flexray-silkit.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

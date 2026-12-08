@@ -7,6 +7,8 @@ on:
       - 'src/engineering/simulation/tsn_gate.py'
       - 'tests/simulation/test_tsn_linux.py'
       - '.github/workflows/verify-tsn-taprio.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

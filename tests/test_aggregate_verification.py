@@ -1,6 +1,7 @@
 """Check exact-commit selection and incomplete CI verdicts."""
 # SPDX-License-Identifier: MIT
 import unittest
+from pathlib import Path
 from tools.aggregate_verification import EXPECTED, aggregate
 
 
@@ -56,3 +57,31 @@ class AggregateVerificationTests(unittest.TestCase):
                 result = aggregate("a", runs + [{**runtime, **fields}])
                 self.assertEqual(result["verdict"], verdict)
                 self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_new_native_and_priority_workflows_are_mandatory(self):
+        workflows = {
+            "verify-priority-batch.yml": "Verify priority host and virtual regressions",
+            "verify-canopen-virtual.yml": "Verify isolated native CANopen",
+            "verify-canxl-virtual.yml": "Verify isolated native CAN XL",
+            "verify-flexray-silkit.yml": "Verify isolated native FlexRay SIL Kit event path",
+            "verify-isobus-virtual.yml": "Verify isolated native ISOBUS gateway",
+            "verify-isotp-virtual.yml": "Verify isolated native ISO-TP",
+            "verify-j1939-virtual.yml": "Verify isolated native J1939",
+            "verify-tsn-taprio.yml": "Verify isolated native TAPRIO",
+        }
+        directory = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        for filename, name in workflows.items():
+            with self.subTest(workflow=name):
+                self.assertIn(name, EXPECTED)
+                source = (directory / filename).read_text(encoding="utf-8")
+                self.assertIn(f"name: {name}\n", source)
+                self.assertIn("\n  push:\n    branches: [main]\n", source)
+                complete = self.runs()
+                run = next(r for r in complete if r["name"] == name)
+                remaining = [r for r in complete if r["name"] != name]
+                self.assertEqual(aggregate("a", remaining)["verdict"], "INCOMPLETE")
+                self.assertEqual(aggregate("a", remaining + [
+                    {**run, "event": "pull_request"}])["verdict"], "INCOMPLETE")
+                self.assertEqual(aggregate("a", remaining + [
+                    {**run, "conclusion": "failure"}])["verdict"], "FAIL")
+                self.assertEqual(aggregate("a", complete)["verdict"], "PASS")

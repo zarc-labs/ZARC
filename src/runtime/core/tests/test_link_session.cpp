@@ -30,6 +30,8 @@ static void test_timed_link() {
     assert(s.connect({1,0,2},109)==R::conflict);
     assert(s.connect({1,0,2},110)==R::ok && s.epoch()!=e); // reconnect exactly at timeout
     assert(s.metrics().disconnected_pending==1);
+    assert(s.epoch_metrics().disconnected_pending==0 && s.epoch_metrics().pending_high_water==0);
+    assert(s.metrics().pending_full==1 && s.metrics().buffered_full==1);
     assert(s.heartbeat(e,999)==R::unavailable); // stale epoch cannot expire the new link
     assert(s.close(e)==R::unavailable && s.available());
     assert(s.available() && s.submit_until(s.epoch(),1,110,115)==R::ok);
@@ -86,7 +88,22 @@ static void test_general_pending_results() {
     assert(s.connect({1,0,1},17)==T::ok);
     assert(s.outcome(s.epoch(),10002,out)==T::unknown);
 }
+static void test_clock_regression_and_epoch_metrics() {
+    S s({1,1,1,5,50},{1,0,1});
+    assert(s.connect({1,0,1},10)==R::ok);
+    const auto old=s.epoch();
+    assert(s.submit(old,1)==R::ok && s.submit(old,2)==R::busy);
+    assert(s.tick(9)==R::invalid && !s.available());
+    assert(s.metrics().clock_regressions==1 && s.metrics().disconnected_pending==1);
+    assert(s.epoch_metrics().pending_full==1 && s.epoch_metrics().clock_regressions==1);
+    assert(s.connect({1,0,1},9)==R::invalid && s.connect({1,0,1},10)==R::ok);
+    assert(s.heartbeat(old,0)==R::unavailable && s.available());
+    assert(s.epoch_metrics().pending_full==0 && s.epoch_metrics().clock_regressions==0);
+    assert(s.metrics().pending_full==1 && s.metrics().clock_regressions==1);
+    assert(s.heartbeat(s.epoch(),9)==R::invalid && !s.available());
+}
 int main() {
+    test_clock_regression_and_epoch_metrics();
     test_timed_link();
     test_general_pending_results();
     S s({2,1,2,3,10},{1,1,4});
