@@ -231,8 +231,59 @@ def refs(value):
     return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
 
 component_by_id = {r["Component_ID"]: r for r in comps}
-from architecture_relationships import relationship_errors
-for problem in relationship_errors(caps, comps, ints):
+
+
+def _split_refs(value):
+    return [x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"]
+
+
+def _relationship_errors(capabilities, components, interfaces):
+    """Verify reciprocal architecture relationships without implying acceptance."""
+    component_ids = {row["Component_ID"] for row in components}
+    expected_caps = {cid: set() for cid in component_ids}
+    expected_interfaces = {cid: set() for cid in component_ids}
+    problems = []
+
+    def unique_refs(row, field, label):
+        values = _split_refs(row[field])
+        if len(values) != len(set(values)):
+            problems.append(f"{label}: duplicate {field} reference")
+        return set(values)
+
+    for row in capabilities:
+        cap = row["Capability_ID"]
+        for cid in unique_refs(row, "Components", cap):
+            if cid not in component_ids:
+                problems.append(f"{cap}: unknown component {cid}")
+            else:
+                expected_caps[cid].add(cap)
+    for row in interfaces:
+        iid = row["Interface_ID"]
+        providers = unique_refs(row, "Provider", iid)
+        consumers = unique_refs(row, "Consumer", iid)
+        if not providers:
+            problems.append(f"{iid}: missing provider")
+        for cid in providers | {c for c in consumers if re.fullmatch(r"CMP-\d{3}", c)}:
+            if cid not in component_ids:
+                problems.append(f"{iid}: unknown endpoint {cid}")
+            else:
+                expected_interfaces[cid].add(iid)
+        for consumer in consumers:
+            if consumer.startswith("CMP-") and not re.fullmatch(r"CMP-\d{3}", consumer):
+                problems.append(f"{iid}: malformed component endpoint {consumer}")
+    for row in components:
+        cid = row["Component_ID"]
+        for field, expected in (("Capability_IDs", expected_caps[cid]),
+                                ("Interface_IDs", expected_interfaces[cid])):
+            declared = unique_refs(row, field, cid)
+            for ref in sorted(expected - declared):
+                problems.append(f"{cid}: missing reciprocal {field} {ref}")
+            for ref in sorted(declared - expected):
+                problems.append(f"{cid}: undeclared reciprocal {field} {ref}")
+    return problems
+
+
+for problem in _relationship_errors(caps, comps, ints):
     err(problem)
 for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
     for r in rows:
