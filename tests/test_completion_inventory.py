@@ -4,9 +4,9 @@ import copy
 from collections import Counter
 import unittest
 
-from tools.generate_implementation_register import ROOT, make, make_test_trace
-from tools.record_unit_execution import join_outcomes
-from tools.reconcile_completion import reconcile
+from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace
+from engineering.pipeline.record_unit_execution import join_outcomes
+from engineering.pipeline.reconcile_completion import reconcile
 
 
 class CompletionInventoryTests(unittest.TestCase):

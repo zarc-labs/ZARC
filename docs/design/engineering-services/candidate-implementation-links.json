@@ -1292,8 +1292,8 @@
         "src/engineering/local_exchange/model.py",
         "src/engineering/local_exchange/trace.py",
         "docs/verify_requirements_5.py",
-        "tools/generate_implementation_register.py",
-        "tools/reconcile_completion.py",
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
         "tools/deep_obligation_trace.py"
       ],
       "test_paths": [
@@ -3849,7 +3849,7 @@
       "requirement_id": "ZARC-VER-004",
       "design": "docs/architecture/5.0.0/21-vv-strategy.md",
       "source_paths": [
-        "tools/record_unit_execution.py"
+        "src/engineering/pipeline/record_unit_execution.py"
       ],
       "test_paths": [
         "tests/test_unit_execution_record.py"

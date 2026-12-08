@@ -127,7 +127,7 @@ jobs:
             browser=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
             "$browser" --version
           } > build/coverage/tool-versions.txt 2>&1
-          python -m coverage run --data-file=build/coverage/.coverage -m tools.record_unit_execution --output build/coverage/test-execution.json
+          python -m coverage run --data-file=build/coverage/.coverage -m engineering.pipeline.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python - <<'PY'
           import json
@@ -152,9 +152,9 @@ jobs:
           PY
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt
-          python -m tools.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
+          python -m engineering.pipeline.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
           python -m tools.source_discovery_inventory --out build/coverage/source-discovery-inventory.json
-          python -m tools.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
+          python -m engineering.pipeline.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
           python -m tools.check_detailed_design_trace > build/coverage/detailed-design-trace.json

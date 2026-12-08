@@ -6,8 +6,8 @@ import tempfile
 import unittest
 
 from tools.assess_implementation import allocation_identity, assess, check_interface_anchors, reviewed_rows, write_reports
-from tools.generate_implementation_register import make_test_trace
-from tools.record_unit_execution import join_outcomes
+from engineering.pipeline.generate_implementation_register import make_test_trace
+from engineering.pipeline.record_unit_execution import join_outcomes
 
 
 def fixture():

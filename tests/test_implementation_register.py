@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids
+from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids
 
 
 class ImplementationTraceTests(unittest.TestCase):

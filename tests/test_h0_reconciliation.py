@@ -52,7 +52,7 @@ class H0ReconciliationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         import json
         from tools.reconcile_h0 import BASE, NOTES, read_rows
-        from tools.generate_implementation_register import make, make_test_trace
+        from engineering.pipeline.generate_implementation_register import make, make_test_trace
         notes = json.loads((root / NOTES).read_text(encoding="utf-8"))
         report = reconcile(read_rows(root / BASE / "requirements.csv", "ID"),
                            read_rows(root / BASE / "clauses.csv", "Clause_ID"),
