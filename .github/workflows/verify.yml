@@ -21,8 +21,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/source-quality-tools
-          sudo apt-get update
-          sudo apt-get install -y cppcheck shellcheck python3-pyflakes
+          # Use the same candidate Ubuntu archive snapshot as the Poppler lock.
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z update
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z install -y cppcheck shellcheck python3-pyflakes
           bash tools/record-host-packages.sh build/source-quality-tools/host-packages
           npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
           cp "$RUNNER_TEMP/zarc-quality/package-lock.json" build/source-quality-tools/
