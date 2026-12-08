@@ -92,6 +92,17 @@ class ImplementationAssessmentTests(unittest.TestCase):
             self.assertEqual(result["REQ-0"]["disposition"], "STALE_REVIEW")
             self.assertTrue(result["REQ-0"]["stale_reasons"])
 
+    def test_stale_report_identifies_changed_and_missing_files(self):
+        register, execution, reviews, blobs = fixture()
+        blobs["source.py"] = "d" * 40
+        del blobs["test.py"]
+        row = assess(register, execution, reviews, blobs)["rows"][0]
+        self.assertEqual(row["review_status"], "STALE")
+        self.assertEqual(row["changed_reviewed_files"], [
+            {"path": "source.py", "reviewed_blob": "c" * 40, "current_blob": "d" * 40},
+            {"path": "test.py", "reviewed_blob": "c" * 40, "current_blob": None},
+        ])
+
     def test_changed_allocation_is_stale(self):
         for field, value in (("component", "CMP-002"), ("interfaces", ["INT-002"]),
                              ("scope", "P"), ("gate", "G2"), ("adrs", ["ADR-0002"]),

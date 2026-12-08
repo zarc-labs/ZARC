@@ -7904,8 +7904,8 @@
       "requirement": "For each supported release, ZARC shall review coding-standard applicability, static analysis findings, compiler diagnostics and deviations.",
       "acceptance_criteria": "Approved C coding rules and deviation register reconcile with actual analysis results and build flags.",
       "disposition": "PARTIAL",
-      "finding": "Inspected the revision-bound source-quality tool, its unit tests, documented review procedure and requirements workflow. Tracked-file inventory, UTF-8/line checks, bounded analyzer commands with retained logs, language-specific MISRA attestation declarations and rejection of missing or stale review records provide candidate coverage. The workflow invokes screening and preserves tool versions and logs. It does not require full review attestations in ordinary development CI. Approved coding rule applicability and deviations, target build-specific compiler diagnostics and configuration reconciliation, actual exact-revision execution, and independent release review remain open; no acceptance or MISRA compliance inferred.",
-      "review_method": "AI-assisted revision-bound source, test, design and workflow inspection; no execution or independent review verified",
+      "finding": "Inspected the revision-bound source-quality tool, its unit tests, documented review procedure and requirements workflow. Tracked-file inventory, UTF-8/line checks, bounded analyzer commands with retained logs, language-specific MISRA attestation declarations and rejection of missing or stale review records provide candidate coverage. The workflow invokes screening and preserves tool versions and logs. It does not require full review attestations in ordinary development CI. Approved coding rule applicability and deviations, target build-specific compiler diagnostics and configuration reconciliation, actual exact-revision execution, and independent release review remain open; no acceptance or MISRA compliance inferred. Scoped changed-input inspection at 01f1c2353689e1c733fb5ed897aaf63cf33d4801: source-quality screening now requires at least one actual PASS and rejects all-NOT-APPLICABLE analyzer inventories. The regression test test_no_applicable_analyzer_does_not_pass_screening exercises a notes-only fixture and checks the failed exit and report. The design addition specifies per-file review batches and build-context evidence without changing the prior acceptance limits. All other previously pinned inputs remain unchanged at this review base. No execution, approved deviation register, independent review or release acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, test, design and workflow inspection; no execution or independent review verified; scoped exact-blob source delta, review procedure and regression assertion inspection at 01f1c2353689e1c733fb5ed897aaf63cf33d4801",
       "reviewed_base": "656a3f0f39f1a9b1757d7a3310f9134ef4d3bde3",
       "candidate_link": {
         "requirement_id": "ZARC-VER-010",
@@ -7930,10 +7930,11 @@
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
-        "docs/design/source-quality-verification.md": "056e155f978d23c22091c293e4df5f612b72fc02",
-        "tools/source_quality.py": "52ae4af296fb1ec5066653c9dd4a7dcae641d66c",
+        "docs/design/source-quality-verification.md": "9f520d89718d646bb684a57d3f0012b50ef59c49",
+        "tools/source_quality.py": "6e7ab520e89da309ffd7a7888488a232c8bfe5d3",
         "tests/test_source_quality.py": "1451705ae294b2abd60694998724f304ef62db56",
-        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "tests/test_quality_gate_cli.py": "99dcfba6967509c5cf4b5950d93612ad9b7942ed"
       },
       "reviewed_allocation": {
         "kind": "requirement",

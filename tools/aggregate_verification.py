@@ -76,6 +76,11 @@ def aggregate(commit, runs):
             "workflows": rows, "acceptance": "NOT RUN"}
 
 
+def unresolved_workflows(result):
+    return [row["name"] + ": " + row["state"] for row in result["workflows"]
+            if row["state"] != "PASS"]
+
+
 def fetch_runs(repo, commit, token):
     params = urlencode({"head_sha": commit, "event": "push", "branch": "main", "per_page": 100})
     request = Request(f"https://api.github.com/repos/{repo}/actions/runs?{params}",
@@ -107,6 +112,8 @@ def main():
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(result["verdict"], {state: sum(row["state"] == state for row in result["workflows"])
                                   for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")}, flush=True)
+        for detail in unresolved_workflows(result):
+            print(detail, flush=True)
         if result["terminal"] or time.monotonic() >= deadline:
             return 0 if result["verdict"] == "PASS" else 1
         time.sleep(60)

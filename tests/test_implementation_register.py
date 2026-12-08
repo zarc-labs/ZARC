@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids
+from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids, explicit_mapping_summary
 
 
 class ImplementationTraceTests(unittest.TestCase):
@@ -19,6 +19,21 @@ class ImplementationTraceTests(unittest.TestCase):
         clause = next(row for row in trace["rows"] if row["trace_state"] == "NOT ASSESSED" and row["parent_id"])
         self.assertEqual(clause["unit_test_ids"], [])
         self.assertTrue(all(row["acceptance"] == "NOT RUN" for row in trace["rows"]))
+
+    def test_explicit_mapping_is_not_inferred_from_candidate_reference(self):
+        rows = [{"id": "REQ-A", "candidate": {"paths": ["example.py"]}},
+                {"id": "REQ-B", "candidate": {"additional_links": {"requirement_id": "REQ-B"}}},
+                {"id": "REQ-C", "candidate": None}]
+        self.assertEqual(explicit_mapping_summary(rows),
+                         {"mapped": 1, "unmapped": 2, "unmapped_ids": ["REQ-A", "REQ-C"],
+                          "acceptance": "NOT RUN"})
+
+    def test_explicit_mapping_summary_covers_register(self):
+        register = make(ROOT)
+        summary = register["explicit_candidate_mapping"]
+        self.assertEqual(summary["mapped"] + summary["unmapped"], len(register["rows"]))
+        self.assertEqual(summary["unmapped"], len(summary["unmapped_ids"]))
+        self.assertEqual(summary["acceptance"], "NOT RUN")
 
     def test_stale_unit_test_selector_is_rejected(self):
         with tempfile.TemporaryDirectory() as output:

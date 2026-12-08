@@ -88,6 +88,10 @@ Approved requirements baselines are versioned (e.g., 5.0.0). The active terminol
 - Records artifact SHA-256 hashes
 - Remains immutable after publication
 
+Before publishing an approved requirements revision, the accountable signer must verify the controlled manifest and publication digests, record the authorized decision and exact scope, and sign the canonical decision bytes using the process in the requirements register. The separately trusted signer configuration must establish authority for that revision. Run the approval-required verifier and required exact-commit CI before publishing a new immutable tag. Record the new commit and tag; never move a historical tag.
+
+The maintainer's recorded direction to proceed with engineering work is not the formal requirements signature, independent architecture verdict, or product acceptance. A missing signature or failed approval-required check blocks publication of an approved requirements revision. Do not generate or commit a private key, invent a signature, or reuse an earlier signature for changed decision bytes.
+
 ### Software Releases
 
 The Python software package follows semantic versioning:
