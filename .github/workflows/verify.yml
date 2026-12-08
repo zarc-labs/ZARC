@@ -155,6 +155,7 @@ jobs:
           python -m engineering.pipeline.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
           python -m tools.source_discovery_inventory --out build/coverage/source-discovery-inventory.json
           python -m tools.report_python_dependency_cycles --out build/coverage/python-dependency-cycles.json
+          python -m tools.report_native_dependency_cycles --out build/coverage/native-dependency-cycles.json
           python -m engineering.pipeline.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
