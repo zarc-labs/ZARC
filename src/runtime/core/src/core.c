@@ -151,8 +151,10 @@ enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service 
     if (rt->admitted) return ZARC_CONFLICT;
     if (!s || !n || n>ZARC_MAX_SERVICES) return ZARC_INVALID;
     uint16_t claims=0,done=0,mask=(uint16_t)((1u<<n)-1u);
+    const uint32_t resource_mask=(UINT32_C(1)<<ZARC_MAX_RESOURCES)-UINT32_C(1);
     for (size_t i=0;i<n;i++) {
         if ((s[i].dependencies&~mask) || (s[i].dependencies&(1u<<i))) return ZARC_INVALID;
+        if (((uint32_t)s[i].resources & ~resource_mask) != 0u) return ZARC_INVALID;
         if (claims&s[i].resources) return ZARC_CONFLICT;
         claims|=s[i].resources;
     }
