@@ -7,7 +7,8 @@ application is retained. Front/body use CAN FD segment 1; rear/power use segment
 2. Each edge switch sends bounded typed local events through the ZARC runtime
 and native CAN driver. Each zone checks the peer contract and sequence, dispatches
 through the native runtime, and drives its physical GPIO/PWM aliases. The two
-zones independently report telemetry over native Ethernet/UDP to an ARM64 Linux
+zones exchange read-only observations over native Ethernet/UDP, processing peer
+observations through a separate native runtime, and independently report telemetry to an ARM64 Linux
 guest. The HPC runs the same native runtime library with two independently
 composed observation services and acknowledges accepted telemetry; ACKs do not
 provide actuator authority. This is a private P01 transport contract, not a
@@ -25,7 +26,7 @@ From the pinned West workspace, run bash simulation/renode/build-p01-network.sh
 using its absolute repository path. From the repository root run
 renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot.
 This executes separate two-node and four-node tests, including independent
-GPIO state checks. For the HPC, provision the pinned Buildroot checkout
+GPIO state checks and bidirectional zone telemetry over the virtual Ethernet switch. For the HPC, provision the pinned Buildroot checkout
 (3815d578c5759fa824322ea3d95ad51b55ab888e), ARM64 cross compiler, QEMU,
 and Linux TAP privileges on a disposable runner. Run
 bash simulation/renode/build-p01-hpc.sh /path/to/buildroot and

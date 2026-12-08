@@ -27,7 +27,12 @@ static const struct gpio_dt_spec led=GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct pwm_dt_spec pwm=PWM_DT_SPEC_GET(DT_ALIAS(pwm_led0));
 CAN_MSGQ_DEFINE(rx, 16);
 static int sock=-1;
-static struct sockaddr_in hpc;
+static struct sockaddr_in hpc, peer;
+static struct zarc_native_app peer_runtime;
+static struct zarc_native_queue peer_queue;
+static struct zarc_native_transition_report peer_transitions;
+static uint32_t peer_received, peer_generation;
+static int peer_value=-1;
 static uint32_t received, state_start, acknowledged;
 static int current=-1, ack_value=-1;
 #else
@@ -112,13 +117,56 @@ static int publish(int value)
         runtime.delivered==generation && zarc_native_ready(&runtime)?0:-1;
 }
 #if P01_ROLE <= 2
+static int peer_broker(void *p,uint8_t resource,uint32_t value)
+{
+    (void)p;
+    if (resource!=OUTPUT||value>1) return -1;
+    peer_value=(int)value; return 0;
+}
+static int peer_event(void *p,const struct zarc_native_observation *o)
+{
+    (void)p;
+    return (o->value==0||o->value==1)&&
+        zarc_native_access(&peer_runtime,SINK,OUTPUT,(uint32_t)o->value)==ZARC_OK?0:-1;
+}
+static int peer_setup(void)
+{
+    const struct zarc_native_descriptor s={
+        .id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="remote",
+        .resources=1u<<INPUT,.mandatory=true,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=no_event
+    };
+    const struct zarc_native_descriptor d={
+        .id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="observer",
+        .resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
+        .start=idle,.stop=idle,.pause=idle,.resume=idle,.event=peer_event
+    };
+    return zarc_native_init(&peer_runtime,2,3,NULL,clock_ms,peer_broker)==ZARC_OK&&
+        zarc_native_register(&peer_runtime,&d)==ZARC_OK&&zarc_native_register(&peer_runtime,&s)==ZARC_OK&&
+        zarc_native_route_add(&peer_runtime,SOURCE,SINK,INPUT)==ZARC_OK&&zarc_native_compose(&peer_runtime)==ZARC_OK&&
+        zarc_native_queue_init(&peer_queue,&peer_runtime,4,4,&policy,&peer_transitions)==ZARC_OK&&
+        zarc_native_start_checked(&peer_runtime,&policy,&peer_transitions)==ZARC_OK&&
+        zarc_native_ready(&peer_runtime)?0:-1;
+}
+static int peer_publish(uint8_t value)
+{
+    if (peer_generation==UINT32_MAX) return -1;
+    struct zarc_native_observation o={.version=1,.epoch=peer_runtime.epoch,
+        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,.quality=1,.producer="remote"};
+    uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
+    return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
+        zarc_native_enqueue(&peer_queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&
+        zarc_native_run_next(&peer_queue)==ZARC_OK&&
+        peer_runtime.delivered==peer_generation&&peer_value==value?0:-1;
+}
 static int network_start(void)
 {
     sock=zsock_socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
     if (sock<0) return -1;
     struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
     hpc.sin_family=AF_INET; hpc.sin_port=htons(P01_PORT);
-    if (zsock_inet_pton(AF_INET,"192.0.2.10",&hpc.sin_addr)!=1 ||
+    peer.sin_family=AF_INET; peer.sin_port=htons(P01_PORT);
+    if (peer_setup() || zsock_inet_pton(AF_INET,P01_ROLE==1?"192.0.2.12":"192.0.2.11",&peer.sin_addr)!=1 ||
+        zsock_inet_pton(AF_INET,"192.0.2.10",&hpc.sin_addr)!=1 ||
         zsock_bind(sock,(struct sockaddr *)&local,sizeof local)<0) return -1;
     return 0;
 }
@@ -128,16 +176,26 @@ static void telemetry(uint32_t seq,uint8_t value)
     p01_encode(p,P01_ROLE,seq,value);
     /* Best effort; no HPC response is needed for the local function. */
     (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc);
+    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&peer,sizeof peer);
 }
-static void observe_ack(void)
+static int observe_network(void)
 {
     for (unsigned i=0;i<4;i++) {
         uint8_t p[P01_SIZE+1],v; uint32_t seq;
         struct sockaddr_in from={0}; socklen_t len=sizeof from;
         int n=zsock_recvfrom(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&from,&len);
-        if (n<0) return;
-        if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port||
-            from.sin_addr.s_addr!=hpc.sin_addr.s_addr||
+        if (n<0) return 0;
+        if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port) continue;
+        if (from.sin_addr.s_addr==peer.sin_addr.s_addr) {
+            if (!p01_decode(p,(size_t)n,P01_ROLE==1?P01_REAR:P01_FRONT,&seq,&v)||seq<=peer_received) continue;
+            int old=peer_value;
+            if (peer_publish(v)) return -1;
+            peer_received=seq;
+            if (old!=v) printk("ZARC-P01-NET %s PEER %u seq=%u delivered=%u\n",
+                names[P01_ROLE],v,(unsigned)seq,(unsigned)peer_runtime.delivered);
+            continue;
+        }
+        if (from.sin_addr.s_addr!=hpc.sin_addr.s_addr||
             !p01_decode(p,(size_t)n,P01_ROLE,&seq,&v)||seq<=acknowledged||
             seq<state_start||seq>received||v!=current) continue;
         acknowledged=seq;
@@ -146,6 +204,7 @@ static void observe_ack(void)
             printk("ZARC-P01-NET %s HPC ACK %u seq=%u\n",names[P01_ROLE],v,(unsigned)seq);
         }
     }
+    return 0;
 }
 #endif
 int main(void)
@@ -193,7 +252,8 @@ int main(void)
             }
             telemetry(seq,v);
         }
-        observe_ack();
+        reason="peer-observation";
+        if (observe_network()) goto fail;
     }
 #else
     int prior=-1;
@@ -222,6 +282,10 @@ fail:
     }
 #if P01_ROLE <= 2
     if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)) (void)output(0);
+    if (peer_runtime.running) {
+        zarc_native_queue_cancel(&peer_queue);
+        (void)zarc_native_stop_checked(&peer_runtime,&policy,&peer_transitions);
+    }
     if (sock>=0) (void)zsock_close(sock);
 #endif
     printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);

@@ -33,6 +33,9 @@ Create Pair
 Check Ack
     [Arguments]    ${zone}    ${uart}    ${value}
     Wait For Line On Uart    ZARC-P01-NET ${zone} HPC ACK ${value} seq=[0-9]+    testerId=${uart}    treatAsRegex=true    timeout=60
+Check Peer
+    [Arguments]    ${zone}    ${uart}    ${value}
+    Wait For Line On Uart    ZARC-P01-NET ${zone} PEER ${value} seq=[0-9]+ delivered=[0-9]+    testerId=${uart}    treatAsRegex=true    timeout=60
 Set Switch
     [Arguments]    ${zone}    ${edge}    ${uart}    ${led}    ${value}    ${hpc}
     Execute Command    mach set "${edge}"
@@ -65,12 +68,16 @@ Run Four
         Check Ack    rear    ${rear}    0
     END
     Set Switch    front    body    ${front}    ${fled}    1    ${hpc}
+    Check Peer    rear    ${rear}    1
     Assert LED State    false    testerId=${rled}
     Set Switch    rear    power    ${rear}    ${rled}    1    ${hpc}
+    Check Peer    front    ${front}    1
     Assert LED State    true    testerId=${fled}
     Set Switch    front    body    ${front}    ${fled}    0    ${hpc}
+    Check Peer    rear    ${rear}    0
     Assert LED State    true    testerId=${rled}
     Set Switch    rear    power    ${rear}    ${rled}    0    ${hpc}
+    Check Peer    front    ${front}    0
     Assert LED State    false    testerId=${fled}
 *** Test Cases ***
 Two Actual Runtime Applications Communicate Over CAN FD

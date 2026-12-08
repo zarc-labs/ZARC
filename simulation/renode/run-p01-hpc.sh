@@ -45,6 +45,9 @@ done
 grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/hpc-uart.log"
 renode-test --results-dir build/p01-hpc-results --include hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/renode-console.log"
 kill -0 "$qpid"
+kill "$qpid"
+wait "$qpid" || true
+qpid=""
 python3 simulation/renode/verify-p01-hpc.py "$e/hpc-uart.log"
 sha256sum -c build/p01-network-evidence/artifacts.sha256
 sha256sum -c "$e/artifacts.sha256"
