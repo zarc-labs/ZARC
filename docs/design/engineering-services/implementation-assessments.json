@@ -3056,6 +3056,691 @@
         "verification_strategy": "Simulation"
       },
       "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-008",
+      "requirement": "ZARC shall measure periodic releases and deadlines against a monotonic clock with defined counter-wrap behavior.",
+      "acceptance_criteria": "Test release drift, late cycles, time-base wrap and wall-clock adjustment. No unapproved duplicate release or deadline reset; late-cycle disposition matches policy.",
+      "disposition": "PARTIAL",
+      "finding": "The portable periodic monitor extends a 32-bit monotonic tick by unsigned delta into elapsed 64-bit time, refuses ambiguous half-range and overflow, derives due time from nominal period rather than delayed completion, latches missed-release and deadline faults until a higher epoch. Tests exercise wrap, early/duplicate begin, exact slack boundary, late cycle, backward tick and ambiguous half-range. Linked code takes caller-supplied ticks; actual clock binding, wall-clock-adjustment experiment, approved target allocations and independent timing evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-008",
+        "design": "docs/design/engineering-services/rt-008-periodic.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/periodic_supervision.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_periodic_supervision.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Wrap-aware monotonic tick, nominal release and late-cycle checks; target timing allocation and wall-clock independence evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.completed == 1 && a.due == 20 && a.elapsed == 15)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.completed == 1 && a.due == 20 && a.elapsed == 15)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.deadline_fault && a.completed == 1)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.deadline_fault && a.completed == 1)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-008-periodic.md": "41cd2f7b4e2b6e3eca6f23caa6896f5014cd4835",
+        "src/runtime/core/include/zarc/periodic_supervision.h": "55f9a707864d66f544bb79699929c12a32c9b010",
+        "src/runtime/core/tests/test_periodic_supervision.h": "575791f5fd2fcbf6b1a7b6dd7270f6f941556eb1",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-015",
+      "requirement": "ZARC shall distinguish liveness, deadline and logical supervision in health reporting.",
+      "acceptance_criteria": "Missing or invalid required progress produces defined degraded report.",
+      "disposition": "PARTIAL",
+      "finding": "The periodic monitor separately latches liveness when activation misses slack, deadline when the nominal deadline passes and logical failure when work reports false; clock and counter faults have separate flags. Tests distinguish missed activation, active overrun, logical failure and fault-mask notification. The selected monitor is not a complete profile-wide health-reporting inventory, and degraded-state integration and independent native verification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-015",
+        "design": "docs/design/engineering-services/rt-015-periodic.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/periodic_supervision.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_periodic_supervision.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Separate logical, liveness and deadline fault flags in a serialized periodic owner; full runtime health reporting integration remains open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.liveness_fault && !a.deadline_fault && !a.logical_fault)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.liveness_fault && !a.deadline_fault && !a.logical_fault)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(!a.liveness_fault && a.deadline_fault)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(!a.liveness_fault && a.deadline_fault)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-015-periodic.md": "c8a5966761b51e0e51f6ab4aacc09cab72e77785",
+        "src/runtime/core/include/zarc/periodic_supervision.h": "55f9a707864d66f544bb79699929c12a32c9b010",
+        "src/runtime/core/tests/test_periodic_supervision.h": "575791f5fd2fcbf6b1a7b6dd7270f6f941556eb1",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-016",
+      "requirement": "ZARC shall service each internal and external watchdog according to approved progress rules and designated ownership.",
+      "acceptance_criteria": "Loss of required progress produces allocated reaction; independent supervision where required; no unconditional feed.",
+      "disposition": "PARTIAL",
+      "finding": "The watchdog permission helper validates bounded distinct required contexts, checks each monitor for current health and fresh completion since the previous feed permission, and consumes progress only after all qualify. Tests cover no progress, one of two progressing, both progressing, repeated feed refusal and missed activation. No watchdog device feed or physical reaction is implemented by the linked helper; designated hardware owners, independence and approved reaction bounds remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-016",
+        "design": "docs/design/engineering-services/rt-016-periodic.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/periodic_supervision.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_periodic_supervision.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Fresh-progress gate for two required contexts; actual watchdog service, allocation and independent reaction evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 11) == ZARC_UNAVAILABLE && a.fed == 0)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 11) == ZARC_UNAVAILABLE && a.fed == 0)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_OK)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_OK)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_UNAVAILABLE)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_UNAVAILABLE)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-016-periodic.md": "edddd7c85202162860dafeca232979ae2ca905c9",
+        "src/runtime/core/include/zarc/periodic_supervision.h": "55f9a707864d66f544bb79699929c12a32c9b010",
+        "src/runtime/core/tests/test_periodic_supervision.h": "575791f5fd2fcbf6b1a7b6dd7270f6f941556eb1",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-034",
+      "requirement": "ZARC shall define a deadline-miss response and supervision strategy for every allocated time-critical execution context; where the approved independence allocation requires it, supervision shall not depend solely on the supervised context's own execution.",
+      "acceptance_criteria": "Trace every time-critical context in ZARC-RT-002 to its specified reaction; controlled late-release and overrun fixtures demonstrate detection and allocated response within its approved bound. If no context is time-critical, document the allocation and rationale; physical timing evidence is required for physical claims. For allocated independent supervision, a benign missed-activation fixture verifies detection and response when the supervised context does not execute. Evidence distinguishes logical simulation from applicable physical timing.",
+      "disposition": "PARTIAL",
+      "finding": "The supervisor function independently callable by an external owner polls the monitor and invokes a bounded reaction callback once per epoch with the latched fault mask. Tests exercise missing activation without task begin, active deadline overrun, clock, logical and counter faults, and no repeated notification within an epoch. Design describes an additional virtual timer fixture, not verified here. Actual every-context allocation, native independent scheduling proof and physical response latency/reaction qualification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-034",
+        "design": "docs/design/engineering-services/rt-034-periodic.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/periodic_supervision.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_periodic_supervision.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Logical independent polling and one reaction notification per epoch for missed activation and overrun; native scheduling independence and approved reaction bounds remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
+            "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-034-periodic.md": "d0b95f2fcf478c87a4217d8beccbf1c725614449",
+        "src/runtime/core/include/zarc/periodic_supervision.h": "55f9a707864d66f544bb79699929c12a32c9b010",
+        "src/runtime/core/tests/test_periodic_supervision.h": "575791f5fd2fcbf6b1a7b6dd7270f6f941556eb1",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-017",
+      "requirement": "ZARC shall preserve critical event occurrence counts independently of work-submission behavior.",
+      "acceptance_criteria": "Repeated events accounted for or explicit overflow reported; no lost required item.",
+      "disposition": "PARTIAL",
+      "finding": "The occurrence counter records every declared occurrence independently of notification, uses a saturating 32-bit pending count and latched overflow, refuses extraction when exact count is unknown, and consumes only the returned known count. Tests cover repeated occurrences, partial drain, maximum count, overflow and independent counter. Actual producer and work-submission binding, native concurrent synchronization, full critical event inventory and approved overflow recovery remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-017",
+        "design": "docs/design/engineering-services/native-occurrence-and-grouped-signals.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/event_count.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_event_count.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Bounded single-owner occurrence accounting with explicit overflow; integration with work submission, native synchronization and inventory remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_take(&c, 100, &n) == ZARC_OK && n == 75)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_take(&c, 100, &n) == ZARC_OK && n == 75)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_record(&c, 1) == ZARC_FULL && c.overflow)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_record(&c, 1) == ZARC_FULL && c.overflow)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_take(&c, 1, &n) == ZARC_UNKNOWN && n == 75)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_event_count.h",
+            "selector": "CHECK(zarc_event_count_take(&c, 1, &n) == ZARC_UNKNOWN && n == 75)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-occurrence-and-grouped-signals.md": "c93770bc58b64868889f3390e6f72b4ee7208421",
+        "src/runtime/core/include/zarc/event_count.h": "52cb88ab64e1b8cfd657c1e3741be7f091d79fc0",
+        "src/runtime/core/tests/test_event_count.h": "278daf8975f1ec2d53f4ca22e9a8c66f03f31a56",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-004",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-CON-028",
+      "requirement": "A selected grouped-signal contract shall publish a coherent generation containing all mandatory group members or explicitly mark the group incomplete.",
+      "acceptance_criteria": "Boundary fixtures cover concurrent producer updates, missing member, old generation and complete group; consumers never accept a mixed generation as valid.",
+      "disposition": "PARTIAL",
+      "finding": "The bounded group stages up to 16 required member bits under one increasing epoch/generation, rejects stale generation, unallocated member and conflicting duplicate, and seals publication with complete flag and received mask. Newer generation discards incomplete staging; missing values are not valid. Tests cover interrupted generation, incomplete/sealed group, complete group and epoch transition. Actual concurrent producer serialization, selected consumer contract and native interoperation remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-028",
+        "design": "docs/design/engineering-services/native-occurrence-and-grouped-signals.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/grouped_signals.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_grouped_signals.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Serialized bounded group staging, explicit incomplete publication and rejection of old generation; concurrent native producer synchronization remains open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(!out.complete && out.received == 1 && out.values[0] == INT32_MIN)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(!out.complete && out.received == 1 && out.values[0] == INT32_MIN)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(zarc_group_put(&g, 1, 2, 0, 5) == ZARC_UNAVAILABLE)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(zarc_group_put(&g, 1, 2, 0, 5) == ZARC_UNAVAILABLE)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(out.complete && out.generation == 3 && out.received == 0x8003u)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_grouped_signals.h",
+            "selector": "CHECK(out.complete && out.generation == 3 && out.received == 0x8003u)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/native-occurrence-and-grouped-signals.md": "c93770bc58b64868889f3390e6f72b4ee7208421",
+        "src/runtime/core/include/zarc/grouped_signals.h": "0e8e5c7fc05001006271dd2d043de8eba239d9f1",
+        "src/runtime/core/tests/test_grouped_signals.h": "c75107d43e49cc8770a0bdbe1cf6a4906d747db2",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-025",
+      "requirement": "ZARC shall specify numerical precision, overflow, rounding and floating-point context assumptions for portable algorithms.",
+      "acceptance_criteria": "Golden boundary vectors pass on selected compiler and CPU configurations.",
+      "disposition": "PARTIAL",
+      "finding": "The selected scaling helper uses signed 32-bit operands, exact 64-bit product, positive denominator and nearest rounding with ties away from zero; out-of-range or invalid input leaves destination unchanged. Tests cover signed limits, tie cases, sign combinations, overflow, zero/negative divisor and null output. No floating-point dependency for this helper; complete algorithm and floating-point-context inventory plus approved compiler/CPU matrix execution remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-025",
+        "design": "docs/design/engineering-services/rt-025-numeric.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/numeric.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_numeric.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Integer scaling with defined rounding, invalid denominator and overflow refusal; full selected numeric and floating-point context evidence remains open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(-1, 1, 2, &out) == ZARC_OK && out == -1)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(-1, 1, 2, &out) == ZARC_OK && out == -1)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(INT32_MAX, 2, 1, &out) == ZARC_FULL && out == INT32_MIN)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(INT32_MAX, 2, 1, &out) == ZARC_FULL && out == INT32_MIN)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(7, 1, 0, &out) == ZARC_INVALID && out == INT32_MIN)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_numeric.h",
+            "selector": "CHECK(zarc_scale_i32(7, 1, 0, &out) == ZARC_INVALID && out == INT32_MIN)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-025-numeric.md": "daa14f975a327a9d65153df0481cbc30f37a4a39",
+        "src/runtime/core/include/zarc/numeric.h": "565391fc73bc3bd0a3f4ab2990656dc27490baaa",
+        "src/runtime/core/tests/test_numeric.h": "7bc6b574bd25c09ec0411fef3484c610bb1c50ba",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-004",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-RT-020",
+      "requirement": "ZARC shall keep work buffers valid until completion or synchronized cancellation.",
+      "acceptance_criteria": "Ownership fixtures cover pending and canceled work; no premature reuse.",
+      "disposition": "PARTIAL",
+      "finding": "The four-slot 64-byte pool gives nonwrapping generation tickets; submission changes reserved to pending; pending cancellation keeps storage until acknowledged after native access cessation. Tests check exhaustion, cancellation retaining bytes, stale acknowledgement rejection, zeroed reuse and generation exhaustion. The single serialized helper does not establish synchronized access cessation itself. Native async executor, ownership enforcement and all buffer paths remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-020",
+        "design": "docs/design/engineering-services/rt-020-work-buffer.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/work_buffer.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_work_buffer.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Fixed four-slot work buffer preserves submitted/cancel-pending storage until acknowledged and uses generation tickets to reject stale completion; native asynchronous executor, synchronized cancellation and allocated workload integration remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL && ptr == NULL)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL && ptr == NULL)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
+            "scope": "Candidate regression assertion (host); not an acceptance claim."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
+            "scope": "Candidate regression assertion (native); not an acceptance claim."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-020-work-buffer.md": "00ba090d21306323dfe2a78e613446737f01ca03",
+        "src/runtime/core/include/zarc/work_buffer.h": "c5689e098faf1f2f76936435da4f5385903025a5",
+        "src/runtime/core/tests/test_work_buffer.h": "2d0bc139f4799039b0fa0fc63ef66b106344d424",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-004",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-SVC-012",
+      "requirement": "Cancellation semantics shall distinguish request cancellation from the independently observed physical effect.",
+      "acceptance_criteria": "In-flight cancellation does not fabricate reversed/completed state.",
+      "disposition": "PARTIAL",
+      "finding": "The work-buffer outcome API distinguishes cancellation request from terminal executor completed/cancelled/unknown outcome; a cancellation request does not release pending storage, and completion after a cancellation request remains explicitly completed. Tests cover cancellation without request refusal, completion racing a cancel, stale ticket, unknown outcome and invalid outcome leaving caller record unchanged. No physical effect is inferred; selected executor authority, actual access cessation and independent observed-effect fixtures remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-012",
+        "design": "docs/design/engineering-services/svc-012-cancellation-outcome.md",
+        "source_paths": [
+          "src/runtime/core/include/zarc/work_buffer.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_work_buffer.h"
+        ],
+        "workflow": ".github/workflows/verify-native-core.yml",
+        "scope": "Serialized executor terminal outcome distinguished from cancellation request and physical effect; native executor authority and independent effect observation remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(result.outcome == ZARC_WORK_COMPLETED && result.cancellation_requested);",
+            "scope": "Completion can follow a cancellation request."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(result.outcome == ZARC_WORK_CANCELLED && result.cancellation_requested);",
+            "scope": "Explicit executor cancellation outcome."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(result.outcome == ZARC_WORK_COMPLETED && result.cancellation_requested);",
+            "scope": "Completion can follow a cancellation request."
+          },
+          {
+            "job": "native",
+            "test_path": "src/runtime/core/tests/test_work_buffer.h",
+            "selector": "CHECK(result.outcome == ZARC_WORK_CANCELLED && result.cancellation_requested);",
+            "scope": "Explicit executor cancellation outcome."
+          }
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/svc-012-cancellation-outcome.md": "6e3eb450b241b6d7659ec731a4a142fdcb5e56cb",
+        "src/runtime/core/include/zarc/work_buffer.h": "c5689e098faf1f2f76936435da4f5385903025a5",
+        "src/runtime/core/tests/test_work_buffer.h": "2d0bc139f4799039b0fa0fc63ef66b106344d424",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
     }
   ]
 }
