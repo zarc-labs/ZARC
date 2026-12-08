@@ -97,6 +97,7 @@ jobs:
           python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: -r tools/platform-verification-requirements.txt --report build/coverage/platform-install.json
           python -m pip --isolated install --index-url https://download.pytorch.org/whl/cpu --disable-pip-version-check --only-binary=:all: 'torch==2.10.0+cpu' --report build/coverage/torch-install.json
           python -m pip check
+          python -m tools.check_python_advisories --out build/coverage/python-advisories.json
           python - <<'PY'
           from importlib.metadata import version
           import torch
