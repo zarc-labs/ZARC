@@ -19,6 +19,8 @@ Each main push triggers the applicable development verification workflows. Pull 
 
 A failed or incomplete aggregate is a failed job and investigation record. The Quality owner links the result to [verification tracking](https://github.com/zarc-labs/ZARC/issues/391) or a corrective issue and records affected scope, root cause, correction or rerun and exact-revision evidence before a readiness claim. Never promote another revision's result. Development checks do not establish independent or physical acceptance.
 
+The expected main inventory includes the priority host and virtual regression batch and the selected isolated native CANopen, CAN XL, FlexRay SIL Kit, ISOBUS, ISO-TP, J1939 and TAPRIO workflows. Their existing targeted pull-request triggers are retained. The aggregate requires their actual exact-main push results; enabling a trigger does not establish a successful run or full protocol conformance.
+
 ## Evidence boundaries
 
 H0 evidence is synthetic. Host, native virtual and simulated results apply only to their exact declared configurations and cannot replace physical correlation, timing, safety/security qualification or independent H1 handoff. Preserve original failures, limitations, and acceptance records in their source revision, Actions artifacts and issue history. The active document deliberately does not duplicate dated development checkpoints or list old pull request merge sequences.
