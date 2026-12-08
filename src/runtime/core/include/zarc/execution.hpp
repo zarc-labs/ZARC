@@ -68,6 +68,21 @@ struct ProviderStats {
     std::size_t last_queue_depth{};
     std::uint64_t max_callback_ns{};
 };
+// Latest completed callback, including the receive message identity. Non-receive
+// callbacks have zero source and sequence; zero budget is not assessed.
+struct CallbackSample {
+    std::uint64_t epoch{}, logical_time{}, release_ns{}, complete_ns{}, budget_ns{}, sequence{};
+    std::uint32_t provider{}, source{};
+    std::size_t queued{};
+    CallbackKind kind{CallbackKind::none};
+    bool callback_ok{}, deadline_met{};
+};
+// Previous completed epoch, plus lifetime lifecycle-discard count. Explicit
+// per-message cancellations are counted separately in lifetime QueueEvidence.
+struct QueueMetrics {
+    std::uint64_t previous_epoch{}, discarded_entries{};
+    std::size_t queued{}, high_water{}, previous_queued{}, previous_high_water{};
+};
 // Lifetime grant-level disposition, separate from individual handler results.
 // A partially failed grant cannot certify earlier handler acknowledgments as
 // committed. Work never dispatched is cancelled only on explicit removal.
@@ -104,6 +119,9 @@ class Execution final {
     std::array<Message, max_messages> queue_{};
     Health health_{};
     std::size_t lifetime_high_water_{};
+    CallbackSample last_callback_{};
+    QueueMetrics queue_metrics_{};
+    std::size_t epoch_discarded_{};
     std::uint64_t active_budget_ns_{};
     const std::chrono::steady_clock::time_point created_=std::chrono::steady_clock::now();
     std::chrono::steady_clock::time_point callback_started_{};
@@ -156,7 +174,8 @@ class Execution final {
         return true;
     }
     template<class F> bool invoke(std::unique_lock<std::mutex>& lock, Slot& slot, CallbackKind kind,
-                                  std::uint64_t logical_time, F callback, bool* completed=nullptr) {
+                                  std::uint64_t logical_time, F callback, bool* completed=nullptr,
+                                  std::uint32_t source=0, std::uint64_t sequence=0) {
         active_budget_ns_=slot.callback_budget_ns;
         callback_started_=std::chrono::steady_clock::now();
         health_.callback_active=true;
@@ -180,6 +199,9 @@ class Execution final {
         stats.last_logical_time=logical_time; stats.last_epoch=health_.epoch; stats.last_kind=kind;
         stats.last_callback_ok=ok; stats.last_overdue=overdue;
         stats.last_budget_ns=active_budget_ns_; stats.last_queue_depth=queue_depth;
+        last_callback_={health_.epoch,logical_time,stats.last_begin_ns,stats.last_end_ns,
+            active_budget_ns_,sequence,slot.id,source,queue_depth,kind,ok,
+            active_budget_ns_!=0 && !overdue};
         if (overdue) { count(health_.deadline_misses); count(stats.deadline_misses); }
         if (completed) *completed=ok;
         return ok && !overdue;
@@ -212,6 +234,8 @@ class Execution final {
     }
     void cancel_pending() noexcept {
         while (health_.queued) {
+            ++epoch_discarded_;
+            count(queue_metrics_.discarded_entries);
             count(find(queue_[0].source)->stats.cancelled);
             remove_message(0);
         }
@@ -259,6 +283,17 @@ public:
         const auto* s=find(id);
         if (!s) return reject(Result::unavailable);
         out=s->stats; return Result::ok;
+    }
+    bool last_callback(CallbackSample& out) const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (last_callback_.kind==CallbackKind::none) return false;
+        out=last_callback_; return true;
+    }
+    QueueMetrics queue_metrics() const {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto snapshot=queue_metrics_;
+        snapshot.queued=health_.queued; snapshot.high_water=health_.high_water;
+        return snapshot;
     }
     // Source 0 aggregates all registered sources. Do not expose a partially
     // classified grant while an owner callback has temporarily released the lock.
@@ -448,7 +483,7 @@ public:
                 const auto m=queue_[0];
                 auto& destination=*find(m.destination);
                 auto& source=*find(m.source);
-                const bool ok=invoke(lock,destination,CallbackKind::receive,t,[&]{return destination.p->receive(m);});
+                const bool ok=invoke(lock,destination,CallbackKind::receive,t,[&]{return destination.p->receive(m);},nullptr,m.source,m.sequence);
                 // A failed/late handler may have performed an effect: do not
                 // retain the attempted request as safe-to-replay pending work.
                 if (ok) count(source.stats.delivered); else count(source.stats.uncertain);
@@ -505,6 +540,10 @@ public:
     }
 private:
     void clear_epoch() noexcept {
+        queue_metrics_.previous_epoch=health_.epoch;
+        queue_metrics_.previous_queued=epoch_discarded_;
+        queue_metrics_.previous_high_water=health_.high_water;
+        epoch_discarded_=0;
         health_.time=0; health_.grants=0; health_.queued=0; health_.high_water=0;
         ++health_.epoch;
         for (std::size_t i=0; i<health_.providers; ++i) {

@@ -67,7 +67,9 @@ enum zarc_result zarc_admit(struct zarc_link *link,const struct zarc_request *re
     uint32_t authenticated_principal,bool authorized,uint32_t now_ms,bool *repeat);
 /* Synchronous single-owner invocation over the existing candidate contract.
  * The binding supplies the verified principal and authorization policy. The
- * return value describes admission; outcome is the actual handler result. */
+ * return value describes admission; outcome is the actual handler result.
+ * Refusal leaves the caller's output unchanged; only OK publishes a result.
+ * Handler outcome is not independent effect confirmation. */
 struct zarc_invocation_result {
     enum zarc_result outcome;
     uint32_t begin_ms, end_ms;

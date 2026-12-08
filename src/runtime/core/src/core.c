@@ -99,7 +99,6 @@ enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request
     struct zarc_invocation_result *out)
 {
     if (!v || !out) return ZARC_INVALID;
-    *out=(struct zarc_invocation_result){0};
     if (v->busy) return ZARC_CONFLICT;
     enum zarc_result result=fields(r);
     if (result!=ZARC_OK) return result;

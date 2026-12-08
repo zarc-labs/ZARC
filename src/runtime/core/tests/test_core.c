@@ -19,10 +19,10 @@ static enum zarc_result invoke_handler(void *p,const struct zarc_request *r)
 static int invoke_test(void)
 {
     struct invoke_fixture f={100,10,0,true,ZARC_UNAVAILABLE};
-    struct zarc_invocation v={0}; struct zarc_invocation_result out;
+    struct zarc_invocation v={0}; struct zarc_invocation_result out={.outcome=ZARC_FULL,.outcome_valid=true};
     struct zarc_request r={1,1,50,0,7,1,200,11};
     CHECK(zarc_invocation_open(&v,7,11,10,&f,invoke_clock,invoke_policy,invoke_handler)==ZARC_OK);
-    r.principal=12; CHECK(zarc_invoke(&v,&r,&out)==ZARC_DENIED && !f.calls); r.principal=11;
+    r.principal=12; CHECK(zarc_invoke(&v,&r,&out)==ZARC_DENIED && !f.calls && out.outcome==ZARC_FULL && out.outcome_valid); r.principal=11;
     f.allow=false; CHECK(zarc_invoke(&v,&r,&out)==ZARC_DENIED && !f.calls); f.allow=true;
     CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.outcome_valid && out.outcome==ZARC_UNAVAILABLE && !out.repeat && !out.deadline_missed && out.timing_valid && f.calls==1);
     CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && out.outcome==ZARC_UNAVAILABLE && f.calls==1);
@@ -34,7 +34,7 @@ static int invoke_test(void)
     f.now=1; CHECK(zarc_invoke(&v,&r,&out)==ZARC_UNAVAILABLE && !v.link.available);
     CHECK(zarc_invocation_open(&v,7,11,10,&f,invoke_clock,invoke_policy,invoke_handler)==ZARC_CONFLICT);
     CHECK(zarc_invocation_open(&v,8,11,10,&f,invoke_clock,invoke_policy,invoke_handler)==ZARC_OK);
-    CHECK(zarc_invoke(&v,&r,&out)==ZARC_UNAVAILABLE && !out.outcome_valid);
+    CHECK(zarc_invoke(&v,&r,&out)==ZARC_UNAVAILABLE && out.outcome_valid && out.outcome==ZARC_OK);
     r.session=8; f.result=ZARC_UNKNOWN;
     CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && !out.outcome_valid && f.calls==3);
     CHECK(zarc_invoke(&v,&r,&out)==ZARC_OK && out.repeat && !out.outcome_valid && f.calls==3);
