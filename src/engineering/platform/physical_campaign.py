@@ -35,7 +35,7 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
     """Assess one externally reviewed plan and a streamed independent timing trace.
 
     The expected plan digest must come from an external approval authority,
-    not from the untrusted evidence bundle. Artifact digests identify inputs;
+    not from the untrusted evidence package. Artifact digests identify inputs;
     this function cannot authenticate signatures, instruments or physical origin.
     Timing rows are integer triples (sequence, release_ns, completion_ns) from
     an independent timestamp acquisition system, in its campaign clock domain.

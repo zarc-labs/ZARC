@@ -9,7 +9,7 @@ Choose `smoke` for the smallest run, `vehicle` for the four-node baseline/revise
 builds, `peripherals` for the peripheral matrix, `ecosystem` for QEMU/SIL Kit/VSS
 and synchronized simulation, or `full` to launch all suites. The campaign runs on
 GitHub-hosted Ubuntu workers and uploads a summary plus each called workflow's
-existing evidence artifacts. `full` starts several hosted jobs and can consume
+existing test evidence. `full` starts several hosted jobs and can consume
 more Actions minutes and artifact storage than a single suite. No simulator is
 installed on the user's workstation for this route.
 

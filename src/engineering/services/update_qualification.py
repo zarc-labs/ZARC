@@ -32,7 +32,7 @@ def _capture(digest, captures):
 
 def verify_update_qualification(policy, records, captures, *,
                                 expected_policy_sha256, challenge, now):
-    """Check a bounded evidence bundle against an independently pinned policy.
+    """Check a bounded evidence package against an independently pinned policy.
 
     Each role supplies (record bytes, signature bytes, public key bytes).
     Captures contain raw externally acquired data keyed by its SHA-256.
