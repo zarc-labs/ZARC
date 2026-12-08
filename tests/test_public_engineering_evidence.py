@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from engineering.local_exchange.serialization import sha256_object
-from tools.website.engineering_evidence import project
+from website.engineering_evidence import project
 
 
 class PublicEngineeringEvidenceTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class PublicEngineeringEvidenceTests(unittest.TestCase):
                       "action": "REEXECUTE", "restricted": "private fixture"}]}],
                   "restricted": "private fixture"}
         envelope = {"record": record, "record_sha256": sha256_object(record)}
-        with patch("tools.website.engineering_evidence.build_preview",
+        with patch("website.engineering_evidence.build_preview",
                    return_value={"overview": envelope, "deliveries": {"internal": "private fixture"}}):
             public = project(SimpleNamespace(checkout="b" * 40))
         self.assertEqual(public["record"]["source_commit"], "b" * 40)

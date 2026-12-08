@@ -10,7 +10,7 @@ description = "Automotive software engineering reference implementation"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["engineering*"]
+include = ["engineering*", "website*"]
 
 [tool.coverage.run]
 branch = true
