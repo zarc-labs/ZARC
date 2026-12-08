@@ -10,9 +10,9 @@ from pathlib import Path
 import re
 import subprocess
 
-from .generate_implementation_register import make
-from .record_unit_execution import checkout_identity
-from .reconcile_completion import reconcile
+from engineering.pipeline.generate_implementation_register import make
+from engineering.pipeline.record_unit_execution import checkout_identity
+from engineering.pipeline.reconcile_completion import reconcile
 
 ASSESSMENT_PATH = Path("docs/design/engineering-services/implementation-assessments.json")
 ANCHOR_PATH = Path("docs/design/engineering-services/interface-anchor-reconciliation.json")

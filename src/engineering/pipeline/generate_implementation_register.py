@@ -8,12 +8,9 @@ import json
 import subprocess
 from collections import Counter
 from pathlib import Path
-if __package__:
-    from .generate_independent_review_pack import ARC, ROOT, pack, read
-    from .workflow_test_refs import validate_workflow_test_refs
-else:
-    from generate_independent_review_pack import ARC, ROOT, pack, read
-    from workflow_test_refs import validate_workflow_test_refs
+
+from .generate_independent_review_pack import ARC, ROOT, pack, read
+from .workflow_test_refs import validate_workflow_test_refs
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]

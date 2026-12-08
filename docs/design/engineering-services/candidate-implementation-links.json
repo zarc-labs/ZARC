@@ -1103,8 +1103,8 @@
         "src/engineering/local_exchange/model.py",
         "src/engineering/local_exchange/trace.py",
         "docs/verify_requirements_5.py",
-        "tools/generate_implementation_register.py",
-        "tools/reconcile_completion.py"
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py"
       ],
       "test_paths": [
         "tests/test_implementation_register.py",

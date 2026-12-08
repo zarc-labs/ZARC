@@ -3,7 +3,7 @@
 import io
 import unittest
 
-from tools.record_unit_execution import RecordedResult, join_outcomes
+from engineering.pipeline.record_unit_execution import RecordedResult, join_outcomes
 
 
 class UnitExecutionRecordTests(unittest.TestCase):
