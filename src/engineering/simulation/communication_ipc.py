@@ -2,6 +2,7 @@
 """Read-only local observation exchange using shared memory and upstream gRPC."""
 import hashlib
 import json
+import mmap
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from importlib.metadata import version
@@ -13,6 +14,7 @@ from .communication_console import encoded, observations
 HEADER = Struct('!8sI32s')
 MAGIC = b'ZARCOBS1'
 MAX_BYTES = 256 * 1024
+MAX_MAPPING_BYTES = HEADER.size + MAX_BYTES + mmap.ALLOCATIONGRANULARITY - 1
 GRPC_VERSION = '1.80.0'
 PROTOBUF_VERSION = '6.33.6'
 METHOD = '/zarc.communication.v1.ObservationService/ReadFixture'
@@ -52,7 +54,7 @@ def read_snapshot(name):
     """Read a handle supplied by the owning local process, not by remote input."""
     with_memory = SharedMemory(name=name, create=False)
     try:
-        if not HEADER.size < with_memory.size <= HEADER.size + MAX_BYTES:
+        if not HEADER.size < with_memory.size <= MAX_MAPPING_BYTES:
             raise ValueError('invalid shared memory size')
         magic, size, digest = HEADER.unpack(bytes(with_memory.buf[:HEADER.size]))
         # Windows rounds shared-memory allocations up to the system allocation
