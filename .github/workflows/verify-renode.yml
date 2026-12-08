@@ -3,6 +3,7 @@ name: Verify Renode virtual prototype
 on:
   pull_request:
     paths:
+      - 'tools/install-native-host-tools.sh'
       - 'simulation/renode/**'
       - '.github/workflows/verify-renode.yml'
   push:
