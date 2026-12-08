@@ -1,0 +1,36 @@
+# Source quality verification and review control
+
+Candidate development controls; frozen requirements and acceptance states are unchanged.
+
+Run from a clean Git checkout on Linux:
+
+- `python3 -m unittest discover -s tests -p test_source_quality.py -v`
+- `python3 -m tools.source_quality --out build/source-quality --analyze`
+
+The existing requirements workflow installs the analysis tools, records versions and runs these checks. Preserve the report and logs even on failure. Package resolution is recorded, not fully locked or qualified; use a controlled toolchain for formal evidence. The report binds every tracked regular file to its Git blob and records text line counts (binary artifacts use null). No generated inventory is a manual review.
+
+## Manual review
+
+For each tracked file examine its entire text or binary artifact, applicable requirements, contracts, boundary cases, error behavior, concurrency, resource use, test sufficiency, maintainability and provenance. Record findings, severity, reviewer identity, evidence reference and resolution; unresolved findings stay OPEN. Generated and third-party artifacts require provenance and integration review. Use an independently reviewed evidence repository or controlled artifact; do not commit fabricated CLOSED records.
+
+Attestation JSON contains source_commit, manual and misra arrays. Manual rows contain path, blob, lines (exact inventory count, or null for binary), reviewer, evidence and decision (OPEN or CLOSED). A changed source revision or blob invalidates the supplied record. Each row represents a claimed complete review, not a tool-certified review.
+
+## Coding standards and static screening
+
+First-party Python, C, C++, headers, JavaScript, shell, assembly, linker scripts and CSS must use UTF-8 without BOM or NUL, LF, final newline and no trailing whitespace. Python indentation must not use tabs. Only the two identified minified vendor JavaScript files are excluded from first-party coding checks; they remain in the manual queue. Existing terminology, naming, syntax, unit and native build checks remain applicable. Findings fail CI; fix deliberately, avoid mass formatting of controlled artifacts.
+
+Pyflakes, ESLint (selected correctness rules), ShellCheck and Cppcheck run over tracked Python, first-party JavaScript, shell and C/C++ translation units respectively. Generic Cppcheck screening is not analysis of every compiler configuration or separately verified header. Build-specific compile databases, target configurations, deeper style rules and other languages require additional assessment. Missing tools, failures or timeouts are not passes.
+
+## MISRA assessment
+
+Proposed target editions: MISRA C:2025 and MISRA C++:2023 TC1:2026; confirm applicability with the responsible engineering and safety leads. Apply the MISRA Compliance process (https://misra.org.uk/compliance/), including a guideline enforcement plan, applicable language and build configurations, rule coverage, findings resolution, deviations and external component disposition. Open-source Cppcheck MISRA addon screening is partial and is not an assessment of these complete editions. Do not copy licensed rule text into the repository.
+
+Every tracked C/C++ translation unit and header is in the MISRA review scope. MISRA rows contain path, blob, reviewer, evidence, decision, standards (list of applicable editions), configuration, guideline_plan, deviation_register and scope_rationale. Shared headers must account for every relevant language and build context. Evidence references must identify independently reviewed rule results, configuration and approved deviations; the validator checks the presence and structure of declarations, not the authenticity of evidence or their technical correctness.
+
+After review closure, run on the exact revision with approved attestations:
+
+```sh
+python3 -m tools.source_quality --out build/source-quality-release --analyze --attestations /path/to/controlled-attestations.json --require-attestations
+```
+
+This completion gate fails on missing/open attestations, coding findings or failed automated screening. Passing verifies declared evidence completeness only. Independent review, guideline enforcement coverage, build-context analysis and release approval remain necessary. Acceptance remains NOT RUN.

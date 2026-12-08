@@ -10,6 +10,45 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  source-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision analysis tools and record versions
+        run: |
+          set -euo pipefail
+          mkdir -p build/source-quality-tools
+          sudo apt-get update
+          sudo apt-get install -y cppcheck shellcheck python3-pyflakes
+          npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
+          cp "$RUNNER_TEMP/zarc-quality/package-lock.json" build/source-quality-tools/
+          echo "$RUNNER_TEMP/zarc-quality/node_modules/.bin" >> "$GITHUB_PATH"
+          {
+            git rev-parse HEAD
+            dpkg-query -W cppcheck shellcheck python3-pyflakes
+            /usr/bin/python3 --version
+            cppcheck --version
+            shellcheck --version
+            node --version
+            "$RUNNER_TEMP/zarc-quality/node_modules/.bin/eslint" --version
+          } > build/source-quality-tools/versions.txt
+      - name: Test quality evidence controls
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests -p test_source_quality.py -v
+      - name: Evaluate coding standards and static screening
+        if: ${{ !cancelled() }}
+        run: python3 -m tools.source_quality --out build/source-quality --analyze
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: source-quality-evidence
+          path: |
+            build/source-quality/
+            build/source-quality-tools/
+          if-no-files-found: error
   aosp-vhal-source:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
