@@ -1,12 +1,12 @@
 # ARC-027 - Detailed-design readiness and freeze criteria
 
-Status: draft. This document does not approve the architecture. Approval requires the process in section 4, which has not run.
+Status: draft for formal freeze purposes. Maintainer approval of the reviewed snapshot is recorded in [baseline.json](baseline.json); formal independent approval requires the remaining process in section 4.
 
 ## 1. Readiness summary
 
 | Area | State | Notes |
 | --- | --- | --- |
-| Active requirements identity and integrity | Pending approval | `baseline.json`; verify current files |
+| Active requirements identity and integrity | Maintainer decision recorded; formal signature pending | `baseline.json`; verify current files |
 | Requirement coverage | Ready (structure) | 380/380 requirements, 46/46 clauses allocated; no unallocated rows |
 | Traceability machine-readable and bidirectional | Ready (structure) | Generator `--check` PASS; report regenerated |
 | Capability, component, interface registers | Ready | 23 capabilities, 30 components, 28 interfaces |
