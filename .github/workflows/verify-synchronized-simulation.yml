@@ -79,6 +79,7 @@ jobs:
           sha256sum build/lockstep-data-firmware/zephyr/zephyr.elf > build/lockstep-evidence/data-elf.sha256
           sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
           git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
+          bash tools/verify-dependency-source.sh "$RUNNER_TEMP/renode-src" e91f8232b77f0b73d8f0804da6d2b231be4af046
           test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
           mkdir -p "$RUNNER_TEMP/lockstep-silkit"
           curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/lockstep-silkit/archive.zip"
