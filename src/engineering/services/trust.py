@@ -34,10 +34,10 @@ def verify_detached(data:bytes, signature:bytes, public_pem:bytes, trusted_key_d
     with TemporaryDirectory(prefix="zarc-signature-") as tmp:
         root=Path(tmp);record=root/"record";sig=root/"signature";key=root/"public.pem"
         record.write_bytes(data);sig.write_bytes(signature);key.write_bytes(public_pem)
-        info=openssl("pkey","-pubin","-in",key,"-text","-noout")
+        info=openssl("pkey","-pubin","-in",key,"-text","-noout","--")
         if not info.startswith(b"ED25519 Public-Key:"):
             raise ValueError("unadmitted key algorithm")
-        openssl("pkeyutl","-verify","-rawin","-pubin","-inkey",key,"-in",record,"-sigfile",sig)
+        openssl("pkeyutl","-verify","-rawin","-pubin","-inkey",key,"-in",record,"-sigfile",sig,"--")
     return {"signature":"PASS","algorithm":"Ed25519","trusted_key_sha256":trusted_key_digest,
             "signed_record_sha256":sha256_bytes(data),"acceptance":"NOT RUN"}
 

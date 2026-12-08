@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import json
 import unittest
 from twin import compare, parse, render
 
@@ -11,6 +12,16 @@ class TwinTests(unittest.TestCase):
         self.assertEqual(record["exact_timing_replay"],"NOT ASSERTED")
         self.assertEqual(record["first"]["acceptance"],"NOT RUN")
         self.assertIn("device uptime",render(record))
+
+    def test_render_preserves_json_markup_characters(self):
+        record = compare(parse(RAW), parse(RAW))
+        record["first"]["events"][0]["note"] = "<bench> & signal"
+        page = render(record)
+        embedded = page.split("<script>const events=", 1)[1].split(";\nlet n=", 1)[0]
+        self.assertNotIn("<", embedded)
+        self.assertNotIn(">", embedded)
+        self.assertNotIn("&", embedded)
+        self.assertEqual(json.loads(embedded), record["first"]["events"])
 
     def test_fail_closed(self):
         for raw in [RAW.replace(b"32768",b"32767"), RAW.replace(b"220",b"200"), RAW+b"ZARC-TWIN FAIL io\n", RAW.splitlines()[1], RAW.replace(b"1 220",b"2 220")]:

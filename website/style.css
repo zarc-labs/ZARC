@@ -2155,3 +2155,9 @@ dialog.zoom-dialog::backdrop {
 .proto-timeline .proto-demo{background:#89622f}
 @media(max-width:900px){.proto-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.proto-steps{grid-template-columns:1fr}.proto-tree dl>div{grid-template-columns:1fr;gap:3px}}
+
+/* Local Studio workspace — responsive editor and architecture viewport. */
+.studio-json { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
+.studio-canvas { width: 100%; max-width: 100%; height: auto; }
+#workspace-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#workspace-editor fieldset { min-width: 0; }

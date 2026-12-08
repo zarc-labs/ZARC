@@ -279,8 +279,11 @@ def documentation(site: Site) -> str:
         ["Ecosystem", "ecosystem.html", "Technology relationships and non-claims"],
         ["Evolution", "evolution.html", "Historical baseline to 5.0.0"],
         ["Roadmap", "roadmap.html", "Scopes, gates, readiness, risks"],
+        ["Prototype plan", "prototype.html", "Proposed design and prototype scope"],
+        ["Engineering studio", "engineering-studio.html", "Candidate engineering workspace"],
+        ["Engineering evidence", "engineering-evidence.html", "Exact-checkout candidate evidence and limitations"],
         ["Requirements", "requirements.html", f"Search and filter {site.counts['requirements']} records"],
-        ["Requirement records", "requirements/", "One page per requirement"],
+        ["Requirement records", "requirements.html", "Open individual records from the searchable explorer"],
         ["Needs", "needs.html", f"{site.counts['needs']} needs mapped to requirements"],
         ["Clauses", "clauses.html", f"{site.counts['clauses']} scoped clauses"],
         ["Glossary", "glossary.html", "Applicability vocabulary"],
@@ -314,12 +317,14 @@ def documentation(site: Site) -> str:
   <div class="card"><h3>First delivery plan</h3><p>H0 local input check, H1 independent handoff and later profiles.</p><p><a href="{REPO}/blob/{site.checkout}/docs/overview/development-plan.md">Open</a></p></div>
   <div class="card"><h3>Contributing</h3><p>Change control, evidence discipline and workspace checks.</p><p><a href="{REPO}/blob/{site.checkout}/CONTRIBUTING.md">Open</a></p></div>
   <div class="card"><h3>Security</h3><p>Private vulnerability reporting and data-handling rules.</p><p><a href="{REPO}/blob/{site.checkout}/SECURITY.md">Open</a></p></div>
+  <div class="card"><h3>Obligation traceability</h3><p>Controlled allocations, candidate test links and outstanding verification gaps.</p><p><a href="{REPO}/blob/{site.checkout}/tools/deep_obligation_trace.py">Trace generator</a> · <a href="{REPO}/issues/378">Traceability tracker</a></p></div>
+  <div class="card"><h3>Approval and finalization</h3><p>Separate development authorization, formal review and freeze criteria.</p><p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/28-architecture-finalization.md">Finalization register</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/review-record.md">Review record</a></p></div>
   <div class="card"><h3>Website operations</h3><p>Generator, checks, deployment and authoring rules.</p><p><a href="{REPO}/blob/{site.checkout}/docs/guides/website-guide.md">Open</a></p></div>
 </div>""",
         anchor="engineering",
         kicker="Project",
     )
-    body += section("Site map", table(["Page", "Path", "Purpose"], [[e(a), f'<span class="mono">{e(b)}</span>', e(c)] for a, b, c in site_map], caption="Public information architecture"), anchor="map", kicker="Information architecture")
+    body += section("Site map", table(["Page", "Path", "Purpose"], [[f'<a href="{e(b)}">{e(a)}</a>', f'<span class="mono">{e(b)}</span>', e(c)] for a, b, c in site_map], caption="Public information architecture"), anchor="map", kicker="Information architecture")
     body += section(
         "How the site is generated",
         f"""

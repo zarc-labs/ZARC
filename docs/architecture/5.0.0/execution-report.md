@@ -4,6 +4,8 @@ Phase: ZARC 5.0.0 System Architecture and High-Level Design.
 Branch: `design/5.0.0-system-architecture` (deleted after merge). Pull request: #309, merged as `d0545e1` in draft state by the repository owner. Merge is not approval.
 Evidence date: 2026-12-04. No item below claims acceptance; acceptance is NOT RUN.
 
+This is a historical phase-execution record. Original counts, results and decisions below describe the named historical execution, not the current inventory. For the current controlled architecture inventory and maintainer decision, see [README.md](README.md), [baseline.json](baseline.json) and [27-readiness.md](27-readiness.md). For exact-revision development results, see [integration status](../../verification/integration-status.md).
+
 ## 1. Previous requirements release verified (historical)
 
 Requirements tag `requirements-v5.0.0`, commit `ceec6f6`, APPROVED by `zarc-release-delegate-5.0.0`; acceptance NOT RUN. Original hashes are recorded at the historical release tag. The active revision has a separate pending approval record and current hashes.

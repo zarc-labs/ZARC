@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+import platform
+import unittest
+from unittest.mock import patch
+
+from engineering.platform.inference_provider import AdvisoryProvider, admit_model
+from engineering.platform.virtual_mobility import digest
+
+
+class InferenceProviderTests(unittest.TestCase):
+    def setUp(self):
+        self.model = {"version": "fixture-1", "weights": [2, 3], "bias": 1}
+        self.samples = [{"input": [1, 2], "expected": 9}]
+        self.manifest = {"schema": "zarc.linear-model-admission/1", "model_id": "linear",
+                         "model_version": "fixture-1", "model_sha256": digest(self.model),
+                         "input_width": 2, "input_schema": "linear-vector/1",
+                         "output_schema": "linear-scalar/1", "preprocessing": "identity/1",
+                         "precision": "float64", "runtime": "python-reference",
+                         "runtime_version": platform.python_version(), "provenance_sha256": "a"*64}
+        self.provider = AdvisoryProvider()
+
+    def start(self):
+        return self.provider.start(self.model, self.manifest, expected_manifest_sha256=digest(self.manifest))
+
+    def evaluate(self, **changes):
+        args = dict(expected_samples_sha256=digest(self.samples), timeout_ms=10000, validity_ms=10000)
+        return self.provider.evaluate(self.samples, **{**args, **changes})
+
+    def test_artifact_admission_refuses_incompatible_metadata(self):
+        for changes in ({"input_width": 3}, {"precision": "float32"}, {"runtime_version": "wrong"},
+                        {"model_sha256": "b"*64}, {"preprocessing": "other"},
+                        {"model_version": "wrong"}, {"runtime": "unknown"}):
+            manifest = {**self.manifest, **changes}
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                admit_model(self.model, manifest, expected_manifest_sha256=digest(manifest))
+        with self.assertRaisesRegex(ValueError, "manifest digest"):
+            admit_model(self.model, self.manifest, expected_manifest_sha256="b"*64)
+
+    def test_real_reference_worker_and_restart(self):
+        self.assertEqual(self.provider.observe()["reason"], "PROVIDER_UNAVAILABLE")
+        first = self.start()
+        with self.assertRaises(ValueError):
+            self.start()
+        result = self.evaluate()
+        self.assertEqual(result["decision"], "ADVISORY_EVALUATION")
+        self.assertEqual(result["evaluation"]["mean_absolute_error"], 0)
+        self.assertEqual(result["provider_epoch"], first)
+        self.assertFalse(result["execution_authority"])
+        result["evaluation"]["mean_absolute_error"] = 99
+        self.assertEqual(self.provider.observe()["evaluation"]["mean_absolute_error"], 0)
+        self.provider.stop()
+        self.assertEqual(self.provider.observe()["reason"], "PROVIDER_UNAVAILABLE")
+        self.assertEqual(self.start(), first + 1)
+        self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
+
+    def test_refusal_clears_previous_result(self):
+        self.start()
+        self.assertEqual(self.evaluate()["decision"], "ADVISORY_EVALUATION")
+        with patch("engineering.platform.inference_provider._execute", return_value=("TIMEOUT", None)):
+            self.assertEqual(self.evaluate()["reason"], "TIMEOUT")
+        self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
+        with patch("engineering.platform.inference_provider._execute", return_value=("COMPLETED", {})):
+            self.assertEqual(self.evaluate()["reason"], "PROVIDER_OUTPUT_MISMATCH")
+        with self.assertRaisesRegex(ValueError, "sample identity"):
+            self.evaluate(expected_samples_sha256="b"*64)
+        self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
+
+    def test_expired_output_withdrawn_and_busy_refusal(self):
+        self.start()
+        result = self.evaluate()
+        with patch("engineering.platform.inference_provider.time.monotonic_ns",
+                   return_value=result["valid_until_monotonic_ns"]):
+            self.assertEqual(self.provider.observe()["reason"], "EXPIRED")
+        self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
+        self.provider._lock.acquire()
+        try:
+            self.assertEqual(self.evaluate()["reason"], "BUSY")
+            with self.assertRaisesRegex(ValueError, "busy"):
+                self.provider.stop()
+        finally:
+            self.provider._lock.release()

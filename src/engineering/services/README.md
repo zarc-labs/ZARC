@@ -36,3 +36,17 @@ The candidate-only Python service API uses descriptive function names. The follo
 | `zarc.alpha-binding-metrics/1` | `zarc.binding-metrics/1` |
 
 The service configuration resolver validates exact fields and bounded nonnegative integers, sorts declared dependencies, and returns a deterministic resolved configuration. The change planner creates a reviewable change plan with mandatory tests and prerequisites. See #382 for the remaining repository-wide language-aware naming review.
+
+## Component placement review
+
+ZARC-ENG-032 / ZARC-PL-003: `review_component_placements` evaluates
+independent proposed service placements against the same admitted candidate
+manifest. A refusal carries the reason and declared constraint path (including
+authority, capability, resource, budget, or dependency). A successful trial
+returns a candidate resolved configuration only; it does not change the
+admitted configuration or grant deployment authority. The caller-supplied
+component allowlist is not an authenticated policy. Only the existing single
+target service composition model is covered, not cross-controller placement,
+physical resources or independently approved product constraints. Acceptance
+remains NOT RUN. The `CompositionTests` suite exercises independent valid
+placements, refusal paths and baseline preservation.

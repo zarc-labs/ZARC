@@ -57,7 +57,7 @@ class DashboardTests(unittest.TestCase):
             output = Path(directory) / "dashboard"
             dashboard.write(output, result, pin)
             self.assertEqual(json.loads((output / "report.json").read_text()), result)
-            self.assertEqual((output / "index.html").read_text(), html)
+            self.assertEqual((output / "index.html").read_text(encoding="utf-8"), html)
             with self.assertRaises(FileExistsError):
                 dashboard.write(output, result, pin)
 

@@ -1,7 +1,7 @@
 # H0 detailed design register
 
-Status: **draft for review, not approved**.
-Baseline: ZARC requirements 5.0.0 (pending approval); architecture 5.0.0-draft.1 (independent review outstanding).
+Status: **Maintainer APPROVED** for the reviewed snapshot; formal independent review remains outstanding. See the [decision record](../../architecture/5.0.0/baseline.json).
+Baseline: ZARC requirements 5.0.0 (formal signature pending); architecture 5.0.0-draft.1 (independent review outstanding).
 Scope: Phase A, H0 local engineering interoperability prototype only.
 
 This directory contains the detailed-design work products DD-001 to DD-010 requested

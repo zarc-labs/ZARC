@@ -45,3 +45,40 @@ class CoordinatedUpdateTests(unittest.TestCase):
         report["events"][0]["outcome"] = "other"
         self.assertEqual(model.observe()["versions"]["core"], 2)
         self.assertEqual(model.observe()["events"][0]["outcome"], "installed")
+
+
+    def test_explicit_reverse_recovery_and_retry(self):
+        model = self.fixture()
+        model.advance("core", available=True, healthy=True)
+        model.advance("guest", available=True, healthy=False)
+        before = model.observe()
+        for identity, authority in (("core", False), ("core", 1), ("guest", True)):
+            with self.assertRaises(ValueError):
+                model.rollback_last(identity, recovery_authorized=authority)
+            self.assertEqual(model.observe(), before)
+        recovered = model.rollback_last("core", recovery_authorized=True)
+        self.assertEqual(recovered["versions"], {"core": 1, "guest": 1})
+        self.assertEqual(recovered["state"], "held")
+        self.assertEqual(recovered["next_node"], "core")
+        self.assertEqual(recovered["events"][-1]["outcome"], "virtual recovery")
+        with self.assertRaises(ValueError):
+            model.advance("core", available=True, healthy=True)
+        model.resume()
+        model.advance("core", available=True, healthy=True)
+        model.advance("guest", available=True, healthy=True)
+        with self.assertRaises(ValueError):
+            model.rollback_last("core", recovery_authorized=True)
+        self.assertEqual(model.rollback_last("guest", recovery_authorized=True)["versions"],
+                         {"core": 2, "guest": 1})
+        self.assertEqual(model.rollback_last("core", recovery_authorized=True)["versions"],
+                         {"core": 1, "guest": 1})
+        with self.assertRaises(ValueError):
+            model.rollback_last("core", recovery_authorized=True)
+
+    def test_recovery_requires_held_or_complete_state(self):
+        model = self.fixture()
+        model.advance("core", available=True, healthy=True)
+        before = model.observe()
+        with self.assertRaises(ValueError):
+            model.rollback_last("core", recovery_authorized=True)
+        self.assertEqual(model.observe(), before)

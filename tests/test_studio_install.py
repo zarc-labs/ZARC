@@ -34,6 +34,16 @@ class StudioInstallTests(unittest.TestCase):
                                  capture_output=True, text=True, timeout=15)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertIn("fixture launcher invoked", run.stdout)
+            checked = subprocess.run([sys.executable, str(target / "launch.py"), "--check"],
+                                     capture_output=True, text=True, timeout=20)
+            import json
+            report = json.loads(checked.stdout)
+            self.assertEqual(report["native_execution"], "NOT RUN")
+            self.assertEqual(report["toolchain_compatibility"], "NOT VERIFIED")
+            self.assertEqual(report["gui"], "NOT RUN")
+            expected = subprocess.run([sys.executable, "-c", "import tkinter"],
+                                      capture_output=True, timeout=15)
+            self.assertEqual(checked.returncode, 0 if expected.returncode == 0 else 2)
             with self.assertRaises(FileExistsError):
                 install(root, target)
             (root / REQUIRED[0]).write_text("changed", encoding="utf-8")
@@ -41,6 +51,15 @@ class StudioInstallTests(unittest.TestCase):
                                  capture_output=True, text=True, timeout=15)
             self.assertEqual(run.returncode, 2)
             self.assertIn("Checkout changed", run.stderr)
+
+    def test_incomplete_studio_inventory_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = self.fixture(base)
+            path = root / "src/engineering/local_exchange/studio_capture_view.py"
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                install(root, base / "installed")
 
     def test_refuses_inside_checkout_and_dirty_source(self):
         with tempfile.TemporaryDirectory() as tmp:

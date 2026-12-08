@@ -8,6 +8,8 @@ MAX_ARTIFACT=32*1024*1024
 def record(root, *, identity, configuration, observations, source_commit, environment, state):
     if environment not in {"SIL","SYNTHETIC_HOST"} or state not in {"PASS","FAIL","MISSING","INCONCLUSIVE","NOT RUN"}:
         raise ValueError("unsupported result or environment")
+    if not isinstance(configuration, dict):
+        raise ValueError("invalid configuration")
     if not is_valid_identifier(identity) or len(source_commit)!=40 or any(c not in "0123456789abcdef" for c in source_commit):
         raise ValueError("invalid evidence identity")
     if not isinstance(observations,list) or not 1<=len(observations)<=128 or not all(is_valid_identifier(p) for p in observations) or len(observations)!=len(set(observations)) or "record.json" in observations:

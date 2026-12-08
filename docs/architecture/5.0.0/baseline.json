@@ -49,5 +49,25 @@
     "No requirement may be silently weakened; findings are recorded in change requests.",
     "The architecture package remains a draft pending independent review.",
     "No product acceptance evidence is claimed."
-  ]
+  ],
+  "maintainer_approval": {
+    "status": "APPROVED",
+    "decision_date": "2026-12-08",
+    "authority": "Project owner (user-declared maintainer decision)",
+    "statement": "Nothing is draft. I reviewed everything and APPROVED",
+    "reviewed_commit": "73ff514c03e1590d2449a8dddcc411dbf565546c",
+    "reviewed_tree": "2d1248f0a887e92c1423f8bf5188070d1c9c422b",
+    "requirements_manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+    "scope": [
+      "Active SRS 5.0.0 terminology revision, requirements, clauses and stakeholder needs",
+      "Architecture package, decisions, diagrams and deployment profiles",
+      "High-level and detailed designs, component designs, interface control documents and H0 designs",
+      "Safety and cybersecurity concepts and verification and validation strategy"
+    ],
+    "formal_requirements_signature": "NOT RECORDED",
+    "independent_review": "NOT RECORDED",
+    "formal_freeze": "NOT RECORDED",
+    "product_acceptance": "NOT RUN",
+    "conformance": "C0"
+  }
 }

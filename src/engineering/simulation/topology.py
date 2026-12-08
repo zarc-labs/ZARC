@@ -1,20 +1,12 @@
 """Validate the bounded four-ECU virtual topology against its coverage matrix."""
 # SPDX-License-Identifier: MIT
 
+from ._utilities import exact, require
+
 ROLES = ("sensor", "gateway", "body", "observer")
 TARGET = "nucleo_h743zi"
 PROVIDER = "renode-1.17.1"
 SCENARIO = "DEMO-LIGHT-001"
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def exact(record, fields):
-    require(type(record) is dict and set(record) == set(fields),
-            "unknown or missing topology fields")
 
 
 def unique_strings(values):

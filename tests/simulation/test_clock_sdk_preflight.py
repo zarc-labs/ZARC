@@ -1,0 +1,97 @@
+"""Virtual filesystem regression for the clock workflow SDK preflight."""
+# SPDX-License-Identifier: MIT
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import textwrap
+import unittest
+
+WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/verify-synchronized-simulation.yml"
+
+
+@unittest.skipUnless(os.name == "posix" and all(shutil.which(x) for x in
+                     ("bash", "find", "realpath")), "POSIX SDK fixture tools required")
+class ClockSdkPreflightTests(unittest.TestCase):
+    def setUp(self):
+        lines = WORKFLOW.read_text(encoding="utf-8").splitlines()
+        first = next(i for i, line in enumerate(lines)
+                     if line.lstrip().startswith('if [[ ! -x "$ZEPHYR_SDK_INSTALL_DIR/'))
+        last = next(i for i in range(first, len(lines))
+                    if lines[i].strip() == "export QEMU_BINARY QEMU_RISCV32_BINARY")
+        self.script = ("set -euo pipefail\n" +
+                       textwrap.dedent("\n".join(lines[first:last + 1])) +
+                       '\n' + r'printf "%s\n" "$QEMU_BINARY" "$QEMU_RISCV32_BINARY"')
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "sdk"
+        self.compiler = self.root / "riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
+        self.executable(self.compiler)
+
+    def executable(self, path, mode=0o755):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        path.chmod(mode)
+        return path
+
+    def pair(self, directory):
+        return [self.executable(self.root / directory / name) for name in
+                ("qemu-system-arm", "qemu-system-riscv32")]
+
+    def run_preflight(self):
+        return subprocess.run(["bash", "-c", self.script], text=True,
+                              capture_output=True, timeout=10,
+                              env={**os.environ, "ZEPHYR_SDK_INSTALL_DIR": str(self.root)})
+
+    def test_pair_refusal_and_recovery(self):
+        arm, rv32 = self.pair("bin")
+        rv32.chmod(0o644)
+        self.assertEqual(self.run_preflight().returncode, 1)
+        rv32.chmod(0o755)
+        result = self.run_preflight()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [str(arm), str(rv32)])
+
+    def test_compiler_missing(self):
+        self.compiler.unlink()
+        self.pair("bin")
+        result = self.run_preflight()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("compiler is missing", result.stderr)
+
+    def test_aliases_are_rejected_as_multiple_pairs(self):
+        originals = self.pair("lib")
+        (self.root / "bin").mkdir()
+        for original in originals:
+            (self.root / "bin" / original.name).symlink_to(original)
+        result = self.run_preflight()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Multiple executable ARM/RV32 QEMU pairs", result.stderr)
+
+    def test_internal_symlinks_with_distinct_target_names(self):
+        (self.root / "bin").mkdir()
+        names = ("qemu-system-arm", "qemu-system-riscv32")
+        paths = [self.root / "bin" / name for name in names]
+        for i, path in enumerate(paths):
+            path.symlink_to(self.executable(self.root / "lib" / f"target-{i}"))
+        result = self.run_preflight()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [str(path) for path in paths])
+
+
+class ClockWorkflowCoverageTests(unittest.TestCase):
+    def test_native_campaign_inputs_trigger_pull_request_verification(self):
+        trigger = WORKFLOW.read_text(encoding="utf-8").split("  push:", 1)[0]
+        for path in (
+            "src/engineering/simulation/synchronized_campaign.py",
+            "src/engineering/simulation/lockstep_native_campaign.py",
+            "tests/simulation/test_synchronized_campaign.py",
+            "tests/simulation/test_clock_sdk_preflight.py",
+            "simulation/renode/install-sdk.sh",
+            "simulation/renode/record-workspace.sh",
+            "simulation/renode/firmware/**",
+            "simulation/renode/nucleo_h743zi.repl",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f"      - '{path}'", trigger)
