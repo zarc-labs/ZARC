@@ -1,0 +1,923 @@
+{
+  "schema": "zarc.unmapped-obligations-gap-analysis/1",
+  "total_obligations": 91,
+  "by_scope": {
+    "LAB": 6,
+    "P": 51,
+    "PORT": 16,
+    "D": 13,
+    "R": 5
+  },
+  "gaps": [
+    {
+      "requirement_id": "ZARC-ENG-025",
+      "scope": "LAB",
+      "gate": "G2",
+      "component": "CMP-007",
+      "requirement": "ZARC shall preserve separately controlled stage-specific component identity, compatibility and update responsibility when integrating a multistage or ",
+      "acceptance": "Two synthetic build stages retain distinct ownership and identities; incompatible or missing authorization is unresolved, external approval holder ret",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ENG-036",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall trace its allocated contribution to applicable intended-functionality safety analysis for selected sensing, perception or judgment-dependen",
+      "acceptance": "Responsible product owner records applicable operating-domain and insufficiency assumptions, reasonably foreseeable misuse where applicable, allocated",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-EVD-003",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-012",
+      "requirement": "ZARC shall provide a certification evidence pack for each selected safety or security profile containing only the evidence allocated to that profile: ",
+      "acceptance": "For each selected domain, the assessor completes its scope checklist, resolves evidence to the exact configuration, and assigns an owner and due gate ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ENG-035",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-018",
+      "requirement": "ZARC shall measure allocated diagnostic and maintenance turnaround and restoration behavior for a selected commercial or off-highway service workflow.",
+      "acceptance": "Predefine benign maintenance scenario, responsible roles, target identity, scoped availability and timing budgets; independently measure diagnosis, au",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-041",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-024",
+      "requirement": "ZARC shall maintain a language-independent terminology identity and extensible documentation glossary and translation process for localized engineerin",
+      "acceptance": "Reviewed glossary and localized quickstart preserve technical meaning. Independent acceptance case. Review selected Chinese and Korean glossary and qu",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-039",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-028",
+      "requirement": "ZARC shall publish contribution/review rules, API decision authority, conflict-of-interest controls, ownership and succession processes.",
+      "acceptance": "Independent contribution and one exercised change decision follow documented workflow; single-maintainer dependencies explicitly identified and mitiga",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-082",
+      "scope": "D",
+      "gate": "D",
+      "component": "-",
+      "requirement": "Before claiming market preference or competitive leadership, ZARC shall conduct a portfolio-level adoption-readiness review across intended stakeholde",
+      "acceptance": "Review objective evidence from representative OEM, Tier 1, Tier 2, semiconductor and intelligent embedded developer evaluations or record each missing",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-037",
+      "scope": "LAB",
+      "gate": "G3",
+      "component": "CMP-024",
+      "requirement": "The SDK shall provide independently usable provider and service templates that avoid generic core changes; native Zephyr reference templates shall pre",
+      "acceptance": "Independent developer adds benign service without modifying generic runtime.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-040",
+      "scope": "LAB",
+      "gate": "G3",
+      "component": "CMP-024",
+      "requirement": "ZARC shall provide reproducible supplier integration checklists, interface control documents and evidence templates.",
+      "acceptance": "Independent integrator reproduces selected reference deployment.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-001",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall include standalone automotive MCU, resource-constrained general-purpose MCU and eligible heterogeneous SoC in the reference portfolio, not ",
+      "acceptance": "Run the common benign application against the three declared target classes with exact manifests, limitations, measured footprint and no-host operatio",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-074",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall separate reusable framework code from product algorithms, calibration and safety assumptions in domain reference packs.",
+      "acceptance": "Build benign body, sensor and thermal-supervision reference packs against same core; document domain-specific dependencies and scope exclusions.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-004",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall specify target electrical voltage/current, transceiver, power integrity, environmental and board constraints, including selected 12 V/48 V ",
+      "acceptance": "Reviewed hardware specification and appropriate current-limited bench evidence match declared electrical constraints, power budget and hardware protec",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-008",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall support allocated wake sources, sleep modes and wake-reason reporting.",
+      "acceptance": "Physical current and wake latency meet product allocations.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-023",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-019",
+      "requirement": "ZARC shall allocate raw camera, radar and LiDAR data to suitable processing paths; limit ZARC perception integration to approved supervision/control c",
+      "acceptance": "Architecture and workload evidence show perception traffic does not violate allocated MCU budgets.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-048",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall publish per-profile boot, latency, jitter, RAM, flash, CPU and power measurements for an identified workload, including applicable active, ",
+      "acceptance": "Reproduce measurements per profile and allocated component or shared domain for boot, latency distribution, worst observed latency, misses, jitter, RA",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-003",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-002",
+      "requirement": "ZARC shall expose bounded semantic actuator services, with independent physical feedback and the fallback allocated to each service.",
+      "acceptance": "Benign lamp, fan and servo fixtures demonstrate feedback and approved fallback.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-006",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "For selected peripheral services, ZARC shall use supported native interfaces, including GPIO, ADC, PWM, SPI, I2C, UART, capture, SENT or PSI5 where al",
+      "acceptance": "Each advertised interface has independent physical conformance evidence.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-020",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-009",
+      "requirement": "ZARC shall document the service boundary to the selected Eclipse S-CORE release.",
+      "acceptance": "Independent integration fixture passes selected service contract.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-045",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall publish reproducible low-voltage benign intelligent-edge and zonal reference kits.",
+      "acceptance": "Independent reproduction verifies at least 50 configured representative signal contracts across the published reference kits. Enumerate physically exe",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-010",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "ZARC shall track silicon errata, stepping, board revisions, vendor safety documentation and component substitutions throughout hardware lifecycle.",
+      "acceptance": "Reviewed change impact and regression evidence for selected revisions.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-038",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-017",
+      "requirement": "ZARC shall maintain declared API compatibility and deprecation policy across supported upgrades and LTS patches using maintained application-contract ",
+      "acceptance": "Exercise supported patch and API upgrades; compatibility fixtures pass or documented breaking-version and remediation decisions are approved before re",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-024",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall provide a configuration-specific assurance argument for selected safety packages linking assumptions of use, semiconductor safety-manual al",
+      "acceptance": "Independent reviewer accepts exact-scope evidence and assumptions or excludes scope; unresolved findings prevent unsupported safety claims.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-025",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall define ISO 26262 work products, responsibilities, independence and safety-related configuration change-impact review for selected safety sc",
+      "acceptance": "Product-specific process audit accepts allocated work products; a controlled change exercise identifies affected software, hardware, timing and indepe",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-026",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall maintain ISO/SAE 21434-aligned lifecycle work products and allocated organizational responsibilities; ZARC-ASR-003 shall govern risk alloca",
+      "acceptance": "Responsible integrator reviews lifecycle process and work products.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-030",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "For each intended product and market, regulatory and standards applicability shall be assessed with explicit responsibility allocation among platform,",
+      "acceptance": "Qualified reviewer approves jurisdiction and sector applicability record including non-applicability rationales, AI/data obligations, safety and softw",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-031",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall maintain a published vulnerability disclosure and incident-response process that assesses affected versions at component level, assigns acc",
+      "acceptance": "Maintenance drill with synthetic advisories traces intake, affected releases, triage, notification and remediation decisions; required unresolved find",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-033",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall assess tool confidence and qualification needs for every safety-relevant toolchain.",
+      "acceptance": "Tool assessment and selected validation evidence approved.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-062",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-022",
+      "requirement": "During model rollback, approved firmware/model compatibility and security policy shall be preserved; the last accepted model or explicit disabled stat",
+      "acceptance": "Interrupt model activation and restart device; exact model identity and fallback state verified; unsupported rollback refused.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-067",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-022",
+      "requirement": "ZARC shall produce bounded model quality and drift summaries for selected on-device monitoring within approved data/resource budgets.",
+      "acceptance": "Replay benign distribution change; configured deviation is reported within allocated delay and approved retention/processing bounds. Model modificatio",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-069",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-022",
+      "requirement": "ZARC shall allocate a system-level assurance argument for safety-related local/external AI use covering output insufficiency, operating domain, integr",
+      "acceptance": "Independent assessment reviews data/model evidence, operating-domain assumptions, failure containment and residual risk against applicable references ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-032",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-028",
+      "requirement": "ZARC shall maintain Automotive SPICE-aligned engineering work products and review evidence.",
+      "acceptance": "Independent process gap assessment and action register published. Record the agreed Automotive SPICE assessment model and edition, process scope, acco",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-009",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-018",
+      "requirement": "Factory provisioning and end-of-line interfaces shall produce traceable unit or replacement-unit verification records linking the approved product con",
+      "acceptance": "Repeatable benign factory fixture creates unit record; wrong version, duplicate serial or incomplete mandatory tests prevent acceptance; credential li",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-081",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "A selected supplier pilot shall measure elapsed time to first successful build in a prepared supported environment using a predefined task and staffin",
+      "acceptance": "For each selected comparative pilot, record independent participant environment, staffing, elapsed time to first successful build, application-porting",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-RT-021",
+      "scope": "LAB",
+      "gate": "G1",
+      "component": "CMP-004",
+      "requirement": "Runtime and system power management shall preserve allocated local deadlines, time quality, peripheral availability and device ownership, including du",
+      "acceptance": "On each admitted physical power/frequency mode and transition, verify native driver capabilities, balanced references, wake latency, timestamp validit",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-PL-013",
+      "scope": "LAB",
+      "gate": "G2",
+      "component": "CMP-008",
+      "requirement": "ZARC shall respect target TCM, cacheability, executable regions, MPU or MMU and applicable external-memory initialization, integrity, availability, en",
+      "acceptance": "Linker map and native configuration demonstrate approved placement and initialization dependencies; physical startup and bounded memory behavior meet ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-PL-019",
+      "scope": "LAB",
+      "gate": "G2",
+      "component": "CMP-008",
+      "requirement": "Each target shall declare privilege separation, MPU or MMU regions and DMA protection capabilities; admission shall reject configurations requiring un",
+      "acceptance": "Build fixtures reject unprotected layouts; a physical benign isolation test and review confirm allocated region boundaries. The admission record names",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SYS-009",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-006",
+      "requirement": "ZARC shall allocate authority, explicit resource budgets and unavailable-state semantics to delegated DSP, GPU, NPU and specialized control accelerato",
+      "acceptance": "Ownership and bounded workload evidence show independent local functions remain within allocations.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-PL-018",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-001",
+      "requirement": "ZARC shall use versioned native/vendor accelerator provider contracts defining supported operations, precision, alignment, memory and timeout capabili",
+      "acceptance": "Provider capability tests compare supported CPU and accelerator results within approved tolerances; unsupported operations fail clearly.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SYS-015",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-006",
+      "requirement": "For selected redundant deployments, ZARC shall specify single-owner failover authority, synchronization assumptions and state validity during peer los",
+      "acceptance": "Independent analysis and benign physical bench verify single authorized owner or approved non-actuating state across peer loss, partial communication ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-RT-018",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-004",
+      "requirement": "ZARC shall analyze observer execution context, notification and wait limits for selected zbus channels.",
+      "acceptance": "Observer types, timeout, resource budget and measured path documented.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-RT-022",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-005",
+      "requirement": "For selected SMP or AMP execution, ZARC shall use an approved core and interrupt allocation, bound inter-core communication and analyze interference f",
+      "acceptance": "Review affinity, interrupt routing, mailbox behavior, cache/interconnect contention and cross-core synchronization budgets; physical stress and respon",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-PL-014",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-030",
+      "requirement": "ZARC shall explicitly configure selected lockstep or split-lock operation and reconcile vendor assumptions with firmware topology.",
+      "acceptance": "Mode evidence and approved vendor diagnostic status demonstrate correct admitted configuration.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-PL-006",
+      "scope": "PORT",
+      "gate": "G2",
+      "component": "CMP-030",
+      "requirement": "The reference portfolio shall demonstrate a common benign application running on physical MCU targets from at least two independent vendors without mo",
+      "acceptance": "Independent physical conformance reports use a common versioned application and core source, with source differences confined to admitted target confi",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-NET-010",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-009",
+      "requirement": "ZARC shall define duplicate handling, path quality, recovery and delivery guarantees for redundant network paths independently of application authorit",
+      "acceptance": "Benign test removes each path independently and restores it; duplicates and stale data handled per approved contract.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-TEC-010",
+      "scope": "P",
+      "gate": "G2",
+      "component": "CMP-019",
+      "requirement": "An execution provider outside the native Zephyr reference shall require independent admission against the allocated application contracts, authority, ",
+      "acceptance": "Use a selected lawful candidate provider if available; evaluate versioned contracts, representative application, resource/authority allocation and fai",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-026",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "A selected verified-boot configuration shall admit executable images only according to the approved target trust-chain policy.",
+      "acceptance": "Approved physical target and signed test artifacts demonstrate admitted image boot and refusal of unapproved image; recovery state and hardware trust ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-027",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall enforce approved disposition of retained product data, credentials and identity bindings during selected replacement or decommissioning wor",
+      "acceptance": "Benign replacement and retirement fixtures verify revoked identity or authorized transfer, policy-defined data retention/deletion, and traceable dispo",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-001",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "Responsible parties shall agree safety-item assumptions and allocations before making any safety claims.",
+      "acceptance": "DIA, item scope, hazard and FTTI allocations approved as applicable.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-003",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall trace cybersecurity risks to their control allocations.",
+      "acceptance": "TARA and control/residual-risk records approved by responsible integrator.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-005",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "Device identity and credential lifecycle shall use approved security providers, including hardware-backed storage where allocated, with explicit provi",
+      "acceptance": "Provisioning, authorized replacement, rotation, revocation and duplicate-identity refusal fixtures pass; review audit records and provider compatibili",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-009",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall include reset, startup, updates and shutdown in safety analysis.",
+      "acceptance": "Allocated hazards and fault response across lifecycle covered.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-010",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall allocate the safety communication fault model and analyze residual error.",
+      "acceptance": "Independent safety analysis and accepted assumptions recorded.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-011",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall resolve debug lifecycle and safety/security recovery conflicts in security review and use approved supply-chain provenance evidence.",
+      "acceptance": "Debug and recovery policy plus joint risk acceptance documented; provenance traced to ZARC-VER-003.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-012",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "Allocated silicon diagnostic mechanisms, including ECC, hardware self-test and fault collection, shall use approved vendor facilities and report valid",
+      "acceptance": "Vendor assumptions and approved benign diagnostic fixtures verify reporting, readiness and allocated escalation.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-013",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall report valid status for allocated external safety PMIC and clock, voltage and thermal monitors while preserving their independent protectio",
+      "acceptance": "Reviewed ownership and approved bench status fixtures demonstrate allocated behavior without replacing hardware protection.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-014",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "Cryptographic provider interfaces shall support controlled algorithm and key-format migration without changing application logic or silently weakening",
+      "acceptance": "Two approved provider configurations demonstrate compatible migration and refusal of unsupported or policy-disallowed algorithms. For selected long-li",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ASR-028",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "Each allocated safety fault reaction shall satisfy its product-defined detection-to-response time budget derived from the agreed fault-tolerant time i",
+      "acceptance": "Approved benign representative fault fixtures measure detection and reaction against allocated timing, including reset and degraded modes; independent",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SAF-001",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-015",
+      "requirement": "ZARC shall provide an ASIL-ready safety profile with ASIL decomposition, FTTI, freedom-from-interference criteria, a safety manual and assumed-of-use ",
+      "acceptance": "An independent safety assessment accepts the declared scope; freedom-from-interference evidence exists for each shared resource; the safety manual is ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SEC-001",
+      "scope": "P",
+      "gate": "G4",
+      "component": "CMP-016",
+      "requirement": "ZARC shall provide a security lifecycle for supported releases, including SBOM, coordinated vulnerability disclosure, CVE triage, secure update, key m",
+      "acceptance": "A simulated CVE response meets the declared service level; the SBOM completeness check passes; key rotation and revocation are exercised; the incident",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-TEC-007",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-018",
+      "requirement": "For applicable markets and products, ZARC shall allocate authorized repair and data-access, retrofit and multistage vehicle responsibilities with expl",
+      "acceptance": "Qualified responsible-party review verifies scoped rights and obligations or approved non-applicability; no inherited vehicle type approval, unrestric",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-TEC-008",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-018",
+      "requirement": "Selected third-party repair and bodybuilder access shall conform to product-allocated rights and safety boundaries.",
+      "acceptance": "Independent authorized repair/bodybuilder fixture verifies permitted access, refusal outside scope and auditable maintenance actions; retain external ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-TEC-009",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "A selected supplier pilot shall measure application-porting effort under a predefined task, staffing and supported-environment model.",
+      "acceptance": "Record independent participant environment, staffing, application-porting hours, manual steps, failures and exact configuration; compare to the equiva",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-GOV-002",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-026",
+      "requirement": "ZARC shall provide long-term-support releases, semantic versioning, deprecation windows, support duration and a backport policy.",
+      "acceptance": "An LTS release record exists; deprecation notices are published before removal; the support matrix identifies the supported duration; a backport reque",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-004",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-028",
+      "requirement": "The project shall publish a contributor and essential-patent policy compatible with the selected host, specification, implementation and test-suite di",
+      "acceptance": "The host or qualified reviewer approves the disclosure and grant process. Review an actual contribution and a license or patent conflict scenario.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-005",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-028",
+      "requirement": "The project shall define separate rights for the specification, schemas, reference implementation, fixtures and conformance marks.",
+      "acceptance": "A clean external team can identify the applicable grants and exclusions for each artifact and reproduce the public kit within those terms.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-012",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-026",
+      "requirement": "The specification shall distinguish normative text, normative schemas and non-normative reference material, with an explicit precedence and errata rul",
+      "acceptance": "A seeded disagreement between example, machine schema and normative clause is detected and dispositioned under the published rule.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-031",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-013",
+      "requirement": "The exchange shall support auditable supersession, expiry, withdrawal and attribution of a redacted or otherwise derived evidence package.",
+      "acceptance": "A reader identifies the current decision and rejects a withdrawn or unapproved derivative without needing access to protected originals.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-036",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-028",
+      "requirement": "Before promotion of a normative technical clause to stable standard scope, at least two independently governed implementations shall demonstrate inter",
+      "acceptance": "Pass cross-implementation exchanges for the selected scope. Document shared components; two ports of one implementation alone do not satisfy the propo",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-038",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-027",
+      "requirement": "The conformance scheme shall version the harness, oracle, qualification of assessors, appeals and correction or withdrawal process.",
+      "acceptance": "Seed a faulty test or disputed verdict and demonstrate transparent re-evaluation without modifying original results.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-059",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-028",
+      "requirement": "The project shall identify accessibility, contributor cost and geographical participation barriers and document mitigations for each material barrier.",
+      "acceptance": "Review public materials, asynchronous participation, working hours and small-supplier access with actual participants.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-048",
+      "scope": "P",
+      "gate": "P",
+      "component": "CMP-015",
+      "requirement": "Selected safety or AI assessments shall record system allocation, model or tool assumptions, accountable review and the boundary of permitted influenc",
+      "acceptance": "An independent reviewer reproduces the scoped assessment and rejects a proposed automated acceptance or control authority outside that allocation.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-001",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "ZARC shall reduce duplicated non-differentiating engineering by owning only capabilities for which an identified stakeholder need and a justified gap ",
+      "acceptance": "Independent review of selected embedded, host, tooling and integration work packages finds a traced need, evaluated alternatives, legal and technical ",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-004",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "ZARC shall preserve the allocated timing, resource, energy and autonomous behavior of each admitted real-time function across permitted system operati",
+      "acceptance": "Approved target-specific timing and resource analysis and physical measurements; exercise allocated host loss, restart, overload, power modes and inde",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-010",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "ZARC shall maintain controlled software, configuration and model evolution for each admitted deployment unit throughout its agreed support lifecycle.",
+      "acceptance": "Exact installed identity, selected interrupted activation, incompatible combination, approved recovery, offline coordinator disposition and end-of-sup",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-011",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-015",
+      "requirement": "ZARC shall enforce allocated safety, security, privacy and assurance boundaries for supported configurations without transferring vehicle-level approv",
+      "acceptance": "Review exact product assumptions and obligations, allocated evidence, authorization and independent assurance where required; missing evidence remains",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-013",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "-",
+      "requirement": "ZARC shall enable traceable integration of factory, field service and authorized replacement workflows within allocated product responsibilities.",
+      "acceptance": "Selected unit provisioning through authorized inventory and replacement with exact identities, required tests, audit history and product-specific acce",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-OUT-016",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-028",
+      "requirement": "ZARC shall maintain transparent, evidence-based admission, evolution and stakeholder coverage that supports independent participation across intended ",
+      "acceptance": "Review the region, sector, role and source register; open gaps; change decisions; maintained providers; and external pilots. Every coverage claim reso",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-GOV-003",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-028",
+      "requirement": "ZARC shall provide regional compliance kits for the European Union, United States, China, India and Japan covering privacy, export control, homologati",
+      "acceptance": "Each region has a reviewed kit mapping applicable clauses to requirements and evidence; gaps have an owner; the kit identifies the exact release and s",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-008",
+      "scope": "R",
+      "gate": "R",
+      "component": "CMP-028",
+      "requirement": "The project shall maintain an evidence-backed submission package for a selected standards organization or consortium.",
+      "acceptance": "The package identifies the eligible route, sponsor, scope overlap, governance and IP records, test results and support. Register submission and accept",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-039",
+      "scope": "R",
+      "gate": "R",
+      "component": "CMP-027",
+      "requirement": "The scheme shall govern use of any conformance mark and maintain a registry tied to edition, profile, implementation, configuration and validity.",
+      "acceptance": "An external audit identifies legitimate and out-of-scope mark use and sees a withdrawn or expired case removed from current claims.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-062",
+      "scope": "R",
+      "gate": "R",
+      "component": "CMP-028",
+      "requirement": "The project shall demonstrate neutral ownership and public commitments from distinct OEM, supplier and tooling or assessment participants before claim",
+      "acceptance": "Publish consented commitments or verifiable deployments and identify coverage gaps. A roadmap mention or company logo is insufficient.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-063",
+      "scope": "R",
+      "gate": "R",
+      "component": "CMP-028",
+      "requirement": "If pursuing formal publication, the project shall establish a recognized maintenance, appeal and withdrawal arrangement with the receiving body.",
+      "acceptance": "Confirm written route eligibility and jurisdiction of the maintenance authority. Track applicant, reviewed, accepted, published and withdrawn states s",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-STD-064",
+      "scope": "R",
+      "gate": "R",
+      "component": "CMP-028",
+      "requirement": "Any procurement or recognition claim shall cite the exact source, edition, scope and conformity evidence on which it relies.",
+      "acceptance": "An independent reviewer can trace every public standards, procurement or compliance claim to the issuing body or actual deployment within the stated s",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SUP-016",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-029",
+      "requirement": "ZARC shall make its common core available as source under its declared open-source license with reproducible build inputs and without mandatory ZARC-s",
+      "acceptance": "Review core license and resolved dependencies; independent developer builds a supported reference from published source with documented accessible too",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-SUP-015",
+      "scope": "D",
+      "gate": "D",
+      "component": "CMP-029",
+      "requirement": "For declared scope, ZARC shall maintain a versioned industry and competitor capability comparison against legally accessible AUTOSAR Classic releases,",
+      "acceptance": "Quarterly review public direction; annually and before major roadmap changes review capability equivalence and standards applicability. Record source,",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-HOST-012",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-019",
+      "requirement": "High-performance host integration boundaries shall be independently replaceable without modifying the generic controller application or its authority ",
+      "acceptance": "Integrate two selected host reference configurations with the same controller binary and semantic fixtures; document adapter differences.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-HOST-001",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-019",
+      "requirement": "ZARC shall assign exclusive physical host-link ownership to the trusted broker in broker-mediated deployments.",
+      "acceptance": "Approved guest clients mediate through broker; no competing direct host link.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-HOST-008",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-019",
+      "requirement": "ZARC shall aggregate required guest shutdown readiness through bounded coordination.",
+      "acceptance": "Missing readiness follows approved fallback status.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-HOST-011",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-019",
+      "requirement": "ZARC shall substantiate actual resource assignment and isolation in the hypervisor configuration.",
+      "acceptance": "VM/physical device access, reset and failure-domain assumptions reviewed.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-HOST-010",
+      "scope": "P",
+      "gate": "G3",
+      "component": "CMP-019",
+      "requirement": "The broker shall enforce reviewed identity delegation from authenticated principals to scoped service authority; verification follows the allocated ac",
+      "acceptance": "Independent review and contract tests verify principal-to-capability mapping.",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    },
+    {
+      "requirement_id": "ZARC-ADP-001",
+      "scope": "PORT",
+      "gate": "G5",
+      "component": "CMP-022",
+      "requirement": "ZARC shall run at least three paid pilots across vehicle, industrial and zonal or high-performance-compute segments with agreed scope, approved budget",
+      "acceptance": "Each pilot has a signed scope, an approved budget, a named accountable owner, a baseline, measured outcomes and a published report; independent accept",
+      "gap_type": "EXTERNAL_EVIDENCE_REQUIRED",
+      "rationale": "Requires physical hardware, supplier integration, or external standardization process"
+    }
+  ]
+}
