@@ -6191,8 +6191,8 @@
       "requirement": "ZARC shall maintain independent session state for each physical link.",
       "acceptance_criteria": "Two simulated links reset independently without shared stale state.",
       "disposition": "PARTIAL",
-      "finding": "BasicLinkSession retains bounded pending requests, outcomes and event/snapshot state per object; disconnect invalidates only that instance. Tests exercise two separate instances, heartbeat expiry, stale epochs and recovery while the independent link remains available. Physical link identities, native transport ownership and independent physical fault injection remain open. Scoped reconciliation delta inspection: The changed link now invalidates its active epoch on owner-clock regression, retains lifetime metrics and separately resets per-epoch counters on successful negotiation; added tests cover stale peer epochs and separate saturation counters. Exact-revision execution remains pending.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate",
+      "finding": "BasicLinkSession retains bounded pending requests, outcomes and event/snapshot state per object; disconnect invalidates only that instance. Tests exercise two separate instances, heartbeat expiry, stale epochs and recovery while the independent link remains available. Physical link identities, native transport ownership and independent physical fault injection remain open. Scoped reconciliation delta inspection: The changed link now invalidates its active epoch on owner-clock regression, retains lifetime metrics and separately resets per-epoch counters on successful negotiation; added tests cover stale peer epochs and separate saturation counters. Exact-revision execution remains pending. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate; scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "82f9cc170ec0dd3a05db4877504937488115a81d",
       "candidate_link": {
         "requirement_id": "ZARC-CON-002",
@@ -6224,7 +6224,8 @@
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/runtime/core/include/zarc/link_session.hpp": "2d85de5510f1821b9b3872c84199cadae85e1736",
         "src/runtime/core/tests/test_link_session.cpp": "dfd57dca4b8a35b0bc2b921b1e731b58b64a96a4",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -6436,8 +6437,8 @@
       "requirement": "ZARC shall separate acknowledgment of a request from completion confirmed by feedback.",
       "acceptance_criteria": "Event fixture reports actual outcome independently of acceptance.",
       "disposition": "PARTIAL",
-      "finding": "RequestLink Receipt independently represents admission, repeat, completion-known and handler result; timeout or ambiguous handler result does not manufacture confirmed completion. A separate event/snapshot stream supplies observed values and invalidates conflicting generations. Tests assert admitted unknown completion and an independent snapshot value. Local handler outcome is not physical-effect feedback; actual independent measured feedback and selected peer integration remain open.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "finding": "RequestLink Receipt independently represents admission, repeat, completion-known and handler result; timeout or ambiguous handler result does not manufacture confirmed completion. A separate event/snapshot stream supplies observed values and invalidates conflicting generations. Tests assert admitted unknown completion and an independent snapshot value. Local handler outcome is not physical-effect feedback; actual independent measured feedback and selected peer integration remain open. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
       "candidate_link": {
         "requirement_id": "ZARC-CON-007",
@@ -6469,7 +6470,8 @@
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
         "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -6493,8 +6495,8 @@
       "requirement": "ZARC shall report unknown outcome after timeout when confirmation is absent.",
       "acceptance_criteria": "Client reconciles snapshot rather than declaring false failure.",
       "disposition": "PARTIAL",
-      "finding": "RequestLink leaves completion unknown when handler result is unknown, the completion misses request validity or pending retention expires; LinkSession refuses late completion and invalidates availability on heartbeat loss. Tests cover late completion, non-reexecution, conflicting snapshots and reconnect requiring a new epoch. The C native request path also separates handler status from a late-completion verdict. No automatic snapshot-driven reconciliation of a specific timed-out intent or independent end-to-end timing is established; these remain open. Scoped reconciliation delta inspection: Current-epoch clock regression now disconnects the link, invalidating pending and retained correlations without inventing a completion; stale epoch traffic remains non-mutating. Exact-revision execution remains pending.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate",
+      "finding": "RequestLink leaves completion unknown when handler result is unknown, the completion misses request validity or pending retention expires; LinkSession refuses late completion and invalidates availability on heartbeat loss. Tests cover late completion, non-reexecution, conflicting snapshots and reconnect requiring a new epoch. The C native request path also separates handler status from a late-completion verdict. No automatic snapshot-driven reconciliation of a specific timed-out intent or independent end-to-end timing is established; these remain open. Scoped reconciliation delta inspection: Current-epoch clock regression now disconnects the link, invalidating pending and retained correlations without inventing a completion; stale epoch traffic remains non-mutating. Exact-revision execution remains pending. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate; scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "82f9cc170ec0dd3a05db4877504937488115a81d",
       "candidate_link": {
         "requirement_id": "ZARC-CON-008",
@@ -6530,8 +6532,9 @@
         "src/runtime/core/include/zarc/link_session.hpp": "2d85de5510f1821b9b3872c84199cadae85e1736",
         "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
         "src/runtime/core/tests/test_link_session.cpp": "dfd57dca4b8a35b0bc2b921b1e731b58b64a96a4",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
-        "src/runtime/core/src/native_request.c": "0b238b202398fca1d027182a6039742e68436605"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "src/runtime/core/src/native_request.c": "0b238b202398fca1d027182a6039742e68436605",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -6555,8 +6558,8 @@
       "requirement": "A selected intent contract shall define authority, idempotency, precedence, refusal, timeout and actual-output separation.",
       "acceptance_criteria": "A benign fixture demonstrates a denied action, duplicate delivery, ambiguous completion and an observed state independent of the requested state.",
       "disposition": "PARTIAL",
-      "finding": "Selected fixed intent API binds trusted endpoint/principal and policy, rejects denied requests, detects duplicate/conflicting identity, distinguishes retained handler result from unknown timeout and keeps observed snapshots separate. Test source checks denial, duplicate without another call, ambiguous completion and independently supplied snapshot. Full approved precedence/intent-arbitration policy and actual measured physical effect remain open.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "finding": "Selected fixed intent API binds trusted endpoint/principal and policy, rejects denied requests, detects duplicate/conflicting identity, distinguishes retained handler result from unknown timeout and keeps observed snapshots separate. Test source checks denial, duplicate without another call, ambiguous completion and independently supplied snapshot. Full approved precedence/intent-arbitration policy and actual measured physical effect remain open. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "64d0830e6d5c062c2802b586ca8b36a1a0ff57cf",
       "candidate_link": {
         "requirement_id": "ZARC-SYS-003.1",
@@ -6600,7 +6603,8 @@
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/runtime/core/include/zarc/request_link.hpp": "c2663b588d67a1604db170cd6d26a568cfdf4c26",
         "src/runtime/core/tests/test_request_link.cpp": "fb20836692ba3998bb3f1941dfc2b1f29c9fc4be",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "clause",
@@ -6673,8 +6677,8 @@
       "requirement": "During quiescence, services shall reject new work outside explicitly permitted scope.",
       "acceptance_criteria": "Approved state transitions and request results observed.",
       "disposition": "PARTIAL",
-      "finding": "Native request and queue admission require ready destination and source resource ownership; native dispatch repeats these checks. Quiescence regression asserts snapshot/request refusal without disturbing the independent route, then explicit resume and successful work. This is default-deny for selected fixture routes; complete approved maintenance exceptions and actual target lifecycle execution remain open. Scoped reconciliation delta inspection: Checked native containment now immediately revokes affected hardware readiness and records inter-callback timing regression; ready-route admission and quiescence checks are unchanged. Exact-revision execution remains pending.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate",
+      "finding": "Native request and queue admission require ready destination and source resource ownership; native dispatch repeats these checks. Quiescence regression asserts snapshot/request refusal without disturbing the independent route, then explicit resume and successful work. This is default-deny for selected fixture routes; complete approved maintenance exceptions and actual target lifecycle execution remain open. Scoped reconciliation delta inspection: Checked native containment now immediately revokes affected hardware readiness and records inter-callback timing regression; ready-route admission and quiescence checks are unchanged. Exact-revision execution remains pending. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; scoped changed-blob and selector review at the native reconciliation candidate; scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "82f9cc170ec0dd3a05db4877504937488115a81d",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-005",
@@ -6710,7 +6714,8 @@
         "src/runtime/core/src/native_request.c": "0b238b202398fca1d027182a6039742e68436605",
         "src/runtime/core/src/native_app.c": "2f4c5e13063ffde4738195a22f95c358407127c1",
         "src/runtime/core/tests/test_native_queue.c": "df1308eca33b7e2180e6ef1417649258cb5a905e",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -12796,8 +12801,8 @@
       "requirement": "ZARC shall protect reserved core capacity from bulk workloads.",
       "acceptance_criteria": "Core requests accepted within allocation under bulk load.",
       "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Selected native queue core reservations and bounded bulk grant order; actual scheduling and physical timing remain open. The mapping identifies 2 source path(s), 1 test path(s), 0 unit selector(s) and 2 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Core requests accepted within allocation under bulk load. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed)",
+      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Selected native queue core reservations and bounded bulk grant order; actual scheduling and physical timing remain open. The mapping identifies 2 source path(s), 1 test path(s), 0 unit selector(s) and 2 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Core requests accepted within allocation under bulk load. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred. Scoped verification-input review at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1: compared the previous and current verification workflows; native CMake configuration, build, CTest execution, expected-case checks and retained native evidence steps are unchanged. The mapped assertion text remains present in the unchanged test blobs; the current CMake target includes the selected source. Other reviewed file identities and the candidate declaration remain unchanged. No native execution, independent review or acceptance is inferred.",
+      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); scoped native workflow and CMake binding reconciliation at 09b418916b8719c0fbe3c4edea7cb63ef8e267e1 (no execution or acceptance)",
       "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
       "candidate_link": {
         "requirement_id": "ZARC-RT-014",
@@ -12833,10 +12838,11 @@
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
         "docs/design/engineering-services/candidate-implementation-links.json": "395dbb0a9b5924c635f70792b51ec9c2581bc6a3",
         "docs/design/engineering-services/rt-014-reserved-dispatch.md": "e56e8d19dc240c990676afaa888a5b3c251752e9",
-        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3",
         "src/runtime/core/src/native_queue.c": "c3cd426999aafecfc5b6a0a37cbf51bcce3cf44d",
         "src/runtime/core/include/zarc/native_queue.h": "9ef7d7b5d48f76a56f0544e4d03fc7928545d2d8",
-        "src/runtime/core/tests/test_native_queue.c": "df1308eca33b7e2180e6ef1417649258cb5a905e"
+        "src/runtime/core/tests/test_native_queue.c": "df1308eca33b7e2180e6ef1417649258cb5a905e",
+        "src/runtime/core/tests/CMakeLists.txt": "00f215233f5db370e22723b59dca0bbf82527faf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
