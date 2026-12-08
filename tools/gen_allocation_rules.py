@@ -1,4 +1,8 @@
+# SPDX-License-Identifier: MIT
+"""Candidate allocation rule generator; controlled records are read-only."""
+import argparse
 import csv
+from pathlib import Path
 
 H = ["Rule_ID","Priority","Family","Any_Keyword","Capability_ID","Subsystem","Component_ID","Interfaces","ADRs","Disposition","Note"]
 R = []
@@ -252,8 +256,31 @@ rule("ZARC-ADP", "", "CAP-16","SYS-AI","CMP-022","INT-018","ADR-0014","COMPONENT
 rule("ZARC-INT", "import and export", "CAP-02","SYS-ENG","CMP-024","INT-020","ADR-0015","COMPONENT","Interoperability import/export.",85)
 rule("ZARC-INT", "", "CAP-09","SYS-NET","CMP-009","INT-003","ADR-0007","COMPONENT","Interoperability bindings.",10)
 
-with open("docs/architecture/5.0.0/traceability/allocation-rules.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(H)
-    w.writerows(R)
-print("rules", len(R))
+def main():
+    parser = argparse.ArgumentParser(description="Generate candidate allocation rules without modifying controlled records.")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="new candidate CSV path")
+    mode.add_argument("--check", action="store_true", help="compare generated rows with current controlled CSV")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    controlled = root / "docs/architecture/5.0.0/traceability/allocation-rules.csv"
+    if args.check:
+        with controlled.open(encoding="utf-8", newline="") as stream:
+            actual = list(csv.reader(stream))
+        expected = [H] + [[str(value) for value in row] for row in R]
+        if actual != expected:
+            parser.exit(1, "Candidate rules differ from the controlled allocation register.\\n")
+    else:
+        output = args.output.resolve()
+        if output.is_relative_to(root / "docs"):
+            parser.error("candidate output must not be under controlled documentation")
+        with output.open("x", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(H)
+            writer.writerows(R)
+    print("Candidate allocation rules:", len(R))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
