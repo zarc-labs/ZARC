@@ -3,6 +3,7 @@ name: Verify integrated virtual vehicle demonstrator
 on:
   pull_request:
     paths:
+      - 'tools/install-native-host-tools.sh'
       - 'simulation/vehicle/**'
       - 'src/engineering/simulation/**'
       - 'src/engineering/local_exchange/**'
