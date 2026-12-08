@@ -7561,6 +7561,23 @@
         "tests.platform.test_state_ownership.StateOwnershipTests.test_device_multiple_writer_refused",
         "tests.platform.test_state_ownership.StateOwnershipTests.test_shared_requires_synchronization"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-067",
+      "design": "docs/design/engineering-services/model-drift-candidate.md",
+      "source_paths": [
+        "src/engineering/platform/model_drift.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_model_drift.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected bounded synthetic host feature-mean deviation and unavailable-sample summary with count, magnitude, identity and age checks. Actual model quality monitoring, full distribution coverage, authenticated source, approved on-device resource budgets, reporting delay, execution and independent qualification remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_model_drift.ModelDriftTests.test_exact_limit_and_distribution_shift",
+        "tests.platform.test_model_drift.ModelDriftTests.test_insufficient_invalid_and_stale_samples",
+        "tests.platform.test_model_drift.ModelDriftTests.test_inventory_identity_and_clock_refusals"
+      ]
     }
   ]
 }
