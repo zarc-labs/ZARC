@@ -22,3 +22,7 @@ nodes, native inter-ECU communication, target OS services or live synchronized
 vehicle control. No physical or product acceptance is inferred. The target
 execution path is unverified in an environment without QEMU; compiler and
 harness tests are separate from emulator execution. C0.
+
+## CI development execution
+
+The synchronized simulation workflow invokes this fixed campaign after its existing native runtime checks, using the already provisioned SDK QEMU pair and the recorded exact source revision. It executes in a separate network namespace with no external interfaces, retains both ELF images, stdout/stderr, compiler package versions, emulator hashes and the campaign JSON. These CI-derived tool digests identify the provisioned candidate executables; they are not independent tool approval. Missing dependencies, unexpected output or nonzero exit fail the job. No claim is made before the actual run succeeds.
