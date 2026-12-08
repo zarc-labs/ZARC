@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/diagnostic_journal.h"
+#include "zarc/diagnostic_history_codec.h"
 #include <assert.h>
 
 struct storage { uint8_t slots[3][ZARC_DIAG_SLOT_SIZE]; bool tear, fail_sync; };

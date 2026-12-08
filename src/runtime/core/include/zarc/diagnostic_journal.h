@@ -11,7 +11,7 @@
  */
 #define ZARC_DIAG_SLOT_SIZE 40u
 #define ZARC_DIAG_MAX_SLOTS 1024u
-enum zarc_diag_status { ZARC_DIAG_OK, ZARC_DIAG_EMPTY, ZARC_DIAG_FULL,
+enum zarc_journal_status { ZARC_DIAG_OK, ZARC_DIAG_EMPTY, ZARC_DIAG_FULL,
     ZARC_DIAG_INVALID, ZARC_DIAG_IO, ZARC_DIAG_CORRUPT };
 struct zarc_diag_backend {
     void *context;
@@ -25,11 +25,11 @@ struct zarc_diag_journal {
     uint32_t next;
     bool ready;
 };
-static inline void zarc_diag_put32(uint8_t *p, uint32_t value)
+static inline void zarc_journal_put32(uint8_t *p, uint32_t value)
 {
     for (unsigned i=0;i<4;i++) p[i]=(uint8_t)(value>>(8u*i));
 }
-static inline uint32_t zarc_diag_get32(const uint8_t *p)
+static inline uint32_t zarc_journal_get32(const uint8_t *p)
 {
     uint32_t value=0;
     for (unsigned i=0;i<4;i++) value|=(uint32_t)p[i]<<(8u*i);
@@ -55,15 +55,15 @@ static inline bool zarc_diag_encode(const struct zarc_record *r, uint8_t *p)
     if (!p || !zarc_diag_valid_record(r)) return false;
     memset(p,0,ZARC_DIAG_SLOT_SIZE);
     p[0]='Z'; p[1]='D'; p[2]=1; p[3]=(uint8_t)r->kind;
-    zarc_diag_put32(p+4,r->epoch); zarc_diag_put32(p+8,r->tick);
-    zarc_diag_put32(p+12,r->service); zarc_diag_put32(p+16,r->code);
-    zarc_diag_put32(p+20,r->value);
-    zarc_diag_put32(p+24,(uint32_t)r->sequence);
-    zarc_diag_put32(p+28,(uint32_t)(r->sequence>>32));
-    zarc_diag_put32(p+36,zarc_diag_crc(p,36));
+    zarc_journal_put32(p+4,r->epoch); zarc_journal_put32(p+8,r->tick);
+    zarc_journal_put32(p+12,r->service); zarc_journal_put32(p+16,r->code);
+    zarc_journal_put32(p+20,r->value);
+    zarc_journal_put32(p+24,(uint32_t)r->sequence);
+    zarc_journal_put32(p+28,(uint32_t)(r->sequence>>32));
+    zarc_journal_put32(p+36,zarc_diag_crc(p,36));
     return true;
 }
-static inline enum zarc_diag_status zarc_diag_decode(const uint8_t *p, struct zarc_record *r)
+static inline enum zarc_journal_status zarc_diag_decode(const uint8_t *p, struct zarc_record *r)
 {
     if (!p || !r) return ZARC_DIAG_INVALID;
     bool empty=true;
@@ -71,19 +71,19 @@ static inline enum zarc_diag_status zarc_diag_decode(const uint8_t *p, struct za
     if (empty) return ZARC_DIAG_EMPTY;
     if (p[0]!='Z'||p[1]!='D'||p[2]!=1||
         (p[3]!=ZARC_RECORD_FAULT && p[3]!=ZARC_RECORD_LOG)||
-        zarc_diag_get32(p+32)!=0||zarc_diag_get32(p+36)!=zarc_diag_crc(p,36))
+        zarc_journal_get32(p+32)!=0||zarc_journal_get32(p+36)!=zarc_diag_crc(p,36))
         return ZARC_DIAG_CORRUPT;
     struct zarc_record candidate={
-        .epoch=zarc_diag_get32(p+4),.tick=zarc_diag_get32(p+8),
-        .service=zarc_diag_get32(p+12),.code=zarc_diag_get32(p+16),
-        .value=zarc_diag_get32(p+20),.kind=(enum zarc_record_class)p[3],
-        .sequence=((uint64_t)zarc_diag_get32(p+28)<<32)|zarc_diag_get32(p+24)
+        .epoch=zarc_journal_get32(p+4),.tick=zarc_journal_get32(p+8),
+        .service=zarc_journal_get32(p+12),.code=zarc_journal_get32(p+16),
+        .value=zarc_journal_get32(p+20),.kind=(enum zarc_record_class)p[3],
+        .sequence=((uint64_t)zarc_journal_get32(p+28)<<32)|zarc_journal_get32(p+24)
     };
     if (!zarc_diag_valid_record(&candidate)) return ZARC_DIAG_CORRUPT;
     *r=candidate;
     return ZARC_DIAG_OK;
 }
-static inline enum zarc_diag_status zarc_diag_open(struct zarc_diag_journal *j,
+static inline enum zarc_journal_status zarc_diag_open(struct zarc_diag_journal *j,
     const struct zarc_diag_backend *backend)
 {
     if (!j || !backend || !backend->read || !backend->write || !backend->sync ||
@@ -93,7 +93,7 @@ static inline enum zarc_diag_status zarc_diag_open(struct zarc_diag_journal *j,
     for (uint32_t i=0;i<backend->slots;i++) {
         uint8_t data[ZARC_DIAG_SLOT_SIZE]; struct zarc_record record;
         if (!backend->read(backend->context,i,data)) return ZARC_DIAG_IO;
-        enum zarc_diag_status status=zarc_diag_decode(data,&record);
+        enum zarc_journal_status status=zarc_diag_decode(data,&record);
         if (status==ZARC_DIAG_EMPTY) {
             if (!found_empty) { j->next=i; found_empty=true; }
         } else if (status!=ZARC_DIAG_OK || found_empty) return ZARC_DIAG_CORRUPT;
@@ -101,7 +101,7 @@ static inline enum zarc_diag_status zarc_diag_open(struct zarc_diag_journal *j,
     j->ready=true;
     return ZARC_DIAG_OK;
 }
-static inline enum zarc_diag_status zarc_diag_append(struct zarc_diag_journal *j,
+static inline enum zarc_journal_status zarc_diag_append(struct zarc_diag_journal *j,
     const struct zarc_record *record)
 {
     uint8_t data[ZARC_DIAG_SLOT_SIZE], observed[ZARC_DIAG_SLOT_SIZE];
@@ -121,14 +121,14 @@ static inline enum zarc_diag_status zarc_diag_append(struct zarc_diag_journal *j
     ++j->next;
     return ZARC_DIAG_OK;
 }
-static inline enum zarc_diag_status zarc_diag_read(const struct zarc_diag_journal *j,
+static inline enum zarc_journal_status zarc_diag_read(const struct zarc_diag_journal *j,
     uint32_t index, struct zarc_record *record)
 {
     uint8_t data[ZARC_DIAG_SLOT_SIZE];
     if (!j || !j->ready || !record || index>=j->backend.slots) return ZARC_DIAG_INVALID;
     if (index>=j->next) return ZARC_DIAG_EMPTY;
     if (!j->backend.read(j->backend.context,index,data)) return ZARC_DIAG_IO;
-    enum zarc_diag_status status=zarc_diag_decode(data,record);
+    enum zarc_journal_status status=zarc_diag_decode(data,record);
     return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
 }
 #endif
