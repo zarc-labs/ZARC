@@ -48,6 +48,14 @@ def case_plan(case):
     raise ValueError(f"Unknown or separately provisioned lab case: {case}")
 
 
+def native_test_command(case, suite, variables, renode):
+    """Use the CI native vehicle capture path for both vehicle variants."""
+    if case.startswith("vehicle-"):
+        return ["bash", "simulation/vehicle/run-native.sh",
+                case.removeprefix("vehicle-"), str(renode), sys.executable]
+    return ["renode-test", "--results-dir", "build/lab-results", *variables, suite]
+
+
 def digest(path):
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Required regular file is missing: {path}")
@@ -154,8 +162,8 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
                                env=env, check=True, timeout=timeout)
             result["section_report_sha256"][name] = digest(section_report)
         result["workspace_sha256"] = digest(evidence / "west-checkouts.tsv")
-        run_command(["renode-test", "--results-dir", "build/lab-results",
-                     *variables, suite], checkout, env, log, timeout)
+        run_command(native_test_command(case, suite, variables, renode),
+                    checkout, env, log, timeout)
         native_report = checkout / "robot_output.xml"
         result["declared_tests"] = robot_case_names(checkout / suite)
         result["tests"] = robot_result(native_report, result["declared_tests"])
@@ -173,6 +181,13 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
                          str(evidence), case.removeprefix("vehicle-")],
                         checkout, env, log, timeout)
             result["replay_sha256"] = digest(evidence / "lab-replay.json")
+            result["live_evidence_sha256"] = {
+                name: digest(evidence / name) for name in (
+                    "live.sse", "multi-live.sse", "multi-stream-verification.json",
+                    "provenance.json", "interface-observations.json",
+                    "diagnostic-native-correlation.json",
+                )
+            }
         result["status"] = "PASS"
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, ET.ParseError) as error:
         result["error"] = str(error)
