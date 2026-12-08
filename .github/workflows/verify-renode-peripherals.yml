@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'simulation/renode/**'
+      - 'tests/simulation/test_replay.py'
+      - 'tests/simulation/test_twin.py'
       - '.github/workflows/verify-renode-peripherals.yml'
   push:
     branches: [main]
@@ -87,12 +89,12 @@ jobs:
       - name: Validate and render GPIO observations
         if: matrix.scenario == 'gpio'
         run: |
-          python -m unittest discover -s simulation/renode -p test_replay.py
+          python -m unittest -v tests.simulation.test_replay
           python simulation/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
       - name: Validate raw UART and render integrated replay
         if: matrix.scenario == 'integrated'
         run: |
-          python -m unittest discover -s simulation/renode -p test_twin.py
+          python -m unittest -v tests.simulation.test_twin
           python simulation/renode/twin.py build/matrix-evidence/integrated-a.uart build/matrix-evidence/integrated-b.uart build/matrix-evidence
       - name: Report ELF section sizes
         run: |
