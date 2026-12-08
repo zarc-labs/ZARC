@@ -2,5 +2,23 @@
 __pycache__/
 *.pyc
 .venv/
+*.egg-info/
 
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local assets
 /website/local-assets/
