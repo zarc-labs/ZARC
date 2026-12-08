@@ -55,9 +55,12 @@ def read_snapshot(name):
         if not HEADER.size < with_memory.size <= HEADER.size + MAX_BYTES:
             raise ValueError('invalid shared memory size')
         magic, size, digest = HEADER.unpack(bytes(with_memory.buf[:HEADER.size]))
-        if magic != MAGIC or size != with_memory.size - HEADER.size:
+        # Windows rounds shared-memory allocations up to the system allocation
+        # granularity. Treat the size in the header as the logical payload size
+        # while still bounding it by the mapped allocation and protocol limit.
+        if magic != MAGIC or not 0 < size <= MAX_BYTES or HEADER.size + size > with_memory.size:
             raise ValueError('invalid shared memory header')
-        payload = bytes(with_memory.buf[HEADER.size:])
+        payload = bytes(with_memory.buf[HEADER.size:HEADER.size + size])
         if hashlib.sha256(payload).digest() != digest:
             raise ValueError('snapshot digest mismatch')
         return decode_snapshot(payload)
