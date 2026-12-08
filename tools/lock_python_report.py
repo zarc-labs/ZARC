@@ -27,6 +27,8 @@ def lock(report):
         if (not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name)
                 or not re.fullmatch(r"[A-Za-z0-9.!+_-]+", version)
                 or url.scheme != "https" or not url.path.endswith(".whl")
+                or url.hostname not in {"files.pythonhosted.org", "download.pytorch.org", "download-r2.pytorch.org"}
+                or url.username is not None or url.password is not None
                 or not re.fullmatch(r"[0-9a-f]{64}", digest)
                 or item.get("is_yanked") or item.get("is_direct")):
             raise ValueError("unapproved report entry: " + name)
