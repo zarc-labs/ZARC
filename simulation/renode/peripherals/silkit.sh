@@ -24,10 +24,12 @@ pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
   sudo ip link del dev zarc_vcan || true
+  export LD_LIBRARY_PATH="$_old_ld"
 }
 trap cleanup EXIT
 sudo ip link set dev zarc_vcan up
 ip -details link show zarc_vcan > "$out/virtual-can.txt"
+_old_ld="${LD_LIBRARY_PATH:-}"
 export LD_LIBRARY_PATH="$pkg/lib:$tmp/adapter/lib:${LD_LIBRARY_PATH:-}"
 "$registry" --listen-uri silkit://127.0.0.1:8501 > "$out/silkit-registry.log" 2>&1 & pids+=("$!")
 sleep 2

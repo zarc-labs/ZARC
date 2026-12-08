@@ -1,6 +1,7 @@
 """Record actual candidate execution artifacts after the Robot suite passes."""
 # SPDX-License-Identifier: MIT
 import argparse
+import shutil
 from pathlib import Path
 from engineering.local_exchange.serialization import sha256_file, write_json
 from engineering.simulation.provider import ROLES, VARIANTS
@@ -18,7 +19,6 @@ def main():
     result = Path("robot_output.xml")
     if result.is_symlink() or not result.is_file():
         raise ValueError("native Robot report missing at repository root")
-    import shutil
     shutil.copyfile(result, root / "robot.xml")
     (root / "elfs").mkdir()
     (root / "models").mkdir()

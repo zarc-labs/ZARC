@@ -44,7 +44,7 @@ def compare(a, b):
 
 
 def render(record):
-    data = json.dumps(record["first"]["events"], separators=(",", ":"))
+    data = json.dumps(record["first"]["events"], separators=(",", ":")).replace("</script>", "<\\/script>")
     return """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZARC virtual bench replay</title><style>
