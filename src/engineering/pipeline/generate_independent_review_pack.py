@@ -48,7 +48,7 @@ def pack(root):
             raise ValueError(f"clause metadata drift {cid}")
         items.append({"id":cid,"kind":"clause","source":row,"allocation":alloc,
                       "review":{"state":"NOT REVIEWED","reviewer":"","rationale":"","finding_id":"","evidence_reference":""}})
-    readme=(root/ARC/"README.md").read_text()
+    readme=(root/ARC/"README.md").read_text(encoding="utf-8")
     deliverables=re.findall(r"^\| (ARC-\d{3}) \| ([^|]+) \| (.+?) \| Draft \|$",readme,re.M)
     if len(deliverables)!=30 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,31)}:
         raise ValueError("deliverable register incomplete")
@@ -63,7 +63,7 @@ def pack(root):
         ("self_review_findings","review-record.md",r"RF-\d{3}",20),
     ]:
         path=root/ARC/file
-        ids=sorted(set(re.findall(pattern,path.read_text())))
+        ids=sorted(set(re.findall(pattern,path.read_text(encoding="utf-8"))))
         # References can be repeated; count distinct review rows, not mentions.
         if len(ids)!=expected:
             raise ValueError(f"unexpected {key} register coverage: {len(ids)}")
@@ -75,7 +75,7 @@ def pack(root):
                 sources[p.relative_to(root).as_posix()]=sha(p)
     return {"schema":"zarc.independent-review-input/1",
             "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip(),
-            "requirements_revision":json.loads((root/REQ/"manifest.json").read_text())["baseline"],
+            "requirements_revision":json.loads((root/REQ/"manifest.json").read_text(encoding="utf-8"))["baseline"],
             "requirements_manifest_sha256":sha(root/REQ/"manifest.json"),
             "previous_requirements_tag":subprocess.check_output(["git","rev-parse","requirements-v5.0.0^{commit}"],cwd=root,text=True).strip(),
             "architecture":"5.0.0-draft.1","acceptance":"NOT RUN","approval":"NOT RECORDED",
