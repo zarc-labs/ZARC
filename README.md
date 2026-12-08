@@ -1,18 +1,18 @@
 # ZARC
 
-ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The active requirements terminology revision is pending approval; the previous signed release is a historical record.
+ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner approved the current engineering deliverables on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing and independent architecture approval remain outstanding; the previous signed release is a historical record.
 
 | Start here | Source |
 | --- | --- |
 | Read or search the requirements | [Engineering portal](https://zarc-labs.github.io/ZARC/) |
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
-| Review the 5.0.0 system architecture (draft) | [Architecture package](docs/architecture/5.0.0/README.md) |
+| Review the 5.0.0 system architecture (maintainer approval recorded) | [Architecture package](docs/architecture/5.0.0/README.md) |
 | Download the historical signed release publications | [Requirements 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) |
 | Review implementation and design | [Development plan](docs/overview/development-plan.md) · [Engineering work packages](docs/design/engineering-services/work-packages.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
 
-This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
+This active tree contains the controlled requirements, architecture with maintainer approval recorded, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
 
 ## Engineering standards
 

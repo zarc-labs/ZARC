@@ -1,5 +1,9 @@
 # Development integration status
 
+Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
+
+See the [controlled maintainer decision](../architecture/5.0.0/baseline.json). Historical checkpoints below retain their original revision-bound status.
+
 The repository owner requested integration into main before further development on 2026-12-05. This combines PRs #315 (H0 detailed design), #316 (H0 host prototype) and #320 (Renode feasibility), following the merge of #317 (clause evidence-planning correction). This is source integration only, superseding the earlier draft-branch merge hold for development purposes; it is not an independent review, baseline approval, or a release authorization.
 
 - The active SRS 5.0.0 revision is pending approval after the terminology revision (PR #347), which changed the ZARC-VER-023 wording and regenerated the Word and PDF publications. The historical signed release at tag `requirements-v5.0.0` remains unchanged.
