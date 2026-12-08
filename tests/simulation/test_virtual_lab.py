@@ -1,10 +1,13 @@
 """Host regression tests for the virtual hardware lab runner."""
 # SPDX-License-Identifier: MIT
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from simulation.renode.lab import CASES, case_plan, digest, robot_case_names, robot_result
+from simulation.renode.lab import (
+    CASES, case_plan, digest, native_test_command, robot_case_names, robot_result,
+)
 from simulation.vehicle.lab_replay import replay
 from engineering.simulation.provider import ROLES
 from tests.simulation.test_provider import synthetic
@@ -24,6 +27,21 @@ class VirtualLabTests(unittest.TestCase):
         self.assertEqual(len(case_plan("vehicle-revised")[3]), 4)
         self.assertIn("DUTY:25", case_plan("vehicle-revised")[2])
         self.assertIn("DUTY:50", case_plan("vehicle-baseline")[2])
+
+    def test_native_vehicle_execution_uses_shared_live_capture(self):
+        for case in CASES:
+            with self.subTest(case=case):
+                _, suite, variables, _, _ = case_plan(case)
+                command = native_test_command(case, suite, variables, Path("/opt/renode"))
+                if case.startswith("vehicle-"):
+                    self.assertEqual(command, [
+                        "bash", "simulation/vehicle/run-native.sh",
+                        case.removeprefix("vehicle-"), "/opt/renode", sys.executable,
+                    ])
+                else:
+                    self.assertEqual(command, [
+                        "renode-test", "--results-dir", "build/lab-results", *variables, suite,
+                    ])
 
     def test_unknown_and_external_network_cases_rejected(self):
         for case in ("../smoke", "silkit", "physical"):
