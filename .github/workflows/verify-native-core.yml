@@ -3,6 +3,7 @@ name: Verify candidate native core
 on:
   pull_request:
     paths:
+      - 'tools/install-native-host-tools.sh'
       - 'src/runtime/core/**'
       - 'simulation/renode/core.robot'
       - '.github/workflows/verify-native-core.yml'
