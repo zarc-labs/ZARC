@@ -4,6 +4,20 @@ This lab combines existing native Zephyr/Renode fixtures in one revision-bound d
 
 ## Run the lab
 
+For GitHub-hosted execution, use **Actions → Virtual lab campaign → Run workflow**.
+Choose `smoke` for the smallest run, `vehicle` for the four-node baseline/revised
+builds, `peripherals` for the peripheral matrix, `ecosystem` for QEMU/SIL Kit/VSS
+and synchronized simulation, or `full` to launch all suites. The campaign runs on
+GitHub-hosted Ubuntu workers and uploads a summary plus each called workflow's
+existing evidence artifacts. `full` starts several hosted jobs and can consume
+more Actions minutes and artifact storage than a single suite. No simulator is
+installed on the user's workstation for this route.
+
+The campaign is finite CI execution, not a persistent interactive virtual
+machine. A green run demonstrates only the checks actually completed; the report
+continues to mark requirement acceptance NOT RUN and does not claim physical
+vehicle equivalence.
+
 Use a Linux host or Linux virtual machine, a clean Git checkout, the Zephyr v4.2.0 workspace, SDK 0.17.2 (arm-zephyr-eabi), and the Renode 1.17.1 portable distribution with its Robot dependencies installed. Follow the pinned installation in [the smoke workflow](../../.github/workflows/verify-renode.yml). Use paths without spaces. The runner does not provision external dependencies, use sudo, flash devices or connect to a physical vehicle.
 
 List the cases:
