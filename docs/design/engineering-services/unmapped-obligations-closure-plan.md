@@ -17,37 +17,37 @@ The companion gap analysis identifies the currently unmapped obligations, includ
 | PORT | 13 |
 | R | 6 |
 
-### Physical Hardware (P scope - 56 requirements)
+### Physical Hardware (P scope - 43 obligations)
 - **Action needed**: Procure target hardware platforms
 - **Evidence needed**: Physical test results, hardware validation reports
 - **Blocked by**: Budget, hardware availability, lab setup
 - **Candidate approach**: Create simulation models where possible; document hardware-specific requirements
 
-### Supplier Integration (PORT scope - 16 requirements)
+### Supplier Integration (PORT scope - 13 obligations)
 - **Action needed**: Engage supplier pilots
 - **Evidence needed**: Integration test results, supplier certification
 - **Blocked by**: Supplier agreements, NDA, integration environment
 - **Candidate approach**: Document integration procedures; prepare supplier-facing documentation
 
-### Documentation (D scope - 18 requirements)
+### Documentation (D scope - 12 obligations)
 - **Action needed**: Complete documentation deliverables
 - **Evidence needed**: Review approvals, publication records
 - **Blocked by**: Review process, approval authority
 - **Candidate approach**: Draft documentation; submit for review
 
-### Lab Setup (LAB scope - 6 requirements)
+### Lab Setup (LAB scope - 4 obligations)
 - **Action needed**: Establish physical lab
 - **Evidence needed**: Calibration records, measurement reports
 - **Blocked by**: Equipment procurement, lab space, instrumentation
 - **Candidate approach**: Define lab procedures; prepare equipment specifications
 
-### Standardization (R scope - 6 requirements)
+### Standardization (R scope - 6 obligations)
 - **Action needed**: Submit to standards bodies
 - **Evidence needed**: Submission receipts, conformance test results
 - **Blocked by**: Standards body process, fees, review cycles
 - **Candidate approach**: Prepare submission packages; document conformance arguments
 
-### Hardware Validation (H1 scope - 1 requirement)
+### Hardware Validation (H1 scope - 1 obligation)
 - **Action needed**: Execute hardware validation campaign
 - **Evidence needed**: Test reports, validation results
 - **Blocked by**: Hardware availability, test fixture
