@@ -38,7 +38,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 | Requirements | **PENDING** approval | 380 requirements, 46 clauses |
 | Architecture | **DRAFT** | 30 chapters, 20 ADRs |
 | Implementation | **CANDIDATE** | H0 prototype complete |
-| Evidence | **NOT RUN** | No acceptance executed |
+| Product acceptance | **NOT RUN** | Development results are not recipient acceptance |
 | Conformance | **C0** | Candidate level |
 
 This baseline is suitable for:
@@ -162,7 +162,7 @@ ZARC addresses common supply chain risks:
 
 ## Contact
 
-- **General inquiries**: conduct@zarc-labs.org
+- **General inquiries**: [Repository issues](https://github.com/zarc-labs/ZARC/issues); do not disclose confidential material
 - **Technical questions**: [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
 - **Security concerns**: [Private Reporting](https://github.com/zarc-labs/ZARC/security/advisories/new)
 
