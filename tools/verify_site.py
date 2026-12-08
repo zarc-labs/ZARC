@@ -9,8 +9,11 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-from website.architecture_sections import TOPICS, url
-from website.data import load
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from website.architecture_sections import TOPICS, url  # noqa: E402
+from website.data import load  # noqa: E402
 
 SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
