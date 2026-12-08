@@ -6,6 +6,10 @@ on:
       - 'simulation/providers/lockstep/**'
       - 'simulation/providers/runtime-lockstep/**'
       - 'simulation/providers/runtime-qemu/**'
+      - 'simulation/vehicle/reference_target_vectors.c'
+      - 'src/engineering/simulation/reference_*.py'
+      - 'src/engineering/simulation/cosim_master.py'
+      - 'tests/simulation/test_reference_*.py'
       - 'src/runtime/core/**'
       - 'simulation/renode/peripherals/silkit/**'
       - 'src/engineering/simulation/synchronized_data.py'
@@ -41,7 +45,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ clang lld libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
       - name: Provision pinned Zephyr and Renode
@@ -159,6 +163,33 @@ jobs:
             ip link set lo up
             runuser -u "$1" -- env "${@:2}" bash simulation/providers/runtime-lockstep/run-native-isolated.sh
           ' _ "$(id -un)" "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" "PYTHONPATH=$PYTHONPATH" "ZARC_EXPECTED_COMMIT=$ZARC_EXPECTED_COMMIT" "WEST_WORKSPACE=$WEST_WORKSPACE" "ZEPHYR_SDK_INSTALL_DIR=$ZEPHYR_SDK_INSTALL_DIR" "REGISTRY=$REGISTRY" "QEMU_BINARY=$QEMU_BINARY" "QEMU_RISCV32_BINARY=$QEMU_RISCV32_BINARY" "RENODE_CLIENT=$RENODE_CLIENT" "SILKIT_PREFIX=$SILKIT_PREFIX"
+      - name: Execute fixed reference vectors on provisioned ARM and RV32 QEMU
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ZARC_EXPECTED_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sha256sum -c build/runtime-native-evidence/inputs.sha256
+          export PATH="$(dirname "$QEMU_BINARY"):$PATH"
+          test "$(command -v qemu-system-arm)" = "$QEMU_BINARY"
+          test "$(command -v qemu-system-riscv32)" = "$QEMU_RISCV32_BINARY"
+          arm="$(sha256sum "$QEMU_BINARY" | cut -d ' ' -f1)"
+          rv="$(sha256sum "$QEMU_RISCV32_BINARY" | cut -d ' ' -f1)"
+          mkdir -p build/reference-qemu-evidence
+          printf '%s\n' "$ZARC_EXPECTED_COMMIT" > build/reference-qemu-evidence/source-commit.txt
+          sha256sum "$QEMU_BINARY" "$QEMU_RISCV32_BINARY" > build/reference-qemu-evidence/emulators.sha256
+          dpkg-query -W clang lld gcc > build/reference-qemu-evidence/compiler-packages.txt
+          python -B -m unittest discover -s tests/simulation -p 'test_reference_*.py' -v
+          sudo unshare --net runuser -u "$(id -un)" -- env "PATH=$PATH" "PYTHONPATH=$PYTHONPATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python -B -m engineering.simulation.reference_qemu_campaign build/reference-qemu-evidence/targets --arm-sha256 "$arm" --riscv-sha256 "$rv" > build/reference-qemu-evidence/campaign.json
+          sha256sum -c build/reference-qemu-evidence/emulators.sha256
+          sha256sum -c build/runtime-native-evidence/inputs.sha256
+          test "$(git rev-parse HEAD)" = "$ZARC_EXPECTED_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: reference-qemu-native-vector-campaign
+          path: build/reference-qemu-evidence/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
