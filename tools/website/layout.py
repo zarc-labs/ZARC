@@ -66,10 +66,9 @@ def publication_meta(site: Site) -> str:
 
 def status_tags(site: Site) -> str:
     decision = site.approval["decision"]
-    maintainer = site.architecture_baseline.get("maintainer_approval", {})
     owner_status = (
         '<span class="status-chip status-approved">Maintainer decision: APPROVED</span>'
-        if maintainer.get("status") == "APPROVED" else ""
+        if site.maintainer_status == "APPROVED" else ""
     )
     return (
         owner_status
@@ -171,7 +170,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">Herstellerneutraler Austausch von Engineering-Nachweisen unter Beibehaltung der vorhandenen Werkzeuge.</p>
-      <p class="tiny muted">Anforderungen: {requirements_state} · Architektur {e(site.architecture_baseline['architecture_baseline'])} · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
+      <p class="tiny muted">Projektleitung: {e(site.maintainer_status)} · Formale Anforderungsgenehmigung: {requirements_state} · Architektur {e(site.architecture_baseline['architecture_baseline'])} · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
     </div>
     <div><p class="footer-title">Prüfen</p><a href="{root}requirements.html">Anforderungen</a><a href="{root}architecture.html">Architektur</a><a href="{root}transparency.html">Transparenz</a></div>
     <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historische signierte Version</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT-Lizenz</a></div>
@@ -188,7 +187,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">A vendor-neutral way to exchange engineering evidence while keeping existing tools.</p>
-      <p class="tiny muted">Requirements {e(decision['status'].lower())} · Architecture {e(site.architecture_baseline['architecture_baseline'])} · Candidate implementation · Acceptance {e(decision['acceptance_evidence'].lower())}.</p>
+      <p class="tiny muted">Maintainer decision {e(site.maintainer_status)} · Formal requirements decision {e(decision['status'].lower())} · Architecture {e(site.architecture_baseline['architecture_baseline'])} · Candidate implementation · Acceptance {e(decision['acceptance_evidence'].lower())}.</p>
     </div>
     <div><p class="footer-title">Inspect</p><a href="{root}requirements.html">Requirements</a><a href="{root}architecture.html">Architecture</a><a href="{root}transparency.html">Transparency</a><a href="{root}qa.html">Site QA</a></div>
     <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historical signed release</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>

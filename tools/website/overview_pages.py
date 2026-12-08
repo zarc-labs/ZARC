@@ -531,7 +531,7 @@ def evolution(site: Site) -> str:
             [
                 ["requirements-v1.0.0 / v1.1.0", badge("Historical", "neutral"), "Immutable tags; own verification; not the active scope"],
                 ["5.0.0 mapping", badge("Active record", "approved"), "Accounts for legacy IDs and dispositions"],
-                ["Architecture 5.0.0", badge("Draft", "draft"), "Design context for the active requirements; not approved"],
+                ["Architecture 5.0.0", badge("Draft", "draft"), "Design context; maintainer decision shown separately from formal freeze"],
                 ["This portal", badge("Generated", "cited"), "Derived from the controlled files at the build commit"],
             ],
             caption="Active versus historical material",

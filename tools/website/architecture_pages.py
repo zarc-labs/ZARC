@@ -42,8 +42,9 @@ def _chapters():
 def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
-        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
-        [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
+        ["Maintainer decision", badge(site.maintainer_status, "approved" if site.maintainer_status == "APPROVED" else "neutral"), "Reviewed source snapshot; see architecture baseline record", "Separate from formal signature, independent review and acceptance."],
+        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Formal requirements signature pending.") + " It is not product acceptance."],
+        [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Independent review and formal freeze remain separate from the maintainer decision."],
         ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],
         ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Host and virtual tests cover declared candidate configurations."],
         ["Physical validation", badge("NOT RUN", "notrun"), "Physical correlation and qualification remain outstanding", "Virtual results apply to the configurations tested."],
@@ -169,7 +170,7 @@ def architecture(site: Site) -> str:
     return page(
         site,
         title="Architecture",
-        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Draft, not approved.",
+        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Formal independent review and freeze remain outstanding.",
         path="architecture.html",
         body=body,
         nav="architecture",
