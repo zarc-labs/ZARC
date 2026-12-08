@@ -4735,6 +4735,580 @@
         "verification_strategy": "Simulation"
       },
       "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-NET-003",
+      "requirement": "ZARC shall record cross-domain device, reset, clock, memory, boot-image and DMA ownership for integrated real-time targets in versioned processor-domain compatibility and initialization data.",
+      "acceptance_criteria": "Review SoC ownership, firmware dependency versions and initialization evidence; approved compatible sets work across independent restarts, incompatible sets fail admission or configuration is excluded.",
+      "disposition": "PARTIAL",
+      "finding": "The processor-domain model records all six selected ownership kinds, exact firmware/image identities, acyclic initialization dependencies and a digest-bound manifest. Admission refuses incompatible versions or competing/incomplete ownership. Fresh initialization binds current dependency epochs; loss and restart invalidate dependent availability but preserve unrelated domains. Tests exercise restart ordering, incompatible version, stale epoch and competing DMA ownership. Actual SoC ownership mapping, physical initialization observations, hardware arbitration and approved independent restart evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-NET-003",
+        "design": "docs/design/engineering-services/net-003-processor-domains.md",
+        "source_paths": [
+          "src/engineering/platform/processor_domains.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_processor_domains.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected logical processor-domain ownership, initialization dependencies and restart compatibility; physical initialization, arbitration and independent review remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
+          "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/net-003-processor-domains.md": "416c50c2c7b9d66dcdd18a2d07dc2e39459c1481",
+        "src/engineering/platform/processor_domains.py": "12f0baafb75a8bb88dfeac260e8dfe1475e708ba",
+        "tests/platform/test_processor_domains.py": "c838dad1d184617a5718b12ab0d7b063b25d9320",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-HOST-013",
+      "requirement": "ZARC shall specify independent startup, reset, maintenance and communication availability for integrated host/guest configurations, including approved recovery order.",
+      "acceptance_criteria": "Restart host and guests independently in benign test; controller availability and session epochs follow allocated policy.",
+      "disposition": "PARTIAL",
+      "finding": "The logical processor-domain composition independently maintains each domain epoch and initialization evidence, invalidates availability transitively when a dependency is lost or restarted, and requires fresh dependent initialization. Tests exercise provider loss/restart, unchanged unrelated domain, stale-epoch refusal and recovery order. The model does not itself execute a host or guest restart, maintenance workflow, communication session or physical controller recovery; integrated host/guest/ECU allocation and independent evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-HOST-013",
+        "design": "docs/design/engineering-services/net-003-processor-domains.md",
+        "source_paths": [
+          "src/engineering/platform/processor_domains.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_processor_domains.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Partial logical processor-domain inventory enforces firmware compatibility, acyclic initialization, exclusive resource ownership, dependency epoch invalidation and recovery order while unrelated domain remains available. Actual integrated host/guest startup, maintenance, communications and physical reset evidence remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
+          "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/net-003-processor-domains.md": "416c50c2c7b9d66dcdd18a2d07dc2e39459c1481",
+        "src/engineering/platform/processor_domains.py": "12f0baafb75a8bb88dfeac260e8dfe1475e708ba",
+        "tests/platform/test_processor_domains.py": "c838dad1d184617a5718b12ab0d7b063b25d9320",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-019",
+        "interfaces": [
+          "INT-015"
+        ],
+        "adrs": [
+          "ADR-0013"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-RT-026",
+      "requirement": "ZARC shall enforce CPU, stack, heap, static-memory, queue and I/O budgets for selected consolidated applications at the relevant isolation boundary.",
+      "acceptance_criteria": "Map and runtime watermarks attribute enforceable CPU, stack, heap, static-memory, queue and I/O budgets to each application or explicitly shared isolation domain. Exercise each allocated limit and one-over-limit case; other functions meet deadlines; unsupported enforcement fails admission.",
+      "disposition": "PARTIAL",
+      "finding": "The cooperative isolation model allocates six resource dimensions, refuses unsupported declared enforcement and total over-allocation, preserves separate domain capacity and atomically refuses excess requests. Heap/queue leases have owner-scoped release, CPU/I/O charges persist until the next window, stack observation reports over-limit and static memory is reserved. Tests cover exact and one-over limits, atomic refusal, independent capacity, unsupported capability and stack watermark. Real scheduler, memory protection, stack guard, static-map attribution, native I/O enforcement and deadline measurements remain open; capability declarations are not enforcement proof.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-RT-026",
+        "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
+        "source_paths": [
+          "src/engineering/platform/isolation_budget.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_isolation_budget.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_window_keeps_live_reservations",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_stack_watermark_and_scope"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-026-isolation-budget.md": "085f4060f4cdd85ce91447af3080320ad0bfbc65",
+        "src/engineering/platform/isolation_budget.py": "1ad338b7c15b90d156f780e8ff08e9fe2dca8fe2",
+        "tests/platform/test_isolation_budget.py": "ceb4f325656e96980d7c713804dec29e6cf29cb2",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G1",
+        "component": "CMP-005",
+        "interfaces": [
+          "INT-007"
+        ],
+        "adrs": [
+          "ADR-0002"
+        ],
+        "verification_strategy": "Test and Analysis"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-HOST-003",
+      "requirement": "The broker shall enforce its quotas and protect reserved capacity.",
+      "acceptance_criteria": "Agreed benign client load preserves core admission.",
+      "disposition": "PARTIAL",
+      "finding": "The isolation-budget model supplies a cooperative quota mechanism with separately reserved core and bulk limits, atomic multi-resource demand refusal and owner-scoped live leases. Tests demonstrate bulk exhausting each of four live/window metrics while core demand remains admissible, plus lease ownership and window behavior. No actual broker integration, concurrent clients, native enforcement or agreed workload/deadline evidence is established. Reserved-capacity protection is shown only in the synthetic model.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-HOST-003",
+        "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
+        "source_paths": [
+          "src/engineering/platform/isolation_budget.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_isolation_budget.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Partial cooperative reservation model enforces bounded per-domain allocations and refuses over-budget demand atomically while reserved capacity remains available to other domain. Actual broker integration, concurrent execution and selected host resource measurements remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_window_keeps_live_reservations",
+          "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/rt-026-isolation-budget.md": "085f4060f4cdd85ce91447af3080320ad0bfbc65",
+        "src/engineering/platform/isolation_budget.py": "1ad338b7c15b90d156f780e8ff08e9fe2dca8fe2",
+        "tests/platform/test_isolation_budget.py": "ceb4f325656e96980d7c713804dec29e6cf29cb2",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-019",
+        "interfaces": [
+          "INT-015"
+        ],
+        "adrs": [
+          "ADR-0013"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-005",
+      "requirement": "Each selected calibration record shall be versioned, range-validated and provenance-traced, and shall be activated atomically at approved lifecycle boundaries through authorized operations.",
+      "acceptance_criteria": "Golden records and invalid-range, incompatible-schema, stale-revision and interrupted-activation fixtures preserve last accepted configuration or report allocated unavailable state. Calibration interface authority remains ZARC-SVC-014.",
+      "disposition": "PARTIAL",
+      "finding": "The calibration record model validates a pinned typed INT32/BOOL policy, ranges, exact fields, schema, provenance digest and monotonic revision, and restricts complete-record writes to declared trusted initialization/stopped-maintenance boundaries. Tests cover signed-limit values, restart, wrong pin, incompatible schema, stale revision, denied boundary and mocked interruption before/after persistence, with explicit completion-unknown or recovered-review outcomes. POSIX storage is a host candidate, not qualified target atomicity, authenticated authority or physical interruption evidence.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-005",
+        "design": "docs/design/calibration-records.md",
+        "source_paths": [
+          "src/engineering/services/calibration_records.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_calibration_records.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Host calibration record activation and recovery; actual product authority, protocol integration and physical interruption remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_complete_record_restart_and_external_pin",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_refused_values_revision_and_lifecycle",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_interrupted_activation_before_and_after_replace",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/calibration-records.md": "a3a42f0d970abecce3905b8ec4ae793cf65e5b8d",
+        "src/engineering/services/calibration_records.py": "9fb20ab61aad10f3fe5c6639055ca39a8b721090",
+        "tests/engineering_services/test_calibration_records.py": "15b428e6de82497111ce48f705a9f7a498d3d48c",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/services/persistent_block.py": "7818f8058227bee36397a84097892aa1ed8d68ed"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-008",
+        "interfaces": [
+          "INT-006"
+        ],
+        "adrs": [
+          "ADR-0006"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-SVC-014",
+      "requirement": "ZARC shall limit selected measurement/calibration interfaces, including XCP/A2L, to approved typed data and calibration operations within allocated authority.",
+      "acceptance_criteria": "Approved independent engineering client passes scoped read and calibration fixtures; configuration policy preserved.",
+      "disposition": "PARTIAL",
+      "finding": "The selected calibration storage API confines record values to declared typed/ranged fields and requires caller-provided authorization, trusted lifecycle boundary and expected record revision/digest for replacement. Tests exercise denied authorization, running-boundary refusal, invalid type/range and preserved prior record. Read access is not independently authenticated by this API, and it provides no XCP/A2L transport or live measurement authorization. Approved engineering-client integration, scoped read/calibration access and independent peer verification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-014",
+        "design": "docs/design/calibration-records.md",
+        "source_paths": [
+          "src/engineering/services/calibration_records.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_calibration_records.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected host typed calibration-record storage validates bounds, revision, lifecycle and external identity pins, preserving explicit recovery review. Native XCP/A2L and measurement authorization, actual product policy and independent peer verification remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_complete_record_restart_and_external_pin",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_refused_values_revision_and_lifecycle",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_interrupted_activation_before_and_after_replace",
+          "tests.engineering_services.test_calibration_records.CalibrationRecordTests.test_corrupt_newest_requires_review"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/calibration-records.md": "a3a42f0d970abecce3905b8ec4ae793cf65e5b8d",
+        "src/engineering/services/calibration_records.py": "9fb20ab61aad10f3fe5c6639055ca39a8b721090",
+        "tests/engineering_services/test_calibration_records.py": "15b428e6de82497111ce48f705a9f7a498d3d48c",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/services/persistent_block.py": "7818f8058227bee36397a84097892aa1ed8d68ed"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-008",
+        "interfaces": [
+          "INT-006"
+        ],
+        "adrs": [
+          "ADR-0006"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-028",
+      "requirement": "ZARC shall coordinate selected multi-controller updates through approved compatibility/activation plans defining dependency order, readiness, compatibility windows and offline or older-node disposition.",
+      "acceptance_criteria": "Benign multi-node fixtures cover mixed supported versions, dependency order, interrupted activation, offline node, failed health check and approved recovery or degradation. Report actual versions and compatibility per node; local recovery follows ZARC-ASR-007.",
+      "disposition": "PARTIAL",
+      "finding": "The bounded in-memory update model validates dependency order and declared compatible version pairs for every intermediate activation, holds on offline/interrupted/failed-health outcomes, and permits explicit reverse-order virtual recovery after hold or completion. Tests cover mixed supported versions, invalid intermediate pair, offline/interrupted/health failure, resume and reverse recovery with authorization flag. Reported active revisions are model state, not observed installed identities; actual approved plan, trusted readiness/health, native peers and durable ASR-007 recovery remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-028",
+        "design": "docs/design/platform-remaining-candidates.md",
+        "source_paths": [
+          "src/engineering/platform/coordinated_update.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_coordinated_update.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected virtual multi-node compatibility and activation/recovery model; real authorization, durable boot recovery and native peers remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_dependency_order_and_mixed_revisions",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_unapproved_intermediate_and_wrong_order",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_offline_interruption_and_health_failure",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_explicit_reverse_recovery_and_retry",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_recovery_requires_held_or_complete_state"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/platform-remaining-candidates.md": "48774d06bda438a9663649232c7f8f6ddb70a794",
+        "src/engineering/platform/coordinated_update.py": "74bf835a88f405af87e5a26077aa619a1b712d5c",
+        "tests/platform/test_coordinated_update.py": "ff85dddb2ec95ad27170810365d3d639eeaea671",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Review"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-028.1",
+      "requirement": "A selected multi-controller update profile shall declare compatibility windows and legal recovery states across old, new and offline nodes.",
+      "acceptance_criteria": "A selected mixed-version test shows refusal of an incompatible combination and restored identity after interrupted activation.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: the virtual update profile validates declared version-pair windows for initial, intermediate and restored maps, rejects incompatible intermediate combinations, holds an interrupted node without advancing it, and permits reverse-order recovery only with explicit caller authorization. Tests cover incompatible mixed window, interrupted and offline holds, and reverse restoration of modeled identities. The combined interrupted-activation/restored-identity physical fixture, actual installed image identity and approved legal recovery policy remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-028.1",
+        "design": "docs/design/platform-remaining-candidates.md",
+        "source_paths": [
+          "src/engineering/platform/coordinated_update.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_coordinated_update.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Clause-specific mixed-version refusal, offline/interrupted activation and explicit virtual reverse recovery; actual approved compatibility windows and physical restoration remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_unapproved_intermediate_and_wrong_order",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_offline_interruption_and_health_failure",
+          "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_explicit_reverse_recovery_and_retry"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/platform-remaining-candidates.md": "48774d06bda438a9663649232c7f8f6ddb70a794",
+        "src/engineering/platform/coordinated_update.py": "74bf835a88f405af87e5a26077aa619a1b712d5c",
+        "tests/platform/test_coordinated_update.py": "ff85dddb2ec95ad27170810365d3d639eeaea671",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-ADOPT-028",
+        "scope": "P",
+        "gate": "",
+        "component": "CMP-017",
+        "interfaces": [
+          "INT-013"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Review"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-SVC-023",
+      "requirement": "ZARC shall specify power-domain sequencing dependencies, feedback validity, inrush constraints and allocated fallback for interrupted transitions.",
+      "acceptance_criteria": "Low-voltage benign bench validates approved sequences, feedback loss and independent protection behavior; no production electrical claim from simulation.",
+      "disposition": "PARTIAL",
+      "finding": "The read-only power-domain observer validates a pinned dependency, inrush/steady current, voltage, temperature, freshness, deadline and fallback allocation; refuses incompatible proposals, reserves aggregate current and checks fresh steady-state confirmation and reverse shutdown dependencies. Tests exercise dependent startup, aggregate refusal, overcurrent, observation loss, restart, timeout and observed-off reconciliation. Sequential logical samples are not calibrated simultaneous electrical observations; actual approved low-voltage bench, physical actuation, independent protection and interruption response remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-023",
+        "design": "docs/design/power-domain-observation.md",
+        "source_paths": [
+          "src/engineering/services/power_domain_observer.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_power_domain_observer.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Logical power-domain dependency, inrush and feedback supervision; physical sequencing and independent protection remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_dependency_and_inrush_allocation",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_loss_invalidates_dependent_and_requires_recovery",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_restart_expiry_and_timeout",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_overcurrent_never_confirms",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/power-domain-observation.md": "c0bf29fa4fc4846501523a712da7ee00d88c19e0",
+        "src/engineering/services/power_domain_observer.py": "4b5af0fd54725a30b4c4a1c8fbc48c4829330abe",
+        "tests/engineering_services/test_power_domain_observer.py": "68d77c73ba4b36ea0f3d5c22e643c863fec26e7b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-006",
+        "interfaces": [
+          "INT-027"
+        ],
+        "adrs": [
+          "ADR-0005"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-007",
+      "requirement": "ZARC shall report typed device status and allocated voltage, current, temperature and fault-quality measurements for selected smart switches, current sensing and power feedback without replacing independent hardware protection.",
+      "acceptance_criteria": "Current-limited low-voltage load and approved fault-response fixtures validate feedback, unavailable states and allocated hardware protection ownership. Power sequencing is ZARC-SVC-023.",
+      "disposition": "PARTIAL",
+      "finding": "The observer records typed state, voltage in mV, current in mA, temperature in mC, epoch/sequence and quality, rejects usable values for unknown/fault observations and holds out-of-allocation or expired feedback. Tests exercise overcurrent, unknown source feedback, dependency invalidation and restart. Independent protection remains explicitly external and the interface has no electrical control authority. Actual smart-switch/sensor acquisition, calibrated measurements, fault-response fixture and allocated hardware protection ownership remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-007",
+        "design": "docs/design/power-domain-observation.md",
+        "source_paths": [
+          "src/engineering/services/power_domain_observer.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_power_domain_observer.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Synthetic typed power-domain feedback and invalidation; actual smart-switch measurements and independent hardware protection remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_overcurrent_never_confirms",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_loss_invalidates_dependent_and_requires_recovery",
+          "tests.engineering_services.test_power_domain_observer.PowerDomainTests.test_unsolicited_transition_does_not_establish_availability"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/power-domain-observation.md": "c0bf29fa4fc4846501523a712da7ee00d88c19e0",
+        "src/engineering/services/power_domain_observer.py": "4b5af0fd54725a30b4c4a1c8fbc48c4829330abe",
+        "tests/engineering_services/test_power_domain_observer.py": "68d77c73ba4b36ea0f3d5c22e643c863fec26e7b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-030",
+        "interfaces": [
+          "INT-028"
+        ],
+        "adrs": [
+          "ADR-0020"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-SVC-018",
+      "requirement": "ZARC shall coordinate application availability, network modes, wake sources and shutdown dependencies under selected vehicle-mode policy without conflating independent host and controller lifecycle states.",
+      "acceptance_criteria": "State-transition matrix covers normal, sleep, wake, service and degraded modes and independent host restart; denied or incompatible transitions leave state unchanged.",
+      "disposition": "PARTIAL",
+      "finding": "The logical vehicle-mode coordinator validates all five mode matrices, endpoint kinds, dependencies and allowed transitions against a pinned policy. Confirmation requires fresh post-request observations for every endpoint; restart invalidates pending transitions and dependency incarnations prevent stale transitive availability. Tests exercise normal/service/sleep/wake sequence, degraded host restart with unchanged ECU epoch, denial, timeout and transitive recovery. Approved product mode matrix, real shutdown ordering/provider behavior and independent target evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-018",
+        "design": "docs/design/vehicle-mode-coordination.md",
+        "source_paths": [
+          "src/engineering/services/vehicle_mode.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_vehicle_mode.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected logical vehicle modes, separate lifecycle epochs and denial; approved mode matrix and actual providers remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_denial_and_complete_mode_sequence",
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller",
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_timeout_and_freshness",
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_invalid_policy"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/vehicle-mode-coordination.md": "80eabc53db8175bb9df06ea35035da006dba2975",
+        "src/engineering/services/vehicle_mode.py": "30700d9efc1a57a1ba868ea546debcdbae701616",
+        "tests/engineering_services/test_vehicle_mode.py": "eb63cfed4e9e257dc315c89552317765aeef40eb",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-003",
+        "interfaces": [
+          "INT-002"
+        ],
+        "adrs": [
+          "ADR-0004"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-SVC-019",
+      "requirement": "Each selected network-management provider shall coordinate communication availability and sleep/wake under explicit per-network policies, including selective wake and bounded wake-event handling where allocated.",
+      "acceptance_criteria": "Independent peer verifies mode transitions, repeated wake events, simultaneous wake reasons and network loss; local autonomy and power allocations remain valid.",
+      "disposition": "PARTIAL",
+      "finding": "The vehicle-mode model restricts wake reasons per declared network, checks current epoch and freshness, bounds queue capacity, rejects repeated/stale sequence, latches gaps/full/restart loss and requires drained queue plus trusted current sequence floor for reconciliation. Tests exercise repeated and multiple wake reasons, saturation, gap, stale epoch and host/controller separation. Wake records never change mode themselves. Actual selected network provider, selective-wake hardware, simultaneous peer events, local-autonomy and power allocation verification remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4",
+      "candidate_link": {
+        "requirement_id": "ZARC-SVC-019",
+        "design": "docs/design/vehicle-mode-coordination.md",
+        "source_paths": [
+          "src/engineering/services/vehicle_mode.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_vehicle_mode.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Bounded logical network wake reasons, repeat/loss handling and reconciliation; selected physical/network peer verification remains open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_wake_queue_and_reconciliation",
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_denial_and_complete_mode_sequence",
+          "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/vehicle-mode-coordination.md": "80eabc53db8175bb9df06ea35035da006dba2975",
+        "src/engineering/services/vehicle_mode.py": "30700d9efc1a57a1ba868ea546debcdbae701616",
+        "tests/engineering_services/test_vehicle_mode.py": "eb63cfed4e9e257dc315c89552317765aeef40eb",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
     }
   ]
 }
