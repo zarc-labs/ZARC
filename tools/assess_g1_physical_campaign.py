@@ -9,7 +9,7 @@ from engineering.platform.physical_campaign import assessment
 from engineering.platform.physical_approval import verify_plan_decision
 from engineering.platform.independent_timing_capture import reconcile_edges
 from engineering.platform.physical_artifacts import (
-    verify_artifacts, PLAN_ARTIFACTS, EVIDENCE_ARTIFACTS, unique_object)
+    verify_supporting_items, PLAN_ARTIFACTS, EVIDENCE_ITEMS, unique_object)
 from engineering.services.trust import read_exact, MAX_RECORD, MAX_KEY, SIGNATURE_BYTES
 
 
@@ -45,7 +45,7 @@ def main():
     parser.add_argument("--indicators", type=Path, required=True)
     parser.add_argument("--memory-trace", type=Path, required=True)
     parser.add_argument("--queue-trace", type=Path, required=True)
-    for name in PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS:
+    for name in PLAN_ARTIFACTS + EVIDENCE_ITEMS:
         parser.add_argument("--"+name.replace("_", "-"), type=Path, required=True)
     parser.add_argument("--decision", type=Path, required=True)
     parser.add_argument("--signature", type=Path, required=True)
@@ -61,8 +61,8 @@ def main():
                                         read_exact(args.public_key, MAX_KEY),
                                         trusted_key_sha256=args.trusted_key_sha256)
         evidence = read_json(args.evidence)
-        artifacts = verify_artifacts(plan, evidence, {name: getattr(args, name)
-                                      for name in PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS})
+        artifacts = verify_supporting_items(plan, evidence, {name: getattr(args, name)
+                                      for name in PLAN_ARTIFACTS + EVIDENCE_ITEMS})
         independent_rows = reconcile_edges(args.instrument_edges, timing_rows(args.timing),
                                            start=evidence["start_ns"], stop=evidence["stop_ns"],
                                            expected_sha256=evidence["instrument_edges_sha256"])

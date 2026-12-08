@@ -5,7 +5,7 @@ ZARC-SVC-028 and ZARC-SVC-029. Requirement acceptance NOT RUN.
 
 Use engineering.platform.physical_campaign.assessment with an externally
 reviewed plan digest, independently acquired timing rows, and a physical
-evidence bundle. The reviewer must verify the plan, artifact bytes, source
+evidence package. The reviewer must verify the plan, artifact bytes, source
 revision, board identity, workload, calibration and authorization before
 relying on the arithmetic. The plan digest is not a signature or proof of
 authority. Do not construct it from the supplied evidence at the trust boundary.
@@ -92,7 +92,7 @@ The CLI now requires --decision, --signature, --public-key and
 --trusted-key-sha256 instead of a caller-entered plan digest. A detached
 Ed25519 decision binds the full plan digest, target, configuration and
 five requirement identities. The trust anchor must be provisioned
-independently by the authorized owner, not taken from the evidence bundle.
+independently by the authorized owner, not taken from the evidence package.
 The signed plan includes inventory, policy, workload, budgets and analysis
 references. This authenticates the decision bytes, not the physical
 measurements, reviewer role delegation or product acceptance. Tests use

@@ -97,12 +97,16 @@ def normalized(text):
 
 # These are format conventions, not exemptions from content scanning.
 ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
-                   "LICENSE", "REUSE.toml", "README.md", "SECURITY.md"}
+                   "LICENSE", "REUSE.toml", "README.md", "SECURITY.md",
+                   "CHANGELOG.md", "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "SUPPORT.md"}
 TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
                    ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md",
                    "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h",
                    "simulation/os-profiles/freertos-mps2/startup.S",
-                   "simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv"}
+                   "simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv",
+                   "src/runtime/core/bindings/commonapi/Fixture.fdepl",
+                   "src/runtime/core/bindings/commonapi/Fixture.fidl",
+                   "src/runtime/core/bindings/native-app/native_configuration.json"}
 TOOLCHAIN_DIRECTORIES = {
     "simulation/vehicle/ros-service/zarc_micro_service_peer",
     "simulation/vehicle/ros-service/zarc_service_fixture_interfaces",
