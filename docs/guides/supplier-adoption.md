@@ -58,7 +58,7 @@ When you receive evidence from a supplier:
 
 3. **Note the status**
    - Requirements may be PENDING approval
-   - Evidence status is NOT RUN until you execute verification
+   - Development execution results and recipient acceptance are separate; product acceptance remains NOT RUN
 
 ### Step 2: Set Up Your Environment
 
@@ -79,24 +79,26 @@ python tools/verify_architecture.py
 
 #### Create a Verification Record
 
-```python
-from engineering.services.evidence import record
-from pathlib import Path
+The following is a synthetic record example, not a test execution or a recipient acceptance decision. Start with an existing directory containing only the two named observations. Record the actual result and configuration after execution; this example deliberately records NOT RUN.
 
-# Define your evidence
+```python
+from pathlib import Path
+import subprocess
+from engineering.services.evidence import record
+from engineering.local_exchange.serialization import write_json
+
 root = Path("my-verification")
+revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 result = record(
     root,
-    identity="SUPPLIER-A-COMPONENT-X",
-    configuration={"tool_version": "1.0", "environment": "lab"},
+    identity="supplier-a-component-x",
+    configuration={"fixture": "example", "environment": "synthetic"},
     observations=["test-results.json", "coverage-report.html"],
-    source_commit="abc123...",  # ZARC commit used
-    environment="SIL",
-    state="PASS"
+    source_commit=revision,
+    environment="SYNTHETIC_HOST",
+    state="NOT RUN",
 )
-
-# result contains the verification record
-# Save to root / "record.json"
+write_json(root / "record.json", result)
 ```
 
 #### Evidence Schema
@@ -110,7 +112,7 @@ A verification record includes:
 | `configuration_sha256` | Digest of configuration used |
 | `source_commit` | ZARC revision this evidence addresses |
 | `environment` | `SIL` or `SYNTHETIC_HOST` |
-| `source_result` | `PASS`, `FAIL`, `MISSING`, or `INCONCLUSIVE` |
+| `source_result` | `PASS`, `FAIL`, `MISSING`, `INCONCLUSIVE`, or `NOT RUN` |
 | `artifacts` | Inventory of files with digests |
 | `acceptance` | Always `"NOT RUN"` (recipient decides) |
 | `conformance` | Always `"C0"` (candidate level) |
@@ -119,37 +121,14 @@ A verification record includes:
 
 #### Package for Delivery
 
-```python
-from engineering.local_exchange.package import create
+The current H0 package implementation works with the supplied workspace and fixture schemas. It is not a generic wrapper for arbitrary verification records. From the repository root, use a fresh output directory for the candidate demonstration:
 
-# Create delivery package
-package = create(
-    records=[verification_record],
-    source_commit="abc123...",
-    configuration=configuration_dict
-)
-
-# Package includes:
-# - manifest.json with digests
-# - All artifact files
-# - Schema definitions
+```sh
+python -m engineering.local_exchange package --out build/supplier-example
+python -m engineering.local_exchange verify-package --package build/supplier-example
 ```
 
-#### Delivery Contents
-
-A ZARC delivery package contains:
-
-```
-delivery/
-├── manifest.json          # Package identity and artifact list
-├── records/
-│   └── record.json        # Verification record
-├── artifacts/
-│   ├── test-results.json  # Your test outputs
-│   └── coverage-report.html
-└── schemas/
-    └── delivery.json      # Schema definitions
-```
+The generated package contains `manifest.json`, `README.md`, `artifacts/` and `schemas/`. The manifest identifies the exact artifact inventory, digests, configuration, limitations and decision authority. Consult the [H0 detailed design](../design/local-engineering/README.md) before substituting a supplier workspace. Package integrity does not establish recipient acceptance.
 
 ### Step 5: Recipient Review
 
@@ -274,21 +253,42 @@ Your existing test tools can integrate with ZARC by:
 
 ZARC provides reference fixtures you can use:
 
-```bash
-# Run Renode simulation
-cd simulation/renode
-./run-demo.sh
-
-# Run QEMU verification
-cd simulation/providers/qemu
-python run.py
-
-# Run SIL Kit scenarios
-cd simulation/providers/lockstep
-./run-isolated.sh
-```
+Use the pinned provisioning instructions and supported commands in the [Renode virtual lab](../../simulation/renode/virtual-lab.md) and [cross-provider time authority](../../simulation/providers/lockstep/README.md). Select the relevant workflow in [GitHub Actions](https://github.com/zarc-labs/ZARC/actions) and retain the actual revision, configuration, logs and limitations.
 
 These fixtures demonstrate the expected evidence format and scope boundaries.
+
+## Reference integration and handoff checklist
+
+Use this candidate checklist for ZARC-ADOPT-040 and the independent H1 handoff. The integrator owns the result and must record the actual configuration and limitations; the author of the checklist does not supply the recipient decision.
+
+| Stage | Required record | Exit |
+| --- | --- | --- |
+| Entry | Supplier and recipient organizations, authorized export, disclosure scope, agreed contract and native tool versions | Both parties confirm scope and data authority |
+| Configuration | Full Git source revision, requirements manifest identity, selected profile, schema versions, exact fixture and independently derived expected observations | Immutable identities and applicable interface contracts are available |
+| Baseline | Native comparison task, toolchain, inputs, agreed measurement method and acceptance criteria | Reproducible starting configuration |
+| Development fixture | Run the [workspace checks](../../README.md#verify-the-workspace) and candidate H0 package/verification commands above | Record exact command, tool versions, result, raw artifact locations and digest |
+| Independent receiver | Verify the selected contract without relying on producer-only internals; exercise valid, refused, missing and unsupported inputs | Record separate result, limitations and unresolved claims |
+| Controlled change | Record affected, unaffected and unknown evidence; test substitution, migration and exit | No automatic acceptance or evidence reuse |
+| Decision | Named independent recipient, review scope, evidence identifiers and signed decision | Accept, reject or defer only within allocated authority |
+
+### Candidate integration evidence record
+
+Copy the following fields into a controlled participant record; blank fields are unresolved, not passes. Do not commit proprietary exports or credentials.
+
+| Field | Value to record |
+| --- | --- |
+| Participant organizations and roles | |
+| Authorized scope and permission reference | |
+| Source commit and configuration digest | |
+| Requirements, clauses and interface identities | |
+| Contract/schema versions and tool versions | |
+| Input/oracle identities and deciding criteria | |
+| Command, raw evidence and artifact digests | |
+| Actual result and limitations | |
+| Affected evidence and re-verification | |
+| Recipient decision, authority, date and signature reference | |
+
+The actual independent deployment exercise remains NOT RUN. See [H1 entry and acceptance tracking](https://github.com/zarc-labs/ZARC/issues/319) and the [interface design worklists](../design/engineering-services/implementation-assessment.md). A successful local candidate package is not an independent handoff or a product verdict.
 
 ## Support and Feedback
 

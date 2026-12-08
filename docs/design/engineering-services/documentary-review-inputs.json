@@ -1,0 +1,983 @@
+{
+  "schema": "zarc.documentary-review-inputs/1",
+  "original_pr": 686,
+  "original_proposal_commit": "9d0f54d208f47b7e08dd2619701239ec55678650",
+  "source_commit": "f3d1365c599cd61d2cf2eec144af6eca01d47713",
+  "limitations": [
+    "The original proposal used general documentation as both source and test paths. It is not evidence that the specified behavior exists or has been verified.",
+    "Suggestions are preserved for review, not added to the candidate implementation register.",
+    "No coverage, approval, execution, physical result or product acceptance is inferred."
+  ],
+  "rows": [
+    {
+      "requirement_id": "ZARC-ADOPT-001",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Run the common benign application against the three declared target classes with exact manifests, limitations, measured footprint and no-host operation for the standalone targets. A physical target class remains open until independently validated; an unavailable eligible SoC does not invalidate unrelated configuration-specific evidence. ZARC-PL-006 governs vendor portability.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-003",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Benign lamp, fan and servo fixtures demonstrate feedback and approved fallback.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-004",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Reviewed hardware specification and appropriate current-limited bench evidence match declared electrical constraints, power budget and hardware protection assumptions. No high-voltage or production claim from simulation.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-006",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Each advertised interface has independent physical conformance evidence.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-008",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Physical current and wake latency meet product allocations.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-009",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Repeatable benign factory fixture creates unit record; wrong version, duplicate serial or incomplete mandatory tests prevent acceptance; credential lifecycle follows ZARC-ASR-005. Independent acceptance case. Use benign factory fixture with correct and inconsistent part/configuration identity; discrepancy remains unresolved and unit record retains source and required test outcome.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-010",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Reviewed change impact and regression evidence for selected revisions.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-020",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent integration fixture passes selected service contract.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-023",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Architecture and workload evidence show perception traffic does not violate allocated MCU budgets.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-024",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent reviewer accepts exact-scope evidence and assumptions or excludes scope; unresolved findings prevent unsupported safety claims.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-025",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Product-specific process audit accepts allocated work products; a controlled change exercise identifies affected software, hardware, timing and independence assumptions and blocks release pending required re-verification.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-026",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Responsible integrator reviews lifecycle process and work products.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-030",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Qualified reviewer approves jurisdiction and sector applicability record including non-applicability rationales, AI/data obligations, safety and software lifecycle references, accountable owners, required evidence and open findings. No inherited platform type approval; ZARC-ADOPT-027 governs vehicle-specific update evidence. For selected markets and products, identify repair/data-access, retrofit and multistage vehicle obligations and responsible parties; verify scoped rights or document inapplicability.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-031",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Maintenance drill with synthetic advisories traces intake, affected releases, triage, notification and remediation decisions; required unresolved findings block the allocated gate.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-032",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent process gap assessment and action register published. Record the agreed Automotive SPICE assessment model and edition, process scope, accountable owner, and evidence references for the independent gap assessment. Record every open gap and its disposition in the action register.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-033",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Tool assessment and selected validation evidence approved.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-037",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent developer adds benign service without modifying generic runtime.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-038",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Exercise supported patch and API upgrades; compatibility fixtures pass or documented breaking-version and remediation decisions are approved before release.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-039",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent contribution and one exercised change decision follow documented workflow; single-maintainer dependencies explicitly identified and mitigation recorded.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-040",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent integrator reproduces selected reference deployment.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-041",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Reviewed glossary and localized quickstart preserve technical meaning. Independent acceptance case. Review selected Chinese and Korean glossary and quickstart and any further locale actually selected; preserve technical IDs and constraints, report unavailable translations and require competent review.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-045",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent reproduction verifies at least 50 configured representative signal contracts across the published reference kits. Enumerate physically exercised versus simulated channels separately; every claimed physical interface has an approved physical fixture. Publish BOM, wiring, manifests, measured footprint, integration effort and limitations; simulated channels cannot count as physically validated.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-048",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Reproduce measurements per profile and allocated component or shared domain for boot, latency distribution, worst observed latency, misses, jitter, RAM, flash, CPU and power with instrument overhead and uncertainty. Calibrated energy bench records energy/task and state residence; observed maximum is not WCET.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-051",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "Compare published trace, test failures, missing evidence and supported configuration status against authoritative requirements register and approved configuration-specific verification records. Check an unrun, failed, blocked and accepted fixture; each remains distinguishable and missing evidence cannot be represented as accepted. Apply approved confidentiality and disclosure policies.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-058",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "Inject benign missing, stale, out-of-range and mismatched-preprocessing fixtures; output quality matches policy.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-062",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Interrupt model activation and restart device; exact model identity and fallback state verified; unsupported rollback refused.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-064",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "Versioned benign scenarios quantify model performance and fallback activation; unknown domain cases reported rather than assumed valid.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-067",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Replay benign distribution change; configured deviation is reported within allocated delay and approved retention/processing bounds. Model modification is governed by ZARC-ADOPT-068.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-069",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent assessment reviews data/model evidence, operating-domain assumptions, failure containment and residual risk against applicable references (ISO/PAS 8800 and related standards for automotive scope). No direct physical authority is granted and no qualification follows from advisory benchmark or software-only results.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-074",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Build benign body, sensor and thermal-supervision reference packs against same core; document domain-specific dependencies and scope exclusions.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-081",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "For each selected comparative pilot, record independent participant environment, staffing, elapsed time to first successful build, application-porting hours and manual steps, failures and exact configuration. Evaluate the proposed 30-minute first-build target and compare porting effort against the approved equivalent baseline using ZARC-VER-017; report misses or unavailable baseline. Report manual actions and selected diagnosis/reverification tasks separately from first-build and porting time.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-082",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review objective evidence from representative OEM, Tier 1, Tier 2, semiconductor and intelligent embedded developer evaluations or record each missing evaluation as OPEN. Trace topology demonstration, supplier reuse, interoperability, cost, hardware portability and required assurance to the requirements register; no leadership claim without independently substantiated comparison and actual adoption evidence. Individual configuration release scope remains governed by the applicable release evidence and claims under ZARC-ASR-008. Record region, sector, stakeholder role, source, documented/inferred/confirmed/unknown need, external owner, trace and gaps; evaluate representative commercial/off-highway, manufacturing, repair/service and tool/assurance roles or leave them OPEN.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ADP-001",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Each pilot has a signed scope, an approved budget, a named accountable owner, a baseline, measured outcomes and a published report; independent acceptance of the reported outcomes is recorded; negative or inconclusive results are retained; the report identifies the configuration and the evidence used.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-001",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "DIA, item scope, hazard and FTTI allocations approved as applicable.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-003",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "TARA and control/residual-risk records approved by responsible integrator.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-005",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Provisioning, authorized replacement, rotation, revocation and duplicate-identity refusal fixtures pass; review audit records and provider compatibility. Factory serial/test records are governed by ZARC-ADOPT-009.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-009",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Allocated hazards and fault response across lifecycle covered.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-010",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent safety analysis and accepted assumptions recorded.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-011",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Debug and recovery policy plus joint risk acceptance documented; provenance traced to ZARC-VER-003.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-012",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Vendor assumptions and approved benign diagnostic fixtures verify reporting, readiness and allocated escalation.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-013",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Reviewed ownership and approved bench status fixtures demonstrate allocated behavior without replacing hardware protection.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-014",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Two approved provider configurations demonstrate compatible migration and refusal of unsupported or policy-disallowed algorithms. For selected long-lived/PQC scopes, review threat horizon, approved algorithms and measured target resource costs; unsupported providers stay open.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-026",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Approved physical target and signed test artifacts demonstrate admitted image boot and refusal of unapproved image; recovery state and hardware trust assumptions are documented. Update admission remains ZARC-ASR-006.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-027",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Benign replacement and retirement fixtures verify revoked identity or authorized transfer, policy-defined data retention/deletion, and traceable disposition; unavailable hardware methods are recorded open.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ASR-028",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Approved benign representative fault fixtures measure detection and reaction against allocated timing, including reset and degraded modes; independent reviewer accepts analysis and physical evidence or excludes scope.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-CON-001",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "Contract schema includes all mandatory fields; valid, invalid and incompatible-version golden fixtures meet the contract. External contracts do not confer raw hardware authority (ZARC-SYS-003).",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ENG-025",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Two synthetic build stages retain distinct ownership and identities; incompatible or missing authorization is unresolved, external approval holder retains final decision.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ENG-035",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Predefine benign maintenance scenario, responsible roles, target identity, scoped availability and timing budgets; independently measure diagnosis, authorized replacement/recovery, unavailable states and elapsed restoration time; no whole-vehicle uptime guarantee.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-ENG-036",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Responsible product owner records applicable operating-domain and insufficiency assumptions, reasonably foreseeable misuse where applicable, allocated interface/diagnostic evidence and unresolved risks; use qualified review of selected standard scope. ZARC does not own driving algorithm, vehicle safety decision or type approval.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-EVD-003",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "For each selected domain, the assessor completes its scope checklist, resolves evidence to the exact configuration, and assigns an owner and due gate to every open item. Test safety-only, security-only and combined configurations when claimed. A shared record carries separately reviewable domain conclusions. No verdict may exceed accepted scope.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-GOV-002",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "An LTS release record exists; deprecation notices are published before removal; the support matrix identifies the supported duration; a backport request is traceable to a released fix.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-GOV-003",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Each region has a reviewed kit mapping applicable clauses to requirements and evidence; gaps have an owner; the kit identifies the exact release and scope; no legal compliance claim is made beyond the reviewed scope.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-HOST-001",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Approved guest clients mediate through broker; no competing direct host link.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-HOST-008",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Missing readiness follows approved fallback status.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-HOST-010",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent review and contract tests verify principal-to-capability mapping.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-HOST-011",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "VM/physical device access, reset and failure-domain assumptions reviewed.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-HOST-012",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Integrate two selected host reference configurations with the same controller binary and semantic fixtures; document adapter differences.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-NET-010",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Benign test removes each path independently and restores it; duplicates and stale data handled per approved contract.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-001",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent review of selected embedded, host, tooling and integration work packages finds a traced need, evaluated alternatives, legal and technical constraints, ownership, measurable benefit or a documented OPEN disposition, and a maintenance owner. No unexplained parallel OS, scheduler, standard or tool is admitted. The review records the exact configuration, evidence IDs and reviewer independence.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-004",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Approved target-specific timing and resource analysis and physical measurements; exercise allocated host loss, restart, overload, power modes and independent function behavior; never infer production acceptance from lab data.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-010",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Exact installed identity, selected interrupted activation, incompatible combination, approved recovery, offline coordinator disposition and end-of-support transition review; use approved benign lab artifacts.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-011",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review exact product assumptions and obligations, allocated evidence, authorization and independent assurance where required; missing evidence remains open and claims are constrained.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-013",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Selected unit provisioning through authorized inventory and replacement with exact identities, required tests, audit history and product-specific access constraints; independent factory/service pilot gaps explicitly open.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-OUT-016",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review the region, sector, role and source register; open gaps; change decisions; maintained providers; and external pilots. Every coverage claim resolves to an evidence identifier. No leadership or market-acceptance claim is published without independent adoption evidence.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PL-006",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent physical conformance reports use a common versioned application and core source, with source differences confined to admitted target configuration, native BSP or provider integration. Record engineering hours, measured behavior, limitations and ISA coverage; an additional ISA is evaluated when an eligible physical port exists, otherwise its evidence remains OPEN. Simulation cannot satisfy the two-vendor physical criterion.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PL-013",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Linker map and native configuration demonstrate approved placement and initialization dependencies; physical startup and bounded memory behavior meet allocated constraints when external memory is selected. The evidence records the exact board, build and profile; simulation alone cannot close a physical memory claim.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PL-014",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Mode evidence and approved vendor diagnostic status demonstrate correct admitted configuration.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PL-018",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Provider capability tests compare supported CPU and accelerator results within approved tolerances; unsupported operations fail clearly.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PL-019",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Build fixtures reject unprotected layouts; a physical benign isolation test and review confirm allocated region boundaries. The admission record names the exact target, profile and unavailable capability; no claim is promoted from a different configuration.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-PRF-001",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "The catalog validates against its schema; an automated assignment check reports zero unassigned and zero multiply-assigned requirements; a release is rejected when an unknown or unassigned profile is declared.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-RT-018",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Observer types, timeout, resource budget and measured path documented.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-RT-021",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "On each admitted physical power/frequency mode and transition, verify native driver capabilities, balanced references, wake latency, timestamp validity and deadlines against allocation. Incompatible modes are rejected or disabled.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-RT-022",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review affinity, interrupt routing, mailbox behavior, cache/interconnect contention and cross-core synchronization budgets; physical stress and response-time analysis meet allocation or exclude the configuration.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SAF-001",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "An independent safety assessment accepts the declared scope; freedom-from-interference evidence exists for each shared resource; the safety manual is reviewed and its assumptions are traceable to the allocated requirements.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SEC-001",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "A simulated CVE response meets the declared service level; the SBOM completeness check passes; key rotation and revocation are exercised; the incident record identifies affected configurations and residual risk.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-004",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "The host or qualified reviewer approves the disclosure and grant process. Review an actual contribution and a license or patent conflict scenario.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-005",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "A clean external team can identify the applicable grants and exclusions for each artifact and reproduce the public kit within those terms.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-008",
+      "scope": "R",
+      "suggested_document": "docs/overview/project-plan.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "The package identifies the eligible route, sponsor, scope overlap, governance and IP records, test results and support. Register submission and acceptance separately.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-012",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "A seeded disagreement between example, machine schema and normative clause is detected and dispositioned under the published rule.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-031",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "A reader identifies the current decision and rejects a withdrawn or unapproved derivative without needing access to protected originals.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-036",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Pass cross-implementation exchanges for the selected scope. Document shared components; two ports of one implementation alone do not satisfy the proposed promotion rule.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-038",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Seed a faulty test or disputed verdict and demonstrate transparent re-evaluation without modifying original results.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-039",
+      "scope": "R",
+      "suggested_document": "docs/overview/project-plan.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "An external audit identifies legitimate and out-of-scope mark use and sees a withdrawn or expired case removed from current claims.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-048",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "An independent reviewer reproduces the scoped assessment and rejects a proposed automated acceptance or control authority outside that allocation.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-059",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review public materials, asynchronous participation, working hours and small-supplier access with actual participants.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-062",
+      "scope": "R",
+      "suggested_document": "docs/overview/project-plan.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Publish consented commitments or verifiable deployments and identify coverage gaps. A roadmap mention or company logo is insufficient.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-063",
+      "scope": "R",
+      "suggested_document": "docs/overview/project-plan.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Confirm written route eligibility and jurisdiction of the maintenance authority. Track applicant, reviewed, accepted, published and withdrawn states separately.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-STD-064",
+      "scope": "R",
+      "suggested_document": "docs/overview/project-plan.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "An independent reviewer can trace every public standards, procurement or compliance claim to the issuing body or actual deployment within the stated scope.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SUP-015",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Quarterly review public direction; annually and before major roadmap changes review capability equivalence and standards applicability. Record source, date, version, equivalent, partial, not applicable or open status, owner, requirements trace, evidence, migration limits and disposition. Confidential roadmaps unavailable are explicitly marked; no unsupported endorsement or equivalence. Include a versioned needs coverage assessment and significant-change triggers for emerging compute, energy, networking, engineering methods and assurance obligations. Record reuse, defer or develop decisions and mandatory-core impact. Keep independently repeated results, public plans and vendor-reported results separate.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SUP-016",
+      "scope": "D",
+      "suggested_document": "docs/overview/executive-summary.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Review core license and resolved dependencies; independent developer builds a supported reference from published source with documented accessible tooling. Any selected restricted vendor SDK, proprietary application or commercial support dependency has an explicit license and replacement/availability limitation. No blanket third-party royalty-free claim.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SYS-009",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Ownership and bounded workload evidence show independent local functions remain within allocations.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-SYS-015",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent analysis and benign physical bench verify single authorized owner or approved non-actuating state across peer loss, partial communication and restart; synchronization and degraded state meet allocated bounds.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-TEC-007",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Qualified responsible-party review verifies scoped rights and obligations or approved non-applicability; no inherited vehicle type approval, unrestricted remote physical authority or automatic access grant.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-TEC-008",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Independent authorized repair/bodybuilder fixture verifies permitted access, refusal outside scope and auditable maintenance actions; retain external legal responsibility and no implied general access.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-TEC-009",
+      "scope": "PORT",
+      "suggested_document": "docs/guides/supplier-adoption.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Record independent participant environment, staffing, application-porting hours, manual steps, failures and exact configuration; compare to the equivalent approved baseline; report misses and unavailable inputs.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-TEC-010",
+      "scope": "P",
+      "suggested_document": "docs/design/engineering-services/component-detailed-design.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": false,
+      "required_acceptance": "Use a selected lawful candidate provider if available; evaluate versioned contracts, representative application, resource/authority allocation and failure behavior; missing provider or physical evidence remains OPEN; no new OS or supported runtime inferred.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    },
+    {
+      "requirement_id": "ZARC-VER-010",
+      "scope": "LAB",
+      "suggested_document": "docs/guides/getting-started.md",
+      "document_review": "NOT REVIEWED",
+      "candidate_implementation_link_exists": true,
+      "required_acceptance": "Approved C coding rules and deviation register reconcile with actual analysis results and build flags.",
+      "acceptance": "NOT RUN",
+      "disposition": "DOCUMENTARY REVIEW INPUT ONLY"
+    }
+  ]
+}

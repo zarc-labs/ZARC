@@ -11,3 +11,21 @@ Release owner names scope, product configuration, supported profiles, artifact i
 - Named release authority signs exact package/manifest; immutable release identity and controlled publication. No retroactive reuse of earlier signature.
 
 For a development candidate, publish only scoped development records with draft/pending labels. Release package and tag creation require actual owner authorization and verified exit criteria. Issue #373 tracks the release gate; #318 and #354 track architecture and requirements approval; #319 tracks independent H1 evidence. No release is scheduled or claimed.
+
+## Candidate release evidence index
+
+Prepare one index for each exact release candidate. An empty field or an unavailable artifact is an open item, not an approved exclusion. Record the original result, configuration, responsible authority and immutable evidence location rather than copying a prior release verdict.
+
+| Evidence group | Required reference and decision |
+| --- | --- |
+| Identity | Source commit, requirements manifest, architecture baseline, configuration digest, artifact inventory and supported profiles |
+| Requirements and design | Authenticated approval records for selected scope; requirement and clause worklist; change and risk dispositions |
+| Implementation | Exact-revision source-level assessments, component and interface worklists, resolved implementation gaps or authorized exclusions |
+| Development verification | Exact-main aggregate, unit execution and coverage, native and virtual workflow results, source-quality review and coding deviations |
+| Reproducibility | Independent build inputs and toolchain identities, expected artifact inventory and comparison results |
+| Dependencies and distribution | Resolved dependency inventory, provenance, applicable license obligations, NOTICE and support/end-of-life decisions |
+| Qualification | Applicable independent, physical, safety and cybersecurity evidence; unsupported or unavailable scope remains open |
+| Recipient | Independent H1 results and separate acceptance decision where applicable |
+| Publication | Release owner, exact signed manifest, immutable tag, release notes, rollback instructions and approval timestamp |
+
+The index is a preparation work product only. The release owner must verify the evidence and sign the exact manifest before release; the preparer must not manufacture evidence, signature or an external decision. See [implementation assessment](../design/engineering-services/implementation-assessment.md), [qualification](qualification-plan.md), [source quality](../design/source-quality-verification.md) and [integration status](integration-status.md).

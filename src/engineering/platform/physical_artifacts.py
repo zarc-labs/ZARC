@@ -6,7 +6,7 @@ from .physical_campaign import digest, exact, identity, require
 from .response_time_analysis import analyze
 
 PLAN_ARTIFACTS = ("workload", "configuration", "response_time_analysis")
-EVIDENCE_ARTIFACTS = ("instrument_calibration", "linker_map", "separate_saturation_report")
+EVIDENCE_ITEMS = ("instrument_calibration", "linker_map", "separate_saturation_report")
 MAX_ANALYSIS_BYTES = 2 * 1024 * 1024
 
 
@@ -30,7 +30,7 @@ def file_digest(path):
     return sha.hexdigest()
 
 
-def verify_artifacts(plan, evidence, artifacts):
+def verify_supporting_items(plan, evidence_items, supporting_paths):
     """Match the actual bytes to approved plan and declared evidence digests.
 
     Paths are supplied by the trusted local operator; no paths from the
@@ -38,13 +38,13 @@ def verify_artifacts(plan, evidence, artifacts):
     reviewed input, rather than accepting a claimed PASS in the artifact.
     This does not authenticate the evidence origin or approve the analysis.
     """
-    exact(artifacts, PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS)
+    exact(supporting_paths, PLAN_ARTIFACTS + EVIDENCE_ITEMS)
     verified = {}
-    for name in PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS:
-        expected = (plan if name in PLAN_ARTIFACTS else evidence)[name + "_sha256"]
-        require(digest(expected), "invalid supporting artifact digest")
+    for name in PLAN_ARTIFACTS + EVIDENCE_ITEMS:
+        expected = (plan if name in PLAN_ARTIFACTS else evidence_items)[name + "_sha256"]
+        require(digest(expected), "invalid supporting item digest")
         if name == "response_time_analysis":
-            path = artifacts[name]
+            path = supporting_paths[name]
             require(not path.is_symlink() and path.is_file()
                     and path.stat().st_size <= MAX_ANALYSIS_BYTES, "invalid analysis artifact")
             with path.open("rb") as stream:
@@ -52,7 +52,7 @@ def verify_artifacts(plan, evidence, artifacts):
             require(0 < len(raw) <= MAX_ANALYSIS_BYTES, "invalid analysis artifact size")
             actual = hashlib.sha256(raw).hexdigest()
         else:
-            actual = file_digest(artifacts[name])
+            actual = file_digest(supporting_paths[name])
         require(actual == expected, "supporting artifact mismatch: " + name)
         verified[name] = actual
     analysis_input = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)

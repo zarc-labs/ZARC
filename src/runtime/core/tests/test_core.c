@@ -249,6 +249,16 @@ int zarc_core_test(void)
     CHECK(zarc_start(&rt)==ZARC_UNAVAILABLE && !zarc_ready(&rt) && !zarc_owns(&rt,2,2));
     rt.services[0].hardware_ready=true;CHECK(zarc_start(&rt)==ZARC_OK && zarc_ready(&rt));
     CHECK(zarc_owns(&rt,0,0) && !zarc_owns(&rt,1,0));
+    /* Highest representable resource is admitted; the next index is refused. */
+    struct zarc_runtime resource_boundary={0};
+    const struct zarc_service highest[]={
+        {0,UINT16_C(0x8000),true,true,ZARC_STOPPED}
+    };
+    CHECK(zarc_compose(&resource_boundary,highest,1)==ZARC_OK);
+    CHECK(zarc_start(&resource_boundary)==ZARC_OK);
+    CHECK(zarc_owns(&resource_boundary,0,15));
+    CHECK(!zarc_owns(&resource_boundary,0,16));
+    zarc_stop(&resource_boundary);
     CHECK(zarc_quiesce(&rt,0)==ZARC_CONFLICT && zarc_quiesce(&rt,1)==ZARC_OK);
     CHECK(!zarc_ready(&rt) && zarc_resume(&rt,1)==ZARC_OK);
     zarc_fault(&rt,0);CHECK(!zarc_ready(&rt) && rt.services[1].state==ZARC_FAULT && zarc_owns(&rt,2,2));
