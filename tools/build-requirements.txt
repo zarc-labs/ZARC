@@ -1,4 +1,4 @@
 # Candidate build backend, compatible with the project's Python >=3.10.
-# https://pypi.org/project/setuptools/83.0.0/
+# https://pypi.org/project/setuptools/84.1.0/
 # Provision in a clean venv with --require-hashes --only-binary=:all --no-deps.
-setuptools==83.0.0 --hash=sha256:29b23c360f22f414dc7336bb39178cc7bcbf6021ed2733cde173f09dba19abb3
+setuptools==84.1.0 --hash=sha256:5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9
