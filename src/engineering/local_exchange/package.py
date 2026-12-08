@@ -120,10 +120,12 @@ def generate_package(
     created_utc: str,
 ) -> dict:
     package = Path(out_dir).resolve()
-    if package.exists():
-        raise ValueError(f"output directory already exists: {package}")
-    (package / "artifacts").mkdir(parents=True)
-    (package / "schemas").mkdir(parents=True)
+    try:
+        package.mkdir(parents=True, exist_ok=False)
+    except FileExistsError as exc:
+        raise ValueError(f"output directory already exists: {package}") from exc
+    (package / "artifacts").mkdir()
+    (package / "schemas").mkdir()
 
     write_json(package / "artifacts" / "inventory.json", inspect_result["inventory"])
     write_json(package / "artifacts" / "validation.json", validation_result)
