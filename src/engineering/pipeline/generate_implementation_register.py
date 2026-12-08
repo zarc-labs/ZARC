@@ -124,6 +124,7 @@ def make(root):
     if extra["schema"] != 1:
         raise ValueError("unknown candidate link format")
     seen = set()
+    discovery_only = []
     for link in extra["links"]:
         rid = link["requirement_id"]
         if rid not in known or rid in seen:
@@ -133,13 +134,20 @@ def make(root):
             if not isinstance(link[key], str) or not link[key].strip():
                 raise ValueError("incomplete candidate link: " + rid)
         for key in ("source_paths", "test_paths"):
-            if not isinstance(link[key], list) or not link[key] or len(set(link[key])) != len(link[key]):
+            if not isinstance(link[key], list) or len(set(link[key])) != len(link[key]):
                 raise ValueError("missing or duplicate candidate paths: " + rid)
         for rel in [link["design"], link["workflow"], *link["source_paths"], *link["test_paths"]]:
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)
         validate_workflow_test_refs(root, link, tracked=tracked)
+        if not link["source_paths"] or not link["test_paths"]:
+            # Retain discovery candidates explicitly; never count a source-only
+            # or empty record as a validated source/test implementation link.
+            discovery_only.append({"id": rid, "source_paths": link["source_paths"],
+                                   "test_paths": link["test_paths"],
+                                   "scope": link["scope"], "state": "TEST LINK OPEN"})
+            continue
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
                                "test_reference": "; ".join(link["test_paths"]),
@@ -185,6 +193,7 @@ def make(root):
             "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_tag":source["previous_requirements_tag"],"acceptance":"NOT RUN",
             "summary":dict(Counter(r["implementation_state"] for r in rows)),
             "explicit_candidate_mapping": explicit_mapping_summary(rows),
+            "discovery_only": discovery_only,
             "rows":rows,"component_worklists":component_work,"interface_worklists":icds,
             "limitations":["candidate links are not a semantic review or a passed requirement",
               "unassessed means no reviewed link, not proof of absent implementation",

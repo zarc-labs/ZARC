@@ -1,0 +1,7 @@
+{
+  "schema": "zarc.p01-physical-input/1",
+  "commit": null,
+  "devices": [],
+  "status": "NOT RUN",
+  "notes": "Populate only from actual authorized physical bench; do not infer serial numbers, measurements or readback. Each role requires serial, readback, capture, capture_sha256, instrument_record, instrument_sha256 and for MCU flash_base."
+}

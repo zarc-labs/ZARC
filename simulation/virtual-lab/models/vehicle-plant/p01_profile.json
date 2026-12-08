@@ -1,0 +1,31 @@
+{
+  "battery": {},
+  "drive": {
+    "rise_per_tick": 250,
+    "fall_per_tick": 500,
+    "freshness_ticks": 2,
+    "nominal_current_ma": 0
+  },
+  "brake": {
+    "rise_per_tick": 1000,
+    "fall_per_tick": 1000,
+    "freshness_ticks": 2,
+    "nominal_current_ma": 0
+  },
+  "auxiliary": {
+    "rise_per_tick": 500,
+    "fall_per_tick": 500,
+    "freshness_ticks": 2,
+    "nominal_current_ma": 1000
+  },
+  "speed": {
+    "minimum": 0,
+    "maximum": 10000,
+    "bits": 12
+  },
+  "voltage": {
+    "minimum": 0,
+    "maximum": 16000,
+    "bits": 12
+  }
+}

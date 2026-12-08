@@ -28,6 +28,15 @@ class ImplementationTraceTests(unittest.TestCase):
                          {"mapped": 1, "unmapped": 2, "unmapped_ids": ["REQ-A", "REQ-C"],
                           "acceptance": "NOT RUN"})
 
+    def test_discovery_only_not_promoted(self):
+        register = make(ROOT)
+        by_id = {row["id"]: row for row in register["rows"]}
+        for discovery in register["discovery_only"]:
+            candidate = by_id[discovery["id"]]["candidate"] or {}
+            self.assertNotIn("additional_links", candidate)
+            self.assertEqual(by_id[discovery["id"]]["acceptance"], "NOT RUN")
+        self.assertEqual(len(register["rows"]), 426)
+
     def test_explicit_mapping_summary_covers_register(self):
         register = make(ROOT)
         summary = register["explicit_candidate_mapping"]

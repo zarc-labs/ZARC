@@ -6,6 +6,10 @@ on:
       - 'tools/verify-dependency-source.sh'
       - 'tools/install-native-host-tools.sh'
       - 'simulation/renode/**'
+      - 'simulation/virtual-lab/**'
+      - 'src/runtime/core/**'
+      - 'tools/verify_binary_identity.py'
+      - 'tests/test_vhl_infrastructure.py'
       - '.github/workflows/verify-renode.yml'
   push:
     branches: [main]
@@ -19,14 +23,57 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  p01-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run P01 host regressions independently of emulator provisioning
+        run: |
+          set -euxo pipefail
+          mkdir -p build
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_protocol.c -o build/p01-protocol-test
+          build/p01-protocol-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_thermal.c -o build/p01-thermal-test
+          build/p01-thermal-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_feedback.c -o build/p01-feedback-test
+          build/p01-feedback-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include src/runtime/core/applications/p01-network/test_diagnostic_journal.c -o build/p01-journal-test
+          build/p01-journal-test
+          python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle.py
+          python3 simulation/renode/test_p01_feedback.py
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
+          build/p01-grant-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_recovery.c -o build/p01-recovery-test
+          build/p01-recovery-test
+          python3 simulation/renode/test_p01_plant.py
+          python3 simulation/renode/test_p01_plant_oracle.py
+          python3 simulation/renode/test_p01_hpc_oracle.py
+          python3 simulation/virtual-lab/verification/test_p01_gate.py
+          python3 simulation/virtual-lab/verification/test_p01_metrics.py
+          python3 simulation/virtual-lab/verification/test_p01_replay.py
+          python3 simulation/virtual-lab/verification/test_p01_physical.py
+          python3 simulation/virtual-lab/visualization/test_p01_studio.py
+          python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
+          python3 -m unittest discover -s tests -p test_vhl_trace.py -v
+          python3 tools/trace_vhl_verification.py --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
   sil:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    needs: p01-host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
       - name: Install build tools
         run: |
           bash tools/install-native-host-tools.sh
@@ -38,7 +85,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash tools/verify-dependency-source.sh zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
@@ -72,6 +119,97 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Build P01 target application once
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/p01-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/applications/p01" -d "$GITHUB_WORKSPACE/build/p01" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cd "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > build/p01-evidence/source-commit.txt
+          sha256sum build/p01/zephyr/zephyr.elf build/p01/zephyr/zephyr.hex build/p01/zephyr/zephyr.bin > build/p01-evidence/images.sha256
+          cp build/p01/zephyr/.config build/p01-evidence/zephyr.config
+          cp build/p01/zephyr/zephyr.dts build/p01-evidence/
+          cp build/p01/compile_commands.json build/p01-evidence/
+          renode --version > build/p01-evidence/renode-version.txt
+          west --version > build/p01-evidence/west-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > build/p01-evidence/compiler-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-ld" --version > build/p01-evidence/linker-version.txt
+          sha256sum simulation/renode/nucleo_h743zi.repl "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/p01-evidence/models.sha256
+          printf 'P01 single-controller virtual development scope; physical execution NOT RUN; product acceptance NOT RUN.\n' > build/p01-evidence/scope.txt
+      - name: Execute unchanged P01 ELF on Renode
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-evidence/images.sha256
+          rm -f robot_output.xml
+          renode-test --results-dir build/p01-results simulation/renode/p01-runtime.robot 2>&1 | tee build/p01-evidence/console.log
+          mkdir -p build/p01-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-results/robot_output.xml
+          sha256sum -c build/p01-evidence/images.sha256
+      - name: Retain P01 build and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-runtime-evidence
+          path: |
+            build/p01-evidence/
+            build/p01-results/
+            build/p01/zephyr/zephyr.elf
+            build/p01/zephyr/zephyr.hex
+            build/p01/zephyr/zephyr.bin
+            build/p01/zephyr/zephyr.map
+          if-no-files-found: error
+      - name: Build four P01 native network roles once
+        run: |
+          set -euxo pipefail
+          mkdir -p build/p01-network-evidence
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-network-evidence"
+          bash "$GITHUB_WORKSPACE/simulation/renode/build-p01-network.sh"
+      - name: Execute connected native two and four ECU scenarios
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-network-evidence/images.sha256
+          rm -f robot_output.xml
+          renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/console.log
+          mkdir -p build/p01-network-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-network-results/robot_output.xml
+          sha256sum -c build/p01-network-evidence/images.sha256
+      - name: Repeat native thermal scenario using unchanged firmware
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-network-evidence/images.sha256
+          rm -f robot_output.xml
+          renode-test --results-dir build/p01-replay-results --include plant-replay --variable "PLANT_OUT:$GITHUB_WORKSPACE/build/p01-replay-plant" simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/replay-console.log
+          mkdir -p build/p01-replay-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-replay-results/robot_output.xml
+          python3 simulation/virtual-lab/verification/p01_replay.py build/p01-plant-evidence/embedded/grants.jsonl build/p01-replay-plant/embedded/grants.jsonl | tee build/p01-network-evidence/replay.json
+          sha256sum -c build/p01-network-evidence/images.sha256
+      - name: Retain P01 network artifacts and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-network-evidence
+          path: |
+            build/p01-network-evidence/
+            build/p01-network-results/
+            build/p01-replay-results/
+            build/p01-replay-plant/
+            build/p01-plant-evidence/embedded/
+            build/p01-plant-evidence/supply/
+            build/p01-plant-evidence/position/
+            build/p01-network/*/zephyr/zephyr.elf
+            build/p01-network/*/zephyr/zephyr.bin
+            build/p01-network/*/zephyr/zephyr.hex
+            build/p01-network/*/zephyr/zephyr.config
+            build/p01-network/*/zephyr/zephyr.dts
+            build/p01-network/*/zephyr/zephyr.map
+            build/p01-network/*/compile_commands.json
+          if-no-files-found: error
       - name: Execute isolated virtual hardware lab smoke
         run: |
           python simulation/renode/lab.py --case smoke \
@@ -102,4 +240,69 @@ jobs:
             build/renode-results/
             logs/
             build/renode/zephyr/zephyr.elf
+          if-no-files-found: warn
+
+  p01-hpc:
+    needs: sil
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: p01-network-evidence
+          path: build
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: p01-runtime-evidence
+          path: build
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision isolated virtual Linux and Renode tools
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm gcc-aarch64-linux-gnu libc6-dev-arm64-cross build-essential bc bison flex cpio rsync unzip wget file libncurses-dev python3-venv iproute2
+          python3 -m venv "$RUNNER_TEMP/p01-venv"
+          echo "$RUNNER_TEMP/p01-venv/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          "$RUNNER_TEMP/p01-venv/bin/pip" install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+          git clone --depth 1 --branch 2025.02.1 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" 3815d578c5759fa824322ea3d95ad51b55ab888e
+      - name: Build actual ARM64 Linux HPC application
+        run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
+      - name: Execute connected five node virtual prototype
+        run: bash simulation/renode/run-p01-hpc.sh
+      - name: Verify selected P01 system evidence (not full acceptance)
+        run: |
+          python3 simulation/virtual-lab/verification/p01_gate.py --root . --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/selected-verdict.json
+      - name: Export Engineering Studio observations
+        if: always()
+        run: |
+          if test -f build/p01-hpc-evidence/selected-verdict.json; then
+            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
+          else
+            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
+          fi
+      - name: Retain HPC artifacts and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-hpc-evidence
+          path: |
+            build/p01-hpc-evidence/
+            build/p01-hpc-results/
+            build/p01-plant-hpc-results/
+            build/p01-plant-evidence/hpc/
+            build/p01-hpc/overlay/p01-hpc
+            build/p01-hpc/buildroot/images/Image
+            build/p01-hpc/buildroot/images/rootfs.ext4
           if-no-files-found: warn

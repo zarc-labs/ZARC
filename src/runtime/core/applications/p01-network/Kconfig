@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+mainmenu "ZARC selected P01 network"
+source "Kconfig.zephyr"
+
+config ZARC_P01_PWM_PERMILLE
+    int "Selected low-voltage PWM duty (permille)"
+    range 250 500
+    default 500
+    help
+      Bench configuration, not a production actuator allocation.
+      This application admits only 250 or 500 permille.
+
+config ZARC_P01_FEEDBACK_PROFILE
+    int "Selected bench ADC feedback profile"
+    range 0 2
+    default 0
+    help
+      0 = normalized thermal load; 1 = scaled supply voltage;
+      2 = spring-return position. Separate bench configurations.
+
+config ZARC_P01_DIAG_FLASH
+    bool "Selected dedicated diagnostic flash journal"
+    depends on FLASH && FLASH_MAP
+    default n
+    help
+      Requires an explicitly allocated zarc_diag_partition fixed partition
+      on an admitted synchronous flash provider with erased value 0xff.
+      No automatic erase or rollover. Bench candidate, not qualified
+      persistence or timing; storage failure stops the selected application.

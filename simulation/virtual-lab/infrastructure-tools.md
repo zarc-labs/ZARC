@@ -49,7 +49,7 @@ This directory contains tooling that supports the 12-point virtual hardware lab 
 - Supports functional, integration, recovery, resource, and endurance categories
 
 ### Scenario Template
-**`simulation/virtual-lab/scenarios/SCN-FUNC-001.json`**
+**`simulation/virtual-lab/scenarios/scn-func-001-body-switch-pwm.json`**
 - Example functional scenario: body controller switch to PWM output
 - Demonstrates closed-loop execution without software substitution
 - Includes preconditions, execution steps, and observation points
@@ -78,11 +78,11 @@ Run the completion dashboard to see current status:
 python tools/vhl_completion_dashboard.py --vhl-dir simulation/virtual-lab --out build/vhl-dashboard.json
 ```
 
-Current completion: **1/12** (gap documentation only)
+Current full-scope completion: **0/12**. Inventory declarations and file presence are not acceptance evidence. The planning dashboard returns nonzero until admitted full-scope criteria exist.
 
 ## Next Steps
 
-To advance from 1/12 to 12/12:
+To advance to 12/12:
 
 1. **Build firmware artifacts** for all 6 ECUs using production toolchains
 2. **Create admitted virtual hardware models** in Renode/QEMU
@@ -94,4 +94,4 @@ To advance from 1/12 to 12/12:
 8. **Generate traceability reports** linking scenarios to requirements
 9. **Run CI campaigns** with evidence retention
 
-All infrastructure and tooling is in place. Actual execution requires firmware builds, simulator setup, and test runs.
+The tools provide candidate infrastructure, not independent evidence admission. Actual execution requires firmware builds, simulator setup, and test runs.

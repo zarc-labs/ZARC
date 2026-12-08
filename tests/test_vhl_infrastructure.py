@@ -1,6 +1,8 @@
 """Tests for virtual hardware lab infrastructure tools."""
 # SPDX-License-Identifier: MIT
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +12,21 @@ from tools.validate_vhl_inventory import validate_hardware, validate_ecus, valid
 
 
 class BinaryIdentityTests(unittest.TestCase):
+    def test_empty_manifest_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest.json"
+            report = root / "report.json"
+            manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "tools.verify_binary_identity",
+                 "--manifest", str(manifest), "--out", str(report)],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            report_data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(report_data["artifacts_checked"], 0)
+            self.assertFalse(report_data["all_pass"])
+
     def test_matching_hashes_pass(self):
         passed, message = verify_identity("abc123", "abc123", "abc123")
         self.assertTrue(passed)
@@ -74,12 +91,25 @@ class InventoryValidationTests(unittest.TestCase):
         networks = {
             "summary": {"total": 2, "established": 1},
             "networks": [
-                {"id": "NET-001", "status": "ESTABLISHED"},
+                {"id": "NET-001", "status": "ESTABLISHED", "connected_ecus": ["A", "B"]},
                 {"id": "NET-002", "status": "NOT ESTABLISHED"}
             ]
         }
         errors = validate_networks(networks)
         self.assertEqual(len(errors), 0)
+
+
+    def test_missing_firmware_status_fails(self):
+        self.assertTrue(validate_ecus({"counts": {"total": 1, "firmware_built": 0},
+                                        "instances": [{"id": "A"}]}))
+
+    def test_duplicate_network_fails(self):
+        self.assertTrue(validate_networks({"summary": {"total": 2, "established": 0},
+                                           "networks": [{"id": "A"}, {"id": "A"}]}))
+
+    def test_disconnected_established_network_fails(self):
+        self.assertTrue(validate_networks({"summary": {"total": 1, "established": 1},
+                                           "networks": [{"id": "A", "status": "ESTABLISHED"}]}))
 
 
 class ScenarioSchemaTests(unittest.TestCase):

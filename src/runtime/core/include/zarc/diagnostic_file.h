@@ -1,0 +1,68 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_DIAGNOSTIC_FILE_H
+#define ZARC_DIAGNOSTIC_FILE_H
+/* POSIX host provider. Compile with POSIX.1-2008 declarations enabled.
+ * One exclusive owner; caller closes after use. This is not MCU flash
+ * qualification and assumes a local filesystem honoring fdatasync.
+ */
+#include "zarc/diagnostic_journal.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+struct zarc_diag_file { int fd; uint32_t slots; };
+static inline bool zarc_diag_file_transfer(struct zarc_diag_file *f,uint32_t index,
+    uint8_t *read_data,const uint8_t *write_data)
+{
+    if (!f || f->fd<0 || index>=f->slots || (!read_data&&!write_data)) return false;
+    size_t done=0;
+    while (done<ZARC_DIAG_SLOT_SIZE) {
+        off_t offset=(off_t)index*ZARC_DIAG_SLOT_SIZE+(off_t)done;
+        ssize_t n=read_data?pread(f->fd,read_data+done,ZARC_DIAG_SLOT_SIZE-done,offset):
+            pwrite(f->fd,write_data+done,ZARC_DIAG_SLOT_SIZE-done,offset);
+        if (n<0 && errno==EINTR) continue;
+        if (n<=0) return false;
+        done+=(size_t)n;
+    }
+    return true;
+}
+static inline bool zarc_diag_file_read(void *ctx,uint32_t index,uint8_t *data)
+{
+    return zarc_diag_file_transfer(ctx,index,data,NULL);
+}
+static inline bool zarc_diag_file_write(void *ctx,uint32_t index,const uint8_t *data)
+{
+    return zarc_diag_file_transfer(ctx,index,NULL,data);
+}
+static inline bool zarc_diag_file_sync(void *ctx)
+{
+    struct zarc_diag_file *f=ctx;
+    int status;
+    do { status=fdatasync(f->fd); } while (status<0&&errno==EINTR);
+    return status==0;
+}
+/* Do not create, truncate, follow symlinks, or silently repair existing media. */
+static inline bool zarc_diag_file_open(struct zarc_diag_file *f,const char *path,
+    struct zarc_diag_backend *backend)
+{
+    if (!f || !path || !backend) return false;
+    int fd=open(path,O_RDWR|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
+    if (fd<0) return false;
+    struct stat s;
+    if (flock(fd,LOCK_EX|LOCK_NB)||fstat(fd,&s)||!S_ISREG(s.st_mode)||
+        s.st_size<=0||s.st_size%(off_t)ZARC_DIAG_SLOT_SIZE||
+        s.st_size>(off_t)ZARC_DIAG_SLOT_SIZE*ZARC_DIAG_MAX_SLOTS) {
+        close(fd); return false;
+    }
+    f->fd=fd; f->slots=(uint32_t)(s.st_size/ZARC_DIAG_SLOT_SIZE);
+    *backend=(struct zarc_diag_backend){f,zarc_diag_file_read,zarc_diag_file_write,
+        zarc_diag_file_sync,f->slots};
+    return true;
+}
+static inline void zarc_diag_file_close(struct zarc_diag_file *f)
+{
+    if (f && f->fd>=0) { close(f->fd); f->fd=-1; f->slots=0; }
+}
+#endif

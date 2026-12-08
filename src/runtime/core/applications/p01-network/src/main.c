@@ -1,0 +1,435 @@
+/* SPDX-License-Identifier: MIT */
+/* P01 benign bench, no vehicle control authorization. One serialized owner.
+ * The two physical CAN segments are independent. HPC telemetry cannot command outputs. */
+#include <zephyr/kernel.h>
+#include <zephyr/drivers/can.h>
+#include <zephyr/drivers/adc.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/pwm.h>
+#include <zephyr/sys/printk.h>
+#include <stdint.h>
+#include "protocol.h"
+#include "feedback.h"
+#include "recovery.h"
+#include "zarc/native_queue.h"
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+#include "zarc/zephyr_diagnostic_flash.h"
+#endif
+#if P01_ROLE <= 2
+#include <zephyr/net/socket.h>
+#include <errno.h>
+#endif
+
+#define ZONE (P01_ROLE <= 2)
+#define PEER (P01_ROLE==1 ? P01_BODY : P01_POWER)
+#define BUS_ID (P01_ROLE==1 || P01_ROLE==3 ? 0x321u : 0x322u)
+#define PERIOD PWM_MSEC(20)
+BUILD_ASSERT(CONFIG_ZARC_P01_PWM_PERMILLE==250 || CONFIG_ZARC_P01_PWM_PERMILLE==500);
+#define ACTIVE_PULSE ((PERIOD/1000u)*CONFIG_ZARC_P01_PWM_PERMILLE)
+#define LIMIT 100u
+enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
+static const char *const names[]={"invalid","front","rear","body","power"};
+static const struct device *const bus=DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
+#if P01_ROLE <= 2
+static const struct gpio_dt_spec led=GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+static const struct pwm_dt_spec pwm=PWM_DT_SPEC_GET(DT_ALIAS(pwm_led0));
+CAN_MSGQ_DEFINE(rx, 16);
+static int sock=-1;
+static struct sockaddr_in hpc, peer;
+static struct zarc_native_app peer_runtime;
+static struct zarc_native_queue peer_queue;
+static struct zarc_native_transition_report peer_transitions;
+static uint32_t peer_received, peer_generation;
+static int peer_value=-1;
+static uint32_t received, state_start, acknowledged;
+static int current=-1, ack_value=-1;
+static bool inhibited, held;
+static uint32_t last_rx;
+static const struct gpio_dt_spec maintenance=GPIO_DT_SPEC_GET(DT_ALIAS(sw0),gpios);
+static uint16_t thermal_counts;
+static const struct device *const adc=DEVICE_DT_GET(DT_NODELABEL(adc1));
+#else
+static const struct gpio_dt_spec button=GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
+static uint32_t transmitted;
+#endif
+static struct zarc_native_app runtime;
+static struct zarc_native_queue queue;
+static struct zarc_native_transition_report transitions;
+static struct zarc_records records;
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+static struct zarc_diag_flash diagnostic_flash;
+static struct zarc_diag_journal diagnostic_journal;
+static uint32_t diagnostic_epoch=1;
+static int diagnostic_open(void)
+{
+    struct zarc_diag_backend backend;
+    /* A board-specific overlay must allocate this dedicated fixed partition.
+     * An absent label is a build error, not a guessed flash address. */
+    if (!zarc_diag_flash_open(&diagnostic_flash,FIXED_PARTITION_ID(zarc_diag_partition),&backend)||
+        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK) return -1;
+    if (diagnostic_journal.next) {
+        struct zarc_record last;
+        if (zarc_diag_read(&diagnostic_journal,diagnostic_journal.next-1,&last)!=ZARC_DIAG_OK||
+            last.epoch==UINT32_MAX) return -1;
+        diagnostic_epoch=last.epoch+1;
+    }
+    return 0;
+}
+#endif
+static const struct zarc_record_policy record_policy[]={
+    {8,1,false},{8,1,false},{8,1,true},{8,1,true}
+};
+static uint32_t generation;
+static const struct zarc_native_transition_limits limits[]={
+    {SOURCE,LIMIT,LIMIT,LIMIT,LIMIT},{SINK,LIMIT,LIMIT,LIMIT,LIMIT}
+};
+static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
+static uint32_t clock_ms(void *p) { (void)p; return k_uptime_get_32(); }
+static int idle(void *p) { (void)p; return 0; }
+static int no_event(void *p,const struct zarc_native_observation *o)
+{ (void)p; (void)o; return -1; }
+#if P01_ROLE <= 2
+static int output(uint32_t value)
+{
+    if (value>1) return -1;
+    int a=gpio_pin_set_dt(&led,(int)value);
+    int b=pwm_set_dt(&pwm,PERIOD,value?ACTIVE_PULSE:0);
+    return a||b?-1:0;
+}
+static int source_start(void *p)
+{
+    (void)p;
+    struct adc_channel_cfg cfg={.gain=ADC_GAIN_1,.reference=ADC_REF_INTERNAL,
+        .acquisition_time=ADC_ACQ_TIME_DEFAULT,.channel_id=15};
+    if (!device_is_ready(adc)||!gpio_is_ready_dt(&maintenance)||
+        gpio_pin_configure_dt(&maintenance,GPIO_INPUT)) return -1;
+    return adc_channel_setup(adc,&cfg);
+}
+static int sample_thermal(void)
+{
+    struct adc_sequence seq={.channels=BIT(15),.buffer=&thermal_counts,
+        .buffer_size=sizeof thermal_counts,.resolution=16};
+    if (adc_read(adc,&seq)) return -1;
+    inhibited=p01_feedback_inhibit(CONFIG_ZARC_P01_FEEDBACK_PROFILE,inhibited,thermal_counts);
+    return 0;
+}
+static int sink_start(void *p)
+{
+    (void)p;
+    if (!gpio_is_ready_dt(&led)||!pwm_is_ready_dt(&pwm)||
+        gpio_pin_configure_dt(&led,GPIO_OUTPUT_INACTIVE)) return -1;
+    return output(0);
+}
+static int sink_stop(void *p) { (void)p; return output(0); }
+#else
+static int source_start(void *p)
+{ (void)p; return gpio_is_ready_dt(&button)?gpio_pin_configure_dt(&button,GPIO_INPUT):-1; }
+static int sink_start(void *p) { return idle(p); }
+static int sink_stop(void *p) { return idle(p); }
+#endif
+static int broker(void *p,uint8_t resource,uint32_t value)
+{
+    (void)p;
+    if (resource!=OUTPUT || value>1) return -1;
+#if P01_ROLE <= 2
+    return output(value);
+#else
+    if (transmitted==UINT32_MAX) return -1;
+    struct can_frame f={.id=BUS_ID,.dlc=8,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS};
+    p01_encode(f.data,P01_ROLE,++transmitted,(uint8_t)value);
+    return can_send(bus,&f,K_MSEC(50),NULL,NULL);
+#endif
+}
+static int event(void *p,const struct zarc_native_observation *o)
+{
+    (void)p;
+    if (o->value!=0&&o->value!=1) return -1;
+    uint32_t value=(uint32_t)o->value;
+#if P01_ROLE <= 2
+    if (sample_thermal()) return -1;
+    if (inhibited) value=0;
+#endif
+    return zarc_native_access(&runtime,SINK,OUTPUT,value)==ZARC_OK ? 0 : -1;
+}
+static const struct zarc_native_descriptor source={
+    .id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="input",
+    .resources=1u<<INPUT,.mandatory=true,.start=source_start,.stop=idle,
+    .pause=idle,.resume=source_start,.event=no_event
+};
+static const struct zarc_native_descriptor sink={
+    .id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="output",
+    .resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
+    .start=sink_start,.stop=sink_stop,.pause=sink_stop,.resume=sink_start,.event=event
+};
+static int diagnostic(enum zarc_record_class kind,uint32_t code,uint32_t value)
+{
+    return zarc_records_offer(&records,kind,runtime.epoch,clock_ms(NULL),
+        SINK,code,value)==ZARC_OK?0:-1;
+}
+static int drain_records(void)
+{
+    struct zarc_record r;
+    for (unsigned i=0;i<32 && zarc_records_take(&records,&r)==ZARC_OK;++i) {
+        if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG) {
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+            struct zarc_record retained=r;
+            retained.epoch=diagnostic_epoch;
+            retained.sequence=(uint64_t)diagnostic_journal.next+1;
+            if (zarc_diag_append(&diagnostic_journal,&retained)!=ZARC_DIAG_OK) {
+                printk("ZARC-P01-DIAG %s STORAGE-FAIL\n",names[P01_ROLE]);
+                return -1;
+            }
+#endif
+            printk("ZARC-P01-DIAG %s kind=%u code=%u value=%u tick=%u epoch=%u\n",
+                names[P01_ROLE],(unsigned)r.kind,(unsigned)r.code,(unsigned)r.value,
+                (unsigned)r.tick,(unsigned)r.epoch);
+        }
+    }
+    return 0;
+}
+static int publish(int value)
+{
+    if (generation==UINT32_MAX) return -1;
+    struct zarc_native_observation o={.version=1,.epoch=runtime.epoch,
+        .generation=++generation,.tick=clock_ms(NULL),.value=value,
+        .quality=1,.producer="input"};
+    uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
+    size_t n=0;
+    if (zarc_native_observation_encode(&o,wire,sizeof wire,&n)!=ZARC_OK ||
+        zarc_native_enqueue(&queue,SOURCE,SINK,INPUT,wire,n)!=ZARC_OK ||
+        zarc_native_run_next(&queue)!=ZARC_OK ||
+        runtime.delivered!=generation || !zarc_native_ready(&runtime)) return -1;
+    uint32_t elapsed=clock_ms(NULL)-o.tick;
+    struct zarc_native_queue_metrics metrics;
+    size_t stack_free=0;
+    /* Selected low-voltage bench budgets, not physical WCET claims. */
+    if (zarc_native_queue_metrics_read(&queue,&metrics)!=ZARC_OK ||
+        k_thread_stack_space_get(k_current_get(),&stack_free)!=0 ||
+        elapsed>LIMIT || metrics.pending!=0 || metrics.capacity!=4 ||
+        metrics.lifetime_peak<1 || metrics.lifetime_peak>metrics.capacity ||
+        stack_free<256 || stack_free>CONFIG_MAIN_STACK_SIZE) return -1;
+    if (generation==1 || generation%8u==0)
+        printk("ZARC-P01-METRIC %s generation=%u elapsed_ms=%u pending=%u peak=%u capacity=%u stack_free=%u refused=%u expired=%u dropped=%u\n",
+            names[P01_ROLE],(unsigned)generation,(unsigned)elapsed,(unsigned)metrics.pending,
+            (unsigned)metrics.lifetime_peak,(unsigned)metrics.capacity,(unsigned)stack_free,
+            (unsigned)metrics.refused,(unsigned)metrics.expired,(unsigned)metrics.dropped);
+    return 0;
+}
+#if P01_ROLE <= 2
+static int peer_broker(void *p,uint8_t resource,uint32_t value)
+{
+    (void)p;
+    if (resource!=OUTPUT||value>1) return -1;
+    peer_value=(int)value; return 0;
+}
+static int peer_event(void *p,const struct zarc_native_observation *o)
+{
+    (void)p;
+    return (o->value==0||o->value==1)&&
+        zarc_native_access(&peer_runtime,SINK,OUTPUT,(uint32_t)o->value)==ZARC_OK?0:-1;
+}
+static int peer_setup(void)
+{
+    const struct zarc_native_descriptor s={
+        .id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="remote",
+        .resources=1u<<INPUT,.mandatory=true,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=no_event
+    };
+    const struct zarc_native_descriptor d={
+        .id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="observer",
+        .resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
+        .start=idle,.stop=idle,.pause=idle,.resume=idle,.event=peer_event
+    };
+    return zarc_native_init(&peer_runtime,2,3,NULL,clock_ms,peer_broker)==ZARC_OK&&
+        zarc_native_register(&peer_runtime,&d)==ZARC_OK&&zarc_native_register(&peer_runtime,&s)==ZARC_OK&&
+        zarc_native_route_add(&peer_runtime,SOURCE,SINK,INPUT)==ZARC_OK&&zarc_native_compose(&peer_runtime)==ZARC_OK&&
+        zarc_native_queue_init(&peer_queue,&peer_runtime,4,4,&policy,&peer_transitions)==ZARC_OK&&
+        zarc_native_start_checked(&peer_runtime,&policy,&peer_transitions)==ZARC_OK&&
+        zarc_native_ready(&peer_runtime)?0:-1;
+}
+static int peer_publish(uint8_t value)
+{
+    if (peer_generation==UINT32_MAX) return -1;
+    struct zarc_native_observation o={.version=1,.epoch=peer_runtime.epoch,
+        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,.quality=1,.producer="remote"};
+    uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
+    return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
+        zarc_native_enqueue(&peer_queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&
+        zarc_native_run_next(&peer_queue)==ZARC_OK&&
+        peer_runtime.delivered==peer_generation&&peer_value==value?0:-1;
+}
+static int network_start(void)
+{
+    sock=zsock_socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
+    if (sock<0) return -1;
+    struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
+    hpc.sin_family=AF_INET; hpc.sin_port=htons(P01_PORT);
+    peer.sin_family=AF_INET; peer.sin_port=htons(P01_PORT);
+    if (peer_setup() || zsock_inet_pton(AF_INET,P01_ROLE==1?"192.0.2.12":"192.0.2.11",&peer.sin_addr)!=1 ||
+        zsock_inet_pton(AF_INET,"192.0.2.10",&hpc.sin_addr)!=1 ||
+        zsock_bind(sock,(struct sockaddr *)&local,sizeof local)<0) return -1;
+    return 0;
+}
+static void telemetry(uint32_t seq,uint8_t value)
+{
+    uint8_t p[P01_SIZE];
+    p01_encode(p,P01_ROLE,seq,value);
+    /* Best effort; no HPC response is needed for the local function. */
+    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc);
+    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&peer,sizeof peer);
+}
+static int observe_network(void)
+{
+    for (unsigned i=0;i<4;i++) {
+        uint8_t p[P01_SIZE+1],v; uint32_t seq;
+        struct sockaddr_in from={0}; socklen_t len=sizeof from;
+        int n=zsock_recvfrom(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&from,&len);
+        if (n<0) return 0;
+        if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port) continue;
+        if (from.sin_addr.s_addr==peer.sin_addr.s_addr) {
+            if (!p01_decode(p,(size_t)n,P01_ROLE==1?P01_REAR:P01_FRONT,&seq,&v)||seq<=peer_received) continue;
+            int old=peer_value;
+            if (peer_publish(v)) return -1;
+            peer_received=seq;
+            if (old!=v) printk("ZARC-P01-NET %s PEER %u seq=%u delivered=%u\n",
+                names[P01_ROLE],v,(unsigned)seq,(unsigned)peer_runtime.delivered);
+            continue;
+        }
+        if (from.sin_addr.s_addr!=hpc.sin_addr.s_addr||
+            !p01_decode(p,(size_t)n,P01_ROLE,&seq,&v)||seq<=acknowledged||
+            seq<state_start||seq>received||v!=current) continue;
+        acknowledged=seq;
+        if (ack_value!=v) {
+            ack_value=v;
+            printk("ZARC-P01-NET %s HPC ACK %u seq=%u\n",names[P01_ROLE],v,(unsigned)seq);
+        }
+    }
+    return 0;
+}
+#endif
+int main(void)
+{
+    const char *reason="can";
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    reason="diagnostic-storage";
+    if (diagnostic_open()) goto fail;
+    reason="can";
+#endif
+    if (!device_is_ready(bus)||can_set_mode(bus,CAN_MODE_FD)||can_set_bitrate_data(bus,2000000)) goto fail;
+#if P01_ROLE <= 2
+    const struct can_filter filter={.id=BUS_ID,.mask=CAN_STD_ID_MASK};
+    if (can_add_rx_filter_msgq(bus,&rx,&filter)<0) goto fail;
+#endif
+    if (can_start(bus)) goto fail;
+    reason="runtime";
+    if (zarc_records_init(&records,record_policy,ZARC_RECORD_CLASSES)!=ZARC_OK||
+        zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)!=ZARC_OK||
+        zarc_native_attach_records(&runtime,&records)!=ZARC_OK||
+        zarc_native_register(&runtime,&sink)!=ZARC_OK||
+        zarc_native_register(&runtime,&source)!=ZARC_OK||
+        zarc_native_route_add(&runtime,SOURCE,SINK,INPUT)!=ZARC_OK||
+        zarc_native_compose(&runtime)!=ZARC_OK||
+        zarc_native_queue_init(&queue,&runtime,4,4,&policy,&transitions)!=ZARC_OK||
+        zarc_native_start_checked(&runtime,&policy,&transitions)!=ZARC_OK||
+        !zarc_native_ready(&runtime)||transitions.count!=2||transitions.omitted||
+        transitions.records[0].service!=SOURCE||transitions.records[1].service!=SINK||
+        zarc_native_access(&runtime,SOURCE,OUTPUT,1)!=ZARC_DENIED) goto fail;
+#if P01_ROLE <= 2
+    reason="ethernet";
+    if (network_start()) goto fail;
+#endif
+    printk("ZARC-P01-NET %s READY runtime=1\n",names[P01_ROLE]);
+#if P01_ROLE <= 2
+    for (;;) {
+        int m=gpio_pin_get_dt(&maintenance);
+        reason="maintenance-input";
+        if (m<0) goto fail;
+        enum p01_hold hold=p01_hold_reason(m!=0,received!=0,clock_ms(NULL),last_rx);
+        if (!held && hold!=P01_HOLD_NONE) {
+            reason="hold";
+            zarc_native_queue_cancel(&queue);
+            if (zarc_native_pause_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
+                diagnostic(ZARC_RECORD_FAULT,100,(uint32_t)hold)) goto fail;
+            held=true; current=0; state_start=received;
+            printk("ZARC-P01-LIFE %s HOLD reason=%u\n",names[P01_ROLE],(unsigned)hold);
+        }
+        reason="diagnostic-storage";
+        if (drain_records()) goto fail;
+        struct can_frame frame;
+        if (k_msgq_get(&rx,&frame,K_MSEC(10))==0) {
+            uint32_t seq; uint8_t v;
+            if (frame.id!=BUS_ID||!(frame.flags&CAN_FRAME_FDF)||
+                (frame.flags&(CAN_FRAME_IDE|CAN_FRAME_RTR))||
+                !p01_decode(frame.data,frame.dlc,PEER,&seq,&v)||seq<=received) {
+                printk("ZARC-P01-NET %s REJECT\n",names[P01_ROLE]);
+                if (diagnostic(ZARC_RECORD_FAULT,101,0)) goto fail;
+                continue;
+            }
+            last_rx=clock_ms(NULL);
+            if (held) {
+                bool rearm=p01_may_rearm(m!=0,v,seq,received);
+                received=seq;
+                if (!rearm) { telemetry(seq,0); continue; }
+                reason="resume";
+                if (zarc_native_resume_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
+                    !zarc_native_ready(&runtime)||diagnostic(ZARC_RECORD_LOG,102,seq)) goto fail;
+                held=false;
+                printk("ZARC-P01-LIFE %s REARM seq=%u\n",names[P01_ROLE],(unsigned)seq);
+            }
+            reason="dispatch";
+            if (publish(v)) goto fail;
+            received=seq;
+            uint8_t actual=inhibited?0:v;
+            if (current!=actual) {
+                current=actual; state_start=seq;
+                printk("ZARC-P01-NET %s STATE %u seq=%u delivered=%u\n",
+                       names[P01_ROLE],actual,(unsigned)seq,(unsigned)runtime.delivered);
+            }
+            printk("ZARC-P01-PLANT %s adc=%u demand=%u output=%u seq=%u\n",
+                names[P01_ROLE],(unsigned)thermal_counts,v,actual,(unsigned)seq);
+            telemetry(seq,actual);
+        }
+        reason="peer-observation";
+        if (observe_network()) goto fail;
+    }
+#else
+    int prior=-1;
+    uint32_t last=0;
+    /* Allow the selected receiving node to start before the first CAN send. */
+    k_msleep(1000);
+    for (;;) {
+        int value=gpio_pin_get_dt(&button);
+        reason="input";
+        if (value<0||value>1) goto fail;
+        uint32_t now=clock_ms(NULL);
+        if (value!=prior||now-last>=250u) {
+            reason="dispatch";
+            if (publish(value)) goto fail;
+            reason="diagnostic-storage";
+            if (drain_records()) goto fail;
+            if (value!=prior) printk("ZARC-P01-NET %s STATE %d seq=%u delivered=%u\n",
+                names[P01_ROLE],value,(unsigned)transmitted,(unsigned)runtime.delivered);
+            prior=value; last=now;
+        }
+        k_msleep(10);
+    }
+#endif
+fail:
+    if (runtime.running) {
+        zarc_native_queue_cancel(&queue);
+        (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+    }
+#if P01_ROLE <= 2
+    if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)) (void)output(0);
+    if (peer_runtime.running) {
+        zarc_native_queue_cancel(&peer_queue);
+        (void)zarc_native_stop_checked(&peer_runtime,&policy,&peer_transitions);
+    }
+    if (sock>=0) (void)zsock_close(sock);
+#endif
+    (void)drain_records();
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    zarc_diag_flash_close(&diagnostic_flash);
+#endif
+    printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
+    return 1;
+}

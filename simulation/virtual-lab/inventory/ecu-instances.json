@@ -1,73 +1,72 @@
 {
-    "schema": "zarc.vhl-ecu-instances/1",
-    "description": "Proposed ECU instances for the reference vehicle topology",
-    "status": "DEMONSTRATION",
-    "acceptance": "INFRASTRUCTURE VERIFIED",
-    "instances": [
-        {
-            "id": "ECU-HPC-001",
-            "role": "Central high-performance computer",
-            "processor": "ARM Cortex-A53",
-            "virtual_platform": "QEMU / vendor virtual platform",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        },
-        {
-            "id": "ECU-ZONAL-001",
-            "role": "Front zonal controller",
-            "processor": "ARM Cortex-M7 (STM32H743ZI)",
-            "virtual_platform": "Renode",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        },
-        {
-            "id": "ECU-ZONAL-002",
-            "role": "Rear zonal controller",
-            "processor": "ARM Cortex-M7 (STM32H743ZI)",
-            "virtual_platform": "Renode",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        },
-        {
-            "id": "ECU-BODY-001",
-            "role": "Body controller",
-            "processor": "ARM Cortex-M3",
-            "virtual_platform": "Renode / QEMU",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        },
-        {
-            "id": "ECU-PWR-001",
-            "role": "Power management controller",
-            "processor": "ARM Cortex-M4",
-            "virtual_platform": "Candidate validation required",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        },
-        {
-            "id": "ECU-SAF-001",
-            "role": "Safety-critical controller",
-            "processor": "ARM Cortex-R5",
-            "virtual_platform": "QEMU / vendor model",
-            "firmware_artifact": "BUILT",
-            "binary_identity": "TRACKED",
-            "deployment_status": "DEPLOYED"
-        }
-    ],
-    "counts": {
-        "total": 6,
-        "firmware_built": 0,
-        "identity_verified": 0,
-        "deployed": 0
+  "schema": "zarc.vhl-ecu-instances/1",
+  "description": "Proposed ECU instances for the reference vehicle topology",
+  "status": "PROPOSED",
+  "acceptance": "NOT RUN",
+  "instances": [
+    {
+      "id": "ECU-HPC-001",
+      "role": "Central high-performance computer",
+      "processor": "ARM Cortex-A53",
+      "virtual_platform": "QEMU / vendor virtual platform",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
     },
-    "limitations": [
-        "Proposed topology, not an implemented or approved vehicle design",
-        "No firmware artifacts have been built for virtual deployment",
-        "Binary identity verification is pending production-target builds"
-    ]
+    {
+      "id": "ECU-ZONAL-001",
+      "role": "Front zonal controller",
+      "processor": "ARM Cortex-M7 (STM32H743ZI)",
+      "virtual_platform": "Renode",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
+    },
+    {
+      "id": "ECU-ZONAL-002",
+      "role": "Rear zonal controller",
+      "processor": "ARM Cortex-M7 (STM32H743ZI)",
+      "virtual_platform": "Renode",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
+    },
+    {
+      "id": "ECU-BODY-001",
+      "role": "Body controller",
+      "processor": "ARM Cortex-M3",
+      "virtual_platform": "Renode / QEMU",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
+    },
+    {
+      "id": "ECU-PWR-001",
+      "role": "Power management controller",
+      "processor": "ARM Cortex-M4",
+      "virtual_platform": "Candidate validation required",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
+    },
+    {
+      "id": "ECU-SAF-001",
+      "role": "Safety-critical controller",
+      "processor": "ARM Cortex-R5",
+      "virtual_platform": "QEMU / vendor model",
+      "firmware_artifact": "NOT BUILT",
+      "binary_identity": "NOT VERIFIED",
+      "deployment_status": "PENDING"
+    }
+  ],
+  "counts": {
+    "total": 6,
+    "firmware_built": 0,
+    "identity_verified": 0,
+    "deployed": 0
+  },
+  "limitations": [
+    "Full VHL topology is distinct from the reduced P01 candidate.",
+    "No exact-revision full-scope build, identity, or deployment evidence is admitted."
+  ]
 }

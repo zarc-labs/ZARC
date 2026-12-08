@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -32,25 +33,31 @@ def main():
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     results = []
-    all_pass = True
+    all_pass = bool(manifest.get("artifacts"))
 
+    seen = set()
+    if not re.fullmatch(r"[0-9a-f]{40}", str(manifest.get("source_commit", ""))):
+        all_pass = False
     for artifact in manifest.get("artifacts", []):
         artifact_id = artifact["id"]
+        if not isinstance(artifact_id, str) or not artifact_id.strip() or artifact_id in seen:
+            all_pass = False
+        seen.add(artifact_id)
         build_path = Path(artifact["build_path"]) if artifact.get("build_path") else None
         virtual_path = Path(artifact["virtual_path"]) if artifact.get("virtual_path") else None
         physical_path = Path(artifact["physical_path"]) if artifact.get("physical_path") else None
 
         record = {"id": artifact_id, "status": "PENDING", "message": ""}
 
-        if not build_path or not build_path.exists():
+        if not build_path or not build_path.is_file():
             record["status"] = "MISSING"
             record["message"] = "Build artifact not found"
             all_pass = False
-        elif not virtual_path or not virtual_path.exists():
+        elif not virtual_path or not virtual_path.is_file():
             record["status"] = "MISSING"
             record["message"] = "Virtual deployment artifact not found"
             all_pass = False
-        elif not physical_path or not physical_path.exists():
+        elif not physical_path or not physical_path.is_file():
             record["status"] = "MISSING"
             record["message"] = "Physical deployment artifact not found"
             all_pass = False
@@ -64,6 +71,8 @@ def main():
             record["physical_sha256"] = physical_hash
 
             passed, message = verify_identity(build_hash, virtual_hash, physical_hash)
+            if artifact.get('sha256') != build_hash or artifact.get('size_bytes') != build_path.stat().st_size or not build_path.stat().st_size:
+                passed, message = False, 'Build bytes do not match recorded nonempty identity'
             record["status"] = "PASS" if passed else "FAIL"
             record["message"] = message
             if not passed:

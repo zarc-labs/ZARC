@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def main():
             "status": "NOT BUILT"
         }
 
-        if artifact_path.exists():
+        if artifact_path.is_file() and artifact_path.stat().st_size > 0:
             record["sha256"] = sha256_file(artifact_path)
             record["size_bytes"] = artifact_path.stat().st_size
             record["status"] = "BUILT"
@@ -65,13 +66,16 @@ def main():
 
         manifest["artifacts"].append(record)
 
+    ids = [a['id'] for a in manifest['artifacts']]
+    unique = len(ids) == len(set(ids)) and all(isinstance(i, str) and i.strip() for i in ids)
     manifest["artifact_count"] = len(manifest["artifacts"])
     manifest["built_count"] = sum(1 for a in manifest["artifacts"] if a["status"] == "BUILT")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Build manifest: {manifest['built_count']}/{manifest['artifact_count']} artifacts built")
+    return 0 if unique and re.fullmatch(r'[0-9a-f]{40}', commit) and manifest['artifact_count'] > 0 and manifest['built_count'] == manifest['artifact_count'] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -39,7 +39,7 @@ static inline enum zarc_result zarc_zephyr_health_report(
     }
     struct zarc_health_report next={.count=count};
     for (size_t i=0;i<count;++i) {
-        struct zarc_periodic m;
+        struct zarc_periodic m={0};
         enum zarc_result state=zarc_zephyr_periodic_snapshot(contexts[i].periodic,&m);
         struct zarc_health_entry *entry=&next.entries[i];
         entry->id=contexts[i].id; entry->epoch=m.epoch;

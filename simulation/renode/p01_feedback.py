@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: MIT
+"""Robot-side feedback runner: reads actual native UART after pin assertions."""
+import importlib.util
+import json
+from pathlib import Path
+import re
+import sys
+model_path=Path(__file__).resolve().parents[1]/"virtual-lab/models/vehicle-plant/p01_feedback_loads.py"
+spec=importlib.util.spec_from_file_location("p01_feedback_loads",model_path)
+model=importlib.util.module_from_spec(spec)
+sys.modules[spec.name]=model
+spec.loader.exec_module(model)
+PATTERN=re.compile(r"ZARC-P01-PLANT front adc=(\d+) demand=([01]) output=([01]) seq=([1-9][0-9]*)")
+_state=None
+
+def start_feedback(profile, path):
+    global _state
+    p=Path(path)
+    p.parent.mkdir(parents=True,exist_ok=True)
+    with p.open("x"):
+        pass
+    _state={"profile":profile,"plant":model.create(profile),"path":p,"step":0,"seq":0}
+
+def feedback_voltage():
+    return _state["plant"].sensor_uv
+
+def commit_feedback(log, expected):
+    s=_state
+    p=Path(log)
+    if not p.is_file() or p.stat().st_size>16*1024*1024:
+        raise ValueError("missing or oversized native capture")
+    raw=p.read_text(encoding="utf-8")
+    if " FAIL " in raw:
+        raise ValueError("native failure")
+    rows=[m.groups() for line in raw.splitlines() if (m:=PATTERN.fullmatch(line))]
+    if not rows:
+        raise ValueError("native ADC sample missing")
+    adc,demand,output,seq=map(int,rows[-1])
+    i=s["step"]
+    if i>=len(model.SEQUENCES[s["profile"]]) or output!=model.SEQUENCES[s["profile"]][i] or output!=int(expected):
+        raise ValueError("unexpected physical output observation")
+    uv=feedback_voltage()
+    if abs(adc-round(uv*65535/3300000))>2 or demand!=1 or seq<=s["seq"]:
+        raise ValueError("wrong or stale native feedback")
+    next_uv=s["plant"].step(output*500)
+    row={"profile":s["profile"],"step":i+1,"adc":adc,"demand":demand,
+         "output":output,"seq":seq,"voltage_uv":uv,"next_voltage_uv":next_uv}
+    with s["path"].open("a",encoding="utf-8") as stream:
+        stream.write(json.dumps(row,sort_keys=True)+"\n")
+    s["seq"]=seq
+    s["step"]=i+1
+
+def finish_feedback():
+    if _state["step"]!=len(model.SEQUENCES[_state["profile"]]):
+        raise ValueError("incomplete feedback campaign")

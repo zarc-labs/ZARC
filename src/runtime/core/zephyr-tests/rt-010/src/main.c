@@ -39,7 +39,7 @@ ZTEST(rt010,test_native_capture)
     zassert_equal(marker.rising,3);
     zassert_equal(marker.falling,3);
     zassert_false(marker.high);
-    struct zarc_stack_measurement stack;
+    struct zarc_stack_measurement stack={0};
     zassert_equal(zarc_measure_stack(k_current_get(),&stack),ZARC_OK);
     zassert_equal(stack.used_peak+stack.unused,stack.usable);
 }
