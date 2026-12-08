@@ -14,6 +14,7 @@
 #include "protocol.h"
 #include "grant.h"
 #include "zarc/native_queue.h"
+#include "zarc/diagnostic_file.h"
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 struct zone {
     struct zarc_native_app runtime;
@@ -26,6 +27,34 @@ struct zone {
 static struct zone zones[2];
 static uint32_t logical_step, grant_front, grant_rear;
 static uint8_t last_grant[P01_GRANT_SIZE];
+static struct zarc_diag_file diagnostic_file={.fd=-1};
+static struct zarc_diag_journal diagnostic_journal;
+static uint32_t diagnostic_epoch=1;
+static uint64_t diagnostic_sequence;
+static int diagnostic_open(const char *path)
+{
+    struct zarc_diag_backend backend;
+    if (!zarc_diag_file_open(&diagnostic_file,path,&backend)||
+        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK) return -1;
+    if (diagnostic_journal.next) {
+        struct zarc_record last;
+        if (zarc_diag_read(&diagnostic_journal,diagnostic_journal.next-1,&last)!=ZARC_DIAG_OK||
+            last.epoch==UINT32_MAX||last.sequence==UINT64_MAX) return -1;
+        diagnostic_epoch=last.epoch+1;
+        diagnostic_sequence=last.sequence;
+    }
+    return 0;
+}
+static int diagnostic_record(uint8_t role,uint32_t value,uint32_t tick)
+{
+    if (diagnostic_file.fd<0) return 0;
+    if (diagnostic_sequence==UINT64_MAX) return -1;
+    struct zarc_record record={.epoch=diagnostic_epoch,.tick=tick,.service=role,
+        .code=1,.value=value,.sequence=diagnostic_sequence+1,.kind=ZARC_RECORD_LOG};
+    if (zarc_diag_append(&diagnostic_journal,&record)!=ZARC_DIAG_OK) return -1;
+    ++diagnostic_sequence;
+    return 0;
+}
 static const struct zarc_native_transition_limits limits[]={{SOURCE,1000,1000,1000,1000},{SINK,1000,1000,1000,1000}};
 static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
 static uint32_t clock_ms(void *p)
@@ -93,9 +122,12 @@ static int configure(int fd)
     r.ifr_flags|=IFF_UP;
     return ioctl(fd,SIOCSIFFLAGS,&r);
 }
-int main(void)
+int main(int argc,char **argv)
 {
     setvbuf(stdout,NULL,_IOLBF,0);
+    /* Optional isolated-lab persistent capture; default network campaign is
+     * unchanged. Synchronous storage latency is not a real-time claim. */
+    if (argc!=1 && (argc!=3||strcmp(argv[1],"--journal")||diagnostic_open(argv[2]))) goto fail;
     int fd=socket(AF_INET,SOCK_DGRAM,0);
     if (fd<0||configure(fd)||setup(&zones[0],P01_FRONT)||setup(&zones[1],P01_REAR)) goto fail;
     struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
@@ -135,12 +167,14 @@ int main(void)
         if (!p01_decode(packet,(size_t)n,z->role,&seq,&v)||seq<=z->received) continue;
         int old=z->value;
         if (publish(z,v)) goto fail;
+        if (old!=v && diagnostic_record(z->role,v,clock_ms(NULL))) goto fail;
         z->received=seq;
         if (sendto(fd,packet,P01_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_SIZE) goto fail;
         if (old!=v) printf("ZARC-P01-HPC %s STATE %u seq=%u delivered=%u\n",
             z->role==P01_FRONT?"front":"rear",v,seq,z->runtime.delivered);
     }
 fail:
+    zarc_diag_file_close(&diagnostic_file);
     puts("ZARC-P01-HPC FAIL");
     return 1;
 }
