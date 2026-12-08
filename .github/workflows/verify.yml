@@ -82,6 +82,17 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.8"
+      - name: Verify hash-locked package build in separate environment
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/zarc-build-venv"
+          build_python="$RUNNER_TEMP/zarc-build-venv/bin/python"
+          "$build_python" -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/build-requirements.txt
+          mkdir -p build/coverage/build-wheel
+          "$build_python" -m pip wheel --no-index --no-build-isolation --no-deps --wheel-dir build/coverage/build-wheel .
+          "$build_python" -m pip install --no-index --no-deps build/coverage/build-wheel/*.whl
+          "$build_python" -m pip check
+          sha256sum build/coverage/build-wheel/*.whl > build/coverage/build-wheel.sha256
       - name: Verify tracked Python, JavaScript and shell syntax
         run: python -m tools.verify_source_syntax --output build/coverage/source-syntax.json
       - name: Install pinned development coverage tool
