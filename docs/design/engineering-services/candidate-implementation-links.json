@@ -7014,6 +7014,95 @@
         "tests.test_source_quality.SourceQualityTests.test_static_scope_and_tool_failures",
         "tests.test_source_quality.SourceQualityTests.test_exact_line_count_type"
       ]
+    },
+    {
+      "requirement_id": "ZARC-PRF-001",
+      "design": "docs/design/engineering-services/profile-and-input-quality-candidates.md",
+      "source_paths": [
+        "src/engineering/services/profile_ownership.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_profile_ownership.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate C0 profile ownership catalog validates caller-supplied requirement/profile inventory, unique required/optional assignment, declared dependencies, unknown and cyclic profiles, and refuses higher-conformance claims. Actual complete owner-approved catalog, normative schema and release-build integration remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_exact_ownership_and_dependency_order",
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_unassigned_duplicate_and_unknown_obligations_refused",
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_unknown_profile_missing_dependency_and_cycle_refused",
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_candidate_cannot_claim_evidence_or_higher_conformance",
+        "tests.engineering_services.test_profile_ownership.ProfileOwnershipTests.test_malformed_catalog_and_inventory_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-058",
+      "design": "docs/design/engineering-services/profile-and-input-quality-candidates.md",
+      "source_paths": [
+        "src/engineering/platform/inference_input_quality.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_input_quality.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Synthetic metadata quality check reports declared provenance, units, preprocessing digest and age, and marks missing, stale, mismatched and out-of-scope input unavailable. Source authentication, clock quality, approved model integration and actual target budgets remain open; no inference or deployment authority.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_input_quality.InferenceInputQualityTests.test_exact_freshness_boundary_and_provenance",
+        "tests.platform.test_inference_input_quality.InferenceInputQualityTests.test_missing_stale_and_out_of_scope_inputs_unavailable",
+        "tests.platform.test_inference_input_quality.InferenceInputQualityTests.test_invalid_policy_and_inventory_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-001",
+      "design": "docs/design/engineering-services/interface-control-documents.md",
+      "source_paths": [
+        "src/engineering/local_exchange/registry.py"
+      ],
+      "test_paths": [
+        "tests/local_exchange/test_registry.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Local schema registry resolves exact selected edition and schema identity, exposes digest, and refuses unknown, incompatible major and unregistered minor/patch versions. Complete external operation type, unit, role, bound, response and physical-effect contracts and independent golden fixtures remain open.",
+      "unit_test_ids": [
+        "tests.local_exchange.test_registry.RegistryTests.test_current_schema_resolves_and_has_digest",
+        "tests.local_exchange.test_registry.RegistryTests.test_incompatible_major_version_is_refused",
+        "tests.local_exchange.test_registry.RegistryTests.test_unregistered_minor_and_patch_are_refused",
+        "tests.local_exchange.test_registry.RegistryTests.test_unknown_schema_is_refused"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-064",
+      "design": "docs/architecture/5.0.0/15-ai.md",
+      "source_paths": [
+        "src/engineering/platform/inference_evaluation.py",
+        "src/engineering/platform/inference_runtime.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_evaluation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Repeated selected linear CPU fixture records bounded repeat count, runtime identity, prediction digests and quality threshold HOLD; tests check repeatability, quality failure and malformed bounds. Approved domain boundaries, sensor degradation, distribution shift, uncertainty, representative scenarios and fallback activation remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_quality_hold",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_invalid_budget_threshold_and_model"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-051",
+      "design": "docs/guides/website-guide.md",
+      "source_paths": [
+        "src/website/engineering_evidence.py",
+        "src/website/build.py",
+        "src/website/data.py"
+      ],
+      "test_paths": [
+        "tests/test_public_engineering_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Portal publishes controlled trace downloads and exact-revision synthetic evidence projection; regression checks allowlisted projection, failure comparison, revision identity and acceptance boundary. Complete comparison with approved supported configurations, failed/unrun/blocked/accepted execution records and confidentiality policy remains open.",
+      "unit_test_ids": [
+        "tests.test_public_engineering_evidence.PublicEngineeringEvidenceTests.test_projection_is_allowlisted_and_revision_bound"
+      ]
     }
   ]
 }
