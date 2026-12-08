@@ -2672,6 +2672,390 @@
         "verification_strategy": "Test and Analysis"
       },
       "allocation_review_base": "0e81364e073b069c1a4cc4fb777577a4754efc95"
+    },
+    {
+      "requirement_id": "ZARC-VER-006",
+      "requirement": "ZARC shall reject acceptance at an evidence gate when required verification is missing.",
+      "acceptance_criteria": "Missing or failed required evidence blocks release.",
+      "disposition": "PARTIAL",
+      "finding": "The release evidence checker enumerates 16 required roles, checks local nonempty artifact bytes against revision-bound manifest digests, reports missing, mismatched and unavailable entries and always retains release HOLD. Source tests cover missing and modified artifacts, empty files, wrong revision and a fully matching inventory that still cannot authorize release. Integrity matching is not semantic verification or an authenticated scope-specific release gate. Actual evidence verdict integration and accountable release authority remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-006",
+        "design": "docs/design/release-evidence-readiness.md",
+        "source_paths": [
+          "tools/check_release_evidence.py"
+        ],
+        "test_paths": [
+          "tests/test_check_release_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Required artifact presence and digest gate holds on missing or failed integrity; actual scope-specific approval and authorized release decision remain open.",
+        "unit_test_ids": [
+          "tests.test_check_release_evidence.ReleaseEvidenceTests.test_complete_inventory_never_authorizes_release",
+          "tests.test_check_release_evidence.ReleaseEvidenceTests.test_missing_and_modified",
+          "tests.test_check_release_evidence.ReleaseEvidenceTests.test_empty_file_not_evidence",
+          "tests.test_check_release_evidence.ReleaseEvidenceTests.test_revision_and_unknown_role"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/release-evidence-readiness.md": "75b5b4529065f9fbcc4b7c7ed2aff9581673d5da",
+        "tools/check_release_evidence.py": "304f53bb3e75555bab0ebdd23951285d28fb540c",
+        "tests/test_check_release_evidence.py": "da12801573e8a184623086aaf7b774b96654935a",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-013",
+        "interfaces": [
+          "INT-009"
+        ],
+        "adrs": [
+          "ADR-0008"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-VER-011",
+      "requirement": "ZARC shall verify each applicable software requirement with positive, negative and boundary cases, or document an approved rationale for an inapplicable category. The evidence shall identify the exact profile and configuration.",
+      "acceptance_criteria": "The evidence gate detects a missing required test category; reports link each test and exact configuration to its acceptance criterion, profile and evidence identifier. An approved rationale for an inapplicable category names the reviewer and the basis.",
+      "disposition": "PARTIAL",
+      "finding": "The category gate binds a supplied plan to the exact source revision, requirements manifest, profile and configuration digest, requires explicitly linked selectors or a rationale/reviewer/pin for a waiver, and returns per-criterion evidence identifiers. Tests cover missing categories, missing independent clause row, unrun/failed case and invalid waiver or selector. Actual approved configuration plan, authentication of approvals, native/workflow cases and semantic adequacy of the selected cases remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-011",
+        "design": "docs/design/engineering-services/ver-011-test-category-gate.md",
+        "source_paths": [
+          "tools/test_category_gate.py"
+        ],
+        "test_paths": [
+          "tests/test_test_category_gate.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Software unit-category review reconciles explicit scoped positive/negative/boundary test links and exact revision outcomes, missing categories and waiver references. Approved configuration plans, native/workflow category evidence, approval authenticity and semantic review remain open.",
+        "unit_test_ids": [
+          "tests.test_test_category_gate.TestCategoryGateTests.test_complete_scoped_evidence",
+          "tests.test_test_category_gate.TestCategoryGateTests.test_missing_category_clause_and_unrun_test_block",
+          "tests.test_test_category_gate.TestCategoryGateTests.test_waiver_and_failure",
+          "tests.test_test_category_gate.TestCategoryGateTests.test_wrong_identity_and_unlinked_selector_refused"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/ver-011-test-category-gate.md": "8a21a0010e9c58aef9d49b7820777af6b4079d88",
+        "tools/test_category_gate.py": "1cafedbf8c26911d0d242f6e4a9aec7168ecf95d",
+        "tests/test_test_category_gate.py": "850206b432900cd802e5fda82c884071ddd89315",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-014",
+        "interfaces": [
+          "INT-010"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-VER-022",
+      "requirement": "ZARC shall identify the accountable reviewer and required independence for each acceptance verdict, including the reviewer's organization, competence and conflict-of-interest declaration.",
+      "acceptance_criteria": "Sample verdicts reconcile reviewer, evidence identity, scope and required independence. Missing or conflicted review cannot satisfy the affected gate; the verdict records the reviewer, organization, date and independence level.",
+      "disposition": "PARTIAL",
+      "finding": "The verdict checker matches requirement, gate, scope and evidence digest to supplied policy, derives declared independence from author/organization identities, refuses missing competence, conflict, future date and nonpass verdict, and records reviewer and date. Tests exercise matching, absent and mismatched verdicts, self/same-organization review, affiliation mismatch, conflicts and competence. Real author identity, reviewer competence, financial independence and authorized signed verdict are not authenticated; actual H1 gate acceptance remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-022",
+        "design": "docs/design/ver-022-acceptance-verdict.md",
+        "source_paths": [
+          "tools/acceptance_verdict.py"
+        ],
+        "test_paths": [
+          "tests/test_acceptance_verdict.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate reviewer identity, scope, competence, conflict and independence reconciliation; actual authoritative policy, signatures and reviewer authentication remain open.",
+        "unit_test_ids": [
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_matching_verdict_does_not_authorize_gate",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_missing_verdict",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_scope_and_digest_mismatches",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_self_or_same_organization_cannot_claim_external",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_same_author_with_changed_organization_is_held",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_conflict_competence_nonpass_and_date",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_separate_reviewer_policy",
+          "tests.test_acceptance_verdict.AcceptanceVerdictTests.test_malformed_records"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/ver-022-acceptance-verdict.md": "933f6f5c80e2297c2b7fc56bb530b82dcff4dba6",
+        "tools/acceptance_verdict.py": "421766e1336f2450e8513a9330da13f8f711f6d2",
+        "tests/test_acceptance_verdict.py": "33222d2bc5f2fb689f95abf843e81f407ad1161b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "H1",
+        "gate": "H1",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ENG-022",
+      "requirement": "ZARC shall publish an impact and transition disposition when a supported critical dependency becomes unavailable or reaches end of support, including affected configurations, alternative providers, reverification needs and customer responsibilities.",
+      "acceptance_criteria": "Review a synthetic discontinuation against affected configurations, maintenance obligations, alternative provider feasibility, required reverification and unresolved customer responsibility. The disposition names the owner, deadline, migration path and residual risk.",
+      "disposition": "PARTIAL",
+      "finding": "The dependency transition evaluator validates separately pinned inventory, discontinuation notice and plan, computes direct and transitive configuration consumers in dependency order, reports maintenance, reverification, migration, owner, due date, feasibility reference and residual risk, holds missing or unresolved plans. Tests cover direct/transitive impact, unavailable alternative, overdue and incomplete plan, cyclic and mismatched inputs. Actual supplier support notice, feasibility artifact contents, customer agreement and approved transition disposition remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-022",
+        "design": "docs/design/dependency-transition.md",
+        "source_paths": [
+          "src/engineering/platform/dependency_transition.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_dependency_transition.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Pinned synthetic discontinuation inventory identifies direct/transitive configurations, maintenance, alternatives, reverification, owners, deadlines and residual risk; actual support, feasibility and approved customer transition disposition remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_direct_and_transitive_impact",
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_missing_and_incomplete_plan",
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_invalid_fingerprint_and_cycle",
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_unavailable_alternative_and_unexpected_plan"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/dependency-transition.md": "1ec7668ae6b8bed9b2837a977abb25a7bcdf2e67",
+        "src/engineering/platform/dependency_transition.py": "bc9441ec190d7d79b42fb31ddd9281f2f2fd9f2f",
+        "tests/platform/test_dependency_transition.py": "20d1036a88c6ddf8cdae5b47fa3d865a01725278",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-029",
+        "interfaces": [
+          "INT-024"
+        ],
+        "adrs": [
+          "ADR-0017"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ENG-038",
+      "requirement": "Each admitted distributed function chain shall allocate an end-to-end response and data-freshness budget across participating execution, communication and service boundaries.",
+      "acceptance_criteria": "Review traceable chain budget, measured timing and freshness with uncertainty; verify selected nominal and degraded benign chain, and explicit unavailable or invalid state when allocated end-to-end limits cannot be established.",
+      "disposition": "PARTIAL",
+      "finding": "The chain evaluator checks stage response and freshness allocations against end-to-end budgets, binds a versioned plan digest, reconciles trace identity and common clock/epoch, and propagates invalid, exceeded or unavailable states using conservative uncertainty and causal ordering. Tests cover nominal/degraded, missing/restarted-clock stages, mismatched correlation, overlapping/reversed and exact ordering. Actual distributed trace acquisition, approved workload, calibrated clock correlation and independent measurement remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-038",
+        "design": "docs/design/engineering-services/eng-038-chain-budget.md",
+        "source_paths": [
+          "src/engineering/platform/chain_budget.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_chain_budget.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Versioned distributed chain stage allocations and conservative trace evaluation; actual trace acquisition, approved workload and independent clock correlation remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_chain_budget.ChainBudgetTests.test_nominal_and_degraded_chain",
+          "tests.platform.test_chain_budget.ChainBudgetTests.test_allocation_and_correlation_refusals"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/eng-038-chain-budget.md": "326045da0617fb2a3c50e5d16694eee13cfaeb1b",
+        "src/engineering/platform/chain_budget.py": "2245e811231f2ce3a1604b224c4284fc097441ed",
+        "tests/platform/test_chain_budget.py": "c2f421981c28470ddaeed3bbfcab521c73b38ea8",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ENG-030",
+      "requirement": "ZARC shall assess significant changes in applicable technology, standards and stakeholder needs before changing the supported baseline or mandatory feature scope.",
+      "acceptance_criteria": "Use predefined trigger examples for provider obsolescence, changed standard and new stakeholder requirement; record impact, alternatives and reviewed reuse/defer/develop decision.",
+      "disposition": "PARTIAL",
+      "finding": "The portfolio change evaluator covers provider obsolescence, changed standards and stakeholder requirement triggers, validates explicit reuse/defer/develop alternatives and decision metadata, invalidates reviews for changed proposals or reviews predating sources, and optionally verifies all four baseline/core artifact bytes. Tests exercise all triggers and decisions, missing triggers, stale reviews and mismatched artifact. Actual authoritative source completeness, accountable decision, approved change and integration into controlled baseline admission remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-030",
+        "design": "docs/design/technology-change-review.md",
+        "source_paths": [
+          "tools/technology_change_review.py"
+        ],
+        "test_paths": [
+          "tests/test_technology_change_review.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate governance proposal review validates three triggers, dispositions, artifact digests, stale review refusal, and exclusive report creation. Authorized owner decisions, external evidence, and controlled admission integration remain open.",
+        "unit_test_ids": [
+          "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_invalid_reviews_fail_closed",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_invalid_trigger_and_source",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_artifact_bound_cli_and_existing_output",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_cli_hold_metadata_only_and_partial_artifacts"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/technology-change-review.md": "0baad1243e8ceb6848a146e51e971aca4217aa1e",
+        "tools/technology_change_review.py": "cde62993cf6b7c9179857f9b198333a7ebd6d568",
+        "tests/test_technology_change_review.py": "25a8cf99f570895d7c266496c1edb47cf611c22f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ENG-030.1",
+      "requirement": "The programme shall track stewardship and version changes in interfacing standards and record what was adopted, mapped, deferred or rejected.",
+      "acceptance_criteria": "An upstream edition change triggers a traceable impact assessment and updates tests only where supported scope changes.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: STANDARD_CHANGE is an explicit trigger and the tool requires source identity/date, impact, alternatives and proposal-bound review, refusing stale input. Tests cover the standard-change trigger and changed proposal/artifact identities. The implementation lacks a stewardship/edition register, distinct adopted/mapped/deferred/rejected outcomes and automatic or accountable test updates tied to changed supported scope; those clause-specific criteria remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-030.1",
+        "design": "docs/design/technology-change-review.md",
+        "source_paths": [
+          "tools/technology_change_review.py"
+        ],
+        "test_paths": [
+          "tests/test_technology_change_review.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Clause-specific standards-change trigger, evidence and artifact-bound impact review; stewardship register, adopted/mapped/deferred/rejected distinctions and actual test change integration remain open.",
+        "unit_test_ids": [
+          "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_artifact_bound_cli_and_existing_output"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/technology-change-review.md": "0baad1243e8ceb6848a146e51e971aca4217aa1e",
+        "tools/technology_change_review.py": "cde62993cf6b7c9179857f9b198333a7ebd6d568",
+        "tests/test_technology_change_review.py": "25a8cf99f570895d7c266496c1edb47cf611c22f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-ENG-030",
+        "scope": "D",
+        "gate": "",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ENG-013",
+      "requirement": "ZARC shall specify responsibility for advancing logical time and synchronizing selected co-simulation participants independently of their internal solvers.",
+      "acceptance_criteria": "Run a benign multi-participant scenario with controlled time; verify ordering and allocated synchronization assumptions, time reset behavior and explicit unavailable provider state.",
+      "disposition": "PARTIAL",
+      "finding": "The synchronous graph master validates exact participant and port inventories, units, bounded step count and one logical time authority; all connections use prior completed outputs, giving cycles a declared one-step delay. Participant failure invalidates the run until reset; completed frames are retained with graph digest and explicit functional scope. Tests cover deterministic feedback and replay, epoch reset, mismatched units/multiple driver, failed grant and missing/invalid inputs. Independent solver/provider admission, selected external/native synchronization and actual correlated execution remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-013",
+        "design": "simulation/vehicle/cosim-master.md",
+        "source_paths": [
+          "src/engineering/simulation/cosim_master.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_cosim_master.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
+          "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
+          "tests.simulation.test_cosim_master.GraphMasterTests.test_failed_grant_invalidates",
+          "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/cosim-master.md": "b13afd9e6af2e06f36b4782abdf307fb6f78691b",
+        "src/engineering/simulation/cosim_master.py": "b4fc2faf27fdad731534fc63e5e10e6a1d01b336",
+        "tests/simulation/test_cosim_master.py": "9f61a679e5f78562d394a53afba2d8677f07d980",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-020",
+        "interfaces": [
+          "INT-010",
+          "INT-016"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Simulation"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
     }
   ]
 }
