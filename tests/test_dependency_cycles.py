@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from tools.report_python_dependency_cycles import graph, components
+
+class DependencyCycleTests(unittest.TestCase):
+    def test_two_module_cycle_and_acyclic_edge(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.py").write_text("import b\n", encoding="utf-8")
+            (root / "b.py").write_text("import a\n", encoding="utf-8")
+            (root / "c.py").write_text("import b\n", encoding="utf-8")
+            edges = graph(root)
+            self.assertEqual(components(edges), [["a", "b"]])
+            self.assertEqual(edges["c"], {"b"})
+
+    def test_relative_imports(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "pkg"
+            pkg.mkdir()
+            (pkg / "__init__.py").write_text("", encoding="utf-8")
+            (pkg / "a.py").write_text("from . import b\n", encoding="utf-8")
+            (pkg / "b.py").write_text("from . import a\n", encoding="utf-8")
+            self.assertEqual(components(graph(root)), [["pkg.a", "pkg.b"]])
