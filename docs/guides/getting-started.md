@@ -66,6 +66,7 @@ python -m unittest discover -s tests -t .
 
 # Build engineering portal
 python tools/build_requirements_site.py --output build/requirements-site
+python tools/verify_site.py build/requirements-site
 
 # View portal locally
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
@@ -80,7 +81,7 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 |--------|---------|
 | Requirements **PENDING** | Not yet approved; subject to change |
 | Architecture **DRAFT** | Proposed structure; not formally accepted |
-| Evidence **NOT RUN** | No verification executed; claims are candidate only |
+| Product acceptance **NOT RUN** | Development verification results are separate; consult the exact-revision CI evidence |
 | Conformance **C0** | Candidate level; not qualified |
 
 Never interpret ZARC artifacts as approved requirements, accepted architecture, or executed evidence unless explicitly stated otherwise.
@@ -96,8 +97,8 @@ Evidence exchange between producers and recipients:
 - Change impact analysis
 - Package integrity
 
-### Pipeline (`pipeline/`)
-CI/verification pipeline components:
+### Verification pipeline (`tools/`)
+Repository verification pipeline components:
 - Test execution recording
 - Completion reconciliation
 - Implementation register generation
@@ -122,7 +123,7 @@ Verification and simulation:
 
 ## Verification Fixtures
 
-ZARC includes three verification providers:
+ZARC includes candidate verification fixtures using multiple providers:
 
 ### Renode (`simulation/renode/`)
 Open-source simulation framework for embedded systems:
@@ -137,8 +138,8 @@ Processor emulation for cross-platform verification:
 
 ### SIL Kit (`simulation/providers/lockstep/`)
 Virtual ECU integration framework:
-- Synchronized data exchange
-- Multi-node scenarios
+- Candidate cross-provider clock coordination
+- Separate message-bridge experiments
 
 ## Making Your First Contribution
 
@@ -206,14 +207,14 @@ python -m unittest discover -s tests/simulation -t .
 python -m unittest discover -s tests/engineering_services -t .
 
 # Run a specific test file
-python -m unittest tests.simulation.test_provider
+python -m unittest tests.simulation.test_twin
 ```
 
 ### Check Test Coverage
 
 ```bash
 # Install coverage
-pip install coverage
+python -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/verification-requirements.txt
 
 # Run with coverage
 python -m coverage run -m unittest discover -s tests -t .
