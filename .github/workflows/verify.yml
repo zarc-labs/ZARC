@@ -127,6 +127,7 @@ jobs:
             browser=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
             "$browser" --version
           } > build/coverage/tool-versions.txt 2>&1
+          python -m tools.report_python_import_usage src tests tools --out build/coverage/python-import-usage.json
           python -m coverage run --data-file=build/coverage/.coverage -m engineering.pipeline.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python - <<'PY'
