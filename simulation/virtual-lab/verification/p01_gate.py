@@ -119,5 +119,7 @@ def main():
     args.out.parent.mkdir(parents=True,exist_ok=True)
     args.out.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(report["selected_verdict"],report["full_virtual_acceptance"])
+    if report.get("error"):
+        print("Evidence rejection:",report["error"])
     return code
 if __name__=="__main__": raise SystemExit(main())

@@ -109,7 +109,7 @@ def reviewed_rows(register, reviews, blobs):
         pins = record["reviewed_files"]
         if (not isinstance(pins, dict) or not pins
                 or any(not isinstance(path, str) or not path
-                       or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{40}", digest)
+                       or not isinstance(digest, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", digest)
                        for path, digest in pins.items())):
             raise ValueError("invalid reviewed file identities: " + rid)
         link = record["candidate_link"]
@@ -132,6 +132,10 @@ def reviewed_rows(register, reviews, blobs):
             reasons.append("CANDIDATE_LINK_CHANGED")
         changed_files = [{"path": path, "reviewed_blob": digest, "current_blob": blobs.get(path)}
                          for path, digest in sorted(pins.items()) if blobs.get(path) != digest]
+        if any(len(digest) != 40 for digest in pins.values()):
+            # Historical 64-digit content identities are not Git SHA-1 blob IDs.
+            # Preserve the records but require an explicit revision-bound review.
+            reasons.append("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW")
         if changed_files:
             reasons.append("REVIEWED_FILE_CHANGED_OR_MISSING")
         output[rid] = {"disposition": "STALE_REVIEW" if reasons else state,

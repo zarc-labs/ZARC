@@ -135,7 +135,11 @@ jobs:
         run: |
           set -euxo pipefail
           sha256sum -c build/p01-evidence/images.sha256
+          rm -f robot_output.xml
           renode-test --results-dir build/p01-results simulation/renode/p01-runtime.robot 2>&1 | tee build/p01-evidence/console.log
+          mkdir -p build/p01-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-results/robot_output.xml
           sha256sum -c build/p01-evidence/images.sha256
       - name: Retain P01 build and execution evidence
         if: always()
@@ -161,7 +165,11 @@ jobs:
         run: |
           set -euxo pipefail
           sha256sum -c build/p01-network-evidence/images.sha256
+          rm -f robot_output.xml
           renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/console.log
+          mkdir -p build/p01-network-results
+          test -s robot_output.xml
+          mv robot_output.xml build/p01-network-results/robot_output.xml
           sha256sum -c build/p01-network-evidence/images.sha256
       - name: Retain P01 network artifacts and evidence
         if: always()

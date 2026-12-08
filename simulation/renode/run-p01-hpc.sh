@@ -44,7 +44,11 @@ for ((i=0;i<180;i++)); do
   sleep 1
 done
 grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/hpc-uart.log"
+rm -f robot_output.xml
 renode-test --results-dir build/p01-hpc-results --include hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/renode-console.log"
+mkdir -p build/p01-hpc-results
+test -s robot_output.xml
+mv robot_output.xml build/p01-hpc-results/robot_output.xml
 kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
@@ -71,7 +75,11 @@ for ((i=0;i<180;i++)); do
   sleep 1
 done
 grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"
+rm -f robot_output.xml
 renode-test --results-dir build/p01-plant-hpc-results --include plant-hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/plant-console.log"
+mkdir -p build/p01-plant-hpc-results
+test -s robot_output.xml
+mv robot_output.xml build/p01-plant-hpc-results/robot_output.xml
 kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
