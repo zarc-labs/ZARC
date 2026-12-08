@@ -1,0 +1,70 @@
+{
+  "schema": "zarc.p01-topology/1",
+  "status": "CANDIDATE NOT RUN",
+  "acceptance": "NOT RUN",
+  "nodes": [
+    {
+      "id": "front",
+      "target": "nucleo_h743zi",
+      "role": 1,
+      "can": "frontbus",
+      "ipv4": "192.0.2.11"
+    },
+    {
+      "id": "rear",
+      "target": "nucleo_h743zi",
+      "role": 2,
+      "can": "rearbus",
+      "ipv4": "192.0.2.12"
+    },
+    {
+      "id": "body",
+      "target": "nucleo_h743zi",
+      "role": 3,
+      "can": "frontbus"
+    },
+    {
+      "id": "power",
+      "target": "nucleo_h743zi",
+      "role": 4,
+      "can": "rearbus"
+    },
+    {
+      "id": "hpc",
+      "target": "qemu-aarch64-virt",
+      "ipv4": "192.0.2.10",
+      "scope": "Linux application, physical board not admitted"
+    }
+  ],
+  "networks": [
+    {
+      "id": "frontbus",
+      "type": "CAN FD",
+      "endpoints": [
+        "front",
+        "body"
+      ]
+    },
+    {
+      "id": "rearbus",
+      "type": "CAN FD",
+      "endpoints": [
+        "rear",
+        "power"
+      ]
+    },
+    {
+      "id": "p01switch",
+      "type": "Ethernet UDP",
+      "endpoints": [
+        "front",
+        "rear",
+        "hpc"
+      ]
+    }
+  ],
+  "limitations": [
+    "Proposed reduced P01 scope; full VHL inventory unchanged",
+    "No synchronized CPU time or physical qualification"
+  ]
+}

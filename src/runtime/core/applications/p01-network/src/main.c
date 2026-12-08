@@ -1,0 +1,229 @@
+/* SPDX-License-Identifier: MIT */
+/* P01 benign bench, no vehicle control authorization. One serialized owner.
+ * The two physical CAN segments are independent. HPC telemetry cannot command outputs. */
+#include <zephyr/kernel.h>
+#include <zephyr/drivers/can.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/pwm.h>
+#include <zephyr/sys/printk.h>
+#include <stdint.h>
+#include "protocol.h"
+#include "zarc/native_queue.h"
+#if P01_ROLE <= 2
+#include <zephyr/net/socket.h>
+#include <errno.h>
+#endif
+
+#define ZONE (P01_ROLE <= 2)
+#define PEER (P01_ROLE==1 ? P01_BODY : P01_POWER)
+#define BUS_ID (P01_ROLE==1 || P01_ROLE==3 ? 0x321u : 0x322u)
+#define PERIOD PWM_MSEC(20)
+#define LIMIT 100u
+enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
+static const char *const names[]={"invalid","front","rear","body","power"};
+static const struct device *const bus=DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
+#if P01_ROLE <= 2
+static const struct gpio_dt_spec led=GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+static const struct pwm_dt_spec pwm=PWM_DT_SPEC_GET(DT_ALIAS(pwm_led0));
+CAN_MSGQ_DEFINE(rx, 16);
+static int sock=-1;
+static struct sockaddr_in hpc;
+static uint32_t received, state_start, acknowledged;
+static int current=-1, ack_value=-1;
+#else
+static const struct gpio_dt_spec button=GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
+static uint32_t transmitted;
+#endif
+static struct zarc_native_app runtime;
+static struct zarc_native_queue queue;
+static struct zarc_native_transition_report transitions;
+static uint32_t generation;
+static const struct zarc_native_transition_limits limits[]={
+    {SOURCE,LIMIT,LIMIT,LIMIT,LIMIT},{SINK,LIMIT,LIMIT,LIMIT,LIMIT}
+};
+static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
+static uint32_t clock_ms(void *p) { (void)p; return k_uptime_get_32(); }
+static int idle(void *p) { (void)p; return 0; }
+static int no_event(void *p,const struct zarc_native_observation *o)
+{ (void)p; (void)o; return -1; }
+#if P01_ROLE <= 2
+static int output(uint32_t value)
+{
+    if (value>1) return -1;
+    int a=gpio_pin_set_dt(&led,(int)value);
+    int b=pwm_set_dt(&pwm,PERIOD,value?PERIOD/2u:0);
+    return a||b?-1:0;
+}
+static int source_start(void *p) { (void)p; return 0; }
+static int sink_start(void *p)
+{
+    (void)p;
+    if (!gpio_is_ready_dt(&led)||!pwm_is_ready_dt(&pwm)||
+        gpio_pin_configure_dt(&led,GPIO_OUTPUT_INACTIVE)) return -1;
+    return output(0);
+}
+static int sink_stop(void *p) { (void)p; return output(0); }
+#else
+static int source_start(void *p)
+{ (void)p; return gpio_is_ready_dt(&button)?gpio_pin_configure_dt(&button,GPIO_INPUT):-1; }
+static int sink_start(void *p) { return idle(p); }
+static int sink_stop(void *p) { return idle(p); }
+#endif
+static int broker(void *p,uint8_t resource,uint32_t value)
+{
+    (void)p;
+    if (resource!=OUTPUT || value>1) return -1;
+#if P01_ROLE <= 2
+    return output(value);
+#else
+    if (transmitted==UINT32_MAX) return -1;
+    struct can_frame f={.id=BUS_ID,.dlc=8,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS};
+    p01_encode(f.data,P01_ROLE,++transmitted,(uint8_t)value);
+    return can_send(bus,&f,K_MSEC(50),NULL,NULL);
+#endif
+}
+static int event(void *p,const struct zarc_native_observation *o)
+{
+    (void)p;
+    return (o->value==0||o->value==1) &&
+        zarc_native_access(&runtime,SINK,OUTPUT,(uint32_t)o->value)==ZARC_OK ? 0 : -1;
+}
+static const struct zarc_native_descriptor source={
+    .id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="input",
+    .resources=1u<<INPUT,.mandatory=true,.start=source_start,.stop=idle,
+    .pause=idle,.resume=source_start,.event=no_event
+};
+static const struct zarc_native_descriptor sink={
+    .id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=LIMIT,.producer="output",
+    .resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
+    .start=sink_start,.stop=sink_stop,.pause=sink_stop,.resume=sink_start,.event=event
+};
+static int publish(int value)
+{
+    if (generation==UINT32_MAX) return -1;
+    struct zarc_native_observation o={.version=1,.epoch=runtime.epoch,
+        .generation=++generation,.tick=clock_ms(NULL),.value=value,
+        .quality=1,.producer="input"};
+    uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
+    size_t n=0;
+    return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK &&
+        zarc_native_enqueue(&queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK &&
+        zarc_native_run_next(&queue)==ZARC_OK &&
+        runtime.delivered==generation && zarc_native_ready(&runtime)?0:-1;
+}
+#if P01_ROLE <= 2
+static int network_start(void)
+{
+    sock=zsock_socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
+    if (sock<0) return -1;
+    struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
+    hpc.sin_family=AF_INET; hpc.sin_port=htons(P01_PORT);
+    if (zsock_inet_pton(AF_INET,"192.0.2.10",&hpc.sin_addr)!=1 ||
+        zsock_bind(sock,(struct sockaddr *)&local,sizeof local)<0) return -1;
+    return 0;
+}
+static void telemetry(uint32_t seq,uint8_t value)
+{
+    uint8_t p[P01_SIZE];
+    p01_encode(p,P01_ROLE,seq,value);
+    /* Best effort; no HPC response is needed for the local function. */
+    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc);
+}
+static void observe_ack(void)
+{
+    for (unsigned i=0;i<4;i++) {
+        uint8_t p[P01_SIZE+1],v; uint32_t seq;
+        struct sockaddr_in from={0}; socklen_t len=sizeof from;
+        int n=zsock_recvfrom(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&from,&len);
+        if (n<0) return;
+        if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port||
+            from.sin_addr.s_addr!=hpc.sin_addr.s_addr||
+            !p01_decode(p,(size_t)n,P01_ROLE,&seq,&v)||seq<=acknowledged||
+            seq<state_start||seq>received||v!=current) continue;
+        acknowledged=seq;
+        if (ack_value!=v) {
+            ack_value=v;
+            printk("ZARC-P01-NET %s HPC ACK %u seq=%u\n",names[P01_ROLE],v,(unsigned)seq);
+        }
+    }
+}
+#endif
+int main(void)
+{
+    const char *reason="can";
+    if (!device_is_ready(bus)||can_set_mode(bus,CAN_MODE_FD)||can_set_bitrate_data(bus,2000000)) goto fail;
+#if P01_ROLE <= 2
+    const struct can_filter filter={.id=BUS_ID,.mask=CAN_STD_ID_MASK};
+    if (can_add_rx_filter_msgq(bus,&rx,&filter)<0) goto fail;
+#endif
+    if (can_start(bus)) goto fail;
+    reason="runtime";
+    if (zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)!=ZARC_OK||
+        zarc_native_register(&runtime,&sink)!=ZARC_OK||
+        zarc_native_register(&runtime,&source)!=ZARC_OK||
+        zarc_native_route_add(&runtime,SOURCE,SINK,INPUT)!=ZARC_OK||
+        zarc_native_compose(&runtime)!=ZARC_OK||
+        zarc_native_queue_init(&queue,&runtime,4,4,&policy,&transitions)!=ZARC_OK||
+        zarc_native_start_checked(&runtime,&policy,&transitions)!=ZARC_OK||
+        !zarc_native_ready(&runtime)||transitions.count!=2||transitions.omitted||
+        transitions.records[0].service!=SOURCE||transitions.records[1].service!=SINK||
+        zarc_native_access(&runtime,SOURCE,OUTPUT,1)!=ZARC_DENIED) goto fail;
+#if P01_ROLE <= 2
+    reason="ethernet";
+    if (network_start()) goto fail;
+#endif
+    printk("ZARC-P01-NET %s READY runtime=1\n",names[P01_ROLE]);
+#if P01_ROLE <= 2
+    for (;;) {
+        struct can_frame frame;
+        if (k_msgq_get(&rx,&frame,K_MSEC(10))==0) {
+            uint32_t seq; uint8_t v;
+            if (frame.id!=BUS_ID||!(frame.flags&CAN_FRAME_FDF)||
+                (frame.flags&(CAN_FRAME_IDE|CAN_FRAME_RTR))||
+                !p01_decode(frame.data,frame.dlc,PEER,&seq,&v)||seq<=received) {
+                printk("ZARC-P01-NET %s REJECT\n",names[P01_ROLE]); continue;
+            }
+            reason="dispatch";
+            if (publish(v)) goto fail;
+            received=seq;
+            if (current!=v) {
+                current=v; state_start=seq;
+                printk("ZARC-P01-NET %s STATE %u seq=%u delivered=%u\n",
+                       names[P01_ROLE],v,(unsigned)seq,(unsigned)runtime.delivered);
+            }
+            telemetry(seq,v);
+        }
+        observe_ack();
+    }
+#else
+    int prior=-1;
+    uint32_t last=0;
+    /* Allow the selected receiving node to start before the first CAN send. */
+    k_msleep(1000);
+    for (;;) {
+        int value=gpio_pin_get_dt(&button);
+        reason="input";
+        if (value<0||value>1) goto fail;
+        uint32_t now=clock_ms(NULL);
+        if (value!=prior||now-last>=250u) {
+            reason="dispatch";
+            if (publish(value)) goto fail;
+            if (value!=prior) printk("ZARC-P01-NET %s STATE %d seq=%u delivered=%u\n",
+                names[P01_ROLE],value,(unsigned)transmitted,(unsigned)runtime.delivered);
+            prior=value; last=now;
+        }
+        k_msleep(10);
+    }
+#endif
+fail:
+    if (runtime.running) {
+        zarc_native_queue_cancel(&queue);
+        (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+    }
+#if P01_ROLE <= 2
+    if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)) (void)output(0);
+    if (sock>=0) (void)zsock_close(sock);
+#endif
+    printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
+    return 1;
+}

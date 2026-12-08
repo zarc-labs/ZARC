@@ -1,0 +1,122 @@
+/* SPDX-License-Identifier: MIT */
+/* Linux ARM64 application. Read-only telemetry processing and acknowledgement.
+ * No actuation, authenticated identity, or cross-provider time authority. */
+#define _GNU_SOURCE
+#include <arpa/inet.h>
+#include <errno.h>
+#include <net/if.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <sys/socket.h>
+#include <time.h>
+#include <unistd.h>
+#include "protocol.h"
+#include "zarc/native_queue.h"
+enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
+struct zone {
+    struct zarc_native_app runtime;
+    struct zarc_native_queue queue;
+    struct zarc_native_transition_report transitions;
+    uint32_t received, generation;
+    int value;
+    uint8_t role;
+};
+static struct zone zones[2];
+static const struct zarc_native_transition_limits limits[]={{SOURCE,1000,1000,1000,1000},{SINK,1000,1000,1000,1000}};
+static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
+static uint32_t clock_ms(void *p)
+{
+    (void)p; struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC,&t)) return 0;
+    return (uint32_t)((uint64_t)t.tv_sec*1000u+(uint64_t)t.tv_nsec/1000000u);
+}
+static int idle(void *p) { (void)p; return 0; }
+static int no_event(void *p,const struct zarc_native_observation *o) { (void)p;(void)o;return -1; }
+static int observe(void *p,uint8_t resource,uint32_t value)
+{
+    struct zone *z=p;
+    if (resource!=OUTPUT||value>1) return -1;
+    z->value=(int)value; return 0;
+}
+static int event(void *p,const struct zarc_native_observation *o)
+{
+    struct zone *z=p;
+    return o->value>=0&&o->value<=1&&zarc_native_access(&z->runtime,SINK,OUTPUT,(uint32_t)o->value)==ZARC_OK?0:-1;
+}
+static int setup(struct zone *z,uint8_t role)
+{
+    z->role=role; z->value=-1;
+    const struct zarc_native_descriptor s={.id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=1000,
+        .producer="zone",.resources=1u<<INPUT,.mandatory=true,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=no_event};
+    const struct zarc_native_descriptor d={.id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=1000,
+        .producer="telemetry",.resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
+        .context=z,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=event};
+    return zarc_native_init(&z->runtime,2,3,z,clock_ms,observe)==ZARC_OK&&
+        zarc_native_register(&z->runtime,&d)==ZARC_OK&&zarc_native_register(&z->runtime,&s)==ZARC_OK&&
+        zarc_native_route_add(&z->runtime,SOURCE,SINK,INPUT)==ZARC_OK&&zarc_native_compose(&z->runtime)==ZARC_OK&&
+        zarc_native_queue_init(&z->queue,&z->runtime,4,4,&policy,&z->transitions)==ZARC_OK&&
+        zarc_native_start_checked(&z->runtime,&policy,&z->transitions)==ZARC_OK&&zarc_native_ready(&z->runtime)?0:-1;
+}
+static int publish(struct zone *z,uint8_t value)
+{
+    if (z->generation==UINT32_MAX) return -1;
+    struct zarc_native_observation o={.version=1,.epoch=z->runtime.epoch,.generation=++z->generation,
+        .tick=clock_ms(NULL),.value=value,.quality=1,.producer="zone"};
+    uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
+    return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
+        zarc_native_enqueue(&z->queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&
+        zarc_native_run_next(&z->queue)==ZARC_OK&&z->runtime.delivered==z->generation&&
+        z->value==value?0:-1;
+}
+static int set_address(int fd,unsigned long request,const char *address)
+{
+    struct ifreq r={0}; strcpy(r.ifr_name,"eth0");
+    struct sockaddr_in a={.sin_family=AF_INET};
+    if (inet_pton(AF_INET,address,&a.sin_addr)!=1) return -1;
+    memcpy(&r.ifr_addr,&a,sizeof a);
+    return ioctl(fd,request,&r);
+}
+static int configure(int fd)
+{
+    struct ifreq r={0}; strcpy(r.ifr_name,"eth0");
+    for (unsigned i=0;i<100;i++) {
+        if (ioctl(fd,SIOCGIFFLAGS,&r)==0) break;
+        if (i==99) return -1;
+        usleep(100000);
+    }
+    if (set_address(fd,SIOCSIFADDR,"192.0.2.10")||
+        set_address(fd,SIOCSIFNETMASK,"255.255.255.0")) return -1;
+    r.ifr_flags|=IFF_UP;
+    return ioctl(fd,SIOCSIFFLAGS,&r);
+}
+int main(void)
+{
+    setvbuf(stdout,NULL,_IOLBF,0);
+    int fd=socket(AF_INET,SOCK_DGRAM,0);
+    if (fd<0||configure(fd)||setup(&zones[0],P01_FRONT)||setup(&zones[1],P01_REAR)) goto fail;
+    struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
+    if (inet_pton(AF_INET,"192.0.2.10",&local.sin_addr)!=1||
+        bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
+    puts("ZARC-P01-HPC READY runtime=1 zones=2");
+    for (;;) {
+        uint8_t packet[P01_SIZE+1],v; uint32_t seq;
+        struct sockaddr_in peer={0}; socklen_t npeer=sizeof peer;
+        ssize_t n=recvfrom(fd,packet,sizeof packet,0,(struct sockaddr *)&peer,&npeer);
+        if (n<0) { if (errno==EINTR) continue; goto fail; }
+        uint32_t ip=ntohl(peer.sin_addr.s_addr);
+        if (npeer!=sizeof peer||peer.sin_family!=AF_INET||peer.sin_port!=htons(P01_PORT)||
+            (ip!=0xc000020bu&&ip!=0xc000020cu)) continue;
+        struct zone *z=&zones[ip==0xc000020bu?0:1];
+        if (!p01_decode(packet,(size_t)n,z->role,&seq,&v)||seq<=z->received) continue;
+        int old=z->value;
+        if (publish(z,v)) goto fail;
+        z->received=seq;
+        if (sendto(fd,packet,P01_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_SIZE) goto fail;
+        if (old!=v) printf("ZARC-P01-HPC %s STATE %u seq=%u delivered=%u\n",
+            z->role==P01_FRONT?"front":"rear",v,seq,z->runtime.delivered);
+    }
+fail:
+    puts("ZARC-P01-HPC FAIL");
+    return 1;
+}

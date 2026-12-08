@@ -24,7 +24,7 @@ env:
 jobs:
   sil:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -115,6 +115,37 @@ jobs:
             build/p01/zephyr/zephyr.bin
             build/p01/zephyr/zephyr.map
           if-no-files-found: error
+      - name: Build four P01 native network roles once
+        run: |
+          set -euxo pipefail
+          mkdir -p build/p01-network-evidence
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_protocol.c -o build/p01-protocol-test
+          build/p01-protocol-test
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-network-evidence"
+          bash "$GITHUB_WORKSPACE/simulation/renode/build-p01-network.sh"
+      - name: Execute connected native two and four ECU scenarios
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-network-evidence/artifacts.sha256
+          renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/console.log
+          sha256sum -c build/p01-network-evidence/artifacts.sha256
+      - name: Retain P01 network artifacts and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-network-evidence
+          path: |
+            build/p01-network-evidence/
+            build/p01-network-results/
+            build/p01-network/*/zephyr/zephyr.elf
+            build/p01-network/*/zephyr/zephyr.bin
+            build/p01-network/*/zephyr/zephyr.hex
+            build/p01-network/*/zephyr/zephyr.config
+            build/p01-network/*/zephyr/zephyr.dts
+            build/p01-network/*/zephyr/zephyr.map
+            build/p01-network/*/compile_commands.json
+          if-no-files-found: error
       - name: Execute isolated virtual hardware lab smoke
         run: |
           python simulation/renode/lab.py --case smoke \
@@ -145,4 +176,49 @@ jobs:
             build/renode-results/
             logs/
             build/renode/zephyr/zephyr.elf
+          if-no-files-found: warn
+
+  p01-hpc:
+    needs: sil
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: p01-network-evidence
+          path: build
+      - name: Provision isolated virtual Linux and Renode tools
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm gcc-aarch64-linux-gnu libc6-dev-arm64-cross build-essential bc bison flex cpio rsync unzip wget file libncurses-dev python3-venv iproute2
+          python3 -m venv "$RUNNER_TEMP/p01-venv"
+          echo "$RUNNER_TEMP/p01-venv/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          "$RUNNER_TEMP/p01-venv/bin/pip" install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+          git clone --depth 1 --branch 2025.02.1 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" 3815d578c5759fa824322ea3d95ad51b55ab888e
+      - name: Build actual ARM64 Linux HPC application
+        run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
+      - name: Execute connected five node virtual prototype
+        run: bash simulation/renode/run-p01-hpc.sh
+      - name: Retain HPC artifacts and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-hpc-evidence
+          path: |
+            build/p01-hpc-evidence/
+            build/p01-hpc-results/
+            build/p01-hpc/overlay/p01-hpc
+            build/p01-hpc/buildroot/images/Image
+            build/p01-hpc/buildroot/images/rootfs.ext4
           if-no-files-found: warn
