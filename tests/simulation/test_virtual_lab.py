@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from simulation.renode.lab import (
-    CASES, case_plan, digest, native_test_command, robot_case_names, robot_result,
+    CASES, case_plan, digest, exchange_state, native_test_command, robot_case_names, robot_result,
 )
 from simulation.vehicle.lab_replay import replay
 from engineering.simulation.provider import ROLES
@@ -42,6 +42,20 @@ class VirtualLabTests(unittest.TestCase):
                     self.assertEqual(command, [
                         "renode-test", "--results-dir", "build/lab-results", *variables, suite,
                     ])
+
+    def test_exchange_requires_both_passing_same_revision_cases(self):
+        cases = ("vehicle-baseline", "vehicle-revised")
+        commit = "a" * 40
+        results = [{"case": case, "status": "PASS", "source_commit": commit}
+                   for case in cases]
+        self.assertEqual(exchange_state(cases[:1], results[:1], commit), "NOT RUN")
+        self.assertEqual(exchange_state(cases, results[:1], commit), "BLOCKED")
+        self.assertEqual(exchange_state(cases, results, commit), "READY")
+        results[1]["status"] = "FAIL"
+        self.assertEqual(exchange_state(cases, results, commit), "BLOCKED")
+        results[1]["status"] = "PASS"
+        results[1]["source_commit"] = "b" * 40
+        self.assertEqual(exchange_state(cases, results, commit), "BLOCKED")
 
     def test_unknown_and_external_network_cases_rejected(self):
         for case in ("../smoke", "silkit", "physical"):
