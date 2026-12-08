@@ -38,6 +38,14 @@ class PackageTests(unittest.TestCase):
     def tearDownClass(cls):
         force_rmtree(cls.tmp)
 
+    def test_existing_package_is_not_overwritten(self):
+        manifest_path = self.package_dir / "manifest.json"
+        original = manifest_path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "output directory already exists"):
+            make_package(self.package_dir)
+        self.assertEqual(manifest_path.read_bytes(), original)
+        self.assertEqual(verify_package(self.package_dir)["verdict"], "PASS")
+
     def test_manifest_identity_is_derived_from_content(self):
         self.assertTrue(self.manifest["package_id"].startswith("PKG-H0-"))
         self.assertEqual(self.manifest["conformance"]["level"], "C0")
