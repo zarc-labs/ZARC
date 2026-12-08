@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from engineering.local_exchange.serialization import canonical_bytes, sha256_object
 from engineering.local_exchange.studio_project import SCHEMA, plan, project, seal, verify_native, write_view
 from simulation.renode.lab import case_plan, digest
 
@@ -24,6 +25,17 @@ class StudioProjectTests(unittest.TestCase):
         self.assertEqual(result["record"]["cases"][0]["suite"], case_plan("smoke")[1])
         result["record"]["project"]["cases"].append("gpio")
         self.assertEqual(self.p["cases"], ["smoke"])
+
+    def test_unicode_record_uses_shared_canonical_digest(self):
+        value = {"name": "Prüfung – véhicule – 車", "nested": {"β": "é", "a": 1}}
+        envelope = seal(value)
+        self.assertEqual(envelope["record_sha256"], sha256_object(value))
+        self.assertEqual(canonical_bytes(value), canonical_bytes(dict(reversed(list(value.items())))))
+        self.assertEqual(json.loads(canonical_bytes(value)), value)
+        unicode_project = dict(self.p, name=value["name"])
+        result = plan(unicode_project)
+        self.assertEqual(result["record_sha256"], sha256_object(result["record"]))
+        self.assertEqual(result, plan(unicode_project))
 
     def test_invalid_project_rejected(self):
         for change in ({"schema": "unknown"}, {"cases": ["../smoke"]},
