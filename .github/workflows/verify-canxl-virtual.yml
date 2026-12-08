@@ -11,9 +11,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: zarc-verify-canxl-virtual-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   canxl-virtual:
     runs-on: ubuntu-24.04

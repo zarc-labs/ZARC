@@ -21,10 +21,6 @@ A failed or incomplete aggregate is a failed job and investigation record. The Q
 
 The expected main inventory includes the priority host and virtual regression batch and the selected isolated native CANopen, CAN XL, FlexRay SIL Kit, ISOBUS, ISO-TP, J1939 and TAPRIO workflows. Their existing targeted pull-request triggers are retained. The aggregate requires their actual exact-main push results; enabling a trigger does not establish a successful run or full protocol conformance.
 
-## Workflow queue control
-
-Automatic executions of each verification workflow share a concurrency group scoped to its exact ref. A newer automatic run cancels the superseded run of that workflow on the same ref; a canceled execution is never accepted as evidence. Explicit manual campaigns use separate run-scoped groups. The portal deployment retains non-canceling concurrency and its current-main guard. Existing runs created before these controls may still require manual cancellation. The 27 exact-main verification suites remain independently executable.
-
 ## Evidence boundaries
 
 H0 evidence is synthetic. Host, native virtual and simulated results apply only to their exact declared configurations and cannot replace physical correlation, timing, safety/security qualification or independent H1 handoff. Preserve original failures, limitations, and acceptance records in their source revision, Actions artifacts and issue history. The active document deliberately does not duplicate dated development checkpoints or list old pull request merge sequences.

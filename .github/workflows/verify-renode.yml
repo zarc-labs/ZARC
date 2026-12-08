@@ -12,8 +12,8 @@ on:
   workflow_dispatch:
   workflow_call:
 concurrency:
-  group: zarc-verify-renode-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  group: renode-smoke-${{ github.sha }}
+  cancel-in-progress: false
 permissions:
   contents: read
 env:

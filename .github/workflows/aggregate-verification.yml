@@ -8,8 +8,8 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: zarc-aggregate-verification-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  group: aggregate-verification-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   exact-main-verification:
     if: github.ref == 'refs/heads/main'

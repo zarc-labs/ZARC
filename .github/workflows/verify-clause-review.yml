@@ -15,9 +15,6 @@ permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
-concurrency:
-  group: zarc-verify-clause-review-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   clause-review:
     runs-on: ubuntu-24.04
