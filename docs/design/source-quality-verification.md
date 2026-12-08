@@ -9,6 +9,12 @@ Run from a clean Git checkout on Linux:
 
 The existing requirements workflow installs the analysis tools, records versions and runs these checks. Preserve the report and logs even on failure. Package resolution is recorded, not fully locked or qualified; use a controlled toolchain for formal evidence. The report binds every tracked regular file to its Git blob and records text line counts (binary artifacts use null). No generated inventory is a manual review.
 
+## Repository cleanup controls
+
+The existing source quality check reports tracked root build output, local website assets, Python caches, local coverage output and editor or operating system temporary files as cleanup findings. These findings fail the check. Identical Git blobs are grouped in the report for review only: separate target configurations, test fixtures and license records may intentionally contain identical bytes.
+
+A cleanup review must account for imports, command entry points, build manifests, workflow callers, publication links, controlled traceability, evidence pins and externally documented usage. Retain the controlled requirements revision, license and governance records, independently needed verification, published tags and historical commits. Generated work products belong under the ignored build directory unless a controlled publication or reproducible fixture requires tracking. Reconcile dependent records and demonstrate applicable exact-revision regression results before merging deletions. The automated path check does not establish that a file is unused.
+
 ## Manual review
 
 For each tracked file examine its entire text or binary artifact, applicable requirements, contracts, boundary cases, error behavior, concurrency, resource use, test sufficiency, maintainability and provenance. Record findings, severity, reviewer identity, evidence reference and resolution; unresolved findings stay OPEN. Generated and third-party artifacts require provenance and integration review. Use an independently reviewed evidence repository or controlled artifact; do not commit fabricated CLOSED records.

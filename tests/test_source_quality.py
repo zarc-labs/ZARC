@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.source_quality import analysis_commands, analyze, attestations, coding_findings, inventory
+from tools.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
+                                  coding_findings, identical_blob_groups, inventory)
 
 
 class SourceQualityTests(unittest.TestCase):
@@ -35,6 +36,33 @@ class SourceQualityTests(unittest.TestCase):
         (self.root / "a.py").write_text("value = 2\n")
         with self.assertRaisesRegex(ValueError, "not clean"):
             inventory(self.root)
+
+    def test_cleanup_rules(self):
+        for name in ("build/report.json", "website/local-assets/car.glb",
+                     "src/__pycache__/module.pyc", ".venv/bin/python",
+                     "tests/.pytest_cache/state", "pkg.egg-info/PKG-INFO",
+                     "htmlcov/index.html", ".coverage.worker", "notes~",
+                     "test.swp", ".DS_Store", "Thumbs.db", "module.pyo"):
+            with self.subTest(name=name):
+                self.assertTrue(cleanup_findings(name))
+        for name in ("docs/requirements/5.0.0/software-requirements.pdf",
+                     "simulation/vehicle/build/config.json", "website/assets/model.glb",
+                     "tests/fixtures/prj.conf", "src/build.py"):
+            with self.subTest(name=name):
+                self.assertEqual(cleanup_findings(name), [])
+
+    def test_cleanup_inventory_and_identical_blobs(self):
+        generated = self.root / "build"
+        generated.mkdir()
+        (generated / "report.json").write_bytes(b"{}")
+        (self.root / "copy.py").write_bytes(b"value = 1\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "cleanup fixture")
+        _, files = inventory(self.root)
+        rows = {row["path"]: row for row in files}
+        self.assertTrue(rows["build/report.json"]["cleanup_findings"])
+        self.assertEqual(rows["a.py"]["cleanup_findings"], [])
+        self.assertIn(["a.py", "copy.py"], identical_blob_groups(files))
 
     def test_coding_rules(self):
         self.assertEqual(coding_findings(b"value = 1\n", ".py"), [])
