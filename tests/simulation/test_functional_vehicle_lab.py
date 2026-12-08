@@ -69,3 +69,30 @@ class VirtualLabTests(unittest.TestCase):
         self.assertEqual(self.lab.observe()["values"]["a"]["output"], 0)
         self.assertEqual(self.lab.observe()["tick"], 0)
         self.assertEqual(self.lab.observe()["native_execution"], "NOT RUN")
+
+    def test_queue_capacity_rejection_and_reuse(self):
+        for _ in range(65536):
+            self.lab.schedule(1, "a", "pin", 1)
+        before = self.lab.observe()
+        self.assertEqual(before["pending"], 65536)
+        with self.assertRaisesRegex(ValueError, "queue capacity"):
+            self.lab.schedule(1, "a", "pin", 0)
+        self.assertEqual(self.lab.observe(), before)
+        self.lab.start()
+        frame = self.lab.step()
+        self.assertEqual(len(frame["applied"]), 65536)
+        self.assertEqual(frame["applied"][-1]["sequence"], 65535)
+        self.assertEqual(frame["observation"]["pending"], 0)
+        self.lab.schedule(2, "a", "pin", 0)
+        self.assertEqual(self.lab.step()["applied"][0]["sequence"], 65536)
+
+    def test_maximum_logical_tick(self):
+        maximum = 2**63 - 1
+        self.lab.schedule(maximum, "a", "pin", 1)
+        self.lab.start()
+        self.assertEqual(self.lab.step()["observation"]["tick"], maximum)
+        before = self.lab.observe()
+        for tick in (maximum, maximum + 1):
+            with self.subTest(tick=tick), self.assertRaises(ValueError):
+                self.lab.schedule(tick, "a", "pin", 0)
+        self.assertEqual(self.lab.observe(), before)
