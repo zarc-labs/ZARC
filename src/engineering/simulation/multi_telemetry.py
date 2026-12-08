@@ -139,8 +139,14 @@ source.onerror=()=>finish('Disconnected; values are stale');
 
 def handler(capture,variant,live):
     class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(3)
+
         def do_GET(self):
-            if self.path=="/":
+            if self.headers.get_all('Host') != [f'127.0.0.1:{self.server.server_port}']:
+                self.send_error(400)
+            elif self.path=="/":
                 self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8")
                 self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff")
                 self.send_header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
@@ -164,7 +170,7 @@ def handler(capture,variant,live):
                         self.wfile.flush()
                     except OSError:
                         self.log_error("could not deliver capture failure")
-                    raise SystemExit(1)
+                    return
             else:self.send_error(404)
     return Handler
 

@@ -117,8 +117,14 @@ def _events(path, follow, idle_timeout, variant, mode):
 
 def handler(path: Path, follow: bool, variant: str = "baseline"):
     class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(3)
+
         def do_GET(self):
-            if self.path == "/":
+            if self.headers.get_all('Host') != [f'127.0.0.1:{self.server.server_port}']:
+                self.send_error(400)
+            elif self.path == "/":
                 self.send_response(200)
                 self.send_header("Content-Type","text/html; charset=utf-8")
                 self.send_header("Cache-Control","no-store")
