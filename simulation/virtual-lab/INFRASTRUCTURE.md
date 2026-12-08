@@ -1,0 +1,97 @@
+# Virtual Hardware Lab Infrastructure Tools
+
+This directory contains tooling that supports the 12-point virtual hardware lab completion checklist.
+
+## Tools
+
+### Binary Identity Verification
+**`tools/verify_binary_identity.py`**
+- Verifies SHA-256 hash matching across build, virtual, and physical deployment paths
+- Ensures identical artifacts are deployed to all targets
+- Usage: `python tools/verify_binary_identity.py --manifest <manifest.json> --out <report.json>`
+
+### Build Manifest Generation
+**`tools/generate_build_manifest.py`**
+- Generates build manifests for firmware artifacts with identity tracking
+- Records SHA-256, size, source commit, and build timestamp
+- Usage: `python tools/generate_build_manifest.py --artifacts <definitions.json> --out <manifest.json>`
+
+### Inventory Validation
+**`tools/validate_vhl_inventory.py`**
+- Validates consistency across all virtual lab inventory and topology files
+- Checks count accuracy, cross-references, and schema compliance
+- Usage: `python tools/validate_vhl_inventory.py --inventory-dir <dir> --topology-dir <dir> --out <report.json>`
+
+### Evidence Collection
+**`tools/collect_vhl_evidence.py`**
+- Collects and organizes execution evidence from virtual lab runs
+- Generates evidence manifests with SHA-256 hashes and timestamps
+- Usage: `python tools/collect_vhl_evidence.py --evidence-dir <dir> --scenario <id> --out <manifest.json>`
+
+### Verification Traceability
+**`tools/trace_vhl_verification.py`**
+- Traces virtual lab scenarios to SRS requirements
+- Reports coverage and identifies uncovered requirements
+- Usage: `python tools/trace_vhl_verification.py --scenarios <dir> --out <report.json>`
+
+### Completion Dashboard
+**`tools/vhl_completion_dashboard.py`**
+- Generates comprehensive status dashboard for all 12 checklist items
+- Evaluates current state against completion criteria
+- Usage: `python tools/vhl_completion_dashboard.py --vhl-dir <dir> --out <dashboard.json>`
+
+## Scenario Framework
+
+### Scenario Schema
+**`simulation/virtual-lab/scenarios/scenario-schema.json`**
+- JSON Schema for scenario definitions
+- Defines required fields: id, name, category, description, requirements
+- Supports functional, integration, recovery, resource, and endurance categories
+
+### Scenario Template
+**`simulation/virtual-lab/scenarios/SCN-FUNC-001.json`**
+- Example functional scenario: body controller switch to PWM output
+- Demonstrates closed-loop execution without software substitution
+- Includes preconditions, execution steps, and observation points
+
+## Checklist Items and Tool Support
+
+| Item | Description | Supporting Tools |
+|------|-------------|------------------|
+| 1 | Virtual hardware equivalents | `validate_vhl_inventory.py`, inventory files |
+| 2 | Deployable artifacts | `generate_build_manifest.py`, inventory files |
+| 3 | Binary identity verification | `verify_binary_identity.py`, build manifest |
+| 4 | ECU boot verification | `collect_vhl_evidence.py`, boot evidence |
+| 5 | Networks connected | `validate_vhl_inventory.py`, topology files |
+| 6 | Runtime execution | Capability assessment, inventory files |
+| 7 | Closed-loop scenarios | Scenario framework, `collect_vhl_evidence.py` |
+| 8 | Fault recovery | Scenario framework, recovery evidence |
+| 9 | Time/resource evidence | `collect_vhl_evidence.py`, timing/resource evidence |
+| 10 | Requirement traceability | `trace_vhl_verification.py` |
+| 11 | Gap documentation | `validate_vhl_inventory.py`, capability assessment |
+| 12 | CI campaign evidence | `collect_vhl_evidence.py`, CI evidence |
+
+## Current Status
+
+Run the completion dashboard to see current status:
+```bash
+python tools/vhl_completion_dashboard.py --vhl-dir simulation/virtual-lab --out build/vhl-dashboard.json
+```
+
+Current completion: **1/12** (gap documentation only)
+
+## Next Steps
+
+To advance from 1/12 to 12/12:
+
+1. **Build firmware artifacts** for all 6 ECUs using production toolchains
+2. **Create admitted virtual hardware models** in Renode/QEMU
+3. **Deploy firmware to virtual hardware** and verify boot
+4. **Connect all networks** and verify communication
+5. **Integrate complete ZARC runtime** into target deployments
+6. **Implement closed-loop scenarios** using scenario framework
+7. **Execute scenarios** and collect evidence
+8. **Generate traceability reports** linking scenarios to requirements
+9. **Run CI campaigns** with evidence retention
+
+All infrastructure and tooling is in place. Actual execution requires firmware builds, simulator setup, and test runs.

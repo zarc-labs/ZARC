@@ -1,0 +1,57 @@
+{
+  "id": "SCN-FUNC-001",
+  "name": "Body controller switch input to PWM output",
+  "category": "FUNCTIONAL",
+  "description": "A virtual driver operates a switch. The virtual GPIO changes, the actual MCU driver reads it, ZARC processes the signal, the zonal controller sends a network message, the destination ECU processes it, and its real firmware changes the virtual PWM output. The test controller observes the final result without artificially creating it.",
+  "requirements": [
+    "ZARC-FUNC-001",
+    "ZARC-FUNC-002",
+    "ZARC-COMM-001"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "All ECUs booted and running target firmware",
+    "CAN FD network established between ECU-BODY-001 and ECU-ZONAL-001",
+    "Virtual GPIO stimulus controller connected to ECU-BODY-001",
+    "Virtual PWM observation probe connected to ECU-ZONAL-001"
+  ],
+  "steps": [
+    {
+      "action": "Apply virtual GPIO stimulus (switch ON) to ECU-BODY-001",
+      "expected": "ECU-BODY-001 GPIO driver reads HIGH",
+      "observation_point": "UART debug log: GPIO read"
+    },
+    {
+      "action": "Wait for ZARC signal processing",
+      "expected": "ZARC processes switch input and generates control message",
+      "observation_point": "ZARC internal signal trace"
+    },
+    {
+      "action": "Observe CAN FD network traffic",
+      "expected": "Control message transmitted on NET-CANFD-001",
+      "observation_point": "CAN FD bus monitor"
+    },
+    {
+      "action": "Wait for ECU-ZONAL-001 message reception",
+      "expected": "ECU-ZONAL-001 receives and processes control message",
+      "observation_point": "UART debug log: CAN RX"
+    },
+    {
+      "action": "Observe PWM output on ECU-ZONAL-001",
+      "expected": "PWM output changes to expected duty cycle",
+      "observation_point": "Virtual PWM probe"
+    }
+  ],
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
+}

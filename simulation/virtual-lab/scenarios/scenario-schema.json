@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft/2020-12/schema",
+  "title": "ZARC VHL Scenario Definition",
+  "description": "Schema for virtual hardware lab test scenario definitions",
+  "type": "object",
+  "required": ["id", "name", "category", "description", "requirements"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^SCN-[A-Z]+-\\d{3}$",
+      "description": "Unique scenario identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable scenario name"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["FUNCTIONAL", "INTEGRATION", "RECOVERY", "RESOURCE", "ENDURANCE"],
+      "description": "Scenario category"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed scenario description"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of SRS requirement IDs exercised by this scenario"
+    },
+    "ecus": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of ECU IDs involved in this scenario"
+    },
+    "networks": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "List of network IDs used in this scenario"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Preconditions that must be satisfied before scenario execution"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "expected"],
+        "properties": {
+          "action": {"type": "string"},
+          "expected": {"type": "string"},
+          "observation_point": {"type": "string"}
+        }
+      },
+      "description": "Scenario execution steps"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["DEFINED", "IMPLEMENTED", "PASS", "FAIL", "BLOCKED"],
+      "default": "DEFINED",
+      "description": "Current scenario status"
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "execution_log": {"type": "string"},
+        "observations": {"type": "array", "items": {"type": "string"}},
+        "artifacts": {"type": "array", "items": {"type": "string"}}
+      },
+      "description": "Execution evidence (populated after execution)"
+    }
+  }
+}
