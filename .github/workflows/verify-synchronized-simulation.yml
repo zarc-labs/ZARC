@@ -181,6 +181,19 @@ jobs:
           python -B -m unittest discover -s tests/simulation -p 'test_reference_*.py' -v
           sudo unshare --net runuser -u "$(id -un)" -- env "PATH=$PATH" "PYTHONPATH=$PYTHONPATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python -B -m engineering.simulation.reference_qemu_campaign build/reference-qemu-evidence/targets --arm-sha256 "$arm" --riscv-sha256 "$rv" > build/reference-qemu-evidence/campaign.json
           sha256sum -c build/reference-qemu-evidence/emulators.sha256
+          # Host-local datagram delivery is separate from target and wire execution.
+          sudo unshare --net runuser -u "$(id -un)" -- env "PATH=$PATH" "PYTHONPATH=$PYTHONPATH" python -B -m engineering.simulation.reference_socket_campaign > build/reference-qemu-evidence/host-socket-campaign.json
+          host_pin="$(python -c 'import json; print(json.load(open("build/reference-qemu-evidence/host-socket-campaign.json"))["record"]["host_run"]["record_sha256"])')"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("build/reference-qemu-evidence")
+          record = json.loads((root / "host-socket-campaign.json").read_text())
+          host = record["record"]["host_run"]
+          (root / "host.json").write_text(json.dumps(host, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          python -B -m engineering.simulation.reference_twin build/reference-qemu-evidence/host.json "$host_pin" build/reference-qemu-evidence/vehicle.gltf
+          sha256sum build/reference-qemu-evidence/host-socket-campaign.json build/reference-qemu-evidence/host.json build/reference-qemu-evidence/vehicle.gltf > build/reference-qemu-evidence/host-artifacts.sha256
           sha256sum -c build/runtime-native-evidence/inputs.sha256
           test "$(git rev-parse HEAD)" = "$ZARC_EXPECTED_COMMIT"
           test -z "$(git status --porcelain --untracked-files=no)"
