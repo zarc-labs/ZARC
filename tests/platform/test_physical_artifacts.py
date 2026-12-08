@@ -6,14 +6,14 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.platform.physical_artifacts import (
-    PLAN_ARTIFACTS, EVIDENCE_ARTIFACTS, verify_artifacts)
+    PLAN_ARTIFACTS, EVIDENCE_ITEMS, verify_supporting_items)
 
 
 class PhysicalArtifactTests(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.paths = {name: Path(folder.name)/name for name in PLAN_ARTIFACTS + EVIDENCE_ARTIFACTS}
+        self.paths = {name: Path(folder.name)/name for name in PLAN_ARTIFACTS + EVIDENCE_ITEMS}
         self.plan = {"deadline_ns": 10, "period_ns": 20, "release_jitter_ns": 1}
         self.evidence = {}
         for name, path in self.paths.items():
@@ -28,19 +28,19 @@ class PhysicalArtifactTests(unittest.TestCase):
                 hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_exact_bytes_and_recomputation(self):
-        result = verify_artifacts(self.plan, self.evidence, self.paths)
+        result = verify_supporting_items(self.plan, self.evidence, self.paths)
         self.assertEqual(result["response_time_analysis"]["result"], "PASS")
         self.assertEqual(result["acceptance"], "NOT RUN")
 
     def test_tampering(self):
         self.paths["linker_map"].write_bytes(b"modified")
         with self.assertRaises(ValueError):
-            verify_artifacts(self.plan, self.evidence, self.paths)
+            verify_supporting_items(self.plan, self.evidence, self.paths)
 
     def test_allocation_mismatch(self):
         self.plan["deadline_ns"] = 9
         with self.assertRaises(ValueError):
-            verify_artifacts(self.plan, self.evidence, self.paths)
+            verify_supporting_items(self.plan, self.evidence, self.paths)
 
     def test_unschedulable(self):
         path = self.paths["response_time_analysis"]
@@ -48,5 +48,5 @@ class PhysicalArtifactTests(unittest.TestCase):
         data["tasks"][0]["blocking_ns"] = 10
         path.write_text(json.dumps(data), encoding="utf-8")
         self.plan["response_time_analysis_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-        self.assertEqual(verify_artifacts(self.plan, self.evidence, self.paths)
+        self.assertEqual(verify_supporting_items(self.plan, self.evidence, self.paths)
                          ["response_time_analysis"]["result"], "HOLD")
