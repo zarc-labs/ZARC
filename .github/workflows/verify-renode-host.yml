@@ -1,13 +1,7 @@
 # SPDX-License-Identifier: MIT
 name: Verify Renode host evidence tooling
 on:
-  pull_request:
-    paths:
-      - 'simulation/renode/**'
-      - '.github/workflows/verify-renode-host.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 env:

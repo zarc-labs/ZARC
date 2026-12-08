@@ -493,7 +493,7 @@ python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site</code></pre>
 <p class="tiny muted">Generated pages contain no build timestamp; the same commit and registers produce the same content. Hosting adds no server-side logic.</p>
-<p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify workflow</a> · <a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish workflow</a> · <a href="transparency.html">Project status</a></p>""",
+<p><a href="{REPO}/actions/workflows/zarc-ci.yml" rel="external noopener">ZARC CI/CD verification and publication</a> · <a href="transparency.html">Project status</a></p>""",
         anchor="reproduce",
         kicker="Commands",
     )

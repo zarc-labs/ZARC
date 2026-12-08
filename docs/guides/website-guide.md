@@ -54,7 +54,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying. They also run `.github/workflows/terminology-check.yml`.
+The single `.github/workflows/zarc-ci.yml` entry point calls `.github/workflows/pages.yml` after full development verification succeeds on a main push or a main-only release invocation. Deployment retains the current-head guard. Pull requests run quick verification, including the website build, verifier and terminology checks in the reusable `.github/workflows/verify.yml`, without deploying.
 
 ## Checks
 

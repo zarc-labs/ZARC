@@ -26,7 +26,7 @@ integer/invalid samples through the existing typed observation receiver and
 returns a digest of logical-time outcomes. It does not authenticate the
 recorder or model or claim a supplied verdict. No external devices are accessed.
 
-The dedicated workflow checks out the exact PR head, provisions the existing
+The reusable priority suite in full or release CI mode checks out the exact triggering revision, provisions the existing
 pinned Protobuf dependency and private vcan interface, runs the selected
 groups and native CTest suite, and retains per-test outcomes, logs, commit,
 manifest blob and tool versions. A missing or skipped selected test prevents

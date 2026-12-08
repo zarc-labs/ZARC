@@ -1,15 +1,6 @@
 name: Verify requirement semantic review
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/verify.yml'
-      - 'docs/architecture/5.0.0/**'
-      - 'docs/requirements/5.0.0/**'
-      - 'tools/verify_requirement_review.py'
-      - '.github/workflows/verify-requirement-review.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 env:

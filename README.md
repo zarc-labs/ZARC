@@ -21,6 +21,8 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
+Hosted verification uses the single [ZARC CI/CD entry point](https://github.com/zarc-labs/ZARC/actions/workflows/zarc-ci.yml). Pull requests run quick checks; main pushes run all mandatory development suites. Manual quick, full, virtual and release modes retain scoped outcomes and separate independent acceptance. See [integration status](docs/verification/integration-status.md).
+
 Use a full Git checkout with the published tags, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The Python software version (0.1.0) is independent of the requirements revision (5.0.0). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh

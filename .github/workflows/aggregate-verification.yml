@@ -1,28 +1,29 @@
 # SPDX-License-Identifier: MIT
 name: Aggregate exact-main verification
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      results:
+        required: true
+        type: string
 permissions:
   contents: read
-  actions: read
-concurrency:
-  group: aggregate-verification-${{ github.sha }}
-  cancel-in-progress: false
 jobs:
   exact-main-verification:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Record exact-revision result
+      - name: Record direct dependency verdict
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python tools/aggregate_verification.py --out build/verification-summary.json
+          ZARC_CI_MODE: ${{ inputs.mode }}
+          ZARC_CI_RESULTS: ${{ inputs.results }}
+        run: python3 tools/master_ci_verdict.py --out build/verification-summary.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

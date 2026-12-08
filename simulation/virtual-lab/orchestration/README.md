@@ -24,7 +24,7 @@ The orchestration layer manages the startup, synchronization and monitoring of a
 
 - Separate verification suites exist (Renode, QEMU, native tests)
 - No single coordinated complete vehicle execution is implemented
-- The current `virtual-lab-campaign.yml` orchestrates separate suites, not a unified vehicle
+- The `zarc-ci.yml` virtual mode calls `virtual-lab-campaign.yml` to orchestrate separate suites, not a unified vehicle
 
 ## Design goals
 

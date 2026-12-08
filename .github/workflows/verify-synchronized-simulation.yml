@@ -1,33 +1,6 @@
 # SPDX-License-Identifier: MIT
 name: Verify isolated Renode SIL Kit clock bridge
 on:
-  pull_request:
-    paths:
-      - 'tools/verify-dependency-source.sh'
-      - 'tools/install-native-host-tools.sh'
-      - 'simulation/providers/lockstep/**'
-      - 'simulation/providers/runtime-lockstep/**'
-      - 'simulation/providers/runtime-qemu/**'
-      - 'simulation/vehicle/reference_target_vectors.c'
-      - 'src/engineering/simulation/reference_*.py'
-      - 'src/engineering/simulation/cosim_master.py'
-      - 'tests/simulation/test_reference_*.py'
-      - 'src/runtime/core/**'
-      - 'simulation/renode/peripherals/silkit/**'
-      - 'src/engineering/simulation/synchronized_data.py'
-      - 'src/engineering/simulation/synchronized_campaign.py'
-      - 'src/engineering/simulation/lockstep_native_campaign.py'
-      - 'tests/simulation/test_synchronized_data.py'
-      - 'tests/simulation/test_synchronized_campaign.py'
-      - 'tests/simulation/test_clock_sdk_preflight.py'
-      - 'simulation/renode/install-sdk.sh'
-      - 'simulation/renode/record-workspace.sh'
-      - 'simulation/renode/firmware/**'
-      - 'simulation/renode/nucleo_h743zi.repl'
-      - '.github/workflows/verify-synchronized-simulation.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
   workflow_call:
 permissions:
   contents: read

@@ -67,9 +67,7 @@ calibration; review the model and actual CI logs before choosing a workaround.
 
 References: [pinned ADC class](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Analog/STM32H7_ADC.cs), [testing API](https://renode.readthedocs.io/en/latest/basic/renode-testing-api.html).
 
-CI triggers use pull requests and explicit manual dispatch to avoid duplicate
-push/PR jobs. A newer run for the same PR cancels the superseded run, not other
-matrix cases in the current run. No claim is made from canceled executions.
+The peripheral matrix is callable from ZARC CI/CD. It runs in full and release modes or in a manual virtual campaign with `peripherals` or `full` selected. New development runs on the same ref cancel superseded development runs, not other matrix cases in the current run. No claim is made from canceled executions.
 
 ## Watchdog failure disposition
 

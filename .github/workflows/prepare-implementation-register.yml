@@ -1,23 +1,7 @@
 # SPDX-License-Identifier: MIT
 name: Prepare implementation register
 on:
-  pull_request:
-    paths:
-      - 'docs/design/engineering-services/**'
-      - 'tools/generate_implementation_register.py'
-      - 'tools/deep_obligation_trace.py'
-      - 'tests/test_deep_obligation_trace.py'
-      - 'tests/test_implementation_register.py'
-      - 'tests/engineering_services/**'
-      - 'tests/simulation/**'
-      - 'src/engineering/**'
-      - 'src/runtime/core/**'
-      - 'docs/architecture/5.0.0/**'
-      - 'docs/requirements/5.0.0/**'
-      - '.github/workflows/prepare-implementation-register.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 env:

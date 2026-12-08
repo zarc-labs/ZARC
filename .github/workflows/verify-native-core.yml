@@ -1,16 +1,7 @@
 # SPDX-License-Identifier: MIT
 name: Verify candidate native core
 on:
-  pull_request:
-    paths:
-      - 'tools/verify-dependency-source.sh'
-      - 'tools/install-native-host-tools.sh'
-      - 'src/runtime/core/**'
-      - 'simulation/renode/core.robot'
-      - '.github/workflows/verify-native-core.yml'
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 env:

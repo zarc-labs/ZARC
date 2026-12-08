@@ -4,7 +4,7 @@ This lab combines existing native Zephyr/Renode fixtures in one revision-bound d
 
 ## Run the lab
 
-For GitHub-hosted execution, use **Actions → Virtual lab campaign → Run workflow**.
+For GitHub-hosted execution, use **Actions → ZARC CI/CD → Run workflow**, then select `virtual` mode.
 Choose `smoke` for the smallest run, `vehicle` for the four-node baseline/revised
 builds, `peripherals` for the peripheral matrix, `ecosystem` for QEMU/SIL Kit/VSS
 and synchronized simulation, or `full` to launch all suites. The campaign runs on

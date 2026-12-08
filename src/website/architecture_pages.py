@@ -397,11 +397,9 @@ python tools/verify_site.py build/requirements-site"""
 <div class="grid cols-2">
   <div><p>The repository runs the requirements verifier, the traceability check, the architecture validator, the site build and the site verifier. The portal is deployed only from <span class="mono">main</span> after the deployment ref check.</p>
   <pre><code>{e(ci_commands)}</code></pre>
-  <p class="tiny muted">CI verifies documents, allocation and site structure; other workflows execute scoped candidate software and simulation tests. None establishes product acceptance.</p></div>
+  <p class="tiny muted">The single CI entry point verifies documents, allocation and site structure and calls scoped candidate software and simulation suites. None establishes product acceptance.</p></div>
   <div class="card"><h3>Workflow links</h3>
-    <p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify requirements</a></p>
-    <p><a href="{REPO}/actions/workflows/verify-architecture.yml" rel="external noopener">Verify architecture</a></p>
-    <p><a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish portal</a></p>
+    <p><a href="{REPO}/actions/workflows/zarc-ci.yml" rel="external noopener">ZARC CI/CD verification and conditional portal publication</a></p>
     <p class="tiny muted">Build commit <span class="mono">{e(site.checkout[:12])}</span> · requirements tag <span class="mono">{e(site.tag_commit[:12])}</span></p>
   </div>
 </div>""",
