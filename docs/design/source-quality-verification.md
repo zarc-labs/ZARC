@@ -34,3 +34,9 @@ python3 -m tools.source_quality --out build/source-quality-release --analyze --a
 ```
 
 This completion gate fails on missing/open attestations, coding findings or failed automated screening. Passing verifies declared evidence completeness only. Independent review, guideline enforcement coverage, build-context analysis and release approval remain necessary. Acceptance remains NOT RUN.
+
+## Closure evidence and review handoff
+
+Partition the exact-revision inventory into nonoverlapping review batches; account for every tracked file, including generated publications, third-party artifacts and non-code configuration. The batch evidence records the reviewed blob, text line range or full binary scope, applicable obligation and design references, findings and disposition. Reconcile all batches against the inventory and keep changed, missing, open and unreviewed entries visible. A scanner, line count or generated inventory is not evidence that a person inspected the content.
+
+For native files, identify each applicable build configuration and language context, the approved guideline enforcement plan, applicable rules, analysis results and manually assessed rules, deviations and external-component decisions. Keep unresolved rule coverage and configuration gaps open. An independent reviewer must verify the retained evidence and scope before a quality approval; neither the structural attestation check nor a generic analyzer pass establishes MISRA compliance. Retain the evidence outside the reviewed source snapshot where appropriate to avoid self-referential review identities.
