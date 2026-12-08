@@ -60,9 +60,9 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(data["impact"]["unchanged_image_hashes"], ["sensor", "gateway", "observer"])
             output = root / "presentation.html"
             export(out, digest, output)
-            self.assertEqual(output.read_text(), render(data))
-            self.assertIn("Product acceptance: NOT RUN", output.read_text())
-            self.assertIn("No physical power or savings claim", output.read_text())
+            self.assertEqual(output.read_text(encoding="utf-8"), render(data))
+            self.assertIn("Product acceptance: NOT RUN", output.read_text(encoding="utf-8"))
+            self.assertIn("No physical power or savings claim", output.read_text(encoding="utf-8"))
             scene = root / "vehicle.gltf"
             export_scene(out, digest, "revised", "first", scene)
             asset = json.loads(scene.read_text())
