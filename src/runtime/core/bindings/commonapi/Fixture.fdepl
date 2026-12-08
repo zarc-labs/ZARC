@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+import "platform:/plugin/org.genivi.commonapi.someip/deployment/CommonAPI-4-SOMEIP_deployment_spec.fdepl"
+import "Fixture.fidl"
+define org.genivi.commonapi.someip.deployment for interface zarc.protocol.Fixture {
+    SomeIpServiceID = 4660
+    method echo {
+        SomeIpMethodID = 1
+        SomeIpReliable = false
+    }
+}
+define org.genivi.commonapi.someip.deployment for provider as LocalFixture {
+    instance zarc.protocol.Fixture {
+        InstanceId = "zarc.Fixture"
+        SomeIpInstanceID = 1
+        SomeIpUnicastAddress = "127.0.0.1"
+        SomeIpUnreliableUnicastPort = 30591
+    }
+}

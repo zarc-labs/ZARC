@@ -60,6 +60,25 @@ class ImplementationAssessmentTests(unittest.TestCase):
         self.assertEqual(len(report["component_worklists"]), 30)
         self.assertEqual(len(report["interface_worklists"]), 28)
 
+    def test_evidence_disposition_is_not_semantic_review(self):
+        register, execution, reviews, blobs = fixture()
+        for method, depth, action in (
+                ("Evidence adequacy review — fixture", "EVIDENCE_GAP_ONLY", "INSPECT_SOURCE_AND_TEST_SEMANTICS"),
+                ("Targeted tracked-source and evidence discovery; fixture", "DISCOVERY_ONLY", "RECONCILE_CANDIDATE_MAPPING_AND_REQUIRED_EVIDENCE")):
+            with self.subTest(depth=depth):
+                reviews["records"][0].update(disposition="NOT_VERIFIED", review_method=method)
+                report = assess(register, execution, reviews, blobs)
+                self.assertEqual(report["recorded_reviews"], 1)
+                self.assertEqual(report["technical_reviews_recorded"], 0)
+                self.assertEqual(report["semantic_reviews_pending"], 426)
+                self.assertEqual(report["rows"][0]["review_depth"], depth)
+                self.assertEqual(report["rows"][0]["next_action"], action)
+                self.assertEqual(report["rows"][0]["acceptance"], "NOT RUN")
+        reviews["records"][0].update(disposition="PARTIAL", review_method="Synthetic review")
+        report = assess(register, execution, reviews, blobs)
+        self.assertEqual(report["technical_reviews_recorded"], 1)
+        self.assertEqual(report["semantic_reviews_pending"], 425)
+
     def test_changed_review_inputs_are_stale(self):
         for changed in ("text", "link", "file"):
             register, execution, reviews, blobs = fixture()

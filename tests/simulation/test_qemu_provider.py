@@ -14,10 +14,14 @@ from engineering.simulation import qemu_provider as q
 class QemuProviderTests(unittest.TestCase):
     def test_fixed_plan(self):
         build, launch, elf = q.build_plan(Path("source"), Path("out"), "west", "qemu")
+        fixture = str(Path("source") / q.FIXTURE)
+        build_dir = str(Path("out") / "build")
+        elf_path = str(elf)
+        capture_path = str(Path("out") / "uart.txt")
         self.assertEqual(build, ["west", "build", "-p", "always", "-b", "qemu_cortex_m3",
-                                 "source/simulation/providers/qemu", "-d", "out/build"])
-        self.assertEqual(launch[1:], ["source/simulation/providers/qemu/run.py", "qemu",
-                                      str(elf), "out/uart.txt"])
+                                 fixture, "-d", build_dir])
+        self.assertEqual(launch[1:], [str(Path(fixture) / "run.py"), "qemu",
+                                      elf_path, capture_path])
 
     def test_invalid_revision_and_output(self):
         with TemporaryDirectory() as d:
@@ -45,7 +49,7 @@ class QemuProviderTests(unittest.TestCase):
         return source, "a" * 40, workspace, sdk, binary, output
 
     def test_success_and_failure_dispatch(self):
-        for reject in (False, True):
+        for reject in (None, "capture", "version", "build", "launch"):
             with self.subTest(reject=reject), TemporaryDirectory() as d:
                 args = self.fixture(Path(d)); output = args[-1]
                 commands = []
@@ -54,11 +58,15 @@ class QemuProviderTests(unittest.TestCase):
                     if argv[0] == "west":
                         elf = output / "build/zephyr/zephyr.elf"
                         elf.parent.mkdir(parents=True); elf.write_bytes(b"firmware")
+                        if reject == "build":
+                            args[-2].write_bytes(b"replaced executable")
                     if argv[0] == sys.executable:
                         (output / "uart.txt").write_bytes(b"capture")
+                        if reject == "launch":
+                            args[-2].write_bytes(b"replaced executable")
                 def parse(raw):
                     self.assertEqual(raw, b"capture")
-                    if reject:
+                    if reject == "capture":
                         raise ValueError("capture refused")
                     return {"baseline": [], "revised": []}
                 lab = ModuleType("simulation.renode.lab"); lab.run_command = run
@@ -67,10 +75,16 @@ class QemuProviderTests(unittest.TestCase):
                 modules = {"simulation": ModuleType("simulation"),
                            "simulation.renode": ModuleType("simulation.renode"),
                            "simulation.renode.lab": lab, "engineering.simulation.cross_provider": parser}
+                responses = iter(["a" * 40, "b" * 40, "b" * 40, "", "QEMU mock"])
+                def query(argv, cwd):
+                    if reject == "version" and argv[-1] == "--version":
+                        args[-2].write_bytes(b"replaced executable")
+                    return next(responses)
                 with patch.dict(sys.modules, modules), patch.object(q.shutil, "which", return_value="west"), \
-                     patch.object(q, "query", side_effect=["a" * 40, "b" * 40, "b" * 40, "", "QEMU mock"]):
+                     patch.object(q, "query", side_effect=query):
                     if reject:
-                        with self.assertRaisesRegex(ValueError, "capture refused"):
+                        message = "capture refused" if reject == "capture" else "QEMU executable changed"
+                        with self.assertRaisesRegex(ValueError, message):
                             q.execute(*args)
                         self.assertFalse((output / "qemu-provider.json").exists())
                     else:
@@ -78,8 +92,11 @@ class QemuProviderTests(unittest.TestCase):
                         self.assertEqual(record["native_result"], "PASS")
                         self.assertEqual(record["acceptance"], "NOT RUN")
                         self.assertEqual(json.loads((output / "qemu-provider.json").read_text()), record)
-                self.assertEqual(len(commands), 4)
-                self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
+                if reject == "version":
+                    self.assertEqual(commands, [])
+                else:
+                    self.assertEqual(len(commands), 3 if reject == "build" else 4)
+                    self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
 
     def test_facade_qemu_mode(self):
         from engineering.simulation.provider_session import ProviderSession

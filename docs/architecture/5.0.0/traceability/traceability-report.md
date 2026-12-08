@@ -104,7 +104,7 @@ would be removed during review.
 
 ## Verification status
 
-All rows plan evidence; **none** of them contains an acceptance result. The frozen `trace.csv`
+All rows plan evidence; **none** of them contains an acceptance result. The controlled `trace.csv`
 remains authoritative for verification state, where every row is `NOT RUN`.
 
 ## Errors

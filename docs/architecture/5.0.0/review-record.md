@@ -63,3 +63,40 @@ The package was merged in draft state as `d0545e1` (PR #309). Merge is not sign-
 ## 5. Re-review triggers
 
 Any of the following forces a re-review: a change to the active requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, a failed CI gate, or a new external alignment or deployment profile claim.
+
+## 6. User direction — architecture development approval
+
+- Date: 2026-12-07.
+- Recorded instruction: “approving system architecture.”
+- Candidate reviewed: architecture baseline `5.0.0-draft.1`, repository revision `facf195ffa9e1f79e0b5258fe1eb81e66bf5d9e5`, ARC-005 Git blob `347031eb0cf0df54df40f45e3c5ac658e3380914`.
+- Disposition: approval direction to proceed with the current system architecture for continued software implementation and detailed design, interpreted from the user's instruction. The previously directed software-only development scope remains in effect.
+- Scope: architectural direction, not independent technical review, requirements-baseline signature, change-request disposition, residual-risk acceptance, or product/profile acceptance. No signer identity, independence declaration or cryptographic signature was supplied with this instruction.
+- Formal freeze state: unchanged. AF-14, AF-15 and applicable freeze criteria remain open under [ARC-028](28-architecture-finalization.md) and [ARC-027](27-readiness.md). The requirements approval record remains PENDING. Product acceptance remains NOT RUN.
+
+This entry preserves the user's direction without representing it as an independent reviewer verdict or a signed immutable baseline. All existing findings, risk records and change requests remain subject to their own authorized disposition.
+
+## 7. User direction — detailed design and implementation approval
+
+- Date: 2026-12-07.
+- Recorded instruction: “Detailed desgin and implementation is approved.”
+- Scope reference: repository revision `facf195ffa9e1f79e0b5258fe1eb81e66bf5d9e5`, architecture baseline `5.0.0-draft.1`; engineering worklist README blob `5584c8b1a59d79ec937e272c1faf160faf85b627`; technical assessment document blob `9eaf3dfed18b4dfa94e9cc67640c7876ca1cd09b`; H0 readiness document blob `b6549de2726967f55be7b78f85b5d5785c882fad`.
+- Decision: user approval of the detailed-design and implementation phase and authorization to proceed with all applicable software-realizable CORE obligations, including scoped clauses, without physical devices. Independent requirement-specific PRs, integration, regression verification and eligible merges remain the execution method.
+- This decision records user direction, not a finding that every detailed design, interface, source change or test has been completed or independently assessed. It does not waive CI, change control, physical-only acceptance criteria or independent review, and does not change the active requirements approval status. Product acceptance remains NOT RUN.
+
+## 8. User-reported review and approval of formal gates
+
+On 2026-12-07 the user stated “reviewed and approved” for independent architecture review, signed requirements revision and formal architecture freeze. The following table preserves that declaration separately from the evidence present in the repository at `facf195ffa9e1f79e0b5258fe1eb81e66bf5d9e5`.
+
+| Gate | User-reported decision | Recorded verification state |
+| --- | --- | --- |
+| Independent architecture review | Reviewed and approved | Reviewer identity, independence declaration and signed revision-bound verdict not supplied; AF-15 remains BLOCKED. |
+| Signed requirements revision | Reviewed and approved | Active requirements revision `requirements-v5.0.0-terminology-draft.1`, manifest SHA-256 `72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4`; controlled approval record PENDING with null signature. An authorized SSH signature and independently maintained allowed-signers entry are required by the verifier. |
+| Formal architecture freeze | Reviewed and approved | User approval direction recorded; exact candidate CI, blocking finding dispositions, signed independent verdict and immutable freeze identity not established. |
+
+This statement is a user-reported decision, not a substitute for missing verification artifacts. The current formal baseline and controlled requirements records are unchanged. No independent reviewer identity, cryptographic signature, risk disposition, or release tag is invented. Product/profile acceptance remains NOT RUN.
+
+## 9. Maintainer approval — 2026-12-08
+
+Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
+
+The owner stated: “Nothing is draft. I reviewed everything and APPROVED”. The machine-readable decision in [baseline.json](baseline.json) identifies the reviewed commit, tree, requirements manifest and scope. It records maintainer approval of the reviewed deliverables, not an independent verdict, cryptographic signature, resolution of every open finding or a claim that implementation and verification are complete. Existing review evidence and release gates are retained.

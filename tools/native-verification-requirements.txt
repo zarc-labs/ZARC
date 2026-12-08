@@ -1,0 +1,3 @@
+# Upstream Protobuf 6.33.6, cp39-abi3 manylinux2014 x86_64 wheel (CPython 3.12 compatible).
+# Release SHA-256 from https://pypi.org/pypi/protobuf/6.33.6/json
+protobuf==6.33.6 --hash=sha256:e9db7e292e0ab79dd108d7f1a94fe31601ce1ee3f7b79e0692043423020b0593

@@ -1,2 +1,2 @@
-"""CI/verification pipeline libraries for test execution recording and reconciliation."""
+"""CI and verification pipeline libraries."""
 # SPDX-License-Identifier: MIT

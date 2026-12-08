@@ -20,8 +20,10 @@ class TelemetryTests(unittest.TestCase):
     def test_live_mode_is_explicit(self):
         with TemporaryDirectory() as tmp:
             p=Path(tmp)/"body.uart"
+            subscription = events(p, True)
             p.write_bytes(synthetic("body"))
-            self.assertEqual(list(events(p,True))[0]["mode"],"LIVE_CAPTURE")
+            self.assertEqual(list(subscription)[0]["mode"], "LIVE_CAPTURE")
+            self.assertEqual(list(events(p, True))[0]["mode"], "RECORDED_REPLAY")
 
     def test_variant_and_invalid_capture(self):
         with TemporaryDirectory() as tmp:

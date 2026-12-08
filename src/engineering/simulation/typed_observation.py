@@ -1,0 +1,190 @@
+"""One read-only typed observation profile and generated host bindings."""
+# SPDX-License-Identifier: MIT
+import json
+import re
+from functools import lru_cache
+
+from . import typed_cbor
+
+MAX_WIRE = 512
+U32 = 2**32 - 1
+# name, field number, protobuf type, JSON Schema constraints
+FIELDS = (
+    ("version", 1, "uint32", {"const": 1}),
+    ("producer", 2, "string", {"minLength": 1, "maxLength": 32, "pattern": r"^[A-Za-z0-9_-]+(?![\s\S])"}),
+    ("epoch", 3, "uint32", {"minimum": 1, "maximum": U32}),
+    ("generation", 4, "uint32", {"minimum": 0, "maximum": U32}),
+    ("tick", 5, "uint32", {"minimum": 0, "maximum": U32}),
+    ("value", 6, "sint32", {"minimum": -2**31, "maximum": 2**31 - 1}),
+    ("quality", 7, "uint32", {"enum": [0, 1, 2]}),
+)
+LIMITS = typed_cbor.Limits(max_bytes=MAX_WIRE, max_items=len(FIELDS), max_depth=1, max_string=32)
+
+
+class ObservationError(ValueError):
+    """Malformed, unsupported or inadmissible observation."""
+
+
+def json_schema():
+    """Generate a fresh draft 2020-12 schema from the field table."""
+    from copy import deepcopy
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+            "required": [name for name, *_ in FIELDS], "additionalProperties": False,
+            "properties": {name: {"type": "string" if kind == "string" else "integer",
+                                   **deepcopy(rules)} for name, _, kind, rules in FIELDS}}
+
+
+def validate(record):
+    if type(record) is not dict or set(record) != {name for name, *_ in FIELDS}:
+        raise ObservationError("FIELDS")
+    for name, _, kind, rules in FIELDS:
+        value = record[name]
+        if kind == "string":
+            if type(value) is not str or not 1 <= len(value) <= 32 or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+                raise ObservationError("PRODUCER")
+        elif type(value) is not int or ("const" in rules and value != rules["const"]) or (
+            "enum" in rules and value not in rules["enum"]
+        ) or not rules.get("minimum", 0) <= value <= rules.get("maximum", U32):
+            raise ObservationError("VALUE:" + name)
+    return dict(record)
+
+
+def _wire(data):
+    if type(data) is not bytes or not 0 < len(data) <= MAX_WIRE:
+        raise ObservationError("WIRE_SIZE_OR_TYPE")
+
+
+def _pairs(pairs):
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise ObservationError("DUPLICATE_FIELD")
+        result[name] = value
+    return result
+
+
+def _flat_json(data):
+    # Reject nested containers before invoking the JSON parser. Escaped quotes
+    # cannot turn a literal brace into a structural token.
+    depth = 0
+    quoted = escaped = False
+    for byte in data:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (123, 91):
+            depth += 1
+            if depth > 1 or byte == 91:
+                raise ObservationError("DEPTH")
+        elif byte in (125, 93):
+            depth -= 1
+            if depth < 0:
+                raise ObservationError("DEPTH")
+
+
+def protobuf_descriptor():
+    from google.protobuf import descriptor_pb2
+    file = descriptor_pb2.FileDescriptorProto(name="zarc_fixture_observation.proto", package="zarc.fixture", syntax="proto2")
+    message = file.message_type.add(name="Observation")
+    types = {"uint32": 13, "string": 9, "sint32": 17}
+    for name, number, kind, _ in FIELDS:
+        message.field.add(name=name, number=number, label=2, type=types[kind])
+    return file
+
+
+@lru_cache(maxsize=1)
+def protobuf_class():
+    from google.protobuf import descriptor_pool, message_factory
+    pool = descriptor_pool.DescriptorPool()
+    pool.Add(protobuf_descriptor())
+    return message_factory.GetMessageClass(pool.FindMessageTypeByName("zarc.fixture.Observation"))
+
+
+def _protobuf_shape(data):
+    # Only the seven known scalar fields, in canonical order, no duplicates.
+    # Before library parsing, reject unknown wire types, nested groups, long
+    # strings, overlong varints and values outside the declared uint32 width.
+    pos = 0
+    for _, number, kind, _ in FIELDS:
+        tag = (number << 3) | (2 if kind == "string" else 0)
+        if pos >= len(data) or data[pos] != tag:
+            raise ObservationError("PROTO_FIELD")
+        pos += 1
+        if kind == "string":
+            if pos >= len(data) or not 1 <= data[pos] <= 32:
+                raise ObservationError("PROTO_LENGTH")
+            pos += 1 + data[pos]
+            if pos > len(data):
+                raise ObservationError("PROTO_TRUNCATED")
+        else:
+            for i in range(5):
+                if pos >= len(data):
+                    raise ObservationError("PROTO_TRUNCATED")
+                byte = data[pos]
+                pos += 1
+                if i == 4 and byte > 15:
+                    raise ObservationError("PROTO_WIDTH")
+                if byte < 128:
+                    if i and byte == 0:
+                        raise ObservationError("PROTO_NON_MINIMAL")
+                    break
+            else:
+                raise ObservationError("PROTO_WIDTH")
+    if pos != len(data):
+        raise ObservationError("PROTO_TRAILING")
+
+
+def encode(record, binding):
+    record = validate(record)
+    if binding == "json":
+        wire = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    elif binding == "cbor":
+        wire = typed_cbor.encode(record, LIMITS)
+    elif binding == "protobuf":
+        wire = protobuf_class()(**record).SerializeToString(deterministic=True)
+    else:
+        raise ObservationError("BINDING")
+    _wire(wire)
+    return wire
+
+
+def decode(data, binding):
+    _wire(data)
+    if binding == "json":
+        _flat_json(data)
+        try:
+            record = json.loads(data.decode("ascii"), object_pairs_hook=_pairs)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise ObservationError("JSON") from exc
+    elif binding == "cbor":
+        try:
+            record = typed_cbor.decode(data, LIMITS)
+        except typed_cbor.CborError as exc:
+            raise ObservationError("CBOR") from exc
+    elif binding == "protobuf":
+        from google.protobuf.message import DecodeError
+        _protobuf_shape(data)
+        message = protobuf_class()()
+        try:
+            message.ParseFromString(data)
+        except DecodeError as exc:
+            raise ObservationError("PROTO_PARSE") from exc
+        if not message.IsInitialized():
+            raise ObservationError("PROTO_REQUIRED")
+        record = {name: getattr(message, name) for name, *_ in FIELDS}
+    else:
+        raise ObservationError("BINDING")
+    record = validate(record)
+    if encode(record, binding) != data:
+        raise ObservationError("NON_CANONICAL")
+    return record
+
+
+def transcode(data, source, target):
+    return encode(decode(data, source), target)

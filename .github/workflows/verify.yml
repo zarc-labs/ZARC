@@ -10,6 +10,65 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  source-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision analysis tools and record versions
+        run: |
+          set -euo pipefail
+          mkdir -p build/source-quality-tools
+          sudo apt-get update
+          sudo apt-get install -y cppcheck shellcheck python3-pyflakes
+          npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
+          cp "$RUNNER_TEMP/zarc-quality/package-lock.json" build/source-quality-tools/
+          echo "$RUNNER_TEMP/zarc-quality/node_modules/.bin" >> "$GITHUB_PATH"
+          {
+            git rev-parse HEAD
+            dpkg-query -W cppcheck shellcheck python3-pyflakes
+            /usr/bin/python3 --version
+            cppcheck --version
+            shellcheck --version
+            node --version
+            "$RUNNER_TEMP/zarc-quality/node_modules/.bin/eslint" --version
+          } > build/source-quality-tools/versions.txt
+      - name: Test quality evidence controls
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests -p test_source_quality.py -v
+      - name: Evaluate coding standards and static screening
+        if: ${{ !cancelled() }}
+        run: python3 -m tools.source_quality --out build/source-quality --analyze
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: source-quality-evidence
+          path: |
+            build/source-quality/
+            build/source-quality-tools/
+          if-no-files-found: error
+  aosp-vhal-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify selected Android 14 power declarations
+        run: |
+          set -euo pipefail
+          mkdir -p build/aosp-vhal-evidence
+          git clone --depth 1 --branch android-14.0.0_r11 --no-tags https://android.googlesource.com/platform/hardware/interfaces "$RUNNER_TEMP/aosp-vhal"
+          python3 -m unittest -v tests.platform.test_vhal_release tests.platform.test_vhal_power tests.platform.test_vhal_backend
+          python3 -m tools.verify_vhal_release "$RUNNER_TEMP/aosp-vhal" | tee build/aosp-vhal-evidence/source-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: aosp-vhal-source-evidence
+          path: build/aosp-vhal-evidence/
+          if-no-files-found: warn
   verify:
     runs-on: ubuntu-24.04
     steps:
@@ -23,9 +82,34 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.8"
+      - name: Verify tracked Python, JavaScript and shell syntax
+        run: python -m tools.verify_source_syntax --output build/coverage/source-syntax.json
       - name: Install pinned development coverage tool
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/verification-requirements.txt
+      - name: Provision selected real Python verification peers
+        run: |
+          set -euo pipefail
+          mkdir -p build/coverage
+          # Direct test-runtime versions match the candidate fixtures; retain the resolved wheel provenance.
+          # Transitive lock and independent dependency admission remain separate release gates.
+          python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/native-verification-requirements.txt --report build/coverage/protobuf-install.json
+          python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: -r tools/platform-verification-requirements.txt --report build/coverage/platform-install.json
+          python -m pip --isolated install --index-url https://download.pytorch.org/whl/cpu --disable-pip-version-check --only-binary=:all: 'torch==2.10.0+cpu' --report build/coverage/torch-install.json
+          python -m pip check
+          python - <<'PY'
+          from importlib.metadata import version
+          import torch
+          from lxml import etree
+          from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+          from google.protobuf import descriptor_pb2
+          from jsonschema import Draft202012Validator
+          expected = {'protobuf': '6.33.6', 'cryptography': '50.0.0', 'lxml': '6.1.1', 'jsonschema': '4.26.0', 'torch': '2.10.0+cpu'}
+          actual = {name: version(name) for name in expected}
+          if actual != expected or str(torch.__version__) != expected['torch']:
+              raise SystemExit(f'Unexpected peer versions: {actual}')
+          print(actual)
+          PY
       - name: Run unit tests with structural coverage
         run: |
           mkdir -p build/coverage
@@ -45,16 +129,86 @@ jobs:
           } > build/coverage/tool-versions.txt 2>&1
           python -m coverage run --data-file=build/coverage/.coverage -m engineering.pipeline.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('build/coverage/test-execution.json').read_text(encoding='utf-8'))
+          expected = {
+              'tests.platform.test_arxml_schema.ArxmlSchemaTests.test_actual_schema_validation',
+              'tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu',
+              'tests.platform.test_signed_campaign.SignedCampaignTests.test_signed_rollback_resume_and_completion',
+              'tests.platform.test_campaign_journal.CampaignJournalTests.test_persist_reload_replay_and_commit',
+              'tests.platform.test_inference_runtime.InferenceRuntimeTests.test_upstream_cpu_linear',
+              'tests.platform.test_signed_update_review.SignedUpdateReviewTests.test_signed_declaration_and_payload',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_actual_protobuf_golden_and_cross_binding',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_protobuf_refusals',
+              'tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema',
+          }
+          outcomes = report['test_outcomes']
+          missing = {case: outcomes.get(case, 'NOT RUN') for case in sorted(expected) if outcomes.get(case) != 'PASS'}
+          if missing:
+              raise SystemExit(f'Selected real peer tests did not pass: {missing}')
+          print('Selected Python peer test evidence is present; no product acceptance.')
+          PY
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt
+          python -m engineering.pipeline.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
+          python -m tools.source_discovery_inventory --out build/coverage/source-discovery-inventory.json
           python -m engineering.pipeline.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json
+          python -m tools.check_detailed_design_trace > build/coverage/detailed-design-trace.json
+          python -m tools.assess_stakeholder_needs --assessment build/coverage/implementation-assessment/implementation-assessment.json > build/coverage/stakeholder-assessment.json
+          python tools/check_need_review.py docs/design/engineering-services/need-review-candidate.json > build/coverage/need-review.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: python-unit-coverage
           path: build/coverage/
+      - name: Execute host C/C++ and upstream Protobuf peer tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/native-execution-evidence
+          git rev-parse HEAD > build/native-execution-evidence/commit.txt
+          {
+            cmake --version
+            ctest --version
+            cc --version
+            c++ --version
+            python --version
+            sha256sum tools/native-verification-requirements.txt
+          } > build/native-execution-evidence/tool-versions.txt
+          python -m venv build/native-peer-venv
+          build/native-peer-venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/native-verification-requirements.txt
+          build/native-peer-venv/bin/python -m pip freeze --all >> build/native-execution-evidence/tool-versions.txt
+          cmake -S src/runtime/core/tests -B build/native-execution -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=ON -DPython3_EXECUTABLE="$PWD/build/native-peer-venv/bin/python" | tee build/native-execution-evidence/configure.log
+          cmake --build build/native-execution --parallel 2 | tee build/native-execution-evidence/build.log
+          export ZARC_NATIVE_PEER_REPORT="$PWD/build/native-execution-evidence/protobuf-peer.json"
+          export ZARC_PEER_SOURCE_COMMIT="$(git rev-parse HEAD)"
+          rm -f "$ZARC_NATIVE_PEER_REPORT"
+          ctest --test-dir build/native-execution --output-on-failure --no-tests=error --timeout 120 --output-junit "$PWD/build/native-execution-evidence/ctest.xml" | tee build/native-execution-evidence/ctest.log
+          test -s "$ZARC_NATIVE_PEER_REPORT"
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = ET.parse(Path('build/native-execution-evidence/ctest.xml')).getroot()
+          cases = list(root.iter('testcase'))
+          expected = {'host_execution', 'host_link_session', 'host_execution_c', 'native_observation', 'native_app', 'native_protobuf_peer', 'test_request_link', 'test_canfd_link'}
+          if len(cases) != len(expected) or {c.get('name') for c in cases} != expected:
+              raise SystemExit('Missing, duplicate or unexpected native execution test case')
+          if any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped')):
+              raise SystemExit('Native execution test case failed or was skipped')
+          print('All eight expected host cases executed successfully; no target or acceptance verdict.')
+          PY
+          config_sha=$(sha256sum build/native-execution/CMakeCache.txt | cut -d ' ' -f 1)
+          python -m tools.execution_benchmark_report build/native-execution/benchmark_execution --source-commit "$(git rev-parse HEAD)" --configuration-sha256 "$config_sha" --repeats 5 > build/native-execution-evidence/benchmark.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-execution-host-evidence
+          path: build/native-execution-evidence/
+          if-no-files-found: error
       - name: Verify documented source checkout commands
         run: python tools/verify_development_commands.py
       - run: python tools/check_terminology.py --enforce

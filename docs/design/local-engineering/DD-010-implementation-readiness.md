@@ -1,15 +1,17 @@
 # DD-010 — Architecture review and implementation readiness
 
-Status: Draft. Readiness statement for the H0 increment only.
+Status: Maintainer approval recorded; formal independent review and release readiness remain outstanding. Readiness statement for the H0 increment only.
+
+Reviewed source: `73ff514c03e1590d2449a8dddcc411dbf565546c` (2026-12-08); see the [maintainer decision](../../architecture/5.0.0/baseline.json).
 
 ## 1. Current status
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Requirements 5.0.0 | Active revision pending approval | `docs/requirements/5.0.0/` |
+| Requirements 5.0.0 | Maintainer decision recorded; formal signature pending | `docs/requirements/5.0.0/` |
 | System architecture | Draft `5.0.0-draft.1`; internal review complete; independent review NOT performed | `docs/architecture/5.0.0/review-record.md` |
 | Software architecture | Draft; same review status | architecture package |
-| H0 detailed design | Draft (DD-001..DD-010) | this directory |
+| H0 detailed design | Maintainer decision recorded for DD-001..DD-010; formal review pending | this directory |
 | H0 prototype | Integrated candidate; historical synthetic feasibility run on PR #316 and subsequent development CI | [Prototype CI at 97b58f5](https://github.com/zarc-labs/ZARC/actions/runs/47427465575) |
 | Requirement acceptance | NOT RUN | requirements register |
 | Independent reviewer named | No | review record §4 |
@@ -94,4 +96,4 @@ verification.
 | Quality owner | — | NOT RECORDED | — |
 | Programme owner | — | NOT RECORDED | — |
 
-An unsigned block is intentional. No approval is claimed.
+An unsigned formal sign-off block is intentional. The separate maintainer decision does not supply independent approval.

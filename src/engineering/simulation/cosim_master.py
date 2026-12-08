@@ -83,12 +83,15 @@ def validate_graph(graph):
 class GraphMaster:
     """Bounded scalar exchange. Cycles use one-step delay, never implicit iteration."""
 
-    def __init__(self, graph, participants):
+    def __init__(self, graph, participants, *, transport=None):
         self.graph = validate_graph(graph)
         if type(participants) is not dict or set(participants) != set(self.graph["components"]):
             raise ValueError("exact participant inventory required")
         if len({id(p) for p in participants.values()}) != len(participants):
             raise ValueError("each component requires its own participant")
+        if transport is not None and not callable(transport):
+            raise ValueError("transport must be callable")
+        self.transport = transport
         self.participants = dict(participants)
         self.identity = sha256_object(self.graph)
         self.epoch = -1
@@ -131,8 +134,13 @@ class GraphMaster:
             if type(value) is not dict or set(value) != set(ports):
                 raise ValueError("external port inventory mismatch")
             inputs[name] = {port: _number(v) for port, v in value.items()}
+        # A transport may have side effects. Any failed delivery invalidates the run.
+        self.state = "INVALID"
         for a, out, b, inp in self.graph["connections"]:
-            inputs[b][inp] = self.prior[a][out]
+            value = self.prior[a][out]
+            if self.transport is not None:
+                value = _number(self.transport((a, out, b, inp), self.index, value))
+            inputs[b][inp] = value
         time = self.index * self.graph["step_ms"]
         # A participant may mutate itself before failing. Invalidate the whole
         # run rather than retrying a partially completed grant.

@@ -1,0 +1,9 @@
+# ZARC-VER-023: controlled obligation applicability
+
+The existing versioned image resolver evaluates 380 requirement IDs from the digest-pinned requirement and vocabulary tables. A contradictory UART or IPC binding is now refused for a topology outside the selected companion or integrated binding contract. No per-requirement feature switches are introduced.
+
+The additive obligation resolver also reads the 46 independently scoped clauses from the exact digest-pinned clause table. It validates stable parent/child IDs, scope and normative text, and produces a reconciled 426-obligation inventory with owners, status and a report digest. The image feature facts remain unchanged. D, H1, H1 scope review and R use separately declared scope allocation; P clauses can use an allocated same-scope parent image fact, but must have their own review. P clauses whose parent has a different scope remain unresolved pending a separate profile rule. Every reviewed clause must bind its exact text, owner and scope-basis digest. No clause review alone can change a parent feature or waive portfolio obligations. Unknown reviews and stale pins are refused.
+
+Candidate scope and review references are caller-declared and are not independently authenticated approvals. Unallocated scopes, ambiguous applicability, product approval, separately scoped portfolio requirement resolution, wider profile rules and independent verification remain open. No acceptance or deployment authority is inferred.
+
+Verification: `PYTHONPATH=src:. python -m unittest -v tests.engineering_services.test_configuration_applicability`. The new regression cases cover topology/binding contradiction, exact clause inventory, scope separation, stale review basis, missing scope, and incorrect pins. Full checkout execution was unavailable during authoring; CI pending.

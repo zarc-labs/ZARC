@@ -4,12 +4,18 @@ from dataclasses import dataclass
 
 from .lin import (
     FrameProfile, ScheduleSlot, SlotResponse, SlotResult, SlotStatus,
-    encode_frame, execute_schedule,
+    _bounded_tuple, encode_frame, execute_schedule,
 )
 
 
+MAX_CLUSTER_NODES = 64
+MAX_CLUSTER_BINDINGS = 62
+MAX_NODE_NAME = 64
+
+
 def _node_name(value):
-    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+    return (isinstance(value, str) and 1 <= len(value) <= MAX_NODE_NAME
+            and bool(value.strip()) and value == value.strip())
 
 
 @dataclass(frozen=True)
@@ -24,6 +30,7 @@ class ClusterBinding:
         if not _node_name(self.publisher):
             raise ValueError("invalid publisher")
         if (type(self.subscribers) is not tuple
+                or len(self.subscribers) >= MAX_CLUSTER_NODES
                 or not all(_node_name(node) for node in self.subscribers)
                 or len(set(self.subscribers)) != len(self.subscribers)
                 or self.publisher in self.subscribers):
@@ -40,7 +47,8 @@ class LinCluster:
     """Abstract cluster policy, without native bus or electrical timing claims."""
 
     def __init__(self, controller, nodes, bindings):
-        nodes, bindings = tuple(nodes), tuple(bindings)
+        nodes = _bounded_tuple(nodes, MAX_CLUSTER_NODES, "cluster nodes")
+        bindings = _bounded_tuple(bindings, MAX_CLUSTER_BINDINGS, "cluster bindings")
         if (not _node_name(controller) or not all(_node_name(node) for node in nodes)
                 or len(set(nodes)) != len(nodes) or controller not in nodes):
             raise ValueError("invalid cluster nodes")

@@ -1,0 +1,5 @@
+# ZARC-R3-CH-03 — change-history migration
+
+The candidate adapter migrates versioned decision records using separately pinned source history and field mapping plan. Decision identifiers, original decision digests, evidence digests and applicability are preserved. Each mapped field is copied or explicitly reported as unrepresentable, with impact and responsible owner. Missing or unused mappings and duplicate targets or decisions are refused. Any declared loss holds the development verdict. The original history is retained and rollback returns it only after matching externally retained record and history digests.
+
+Use `migrate` and `rollback` from `tools/change_history_migration.py`. Run `python -m unittest tests.test_change_history_migration -v` from the repository root. Actual admitted tool/schema pairs, schema semantics, evidence availability, owner authority, secure retention, independent importer and acceptance remain open. No external migration is authorized and acceptance remains NOT RUN.

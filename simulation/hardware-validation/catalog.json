@@ -1,0 +1,105 @@
+{
+  "schema": "zarc.hardware-validation/1",
+  "scope": "Selected candidate and existing fixture references; no product acceptance or full profile admission.",
+  "twister_fixtures": [
+    {
+      "path": "simulation/processor-profiles",
+      "suite": "zarc.processor_profiles.kernel",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_cortex_r5",
+        "qemu_cortex_a53",
+        "qemu_riscv32",
+        "qemu_riscv64"
+      ],
+      "cases": [
+        "one_shot_irq",
+        "periodic_irq",
+        "cancel_and_timeout",
+        "memory_copy"
+      ],
+      "candidate": "8b8df3b43ef56a06411910fad0c10cae6c25b3ff"
+    },
+    {
+      "path": "simulation/peripheral-models/io-fabric",
+      "suite": "zarc.peripherals.io_fabric",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_riscv32"
+      ],
+      "cases": [],
+      "candidate": "2dfd70e5863a430f61687903ae811b70708916e6"
+    },
+    {
+      "path": "simulation/peripheral-models/sensor-links",
+      "suite": "zarc.peripherals.sensor_links",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_riscv32"
+      ],
+      "cases": [],
+      "candidate": "d17b4755c86096c9cade5f1ebbada3cfa59aa3ef"
+    },
+    {
+      "path": "simulation/peripheral-models/transaction-io",
+      "suite": "zarc.peripherals.transaction_io",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_riscv32"
+      ],
+      "cases": [],
+      "candidate": "fcb19005bb20fc4be3011ff4c41d5263be33a9c8"
+    },
+    {
+      "path": "simulation/peripheral-models/camera-link",
+      "suite": "zarc.peripherals.camera_link",
+      "boards": [
+        "qemu_cortex_m3",
+        "qemu_riscv32"
+      ],
+      "cases": [],
+      "candidate": "1337813b46de8f6153c745d52a3dff73f0b19f20"
+    },
+    {
+      "path": "simulation/peripheral-models/mspi-native",
+      "suite": "zarc.peripherals.mspi_native",
+      "boards": [
+        "native_sim"
+      ],
+      "cases": [
+        "quad_octal_isolation"
+      ],
+      "candidate": "1d968fed3ed3cf457d9cdc8ee1b1cc33c885301f"
+    }
+  ],
+  "existing_native_references": [
+    {
+      "scope": "Cortex-M7, GPIO, ADC, PWM, watchdog, flash, SPI, I2C, UART, CAN, Ethernet",
+      "path": ".github/workflows/verify-renode-peripherals.yml",
+      "models": "simulation/renode/nucleo_h743zi.repl",
+      "boundary": "Exact board test results, not every ECU instance."
+    },
+    {
+      "scope": "four role ECU topology and firmware deployment",
+      "path": "simulation/vehicle/topology-reference.json",
+      "firmware": "simulation/vehicle/firmware/src/main.c",
+      "test": "simulation/vehicle/vehicle.robot"
+    },
+    {
+      "scope": "FreeRTOS M3, Linux A53 and RV64, virtio storage, PCIe",
+      "path": "simulation/os-profiles/run.py",
+      "candidate": "16551b136de0a63e35e984d9b8347297df1baf93",
+      "boundary": "Separate execution and exact target evidence required."
+    }
+  ],
+  "remaining": [
+    "Selected production-profile topology and per-ECU resource/driver allocation",
+    "Native DAC, I3C, SENT, PSI5, QSPI/OSPI and DMA/cache register behavior; selected octal software MSPI emulator candidate is not a register model.",
+    "Native PCIe, USB, storage, I2S/TDM, camera and display driver coverage",
+    "Lawful selected advanced sensor-link models and independent peers",
+    "Connected heterogeneous zone/central compute co-simulation and actual firmware deployment",
+    "Full native RTOS/Linux and target configuration execution with exact evidence",
+    "Deterministic stimulus, time, observation, fault and recovery coverage per applicable ECU",
+    "Electrical, physical and independent qualification are distinct from virtual completion"
+  ]
+}

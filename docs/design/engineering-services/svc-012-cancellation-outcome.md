@@ -1,0 +1,5 @@
+# ZARC-SVC-012 — executor cancellation outcome
+
+Candidate extension of the existing RT-020 work-buffer contract. The designated serialized executor reports completion, cancellation or unknown execution outcome only after synchronized cessation of accesses. Cancellation of pending work changes its admission state but does not publish an outcome or release the buffer. Completion can race with a cancellation request and is explicitly represented. Cancellation without a preceding request is refused; stale tickets and invalid outcomes cannot change storage or the caller's completion record. The original acknowledgement API remains storage-lifetime-only.
+
+The terminal record describes the executor, not a physical effect; independent observation validity, generation and feedback are not updated by this API. Native executor binding, authority enforcement, selected cancellation policy, and independently observed effect tests in a benign target fixture remain open. No physical or product acceptance is claimed.

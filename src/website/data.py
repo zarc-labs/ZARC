@@ -1,0 +1,527 @@
+"""Load the controlled registers that drive the public portal.
+
+Every count and list the site publishes is read from these files at build
+time. Narrative text may summarise them, but the registers remain the
+authority and the generator refuses to build when they disagree.
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+BASELINE = ROOT / "docs/requirements/5.0.0"
+ARCH = ROOT / "docs/architecture/5.0.0"
+SITE = "https://zarc-labs.github.io/ZARC"
+REPO = "https://github.com/zarc-labs/ZARC"
+TAG = "requirements-v5.0.0"
+
+SCOPES = {
+    "H0": ("Local input check", "Run a synthetic, local, read-only scenario on the declared host."),
+    "H1": ("Independent handoff", "Add an authorized input, an independent recipient, a controlled change, a matched comparison and a demonstrated exit."),
+    "D": ("Stable specification", "Publish an independently implementable specification and test kit with versioning, governance and independent results."),
+    "LAB": ("Embedded reference", "Approve exact targets, native providers, workloads and allocated limits; keep physical and simulated evidence distinct."),
+    "P": ("Deployment profile", "Approve the exact application, interfaces, market, responsibilities and deciding evidence."),
+    "PORT": ("Portfolio outcome", "Approve the programme scope, sampled configurations and claim criteria."),
+    "R": ("Formal recognition", "Select an external route and meet its applicable rules, funding and maintenance conditions."),
+}
+
+GATES = [
+    ("G0", "Approve scope, exact allocations and prerequisites before implementation or testing."),
+    ("G1", "Verify bounded functional behaviour and declared reference measurements."),
+    ("G2", "Verify allocated portability, tooling and lifecycle properties."),
+    ("G3", "Verify the selected integration and peers using the required independence."),
+    ("G4", "Complete applicable domain assurance evidence and authority review."),
+    ("G5", "Approve the release evidence pack and the exact claim scope."),
+]
+
+
+@dataclass(frozen=True)
+class Source:
+    key: str
+    publisher: str
+    title: str
+    date: str
+    url: str
+    scope: str
+
+
+SOURCES = [
+    Source("UNECE21", "UNECE", "Three landmark UN vehicle regulations enter into force", "5 February 2021",
+           "https://unece.org/sustainable-development/press/three-landmark-un-vehicle-regulations-enter-force",
+           "Cybersecurity and software-update obligations for vehicle type approval."),
+    Source("UNECE", "UNECE", "Vehicle regulations (WP.29)", "Accessed 4 December 2026",
+           "https://unece.org/transport/vehicle-regulations",
+           "The international vehicle-regulation framework, including regional harmonisation."),
+    Source("ISO26262", "ISO", "ISO 26262-1:2018 — Road vehicles: functional safety", "2018",
+           "https://www.iso.org/standards.html",
+           "Functional-safety vocabulary and lifecycle expectations cited without claiming conformity."),
+    Source("ISO21434", "ISO/SAE", "ISO/SAE 21434:2021 — Road vehicles: cybersecurity engineering", "2021",
+           "https://www.iso.org/standards.html",
+           "Cybersecurity engineering context cited without claiming conformity."),
+    Source("AIACT", "European Union", "Regulation (EU) 2024/1689 (Artificial Intelligence Act)", "2024",
+           "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+           "Risk-based rules for AI systems; ZARC treats AI as advisory only."),
+    Source("EC", "European Commission", "Automotive industry", "Accessed 4 December 2026",
+           "https://single-market-economy.ec.europa.eu/sectors/automotive-industry_en",
+           "European automotive policy context."),
+    Source("VDA25", "VDA", "The future of the vehicle lies in the code", "2025",
+           "https://www.vda.de/en/news/articles/2025/the-future-of-the-vehicle-lies-in-the-code",
+           "German industry position on integrated software architecture and integration effort."),
+    Source("SPICE", "VDA QMC", "Automotive SPICE", "Accessed 4 December 2026",
+           "https://vda-qmc.de/en/automotive-spice/",
+           "Process-assessment model for automotive software development."),
+    Source("SDV", "Eclipse Foundation", "Eclipse SDV — open source automotive software platform", "Accessed 4 December 2026",
+           "https://eclipsesdv.org/",
+           "Open collaboration on software-defined vehicle building blocks."),
+    Source("SCORE", "Eclipse Foundation", "Eclipse S-CORE — Safe Open Vehicle Core", "Accessed 4 December 2026",
+           "https://eclipse.dev/score/",
+           "Open vehicle-core project; a peer activity, not a ZARC dependency."),
+    Source("SOVD", "Eclipse Foundation", "Eclipse OpenSOVD", "Accessed 4 December 2026",
+           "https://projects.eclipse.org/projects/automotive.opensovd",
+           "Open-source implementation of the SOVD diagnostic standard; an interop reference."),
+    Source("AUTOSAR", "AUTOSAR", "AUTOSAR standards", "Accessed 4 December 2026",
+           "https://autosar.org/",
+           "Classic and Adaptive platform specifications; ZARC interop targets."),
+    Source("COVESA", "COVESA", "Connected Vehicle Systems Alliance", "Accessed 4 December 2026",
+           "https://covesa.global/",
+           "Vehicle interface and signal standards, including SOME/IP and VSS."),
+    Source("SOAFEE", "SOAFEE", "Scalable Open Architecture for Embedded Edge", "Accessed 4 December 2026",
+           "https://soafee.io/",
+           "Cloud-native software-defined vehicle architecture initiative."),
+    Source("ASAM", "ASAM", "ASAM standards", "Accessed 4 December 2026",
+           "https://www.asam.net/standards/",
+           "Measurement, calibration, diagnostics and simulation standards."),
+    Source("JAMA", "JAMA", "Japan Automobile Manufacturers Association", "Accessed 4 December 2026",
+           "https://www.jama-english.jp/",
+           "Regional industry starting point, not a claim about a specific programme."),
+    Source("MIIT", "MIIT, China", "Ministry of Industry and Information Technology", "Accessed 4 December 2026",
+           "https://www.miit.gov.cn/",
+           "Regional policy starting point, not a claim about a specific programme."),
+    Source("NHTSA", "NHTSA, United States", "National Highway Traffic Safety Administration", "Accessed 4 December 2026",
+           "https://www.nhtsa.gov/",
+           "Regional safety-authority starting point, not a claim about a specific programme."),
+]
+
+SOURCE_BY_KEY = {source.key: source for source in SOURCES}
+
+
+@dataclass
+class View:
+    view_id: str
+    slug: str
+    name: str
+    stakeholders: str
+    concerns: str
+    svg: str
+    mmd: str
+
+
+@dataclass
+class Adr:
+    adr_id: str
+    title: str
+    decision: str
+    requirements: str
+    rejected: str
+    filename: str
+
+
+@dataclass
+class Risk:
+    risk_id: str
+    title: str
+    probability: str
+    impact: str
+    mitigation: str
+    trigger: str
+    owner: str
+    anchor: str
+
+
+@dataclass
+class Technology:
+    group: str
+    name: str
+    role: str
+    evidence: str
+    licence: str
+    verdict: str
+    source: str
+    status: str
+
+
+@dataclass
+class Site:
+    checkout: str
+    commit_date: str
+    tag_commit: str
+    approval: dict
+    manifest: dict
+    historical_counts: dict
+    architecture_baseline: dict
+    candidate_links_by_id: dict
+    requirements: list[dict]
+    clauses: list[dict]
+    needs: list[dict]
+    vocabulary: list[dict]
+    trace: list[dict]
+    capabilities: list[dict]
+    components: list[dict]
+    interfaces: list[dict]
+    allocations: list[dict]
+    views: list[View]
+    adrs: list[Adr]
+    risks: list[Risk]
+    technologies: list[Technology]
+    readiness: list[dict]
+    freeze: list[dict]
+    adr_meta: dict
+    requirement_by_id: dict = field(init=False)
+    need_by_id: dict = field(init=False)
+    trace_by_id: dict = field(init=False)
+    allocation_by_id: dict = field(init=False)
+    clauses_by_parent: dict = field(init=False)
+    capability_by_id: dict = field(init=False)
+    component_by_id: dict = field(init=False)
+    need_requirements: dict = field(init=False)
+    scope_counts: Counter = field(init=False)
+    family_counts: Counter = field(init=False)
+    profile_counts: Counter = field(init=False)
+    method_counts: Counter = field(init=False)
+    disposition_counts: Counter = field(init=False)
+    merge_commit: str = ""
+    merge_pr: str = ""
+
+    def __post_init__(self) -> None:
+        self.requirement_by_id = {row["ID"]: row for row in self.requirements}
+        self.need_by_id = {row["ID"]: row for row in self.needs}
+        self.trace_by_id = {row["Requirement_ID"]: row for row in self.trace}
+        self.allocation_by_id = {row["Requirement_ID"]: row for row in self.allocations}
+        self.clauses_by_parent = defaultdict(list)
+        for clause in self.clauses:
+            self.clauses_by_parent[clause["Parent_ID"]].append(clause)
+        self.capability_by_id = {row["Capability_ID"]: row for row in self.capabilities}
+        self.component_by_id = {row["Component_ID"]: row for row in self.components}
+        self.need_requirements = defaultdict(list)
+        for row in self.requirements:
+            for need in _split(row["Stakeholder_needs"]):
+                self.need_requirements[need].append(row["ID"])
+        self.scope_counts = Counter(row["Scope"] for row in self.requirements)
+        self.family_counts = Counter(_family(row["ID"]) for row in self.requirements)
+        self.profile_counts = Counter(row["Profile"] for row in self.requirements)
+        self.method_counts = Counter(row["Verification_method"] for row in self.requirements)
+        self.disposition_counts = Counter(row["Disposition"] for row in self.allocations)
+
+    @property
+    def requirements_status(self) -> str:
+        return "approved" if self.approval["decision"]["status"] == "APPROVED" else "pending approval"
+
+    @property
+    def maintainer_status(self) -> str:
+        return self.architecture_baseline.get("maintainer_approval", {}).get("status", "NOT RECORDED")
+
+    @property
+    def publication_metadata(self) -> dict[str, str]:
+        decision = self.approval["decision"]
+        return {
+            "zarc-source-revision": self.checkout,
+            "zarc-requirements-revision": decision["baseline"],
+            "zarc-requirements-approval": decision["status"],
+            "zarc-architecture-revision": self.architecture_baseline["architecture_baseline"],
+            "zarc-independent-acceptance": decision["acceptance_evidence"],
+            "zarc-maintainer-decision": self.maintainer_status,
+            "zarc-maintainer-reviewed-revision": self.architecture_baseline.get("maintainer_approval", {}).get("reviewed_commit", "NOT RECORDED"),
+        }
+
+    @property
+    def counts(self) -> dict:
+        return {
+            "requirements": len(self.requirements),
+            "clauses": len(self.clauses),
+            "needs": len(self.needs),
+            "activation": sum(1 for row in self.vocabulary if row["Kind"] == "activation"),
+            "qualifiers": sum(1 for row in self.vocabulary if row["Kind"] == "qualifier"),
+            "capabilities": len(self.capabilities),
+            "components": len(self.components),
+            "interfaces": len(self.interfaces),
+            "views": len(self.views),
+            "adrs": len(self.adrs),
+            "risks": len(self.risks),
+            "scopes": len(self.scope_counts),
+            "evidence_run": sum(1 for row in self.requirements if row["Evidence"] != "NOT RUN"),
+            "allocated": sum(1 for row in self.requirements if row["ID"] in self.allocation_by_id),
+        }
+
+
+def _split(value: str) -> list[str]:
+    return [part.strip() for part in re.split(r"[;,]", value) if part.strip()]
+
+
+def _family(identifier: str) -> str:
+    parts = identifier.split("-")
+    return parts[1] if len(parts) > 2 else "OTHER"
+
+
+def _read_csv(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _git(*args: str) -> str:
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def _parse_table_after(lines: list[str], heading: str) -> list[dict]:
+    """Read the first pipe table after an exact '##' heading."""
+    start = None
+    for index, line in enumerate(lines):
+        if line.strip() == heading:
+            start = index + 1
+            break
+    if start is None:
+        return []
+    rows = []
+    header = None
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("## ") and header is not None:
+            break
+        if not stripped.startswith("|"):
+            if header is not None:
+                break
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if header is None:
+            header = cells
+        elif set("".join(cells)) <= set("-: "):
+            continue
+        else:
+            rows.append(dict(zip(header, cells)))
+    return rows
+
+
+def _parse_all_tables(lines: list[str], first_header: str) -> list[tuple[str, list[dict]]]:
+    """Read every pipe table whose header starts with first_header, with its section."""
+    tables = []
+    group = ""
+    index = 0
+    while index < len(lines):
+        line = lines[index].strip()
+        if line.startswith("## "):
+            group = line[3:].strip()
+            group = re.sub(r"^\d+\.\s*", "", group)
+        if line.startswith(first_header):
+            header = [cell.strip() for cell in line.strip("|").split("|")]
+            rows = []
+            index += 1
+            while index < len(lines) and lines[index].strip().startswith("|"):
+                cells = [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
+                if not set("".join(cells)) <= set("-: "):
+                    rows.append(dict(zip(header, cells)))
+                index += 1
+            tables.append((group, rows))
+            continue
+        index += 1
+    return tables
+
+
+def _load_views(site: Site) -> list[View]:
+    text = (ARCH / "views/README.md").read_text(encoding="utf-8").splitlines()
+    views = []
+    for line in text:
+        if not line.startswith("| VIEW-"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 5:
+            continue
+        view_id, source, _rendered, stakeholders, concerns = cells[:5]
+        slug = source.removesuffix(".mmd")
+        name = slug[len(view_id) + 1:].replace("-", " ")
+        name = re.sub(r"\b(ai|hpc|sil|hil|can|sovd)\b", lambda m: m.group(1).upper(), name)
+        name = name[:1].upper() + name[1:]
+        views.append(View(view_id, slug, name, stakeholders, concerns, slug + ".svg", source))
+    return views
+
+
+def _load_adrs(site: Site) -> tuple[list[Adr], dict]:
+    meta = {}
+    readme = (ARCH / "adr/README.md").read_text(encoding="utf-8").splitlines()
+    for line in readme:
+        if not line.startswith("| [ADR-"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 4:
+            continue
+        match = re.search(r"ADR-\d{4}", cells[0])
+        if match:
+            meta[match.group(0)] = {"decision": cells[1], "requirements": cells[2], "rejected": cells[3]}
+    adrs = []
+    for path in sorted((ARCH / "adr").glob("ADR-*.md")):
+        heading = path.read_text(encoding="utf-8").splitlines()[0]
+        match = re.match(r"#\s+(ADR-\d{4})\s+-\s+(.+)", heading)
+        if not match:
+            raise ValueError(f"ADR heading malformed: {path.name}")
+        adr_id, title = match.groups()
+        data = meta.get(adr_id, {"decision": title, "requirements": "", "rejected": ""})
+        adrs.append(Adr(adr_id, title, data["decision"], data["requirements"], data["rejected"], path.name))
+    return adrs, meta
+
+
+def _load_risks() -> list[Risk]:
+    text = (ARCH / "23-risks.md").read_text(encoding="utf-8").splitlines()
+    risks = []
+    for line in text:
+        if not line.startswith("| RISK-"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) == 8:
+            risks.append(Risk(*cells))
+    return risks
+
+
+def _tech_url(source: str) -> str:
+    first = source.split(",")[0].strip()
+    if first.startswith("http"):
+        return first
+    if " " in first or "." not in first:
+        return ""
+    return "https://" + first
+
+
+def _load_technology() -> list[Technology]:
+    lines = (ARCH / "16-technology-evaluation.md").read_text(encoding="utf-8").splitlines()
+    technologies = []
+    for group, rows in _parse_all_tables(lines, "| Technology | Role |"):
+        for row in rows:
+            technologies.append(Technology(
+                group=group,
+                name=row.get("Technology", ""),
+                role=row.get("Role", ""),
+                evidence=row.get("Evidence", ""),
+                licence=row.get("Licence", ""),
+                verdict=row.get("Verdict", ""),
+                source=_tech_url(row.get("Source", "")),
+                status=row.get("Status", ""),
+            ))
+    return technologies
+
+
+def _load_readiness() -> tuple[list[dict], list[dict]]:
+    lines = (ARCH / "27-readiness.md").read_text(encoding="utf-8").splitlines()
+    summary = _parse_table_after(lines, "## 1. Readiness summary")
+    freeze = []
+    for line in lines:
+        if not re.match(r"\|\s*F\d+\s*\|", line):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) == 4:
+            freeze.append({"id": cells[0], "criterion": cells[1], "evidence": cells[2], "status": cells[3]})
+    return summary, freeze
+
+
+def _merge_facts() -> tuple[str, str]:
+    readme = (ARCH / "README.md").read_text(encoding="utf-8")
+    commit = re.search(r"merged in draft state as `([0-9a-f]{7,40})`", readme)
+    pr = re.search(r"PR #(\d+)", readme)
+    return (commit.group(1) if commit else ""), (pr.group(1) if pr else "")
+
+
+def load() -> Site:
+    approval = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))
+    manifest = json.loads((BASELINE / "manifest.json").read_text(encoding="utf-8"))
+    historical_manifest = json.loads(_git("show", f"{TAG}:docs/requirements/5.0.0/manifest.json"))
+    architecture_baseline = json.loads((ARCH / "baseline.json").read_text(encoding="utf-8"))
+    candidate_register = ROOT / "docs/design/engineering-services/candidate-implementation-links.json"
+    candidate_links = json.loads(candidate_register.read_text(encoding="utf-8"))
+    site = Site(
+        checkout=_git("rev-parse", "HEAD"),
+        commit_date=_git("show", "-s", "--format=%cs", "HEAD"),
+        tag_commit=_git("rev-parse", f"{TAG}^{{commit}}"),
+        approval=approval,
+        manifest=manifest,
+        historical_counts=historical_manifest["counts"],
+        architecture_baseline=architecture_baseline,
+        candidate_links_by_id={link["requirement_id"]: link for link in candidate_links["links"]},
+        requirements=_read_csv(BASELINE / "requirements.csv"),
+        clauses=_read_csv(BASELINE / "clauses.csv"),
+        needs=_read_csv(BASELINE / "needs.csv"),
+        vocabulary=_read_csv(BASELINE / "vocabulary.csv"),
+        trace=_read_csv(BASELINE / "trace.csv"),
+        capabilities=_read_csv(ARCH / "capabilities.csv"),
+        components=_read_csv(ARCH / "components.csv"),
+        interfaces=_read_csv(ARCH / "interfaces.csv"),
+        allocations=_read_csv(ARCH / "traceability/requirements-traceability.csv"),
+        views=[],
+        adrs=[],
+        risks=[],
+        technologies=[],
+        readiness=[],
+        freeze=[],
+        adr_meta={},
+    )
+    site.views = _load_views(site)
+    site.adrs, site.adr_meta = _load_adrs(site)
+    site.risks = _load_risks()
+    site.technologies = _load_technology()
+    site.readiness, site.freeze = _load_readiness()
+    site.merge_commit, site.merge_pr = _merge_facts()
+    _check(site)
+    return site
+
+
+def _check(site: Site) -> None:
+    decision = site.approval["decision"]
+    if decision.get("status") not in {"APPROVED", "PENDING"}:
+        raise ValueError("invalid requirements approval state")
+    if decision.get("acceptance_evidence") != "NOT RUN":
+        raise ValueError("acceptance evidence state changed; review the portal claims")
+    manifest_counts = {"requirements": "requirements", "clauses": "clauses", "needs": "needs",
+                       "activation_conditions": "activation", "scope_qualifiers": "qualifiers"}
+    counts = site.counts
+    if any(site.manifest["counts"][key] != counts[count] for key, count in manifest_counts.items()):
+        raise ValueError("the active catalog differs from the controlled manifest")
+    architecture_requirements = site.architecture_baseline["requirements_baseline"]
+    if (architecture_requirements["approval_decision"] != decision["status"]
+            or architecture_requirements["acceptance_evidence"] != decision["acceptance_evidence"]
+            or not architecture_requirements["version"]
+            or decision["baseline"] != f'requirements-v{architecture_requirements["version"]}'):
+        raise ValueError("architecture and requirements baseline status records differ")
+    owner = site.architecture_baseline.get("maintainer_approval")
+    if owner is not None:
+        if (owner.get("status") != "APPROVED"
+                or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_commit", ""))
+                or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_tree", ""))
+                or owner.get("requirements_manifest_sha256") != site.architecture_baseline["artifact_sha256"]["docs/requirements/5.0.0/manifest.json"]
+                or not owner.get("scope")
+                or owner.get("product_acceptance") != decision["acceptance_evidence"]):
+            raise ValueError("invalid or unbound maintainer decision")
+    if "-draft." not in site.architecture_baseline["architecture_baseline"]:
+        raise ValueError("architecture revision changed maturity; review the portal claims")
+    if {row["Scope"] for row in site.requirements} != set(SCOPES):
+        raise ValueError("the catalog and the portal scope labels differ")
+    if set(site.requirement_by_id) != set(site.allocation_by_id):
+        raise ValueError("architecture allocation does not cover the register exactly")
+    inventories = {
+        "view": [view.view_id for view in site.views],
+        "decision": [adr.adr_id for adr in site.adrs],
+        "risk": [risk.risk_id for risk in site.risks],
+    }
+    for kind, identities in inventories.items():
+        if not identities or len(set(identities)) != len(identities):
+            raise ValueError(f"{kind} register is empty or contains duplicate identities")
+    for view in site.views:
+        if not (ARCH / "views" / view.svg).exists():
+            raise ValueError(f"rendered view missing: {view.svg}")
+    for clause in site.clauses:
+        if clause["Parent_ID"] not in site.requirement_by_id:
+            raise ValueError(f"clause parent missing: {clause['Clause_ID']}")
+    for row in site.vocabulary:
+        if row["Kind"] not in {"activation", "qualifier"}:
+            raise ValueError(f"unknown vocabulary kind: {row['Kind']}")

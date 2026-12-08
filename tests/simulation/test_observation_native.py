@@ -1,0 +1,203 @@
+"""Compile the independent C implementation and compare exact host wire bytes."""
+import importlib.util
+from pathlib import Path
+import random
+import shutil
+import socket
+import subprocess
+import tempfile
+import unittest
+from engineering.simulation import typed_observation as wire
+from engineering.simulation import typed_cbor
+
+NATIVE = Path(__file__).resolve().parents[2] / "simulation" / "typed-observation-native"
+FIXTURE = dict(version=1, producer="ECU_A", epoch=1, generation=0, tick=0, value=-1, quality=2)
+try:
+    HAS_PROTO = importlib.util.find_spec("google.protobuf") is not None
+except ModuleNotFoundError:
+    HAS_PROTO = False
+
+
+@unittest.skipUnless(shutil.which("cc"), "C compiler unavailable")
+class NativeObservationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.directory.cleanup)
+        cls.peer = Path(cls.directory.name) / "peer"
+        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                        str(NATIVE / "observation.c"), str(NATIVE / "peer.c"), "-o", str(cls.peer)],
+                       check=True, capture_output=True, timeout=30)
+
+    def run_peer(self, binding, mode, payload=b""):
+        return subprocess.run([str(self.peer), binding, mode], input=payload, capture_output=True, timeout=2)
+
+    def assert_roundtrip(self, binding, value):
+        expected = wire.encode(value, binding)
+        result = self.run_peer(binding, "roundtrip", expected)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, expected)
+        self.assertEqual(wire.decode(result.stdout, binding), value)
+
+    def test_native_atomic_failure_and_fixture(self):
+        for binding in ("protobuf", "cbor", "json"):
+            with self.subTest(binding=binding):
+                self.assertEqual(self.run_peer(binding, "selftest").returncode, 0)
+        peer = self.run_peer("protobuf", "fixture")
+        self.assertEqual(peer.returncode, 0)
+        self.assertEqual(peer.stdout, bytes.fromhex("080112054543555f4118012000280030013802"))
+        peer = self.run_peer("cbor", "fixture")
+        self.assertEqual(peer.returncode, 0)
+        self.assertEqual(wire.decode(peer.stdout, "cbor"), FIXTURE)
+        self.assertEqual(peer.stdout, wire.encode(FIXTURE, "cbor"))
+        peer = self.run_peer("json", "fixture")
+        self.assertEqual(peer.returncode, 0)
+        self.assertEqual(peer.stdout, wire.encode(FIXTURE, "json"))
+
+    @staticmethod
+    def values():
+        yield FIXTURE
+        yield {**FIXTURE, "producer": "x"*32, "epoch": wire.U32, "generation": wire.U32,
+               "tick": wire.U32, "value": -2**31, "quality": 0}
+        yield {**FIXTURE, "value": 2**31-1, "quality": 1}
+        rng = random.Random(509)
+        for i in range(64):
+            yield dict(version=1, producer=f"ecu_{i}", epoch=rng.randint(1, wire.U32),
+                       generation=rng.randint(0, wire.U32), tick=rng.randint(0, wire.U32),
+                       value=rng.randint(-2**31, 2**31-1), quality=rng.randint(0, 2))
+
+    def test_cbor_cross_language(self):
+        for value in self.values():
+            self.assert_roundtrip("cbor", value)
+
+    def test_json_cross_language(self):
+        for value in self.values():
+            self.assert_roundtrip("json", value)
+
+    @unittest.skipUnless(HAS_PROTO, "protobuf runtime absent")
+    def test_protobuf_cross_language(self):
+        for value in self.values():
+            self.assert_roundtrip("protobuf", value)
+        peer = self.run_peer("protobuf", "fixture")
+        self.assertEqual(wire.decode(peer.stdout, "protobuf"), FIXTURE)
+
+    def test_native_wire_refusals(self):
+        proto = bytes.fromhex("080112054543555f4118012000280030013802")
+        cbor = wire.encode(FIXTURE, "cbor")
+        json_wire = wire.encode(FIXTURE, "json")
+        for binding, good, bad in (
+            ("protobuf", proto, (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
+                                 proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:])),
+            ("cbor", cbor, (b"\xbf"+cbor[1:]+b"\xff", b"\xb8\x07"+cbor[1:],
+                            typed_cbor.encode({**FIXTURE,"quality":3}), typed_cbor.encode({**FIXTURE,"value":2**31}),
+                            typed_cbor.encode({**FIXTURE,"producer":"bad!"}), typed_cbor.encode({**FIXTURE,"extra":1}))),
+            ("json", json_wire, (b" " + json_wire, json_wire.replace(b'"epoch":1', b'"epoch":01'),
+                                 json_wire.replace(b'"epoch":1', b'"epoch":4294967296'),
+                                 json_wire.replace(b'"value":-1', b'"value":-0'),
+                                 json_wire.replace(b'"value":-1', b'"value":-2147483649'),
+                                 json_wire.replace(b'"value":-1', b'"value":1.0'),
+                                 json_wire.replace(b'"quality":2', b'"quality":3'),
+                                 json_wire.replace(b'"version":1', b'"version":true'),
+                                 json_wire.replace(b'ECU_A', b'ECU!A'),
+                                 json_wire.replace(b'ECU_A', b'x'*33),
+                                 b'{"epoch":1,' + json_wire[1:])),
+        ):
+            for invalid in (*bad, b"", good[:-1], good+b"\x00", b"x"*513):
+                with self.subTest(binding=binding, invalid=invalid):
+                    result = self.run_peer(binding, "roundtrip", invalid)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, b"")
+            self.assertEqual(self.run_peer(binding, "roundtrip", good).stdout, good)
+
+    @unittest.skipUnless(shutil.which("c++"), "C++ compiler unavailable")
+    def test_cpp_caller_ownership(self):
+        root = Path(self.directory.name)
+        obj, binary, caller = root / "obs.o", root / "cpp", root / "caller.cpp"
+        caller.write_text('#include "observation.h"\nint main(){ zarc_observation v{}; '
+                          'v.version=1; v.epoch=1; v.producer_length=1; v.producer[0]=\'A\'; '
+                          'uint8_t b[512]{}; size_t n=0; zarc_observation d{}; '
+                          'return zarc_obs_encode(ZARC_OBS_CBOR,&v,b,sizeof b,&n) || '
+                          'zarc_obs_decode(ZARC_OBS_CBOR,b,n,&d) || d.epoch!=1; }\n', encoding="utf-8")
+        subprocess.run(["cc", "-std=c11", "-c", str(NATIVE / "observation.c"), "-o", str(obj)], check=True, timeout=30)
+        subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", str(NATIVE),
+                        str(caller), str(obj), "-o", str(binary)], check=True, timeout=30)
+        subprocess.run([str(binary)], check=True, timeout=2)
+
+    def test_native_process_receiver_integration(self):
+        from engineering.simulation.observation_receiver import Clock, Receiver, Route, receive_frame
+        for binding in ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json"):
+            with self.subTest(binding=binding):
+                receiver = Receiver([Route("a", "ECU_A", "device", binding, 10)])
+                receiver.open("a", 1, 1, Clock("device", "host", 1, 0, 0))
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    with subprocess.Popen([str(self.peer), binding, "framed-fixture"], stdout=tx, stderr=subprocess.PIPE) as process:
+                        tx.close()
+                        try:
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], -1)
+                            self.assertEqual(process.wait(timeout=2), 0)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()
+
+    def test_native_gap_recovery_and_restart(self):
+        """CON-009/012/015: actual host C frames, controlled receiver lifecycle."""
+        from engineering.simulation.observation_receiver import (
+            Clock, Receiver, ReceiverError, Route, receive_frame,
+        )
+        bindings = ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json")
+        for binding in bindings:
+            with self.subTest(binding=binding):
+                receiver = Receiver([Route("a", "ECU_A", "device", binding, 10)])
+                receiver.advance(3)
+                receiver.open("a", 1, 1, Clock("device", "host", 1, 0, 0))
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    with subprocess.Popen([str(self.peer), binding, "framed-sequence"],
+                                          stdout=tx, stderr=subprocess.PIPE) as process:
+                        tx.close()
+                        try:
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], -1)
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], 10)
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "SNAPSHOT_REQUIRED")
+                            self.assertIsNone(receiver.view("a")["value"])
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], 30)
+                            self.assertEqual(receiver.view("a")["generation"], 3)
+                            with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
+                                receive_frame(rx, receiver, "a", 1)
+                            self.assertEqual(receiver.view("a")["status"], "LINK_DOWN")
+                            self.assertIsNone(receiver.view("a")["value"])
+                            self.assertEqual(process.wait(timeout=2), 0)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()
+                receiver.open("a", 5, 2, Clock("device", "host", 2, 0, 0))
+                self.assertEqual(receiver.view("a")["status"], "SNAPSHOT_REQUIRED")
+                old = wire.encode({**FIXTURE, "quality": 1}, binding)
+                with self.assertRaisesRegex(ReceiverError, "SESSION"):
+                    receiver.receive("a", 1, "snapshot", old)
+                with self.assertRaisesRegex(ReceiverError, "PRODUCER_OR_EPOCH"):
+                    receiver.receive("a", 5, "snapshot", old)
+                self.assertIsNone(receiver.view("a")["value"])
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    with subprocess.Popen([str(self.peer), binding, "framed-restart"],
+                                          stdout=tx, stderr=subprocess.PIPE) as process:
+                        tx.close()
+                        try:
+                            self.assertEqual(receive_frame(rx, receiver, "a", 5), "ACCEPTED")
+                            view = receiver.view("a")
+                            self.assertEqual((view["session"], view["epoch"], view["generation"]),
+                                             (5, 2, 0))
+                            self.assertEqual(view["value"], 7)
+                            self.assertEqual(process.wait(timeout=2), 0)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()

@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: MIT
+"""Selected loopback SOME/IP UDP/SD fixture, not a complete AUTOSAR stack."""
+import select
+import socket
+import struct
+from time import monotonic
+
+SERVICE, INSTANCE, MAJOR, MINOR = 0x1234, 1, 1, 2
+METHOD, EVENT, GROUP = 1, 0x8001, 1
+MAX_PACKET, MAX_SUBS, TTL = 256, 8, 1
+HEADER = struct.Struct('!HHIHHBBBB')
+SD_ID = (0xffff, 0x8100)
+
+
+def packet(service, member, client, session, major, kind, payload=b'', code=0):
+    if len(payload) > MAX_PACKET - HEADER.size:
+        raise ValueError('payload too large')
+    return HEADER.pack(service, member, len(payload) + 8, client, session, 1,
+                       major, kind, code) + payload
+
+
+def parse(data):
+    if not HEADER.size <= len(data) <= MAX_PACKET:
+        raise ValueError('packet size')
+    service, member, length, client, session, protocol, major, kind, code = HEADER.unpack_from(data)
+    if length != len(data) - 8 or protocol != 1 or session == 0:
+        raise ValueError('invalid header')
+    return service, member, client, session, major, kind, code, data[HEADER.size:]
+
+
+def sd_entry(kind, ttl, last, endpoint=False, major=MAJOR, instance=INSTANCE):
+    if not 0 <= ttl <= 0xffffff:
+        raise ValueError('TTL')
+    return struct.pack('!BBBBHHB', kind, 0, 0, 0x10 if endpoint else 0,
+                       SERVICE, instance, major) + ttl.to_bytes(3, 'big') + struct.pack('!I', last)
+
+
+def sd_packet(session, entry, port=None):
+    option = b'' if port is None else struct.pack('!HBB4sBBH', 9, 4, 0,
+                                                  b'\x7f\x00\x00\x01', 0, 17, port)
+    payload = b'\xc0\x00\x00\x00' + struct.pack('!I', 16) + entry + struct.pack('!I', len(option)) + option
+    return packet(*SD_ID, 0, session, 1, 2, payload)
+
+
+def parse_sd(data):
+    service, member, client, session, major, kind, code, payload = parse(data)
+    if (service, member, client, major, kind, code) != (*SD_ID, 0, 1, 2, 0):
+        raise ValueError('not selected SD profile')
+    if len(payload) not in (28, 40) or payload[0] & 0x3f or payload[1:4] != b'\0' * 3:
+        raise ValueError('SD flags or size')
+    if payload[4:8] != b'\0\0\0\x10':
+        raise ValueError('one entry required')
+    entry = payload[8:24]
+    typ, idx1, idx2, count, svc, inst, ver = struct.unpack_from('!BBBBHHB', entry)
+    ttl, last = int.from_bytes(entry[9:12], 'big'), int.from_bytes(entry[12:16], 'big')
+    n = int.from_bytes(payload[24:28], 'big')
+    if n != len(payload) - 28 or idx1 or idx2 or count != (0x10 if n else 0):
+        raise ValueError('option reference')
+    port = None
+    if n:
+        length, opt, reserved, ip, reserved2, proto, port = struct.unpack('!HBB4sBBH', payload[28:])
+        if (length, opt, reserved, ip, reserved2, proto) != (9, 4, 0, b'\x7f\0\0\x01', 0, 17) or not port:
+            raise ValueError('unsupported endpoint option')
+    if svc != SERVICE or inst != INSTANCE or ver != MAJOR:
+        raise ValueError('service identity')
+    return session, typ, ttl, last, port
+
+
+def endpoint(ready, stop):
+    """Two real UDP sockets. One fixed service; finite local-only experiment."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sd, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as rpc:
+        for sock in (sd, rpc):
+            sock.bind(('127.0.0.1', 0))
+        ready.send((sd.getsockname()[1], rpc.getsockname()[1]))
+        ready.close()
+        subscriptions = {}
+        serial = 0
+        deadline = monotonic() + 30
+        def next_session():
+            nonlocal serial
+            serial = serial % 65535 + 1
+            return serial
+        while not stop.is_set() and monotonic() < deadline:
+            now = monotonic()
+            subscriptions = {k: v for k, v in subscriptions.items() if v > now}
+            readable, _, _ = select.select([sd, rpc], [], [], 0.05)
+            for sock in readable:
+                data, peer = sock.recvfrom(MAX_PACKET + 1)
+                if peer[0] != '127.0.0.1':
+                    continue
+                try:
+                    if sock is sd:
+                        _, typ, ttl, last, port = parse_sd(data)
+                        if typ == 0 and port is None and ttl and last in (MINOR, 0xffffffff):
+                            sd.sendto(sd_packet(next_session(), sd_entry(1, TTL, MINOR, True), rpc.getsockname()[1]), peer)
+                        elif typ == 6 and last == GROUP and port == peer[1]:
+                            granted = min(ttl, TTL)
+                            if not ttl:
+                                subscriptions.pop(peer, None)
+                                continue
+                            if peer in subscriptions or len(subscriptions) < MAX_SUBS:
+                                subscriptions[peer] = monotonic() + granted
+                            else:
+                                granted = 0
+                            sd.sendto(sd_packet(next_session(), sd_entry(7, granted, GROUP)), peer)
+                    else:
+                        svc, member, client, session, major, kind, code, payload = parse(data)
+                        if (svc, member, kind, code) != (SERVICE, METHOD, 0, 0):
+                            continue
+                        if major != MAJOR:
+                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81, code=8), peer)
+                        elif len(payload) != 4:
+                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x81, code=9), peer)
+                        else:
+                            rpc.sendto(packet(svc, member, client, session, MAJOR, 0x80, payload), peer)
+                            for target, expiry in list(subscriptions.items()):
+                                if expiry > monotonic():
+                                    rpc.sendto(packet(SERVICE, EVENT, 0, next_session(), MAJOR, 2, payload), target)
+                except ValueError:
+                    continue

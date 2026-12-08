@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "docs/requirements/5.0.0"
 TAG = "requirements-v5.0.0"
 
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "src"))
 
 from website.build import build as build_site  # noqa: E402
 

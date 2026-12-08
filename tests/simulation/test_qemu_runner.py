@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import sys
 import unittest
 from unittest.mock import patch
 from simulation.providers.qemu import run as runner
@@ -17,22 +16,21 @@ class QemuRunnerTests(unittest.TestCase):
         arm = runner.command("qemu", "app.elf")
         self.assertIn("lm3s6965evb", arm)
         rv = runner.command("qemu", "app.elf", "qemu_riscv32")
-        self.assertEqual(rv, ["qemu", "-cpu", "riscv32", "-machine", "virt", "-bios", "none",
+        self.assertEqual(rv, ["qemu", "-cpu", "rv32", "-machine", "virt", "-bios", "none",
                               "-m", "256", "-nographic", "-monitor", "none", "-serial", "stdio",
                               "-kernel", "app.elf"])
         with self.assertRaises(ValueError):
             runner.command("qemu", "app.elf", "unknown")
 
     def launch_fixture(self, directory, body):
-        binary = directory / "fixture"
-        binary.write_text(f"#!{sys.executable}\n" + body, encoding="utf-8")
-        binary.chmod(0o700)
+        binary = directory / "fixture.py"
+        binary.write_text(body, encoding="utf-8")
         return binary, directory / "app.elf", directory / "uart.txt"
 
     def test_valid_subprocess_capture(self):
         with TemporaryDirectory() as d:
             lines = LINES + ["ZARC-QEMU STACK UNUSED 256", "ZARC-QEMU DONE"]
-            args = self.launch_fixture(Path(d), f"print({chr(10).join(lines)!r}, flush=True)\n")
+            args = self.launch_fixture(Path(d), f"import sys\nassert sys.argv[1:3] == ['-cpu', 'rv32']\nprint({chr(10).join(lines)!r}, flush=True)\n")
             runner.run(*args, board="qemu_riscv32")
             self.assertEqual(args[-1].read_text().splitlines(), lines)
 
