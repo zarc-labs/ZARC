@@ -84,10 +84,7 @@ class AggregateVerificationTests(unittest.TestCase):
                 self.assertIn(name, EXPECTED)
                 source = (directory / filename).read_text(encoding="utf-8")
                 self.assertIn(f"name: {name}\n", source)
-                self.assertIn("\n  workflow_call:\n", source)
-                master = (directory / "zarc-ci.yml").read_text(encoding="utf-8")
-                self.assertTrue(f"uses: ./.github/workflows/{filename}" in master
-                                or f"# Source: .github/workflows/{filename}" in master)
+                self.assertIn("\n  push:\n    branches: [main]\n", source)
                 complete = self.runs()
                 run = next(r for r in complete if r["name"] == name)
                 remaining = [r for r in complete if r["name"] != name]

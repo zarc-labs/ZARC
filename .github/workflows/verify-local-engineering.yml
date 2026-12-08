@@ -1,10 +1,25 @@
 name: Verify local engineering workflow
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - "src/engineering/**"
+      - "interfaces/schemas/**"
+      - "tests/fixtures/**"
+      - "tests/**"
+      - "docs/design/**"
+      - "simulation/**"
+      - "docs/verification/**"
+      - ".github/workflows/verify-local-engineering.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-local-engineering-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   verify-h0:
     runs-on: ubuntu-24.04

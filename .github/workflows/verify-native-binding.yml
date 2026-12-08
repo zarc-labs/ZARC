@@ -1,11 +1,22 @@
 # SPDX-License-Identifier: MIT
 name: Verify native alpha CAN FD binding
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'tools/verify-dependency-source.sh'
+      - 'tools/install-native-host-tools.sh'
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-native-binding.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-native-binding-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   binding:
     runs-on: ubuntu-24.04

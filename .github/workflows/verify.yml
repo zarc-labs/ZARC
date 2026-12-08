@@ -1,10 +1,17 @@
 name: Verify 5.0.0 requirements
 on:
-  workflow_call:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   portable-host-candidate:
     strategy:

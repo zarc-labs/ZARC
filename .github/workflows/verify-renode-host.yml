@@ -1,11 +1,20 @@
 # SPDX-License-Identifier: MIT
 name: Verify Renode host evidence tooling
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'simulation/renode/**'
+      - '.github/workflows/verify-renode-host.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-renode-host-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   host:
     runs-on: ubuntu-24.04

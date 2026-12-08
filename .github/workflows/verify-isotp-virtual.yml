@@ -1,9 +1,23 @@
 # SPDX-License-Identifier: MIT
 name: Verify isolated native ISO-TP
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'src/engineering/simulation/communication_isotp.py'
+      - 'src/engineering/simulation/communication_socketcan.py'
+      - 'tests/simulation/test_communication_isotp.py'
+      - 'src/engineering/simulation/diagnostic_isotp.py'
+      - 'src/engineering/simulation/diagnostic_uds.py'
+      - 'tests/simulation/test_diagnostic_isotp.py'
+      - '.github/workflows/verify-isotp-virtual.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: zarc-verify-isotp-virtual-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   isotp-virtual:
     runs-on: ubuntu-24.04

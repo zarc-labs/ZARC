@@ -1,10 +1,15 @@
 name: Publish requirements portal
 on:
-  workflow_call:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-pages-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-24.04

@@ -1,9 +1,19 @@
 # SPDX-License-Identifier: MIT
 name: Verify isolated native CAN XL
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'src/engineering/simulation/communication_canxl.py'
+      - 'tests/simulation/test_communication_canxl.py'
+      - '.github/workflows/verify-canxl-virtual.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: zarc-verify-canxl-virtual-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   canxl-virtual:
     runs-on: ubuntu-24.04

@@ -1,11 +1,23 @@
 # SPDX-License-Identifier: MIT
 name: Verify architecture clause review inventory
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - '.github/workflows/verify.yml'
+      - 'docs/architecture/5.0.0/**'
+      - 'docs/requirements/5.0.0/**'
+      - 'tools/verify_clause_review.py'
+      - '.github/workflows/verify-clause-review.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-clause-review-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   clause-review:
     runs-on: ubuntu-24.04

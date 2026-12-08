@@ -1,10 +1,22 @@
 name: Verify requirement semantic review
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - '.github/workflows/verify.yml'
+      - 'docs/architecture/5.0.0/**'
+      - 'docs/requirements/5.0.0/**'
+      - 'tools/verify_requirement_review.py'
+      - '.github/workflows/verify-requirement-review.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-requirement-review-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   requirement-review:
     runs-on: ubuntu-latest

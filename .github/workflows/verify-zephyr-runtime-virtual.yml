@@ -1,9 +1,20 @@
 # SPDX-License-Identifier: MIT
 name: Verify virtual Zephyr runtime
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'tools/verify-dependency-source.sh'
+      - 'tools/install-native-host-tools.sh'
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-zephyr-runtime-virtual.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: zarc-verify-zephyr-runtime-virtual-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   native-sim:
     runs-on: ubuntu-24.04

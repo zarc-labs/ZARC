@@ -1,9 +1,19 @@
 # SPDX-License-Identifier: MIT
 name: Verify isolated native FlexRay SIL Kit event path
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'src/runtime/core/bindings/flexray/**'
+      - 'simulation/providers/flexray/**'
+      - '.github/workflows/verify-flexray-silkit.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: zarc-verify-flexray-silkit-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   flexray-silkit:
     runs-on: ubuntu-24.04

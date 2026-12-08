@@ -1,11 +1,28 @@
 # SPDX-License-Identifier: MIT
 name: Verify portable simulator checks
 on:
+  pull_request:
+    paths:
+      - 'tools/install-native-host-tools.sh'
+      - 'tools/verify-dependency-source.sh'
+      - 'simulation/providers/**'
+      - 'simulation/vehicle/firmware/**'
+      - 'src/engineering/simulation/vss.py'
+      - 'src/engineering/simulation/vss_release_pair.py'
+      - 'tests/simulation/test_vss_release_pair.py'
+      - 'src/engineering/simulation/cross_provider.py'
+      - '.github/workflows/verify-simulator-readiness.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
   workflow_call:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-simulator-readiness-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   qemu:
     runs-on: ubuntu-24.04

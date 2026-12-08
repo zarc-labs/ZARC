@@ -1,6 +1,19 @@
 # SPDX-License-Identifier: MIT
 name: Virtual lab campaign
 on:
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: Select the virtual verification scope
+        required: true
+        type: choice
+        default: smoke
+        options:
+          - smoke
+          - vehicle
+          - peripherals
+          - ecosystem
+          - full
   workflow_call:
     inputs:
       campaign:

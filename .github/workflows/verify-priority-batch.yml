@@ -1,11 +1,29 @@
 # SPDX-License-Identifier: MIT
 name: Verify priority host and virtual regressions
 on:
-  workflow_call:
+  pull_request:
+    paths:
+      - 'simulation/typed-observation-native/**'
+      - 'src/engineering/**'
+      - 'src/runtime/core/**'
+      - 'tests/simulation/**'
+      - 'tests/local_exchange/**'
+      - 'tests/engineering_services/**'
+      - 'tests/test_*'
+      - 'docs/design/engineering-services/**'
+      - 'tools/run_priority_verification.py'
+      - 'tools/assess_implementation.py'
+      - '.github/workflows/verify-priority-batch.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+concurrency:
+  group: zarc-verify-priority-batch-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   host:
     runs-on: ubuntu-24.04
@@ -13,6 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Provision selected pinned peer
         run: |
@@ -59,6 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Generate exact-revision discovery and unsigned review inputs
