@@ -22,7 +22,9 @@ class CommunicationBoundaryTests(unittest.TestCase):
         for size in (ipc.HEADER.size, ipc.HEADER.size + ipc.MAX_BYTES + 1):
             memory = SharedMemory(create=True, size=size)
             try:
-                with self.assertRaisesRegex(ValueError, 'memory size'):
+                # Windows rounds small mappings up to allocation granularity,
+                # so the header, rather than the mapped size, rejects an empty block.
+                with self.assertRaisesRegex(ValueError, r'shared memory (size|header)'):
                     ipc.read_snapshot(memory.name)
             finally:
                 memory.close()
@@ -33,7 +35,10 @@ class CommunicationBoundaryTests(unittest.TestCase):
                 try:
                     _, length, digest = ipc.HEADER.unpack(bytes(memory.buf[:ipc.HEADER.size]))
                     memory.buf[:ipc.HEADER.size] = ipc.HEADER.pack(magic, length + delta, digest)
-                    with self.assertRaisesRegex(ValueError, 'memory header'):
+                    # A rounded Windows mapping can expose the extra byte as
+                    # padding; the digest then detects the inconsistent length.
+                    reason = r'memory header|digest mismatch' if delta else 'memory header'
+                    with self.assertRaisesRegex(ValueError, reason):
                         ipc.read_snapshot(name)
                 finally:
                     memory.close()
