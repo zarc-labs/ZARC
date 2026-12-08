@@ -54,7 +54,9 @@ def verify_capture(trace, uart):
 
 
 def bounded_read(path):
-    with Path(path).open("rb") as source:
+    path = Path(path)
+    require(not path.is_symlink() and path.is_file(), "invalid capture path")
+    with path.open("rb") as source:
         raw = source.read(MAX_CAPTURE+1)
     require(len(raw) <= MAX_CAPTURE, "oversized capture")
     return raw
@@ -65,6 +67,7 @@ def verify_files(trace, uart, elf, source_commit):
             "invalid source identity")
     trace_raw, uart_raw = bounded_read(trace), bounded_read(uart)
     elf = Path(elf)
+    require(not elf.is_symlink() and elf.is_file(), "invalid ELF path")
     with elf.open("rb") as handle:
         require(handle.read(4) == b"\x7fELF", "firmware is not an ELF file")
     findings = verify_capture(trace_raw.decode("utf-8"), uart_raw.decode("utf-8"))
