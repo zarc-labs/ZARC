@@ -24,8 +24,13 @@ def export():
             raise ValueError("duplicate installed distribution: " + key)
         seen.add(key)
         purl = "pkg:pypi/" + quote(key, safe="-") + "@" + quote(dist.version, safe="")
+        properties = [{"name": "zarc:requires-dist", "value": requirement}
+                      for requirement in sorted(dist.requires or [])]
+        license_expression = dist.metadata.get("License-Expression")
+        if license_expression:
+            properties.append({"name": "zarc:declared-license-expression", "value": license_expression})
         components.append({"type": "library", "name": name, "version": dist.version,
-                           "purl": purl, "bom-ref": purl})
+                           "purl": purl, "bom-ref": purl, "properties": properties})
     return {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
             "metadata": {"properties": [{"name": "zarc:scope", "value": "installed Python only"},
                                         {"name": "zarc:closure", "value": "partial; dependency edges unresolved"}]},
