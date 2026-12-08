@@ -31,10 +31,32 @@ def export():
             properties.append({"name": "zarc:declared-license-expression", "value": license_expression})
         components.append({"type": "library", "name": name, "version": dist.version,
                            "purl": purl, "bom-ref": purl, "properties": properties})
+    # Resolve unconditional installed names without adding a parser dependency.
+    # Conditional markers, selected extras and version constraints need a
+    # resolver-aware review against pip reports; never represent them as absent.
+    by_name = {re.sub(r"[-_.]+", "-", row["name"]).lower(): row["bom-ref"] for row in components}
+    edges = []
+    unresolved = []
+    for row in sorted(components, key=lambda item: item["bom-ref"]):
+        targets = set()
+        for prop in row["properties"]:
+            if prop["name"] != "zarc:requires-dist":
+                continue
+            requirement = prop["value"]
+            match = re.match(r"^\s*([A-Za-z0-9._-]+)", requirement)
+            name = re.sub(r"[-_.]+", "-", match.group(1)).lower() if match else ""
+            if ";" in requirement or "[" in requirement or "@" in requirement or name not in by_name:
+                unresolved.append(row["name"] + ": " + requirement)
+            else:
+                targets.add(by_name[name])
+        edges.append({"ref": row["bom-ref"], "dependsOn": sorted(targets)})
+    properties = [{"name": "zarc:scope", "value": "installed Python only"},
+                  {"name": "zarc:closure", "value": "partial; unconditional name edges, conditional and version resolution require pip evidence"}]
+    properties.extend({"name": "zarc:unresolved-requirement", "value": value} for value in sorted(unresolved))
     return {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
-            "metadata": {"properties": [{"name": "zarc:scope", "value": "installed Python only"},
-                                        {"name": "zarc:closure", "value": "partial; dependency edges unresolved"}]},
-            "components": sorted(components, key=lambda x: x["purl"])}
+            "metadata": {"properties": properties},
+            "components": sorted(components, key=lambda x: x["purl"]),
+            "dependencies": edges}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
