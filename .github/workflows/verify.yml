@@ -10,6 +10,44 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  portable-host-candidate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            separator: ";"
+          - os: macos-15
+            separator: ":"
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src${{ matrix.separator }}${{ github.workspace }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12.8"
+      - name: Record portable host and run scoped engineering checks
+        shell: bash
+        run: |
+          python -c "import pathlib,platform,sys,json; p=pathlib.Path('build/portable-host'); p.mkdir(parents=True,exist_ok=True); (p/'environment.json').write_text(json.dumps({'os':platform.platform(),'machine':platform.machine(),'python':sys.version,'scope':'candidate portable host; native qualification not run'}),encoding='utf-8')"
+          git rev-parse HEAD > build/portable-host/commit.txt
+          python -m pip inspect > build/portable-host/python-environment.json
+          python -m compileall -q src
+          python -m unittest discover -s tests -p test_dependency_review.py -v
+          python tools/build_requirements_site.py --output build/requirements-site
+          python tools/verify_site.py build/requirements-site
+          python -c "import pathlib,hashlib,json; p=pathlib.Path('build/requirements-site'); data={f.relative_to(p).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(p.rglob('*')) if f.is_file()}; pathlib.Path('build/portable-host/portal-hashes.json').write_text(json.dumps(data,sort_keys=True),encoding='utf-8')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: portable-host-${{ matrix.os }}
+          path: build/portable-host/
+          if-no-files-found: error
   source-quality:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -21,8 +59,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/source-quality-tools
-          sudo apt-get update
-          sudo apt-get install -y cppcheck shellcheck python3-pyflakes
+          # Use the same candidate Ubuntu archive snapshot as the Poppler lock.
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z update
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z install -y cppcheck shellcheck python3-pyflakes
+          bash tools/record-host-packages.sh build/source-quality-tools/host-packages
           npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
           cp "$RUNNER_TEMP/zarc-quality/package-lock.json" build/source-quality-tools/
           echo "$RUNNER_TEMP/zarc-quality/node_modules/.bin" >> "$GITHUB_PATH"
@@ -61,6 +101,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/aosp-vhal-evidence
           git clone --depth 1 --branch android-14.0.0_r11 --no-tags https://android.googlesource.com/platform/hardware/interfaces "$RUNNER_TEMP/aosp-vhal"
+          bash tools/verify-dependency-source.sh "$RUNNER_TEMP/aosp-vhal" 80069712ff96bc50b54ed1b70d947f9071d5d43b
           python3 -m unittest -v tests.platform.test_vhal_release tests.platform.test_vhal_power tests.platform.test_vhal_backend
           python3 -m tools.verify_vhal_release "$RUNNER_TEMP/aosp-vhal" | tee build/aosp-vhal-evidence/source-report.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -82,11 +123,38 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.8"
+      - name: Verify hash-locked package build in separate environment
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/zarc-build-venv"
+          build_python="$RUNNER_TEMP/zarc-build-venv/bin/python"
+          "$build_python" -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/build-requirements.txt
+          mkdir -p build/coverage/build-wheel
+          "$build_python" -m pip wheel --no-index --no-build-isolation --no-deps --wheel-dir build/coverage/build-wheel .
+          "$build_python" -m pip install --no-index --no-deps build/coverage/build-wheel/*.whl
+          "$build_python" -m pip check
+          sha256sum build/coverage/build-wheel/*.whl > build/coverage/build-wheel.sha256
       - name: Verify tracked Python, JavaScript and shell syntax
         run: python -m tools.verify_source_syntax --output build/coverage/source-syntax.json
       - name: Install pinned development coverage tool
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r tools/verification-requirements.txt
+      - name: Resolve and replay candidate platform and CPU wheel locks
+        run: |
+          set -euo pipefail
+          mkdir -p build/coverage/dependency-locks
+          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple -r tools/platform-verification-requirements.txt --report build/coverage/dependency-locks/platform.json
+          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu' --report build/coverage/dependency-locks/cpu.json
+          for profile in platform cpu; do
+            python -m tools.lock_python_report "build/coverage/dependency-locks/$profile.json" --out "build/coverage/dependency-locks/$profile.txt"
+            index=https://pypi.org/simple
+            if [[ "$profile" = cpu ]]; then index=https://download.pytorch.org/whl/cpu; fi
+            python -m venv "$RUNNER_TEMP/zarc-lock-$profile"
+            peer="$RUNNER_TEMP/zarc-lock-$profile/bin/python"
+            "$peer" -m pip --isolated install --index-url "$index" --only-binary=:all: --require-hashes -r "build/coverage/dependency-locks/$profile.txt"
+            "$peer" -m pip check
+            "$peer" -m pip inspect > "build/coverage/dependency-locks/$profile-inspect.json"
+          done
       - name: Provision selected real Python verification peers
         run: |
           set -euo pipefail
@@ -97,6 +165,10 @@ jobs:
           python -m pip --isolated install --index-url https://pypi.org/simple --disable-pip-version-check --only-binary=:all: -r tools/platform-verification-requirements.txt --report build/coverage/platform-install.json
           python -m pip --isolated install --index-url https://download.pytorch.org/whl/cpu --disable-pip-version-check --only-binary=:all: 'torch==2.10.0+cpu' --report build/coverage/torch-install.json
           python -m pip check
+          python -m pip inspect > build/coverage/pip-inspect.json
+          python -m tools.export_python_sbom --out build/coverage/python-sbom.cdx.json
+          dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' > build/coverage/host-package-inventory.tsv
+          python -m tools.check_python_advisories --out build/coverage/python-advisories.json
           python - <<'PY'
           from importlib.metadata import version
           import torch
@@ -127,6 +199,7 @@ jobs:
             browser=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
             "$browser" --version
           } > build/coverage/tool-versions.txt 2>&1
+          python -m tools.report_python_import_usage src tests tools --out build/coverage/python-import-usage.json
           python -m coverage run --data-file=build/coverage/.coverage -m engineering.pipeline.record_unit_execution --output build/coverage/test-execution.json
           python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python - <<'PY'
@@ -154,6 +227,8 @@ jobs:
           git rev-parse HEAD > build/coverage/commit.txt
           python -m engineering.pipeline.generate_implementation_register --execution build/coverage/test-execution.json --out build/coverage/implementation-register
           python -m tools.source_discovery_inventory --out build/coverage/source-discovery-inventory.json
+          python -m tools.report_python_dependency_cycles --out build/coverage/python-dependency-cycles.json
+          python -m tools.report_native_dependency_cycles --out build/coverage/native-dependency-cycles.json
           python -m engineering.pipeline.reconcile_completion --execution build/coverage/test-execution.json --out build/coverage/completion-inventory.json
           python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
           python -m tools.reconcile_h0 --execution build/coverage/test-execution.json --out build/coverage/h0-reconciliation.json

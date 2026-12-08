@@ -41,6 +41,31 @@ def coding_findings(raw, suffix):
     return findings
 
 
+def cleanup_findings(name):
+    """Report unambiguously local or generated files in the tracked tree."""
+    parts = name.split("/")
+    filename = parts[-1]
+    findings = []
+    if parts[0] == "build" or name.startswith("website/local-assets/"):
+        findings.append("generated or local output")
+    if any(part in {"__pycache__", ".venv", ".pytest_cache", "htmlcov"}
+           or part.endswith(".egg-info") for part in parts[:-1]):
+        findings.append("local Python or coverage output")
+    if (filename.endswith((".pyc", ".pyo", ".swp", ".swo", "~"))
+            or filename in {".DS_Store", "Thumbs.db", ".coverage"}
+            or filename.startswith(".coverage.")):
+        findings.append("local temporary or cache file")
+    return findings
+
+
+def identical_blob_groups(files):
+    """Identical bytes warrant review, not automatic deletion."""
+    groups = {}
+    for row in files:
+        groups.setdefault(row["blob"], []).append(row["path"])
+    return [sorted(paths) for _, paths in sorted(groups.items()) if len(paths) > 1]
+
+
 def inventory(root):
     revision = identity(root)
     files = []
@@ -68,7 +93,7 @@ def inventory(root):
         files.append({"path": name, "blob": blob, "lines": lines, "native": suffix in NATIVE,
                       "coding": "EXTERNAL" if name in VENDOR else
                       ("FAIL" if findings else "PASS") if suffix in CODE else "NOT APPLICABLE",
-                      "coding_findings": findings})
+                      "coding_findings": findings, "cleanup_findings": cleanup_findings(name)})
     if not files or identity(root) != revision:
         raise ValueError("empty or changed inventory")
     return revision, files
@@ -192,10 +217,12 @@ def main():
     if identity(root) != revision:
         raise ValueError("checkout changed during analysis")
     coding_pass = all(row["coding"] != "FAIL" for row in files)
+    cleanup_pass = all(not row["cleanup_findings"] for row in files)
     static_pass = (any(row["status"] == "PASS" for row in static.values())
                    and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values()))
     report = {"schema": "zarc.source-quality/1", "source_commit": revision, "files": files,
-              "review": review, "coding_pass": coding_pass, "static_analysis": static,
+              "review": review, "coding_pass": coding_pass, "cleanup_pass": cleanup_pass,
+              "identical_blob_groups": identical_blob_groups(files), "static_analysis": static,
               "screening_pass": static_pass, "acceptance": "NOT RUN",
               "limitations": ["Attestations are not authenticated or independently approved.",
                               "Native headers need build-context analysis; Cppcheck uses a generic configuration.",
@@ -205,8 +232,10 @@ def main():
         json.dump(report, handle, indent=2, sort_keys=True)
         handle.write("\n")
     complete = all(row["attestations_complete"] for row in review.values())
-    print(f"Coding checks: {coding_pass}; static screening: {static_pass}; attestations: {complete}")
-    return int(not coding_pass or (args.analyze and not static_pass) or (args.require_attestations and not complete))
+    print(f"Coding checks: {coding_pass}; cleanup checks: {cleanup_pass}; "
+          f"static screening: {static_pass}; attestations: {complete}")
+    return int(not coding_pass or not cleanup_pass or (args.analyze and not static_pass)
+               or (args.require_attestations and not complete))
 
 
 if __name__ == "__main__":

@@ -82,16 +82,31 @@ def unresolved_workflows(result):
 
 
 def fetch_runs(repo, commit, token):
-    params = urlencode({"head_sha": commit, "event": "push", "branch": "main", "per_page": 100})
+    params = urlencode({"head_sha": commit, "event": "push", "branch": "main",
+                        "per_page": 100, "page": 1})
     request = Request(f"https://api.github.com/repos/{repo}/actions/runs?{params}",
                       headers={"Authorization": f"Bearer {token}",
                                "Accept": "application/vnd.github+json",
                                "X-GitHub-Api-Version": "2022-11-28"})
-    with urlopen(request, timeout=30) as response:
-        result = json.load(response)
-    if result["total_count"] > 100:
-        raise ValueError("unexpected workflow inventory; pagination required")
-    return result["workflow_runs"]
+    response = urlopen(request, timeout=30)
+    result = json.load(response)
+    runs = list(result["workflow_runs"])
+    total = result["total_count"]
+    page = 2
+    while len(runs) < total:
+        if page > 100:
+            raise ValueError("workflow inventory exceeds bounded pagination")
+        page_request = Request(request.full_url + "&page=" + str(page),
+                               headers=dict(request.header_items()))
+        response = urlopen(page_request, timeout=30)
+        next_page = json.load(response)["workflow_runs"]
+        if not next_page:
+            raise ValueError("incomplete workflow inventory")
+        runs.extend(next_page)
+        page += 1
+    if len(runs) != total or len({run["id"] for run in runs}) != total:
+        raise ValueError("workflow inventory changed during pagination")
+    return runs
 
 
 def main():

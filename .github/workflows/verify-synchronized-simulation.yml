@@ -3,6 +3,8 @@ name: Verify isolated Renode SIL Kit clock bridge
 on:
   pull_request:
     paths:
+      - 'tools/verify-dependency-source.sh'
+      - 'tools/install-native-host-tools.sh'
       - 'simulation/providers/lockstep/**'
       - 'simulation/providers/runtime-lockstep/**'
       - 'simulation/providers/runtime-qemu/**'
@@ -45,8 +47,7 @@ jobs:
           python3 -B -m unittest discover -s tests/simulation -p 'test_synchronized*.py' -v
       - name: Install build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ clang lld libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          bash tools/install-native-host-tools.sh synchronized
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
       - name: Provision pinned Zephyr and Renode
@@ -55,6 +56,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
@@ -79,6 +81,7 @@ jobs:
           sha256sum build/lockstep-data-firmware/zephyr/zephyr.elf > build/lockstep-evidence/data-elf.sha256
           sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
           git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
+          bash tools/verify-dependency-source.sh "$RUNNER_TEMP/renode-src" e91f8232b77f0b73d8f0804da6d2b231be4af046
           test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
           mkdir -p "$RUNNER_TEMP/lockstep-silkit"
           curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/lockstep-silkit/archive.zip"

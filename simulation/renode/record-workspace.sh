@@ -12,4 +12,9 @@ while IFS='|' read -r name path revision; do
     printf '%s\t%s\tUNCLONED\n' "$name" "$revision"
   fi
 done < "$out/west-projects.txt" > "$out/west-checkouts.tsv"
-test "$(git -C zephyr rev-parse HEAD)" = "$(git -C zephyr rev-parse 'v4.2.0^{commit}')"
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+bash "$script_dir/../../tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+python "$repo_root/tools/export_native_workspace_sbom.py" --checkouts "$out/west-checkouts.tsv" --out "$out/native-workspace-sbom.cdx.json"
+python "$repo_root/tools/export_python_sbom.py" --out "$out/python-environment-sbom.cdx.json"
+python -m pip inspect > "$out/pip-inspect.json"

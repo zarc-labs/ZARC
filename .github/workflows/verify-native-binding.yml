@@ -3,6 +3,8 @@ name: Verify native alpha CAN FD binding
 on:
   pull_request:
     paths:
+      - 'tools/verify-dependency-source.sh'
+      - 'tools/install-native-host-tools.sh'
       - 'src/runtime/core/**'
       - '.github/workflows/verify-native-binding.yml'
   push:
@@ -24,8 +26,7 @@ jobs:
         run: python3 -m unittest discover -s src/runtime/core/bindings/canfd -p test_verify_metrics.py -v
       - name: Install build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          bash tools/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
       - name: Provision pinned Zephyr and Renode
@@ -34,6 +35,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
+          bash tools/verify-dependency-source.sh zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr

@@ -15,3 +15,5 @@ Snapshot of main 00476201981d095080c562a1be27e8d463a020fe, reconciled during PR 
 The newer main candidate mappings, assessment records, historical reconciliation and trace regression remain authoritative. The PR's gap documents are retained as planning inputs rather than implementation or test evidence. The original PR's zero-stale and 100% implementation claims were not supported by its row-level records; no acceptance or assessment freshness has been promoted. Test counts from the original PR are not independently validated and are omitted from this status summary.
 
 See the [gap analysis](unmapped-obligations-gap-analysis.json) and [closure plan](unmapped-obligations-closure-plan.md). Further software work and external evidence must be decided per obligation.
+
+The historical assessment reconciliation remains unchanged until its rows, pins and summaries can be re-evaluated consistently. Exact-revision CI, independent review and physical qualification require separately recorded evidence.

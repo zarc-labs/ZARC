@@ -3,6 +3,8 @@ name: Verify virtual Zephyr runtime
 on:
   pull_request:
     paths:
+      - 'tools/verify-dependency-source.sh'
+      - 'tools/install-native-host-tools.sh'
       - 'src/runtime/core/**'
       - '.github/workflows/verify-zephyr-runtime-virtual.yml'
   push:
@@ -21,13 +23,13 @@ jobs:
       - name: Provision pinned native build
         run: |
           set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build gperf device-tree-compiler python3-venv gcc g++ gcc-multilib g++-multilib make file
+          bash tools/install-native-host-tools.sh virtual-runtime
           python3 -m venv "$RUNNER_TEMP/zephyr-venv"
           source "$RUNNER_TEMP/zephyr-venv/bin/activate"
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
+          bash tools/verify-dependency-source.sh zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/virtual-runtime-evidence"
