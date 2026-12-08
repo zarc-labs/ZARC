@@ -1,0 +1,5 @@
+# Multistage integration candidate — ZARC-ENG-025
+
+Scope: a bounded synthetic laboratory fixture with distinct stages, component identities and stage owners. Each stage has its own update responsibility. Observations must match the ordered plan and predecessor component digest. Missing or incompatible declarations, absent authorization references, wrong approval holder and unexpected stages produce HOLD. Malformed or duplicate records are refused. The supplied compatibility declaration and authorization reference are not authenticated; a complete fixture is only READY_FOR_EXTERNAL_REVIEW. The external vehicle approval holder retains final authority. No deployment, real retrofit approval or product acceptance is inferred.
+
+Verification: tests/platform/test_stage_integration.py exercises five positive and negative cases. Isolated host execution passed five tests on the exact candidate source and test blobs; integrated exact-revision execution, real authorization evidence and independent review remain open.

@@ -8,7 +8,7 @@ from engineering.pipeline.generate_implementation_register import ROOT, make, ma
 
 
 class ImplementationTraceTests(unittest.TestCase):
-    def test_trace_distinguishes_test_case_links_and_candidate_references(self):
+    def test_trace_distinguishes_test_case_links_and_unassessed_clauses(self):
         trace = make_test_trace(make(ROOT))
         self.assertEqual(len(trace["rows"]), 426)
         self.assertEqual(sum(trace["summary"].values()), 426)
@@ -16,7 +16,7 @@ class ImplementationTraceTests(unittest.TestCase):
         self.assertEqual(planner["trace_state"], "CASE_LINKED")
         self.assertIn("tests.engineering_services.test_services.CompositionTests.test_change_plan_keeps_mandatory_tests",
                       planner["unit_test_ids"])
-        clause = next(row for row in trace["rows"] if row["trace_state"] == "CANDIDATE_REFERENCE" and row["parent_id"])
+        clause = next(row for row in trace["rows"] if row["trace_state"] == "NOT ASSESSED" and row["parent_id"])
         self.assertEqual(clause["unit_test_ids"], [])
         self.assertTrue(all(row["acceptance"] == "NOT RUN" for row in trace["rows"]))
 

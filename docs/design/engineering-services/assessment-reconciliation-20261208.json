@@ -19,9 +19,9 @@
     "prior_scoped_review_reconciled": 11,
     "new_scoped_review": 5,
     "unchanged_records": 97,
-    "still_stale": 0,
-    "still_unmapped": 0,
-    "original_299_stale_registry_still_unresolved": 0,
+    "still_stale": 117,
+    "still_unmapped": 103,
+    "original_299_stale_registry_still_unresolved": 78,
     "all_file_pins_current": 309,
     "controlled_or_allocation_mismatch": 0
   },

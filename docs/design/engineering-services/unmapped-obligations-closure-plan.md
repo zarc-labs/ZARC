@@ -1,26 +1,21 @@
 # Unmapped Obligations Closure Plan
 
-## Status
-- **Total unmapped obligations**: 103
-- **Main requirements**: 91
-- **Sub-requirements**: 12
-- **Evidence status**: NOT RUN
-- **Product acceptance**: NOT RECORDED
+Planning snapshot based on main 00476201981d095080c562a1be27e8d463a020fe and candidate register 6c0c2c8a835dddcdd8629329b418b0b2b816c58a.
 
-## Scope Breakdown
+- Controlled inventory: 426 obligations (380 requirements and 46 clauses).
+- Explicit candidate mappings: 347; 79 remain unmapped.
+- Product acceptance: NOT RUN. Candidate mappings are not completed verification.
 
-| Scope | Count | Type | External Dependency |
-|-------|-------|------|---------------------|
-| P (Physical) | 56 | Hardware implementation | Physical MCU, sensors, actuators, electrical interfaces |
-| PORT (Porting) | 16 | Supplier integration | Supplier pilot, integration environment, certification |
-| D (Documentation) | 18 | Documentation deliverables | Review and approval process |
-| LAB (Lab) | 6 | Lab setup | Physical instrumentation, calibration, measurement equipment |
-| R (Standardization) | 6 | External submission | Standards body engagement, conformance testing |
-| H1 (Hardware validation) | 1 | Physical validation | Hardware test fixture, execution environment |
+The companion gap analysis identifies the currently unmapped obligations, including clauses. For each, inspect the complete controlled requirement and acceptance criteria, identify feasible software and documentation work, and distinguish actual hardware, supplier, review, or external approval dependencies. Do not treat this plan as a source implementation or executable test.
 
-## Closure Strategy
-
-These 103 obligations cannot be closed through software implementation alone. They require:
+| Scope | Unmapped |
+| --- | ---: |
+| D | 12 |
+| H1 | 1 |
+| LAB | 4 |
+| P | 43 |
+| PORT | 13 |
+| R | 6 |
 
 ### Physical Hardware (P scope - 56 requirements)
 - **Action needed**: Procure target hardware platforms
@@ -58,25 +53,11 @@ These 103 obligations cannot be closed through software implementation alone. Th
 - **Blocked by**: Hardware availability, test fixture
 - **Candidate approach**: Define validation procedure; prepare test cases
 
-## Immediate Actions
 
-1. **Document all 103 obligations** with clear evidence requirements
-2. **Create candidate simulation models** for P scope where virtual validation is possible
-3. **Prepare supplier-facing documentation** for PORT scope
-4. **Draft documentation deliverables** for D scope
-5. **Define lab procedures** for LAB scope
-6. **Prepare submission packages** for R scope
-7. **Record all gaps** in implementation register with honest status
+## Next steps
 
-## Verification
-
-All workspace checks pass:
-- ✓ Requirements traceability: 380/380 (100%)
-- ✓ Clause traceability: 46/46 (100%)
-- ✓ Architecture consistency: PASS
-- ✓ Terminology compliance: PASS
-- ✓ Implementation register generation: PASS
-
-## Limitations
-
-This closure plan documents what is needed but does not fabricate evidence. Product acceptance remains NOT RUN. Formal requirements signing, independent review, and physical validation are outstanding.
+1. Review each gap against its exact acceptance criteria and applicable design allocation.
+2. Implement and test feasible candidate behavior; link only genuine sources and tests.
+3. Record external evidence obligations and owners separately.
+4. Reconcile stale assessments against exact file blobs and allocation; do not clear stale flags without review.
+5. Run exact-revision CI and retain independent review and physical qualification gates.
