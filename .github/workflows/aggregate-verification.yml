@@ -23,6 +23,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/aggregate_verification.py --out build/verification-summary.json
+      - name: Validate exact-main evidence before success
+        run: python -m tools.verify_exact_main_summary build/verification-summary.json --commit "$GITHUB_SHA"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
