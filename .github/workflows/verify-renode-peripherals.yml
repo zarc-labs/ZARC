@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'simulation/renode/**'
+      - 'tests/simulation/test_replay.py'
+      - 'tests/simulation/test_twin.py'
       - '.github/workflows/verify-renode-peripherals.yml'
   push:
     branches: [main]
