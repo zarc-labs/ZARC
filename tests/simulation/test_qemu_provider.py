@@ -14,10 +14,14 @@ from engineering.simulation import qemu_provider as q
 class QemuProviderTests(unittest.TestCase):
     def test_fixed_plan(self):
         build, launch, elf = q.build_plan(Path("source"), Path("out"), "west", "qemu")
+        fixture = str(Path("source") / q.FIXTURE)
+        build_dir = str(Path("out") / "build")
+        elf_path = str(elf)
+        capture_path = str(Path("out") / "uart.txt")
         self.assertEqual(build, ["west", "build", "-p", "always", "-b", "qemu_cortex_m3",
-                                 "source/simulation/providers/qemu", "-d", "out/build"])
-        self.assertEqual(launch[1:], ["source/simulation/providers/qemu/run.py", "qemu",
-                                      str(elf), "out/uart.txt"])
+                                 fixture, "-d", build_dir])
+        self.assertEqual(launch[1:], [str(Path(fixture) / "run.py"), "qemu",
+                                      elf_path, capture_path])
 
     def test_invalid_revision_and_output(self):
         with TemporaryDirectory() as d:

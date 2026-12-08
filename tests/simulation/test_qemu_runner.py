@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import sys
 import unittest
 from unittest.mock import patch
 from simulation.providers.qemu import run as runner
@@ -24,9 +23,8 @@ class QemuRunnerTests(unittest.TestCase):
             runner.command("qemu", "app.elf", "unknown")
 
     def launch_fixture(self, directory, body):
-        binary = directory / "fixture"
-        binary.write_text(f"#!{sys.executable}\n" + body, encoding="utf-8")
-        binary.chmod(0o700)
+        binary = directory / "fixture.py"
+        binary.write_text(body, encoding="utf-8")
         return binary, directory / "app.elf", directory / "uart.txt"
 
     def test_valid_subprocess_capture(self):
