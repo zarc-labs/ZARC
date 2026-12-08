@@ -131,6 +131,9 @@ jobs:
           python3 simulation/renode/test_p01_plant.py
           python3 simulation/renode/test_p01_plant_oracle.py
           python3 simulation/renode/test_p01_hpc_oracle.py
+          python3 simulation/virtual-lab/verification/test_p01_gate.py
+          python3 simulation/virtual-lab/verification/test_p01_physical.py
+          python3 simulation/virtual-lab/visualization/test_p01_studio.py
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-network-evidence"
           bash "$GITHUB_WORKSPACE/simulation/renode/build-p01-network.sh"
@@ -201,6 +204,10 @@ jobs:
         with:
           name: p01-network-evidence
           path: build
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: p01-runtime-evidence
+          path: build
       - name: Provision isolated virtual Linux and Renode tools
         run: |
           set -euxo pipefail
@@ -221,6 +228,17 @@ jobs:
         run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
       - name: Execute connected five node virtual prototype
         run: bash simulation/renode/run-p01-hpc.sh
+      - name: Verify selected P01 system evidence (not full acceptance)
+        run: |
+          python3 simulation/virtual-lab/verification/p01_gate.py --root . --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/selected-verdict.json
+      - name: Export Engineering Studio observations
+        if: always()
+        run: |
+          if test -f build/p01-hpc-evidence/selected-verdict.json; then
+            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
+          else
+            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
+          fi
       - name: Retain HPC artifacts and execution evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
