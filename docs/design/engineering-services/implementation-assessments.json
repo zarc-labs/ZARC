@@ -7894,17 +7894,37 @@
       "requirement_id": "ZARC-VER-010",
       "requirement": "For each supported release, ZARC shall review coding-standard applicability, static analysis findings, compiler diagnostics and deviations.",
       "acceptance_criteria": "Approved C coding rules and deviation register reconcile with actual analysis results and build flags.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-028; scope LAB, gate G2; allocated owner: Quality Owner. Required evidence: Approved C coding rules and deviation register reconcile with actual analysis results and build flags. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only)",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Inspected the revision-bound source-quality tool, its unit tests, documented review procedure and requirements workflow. Tracked-file inventory, UTF-8/line checks, bounded analyzer commands with retained logs, language-specific MISRA attestation declarations and rejection of missing or stale review records provide candidate coverage. The workflow invokes screening and preserves tool versions and logs. It does not require full review attestations in ordinary development CI. Approved coding rule applicability and deviations, target build-specific compiler diagnostics and configuration reconciliation, actual exact-revision execution, and independent release review remain open; no acceptance or MISRA compliance inferred.",
+      "review_method": "AI-assisted revision-bound source, test, design and workflow inspection; no execution or independent review verified",
+      "reviewed_base": "656a3f0f39f1a9b1757d7a3310f9134ef4d3bde3",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-010",
+        "design": "docs/design/source-quality-verification.md",
+        "source_paths": [
+          "tools/source_quality.py"
+        ],
+        "test_paths": [
+          "tests/test_source_quality.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate tracked-file coding checks, bounded static analyzer execution, revision-bound manual and MISRA assessment declarations and fail-closed missing/stale records. This does not establish guideline coverage for all target compiler configurations, actual approved deviations, compiler diagnostics reconciliation, independent review or release acceptance.",
+        "unit_test_ids": [
+          "tests.test_source_quality.SourceQualityTests.test_inventory_and_clean_checkout",
+          "tests.test_source_quality.SourceQualityTests.test_coding_rules",
+          "tests.test_source_quality.SourceQualityTests.test_missing_and_complete_attestations",
+          "tests.test_source_quality.SourceQualityTests.test_stale_and_duplicate_records",
+          "tests.test_source_quality.SourceQualityTests.test_static_scope_and_tool_failures",
+          "tests.test_source_quality.SourceQualityTests.test_exact_line_count_type"
+        ]
+      },
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
-        "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7792b37cd77225952fb7d19d9ac561e5b7c2ef94"
+        "docs/design/source-quality-verification.md": "056e155f978d23c22091c293e4df5f612b72fc02",
+        "tools/source_quality.py": "52ae4af296fb1ec5066653c9dd4a7dcae641d66c",
+        "tests/test_source_quality.py": "1451705ae294b2abd60694998724f304ef62db56",
+        ".github/workflows/verify.yml": "67d7cc3265366301dfa2ae6f3be5ac725d8231e3"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -7918,7 +7938,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "656a3f0f39f1a9b1757d7a3310f9134ef4d3bde3"
     },
     {
       "requirement_id": "ZARC-VER-016",

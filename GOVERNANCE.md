@@ -61,6 +61,22 @@ Code changes follow standard pull request workflow:
 5. Review by at least one maintainer
 6. CI must pass for a verified baseline; development merges without completed CI remain unverified and require explicit maintainer direction.
 
+## API and interface decision authority
+
+A proposed public contract change identifies the affected requirement and clause IDs, schema and interface identities, supported configurations, compatibility consequences, migration and rollback paths, and evidence needed from each affected role. The accountable architecture or contract owner records the decision in the applicable ADR or controlled change request; a software maintainer may not unilaterally change a normative obligation. Unassigned authority or unresolved impact blocks the applicable approval. Record dissent and conflicts alongside the decision.
+
+## Independence and conflicts of interest
+
+Authors and reviewers declare their organization, contribution, relevant interests and conflicts for the exact revision and scope. A person who authored the affected work, has an unresolved conflict, or cannot establish competence may provide technical input but cannot act as the required independent approver. Record recusal, alternate reviewer, scope and rationale. Until a qualified alternate accepts the role, the corresponding gate remains open. AI-assisted review is not an independent approval.
+
+## Ownership, succession and recovery
+
+The listed maintainer is presently the documented single-maintainer dependency. No second organization or alternate custodian is assumed. The proposed mitigation is to appoint an authorized independent custodian and exercise a recovery transfer before claiming succession readiness (ZARC-ADOPT-039 and independently scoped ZARC-ADOPT-039.1).
+
+The recovery record must identify the authorized primary and alternate custodians, repository and immutable release identities, publication index, controlled requirements registry and manifests, errata and change history, test sources and retained evidence, infrastructure and toolchain configuration, access-transfer procedure and support responsibilities. Credentials and private signing keys are never committed to public records; recovery and rotation follow the owner's approved private process.
+
+Exercise restoration in an isolated authorized environment with a second organization: compare restored release and registry digests, reconstruct the publication index and errata, reproduce a selected test asset, record missing access or unavailable evidence, and retain the independent custodian's signed decision. Do not mark the exercise complete from a backup listing or a maintainer-only test. Until a participant and actual restoration result are recorded, succession and independent custody remain open.
+
 ## Release Process
 
 ### Requirements Baseline
