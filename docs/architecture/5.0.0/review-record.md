@@ -100,3 +100,9 @@ This statement is a user-reported decision, not a substitute for missing verific
 Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
 
 The owner stated: “Nothing is draft. I reviewed everything and APPROVED”. The machine-readable decision in [baseline.json](baseline.json) identifies the reviewed commit, tree, requirements manifest and scope. It records maintainer approval of the reviewed deliverables, not an independent verdict, cryptographic signature, resolution of every open finding or a claim that implementation and verification are complete. Existing review evidence and release gates are retained.
+
+## 10. Independent review handoff and changed-snapshot control
+
+Before an independent verdict, record the reviewer identity, organization, competence, independence and conflicts declaration, reviewed commit and tree, requirements manifest identity, reviewed scope, findings and their authorized dispositions, residual limitations and the signed verdict. Use the independent review inputs generated for the exact proposed freeze revision. Record the actual evidence reference, not a placeholder or author self-review.
+
+When the proposed revision differs from a prior maintainer-reviewed snapshot, compare the affected design, allocation, source, test and verification identities and route the changed scope to the accountable owners and independent reviewer. Preserve the earlier decision as historical evidence. Do not transfer a prior approval to changed content without a recorded decision. AF-14, AF-15 and formal freeze remain open until their criteria are met; product acceptance remains NOT RUN.
