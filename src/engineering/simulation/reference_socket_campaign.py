@@ -66,10 +66,34 @@ class LocalRoutes:
                 "records_sha256": fingerprint(self.records), "records": self.records.copy()}
 
 
-def run_socket_campaign():
+def verify_delivery(delivery, frames):
+    """Compare every retained hop with the actual connected-input observations."""
+    routes = LocalRoutes()
+    if len(frames) != routes.steps:
+        raise ValueError("incomplete frame inventory")
+    expected = []
+    for i, frame in enumerate(frames):
+        if frame["sequence"] != i:
+            raise ValueError("frame sequence mismatch")
+        for link, route in routes.links.items():
+            value = frame["inputs"][link[2]][link[3]]
+            for hop, network in enumerate(route["networks"]):
+                record = {"sequence": i, "connection": list(link), "route": route["id"],
+                          "network": network, "hop": hop, "value": value}
+                raw = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
+                expected.append({**record, "datagram_sha256": sha256(raw).hexdigest()})
+    if delivery != {"connection_deliveries": routes.steps * len(routes.links),
+                    "hop_deliveries": len(expected), "records_sha256": fingerprint(expected),
+                    "records": expected}:
+        raise ValueError("delivery transcript does not match observed inputs")
+    return {k: delivery[k] for k in ("connection_deliveries", "hop_deliveries", "records_sha256")}
+
+
+def run_socket_campaign(*, observer=None):
     with LocalRoutes() as transport:
-        host = run_host_campaign(transport=transport)
+        host = run_host_campaign(transport=transport, observer=observer)
         delivery = transport.report()
+    verify_delivery(delivery, host["record"]["host_graph"]["record"]["graph_run"]["record"]["frames"])
     record = {"schema": "zarc.reference-socket-campaign/1", "host_run": host,
               "delivery": delivery, "transport": "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
               "scope": "LOGICAL_ROUTE_HOP_DELIVERY", "target_execution": "NOT RUN",
