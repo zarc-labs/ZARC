@@ -12,7 +12,7 @@ MAX_TOTAL_BYTES = 64 * 1024 * 1024
 
 def run_reference_graph(topology, catalog, campaign, firmware, participants, *,
                         expected_topology_sha256, expected_catalog_sha256,
-                        expected_campaign_sha256, observer=None):
+                        expected_campaign_sha256, observer=None, transport=None):
     """Execute a bounded functional graph, never a native firmware or wire claim.
 
     Participant objects are trusted caller-provisioned functional models. Actual
@@ -79,7 +79,7 @@ def run_reference_graph(topology, catalog, campaign, firmware, participants, *,
                 raise ValueError("stimulus port or scalar mismatch")
     if observer is not None and not callable(observer):
         raise ValueError("observer must be callable")
-    master = GraphMaster(graph, participants)
+    master = GraphMaster(graph, participants, transport=transport)
     master.start()
     for stimulus in deepcopy(stimuli):
         frame = master.step(stimulus)

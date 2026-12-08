@@ -5992,6 +5992,35 @@
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_window_keeps_live_reservations",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-022",
+      "design": "simulation/vehicle/reference-topology.md",
+      "source_paths": [
+        "src/engineering/simulation/reference_topology.py",
+        "src/engineering/simulation/reference_vehicle_demo.py",
+        "src/engineering/simulation/reference_graph_campaign.py",
+        "src/engineering/simulation/reference_socket_campaign.py",
+        "src/engineering/simulation/reference_host_campaign.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_reference_topology.py",
+        "tests/simulation/test_reference_vehicle_demo.py",
+        "tests/simulation/test_reference_graph_campaign.py",
+        "tests/simulation/test_reference_socket_campaign.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Partial reference topology configuration and logical 21-role host graph with five network declarations, selected directed route checks, native host-local datagram delivery and refusal of missing or duplicate transfers. Autonomous physical standalone operation, independent CAN/CAN FD/LIN peers, four physical controllers, failure domains, placement-specific resource and authority evidence and independent acceptance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_heterogeneous_topology_and_no_execution_claim",
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_reverse_route_is_not_implicit",
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_gateway_must_have_allocated_capability",
+        "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_inventory_and_reproducibility",
+        "tests.simulation.test_reference_graph_campaign.ReferenceGraphTests.test_route_mismatch_refused_before_execution",
+        "tests.simulation.test_reference_socket_campaign.ReferenceSocketTests.test_compiled_host_delivered_every_route",
+        "tests.simulation.test_reference_socket_campaign.ReferenceSocketTests.test_incomplete_and_duplicate_transfers",
+        "tests.simulation.test_reference_socket_campaign.ReferenceSocketTests.test_transport_failure_invalidates_master"
+      ]
     }
   ]
 }

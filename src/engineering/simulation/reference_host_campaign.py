@@ -45,7 +45,7 @@ class HostModel:
         return dict(self.value)
 
 
-def run_host_campaign(*, observer=None):
+def run_host_campaign(*, observer=None, transport=None):
     """Use a provisioned local C compiler, no download or simulator fallback."""
     cc = shutil.which("cc")
     if cc is None:
@@ -74,7 +74,7 @@ def run_host_campaign(*, observer=None):
                   for role, comp in campaign["graph"]["components"].items()}
         run = run_reference_graph(topology, catalog, campaign, {p["id"]: artifact for p in catalog["profiles"]},
                                   models, expected_topology_sha256=fingerprint(topology),
-                                  expected_catalog_sha256=fingerprint(catalog), expected_campaign_sha256=fingerprint(campaign), observer=observer)
+                                  expected_catalog_sha256=fingerprint(catalog), expected_campaign_sha256=fingerprint(campaign), observer=observer, transport=transport)
         if sha256(binary.read_bytes()).hexdigest() != digest or sha256(cc.read_bytes()).hexdigest() != compiler_sha:
             raise ValueError("host executable or compiler changed during campaign")
     reference = run_demo()
