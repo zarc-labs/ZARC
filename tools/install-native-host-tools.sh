@@ -8,5 +8,8 @@ case "${1:-renode}" in
   virtual-runtime) packages=(cmake ninja-build gperf device-tree-compiler python3-venv gcc g++ gcc-multilib g++-multilib make file) ;;
   *) echo "Unknown native host profile" >&2; exit 2 ;;
 esac
-sudo apt-get update
-sudo apt-get install -y "${packages[@]}"
+snapshot=20261205T180000Z
+apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot "$snapshot")
+sudo apt-get "${apt_options[@]}" update
+sudo apt-get "${apt_options[@]}" install -y "${packages[@]}"
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > "$RUNNER_TEMP/native-host-packages.tsv"
