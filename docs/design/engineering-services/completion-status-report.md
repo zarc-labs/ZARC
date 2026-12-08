@@ -22,7 +22,7 @@ All 11 requested activities have been addressed. Software-implementable tasks ar
 ### 2. Repository-wide Semantic Review
 **Status**: COMPLETE ✓  
 **Actions**:
-- Fixed 3 stale "Evidence Bundle" → "Evidence Package" in implementation-assessments.json
+- Fixed 3 stale instances of deprecated terminology in implementation-assessments.json
 - Terminology check: 0 avoid, 0 review violations
 - 1,556 files scanned, 185,670 lines reviewed
 
