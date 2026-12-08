@@ -6,6 +6,7 @@ import unittest
 
 from tools.master_ci_verdict import CHECKS, FULL, MODES, verdict
 from tools.aggregate_verification import EXPECTED
+from tools.render_zarc_ci import render
 
 
 class MasterCiVerdictTests(unittest.TestCase):
@@ -62,6 +63,9 @@ class MasterCiVerdictTests(unittest.TestCase):
             self.assertIn(f"  {job}:\n", master)
             self.assertIn(f"      - {job}\n", master)
         self.assertIn("needs: [plan, final-verdict]", master)
+        self.assertEqual(master, render(directory.parents[1]))
+        calls = set(re.findall(r"^    uses: \./\.github/workflows/(.+)$", master, re.M))
+        self.assertLessEqual(len(calls), 20)
 
 
 if __name__ == "__main__":
