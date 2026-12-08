@@ -59,8 +59,10 @@ def publish():
 
 
 def admit(id,version,operations,max_logical_bytes):
-    if (type(operations) is not tuple or not operations or len(set(operations))!=len(operations)
+    if (type(id) is not str or type(version) is not str
+            or type(operations) is not tuple or not operations
             or any(type(op) is not str for op in operations)
+            or len(set(operations)) != len(operations)
             or type(max_logical_bytes) is not int or not 1<=max_logical_bytes<=MAX_FRAME):
         raise ValueError('invalid selected request')
     for c in contracts():

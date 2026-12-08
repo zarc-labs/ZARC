@@ -5515,9 +5515,9 @@
       "requirement": "Each transport provider shall publish its ordering, delivery, sizing, backpressure and failure mapping.",
       "acceptance_criteria": "Provider capability/mapping conformance available for each selected binding.",
       "disposition": "PARTIAL",
-      "finding": "The transport contract table declares ordering, delivery, maximum logical frame size, backpressure and named failure mappings for nine registered host adapter identities. Publication returns detached data and admission rejects unsupported versions, operations and size; tests compare provider inventory and assert timeout maps to unknown with session invalidation/no retry. These declarations and tests do not establish conformance of every selected production transport or measured provider resource bounds.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
-      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "finding": "The transport contract table declares ordering, delivery, maximum logical frame size, backpressure and named failure mappings for nine registered host adapter identities. Publication returns detached data and admission rejects unsupported versions, operations and size; tests compare provider inventory and assert timeout maps to unknown with session invalidation/no retry. These declarations and tests do not establish conformance of every selected production transport or measured provider resource bounds. Follow-up correction checks provider identity and operation element types before hashing/deduplication; malformed unhashable operations and identity values are now deliberately refused as ValueError. Existing linked refusal regression includes malformed lists, dictionaries, booleans and invalid size type. Exact-revision execution remains pending.",
+      "review_method": "AI-assisted revision-bound source and test inspection of prior tree plus exact staged correction; exact-revision execution and independent review not recorded",
+      "reviewed_base": "ca839918488169dfef314617622f2c6d272b0144",
       "candidate_link": {
         "requirement_id": "ZARC-CON-018",
         "design": "docs/design/engineering-services/con-018-software-implementation.md",
@@ -5536,8 +5536,8 @@
       },
       "reviewed_files": {
         "docs/design/engineering-services/con-018-software-implementation.md": "4019ba18734734425357085e04dae69808bf8075",
-        "src/engineering/simulation/transport_contracts.py": "166035f39fff8c4ee3c50928811438e56ec5912c",
-        "tests/simulation/test_transport_contracts.py": "dc3a89072b6d66465c3a07213530d539be79fb89",
+        "src/engineering/simulation/transport_contracts.py": "a1260640b46e1356a1e05f857f36a942c8112ac9",
+        "tests/simulation/test_transport_contracts.py": "ec1a3e08afccbff198eda4ad3da2f7d673002691",
         ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
         "src/engineering/simulation/protocol_runtime.py": "d9ab1248be8162e974bf10870145a845d419657a"
       },
@@ -5556,7 +5556,7 @@
         ],
         "verification_strategy": "Test and Inspection"
       },
-      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+      "allocation_review_base": "ca839918488169dfef314617622f2c6d272b0144"
     },
     {
       "requirement_id": "ZARC-PL-011",
