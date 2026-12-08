@@ -8235,7 +8235,7 @@
       "workflow": ".github/workflows/verify.yml",
       "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
-        "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_unassessed_clauses",
+        "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_candidate_references",
         "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_independent_clause_and_reverse",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_missing_blob_refuses",
