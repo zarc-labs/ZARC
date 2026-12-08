@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 from pathlib import Path
-from tools.aggregate_verification import EXPECTED, aggregate
+from tools.aggregate_verification import EXPECTED, aggregate, unresolved_workflows
 
 
 class AggregateVerificationTests(unittest.TestCase):
@@ -18,6 +18,15 @@ class AggregateVerificationTests(unittest.TestCase):
     def test_missing_or_wrong_revision(self):
         self.assertEqual(aggregate("b", self.runs())["verdict"], "INCOMPLETE")
         self.assertFalse(aggregate("a", self.runs()[:-1])["terminal"])
+
+    def test_diagnostics_name_missing_priority_and_queued_workflow(self):
+        name = "Verify priority host and virtual regressions"
+        runs = [r for r in self.runs() if r["name"] != name]
+        runs[0].update(status="queued", conclusion=None)
+        result = aggregate("a", runs)
+        self.assertIn(name + ": MISSING", unresolved_workflows(result))
+        self.assertIn(runs[0]["name"] + ": RUNNING", unresolved_workflows(result))
+        self.assertEqual(result["verdict"], "INCOMPLETE")
 
     def test_cancelled_is_not_success(self):
         runs = self.runs()
