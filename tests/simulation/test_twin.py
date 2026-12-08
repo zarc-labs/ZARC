@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from twin import compare, parse, render
+from simulation.renode.twin import compare, parse, render
 
 RAW=b"ZARC-TWIN READY\nZARC-TWIN 0 200 0 0 32768 0\nZARC-TWIN 1 220 1 1 32768 50\nZARC-TWIN 2 240 0 0 32768 0\n"
 

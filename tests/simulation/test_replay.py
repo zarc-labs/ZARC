@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from replay import replay, render
+from simulation.renode.replay import replay, render
 
 
 class ReplayTest(unittest.TestCase):
