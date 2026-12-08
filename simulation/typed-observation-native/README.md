@@ -73,3 +73,17 @@ checks exact generated artifact identities, drift refusal and explicit recovery.
 The optional Python Protobuf dependency is
 reported separately. Freestanding ARM/RISC-V object compilation is a build
 check only, not a simulator run. No dependency admission or formal acceptance.
+
+## Native stream lifecycle regression candidate
+
+The host peer also supports `framed-sequence` (snapshot generation 0,
+event 1, gap event 3, recovery snapshot 3) and `framed-restart` (boot epoch
+2, generation 0). Both use the same bounded C encoder and local stream
+framing. `NativeObservationTests.test_native_gap_recovery_and_restart`
+exercises actual C-process delivery, missing-event invalidation, recovery,
+EOF link invalidation and rejection of an old session or boot epoch before
+a separate process supplies a new snapshot. Candidate trace: ZARC-CON-009,
+ZARC-CON-012, ZARC-CON-015. Lifecycle inputs and epochs are fixture-controlled;
+this is not independently measured producer boot identity, autonomous local
+authority, physical interoperability or concurrent snapshot/event delivery.
+Exact-revision execution and independent review remain pending until recorded.
