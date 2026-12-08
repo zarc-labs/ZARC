@@ -1,6 +1,7 @@
 """Revision-bound review inventory, coding checks and static-analysis evidence."""
 # SPDX-License-Identifier: MIT
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -32,7 +33,7 @@ def coding_findings(raw, suffix):
         findings.append("NUL or UTF-8 BOM")
     if "\r" in text or (text and not text.endswith("\n")):
         findings.append("use LF and a final newline")
-    for number, line in enumerate(text.split("\n"), 1):
+    for number, line in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
         if line.endswith((" ", "\t")):
             findings.append(f"{number}: trailing whitespace")
         if suffix == ".py" and "\t" in line[:len(line) - len(line.lstrip(" \t"))]:
@@ -94,11 +95,15 @@ def attestations(revision, files, supplied):
             if not all(nonempty(row.get(key)) for key in ("reviewer", "evidence")):
                 raise ValueError(f"{category}: missing attestation details: {path}")
             if category == "manual":
-                if "lines" not in row or row["lines"] != expected[path]["lines"]:
+                lines = expected[path]["lines"]
+                if ("lines" not in row or type(row["lines"]) is not type(lines)
+                        or row["lines"] != lines):
                     raise ValueError(f"manual: incomplete line or artifact scope: {path}")
             else:
                 standards = row.get("standards", [])
-                if not isinstance(standards, list) or not standards or not set(standards) <= MISRA:
+                if (not isinstance(standards, list) or not standards
+                        or not all(isinstance(item, str) and item in MISRA for item in standards)
+                        or len(set(standards)) != len(standards)):
                     raise ValueError(f"misra: invalid standards: {path}")
                 suffix = Path(path).suffix
                 required = {".c": "MISRA C:2025", ".cpp": "MISRA C++:2023 TC1:2026",
@@ -137,9 +142,14 @@ def analysis_commands(files):
     }
 
 
-def analyze(root, out, files):
-    reports = {}
-    for name, (command, paths) in analysis_commands(files).items():
+def analyze(root, out, files, jobs=3):
+    """Run independent analyzers concurrently with isolated evidence logs."""
+    if type(jobs) is not int or not 1 <= jobs <= 6:
+        raise ValueError("analysis jobs must be between 1 and 6")
+    commands = analysis_commands(files)
+
+    def run_one(entry):
+        name, (command, paths) = entry
         log = out / (name + ".log")
         status = "NOT APPLICABLE"
         code = None
@@ -152,9 +162,11 @@ def analyze(root, out, files):
                 except (OSError, subprocess.TimeoutExpired) as exc:
                     handle.write(str(exc).encode("utf-8"))
                     status = "ERROR"
-        reports[name] = {"status": status, "exit_code": code, "command": command,
-                         "paths": paths, "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
-    return reports
+        return name, {"status": status, "exit_code": code, "command": command,
+                      "paths": paths, "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        return dict(pool.map(run_one, commands.items()))
 
 
 def main():
@@ -162,6 +174,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--attestations", type=Path)
     parser.add_argument("--analyze", action="store_true")
+    parser.add_argument("--jobs", type=int, choices=range(1, 7), default=3,
+                        help="maximum concurrent analyzers (default: 3)")
     parser.add_argument("--require-attestations", action="store_true")
     args = parser.parse_args()
     if args.require_attestations and not args.analyze:
@@ -174,7 +188,7 @@ def main():
     supplied = json.loads(args.attestations.read_text(encoding="utf-8")) if args.attestations else {"source_commit": revision}
     review = attestations(revision, files, supplied)
     out.mkdir(parents=True, exist_ok=False)
-    static = analyze(root, out, files) if args.analyze else {}
+    static = analyze(root, out, files, jobs=args.jobs) if args.analyze else {}
     if identity(root) != revision:
         raise ValueError("checkout changed during analysis")
     coding_pass = all(row["coding"] != "FAIL" for row in files)

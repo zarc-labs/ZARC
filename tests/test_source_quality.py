@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import subprocess
+from threading import Barrier
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -37,7 +38,8 @@ class SourceQualityTests(unittest.TestCase):
 
     def test_coding_rules(self):
         self.assertEqual(coding_findings(b"value = 1\n", ".py"), [])
-        self.assertEqual(len(coding_findings(b"\tvalue = 1 \r\n", ".py")), 2)
+        self.assertEqual(coding_findings(b"\tvalue = 1 \r\n", ".py"),
+                         ["use LF and a final newline", "1: trailing whitespace", "1: tab indentation"])
         self.assertTrue(coding_findings(b"\xff", ".c"))
         self.assertTrue(coding_findings(b"\xef\xbb\xbf\x00", ".js"))
         self.assertTrue(coding_findings(b"int x;", ".c"))
@@ -80,3 +82,43 @@ class SourceQualityTests(unittest.TestCase):
             report = analyze(self.root, out, self.files)
         self.assertEqual(report["native_c"]["status"], "ERROR")
         self.assertEqual(report["javascript"]["status"], "NOT APPLICABLE")
+
+    def test_exact_line_count_type(self):
+        row = dict(path="a.py", blob=self.files[0]["blob"], lines=True,
+                   reviewer="fixture", evidence="report", decision="CLOSED")
+        for count in (True, 1.0, "1"):
+            row["lines"] = count
+            with self.subTest(count=count), self.assertRaisesRegex(ValueError, "incomplete line"):
+                attestations(self.revision, self.files, {"source_commit": self.revision, "manual": [row]})
+
+    def test_misra_editions_are_unique_strings(self):
+        row = dict(path="b.c", blob=self.files[1]["blob"], reviewer="fixture",
+                   evidence="report", decision="OPEN", configuration="fixture",
+                   guideline_plan="plan", deviation_register="none", scope_rationale="C")
+        for editions in (["MISRA C:2025", "MISRA C:2025"], [[]], [True]):
+            row["standards"] = editions
+            with self.subTest(editions=editions), self.assertRaisesRegex(ValueError, "invalid standards"):
+                attestations(self.revision, self.files, {"source_commit": self.revision, "misra": [row]})
+
+    def test_independent_analyzers_run_in_parallel(self):
+        out = self.root / "parallel"
+        out.mkdir()
+        barrier = Barrier(3, timeout=5)
+
+        def run(command, **kwargs):
+            barrier.wait()
+            kwargs["stdout"].write(command[0].encode("utf-8"))
+            return subprocess.CompletedProcess(command, 0)
+
+        with patch("tools.source_quality.subprocess.run", side_effect=run):
+            report = analyze(self.root, out, self.files, jobs=3)
+        self.assertEqual(list(report), list(analysis_commands(self.files)))
+        self.assertEqual(sum(row["status"] == "PASS" for row in report.values()), 3)
+        self.assertEqual(sum(row["status"] == "NOT APPLICABLE" for row in report.values()), 3)
+        self.assertEqual((out / "python.log").read_bytes(), b"/usr/bin/python3")
+        self.assertEqual((out / "native_c.log").read_bytes(), b"cppcheck")
+
+    def test_invalid_parallelism_rejected(self):
+        for jobs in (0, 7, True, 2.5):
+            with self.subTest(jobs=jobs), self.assertRaisesRegex(ValueError, "analysis jobs"):
+                analyze(self.root, self.root, self.files, jobs=jobs)
