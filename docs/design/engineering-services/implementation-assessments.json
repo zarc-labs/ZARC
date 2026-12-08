@@ -6,9 +6,9 @@
       "requirement": "Under product policy, each selected diagnostic event manager shall represent configured event-to-diagnostic-code mappings, event status, qualification and debounce, occurrence counters, aging and allocated freeze-frame data.",
       "acceptance_criteria": "Golden event sequences verify code mapping, threshold transitions, aging, counter saturation, freeze-frame association and reset retention; unavailable persistence or unmapped codes are reported according to the configured policy. Diagnostic protocol exposure is separately verified under ZARC-ADOPT-017.",
       "disposition": "PARTIAL",
-      "finding": "Source inspection confirms configured fixture code validation, debounce, aging, freeze-frame association and saturated failure and episode occurrence counters. New host history save/load uses bounded digest-pinned JSON and atomic replacement; inspected tests cover occurrence saturation, restart, corrupt or oversized history and failed replacement. Existing mapped selectors do not cover every added regression. Actual admitted product policy, physical ECU persistence/power-loss durability and complete qualification remain open.",
-      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
-      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
+      "finding": "Source inspection confirms configured fixture code validation, debounce, aging, freeze-frame association and saturated failure and episode occurrence counters. New host history save/load uses bounded digest-pinned JSON and atomic replacement; inspected tests cover occurrence saturation, restart, corrupt or oversized history and failed replacement. Existing mapped selectors do not cover every added regression. Actual admitted product policy, physical ECU persistence/power-loss durability and complete qualification remain open. Exact-main re-review: the only diagnostic_events.py change since the pinned blob extracts require and integer into _utilities.py; both definitions are identical, and all remaining event-manager and persistence code is unchanged. Current mapped tests and architecture were inspected. Both the module and its new shared dependency are pinned. No execution or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, dependency, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "41e05a8adfb4e91b44bf53300cca76059af9a182",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-015",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -30,8 +30,9 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
-        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
+        "src/engineering/simulation/diagnostic_events.py": "de72e0da9b6c5ac44014f85a5c98339fd6f5b3d1",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112",
+        "src/engineering/simulation/_utilities.py": "70d65a26546e05e9989bcda337f7873d6a6ac217"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -54,9 +55,9 @@
       "requirement": "The selected diagnostic event manager shall enforce configured event enable and storage conditions without modifying underlying measured fault quality.",
       "acceptance_criteria": "Test enabled/disabled transitions and event qualification boundaries; disabled storage does not fabricate healthy status or erase independently required evidence.",
       "disposition": "PARTIAL",
-      "finding": "The current sample path records measured FAILED independently of qualification and storage; disabled storage prevents recording or aging stored history, while disabled qualification sets status UNKNOWN. Existing enable/storage regression asserts retained history and unchanged failure quality. Full policy transition matrix and independently required evidence retention across admitted configurations remain open.",
-      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
-      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
+      "finding": "The current sample path records measured FAILED independently of qualification and storage; disabled storage prevents recording or aging stored history, while disabled qualification sets status UNKNOWN. Existing enable/storage regression asserts retained history and unchanged failure quality. Full policy transition matrix and independently required evidence retention across admitted configurations remain open. Exact-main re-review: the only diagnostic_events.py change since the pinned blob extracts require and integer into _utilities.py; both definitions are identical, and all remaining event-manager and persistence code is unchanged. Current mapped tests and architecture were inspected. Both the module and its new shared dependency are pinned. No execution or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, dependency, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "41e05a8adfb4e91b44bf53300cca76059af9a182",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-025",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -74,8 +75,9 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
-        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
+        "src/engineering/simulation/diagnostic_events.py": "de72e0da9b6c5ac44014f85a5c98339fd6f5b3d1",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112",
+        "src/engineering/simulation/_utilities.py": "70d65a26546e05e9989bcda337f7873d6a6ac217"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -98,9 +100,9 @@
       "requirement": "The selected diagnostic function-availability policy shall determine availability of each allocated benign function from configured event states and approved inhibit conditions.",
       "acceptance_criteria": "Golden event combinations, stale event and unknown state produce specified availability; inhibited function cannot be represented as available, and independent functions are unaffected.",
       "disposition": "PARTIAL",
-      "finding": "Current EventManager requires CONFIRMED inhibition for mapped dependencies, allows optional PENDING/UNKNOWN inhibition, and returns AVAILABLE only when every dependency is PASSED; unrelated empty-dependency fixture stays available. Golden combination and policy/snapshot identity tests exercise stale, disabled and conflicting events. Actual approved inhibit policy and integrated function enforcement remain open.",
-      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
-      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
+      "finding": "Current EventManager requires CONFIRMED inhibition for mapped dependencies, allows optional PENDING/UNKNOWN inhibition, and returns AVAILABLE only when every dependency is PASSED; unrelated empty-dependency fixture stays available. Golden combination and policy/snapshot identity tests exercise stale, disabled and conflicting events. Actual approved inhibit policy and integrated function enforcement remain open. Exact-main re-review: the only diagnostic_events.py change since the pinned blob extracts require and integer into _utilities.py; both definitions are identical, and all remaining event-manager and persistence code is unchanged. Current mapped tests and architecture were inspected. Both the module and its new shared dependency are pinned. No execution or acceptance is inferred.",
+      "review_method": "AI-assisted revision-bound source, dependency, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "41e05a8adfb4e91b44bf53300cca76059af9a182",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-026",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -120,8 +122,9 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
-        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
+        "src/engineering/simulation/diagnostic_events.py": "de72e0da9b6c5ac44014f85a5c98339fd6f5b3d1",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112",
+        "src/engineering/simulation/_utilities.py": "70d65a26546e05e9989bcda337f7873d6a6ac217"
       },
       "reviewed_allocation": {
         "kind": "requirement",
