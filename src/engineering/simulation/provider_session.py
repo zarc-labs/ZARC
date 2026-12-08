@@ -3,6 +3,8 @@
 from copy import deepcopy
 from pathlib import Path
 
+from ._utilities import require
+
 
 CAPABILITIES = {
     "functional": {"clock": "LOGICAL_TICK", "step": True, "stimulus": True, "batch": False},
@@ -10,11 +12,6 @@ CAPABILITIES = {
     "renode-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
     "qemu-native": {"clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True},
 }
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def exact(record, fields):

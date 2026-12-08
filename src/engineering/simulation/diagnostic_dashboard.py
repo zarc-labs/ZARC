@@ -9,17 +9,13 @@ import re
 from pathlib import Path
 
 from engineering.local_exchange.serialization import sha256_object
+from ._utilities import require
 from .diagnostic_console import read_json
 from .diagnostic_session import DiagnosticSessions
 from .diagnostic_workflow import READS, SCHEMA as WORKFLOW_SCHEMA, run_sequence
 from .provider import ROLES
 
 SCHEMA = "zarc.diagnostic-dashboard/1"
-
-
-def require(condition, reason):
-    if not condition:
-        raise ValueError(reason)
 
 
 def build(api, principal, roles):

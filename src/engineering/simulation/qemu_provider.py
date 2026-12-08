@@ -16,10 +16,7 @@ BOARDS = (BOARD, "qemu_riscv32")
 FIXTURE = "simulation/providers/qemu"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+from ._utilities import require
 
 
 def digest(path):

@@ -3,22 +3,15 @@
 from copy import deepcopy
 from dataclasses import dataclass
 
+from ._utilities import integer, require
+
 
 # Abstract application payload bounds, not wire encodings or complete profiles.
 LIMITS = {"can": 8, "canfd": 64, "lin": 8, "ethernet": 1500}
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
 def name(value):
     return type(value) is str and 0 < len(value) <= 64 and value == value.strip()
-
-
-def integer(value, low, high):
-    return type(value) is int and low <= value <= high
 
 
 @dataclass(frozen=True)
