@@ -797,21 +797,26 @@
       "requirement": "The wire decoder shall enforce schema-defined maximum encoded size, collection length and nesting depth before allocating resources or admitting operations.",
       "acceptance_criteria": "Valid maximum-size fixture decodes; size/depth/count one-over-limit and malformed fixtures are refused without state mutation or excess resource use. Unknown mandatory fields follow ZARC-CON-004.",
       "disposition": "PARTIAL",
-      "finding": "zarc_decode refuses any length other than the fixed 20-byte wire size before parsing, validates major/method/value/reserved/identities and writes output only after success. The host/native test checks golden bytes, truncation and invalid major/value with retained destination value. No variable-sized collections, nested schema limits, general maximum-size or one-over-depth/count fixture; the truncation assertion alone does not check all destination fields. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current fixed decoder checks exact 20-byte length and validates fields before writing output. Added definite-length preferred-encoding CBOR validator reads immutable input without heap allocation, bounds encoded size, schema collection count and depth, rejects unknown/duplicate fields and requires complete consumption. Shared host/native_sim fixture tests exact selected size and count/depth boundaries, truncation, missing fields, malformed encoding and subsequent valid input. Full approved application schema inventory, maximum-resource measurements, integration with operation admission and exact-revision execution remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-CON-023",
         "design": "docs/design/engineering-services/native-core.md",
         "source_paths": [
           "src/runtime/core/src/core.c",
-          "src/runtime/core/include/zarc/core.h"
+          "src/runtime/core/include/zarc/core.h",
+          "src/runtime/core/src/cbor_schema.c",
+          "src/runtime/core/include/zarc/cbor_schema.h"
         ],
         "test_paths": [
-          "src/runtime/core/tests/test_core.c"
+          "src/runtime/core/tests/test_core.c",
+          "src/runtime/core/tests/test_cbor_schema.h",
+          "src/runtime/core/tests/test_native_observation.c",
+          "src/runtime/core/zephyr-tests/con-023/src/main.c"
         ],
         "workflow": ".github/workflows/verify-native-core.yml",
-        "scope": "Fixed 20-byte decoder checks exact length and value bounds without mutation on invalid input; general nested schema codec and maximum-size coverage remain open.",
+        "scope": "Fixed 20-byte decoder and selected definite-length bounded CBOR schema validation, including nested arrays/maps, malformed and oversized inputs, missing fields and recovery; host and Zephyr native simulation fixtures. Actual execution, selected application admission integration, approved maximum-size coverage and independent peer verification remain open.",
         "workflow_test_refs": [
           {
             "job": "host",
@@ -824,17 +829,38 @@
             "test_path": "src/runtime/core/tests/test_core.c",
             "selector": "CHECK(zarc_decode(b,sizeof b-1,&decoded)==ZARC_INVALID)",
             "scope": "Fixed-size truncated wire fixture refused; no general nested codec (SIL)"
+          },
+          {
+            "workflow": ".github/workflows/verify.yml",
+            "job": "verify",
+            "test_path": "src/runtime/core/tests/test_native_observation.c",
+            "selector": "test_cbor_schema();",
+            "scope": "Host native observation executable invokes shared selected CBOR boundary fixture."
+          },
+          {
+            "workflow": ".github/workflows/verify-zephyr-runtime-virtual.yml",
+            "job": "native-sim",
+            "test_path": "src/runtime/core/zephyr-tests/con-023/src/main.c",
+            "selector": "ZTEST(con023,test_selected_cbor_schema_boundaries)",
+            "scope": "Zephyr native_sim target invokes shared selected CBOR boundary fixture."
           }
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
-        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
-        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
-        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
-        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
-        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
-        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "simulation/renode/core.robot": "cd237c777785e96c6f00d03e37d50c5d26bda5a9",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
+        "src/runtime/core/src/cbor_schema.c": "cdf6834cfa2c1525df71688140548e5d10d69136",
+        "src/runtime/core/include/zarc/cbor_schema.h": "df862c7b5613e033d58ba3c0f27ec7ffccfd29dc",
+        "src/runtime/core/tests/test_cbor_schema.h": "13df2cc903446913bd863823bfcd47b10f69c8bd",
+        "src/runtime/core/tests/test_native_observation.c": "de12c34e933d23a8e0acf0fe37dcd7f420fe8fd3",
+        "src/runtime/core/zephyr-tests/con-023/src/main.c": "d1818b480ffd772d187327d05b8b83886862f358",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        ".github/workflows/verify-zephyr-runtime-virtual.yml": "96c8bacadf980075c47ff37a6270a46c870cb742"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1578,21 +1604,23 @@
       "requirement": "ZARC shall keep generic services free of dependencies on product and vendor-private headers and confine target-specific implementations to native BSPs or thin domain integration boundaries.",
       "acceptance_criteria": "For each admitted reference pair, both reproducible builds pass the dependency audit and changing the native provider does not require a generic-core source edit. For a physical and simulated pair, report their evidence separately. The host engineering handoff does not claim embedded portability. Assign the actual pair before admitting the embedded claim.",
       "disposition": "PARTIAL",
-      "finding": "The generic core source/header include only their own public header and C standard headers; native and host workflow compile the same test source, and README describes boundary limits. No dependency audit for every admitted physical/simulated pair, independent provider substitution without core edits or product/vendor header graph proof. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current core still uses its public header and C standard headers; host and Zephyr workflows compile shared fixture source. Added audit_build resolves compiler-reported transitive dependency paths and refuses dependencies outside narrow generic and permitted system roots; compare_pair requires identical generic bytes and unit inventory. Inspected tests include actual compiler transitive header detection and two compiled host fixture providers without generic edits, conditional on compiler availability. These are not admitted physical/simulated target pairs or reproducibility proof. Actual target substitution, complete dependency provenance and qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-PL-002",
         "design": "src/runtime/core/README.md",
         "source_paths": [
           "src/runtime/core/src/core.c",
-          "src/runtime/core/include/zarc/core.h"
+          "src/runtime/core/include/zarc/core.h",
+          "tools/audit_provider_pair.py"
         ],
         "test_paths": [
-          "src/runtime/core/tests/test_core.c"
+          "src/runtime/core/tests/test_core.c",
+          "tests/test_provider_pair_audit.py"
         ],
         "workflow": ".github/workflows/verify-native-core.yml",
-        "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open.",
+        "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open. Candidate POSIX GCC/Clang dependency-record audit and compiled host provider-pair fixture are linked; admitted actual target pair, full dependency provenance and acceptance remain open.",
         "workflow_test_refs": [
           {
             "job": "host",
@@ -1606,16 +1634,25 @@
             "selector": "int zarc_core_test(void)",
             "scope": "Same portable C fixture invoked by host and native builds; no full dependency audit (SIL)"
           }
+        ],
+        "unit_test_ids": [
+          "tests.test_provider_pair_audit.ProviderPairTest.test_pair_and_changed_generic_bytes",
+          "tests.test_provider_pair_audit.ProviderPairTest.test_vendor_and_missing_source",
+          "tests.test_provider_pair_audit.ProviderPairTest.test_depfile_syntax",
+          "tests.test_provider_pair_audit.ProviderPairTest.test_actual_compiler_transitive_header",
+          "tests.test_provider_pair_audit.ProviderPairTest.test_actual_provider_builds_without_generic_edits"
         ]
       },
       "reviewed_files": {
         "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
-        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
-        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
-        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
-        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
-        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
-        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0"
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "simulation/renode/core.robot": "cd237c777785e96c6f00d03e37d50c5d26bda5a9",
+        "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
+        "tools/audit_provider_pair.py": "f70b522317df1379660de79273517067a855769d",
+        "tests/test_provider_pair_audit.py": "efa89609c2406080305904f8b9b193ec1e48b37a"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1800,9 +1837,9 @@
       "requirement": "ZARC shall derive applicability from approved deployment configuration manifests with versioned unambiguous selection rules, not independent requirement toggles.",
       "acceptance_criteria": "For every requirement ID, produce applicable, not applicable with reviewed rationale, or unresolved with owner. Test standalone, distributed, zonal, companion, integrated and AI-enabled/disabled cases; unknown predicates, inconsistent aliases, missing implied dependencies or unresolved mandatory allocations block the affected admission. Portfolio obligations are tracked separately from image requirements and cannot be waived by an image flag.",
       "disposition": "PARTIAL",
-      "finding": "Versioned manifest-derived 380-requirement image applicability and independently reviewed 46-clause reconciliation; explicit owner, unresolved scope and portfolio separation, topology-binding refusal and digest-pinned scope facts. Approved product manifests, additional independent profile rules, portfolio requirement resolution and acceptance remain open.",
-      "review_method": "AI-assisted controlled requirement, vocabulary, clause, source and regression inspection. New test execution not independently performed due to repository checkout restriction; CI and independent review remain open.",
-      "reviewed_base": "d06d66ed05391555d1ad4a7f236434f1a55f3c8a",
+      "finding": "Prior unchanged configuration applicability source, controlled inventories, tests and reviewed clause reconciliation retained. The changed verification workflow still runs unit execution, generates the implementation register and reconciles technical assessments; the services workflow continues composition tests with added lifecycle and update qualification steps. These changes do not establish an approved deployment manifest or new applicability result. Product-approved selection rules, unresolved portfolio obligations and independent qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-VER-023",
         "design": "docs/design/engineering-services/ver-023-obligation-applicability.md",
@@ -1832,10 +1869,10 @@
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
         "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
         "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
-        ".github/workflows/verify-engineering-services.yml": "4d38327b65144298760f796129643f5d4b5114f3",
+        ".github/workflows/verify-engineering-services.yml": "e2c466ad5988c423d96a73665d6754a32cda5eb2",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
         "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef",
-        ".github/workflows/verify.yml": "68bb74be195b3af3c0b935a2c015bfa6fd1c9fc6",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
@@ -2011,9 +2048,9 @@
       "requirement": "Before activation, update admission shall verify authenticity, artifact identity, target hardware, configuration and dependent deployment-unit compatibility. Every selected update configuration shall declare its trust anchor, signing authority, key custody and revocation path. Verified boot remains a separately selected control, but admission of an unsigned or unattributed artifact is not permitted.",
       "acceptance_criteria": "Approved test artifacts cover valid and incompatible image/component/configuration combinations; unapproved authenticity, hardware, dependency or eligibility causes refusal. A configuration without a declared trust anchor, key custodian and revocation path is refused at approval. Physical trust and recovery follow ZARC-ASR-026 and ZARC-ASR-007 where selected.",
       "disposition": "PARTIAL",
-      "finding": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "4c776795c9734187311c2b6d9b8c4363fc3da9ac",
+      "finding": "Prior unchanged signed admission and compatibility evidence retained. Current deployment stage still requires explicitly verified signature, compatibility and maintenance authorization; it checks digest and monotonic counter, not physical identity. Added qualification verifier binds six distinct signed evidence roles to externally pinned policy, challenge, freshness, target/configuration, custody, revocation and raw captures; tests cover scope, stale/challenge mismatch, wrong installed digest, storage refusal and unbound review. Synthetic role keys/captures do not establish actual custody or hardware activation; physical trust, approved policy and independent qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-006",
         "design": "docs/design/engineering-services/asr-006-update-admission-dependencies.md",
@@ -2021,29 +2058,36 @@
           "src/engineering/services/signed_update.py",
           "src/engineering/services/trust.py",
           "src/engineering/services/deployment.py",
-          "src/engineering/services/update_admission.py"
+          "src/engineering/services/update_admission.py",
+          "src/engineering/services/update_qualification.py"
         ],
         "test_paths": [
           "tests/engineering_services/test_signed_evidence.py",
-          "tests/engineering_services/test_update_admission.py"
+          "tests/engineering_services/test_update_admission.py",
+          "tests/engineering_services/test_update_qualification.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open.",
+        "scope": "Detached signature verification, independently pinned trust/dependency policy, signing authority and revocation path, exact artifact, hardware/configuration and bidirectional compatibility windows. Actual hardware identity, key custody operations and physical activation remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
         "unit_test_ids": [
           "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
           "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_valid_signed_compatible_update",
-          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals"
+          "tests.engineering_services.test_update_admission.UpdateAdmissionTests.test_refusals",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage"
         ]
       },
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
         "src/engineering/services/trust.py": "710715007fec09c8a40a87f47558d0cdae48d54d",
-        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "src/engineering/services/deployment.py": "7d7a7d3a3c749691f472527c3b5afb89c3ee157b",
         "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
         "src/engineering/services/update_admission.py": "9feadc1a5292e83843557d7f476452ebfe9c4903",
         "tests/engineering_services/test_update_admission.py": "fc200f2ad2d701e8068ee2d0b82e612b529c40d1",
-        "docs/design/engineering-services/asr-006-update-admission-dependencies.md": "bbebad9cb49aa4079630eba1cc5af4070c68c651"
+        "docs/design/engineering-services/asr-006-update-admission-dependencies.md": "bbebad9cb49aa4079630eba1cc5af4070c68c651",
+        "src/engineering/services/update_qualification.py": "0a2e9dd5f21dcf038ccf33d2c7aba94bbe8f17a8",
+        "tests/engineering_services/test_update_qualification.py": "99db964747d1a6627a42af00522945618f093763"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -2066,9 +2110,9 @@
       "requirement": "ZARC shall validate recovery for each admitted deployment-unit and storage/activation configuration, including flash and boot behavior when firmware activation applies.",
       "acceptance_criteria": "Interrupt approved activation at each allocated durable state boundary and restart the admitted configuration. Verify an approved compatible artifact, recoverable state or explicitly allocated unavailable disposition with actual identity reported; use physical flash/boot evidence when firmware activation is selected. State-schema compatibility follows ZARC-ASR-030; model-specific recovery follows ZARC-ADOPT-062.",
       "disposition": "PARTIAL",
-      "finding": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "94a6d5cbd3d63701db61908731765cc565ae4171",
+      "finding": "Current deployment stage/activate/health transitions retain the previous accepted image and counter and block recovery if observed recovery identity differs; additional deployment inventory reconciliation does not modify these state transitions or grant installation authority. Prior unchanged transactional journal and interruption tests retained as scoped evidence. Approved storage and physical flash/boot interruption execution, trusted hardware identity and independent recovery qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-007",
         "design": "docs/design/engineering-services/asr-007-durable-update-recovery.md",
@@ -2092,7 +2136,7 @@
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
-        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "src/engineering/services/deployment.py": "7d7a7d3a3c749691f472527c3b5afb89c3ee157b",
         "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
         "src/engineering/services/deployment_journal.py": "95cdcced2406f6ec6248574eff64aa4f76bc58d8",
         "tests/engineering_services/test_deployment_journal.py": "967ffe3d0ba217bfbc2a9cdc1ee714424ca4cea4",
@@ -2119,9 +2163,9 @@
       "requirement": "For each admitted update artifact, update policy shall distinguish artifact release version, compatibility version and applicable anti-rollback security epoch; recovery authorization is governed by ZARC-TEC-004.",
       "acceptance_criteria": "For each admitted artifact class, review independent release, interface/state compatibility and security-epoch fields and exercise compatible activation, incompatible target, policy-refused rollback and authorized recovery with approved test artifacts. An inapplicable security epoch requires approved rationale. Physical trust-chain evidence follows ZARC-ASR-026 where selected.",
       "disposition": "PARTIAL",
-      "finding": "Independent version dimensions and digest-pinned policy for selected artifact classes. Separately signed exact-scope recovery authorization with time validity and monotonic security floor; no physical rollback or production authority.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "a01e2f0e49a1be721e950351ee8e89a1b50ca342",
+      "finding": "Current deployment stage checks candidate digest and strictly increasing counter, and failed health restores only the observed previous accepted digest/counter or enters RECOVERY_BLOCKED. Added deployment inventory reconciliation does not change those transitions. Prior unchanged update_versions policy, signed recovery authorization and associated tests retained as scoped evidence for separate release/compatibility/security dimensions. Actual approved artifact classes, physical trust-chain/rollback and production recovery authority remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ASR-017",
         "design": "docs/design/engineering-services/asr-017-update-version-policy.md",
@@ -2145,7 +2189,7 @@
       "reviewed_files": {
         "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96",
         "src/engineering/services/signed_update.py": "fb5f672593f701fa31bddcff648dc6e9dcdaeee7",
-        "src/engineering/services/deployment.py": "88408c47decf2350f9c131c44b00ec0bd74cc314",
+        "src/engineering/services/deployment.py": "7d7a7d3a3c749691f472527c3b5afb89c3ee157b",
         "tests/engineering_services/test_signed_evidence.py": "05a8dfe419a32ed35af33bef567bf84b5b310152",
         "src/engineering/services/update_versions.py": "37ddcdc6e882c88a6d49422336dd38127b67b485",
         "tests/engineering_services/test_update_versions.py": "3b0b4c0496ac1df60ef048a7aed20850667484f7",
@@ -2369,9 +2413,9 @@
       "requirement": "ZARC shall meet admitted role, frame and schedule profiles for selected LIN controller/responder bindings.",
       "acceptance_criteria": "Independent physical peer passes admitted schedule, frame, timeout and sleep/wake fixtures; unsupported schedule or role is rejected.",
       "disposition": "PARTIAL",
-      "finding": "lin implements configured PID/parity, classic/enhanced checksum, 1–8 byte frames and half-open logical slots; LinCluster enforces configured publisher/controller, one pending response, sleep clearing and configured-node wake. Tests exercise parity/checksum, timeout, invalid frames, role refusal, late response recovery and abstract sleep/wake. No native controller/responder, LDF import, physical pulses, electrical timing or independent physical peer. Existing lin-reference.md predates abstract sleep/wake support and should explicitly distinguish it from physical sleep/wake.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current functional reference bounds schedule calls at 1024 slots, node inventory at 64 and frame bindings at 62; rejects excess iterable input rather than truncating, enforces PID, checksum and configured roles, and uses half-open logical slots. Cluster consumes a late response without delivery, clears pending on abstract sleep and restricts wake to configured nodes. Existing tests cover frame, role, timeout, invalid slot and sleep/wake. Updated document describes schedule limits but still does not document abstract cluster lifecycle separately from physical sleep/wake. Native LIN firmware, LDF, electrical timing and independent physical peer remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-012",
         "design": "simulation/providers/lin-reference.md",
@@ -2399,9 +2443,9 @@
         ]
       },
       "reviewed_files": {
-        "simulation/providers/lin-reference.md": "9a4b681860af95422da7549aad6f40fd5ea9748f",
-        "src/engineering/simulation/lin.py": "8b1225d9c51ea03520ce5893a4cafe2bcc910597",
-        "src/engineering/simulation/lin_cluster.py": "fbd23a993f7c51aaf1368e40ac084c9fd24710b1",
+        "simulation/providers/lin-reference.md": "3fbf3ccf16ea24dee2aa8f56ed5389e0f5ff4892",
+        "src/engineering/simulation/lin.py": "9cbc2d0c070e720af10f45ec3dc2407f27c1ff4b",
+        "src/engineering/simulation/lin_cluster.py": "cc4af9ac20d60253a614a3b4252ec7d41e0cf2ca",
         "tests/simulation/test_lin.py": "3e8c12357cdf174466acd8df04efb5d94a7bf601",
         "tests/simulation/test_lin_cluster.py": "0170579138548c16bbcd39dd96ba5678a1d16fc7"
       },
@@ -2426,9 +2470,9 @@
       "requirement": "ZARC shall publish versioned interoperability bindings for each selected peer, including supported directions, semantics, lifecycle, authorization boundaries and failure behavior.",
       "acceptance_criteria": "For every selected peer and binding version, run the declared normal, version mismatch, link loss and recovery cases appropriate to the admitted transport. Declared limits and losses must be explicit, untested capabilities remain unclaimed, and unsupported mandatory behavior is refused. The local-file handoff proves only the selected evidence exchange. A network protocol claim additionally requires an admitted network fixture.",
       "disposition": "PARTIAL",
-      "finding": "The LIN reference supplies frame and logical slot contracts, explicit missing/late/invalid outcome, publisher/subscriber roles and abstract lifecycle; tests verify role, schedule, sleep/wake and recovery behavior. No selected external versioned peer contract, negotiated compatibility, authenticated authority, actual network link-loss/reconnect or admitted independent network fixture. The existing document omits LinCluster lifecycle details.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current LIN functional code defines configured publisher/subscriber/controller roles, bounded frame and schedule inventory, explicit missing/late/invalid responses, and abstract sleep/wake invalidation. Inspected tests exercise normal delivery, role refusal, late response recovery and invalid slot preserving pending data. Updated reference documents the 1024-slot bound but omits abstract cluster lifecycle; no versioned external peer contract, negotiated compatibility, authenticated authority or admitted network link-loss/reconnect fixture is established. Independent network/peer verification remains open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-INT-001",
         "design": "simulation/providers/lin-reference.md",
@@ -2453,9 +2497,9 @@
         ]
       },
       "reviewed_files": {
-        "simulation/providers/lin-reference.md": "9a4b681860af95422da7549aad6f40fd5ea9748f",
-        "src/engineering/simulation/lin.py": "8b1225d9c51ea03520ce5893a4cafe2bcc910597",
-        "src/engineering/simulation/lin_cluster.py": "fbd23a993f7c51aaf1368e40ac084c9fd24710b1",
+        "simulation/providers/lin-reference.md": "3fbf3ccf16ea24dee2aa8f56ed5389e0f5ff4892",
+        "src/engineering/simulation/lin.py": "9cbc2d0c070e720af10f45ec3dc2407f27c1ff4b",
+        "src/engineering/simulation/lin_cluster.py": "cc4af9ac20d60253a614a3b4252ec7d41e0cf2ca",
         "tests/simulation/test_lin.py": "3e8c12357cdf174466acd8df04efb5d94a7bf601",
         "tests/simulation/test_lin_cluster.py": "0170579138548c16bbcd39dd96ba5678a1d16fc7"
       },
