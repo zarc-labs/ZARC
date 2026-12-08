@@ -12,4 +12,4 @@ snapshot=20261205T180000Z
 apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot "$snapshot")
 sudo apt-get "${apt_options[@]}" update
 sudo apt-get "${apt_options[@]}" install -y "${packages[@]}"
-dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > "$RUNNER_TEMP/native-host-packages.tsv"
+dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > "${RUNNER_TEMP:?runner temporary directory required}/native-host-packages.tsv"
