@@ -12,6 +12,9 @@
 #include "feedback.h"
 #include "recovery.h"
 #include "zarc/native_queue.h"
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+#include "zarc/zephyr_diagnostic_flash.h"
+#endif
 #if P01_ROLE <= 2
 #include <zephyr/net/socket.h>
 #include <errno.h>
@@ -53,6 +56,26 @@ static struct zarc_native_app runtime;
 static struct zarc_native_queue queue;
 static struct zarc_native_transition_report transitions;
 static struct zarc_records records;
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+static struct zarc_diag_flash diagnostic_flash;
+static struct zarc_diag_journal diagnostic_journal;
+static uint32_t diagnostic_epoch=1;
+static int diagnostic_open(void)
+{
+    struct zarc_diag_backend backend;
+    /* A board-specific overlay must allocate this dedicated fixed partition.
+     * An absent label is a build error, not a guessed flash address. */
+    if (!zarc_diag_flash_open(&diagnostic_flash,FIXED_PARTITION_ID(zarc_diag_partition),&backend)||
+        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK) return -1;
+    if (diagnostic_journal.next) {
+        struct zarc_record last;
+        if (zarc_diag_read(&diagnostic_journal,diagnostic_journal.next-1,&last)!=ZARC_DIAG_OK||
+            last.epoch==UINT32_MAX) return -1;
+        diagnostic_epoch=last.epoch+1;
+    }
+    return 0;
+}
+#endif
 static const struct zarc_record_policy record_policy[]={
     {8,1,false},{8,1,false},{8,1,true},{8,1,true}
 };
@@ -143,15 +166,26 @@ static int diagnostic(enum zarc_record_class kind,uint32_t code,uint32_t value)
     return zarc_records_offer(&records,kind,runtime.epoch,clock_ms(NULL),
         SINK,code,value)==ZARC_OK?0:-1;
 }
-static void drain_records(void)
+static int drain_records(void)
 {
     struct zarc_record r;
     for (unsigned i=0;i<32 && zarc_records_take(&records,&r)==ZARC_OK;++i) {
-        if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG)
+        if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG) {
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+            struct zarc_record retained=r;
+            retained.epoch=diagnostic_epoch;
+            retained.sequence=(uint64_t)diagnostic_journal.next+1;
+            if (zarc_diag_append(&diagnostic_journal,&retained)!=ZARC_DIAG_OK) {
+                printk("ZARC-P01-DIAG %s STORAGE-FAIL\n",names[P01_ROLE]);
+                return -1;
+            }
+#endif
             printk("ZARC-P01-DIAG %s kind=%u code=%u value=%u tick=%u epoch=%u\n",
                 names[P01_ROLE],(unsigned)r.kind,(unsigned)r.code,(unsigned)r.value,
                 (unsigned)r.tick,(unsigned)r.epoch);
+        }
     }
+    return 0;
 }
 static int publish(int value)
 {
@@ -275,6 +309,11 @@ static int observe_network(void)
 int main(void)
 {
     const char *reason="can";
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    reason="diagnostic-storage";
+    if (diagnostic_open()) goto fail;
+    reason="can";
+#endif
     if (!device_is_ready(bus)||can_set_mode(bus,CAN_MODE_FD)||can_set_bitrate_data(bus,2000000)) goto fail;
 #if P01_ROLE <= 2
     const struct can_filter filter={.id=BUS_ID,.mask=CAN_STD_ID_MASK};
@@ -313,7 +352,8 @@ int main(void)
             held=true; current=0; state_start=received;
             printk("ZARC-P01-LIFE %s HOLD reason=%u\n",names[P01_ROLE],(unsigned)hold);
         }
-        drain_records();
+        reason="diagnostic-storage";
+        if (drain_records()) goto fail;
         struct can_frame frame;
         if (k_msgq_get(&rx,&frame,K_MSEC(10))==0) {
             uint32_t seq; uint8_t v;
@@ -364,7 +404,8 @@ int main(void)
         if (value!=prior||now-last>=250u) {
             reason="dispatch";
             if (publish(value)) goto fail;
-            drain_records();
+            reason="diagnostic-storage";
+            if (drain_records()) goto fail;
             if (value!=prior) printk("ZARC-P01-NET %s STATE %d seq=%u delivered=%u\n",
                 names[P01_ROLE],value,(unsigned)transmitted,(unsigned)runtime.delivered);
             prior=value; last=now;
@@ -385,7 +426,10 @@ fail:
     }
     if (sock>=0) (void)zsock_close(sock);
 #endif
-    drain_records();
+    (void)drain_records();
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    zarc_diag_flash_close(&diagnostic_flash);
+#endif
     printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
     return 1;
 }
