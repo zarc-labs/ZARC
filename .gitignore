@@ -2,5 +2,23 @@
 __pycache__/
 *.pyc
 .venv/
+*.egg-info/
+
+# Local IDE and editor state
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Operating system files
+.DS_Store
+Thumbs.db
 
 /website/local-assets/
