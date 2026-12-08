@@ -19,12 +19,19 @@ class CaseError(ValueError):
 
 
 def _rmtree_force(path: Path) -> None:
-    for item in Path(path).rglob("*"):
-        try:
-            item.chmod(stat.S_IWRITE)
-        except OSError:
-            pass
-    shutil.rmtree(path, ignore_errors=True)
+    # Directory traversal and removal require owner search permission on POSIX.
+    # Do not follow symlinks or change permissions on objects outside this tree.
+    path = Path(path)
+    if path.is_symlink():
+        path.unlink()
+        return
+    if not path.exists():
+        return
+    path.chmod(stat.S_IRWXU)
+    for item in path.rglob("*"):
+        if not item.is_symlink():
+            item.chmod(stat.S_IRWXU if item.is_dir() else stat.S_IRUSR | stat.S_IWUSR)
+    shutil.rmtree(path)
 
 
 def make_read_only_copy(source: Path, target: Path) -> Path:

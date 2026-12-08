@@ -91,12 +91,25 @@ class InventoryValidationTests(unittest.TestCase):
         networks = {
             "summary": {"total": 2, "established": 1},
             "networks": [
-                {"id": "NET-001", "status": "ESTABLISHED"},
+                {"id": "NET-001", "status": "ESTABLISHED", "connected_ecus": ["A", "B"]},
                 {"id": "NET-002", "status": "NOT ESTABLISHED"}
             ]
         }
         errors = validate_networks(networks)
         self.assertEqual(len(errors), 0)
+
+
+    def test_missing_firmware_status_fails(self):
+        self.assertTrue(validate_ecus({"counts": {"total": 1, "firmware_built": 0},
+                                        "instances": [{"id": "A"}]}))
+
+    def test_duplicate_network_fails(self):
+        self.assertTrue(validate_networks({"summary": {"total": 2, "established": 0},
+                                           "networks": [{"id": "A"}, {"id": "A"}]}))
+
+    def test_disconnected_established_network_fails(self):
+        self.assertTrue(validate_networks({"summary": {"total": 1, "established": 1},
+                                           "networks": [{"id": "A", "status": "ESTABLISHED"}]}))
 
 
 class ScenarioSchemaTests(unittest.TestCase):

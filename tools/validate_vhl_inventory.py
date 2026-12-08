@@ -5,6 +5,11 @@ import json
 from pathlib import Path
 
 
+def unique_ids(rows):
+    ids = [row.get("id") for row in rows]
+    return all(isinstance(i, str) and i.strip() for i in ids) and len(ids) == len(set(ids))
+
+
 def validate_hardware(hardware):
     errors = []
     counts = hardware.get("counts", {})
@@ -13,11 +18,16 @@ def validate_hardware(hardware):
     if counts.get("hardware_groups") != len(groups):
         errors.append(f"hardware_groups count mismatch: {counts.get('hardware_groups')} != {len(groups)}")
 
+    if not unique_ids(groups):
+        errors.append("Missing or duplicate hardware IDs")
     status_counts = {}
     for g in groups:
         status = g.get("status", "UNKNOWN")
         status_counts[status] = status_counts.get(status, 0) + 1
 
+    for key in counts:
+        if key != "hardware_groups" and counts[key] != status_counts.get(key.upper().replace("_", " "), 0):
+            errors.append(f"Unmatched hardware count: {key}")
     for status, count in status_counts.items():
         key = status.lower().replace(" ", "_")
         if counts.get(key) != count:
@@ -34,7 +44,18 @@ def validate_ecus(ecus):
     if counts.get("total") != len(instances):
         errors.append(f"ECU total count mismatch: {counts.get('total')} != {len(instances)}")
 
-    built = sum(1 for i in instances if i.get("firmware_artifact") != "NOT BUILT")
+    if not unique_ids(instances):
+        errors.append("Missing or duplicate ECU IDs")
+    if any(i.get("firmware_artifact") not in {"BUILT", "NOT BUILT"} for i in instances):
+        errors.append("Unknown or absent firmware status")
+    built = sum(i.get("firmware_artifact") == "BUILT" for i in instances)
+    for field, status, key in (("binary_identity", "VERIFIED", "identity_verified"),
+                               ("deployment_status", "DEPLOYED", "deployed")):
+        actual = sum(i.get(field) == status for i in instances)
+        if key in counts and counts[key] != actual:
+            errors.append(f"{key} count mismatch")
+        if any(i.get(field) == status and i.get("firmware_artifact") != "BUILT" for i in instances):
+            errors.append(f"{field} asserted without build")
     if counts.get("firmware_built") != built:
         errors.append(f"firmware_built count mismatch: {counts.get('firmware_built')} != {built}")
 
@@ -49,6 +70,17 @@ def validate_networks(networks):
     if summary.get("total") != len(nets):
         errors.append(f"Network total count mismatch: {summary.get('total')} != {len(nets)}")
 
+    if not unique_ids(nets):
+        errors.append("Missing or duplicate network IDs")
+    established = sum(n.get("status") == "ESTABLISHED" for n in nets)
+    if summary.get("established") != established:
+        errors.append("Established network count mismatch")
+    for n in nets:
+        endpoints = n.get("connected_ecus", [])
+        if len(endpoints) != len(set(endpoints)):
+            errors.append(f"Duplicate endpoints: {n.get('id')}")
+        if n.get("status") == "ESTABLISHED" and len(endpoints) < 2:
+            errors.append(f"Established network lacks endpoints: {n.get('id')}")
     return errors
 
 
@@ -57,6 +89,10 @@ def validate_vehicle(vehicle, ecus, networks):
     ecu_ids = {e["id"] for e in ecus.get("instances", [])}
     net_ids = {n["id"] for n in networks.get("networks", [])}
 
+    for n in networks.get("networks", []):
+        for endpoint in n.get("connected_ecus", []):
+            if endpoint not in ecu_ids:
+                errors.append(f"Unknown network endpoint: {endpoint}")
     for ecu_id in vehicle.get("topology", {}).get("ecus", []):
         if ecu_id not in ecu_ids:
             errors.append(f"Vehicle references unknown ECU: {ecu_id}")
