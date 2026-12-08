@@ -97,8 +97,8 @@ Evidence exchange between producers and recipients:
 - Change impact analysis
 - Package integrity
 
-### Verification pipeline (`tools/`)
-Repository verification pipeline components:
+### Verification pipeline (`src/engineering/pipeline/`)
+Repository verification pipeline components, with compatibility entry points in `tools/`:
 - Test execution recording
 - Completion reconciliation
 - Implementation register generation
