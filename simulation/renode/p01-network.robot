@@ -32,6 +32,8 @@ Create Pair
     ${led}=    Create LED Tester    sysbus.gpioPortB.green    machine=${zone}
     Wait For Line On Uart    ZARC-P01-NET ${zone} READY runtime=1    testerId=${z}    timeout=90
     Wait For Line On Uart    ZARC-P01-NET ${edge} READY runtime=1    testerId=${e}    timeout=30
+    Wait For Line On Uart    ZARC-P01-METRIC ${edge} generation=1 elapsed_ms=[0-9]+ pending=0 peak=[1-4] capacity=4 stack_free=[0-9]+ refused=[0-9]+ expired=[0-9]+ dropped=[0-9]+    testerId=${e}    treatAsRegex=true    timeout=30
+    Wait For Line On Uart    ZARC-P01-METRIC ${zone} generation=1 elapsed_ms=[0-9]+ pending=0 peak=[1-4] capacity=4 stack_free=[0-9]+ refused=[0-9]+ expired=[0-9]+ dropped=[0-9]+    testerId=${z}    treatAsRegex=true    timeout=30
     Wait For Line On Uart    ZARC-P01-NET ${zone} STATE 0 seq=[0-9]+ delivered=[0-9]+    testerId=${z}    treatAsRegex=true    timeout=30
     Assert LED State    false    testerId=${led}
     RETURN    ${z}    ${e}    ${led}

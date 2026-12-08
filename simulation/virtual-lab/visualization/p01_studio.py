@@ -10,6 +10,7 @@ import time
 ROLES=("front","rear","body","power")
 SAMPLE=re.compile(r"ZARC-P01-PLANT (front|rear) adc=(\d+) demand=([01]) output=([01]) seq=(\d+)")
 LIFE=re.compile(r"ZARC-P01-LIFE (front|rear) (HOLD reason=\d+|REARM seq=\d+)")
+METRIC=re.compile(r"ZARC-P01-METRIC (front|rear|body|power) generation=(\d+) elapsed_ms=(\d+) pending=(\d+) peak=(\d+) capacity=(\d+) stack_free=(\d+) refused=(\d+) expired=(\d+) dropped=(\d+)")
 READY=re.compile(r"ZARC-P01-NET (front|rear|body|power) READY runtime=1")
 def tail(path):
     if not path.is_file(): return ""
@@ -22,11 +23,13 @@ def snapshot(directory, guest, verdict=None):
         p=directory/(role+".uart")
         raw=tail(p)
         n={"role":role,"capture":"AVAILABLE" if p.is_file() else "MISSING",
-           "ready_marker":False,"last_sample":None,"last_lifecycle":None,"diagnostics":[],"fail":False}
+           "ready_marker":False,"last_sample":None,"last_metric":None,"last_lifecycle":None,"diagnostics":[],"fail":False}
         for line in raw.splitlines():
             if (m:=READY.fullmatch(line)) and m[1]==role: n["ready_marker"]=True
             if (m:=SAMPLE.fullmatch(line)) and m[1]==role:
                 n["last_sample"]={"adc":int(m[2]),"demand":int(m[3]),"output":int(m[4]),"seq":int(m[5])}
+            if (m:=METRIC.fullmatch(line)) and m[1]==role:
+                n["last_metric"]=dict(zip(("generation","elapsed_ms","pending","peak","capacity","stack_free","refused","expired","dropped"),map(int,m.groups()[1:])))
             if (m:=LIFE.fullmatch(line)) and m[1]==role: n["last_lifecycle"]=m[2]
             if line.startswith("ZARC-P01-DIAG "+role+" "): n["diagnostics"].append(line[:240])
             if line.startswith("ZARC-P01-NET "+role+" FAIL "): n["fail"]=True

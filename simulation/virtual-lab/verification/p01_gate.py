@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from p01_metrics import verify as verify_metrics
 
 ROLES=("front","rear","body","power")
 EXPECTED={
@@ -92,10 +93,12 @@ def assess(root, commit):
     oracle(renode/"verify_p01_hpc.py")(bounded(hpc/"hpc-uart.log",16*1024*1024))
     trace=root/"build/p01-plant-evidence/hpc/grants.jsonl"
     oracle(renode/"verify_p01_plant.py")(bounded(trace,65536),bounded(hpc/"plant-hpc-uart.log",16*1024*1024))
+    metrics=verify_metrics(root/"build/p01-plant-evidence/hpc")
     return {"schema":"zarc.p01-selected-evidence/1","commit":commit,
             "selected_verdict":"PASS_SCOPED","full_virtual_acceptance":"BLOCKED",
             "physical_acceptance":"NOT RUN","product_acceptance":"NOT RUN",
             "tests":tests,"artifacts":hashes,"plant_trace_sha256":digest(trace),
+            "native_owner_metrics":metrics,
             "blockers":BLOCKERS,"provenance":"local evidence consistency; independent review required"}
 def main():
     p=argparse.ArgumentParser(description=__doc__)

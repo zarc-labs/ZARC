@@ -159,10 +159,25 @@ static int publish(int value)
         .quality=1,.producer="input"};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
     size_t n=0;
-    return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK &&
-        zarc_native_enqueue(&queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK &&
-        zarc_native_run_next(&queue)==ZARC_OK &&
-        runtime.delivered==generation && zarc_native_ready(&runtime)?0:-1;
+    if (zarc_native_observation_encode(&o,wire,sizeof wire,&n)!=ZARC_OK ||
+        zarc_native_enqueue(&queue,SOURCE,SINK,INPUT,wire,n)!=ZARC_OK ||
+        zarc_native_run_next(&queue)!=ZARC_OK ||
+        runtime.delivered!=generation || !zarc_native_ready(&runtime)) return -1;
+    uint32_t elapsed=clock_ms(NULL)-o.tick;
+    struct zarc_native_queue_metrics metrics;
+    size_t stack_free=0;
+    /* Selected low-voltage bench budgets, not physical WCET claims. */
+    if (zarc_native_queue_metrics_read(&queue,&metrics)!=ZARC_OK ||
+        k_thread_stack_space_get(k_current_get(),&stack_free)!=0 ||
+        elapsed>LIMIT || metrics.pending!=0 || metrics.capacity!=4 ||
+        metrics.lifetime_peak<1 || metrics.lifetime_peak>metrics.capacity ||
+        stack_free<256 || stack_free>CONFIG_MAIN_STACK_SIZE) return -1;
+    if (generation==1 || generation%8u==0)
+        printk("ZARC-P01-METRIC %s generation=%u elapsed_ms=%u pending=%u peak=%u capacity=%u stack_free=%u refused=%u expired=%u dropped=%u\n",
+            names[P01_ROLE],(unsigned)generation,(unsigned)elapsed,(unsigned)metrics.pending,
+            (unsigned)metrics.lifetime_peak,(unsigned)metrics.capacity,(unsigned)stack_free,
+            (unsigned)metrics.refused,(unsigned)metrics.expired,(unsigned)metrics.dropped);
+    return 0;
 }
 #if P01_ROLE <= 2
 static int peer_broker(void *p,uint8_t resource,uint32_t value)
