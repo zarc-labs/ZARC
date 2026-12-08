@@ -32,7 +32,7 @@ def main():
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     results = []
-    all_pass = True
+    all_pass = bool(manifest.get("artifacts"))
 
     for artifact in manifest.get("artifacts", []):
         artifact_id = artifact["id"]

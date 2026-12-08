@@ -6,6 +6,9 @@ on:
       - 'tools/verify-dependency-source.sh'
       - 'tools/install-native-host-tools.sh'
       - 'simulation/renode/**'
+      - 'src/runtime/core/**'
+      - 'tools/verify_binary_identity.py'
+      - 'tests/test_vhl_infrastructure.py'
       - '.github/workflows/verify-renode.yml'
   push:
     branches: [main]
@@ -38,7 +41,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash tools/verify-dependency-source.sh zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
@@ -72,6 +75,46 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Verify binary identity regression
+        run: python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
+      - name: Build P01 target application once
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/p01-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/applications/p01" -d "$GITHUB_WORKSPACE/build/p01" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cd "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > build/p01-evidence/source-commit.txt
+          sha256sum build/p01/zephyr/zephyr.elf build/p01/zephyr/zephyr.hex build/p01/zephyr/zephyr.bin > build/p01-evidence/artifacts.sha256
+          cp build/p01/zephyr/.config build/p01-evidence/zephyr.config
+          cp build/p01/zephyr/zephyr.dts build/p01-evidence/
+          cp build/p01/compile_commands.json build/p01-evidence/
+          renode --version > build/p01-evidence/renode-version.txt
+          west --version > build/p01-evidence/west-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > build/p01-evidence/compiler-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-ld" --version > build/p01-evidence/linker-version.txt
+          sha256sum simulation/renode/nucleo_h743zi.repl "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/p01-evidence/models.sha256
+          printf 'P01 single-controller virtual development scope; physical execution NOT RUN; product acceptance NOT RUN.\n' > build/p01-evidence/scope.txt
+      - name: Execute unchanged P01 ELF on Renode
+        run: |
+          set -euxo pipefail
+          sha256sum -c build/p01-evidence/artifacts.sha256
+          renode-test --results-dir build/p01-results simulation/renode/p01-runtime.robot 2>&1 | tee build/p01-evidence/console.log
+          sha256sum -c build/p01-evidence/artifacts.sha256
+      - name: Retain P01 build and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-runtime-evidence
+          path: |
+            build/p01-evidence/
+            build/p01-results/
+            build/p01/zephyr/zephyr.elf
+            build/p01/zephyr/zephyr.hex
+            build/p01/zephyr/zephyr.bin
+            build/p01/zephyr/zephyr.map
+          if-no-files-found: error
       - name: Execute isolated virtual hardware lab smoke
         run: |
           python simulation/renode/lab.py --case smoke \

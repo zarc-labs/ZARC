@@ -1,6 +1,8 @@
 """Tests for virtual hardware lab infrastructure tools."""
 # SPDX-License-Identifier: MIT
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +12,21 @@ from tools.validate_vhl_inventory import validate_hardware, validate_ecus, valid
 
 
 class BinaryIdentityTests(unittest.TestCase):
+    def test_empty_manifest_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest.json"
+            report = root / "report.json"
+            manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "tools.verify_binary_identity",
+                 "--manifest", str(manifest), "--out", str(report)],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            evidence = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(evidence["artifacts_checked"], 0)
+            self.assertFalse(evidence["all_pass"])
+
     def test_matching_hashes_pass(self):
         passed, message = verify_identity("abc123", "abc123", "abc123")
         self.assertTrue(passed)
