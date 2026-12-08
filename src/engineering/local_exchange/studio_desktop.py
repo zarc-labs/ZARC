@@ -227,7 +227,7 @@ class Desktop:
                 self.pending.put((True, task()))
             except Exception as error:
                 self.pending.put((False, str(error)))
-        threading.Thread(target=worker, daemon=True).start()
+        threading.Thread(target=worker, daemon=False).start()
         self.window.after(100, self.poll)
 
     def poll(self):
