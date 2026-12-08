@@ -48,9 +48,12 @@ class CampaignTests(unittest.TestCase):
                 runs[run] = RenodeArtifactProvider().observe(target, variant)["nodes"]
             self.data["variants"][variant] = {"runs": runs}
         # Do not claim that upstream verification or native scene generation ran.
-        self.loader = patch.object(campaign, "load_presentation", side_effect=lambda *a: deepcopy(self.data)).start()
-        self.addCleanup(patch.stopall)
-        self.generator = patch.object(campaign, "create_scene", side_effect=self.scene).start()
+        self._loader_patcher = patch.object(campaign, "load_presentation", side_effect=lambda *a: deepcopy(self.data))
+        self._generator_patcher = patch.object(campaign, "create_scene", side_effect=self.scene)
+        self.loader = self._loader_patcher.start()
+        self.addCleanup(self._loader_patcher.stop)
+        self.generator = self._generator_patcher.start()
+        self.addCleanup(self._generator_patcher.stop)
 
     def scene(self, data, variant, run):
         extra = {"schema": "zarc.vehicle-scene/1", "scenario": data["scenario"],

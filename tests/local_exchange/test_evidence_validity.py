@@ -51,10 +51,11 @@ class EvidenceValidityTests(unittest.TestCase):
     def test_configuration_scope_and_source_result(self):
         active = copy.deepcopy(self.baseline)
         active["configuration_sha256"] = "f" * 64
-        result = assess_dependency_change(self.baseline, active, self.checks)
+        checks = copy.deepcopy(self.checks)
+        result = assess_dependency_change(self.baseline, active, checks)
         self.assertEqual([r["state"] for r in result["checks"]], ["INVALIDATED"] * 2)
-        self.checks[0]["source_result"] = "FAIL"
-        result = assess_dependency_change(self.baseline, self.baseline, self.checks)
+        checks[0]["source_result"] = "FAIL"
+        result = assess_dependency_change(self.baseline, self.baseline, checks)
         self.assertEqual(result["checks"][0]["state"], "HELD")
         self.assertEqual(result["checks"][0]["source_result"], "FAIL")
 
@@ -72,9 +73,10 @@ class EvidenceValidityTests(unittest.TestCase):
     def test_duplicate_checks_and_unbound_source_refused(self):
         with self.assertRaises(ValueError):
             assess_dependency_change(self.baseline, self.baseline, self.checks + self.checks[:1])
-        self.checks[0]["source_configuration_sha256"] = "invalid"
+        checks = copy.deepcopy(self.checks)
+        checks[0]["source_configuration_sha256"] = "invalid"
         with self.assertRaises(ValueError):
-            assess_dependency_change(self.baseline, self.baseline, self.checks)
+            assess_dependency_change(self.baseline, self.baseline, checks)
 
 
 if __name__ == "__main__":
