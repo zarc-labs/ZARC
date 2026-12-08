@@ -1,0 +1,13 @@
+// Generated from typed_observation.FIELDS; do not edit.
+syntax = "proto2";
+package zarc.fixture;
+
+message Observation {
+  required uint32 version = 1;
+  required string producer = 2;
+  required uint32 epoch = 3;
+  required uint32 generation = 4;
+  required uint32 tick = 5;
+  required sint32 value = 6;
+  required uint32 quality = 7;
+}

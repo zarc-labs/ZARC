@@ -1,0 +1,9 @@
+# SVC-003 and SVC-006: initial feedback admission
+
+The selected GPIO provider initializes the logical output to inactive (0). The generic verified-resource adapter now has an additive initialization contract, `zarc_verified_provider_init_expected`, which validates the expected initial value against the admitted provider range. Each acquisition requires a new valid and in-range measurement, increasing generation, bounded elapsed time and correspondence to the declared initial value within tolerance. Mismatch invalidates readiness and measurement; the resource bank performs its existing cleanup. Reacquisition after suspension or stop repeats the same checks. Existing providers without an allocated initial-value contract retain the prior API.
+
+The selected Renode GPIO application uses an exact inactive-value contract. It requires fresh matching readback during restart and suspension recovery; its telemetry reports the verified driver observation, not a copy of the requested command. The separate Renode LED oracle remains the modeled effect check.
+
+Verification: `verified_feedback_test` and `verified_initial_state_test` from the native test fixture were compiled and executed as an isolated host C11 harness with GCC 14.2.0, `-Wall -Wextra -Werror -pedantic`; both passed. The three included headers were reconstructed and checked against exact repository blob identities: core.h f55d95335aef55f76c9eb69c4733a3cd746d7906; resource_provider.h 359c655c779a24b32bc1a312720dcf4557a92487; resource_feedback.h 8c1035f27ac516ce82750f0e544109366447721c. This is scoped synthetic host execution, not the complete native test executable or Renode run. Direct full checkout failed DNS resolution in the authoring environment.
+
+Physical measurement, all admitted target-specific initialization policies, dependency- and workload-specific qualification, independent approval and exact-head aggregate CI remain open. No product acceptance is inferred.

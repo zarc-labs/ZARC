@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(zarc_commonapi_fixture LANGUAGES CXX)
+find_package(Threads REQUIRED)
+find_package(CommonAPI 3.2.4 EXACT CONFIG REQUIRED)
+find_package(CommonAPI-SomeIP 3.2.4 EXACT CONFIG REQUIRED)
+find_package(vsomeip3 3.5.8 EXACT CONFIG REQUIRED)
+set(ZARC_GENERATED "" CACHE PATH "Fresh generated CommonAPI source directory")
+if(NOT IS_DIRECTORY "${ZARC_GENERATED}/core" OR NOT IS_DIRECTORY "${ZARC_GENERATED}/someip")
+    message(FATAL_ERROR "Generate the exact fixture IDL and deployment first")
+endif()
+file(GLOB_RECURSE GENERATED CONFIGURE_DEPENDS
+    "${ZARC_GENERATED}/core/*.cpp" "${ZARC_GENERATED}/someip/*.cpp")
+if(NOT GENERATED)
+    message(FATAL_ERROR "Generated native binding sources required")
+endif()
+add_executable(zarc_commonapi_peer host_peer.cpp ${GENERATED})
+target_compile_features(zarc_commonapi_peer PRIVATE cxx_std_17)
+target_include_directories(zarc_commonapi_peer PRIVATE
+    "${ZARC_GENERATED}/core" "${ZARC_GENERATED}/someip")
+target_link_options(zarc_commonapi_peer PRIVATE -Wl,--no-as-needed)
+target_link_libraries(zarc_commonapi_peer PRIVATE CommonAPI CommonAPI-SomeIP vsomeip3 Threads::Threads)

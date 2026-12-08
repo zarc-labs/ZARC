@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.workflow_test_refs import validate_workflow_test_refs, workflow_jobs
+from engineering.pipeline.workflow_test_refs import validate_workflow_test_refs, workflow_jobs
 
 
 class WorkflowTestReferenceTests(unittest.TestCase):
@@ -56,3 +56,27 @@ class WorkflowTestReferenceTests(unittest.TestCase):
     def test_only_top_level_jobs_block(self):
         content = "other:\n  impostor:\njobs:\n  actual:\n    nested:\nother2:\n  wrong:\n"
         self.assertEqual(workflow_jobs(content), {"actual"})
+
+    def test_multiple_workflows_keep_distinct_job_identities(self):
+        second = self.root / "other.yml"
+        second.write_text(self.workflow.read_text())
+        ref = dict(self.link["workflow_test_refs"][0], workflow="other.yml")
+        self.link["workflow_test_refs"].append(ref)
+        tracked = {"workflow.yml", "other.yml", "test.c"}
+        self.assertEqual(validate_workflow_test_refs(self.root, self.link, tracked),
+                         self.link["workflow_test_refs"])
+        with self.assertRaisesRegex(ValueError, "not tracked"):
+            validate_workflow_test_refs(self.root, self.link, {"workflow.yml", "test.c"})
+        second.write_text("jobs:\n  different:\n")
+        with self.assertRaisesRegex(ValueError, "unknown workflow job"):
+            validate_workflow_test_refs(self.root, self.link, tracked)
+
+    def test_explicit_default_duplicate_and_outside_path_refused(self):
+        ref = dict(self.link["workflow_test_refs"][0], workflow="workflow.yml")
+        self.link["workflow_test_refs"].append(ref)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            validate_workflow_test_refs(self.root, self.link)
+        for path in ("../workflow.yml", "/workflow.yml", "./workflow.yml"):
+            self.link["workflow_test_refs"][1]["workflow"] = path
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "invalid workflow path"):
+                validate_workflow_test_refs(self.root, self.link)

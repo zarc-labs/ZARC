@@ -21,11 +21,28 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Compile core with GCC and Clang and run static analyzers
+        run: |
+          set -euo pipefail
+          mkdir -p build/core-evidence
+          git rev-parse HEAD > build/core-evidence/commit.txt
+          source_file=src/runtime/core/src/core.c
+          include_dir=src/runtime/core/include
+          for compiler in gcc clang; do
+            "$compiler" --version > "build/core-evidence/$compiler-version.txt"
+            "$compiler" -std=c11 -Wall -Wextra -Werror -pedantic -Wconversion -Wsign-conversion -I "$include_dir" -fsyntax-only "$source_file" 2>&1 | tee "build/core-evidence/$compiler-strict.txt"
+          done
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic -fanalyzer -I "$include_dir" -c "$source_file" -o build/core-analyzer.o 2>&1 | tee build/core-evidence/gcc-analyzer.txt
+          clang --analyze -Xanalyzer -analyzer-werror -std=c11 -Wall -Wextra -Werror -pedantic -I "$include_dir" "$source_file" -o build/core-evidence/clang-analyzer.plist 2>&1 | tee build/core-evidence/clang-analyzer.txt
+      - name: Test RT-001 dependency gate
+        run: python3 -m unittest discover -s src/runtime/core/zephyr -p test_verify_execution_dependencies.py -v
       - run: |
           mkdir -p build/core-evidence
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
           set -o pipefail
           build/core-test | tee build/core-evidence/host.txt
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test-clang
+          build/core-test-clang 2>&1 | tee build/core-evidence/host-clang-sanitizers.txt
           # Separate host instrumentation; not target timing or target coverage.
           cc -std=c11 -Wall -Wextra -Werror -pedantic --coverage -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-coverage
           build/core-coverage
@@ -74,8 +91,9 @@ jobs:
           mkdir -p build/core-evidence build/core-results
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/core-evidence"
-          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/zephyr" -d "$GITHUB_WORKSPACE/build/native-core"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/zephyr" -d "$GITHUB_WORKSPACE/build/native-core" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           cd "$GITHUB_WORKSPACE"
+          python3 src/runtime/core/zephyr/verify_execution_dependencies.py --database build/native-core/compile_commands.json --repo "$GITHUB_WORKSPACE" --zephyr "$RUNNER_TEMP/zephyr-workspace/zephyr" --build build/native-core --west-checkouts build/core-evidence/west-checkouts.tsv --west-projects build/core-evidence/west-projects.txt --report build/core-evidence/rt-001-dependencies.json
           sha256sum build/native-core/zephyr/zephyr.elf > build/core-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/native-core/zephyr/zephyr.elf > build/core-evidence/sections.txt
           renode-test --results-dir build/core-results simulation/renode/core.robot | tee build/core-evidence/native.txt

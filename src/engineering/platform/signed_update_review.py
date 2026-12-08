@@ -12,7 +12,7 @@ def verify_signed_update(payload, declaration_bytes, signature, trusted_public_k
     if not isinstance(trusted_public_key, bytes) or len(trusted_public_key) != 32:
         raise ValueError("invalid trusted key size")
     import cryptography
-    if cryptography.__version__ != "46.0.4":
+    if cryptography.__version__ != "50.0.0":
         raise ValueError("unsupported cryptography runtime version")
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey

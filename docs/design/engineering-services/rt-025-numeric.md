@@ -1,0 +1,3 @@
+# ZARC-RT-025 — candidate integer rational scaling
+
+The selected helper uses exact signed 32-bit inputs and a signed 64-bit product, positive denominator, nearest rounding with ties away from zero, explicit overflow refusal and unchanged destination on failure. No floating-point instructions or floating-point context assumed by the algorithm. Unit, scale and permitted range remain the responsibility of the admitted typed contract. Golden vectors execute from the existing native core test entry point, including signed limits, tie cases, sign combinations, overflow and zero/negative divisor. This is one candidate algorithm, not a complete inventory of all portable algorithms or evidence for every selected compiler/CPU. No physical or product acceptance is claimed.

@@ -7,9 +7,8 @@ import json
 import struct
 from pathlib import Path
 
+from ._utilities import DATA_URI_PREFIX as PREFIX
 from .twin_workbench import functional_scene
-
-PREFIX = "data:application/octet-stream;base64,"
 
 
 def _accessor(scene, payload, index):

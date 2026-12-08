@@ -82,6 +82,30 @@ class CoordinatedUpdate:
         self.events.append({"node": identity, "outcome": outcome, "active_revision": self.versions[identity]})
         return self.observe()
 
+    def rollback_last(self, identity, *, recovery_authorized):
+        """Virtual recovery of an already accepted node, in reverse order.
+
+        No artifact execution or production anti-rollback override is provided.
+        The caller's authorization is a fixture declaration only.
+        """
+        if recovery_authorized is not True:
+            raise ValueError("virtual recovery not authorized")
+        if not (self.is_held or self.index == len(self.order)):
+            raise ValueError("rollback requires a held or completed campaign")
+        if self.index == 0 or identity != self.order[self.index - 1]:
+            raise ValueError("rollback must follow reverse activation order")
+        if len(self.events) >= 256:
+            raise ValueError("event budget exhausted")
+        proposed = dict(self.versions)
+        proposed[identity] = self.nodes[identity].current
+        self._check(proposed)
+        self.versions = proposed
+        self.index -= 1
+        self.is_held = True
+        self.events.append({"node": identity, "outcome": "virtual recovery",
+                            "active_revision": proposed[identity]})
+        return self.observe()
+
     def resume(self):
         if not self.is_held:
             raise ValueError("no held activation")

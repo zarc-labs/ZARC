@@ -13,6 +13,8 @@ class PortalClaimTests(unittest.TestCase):
             "zarc-requirements-approval": "PENDING",
             "zarc-architecture-revision": "5.0.0-draft.1",
             "zarc-independent-acceptance": "NOT RUN",
+            "zarc-maintainer-decision": "APPROVED",
+            "zarc-maintainer-reviewed-revision": "73ff514c03e1590d2449a8dddcc411dbf565546c",
         }
         self.metadata = "".join(
             f'<meta name="{key}" content="{value}">' for key, value in self.expected.items()
@@ -41,3 +43,8 @@ class PortalClaimTests(unittest.TestCase):
         stale = self.metadata.replace("test-revision", "older-revision")
         self.assertIn("zarc-requirements-approval", self.parse("", duplicate)[0])
         self.assertIn("zarc-source-revision", self.parse("", stale)[0])
+
+    def test_owner_decision_is_distinct_from_formal_approval(self):
+        self.assertEqual(self.parse("<p>Maintainer decision: APPROVED. Formal signing remains pending.</p>"), [])
+        stale = self.metadata.replace('name="zarc-maintainer-decision" content="APPROVED"', 'name="zarc-maintainer-decision" content="NOT RECORDED"')
+        self.assertIn("zarc-maintainer-decision", self.parse("", stale)[0])

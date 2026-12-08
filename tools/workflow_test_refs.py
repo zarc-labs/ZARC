@@ -1,58 +1,13 @@
-"""Validate explicit non-unittest evidence selectors without claiming execution."""
+"""Compatibility entry point for the engineering pipeline module."""
 # SPDX-License-Identifier: MIT
-from __future__ import annotations
-
-import re
+import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
-_FIELDS = {"job", "test_path", "selector", "scope"}
-_JOB = re.compile(r"  ([A-Za-z0-9_-]+):\s*")
+from engineering.pipeline import workflow_test_refs as implementation  # noqa: E402
 
-
-def workflow_jobs(text):
-    """Recognize the repository's explicit top-level jobs block; fail closed."""
-    lines = text.splitlines()
-    if lines.count("jobs:") != 1:
-        raise ValueError("unsupported workflow jobs layout")
-    jobs = set()
-    for line in lines[lines.index("jobs:") + 1:]:
-        if line and not line.startswith((" ", "#")):
-            break
-        match = _JOB.fullmatch(line)
-        if match:
-            job = match.group(1)
-            if job in jobs:
-                raise ValueError("duplicate workflow job")
-            jobs.add(job)
-    if not jobs:
-        raise ValueError("no explicit workflow jobs")
-    return jobs
-
-
-def validate_workflow_test_refs(root, link):
-    """Require exact job and source anchors; a reference is not a test result."""
-    refs = link.get("workflow_test_refs", [])
-    if type(refs) is not list:
-        raise ValueError("invalid workflow test reference list")
-    if not refs:
-        return []
-    root = Path(root)
-    jobs = workflow_jobs((root / link["workflow"]).read_text(encoding="utf-8-sig"))
-    seen = set()
-    for ref in refs:
-        if (type(ref) is not dict or set(ref) != _FIELDS
-                or any(type(v) is not str or not v.strip() for v in ref.values())):
-            raise ValueError("invalid workflow test reference")
-        if ref["job"] not in jobs:
-            raise ValueError("unknown workflow job")
-        if ref["test_path"] not in link["test_paths"]:
-            raise ValueError("workflow reference outside linked test files")
-        source = (root / ref["test_path"]).read_text(encoding="utf-8-sig")
-        if source.count(ref["selector"]) != 1:
-            raise ValueError("workflow test selector missing or ambiguous")
-        identity = (ref["job"], ref["test_path"], ref["selector"])
-        if identity in seen:
-            raise ValueError("duplicate workflow test reference")
-        seen.add(identity)
-    return refs
+sys.modules[__name__] = implementation

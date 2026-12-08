@@ -1,0 +1,3 @@
+# ZARC-RT-006 — candidate validate device and shared-state ownership allocation
+
+The selected build inventory is reconciled against an explicit ownership declaration. Every device state has exactly one writer and a named snapshot owner. Shared application state requires either one writer or an explicitly referenced approved serialization mechanism; all principals must exist in the declared catalog. Missing, duplicate, unknown and conflicting allocations are refused. This is allocation validation, not runtime concurrency enforcement or physical safety evidence; actual writer admission, snapshot consistency, synchronization and review are outstanding.

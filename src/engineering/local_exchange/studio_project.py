@@ -13,6 +13,8 @@ import sys
 
 from simulation.renode.lab import CASES, case_plan, digest, robot_case_names, robot_result
 
+from .serialization import canonical_bytes
+
 SCHEMA = "zarc.local-studio-project/1"
 ROOT = Path(__file__).resolve().parents[3]
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -24,13 +26,8 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
-                      allow_nan=False).encode("utf-8")
-
-
 def seal(value):
-    return {"record": value, "record_sha256": hashlib.sha256(canonical(value)).hexdigest()}
+    return {"record": value, "record_sha256": hashlib.sha256(canonical_bytes(value)).hexdigest()}
 
 
 def read(path):
@@ -59,7 +56,7 @@ def project(value):
     require(all(type(case) is str and case in CASES for case in cases), "Unsupported native case")
     require(len(set(cases)) == len(cases), "Duplicate native case")
     require(type(value["timeout"]) is int and 1 <= value["timeout"] <= 3600, "Invalid command timeout")
-    return json.loads(canonical(value))
+    return json.loads(canonical_bytes(value))
 
 
 def git_head(root):
@@ -152,7 +149,7 @@ def write_view(folder, evidence):
             + rows + "</tbody></table><p>Evidence SHA-256: <code>"
             + escape(evidence["record_sha256"]) + "</code></p><p><a href='evidence.json'>"
             "Machine-readable evidence</a></p></html>")
-    (folder / "evidence.json").write_bytes(canonical(evidence) + b"\n")
+    (folder / "evidence.json").write_bytes(canonical_bytes(evidence) + b"\n")
     (folder / "index.html").write_text(page, encoding="utf-8")
 
 
@@ -199,7 +196,7 @@ def main():
             p = project({"schema": SCHEMA, "name": args.name, "source_commit": git_head(ROOT),
                          "cases": args.case, "timeout": args.timeout})
             with args.file.open("xb") as stream:
-                stream.write(canonical(p) + b"\n")
+                stream.write(canonical_bytes(p) + b"\n")
             return 0
         p = project(read(args.file))
         if args.action == "plan":
@@ -208,7 +205,7 @@ def main():
             result = execute(p, ROOT, args.output, args.workspace, args.renode, args.sdk)
         else:
             result = verify_native(p, args.output, ROOT)
-        print(canonical(result).decode("utf-8"))
+        print(canonical_bytes(result).decode("utf-8"))
         return int(result["record"]["native_execution"] == "FAIL")
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Studio refused: {error}\n")

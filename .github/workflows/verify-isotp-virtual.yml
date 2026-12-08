@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+name: Verify isolated native ISO-TP
+on:
+  pull_request:
+    paths:
+      - 'src/engineering/simulation/communication_isotp.py'
+      - 'src/engineering/simulation/communication_socketcan.py'
+      - 'tests/simulation/test_communication_isotp.py'
+      - 'src/engineering/simulation/diagnostic_isotp.py'
+      - 'src/engineering/simulation/diagnostic_uds.py'
+      - 'tests/simulation/test_diagnostic_isotp.py'
+      - '.github/workflows/verify-isotp-virtual.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isotp-virtual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      ZARC_REQUIRE_ISOTP: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision isolated virtual interface
+        run: |
+          set -euxo pipefail
+          sudo modprobe vcan
+          sudo modprobe can-isotp
+          sudo ip link add dev vcan-zarc type vcan
+          sudo ip link set dev vcan-zarc mtu 72 up
+      - name: Run real kernel ISO-TP tests
+        run: |
+          python3 -m unittest discover -s tests/simulation -p test_communication_isotp.py -v
+          python3 -m unittest discover -s tests/simulation -p test_diagnostic_isotp.py -v
+      - name: Remove isolated interface
+        if: always()
+        run: sudo ip link del dev vcan-zarc || true
