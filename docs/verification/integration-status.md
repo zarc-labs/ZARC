@@ -23,4 +23,8 @@ A failed or incomplete aggregate is a failed job and investigation record. The Q
 
 H0 evidence is synthetic. Host, native virtual and simulated results apply only to their exact declared configurations and cannot replace physical correlation, timing, safety/security qualification or independent H1 handoff. Preserve original failures, limitations, and acceptance records in their source revision, Actions artifacts and issue history. The active document deliberately does not duplicate dated development checkpoints or list old pull request merge sequences.
 
+## Outstanding engineering limitations
+
+The current detailed-design and assessment registers retain unreviewed and stale records, unallocated evidence, and incomplete interface contracts. Runtime capacity and authority, interchangeable simulation providers and live observation, and selected diagnostic protocol coverage remain subject to the applicable engineering exit criteria. The [implementation assessment](../design/engineering-services/implementation-assessment.md), [architecture finalization](../architecture/5.0.0/28-architecture-finalization.md) and [repository consistency tracker](https://github.com/zarc-labs/ZARC/issues/379) govern these open items. A cleanup or development merge is not a disposition of them.
+
 No hardware procurement, physical flash authorization or qualification is implied.
