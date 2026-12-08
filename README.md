@@ -1,5 +1,7 @@
 # ZARC
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+
 ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding.
 
 | Start here | Source |
@@ -39,3 +41,14 @@ Use an empty output directory for each portal build; if `build/requirements-site
 The terminology audit scans the active requirements, Word and PDF publications as well as all other tracked files. Install Poppler (`pdftotext`) locally before running the audit. No signed or unsigned file is exempt from terminology review.
 
 ZARC is distributed under the [MIT license](LICENSE).
+
+## External collaboration
+
+| Audience | Starting point |
+| --- | --- |
+| Decision-makers | [Executive summary](docs/overview/executive-summary.md) |
+| OEM and supplier engineers | [Supplier adoption guide](docs/guides/supplier-adoption.md) |
+| Developers | [Getting started](docs/guides/getting-started.md) |
+| Quality and verification reviewers | [Source quality verification](docs/design/source-quality-verification.md) |
+
+See [governance](GOVERNANCE.md), [support](SUPPORT.md), [community standards](CODE_OF_CONDUCT.md), [change history](CHANGELOG.md), and [security reporting](SECURITY.md). The source package lives under `src/engineering/`, `src/runtime/` and `src/website/`; verification fixtures live under `simulation/` and `tests/`. Pipeline compatibility entry points remain under `tools/`.
