@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include "protocol.h"
 #include "thermal.h"
+#include "recovery.h"
 #include "zarc/native_queue.h"
 #if P01_ROLE <= 2
 #include <zephyr/net/socket.h>
@@ -37,7 +38,9 @@ static uint32_t peer_received, peer_generation;
 static int peer_value=-1;
 static uint32_t received, state_start, acknowledged;
 static int current=-1, ack_value=-1;
-static bool inhibited;
+static bool inhibited, held;
+static uint32_t last_rx;
+static const struct gpio_dt_spec maintenance=GPIO_DT_SPEC_GET(DT_ALIAS(sw0),gpios);
 static uint16_t thermal_counts;
 static const struct device *const adc=DEVICE_DT_GET(DT_NODELABEL(adc1));
 #else
@@ -47,6 +50,10 @@ static uint32_t transmitted;
 static struct zarc_native_app runtime;
 static struct zarc_native_queue queue;
 static struct zarc_native_transition_report transitions;
+static struct zarc_records records;
+static const struct zarc_record_policy record_policy[]={
+    {8,1,false},{8,1,false},{8,1,true},{8,1,true}
+};
 static uint32_t generation;
 static const struct zarc_native_transition_limits limits[]={
     {SOURCE,LIMIT,LIMIT,LIMIT,LIMIT},{SINK,LIMIT,LIMIT,LIMIT,LIMIT}
@@ -69,7 +76,9 @@ static int source_start(void *p)
     (void)p;
     struct adc_channel_cfg cfg={.gain=ADC_GAIN_1,.reference=ADC_REF_INTERNAL,
         .acquisition_time=ADC_ACQ_TIME_DEFAULT,.channel_id=15};
-    return device_is_ready(adc)?adc_channel_setup(adc,&cfg):-1;
+    if (!device_is_ready(adc)||!gpio_is_ready_dt(&maintenance)||
+        gpio_pin_configure_dt(&maintenance,GPIO_INPUT)) return -1;
+    return adc_channel_setup(adc,&cfg);
 }
 static int sample_thermal(void)
 {
@@ -127,6 +136,21 @@ static const struct zarc_native_descriptor sink={
     .resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
     .start=sink_start,.stop=sink_stop,.pause=sink_stop,.resume=sink_start,.event=event
 };
+static int diagnostic(enum zarc_record_class kind,uint32_t code,uint32_t value)
+{
+    return zarc_records_offer(&records,kind,runtime.epoch,clock_ms(NULL),
+        SINK,code,value)==ZARC_OK?0:-1;
+}
+static void drain_records(void)
+{
+    struct zarc_record r;
+    for (unsigned i=0;i<32 && zarc_records_take(&records,&r)==ZARC_OK;++i) {
+        if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG)
+            printk("ZARC-P01-DIAG %s kind=%u code=%u value=%u tick=%u epoch=%u\n",
+                names[P01_ROLE],(unsigned)r.kind,(unsigned)r.code,(unsigned)r.value,
+                (unsigned)r.tick,(unsigned)r.epoch);
+    }
+}
 static int publish(int value)
 {
     if (generation==UINT32_MAX) return -1;
@@ -241,7 +265,9 @@ int main(void)
 #endif
     if (can_start(bus)) goto fail;
     reason="runtime";
-    if (zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)!=ZARC_OK||
+    if (zarc_records_init(&records,record_policy,ZARC_RECORD_CLASSES)!=ZARC_OK||
+        zarc_native_init(&runtime,2,3,NULL,clock_ms,broker)!=ZARC_OK||
+        zarc_native_attach_records(&runtime,&records)!=ZARC_OK||
         zarc_native_register(&runtime,&sink)!=ZARC_OK||
         zarc_native_register(&runtime,&source)!=ZARC_OK||
         zarc_native_route_add(&runtime,SOURCE,SINK,INPUT)!=ZARC_OK||
@@ -258,13 +284,39 @@ int main(void)
     printk("ZARC-P01-NET %s READY runtime=1\n",names[P01_ROLE]);
 #if P01_ROLE <= 2
     for (;;) {
+        int m=gpio_pin_get_dt(&maintenance);
+        reason="maintenance-input";
+        if (m<0) goto fail;
+        enum p01_hold hold=p01_hold_reason(m!=0,received!=0,clock_ms(NULL),last_rx);
+        if (!held && hold!=P01_HOLD_NONE) {
+            reason="hold";
+            zarc_native_queue_cancel(&queue);
+            if (zarc_native_pause_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
+                diagnostic(ZARC_RECORD_FAULT,100,(uint32_t)hold)) goto fail;
+            held=true; current=0; state_start=received;
+            printk("ZARC-P01-LIFE %s HOLD reason=%u\n",names[P01_ROLE],(unsigned)hold);
+        }
+        drain_records();
         struct can_frame frame;
         if (k_msgq_get(&rx,&frame,K_MSEC(10))==0) {
             uint32_t seq; uint8_t v;
             if (frame.id!=BUS_ID||!(frame.flags&CAN_FRAME_FDF)||
                 (frame.flags&(CAN_FRAME_IDE|CAN_FRAME_RTR))||
                 !p01_decode(frame.data,frame.dlc,PEER,&seq,&v)||seq<=received) {
-                printk("ZARC-P01-NET %s REJECT\n",names[P01_ROLE]); continue;
+                printk("ZARC-P01-NET %s REJECT\n",names[P01_ROLE]);
+                if (diagnostic(ZARC_RECORD_FAULT,101,0)) goto fail;
+                continue;
+            }
+            last_rx=clock_ms(NULL);
+            if (held) {
+                bool rearm=p01_may_rearm(m!=0,v,seq,received);
+                received=seq;
+                if (!rearm) { telemetry(seq,0); continue; }
+                reason="resume";
+                if (zarc_native_resume_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
+                    !zarc_native_ready(&runtime)||diagnostic(ZARC_RECORD_LOG,102,seq)) goto fail;
+                held=false;
+                printk("ZARC-P01-LIFE %s REARM seq=%u\n",names[P01_ROLE],(unsigned)seq);
             }
             reason="dispatch";
             if (publish(v)) goto fail;
@@ -295,6 +347,7 @@ int main(void)
         if (value!=prior||now-last>=250u) {
             reason="dispatch";
             if (publish(value)) goto fail;
+            drain_records();
             if (value!=prior) printk("ZARC-P01-NET %s STATE %d seq=%u delivered=%u\n",
                 names[P01_ROLE],value,(unsigned)transmitted,(unsigned)runtime.delivered);
             prior=value; last=now;
@@ -315,6 +368,7 @@ fail:
     }
     if (sock>=0) (void)zsock_close(sock);
 #endif
+    drain_records();
     printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
     return 1;
 }

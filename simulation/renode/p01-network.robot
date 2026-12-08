@@ -173,3 +173,24 @@ Four Native ECUs Close Thermal Feedback Through ADC And PWM
 Five Node Thermal Plant With Native HPC Logical Grant Barrier
     [Tags]    plant-hpc
     Run Thermal Plant    ${True}    ${PLANT_OUT}/hpc
+
+Native Maintenance Hold Requires Fresh Zero Demand Before Recovery
+    [Tags]    embedded
+    Setup Topology
+    ${z}    ${e}    ${led}=    Create Pair    front    body    frontbus
+    Set Switch    front    body    ${z}    ${led}    1    ${False}
+    Execute Command    mach set "front"
+    Execute Command    sysbus.gpioPortC.button Press
+    Wait For Line On Uart    ZARC-P01-LIFE front HOLD reason=1    testerId=${z}    timeout=10
+    Wait For Line On Uart    ZARC-P01-DIAG front kind=0 code=100 value=1 tick=[0-9]+ epoch=[0-9]+    testerId=${z}    treatAsRegex=true
+    Assert LED State    false    testerId=${led}
+    Execute Command    mach set "front"
+    Execute Command    sysbus.gpioPortC.button Release
+    Execute Command    emulation RunFor "1.0"
+    Assert LED State    false    testerId=${led}
+    Execute Command    mach set "body"
+    Execute Command    sysbus.gpioPortC.button Release
+    Wait For Line On Uart    ZARC-P01-LIFE front REARM seq=[0-9]+    testerId=${z}    treatAsRegex=true    timeout=10
+    Assert LED State    false    testerId=${led}
+    Set Switch    front    body    ${z}    ${led}    1    ${False}
+    Set Switch    front    body    ${z}    ${led}    0    ${False}
