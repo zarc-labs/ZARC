@@ -44,7 +44,9 @@ def compare(a, b):
 
 
 def render(record):
-    data = json.dumps(record["first"]["events"], separators=(",", ":")).replace("</script>", "<\\/script>")
+    # Encode markup delimiters while preserving the original JSON values.
+    data = json.dumps(record["first"]["events"], separators=(",", ":"), allow_nan=False)
+    data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZARC virtual bench replay</title><style>
