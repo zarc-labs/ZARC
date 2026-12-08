@@ -4,9 +4,7 @@ The existing implementation register and unit execution reconciler are the sourc
 of the generated assessment. The controlled assessment records are in
 `implementation-assessments.json`. Each record identifies the exact requirement
 and acceptance text, candidate link, reviewed file identities, reviewed base,
-technical disposition, finding and review method. The initial 15 records retain
-the scoped source and test reviews incorporated by PR #416. They are partial,
-not independent approvals or complete requirement acceptance.
+technical disposition, finding and review method. Technical review records describe their inspected scope and limitations; they are not independent approvals or complete requirement acceptance.
 
 Run from a clean checkout after the existing unit execution command:
 
@@ -17,7 +15,7 @@ python -m tools.assess_implementation --execution build/coverage/test-execution.
 The report contains 426 rows, explicit review status, exact-revision unit
 outcomes, design/source/test references and next actions. Unreviewed and
 stale records remain open. A changed requirement, acceptance criterion,
-candidate link, allocation (including scope, gate, component, interfaces, ADRs and verification strategy) or reviewed file identity invalidates the affected review. Schema version 2 records the allocation snapshot separately from the original source review base. The initial 15 allocation snapshots were reconciled at main 1ed1d972. The report also checks all secondary interface-catalog anchors against their recorded reasons; unreviewed drift fails generation.
+candidate link, allocation (including scope, gate, component, interfaces, ADRs and verification strategy) or reviewed file identity invalidates the affected review. Schema version 2 records the allocation snapshot separately from the original source review base. The report also checks all secondary interface-catalog anchors against their recorded reasons; unreviewed drift fails generation.
 The optional `--require-complete` flag fails when reviews remain pending; it
 does not establish product acceptance. The development workflow generates
 the report without this flag during the staged assessment.
