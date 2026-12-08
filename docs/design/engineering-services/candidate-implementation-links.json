@@ -6470,6 +6470,512 @@
         "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_lighting_observation_and_health_recovery",
         "tests.simulation.test_reference_host_campaign.ReferenceHostTests.test_compiled_host_roles_match_reference"
       ]
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-04",
+      "design": "docs/design/stakeholder-evidence-register.md",
+      "source_paths": [
+        "tools/stakeholder_evidence_register.py"
+      ],
+      "test_paths": [
+        "tests/test_stakeholder_evidence_register.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected versioned stakeholder evidence metadata validates dates, attribution, region/sector/role coverage and declared partner records, and preserves missing evidence. Actual H1 stakeholder corroboration, lawful interface/version and entry/exit conditions are not authenticated or established.",
+      "unit_test_ids": [
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_classification_and_scope",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_gap_is_explicit",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_inference_is_not_confirmation",
+        "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SUP-018",
+      "design": "docs/design/engineering-services/sys-011-component-contract.md",
+      "source_paths": [
+        "src/engineering/services/component_contract.py",
+        "src/engineering/local_exchange/package.py",
+        "src/engineering/local_exchange/verify_package.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_component_contract.py",
+        "tests/local_exchange/test_package.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Separate component contract composition and H0 exchange package integrity support typed interfaces, dependency identities and replacement identity comparisons; exported schema and artifact digests are validated. A unified component exchange schema carrying build/license/conformance/provenance metadata, two independently consumed packages and actual replacement conformance remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_standalone_and_two_components",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_replace_implementation_identity",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_incompatible_port",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_budget_and_conflicting_resource",
+        "tests.local_exchange.test_package.PackageTests.test_manifest_identity_is_derived_from_content",
+        "tests.local_exchange.test_package.PackageTests.test_artifacts_are_declared_and_match_digests",
+        "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
+        "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-043",
+      "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+      "source_paths": [
+        "src/engineering/platform/capability_maturity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_capability_maturity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Exact-configuration PL-010 input projection separates software, simulation, physical and independent reported gate states and holds missing/failed gates. It explicitly grants no publication authority. Public support matrix generator, authoritative approved inputs and complete published-row comparison remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-DX-002",
+      "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+      "source_paths": [
+        "src/engineering/platform/capability_maturity.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_capability_maturity.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected maturity reconciliation pins family, board/revision, toolchain, profile and exact build, preventing inheritance of evidence between target identities. Reference ports for declared families, performance envelopes, approved public matrix and exact core conformance remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+        "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-012",
+      "design": "simulation/renode/virtual-lab.md",
+      "source_paths": [
+        "simulation/renode/install-sdk.sh",
+        "simulation/renode/record-workspace.sh",
+        "simulation/renode/lab.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_virtual_lab.py",
+        "tests/simulation/test_clock_sdk_preflight.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected native Zephyr SDK hashes, workspace checkout records, exact native artifact inventory and required Robot cases; missing compiler and invalid emulator pairs refused. Complete admitted target/port ownership/license/ISA inventory, representative reproducible builds, measured support state and physical boot remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
+        "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
+        "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_cover_declared_tests",
+        "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_pair_refusal_and_recovery",
+        "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PL-004",
+      "design": "docs/design/platform-variant-resolution.md",
+      "source_paths": [
+        "src/engineering/platform/native_variant.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_native_variant.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected scalar devicetree overlay generation binds explicit node labels and properties, refuses ambiguous allocations and reconciles selected resolved fields. Full native wiring, driver bindings, pinmux, physical resource map and exact board correlation remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_native_variant.NativeVariantTests.test_selected_overlay_is_deterministic_and_pinned",
+        "tests.platform.test_native_variant.NativeVariantTests.test_overlay_rejects_unsupported_and_ambiguous_allocations",
+        "tests.platform.test_native_variant.NativeVariantTests.test_selected_configuration_matches"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-RT-011",
+      "design": "simulation/vehicle/communication-uart.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_uart.py",
+        "src/runtime/core/src/core.c"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_uart.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected private PTY serial request/response and bounded read/write deadline, including compiled host core request admission/refusal fixtures. The two-second host exchange timeout is not the 100 ms receiver-start-bit deadline. Instrumented physical boundaries, offered-request classifications, ring high-water, uncertainty and latency distribution remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+        "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline",
+        "tests.simulation.test_communication_uart.UARTTests.test_native_request_link_over_private_pty"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-R3-AD-02",
+      "design": "docs/design/engineering-services/ver-023-obligation-applicability.md",
+      "source_paths": [
+        "src/engineering/services/configuration_applicability.py",
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_configuration_applicability.py",
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected versioned configuration facts derive profile applicability and dependency blockers; service composition refuses missing mandatory services and unallocated dependencies. Public profile manifest of permissions/formats/version/limits, standalone Inspect clean environment and independent required/optional prerequisite fixture remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_implications_and_undefined_diagnostic_alias",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review",
+        "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_services.CompositionTests.test_placement_review_reports_constraints_and_preserves_baseline"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-PRF-002",
+      "design": "docs/architecture/5.0.0/30-deployment-profiles.md",
+      "source_paths": [
+        "src/engineering/services/composition.py",
+        "src/engineering/services/native_configuration.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_native_configuration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected composition resolves mandatory services, dependency order and resource budgets; native SIL generator enforces selected fixture limits. Actual minimal single-MCU Core release, boot, complete non-core exclusion from binary/resource/evidence and exact conformance remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_services.CompositionTests.test_placement_review_reports_constraints_and_preserves_baseline",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-SYS-010",
+      "design": "docs/architecture/5.0.0/30-deployment-profiles.md",
+      "source_paths": [
+        "src/engineering/services/composition.py",
+        "src/engineering/services/configuration_applicability.py",
+        "src/engineering/services/native_configuration.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py",
+        "tests/engineering_services/test_configuration_applicability.py",
+        "tests/engineering_services/test_native_configuration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected service dependency graph, mandatory selection, manifest-based feature applicability and generated native fixture configuration. Release-wide profile catalog, approved feature exclusion and binary/link-map proof of zero optional feature-exclusive code/data remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
+        "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+        "tests.engineering_services.test_services.CompositionTests.test_placement_review_reports_constraints_and_preserves_baseline",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_exact_register_and_derived_ai",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_ai_disabled_requires_reviewed_absence",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_implications_and_undefined_diagnostic_alias",
+        "tests.engineering_services.test_configuration_applicability.ApplicabilityTests.test_independent_clause_inventory_and_scope_review",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory",
+        "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-037",
+      "design": "docs/design/controller-placement.md",
+      "source_paths": [
+        "src/engineering/services/controller_placement.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_controller_placement.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Offline move review keeps admitted baseline unchanged and checks destination permission, resources, dependencies and budget. It does not activate a relocation. State transfer, timing/recovery allocation, authenticated approval and runtime migration evidence remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal",
+        "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-002",
+      "design": "docs/design/engineering-services/svc-021-signal-conversion.md",
+      "source_paths": [
+        "src/engineering/simulation/typed_observation.py",
+        "src/engineering/simulation/signal_conversion.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_signal_conversion.py",
+        "tests/simulation/test_typed_observation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected typed integer observation carries producer, epoch, logical timestamp and quality; conversion explicitly allocates units and scale, preserves metadata and marks unavailable/invalid. Calibration identity and admitted sensor acquisition/clock validity remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_signal_conversion.SignalConversionTests.test_signed_ties_and_metadata",
+        "tests.simulation.test_signal_conversion.SignalConversionTests.test_unavailable_and_invalid",
+        "tests.simulation.test_signal_conversion.SignalConversionTests.test_range_and_saturation",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_bounds_and_types",
+        "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-CON-030",
+      "design": "docs/design/engineering-services/con-014-clock-freshness.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_session.py",
+        "src/engineering/simulation/transport_freshness.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_session.py",
+        "tests/simulation/test_transport_freshness.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected logical link expiry invalidates old observations; bounded correlated-clock assessment distinguishes valid/stale/uncertain/unavailable. No configured cyclic transmitter or missed-period native scheduling evidence is established. Exact period, receive deadline, clock uncertainty and wire verification remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_expiry",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_link_loss_is_local",
+        "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_independent_clocks_drift_and_bounds",
+        "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_restart_unknown_sync_and_expiry"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-014",
+      "design": "simulation/vehicle/portable-bench.md",
+      "source_paths": [
+        "src/engineering/simulation/portable_bench.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_portable_bench.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected portable numeric oracle consumes identified functional simulation observations and preserves pass/fail/unavailable, checks units and record digest. No selected ASAM XIL or justified equivalent independent test-system transfer, MIL/SIL/HIL reuse evidence or mapping-effort result established.",
+      "unit_test_ids": [
+        "tests.simulation.test_portable_bench.PortableBenchTests.test_numeric_verdicts",
+        "tests.simulation.test_portable_bench.PortableBenchTests.test_usda_and_digest",
+        "tests.simulation.test_portable_bench.PortableBenchTests.test_sumo_input_inventory"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ASR-030",
+      "design": "docs/design/engineering-services/asr-017-update-version-policy.md",
+      "source_paths": [
+        "src/engineering/services/update_versions.py",
+        "src/engineering/services/deployment.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_update_versions.py",
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected offline artifact policy rejects incompatible interface/state schema pairs and requires exact authorized recovery; pure deployment fixture separates staging, activation and failed health. Actual state migration/validity, all admitted replacement boundaries, independent function continuity and physical identity verification remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_upgrade_and_incompatibility",
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery",
+        "tests.engineering_services.test_services.DeploymentTests.test_stage_health_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-HOST-015",
+      "design": "docs/design/platform-remaining-candidates.md",
+      "source_paths": [
+        "src/engineering/platform/coordinated_update.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_coordinated_update.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected bounded virtual multi-controller activation reports active revisions, offline/interrupted/failed-health holds, explicit reverse recovery and resume. External coordinator authentication and policy-defined cohort stop, staged/installed evidence and actual fleet integration remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_dependency_order_and_mixed_revisions",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_offline_interruption_and_health_failure",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_explicit_reverse_recovery_and_retry",
+        "tests.platform.test_coordinated_update.CoordinatedUpdateTests.test_recovery_requires_held_or_complete_state"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-004",
+      "design": "docs/design/engineering-services/asr-017-update-version-policy.md",
+      "source_paths": [
+        "src/engineering/services/update_versions.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_update_versions.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected offline recovery decision separates release, interface/state compatibility and security epoch; exact signed recovery fixture checks scoped artifact identities and validity. Native installed identities, approved target trust policy and physical recovery evidence remain open; no activation authority granted.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_upgrade_and_incompatibility",
+        "tests.engineering_services.test_update_versions.UpdateVersionTests.test_exact_signed_recovery"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-070",
+      "design": "docs/design/advisory-inference-admission.md",
+      "source_paths": [
+        "src/engineering/platform/inference_evaluation.py",
+        "src/engineering/platform/inference_runtime.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_inference_evaluation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected repeated CPU linear evaluation records model/sample/runtime/machine identity, accuracy error and repeatability; threshold failure holds fixture. Representative approved target workload, latency, peak memory, energy per inference, variance and independent MLPerf Tiny applicability/reproduction remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_repeatable_actual_cpu",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_quality_hold",
+        "tests.platform.test_inference_evaluation.InferenceEvaluationTests.test_invalid_budget_threshold_and_model"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-TEC-005",
+      "design": "docs/design/engineering-services/adopt-056-model-admission-provenance.md",
+      "source_paths": [
+        "src/engineering/platform/model_admission.py",
+        "src/engineering/platform/virtual_mobility.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_model_admission.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected evaluator admits a declarative fixed linear artifact and rejects mismatched model version/artifact/manifest identity, with no training or deployment path. Production resolved configuration, exclusion of online learning throughout admitted runtimes and approved revision lifecycle remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_matched_model",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_invalid_contracts",
+        "tests.platform.test_model_admission.ModelAdmissionTests.test_independent_pin_and_artifact"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-INT-003",
+      "design": "docs/architecture/5.0.0/09-network.md",
+      "source_paths": [
+        "src/engineering/simulation/communication_session.py",
+        "src/engineering/simulation/reference_topology.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_communication_session.py",
+        "tests/simulation/test_reference_topology.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected functional CAN/CAN FD/LIN/Ethernet link bounds, explicit membership, link-local loss and logical expiry plus heterogeneous virtual topology route validation. No real legacy gateway translation, approved authority/update/timing boundaries, mixed independent peers or physical graceful-degradation evidence established.",
+      "unit_test_ids": [
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_profile_bounds",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_order_and_backpressure",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_link_loss_is_local",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_expiry",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_invalid_configuration_and_authority",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_stop_and_snapshot_isolation",
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_heterogeneous_topology_and_no_execution_claim",
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_reverse_route_is_not_implicit",
+        "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_missing_gateway_attachment"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-INT-003.1",
+      "design": "docs/architecture/5.0.0/08-interfaces.md",
+      "source_paths": [
+        "src/engineering/platform/interoperability.py",
+        "src/engineering/simulation/communication_session.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_interoperability.py",
+        "tests/simulation/test_communication_session.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected local mapping explicitly reports unmapped fields, matches version/configuration/authority, supports disconnect/reconnect; separate functional link model enforces bounded queue and stop/restart. Native legacy peer usable across authorized substitution, selected resource allocation, exact adapter contract and independent exit demonstration remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_interoperability.InteroperabilityTests.test_link_loss_recovery_and_version_refusal",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_authority_and_timestamp_refusal",
+        "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_stop_and_snapshot_isolation",
+        "tests.simulation.test_communication_session.CommunicationSessionTests.test_order_and_backpressure"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-077",
+      "design": "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_session.py",
+        "src/engineering/simulation/diagnostic_workflow.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_diagnostic_session.py",
+        "tests/simulation/test_diagnostic_workflow.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected local read-only diagnostic sessions and offline capture export enforce role scope, preserve synthetic event/identity provenance and unavailable/unknown health. Actual authenticated client, approved maintenance transitions, pre/post-service records and independent repair/bodybuilder conformance remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
+        "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_discovery_and_measurement_scope",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_sequence_and_digest",
+        "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_read_only_service_example"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-029.1",
+      "design": "docs/design/engineering-services/eng-023-ai-data-eligibility.md",
+      "source_paths": [
+        "src/engineering/services/policy.py",
+        "src/engineering/local_exchange/permissions.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_ai_data_eligibility.py",
+        "tests/local_exchange/test_impact_trace_permissions.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected external AI metadata eligibility checks a declared processing location, purpose, retention and training policy; local exchange filters fields by declared role. No actual transfer authority, separate storage/access/processing location inventory, approved market policy or enforcement evidence established.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_location_purpose_retention_training_and_version",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_mixed_classifications_hold_entire_request",
+        "tests.engineering_services.test_ai_data_eligibility.AIDataEligibilityTests.test_permitted_input_preserves_approval_but_no_transfer_authority",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
+        "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-050",
+      "design": "simulation/vehicle/reference-vehicle-demo.md",
+      "source_paths": [
+        "src/engineering/simulation/reference_vehicle_demo.py",
+        "src/engineering/services/host_isolation.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_reference_vehicle_demo.py",
+        "tests/engineering_services/test_host_isolation.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected synthetic operational sensor/link unavailability and host process timeout/pool exhaustion/restart fixtures assert contained behavior and independent progress. Approved startup, normal and shutdown fault matrix, exact HIL target observations and independent expected/actual report remain open.",
+      "unit_test_ids": [
+        "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_motion_braking_and_sensor_unavailability",
+        "tests.simulation.test_reference_vehicle_demo.WholeVehicleTests.test_lighting_observation_and_health_recovery",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_timeout_and_independent_measured_progress",
+        "tests.engineering_services.test_host_isolation.HostIsolationTests.test_pool_exhaustion_and_restart_budget"
+      ]
+    },
+    {
+      "requirement_id": "ZARC-OUT-012",
+      "design": "docs/design/engineering-services/sys-011-component-contract.md",
+      "source_paths": [
+        "src/engineering/services/component_contract.py",
+        "src/engineering/local_exchange/package.py",
+        "src/engineering/local_exchange/verify_package.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_component_contract.py",
+        "tests/local_exchange/test_package.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Selected component contract replacement changes implementation digest while preserving typed routes/contract and unrelated identity; local H0 exchange permits offline artifact verification. Independent organization replacement, actual implementation execution, complete migration guidance, lawful IP/access and conformance fixture evidence remain open.",
+      "unit_test_ids": [
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_standalone_and_two_components",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_replace_implementation_identity",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_incompatible_port",
+        "tests.engineering_services.test_component_contract.ComponentContractTests.test_budget_and_conflicting_resource",
+        "tests.local_exchange.test_package.PackageTests.test_manifest_identity_is_derived_from_content",
+        "tests.local_exchange.test_package.PackageTests.test_artifacts_are_declared_and_match_digests",
+        "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
+        "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing"
+      ]
     }
   ]
 }
