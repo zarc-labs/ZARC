@@ -2,6 +2,8 @@
 #include "zarc/core.h"
 #include <string.h>
 
+#define ZARC_VALUE_MAX 100u
+
 static uint32_t get32(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1]<<8) |
@@ -15,7 +17,7 @@ static enum zarc_result fields(const struct zarc_request *r)
 {
     if (!r) return ZARC_INVALID;
     if (r->major!=1) return ZARC_INCOMPATIBLE;
-    if (r->method!=1 || r->value>100 || r->reserved ||
+    if (r->method!=1 || r->value>ZARC_VALUE_MAX || r->reserved ||
         !r->session || !r->id || !r->principal) return ZARC_INVALID;
     return ZARC_OK;
 }
@@ -130,7 +132,7 @@ enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request
 }
 enum zarc_result zarc_reconcile(const struct zarc_observation *o,uint32_t epoch,uint32_t prev)
 {
-    if (!o || !o->valid || o->measured_value>100 || !epoch || o->epoch!=epoch)
+    if (!o || !o->valid || o->measured_value>ZARC_VALUE_MAX || !epoch || o->epoch!=epoch)
         return ZARC_UNAVAILABLE;
     if (prev==UINT32_MAX || o->generation!=prev+1) return ZARC_UNKNOWN;
     return ZARC_OK;

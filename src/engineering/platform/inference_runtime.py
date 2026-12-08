@@ -4,10 +4,10 @@ from .virtual_mobility import evaluate_model
 
 
 def evaluate_cpu(model, samples):
-    reference = evaluate_model(model, samples)
     import torch
     if str(torch.__version__) != "2.10.0+cpu":
         raise ValueError("unsupported PyTorch runtime version")
+    reference = evaluate_model(model, samples)
     with torch.inference_mode():
         weights = torch.tensor([model["weights"]], dtype=torch.float64, device="cpu")
         bias = torch.tensor([model["bias"]], dtype=torch.float64, device="cpu")
