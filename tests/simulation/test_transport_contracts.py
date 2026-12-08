@@ -24,7 +24,13 @@ class TransportContractsTests(unittest.TestCase):
         for args in ((id,'unsupported',('discover',),1),
                      (id,version,('unsupported',),1),
                      (id,version,('discover',),MAX_FRAME+1),
-                     (id,version,('discover','discover'),1)):
+                     (id,version,('discover','discover'),1),
+                     (id,version,(['discover'],),1),
+                     (id,version,({'discover': True},),1),
+                     (id,version,(True,),1),
+                     (id,version,('discover',),True),
+                     ([],version,('discover',),1),
+                     (id,[],('discover',),1)):
             with self.assertRaises(ValueError):
                 admit(*args)
         with patch('engineering.simulation.transport_contracts.PROVIDERS',{**PROVIDERS,('unknown','1'):None}):

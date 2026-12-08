@@ -12,6 +12,7 @@ on:
       - 'tests/test_*'
       - 'docs/design/engineering-services/**'
       - 'tools/run_priority_verification.py'
+      - 'tools/assess_implementation.py'
       - '.github/workflows/verify-priority-batch.yml'
   workflow_dispatch:
 permissions:
