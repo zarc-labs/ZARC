@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from tools.report_native_dependency_cycles import graph
+
+class DependencyNativeCycleTests(unittest.TestCase):
+    def test_local_cycle_and_unresolved_system_include(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "src").mkdir()
+            (root / "src/a.h").write_text('#include "b.h"\n', encoding="utf-8")
+            (root / "src/b.h").write_text('#include "a.h"\n#include <stdio.h>\n', encoding="utf-8")
+            result = graph(root, ("src",))
+            self.assertEqual(result["cycles"], [["src/a.h", "src/b.h"]])
+            self.assertEqual(result["unresolved"][0]["include"], "stdio.h")
