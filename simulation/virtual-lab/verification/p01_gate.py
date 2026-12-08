@@ -19,7 +19,9 @@ EXPECTED={
         "Four Actual Runtime Applications On Independent CAN FD Segments",
         "Four Native ECUs Close Thermal Feedback Through ADC And PWM",
         "Native Maintenance Hold Requires Fresh Zero Demand Before Recovery",
-        "Native Configuration Variant Changes PWM Without Changing Domain Source"},
+        "Native Configuration Variant Changes PWM Without Changing Domain Source",
+        "Native Supply Voltage Feedback Inhibits And Recovers Selected Load",
+        "Native Position Feedback Closes Spring Return Actuator Loop"},
     "p01-replay-results": {"Four Native ECUs Close Thermal Feedback Through ADC And PWM"},
     "p01-hpc-results": {"Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry"},
     "p01-plant-hpc-results": {"Five Node Thermal Plant With Native HPC Logical Grant Barrier"},
@@ -27,7 +29,7 @@ EXPECTED={
 MANIFESTS={
     "p01-evidence": {f"build/p01/zephyr/zephyr.{ext}" for ext in ("elf","bin","hex")},
     "p01-network-evidence": {f"build/p01-network/{role}/zephyr/zephyr.{ext}"
-                            for role in (*ROLES,"front-variant") for ext in ("elf","bin","hex")},
+                            for role in (*ROLES,"front-variant","front-supply","front-position") for ext in ("elf","bin","hex")},
     "p01-hpc-evidence": {"build/p01-hpc/overlay/p01-hpc",
                           "build/p01-hpc/buildroot/images/Image",
                           "build/p01-hpc/buildroot/images/rootfs.ext4"},
@@ -62,8 +64,8 @@ def verify_manifest(root, directory, expected, commit):
     return actual
 
 def verify_robot(folder, expected):
-    paths=sorted(p for p in folder.rglob("*.xml") if p.name in ("robot_output.xml","output.xml"))
-    if not paths: raise ValueError(f"{folder}: missing Robot result")
+    paths=[folder/"robot_output.xml"]
+    if not paths[0].is_file(): raise ValueError(f"{folder}: missing designated Robot result")
     seen=set()
     for path in paths:
         raw=bounded(path,32*1024*1024)

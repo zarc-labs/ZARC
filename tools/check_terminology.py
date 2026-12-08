@@ -99,7 +99,8 @@ def normalized(text):
 ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
                    "LICENSE", "REUSE.toml", "README.md", "SECURITY.md",
                    "CHANGELOG.md", "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "SUPPORT.md"}
-TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
+TOOLCHAIN_NAMES = {"src/runtime/core/applications/p01-network/Kconfig",
+                   "simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
                    ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md",
                    "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h",
                    "simulation/os-profiles/freertos-mps2/startup.S",

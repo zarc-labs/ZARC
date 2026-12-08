@@ -9,7 +9,7 @@
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
 #include "protocol.h"
-#include "thermal.h"
+#include "feedback.h"
 #include "recovery.h"
 #include "zarc/native_queue.h"
 #if P01_ROLE <= 2
@@ -87,7 +87,7 @@ static int sample_thermal(void)
     struct adc_sequence seq={.channels=BIT(15),.buffer=&thermal_counts,
         .buffer_size=sizeof thermal_counts,.resolution=16};
     if (adc_read(adc,&seq)) return -1;
-    inhibited=p01_thermal_inhibit(inhibited,thermal_counts);
+    inhibited=p01_feedback_inhibit(CONFIG_ZARC_P01_FEEDBACK_PROFILE,inhibited,thermal_counts);
     return 0;
 }
 static int sink_start(void *p)

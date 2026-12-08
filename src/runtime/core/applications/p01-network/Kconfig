@@ -9,3 +9,11 @@ config ZARC_P01_PWM_PERMILLE
     help
       Bench configuration, not a production actuator allocation.
       This application admits only 250 or 500 permille.
+
+config ZARC_P01_FEEDBACK_PROFILE
+    int "Selected bench ADC feedback profile"
+    range 0 2
+    default 0
+    help
+      0 = normalized thermal load; 1 = scaled supply voltage;
+      2 = spring-return position. Separate bench configurations.

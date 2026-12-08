@@ -2,6 +2,7 @@
 *** Settings ***
 Library    OperatingSystem
 Library    p01_plant.py
+Library    p01_feedback.py
 *** Variables ***
 ${ROOT}    ${CURDIR}/../..
 ${TAP}    none
@@ -90,10 +91,13 @@ Run Four
     Check Peer    front    ${front}    0
     Assert LED State    false    testerId=${fled}
 Create Plant Node
-    [Arguments]    ${role}    ${hub}    ${zone}    ${directory}
+    [Arguments]    ${role}    ${hub}    ${zone}    ${directory}    ${image}=default
+    IF    '${image}' == 'default'
+        ${image}=    Set Variable    ${role}
+    END
     Execute Command    mach create "${role}"
     Execute Command    machine LoadPlatformDescription @${CURDIR}/nucleo_h743zi.repl
-    Execute Command    sysbus LoadELF @${ROOT}/build/p01-network/${role}/zephyr/zephyr.elf
+    Execute Command    sysbus LoadELF @${ROOT}/build/p01-network/${image}/zephyr/zephyr.elf
     Execute Command    connector Connect sysbus.fdcan1 ${hub}
     IF    ${zone}
         Execute Command    connector Connect sysbus.ethernet p01switch
@@ -158,6 +162,39 @@ Run Thermal Plant
         Execute Command    mach set "${role}"
         Execute Command    sysbus.usart3 CloseFileBackend @${directory}/${role}.uart
     END
+Run Feedback Fixture
+    [Arguments]    ${profile}    @{sequence}
+    ${directory}=    Set Variable    ${PLANT_OUT}/${profile}
+    Create Directory    ${directory}
+    Start Feedback    ${profile}    ${directory}/feedback.jsonl
+    Setup Topology
+    ${z}=    Create Plant Node    front    frontbus    ${True}    ${directory}    front-${profile}
+    ${e}=    Create Plant Node    body    frontbus    ${False}    ${directory}
+    ${led}=    Create LED Tester    sysbus.gpioPortB.green    machine=front
+    ${pwm}=    Create LED Tester    sysbus.gpioPortB.red    machine=front
+    Wait For Line On Uart    ZARC-P01-NET front READY runtime=1    testerId=${z}    timeout=90
+    Wait For Line On Uart    ZARC-P01-NET body READY runtime=1    testerId=${e}    timeout=30
+    Execute Command    mach set "body"
+    Execute Command    sysbus.gpioPortC.button Press
+    FOR    ${expected}    IN    @{sequence}
+        ${voltage}=    Feedback Voltage
+        Execute Command    mach set "front"
+        Execute Command    sysbus.adcM1S2 SetVoltage ${voltage} 15
+        Execute Command    emulation RunFor "1.0"
+        IF    ${expected} == 1
+            Assert LED State    true    testerId=${led}
+            Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${pwm}
+        ELSE
+            Assert LED State    false    testerId=${led}
+            Assert LED State    false    testerId=${pwm}
+        END
+        Commit Feedback    ${directory}/front.uart    ${expected}
+    END
+    Finish Feedback
+    FOR    ${role}    IN    front    body
+        Execute Command    mach set "${role}"
+        Execute Command    sysbus.usart3 CloseFileBackend @${directory}/${role}.uart
+    END
 *** Test Cases ***
 Two Actual Runtime Applications Communicate Over CAN FD
     [Tags]    embedded
@@ -209,3 +246,10 @@ Native Configuration Variant Changes PWM Without Changing Domain Source
     Assert LED Is Blinking    testDuration=0.1    onDuration=0.005    offDuration=0.015    tolerance=0.1    pauseEmulation=true    testerId=${pwm}
     Set Switch    front    body    ${z}    ${led}    0    ${False}
     Assert LED State    false    testerId=${pwm}
+
+Native Supply Voltage Feedback Inhibits And Recovers Selected Load
+    [Tags]    embedded
+    Run Feedback Fixture    supply    1    0    1    0    1    0
+Native Position Feedback Closes Spring Return Actuator Loop
+    [Tags]    embedded
+    Run Feedback Fixture    position    1    1    1    1    0    0    0    0    1

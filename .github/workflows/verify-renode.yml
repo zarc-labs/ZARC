@@ -41,6 +41,9 @@ jobs:
           build/p01-protocol-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_thermal.c -o build/p01-thermal-test
           build/p01-thermal-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_feedback.c -o build/p01-feedback-test
+          build/p01-feedback-test
+          python3 simulation/renode/test_p01_feedback.py
           cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
           build/p01-grant-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_recovery.c -o build/p01-recovery-test
@@ -194,6 +197,8 @@ jobs:
             build/p01-replay-results/
             build/p01-replay-plant/
             build/p01-plant-evidence/embedded/
+            build/p01-plant-evidence/supply/
+            build/p01-plant-evidence/position/
             build/p01-network/*/zephyr/zephyr.elf
             build/p01-network/*/zephyr/zephyr.bin
             build/p01-network/*/zephyr/zephyr.hex
