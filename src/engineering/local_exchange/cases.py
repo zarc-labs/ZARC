@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import stat
+import tempfile
 from pathlib import Path
 
 from .serialization import load_json, sha256_file, write_json
@@ -130,12 +131,11 @@ def run_negative_stimuli(base_workspace: Path, case: dict, workdir: Path) -> dic
         stimulus_id = stimulus["stimulus_id"]
         if "/" in stimulus_id or "\\" in stimulus_id or ".." in stimulus_id:
             raise CaseError(f"invalid stimulus_id: {stimulus_id}")
-        target = workdir / stimulus_id
-        if target.exists():
-            _rmtree_force(target)
-        shutil.copytree(base_workspace, target)
+        scratch = Path(tempfile.mkdtemp(prefix="stimulus-", dir=workdir))
+        target = scratch / "workspace"
         try:
             try:
+                shutil.copytree(base_workspace, target)
                 apply_mutation(target, stimulus["mutation"])
                 workspace = load_workspace(target)
                 validation = validate_workspace(workspace)
@@ -170,8 +170,7 @@ def run_negative_stimuli(base_workspace: Path, case: dict, workdir: Path) -> dic
                 }
             )
         finally:
-            if target.exists():
-                _rmtree_force(target)
+            _rmtree_force(scratch)
     return {
         "case_id": case.get("case_id"),
         "total": len(results),
