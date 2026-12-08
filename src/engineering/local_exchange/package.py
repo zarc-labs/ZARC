@@ -121,7 +121,7 @@ def generate_package(
 ) -> dict:
     package = Path(out_dir).resolve()
     if package.exists():
-        shutil.rmtree(package)
+        raise ValueError(f"output directory already exists: {package}")
     (package / "artifacts").mkdir(parents=True)
     (package / "schemas").mkdir(parents=True)
 

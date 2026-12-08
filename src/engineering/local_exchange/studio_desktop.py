@@ -447,7 +447,13 @@ class Desktop:
         self.button(frame, "Run synthetic exchange overview", self.run_exchange)
 
     def run_exchange(self):
-        repeats = int(self.repeats.get())
+        try:
+            repeats = int(self.repeats.get())
+            if not 1 <= repeats <= 100:
+                raise ValueError("repeats must be between 1 and 100")
+        except ValueError as exc:
+            self.message.showerror("Studio", str(exc))
+            return
         self.background(lambda: exchange_view(repeats))
 
     def close(self):
