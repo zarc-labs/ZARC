@@ -192,7 +192,8 @@ def main():
     if identity(root) != revision:
         raise ValueError("checkout changed during analysis")
     coding_pass = all(row["coding"] != "FAIL" for row in files)
-    static_pass = bool(static) and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values())
+    static_pass = (any(row["status"] == "PASS" for row in static.values())
+                   and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values()))
     report = {"schema": "zarc.source-quality/1", "source_commit": revision, "files": files,
               "review": review, "coding_pass": coding_pass, "static_analysis": static,
               "screening_pass": static_pass, "acceptance": "NOT RUN",

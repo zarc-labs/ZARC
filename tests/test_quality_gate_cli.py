@@ -73,6 +73,18 @@ class QualityGateCliTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertFalse(report["screening_pass"])
 
+    def test_no_applicable_analyzer_does_not_pass_screening(self):
+        (self.root / "example.py").unlink()
+        (self.root / "notes.txt").write_text("no source in analyzer scope\n", encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "notes only")
+        code, report = self.quality("no-analyzers", "--analyze")
+        self.assertEqual(code, 1)
+        self.assertFalse(report["screening_pass"])
+        self.assertTrue(report["coding_pass"])
+        self.assertTrue(all(row["status"] == "NOT APPLICABLE"
+                            for row in report["static_analysis"].values()))
+
     def test_quality_rejects_invalid_cli_scope(self):
         for args in (("--out", self.root / "outside"),
                      ("--out", self.root / "build" / "review", "--require-attestations")):
