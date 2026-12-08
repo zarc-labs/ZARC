@@ -33,7 +33,9 @@ All 380 parent requirements and 46 independently scoped clauses should be accoun
 
 ## Current status
 
-- **Completion**: 0/12
+- **Completion**: 0/12 operational criteria
+- **Traceability**: 426/426 requirements mapped to candidate source (100%)
+- **File pins**: All reviewed-file hashes reconciled with current working tree
 - Requirements that genuinely require physical testing must remain open
 - Virtual lab verification does not replace physical qualification
 

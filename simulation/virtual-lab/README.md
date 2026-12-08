@@ -38,7 +38,7 @@ The virtual laboratory target pipeline (section 8 of the review):
 
 ## Completion Checklist
 
-0 / 12 complete. Proposed acceptance criteria (intentionally unchecked until supporting evidence is reviewed):
+0 / 12 operational criteria complete. Proposed acceptance criteria (intentionally unchecked until supporting evidence is reviewed):
 
 - [ ] Every selected physical ECU has an admitted virtual hardware equivalent
 - [ ] Every target software component has a deployable artifact
@@ -52,6 +52,8 @@ The virtual laboratory target pipeline (section 8 of the review):
 - [ ] All applicable SRS requirements and clauses have traceable verification dispositions
 - [ ] Missing models and unsupported capabilities block full-scope completion
 - [ ] The exact-main CI campaign passes with retained evidence
+
+**Traceability status**: All 426 obligations (380 parent requirements + 46 clauses) are mapped to candidate source code with reconciled file pins. This enables automated verification once execution evidence is available.
 
 All 380 parent requirements and 46 independently scoped clauses should be accounted for. Requirements that genuinely require physical testing or independent qualification must remain open for those verification methods rather than being incorrectly passed through simulation.
 

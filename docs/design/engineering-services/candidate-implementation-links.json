@@ -7578,6 +7578,1752 @@
         "tests.platform.test_model_drift.ModelDriftTests.test_insufficient_invalid_and_stale_samples",
         "tests.platform.test_model_drift.ModelDriftTests.test_inventory_identity_and_clock_refusals"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-036",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ENG-036 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-EVD-003",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/evidence.py",
+        "src/engineering/services/signed_evidence.py",
+        "src/engineering/simulation/verification_package.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-EVD-003 allocated to CMP-012; interfaces INT-008; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/evidence.py": "5d6e0d5f8d4cd90d4139fad9df8af715034d3ca5cc7836db861b8080d0835ff3",
+        "src/engineering/services/signed_evidence.py": "c89b60298a763d413c12a91d9ce3908638a3da54a8073df88c97761d735a82ab",
+        "src/engineering/simulation/verification_package.py": "e2012e518e72370f7fb000be12bb788f9062ca54bdf34419ba6f709e77d5c417"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ENG-035",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py",
+        "src/engineering/simulation/diagnostic_uds.py",
+        "src/engineering/simulation/diagnostic_doip.py",
+        "src/engineering/simulation/diagnostic_campaign.py",
+        "src/engineering/simulation/diagnostic_workflow.py",
+        "src/runtime/core/include/zarc/diagnostic_event.h",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_diagnostic_event.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-ENG-035 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
+        "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
+        "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
+        "src/engineering/simulation/diagnostic_campaign.py": "c3c4c5215d0af2701a6329ee605f203c084ca51e6c4806319605312ee9cd792e",
+        "src/engineering/simulation/diagnostic_workflow.py": "64fba36d231f43886c45e8195b01f7181b4303e4f89fc14b8ce32c45c4b7b0de",
+        "src/runtime/core/include/zarc/diagnostic_event.h": "6b5d4aa696cdc866231a048e62d808601d3f49f72fbfa7c1244df0f9d26d3089",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
+        "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
+      }
+    },
+    {
+      "requirement_id": "ZARC-EVD-003.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/evidence.py",
+        "src/engineering/services/signed_evidence.py",
+        "src/engineering/simulation/verification_package.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-EVD-003.1 allocated to CMP-012; interfaces INT-008; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/evidence.py": "5d6e0d5f8d4cd90d4139fad9df8af715034d3ca5cc7836db861b8080d0835ff3",
+        "src/engineering/services/signed_evidence.py": "c89b60298a763d413c12a91d9ce3908638a3da54a8073df88c97761d735a82ab",
+        "src/engineering/simulation/verification_package.py": "e2012e518e72370f7fb000be12bb788f9062ca54bdf34419ba6f709e77d5c417"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-041",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/engineering_studio.py",
+        "src/engineering/local_exchange/studio_project.py",
+        "src/engineering/local_exchange/studio_sessions.py",
+        "src/engineering/local_exchange/supplier_contract.py",
+        "src/engineering/local_exchange/supplier_evidence_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-local-engineering.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-041 allocated to CMP-024; interfaces INT-020; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
+        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
+        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
+        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-037",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/engineering_studio.py",
+        "src/engineering/local_exchange/studio_project.py",
+        "src/engineering/local_exchange/studio_sessions.py",
+        "src/engineering/local_exchange/supplier_contract.py",
+        "src/engineering/local_exchange/supplier_evidence_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-local-engineering.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-037 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
+        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
+        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
+        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-040",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/engineering_studio.py",
+        "src/engineering/local_exchange/studio_project.py",
+        "src/engineering/local_exchange/studio_sessions.py",
+        "src/engineering/local_exchange/supplier_contract.py",
+        "src/engineering/local_exchange/supplier_evidence_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-local-engineering.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-040 allocated to CMP-024; interfaces INT-020; gate G3; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
+        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
+        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
+        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-004",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/platform_inventory.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "src/engineering/platform/native_inventory_evidence.py",
+        "src/engineering/platform/physical_artifacts.py",
+        "src/engineering/platform/physical_campaign.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-004 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
+        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
+        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
+        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
+        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-023",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-023 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-006",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/platform_inventory.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "src/engineering/platform/native_inventory_evidence.py",
+        "src/engineering/platform/physical_artifacts.py",
+        "src/engineering/platform/physical_campaign.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-006 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
+        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
+        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
+        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
+        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-020",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/transport_contracts.py",
+        "src/engineering/simulation/transport_budget.py",
+        "src/engineering/simulation/mailbox_transport.py",
+        "src/engineering/simulation/communication_session.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-native-binding.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-020 allocated to CMP-009; interfaces INT-003; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/simulation/transport_contracts.py": "95853384084c543fde4ce2c9b05470eebe8032d094219307e6783f7d73edf5cd",
+        "src/engineering/simulation/transport_budget.py": "81713705dcc3766cb938ae3f9e552a08203a7f520017fac944f3868ba372ae77",
+        "src/engineering/simulation/mailbox_transport.py": "54491cd8f93ab9227fc1ed14c311655fb242738914adcae13b126a4223a5be4e",
+        "src/engineering/simulation/communication_session.py": "072fafc7a58028eb52428154fbd5983c01aa07c60b7d6970d70385e1b65b12d8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-045",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/platform_inventory.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "src/engineering/platform/native_inventory_evidence.py",
+        "src/engineering/platform/physical_artifacts.py",
+        "src/engineering/platform/physical_campaign.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-045 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
+        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
+        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
+        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
+        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/platform_inventory.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "src/engineering/platform/native_inventory_evidence.py",
+        "src/engineering/platform/physical_artifacts.py",
+        "src/engineering/platform/physical_campaign.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-010 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
+        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
+        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
+        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
+        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-024",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-024 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-025",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-025 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-026",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-026 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-030",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-030 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-033",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-033 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-062",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/model_admission.py",
+        "src/engineering/platform/model_drift.py",
+        "src/engineering/platform/inference_runtime.py",
+        "src/engineering/platform/inference_provider.py",
+        "src/engineering/platform/inference_evaluation.py",
+        "src/engineering/platform/inference_input_quality.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-062 allocated to CMP-022; interfaces INT-018; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
+        "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
+        "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
+        "src/engineering/platform/inference_provider.py": "673b240b83bb85838b4de01d158eef14ed9439a595e2d6372afe059dd2150d92",
+        "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
+        "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-069",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/model_admission.py",
+        "src/engineering/platform/model_drift.py",
+        "src/engineering/platform/inference_runtime.py",
+        "src/engineering/platform/inference_provider.py",
+        "src/engineering/platform/inference_evaluation.py",
+        "src/engineering/platform/inference_input_quality.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-069 allocated to CMP-022; interfaces INT-018; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
+        "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
+        "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
+        "src/engineering/platform/inference_provider.py": "673b240b83bb85838b4de01d158eef14ed9439a595e2d6372afe059dd2150d92",
+        "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
+        "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-032",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-032 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-009",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py",
+        "src/engineering/simulation/diagnostic_uds.py",
+        "src/engineering/simulation/diagnostic_doip.py",
+        "src/engineering/simulation/diagnostic_campaign.py",
+        "src/engineering/simulation/diagnostic_workflow.py",
+        "src/runtime/core/include/zarc/diagnostic_event.h",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_diagnostic_event.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-009 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
+        "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
+        "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
+        "src/engineering/simulation/diagnostic_campaign.py": "c3c4c5215d0af2701a6329ee605f203c084ca51e6c4806319605312ee9cd792e",
+        "src/engineering/simulation/diagnostic_workflow.py": "64fba36d231f43886c45e8195b01f7181b4303e4f89fc14b8ce32c45c4b7b0de",
+        "src/runtime/core/include/zarc/diagnostic_event.h": "6b5d4aa696cdc866231a048e62d808601d3f49f72fbfa7c1244df0f9d26d3089",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
+        "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-081",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-081 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-041.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/local_exchange/engineering_studio.py",
+        "src/engineering/local_exchange/studio_project.py",
+        "src/engineering/local_exchange/studio_sessions.py",
+        "src/engineering/local_exchange/supplier_contract.py",
+        "src/engineering/local_exchange/supplier_evidence_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-local-engineering.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-041.1 allocated to CMP-024; interfaces INT-020; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/local_exchange/engineering_studio.py": "2af32622326ebd5c848406a7834ab1bb2a2a4eefdcc8146e7de808cf296cf9a5",
+        "src/engineering/local_exchange/studio_project.py": "b899b8a5eaf63441bbe371eb27e00b78c7c27e78afe32cb26b648c16edfd5a58",
+        "src/engineering/local_exchange/studio_sessions.py": "53d7d2a42259d270f4e52abf4ce1f8bb635a8b49cb5849da0f5a25092b5a9b6d",
+        "src/engineering/local_exchange/supplier_contract.py": "51de0241363462386238c1ff991647b0beef3efb9f79b8df2aa42d3d75077699",
+        "src/engineering/local_exchange/supplier_evidence_review.py": "19bf0aa4984947133e865c20e4c0f3cc87b115f4dacfab1401b451ff01f8859e"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-039.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-039.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-030.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-030.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-PL-013",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/configuration_applicability.py",
+        "src/engineering/services/native_configuration.py",
+        "src/engineering/platform/configuration_identity.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-PL-013 allocated to CMP-008; interfaces INT-006; gate G2; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/configuration_applicability.py": "85f4414edc298771368c00120c71c10acf3a765008491ef5d39b91b0e158d682",
+        "src/engineering/services/native_configuration.py": "feafe1906184873d1c4bf9a295960c4c9d1bc086fdccab8d2f1600ca20be9d3b",
+        "src/engineering/platform/configuration_identity.py": "50bdc2801f942b468ee384695794ebef36c86ea9111aad095d933fb9d60f5c04"
+      }
+    },
+    {
+      "requirement_id": "ZARC-PL-019",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/configuration_applicability.py",
+        "src/engineering/services/native_configuration.py",
+        "src/engineering/platform/configuration_identity.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-PL-019 allocated to CMP-008; interfaces INT-006; gate G2; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/configuration_applicability.py": "85f4414edc298771368c00120c71c10acf3a765008491ef5d39b91b0e158d682",
+        "src/engineering/services/native_configuration.py": "feafe1906184873d1c4bf9a295960c4c9d1bc086fdccab8d2f1600ca20be9d3b",
+        "src/engineering/platform/configuration_identity.py": "50bdc2801f942b468ee384695794ebef36c86ea9111aad095d933fb9d60f5c04"
+      }
+    },
+    {
+      "requirement_id": "ZARC-SYS-009",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/state_ownership.py",
+        "src/runtime/core/include/zarc/dma_ownership.h",
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "src/runtime/core/include/zarc/resource_feedback.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_dma_ownership.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-SYS-009 allocated to CMP-006; interfaces INT-027; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/state_ownership.py": "75621002240875ce34e5cf91dce77a3daa2d349717f10ad3900558df0b89e946",
+        "src/runtime/core/include/zarc/dma_ownership.h": "ebf962d6aeac60c6ebec91b019e4eab1f1caf7df02bf6992a7bb6e7fb94552ca",
+        "src/runtime/core/include/zarc/resource_provider.h": "d8354d1c77ce1a9be57deaf79d5d08caa2e8d8a483982da6b3224c7abed97352",
+        "src/runtime/core/include/zarc/resource_feedback.h": "5df23004ae62e795a38d2e4826ad57371e0f34e96e101007281406eb6d504122",
+        "src/runtime/core/tests/test_dma_ownership.h": "472df039b1f55b0f965a051552bc855f140b0cb85c1696b6be014103d32d698a"
+      }
+    },
+    {
+      "requirement_id": "ZARC-PL-018",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/component_contract.py",
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-PL-018 allocated to CMP-001; interfaces INT-001; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/component_contract.py": "c466170a483b0491d405055b1682346e51453100f5caaae690590f77a39fdb98",
+        "src/engineering/services/composition.py": "25d9821d25e86ad42507c4e15ea003d896ac2fa338913af6e19b7fa1675a26cb"
+      }
+    },
+    {
+      "requirement_id": "ZARC-RT-018",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/include/zarc/scheduling.h",
+        "src/runtime/core/include/zarc/periodic_supervision.h",
+        "src/engineering/platform/runnable_allocations.py"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_periodic_supervision.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-RT-018 allocated to CMP-004; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
+        "src/runtime/core/include/zarc/scheduling.h": "2b53e93f4352b88429c3fa2f9e9062dda29516f212310c2a98d5bca7b200bbbe",
+        "src/runtime/core/include/zarc/periodic_supervision.h": "b7dcf58172074ca4794a30ee537cb6a8cac3e858c592a1346a835e83be7cfb87",
+        "src/engineering/platform/runnable_allocations.py": "1a14b1703da2c8b53735b83ed35e0902e64bcf7e1b24525df0188ef83e527a6c",
+        "src/runtime/core/tests/test_periodic_supervision.h": "79149b1e1248986bdb901955925b5eb9537f4fec8cd6a3fdb45681aa461a13cf"
+      }
+    },
+    {
+      "requirement_id": "ZARC-RT-022",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/engineering/platform/response_time_analysis.py",
+        "src/engineering/platform/independent_timing_capture.py",
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-RT-022 allocated to CMP-005; interfaces INT-007; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
+        "src/engineering/platform/response_time_analysis.py": "0f4d5df5931fb0b0ea3a6c4dce64af1974d0a79fbc0320f145e88e148c93a101",
+        "src/engineering/platform/independent_timing_capture.py": "3fd859e497fc2834787b125a081727de10681d0173d1a08122fc6d5cb60e2455",
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h": "311e8525d2a5ee309c73b68fa29f62009044a9acbd7df03d9c24789bac03fabf"
+      }
+    },
+    {
+      "requirement_id": "ZARC-PL-014",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/platform_inventory.py",
+        "src/engineering/platform/dependency_inventory.py",
+        "src/engineering/platform/native_inventory_evidence.py",
+        "src/engineering/platform/physical_artifacts.py",
+        "src/engineering/platform/physical_campaign.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Candidate mapping for ZARC-PL-014 allocated to CMP-030; interfaces INT-028; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
+        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
+        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
+        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
+        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
+      }
+    },
+    {
+      "requirement_id": "ZARC-NET-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/transport_contracts.py",
+        "src/engineering/simulation/transport_budget.py",
+        "src/engineering/simulation/mailbox_transport.py",
+        "src/engineering/simulation/communication_session.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-native-binding.yml",
+      "scope": "Candidate mapping for ZARC-NET-010 allocated to CMP-009; interfaces INT-003; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/simulation/transport_contracts.py": "95853384084c543fde4ce2c9b05470eebe8032d094219307e6783f7d73edf5cd",
+        "src/engineering/simulation/transport_budget.py": "81713705dcc3766cb938ae3f9e552a08203a7f520017fac944f3868ba372ae77",
+        "src/engineering/simulation/mailbox_transport.py": "54491cd8f93ab9227fc1ed14c311655fb242738914adcae13b126a4223a5be4e",
+        "src/engineering/simulation/communication_session.py": "072fafc7a58028eb52428154fbd5983c01aa07c60b7d6970d70385e1b65b12d8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-TEC-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-TEC-010 allocated to CMP-019; interfaces INT-015; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-027",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ASR-027 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-001",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-003",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ASR-003 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-005",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ASR-005 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-009",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-009 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-010 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-011",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ASR-011 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-012",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-012 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-013",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-013 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-014",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ASR-028",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-ASR-028 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-SAF-001",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-SAF-001 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-TEC-007",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/simulation/diagnostic_events.py",
+        "src/engineering/simulation/diagnostic_uds.py",
+        "src/engineering/simulation/diagnostic_doip.py",
+        "src/engineering/simulation/diagnostic_campaign.py",
+        "src/engineering/simulation/diagnostic_workflow.py",
+        "src/runtime/core/include/zarc/diagnostic_event.h",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_diagnostic_event.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-TEC-007 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
+        "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
+        "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
+        "src/engineering/simulation/diagnostic_campaign.py": "c3c4c5215d0af2701a6329ee605f203c084ca51e6c4806319605312ee9cd792e",
+        "src/engineering/simulation/diagnostic_workflow.py": "64fba36d231f43886c45e8195b01f7181b4303e4f89fc14b8ce32c45c4b7b0de",
+        "src/runtime/core/include/zarc/diagnostic_event.h": "6b5d4aa696cdc866231a048e62d808601d3f49f72fbfa7c1244df0f9d26d3089",
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
+        "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
+      }
+    },
+    {
+      "requirement_id": "ZARC-TEC-009",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-TEC-009 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-TEC-001.1",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h",
+        "src/runtime/core/src/cbor_schema.c",
+        "src/engineering/services/component_contract.py"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/tests/test_cbor_schema.h"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Candidate mapping for ZARC-TEC-001.1 allocated to CMP-002; interfaces INT-003; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
+        "src/runtime/core/src/core.c": "66b4bd0371585bcf0a28cdbc7f3e39d1ac21ff67b105de803e39488d1f882cb0",
+        "src/runtime/core/include/zarc/core.h": "2f75df7d1692da8f58ca2f99855e4772ca28a3fd7c4f391ed0a91e2eea8dca00",
+        "src/runtime/core/src/cbor_schema.c": "907b80576b295167f235d9888000ba38c5ba43a5dd3ff8d18923f46a64ab73c4",
+        "src/engineering/services/component_contract.py": "c466170a483b0491d405055b1682346e51453100f5caaae690590f77a39fdb98",
+        "src/runtime/core/tests/test_core.c": "8161f8050d84c6f5185f1a041961bf47798192407a6c790253756f128fda7615",
+        "src/runtime/core/tests/test_cbor_schema.h": "f2585f0c5f2c96ef5b901e3965b21473db05dab43454d24c10731f434ffc630f"
+      }
+    },
+    {
+      "requirement_id": "ZARC-SEC-001.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/trust.py",
+        "src/engineering/services/policy.py",
+        "src/engineering/services/profile_ownership.py",
+        "src/engineering/simulation/tls_protection.py",
+        "src/engineering/platform/local_tls.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-SEC-001.1 allocated to CMP-016; interfaces INT-012; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/trust.py": "66b670de4ba4772cc3d9603d55556bea5b72971da7ba11bb74eec262f76c08e8",
+        "src/engineering/services/policy.py": "32e0dbd634ce5659d3990e8e4af94da24e28a6e29a19c67017bc5e73c2b2bac8",
+        "src/engineering/services/profile_ownership.py": "8644ce01731bd755e0c5b6a2e17a87694b7dbadeeca7f3020f05e690730519fd",
+        "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
+        "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
+      }
+    },
+    {
+      "requirement_id": "ZARC-GOV-002",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/generate_independent_review_pack.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/platform_report.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-GOV-002 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-004",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-004 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-005",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-005 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-012",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/generate_independent_review_pack.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/platform_report.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-012 allocated to CMP-026; interfaces INT-023; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-031",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/qualification_review.py",
+        "src/engineering/local_exchange/evidence_validity.py",
+        "src/engineering/local_exchange/package_integrity.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Candidate mapping for ZARC-STD-031 allocated to CMP-013; interfaces INT-008; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94",
+        "src/engineering/local_exchange/evidence_validity.py": "2441d097b1d27366ce060579ca3e4b3c47829181cc8748b95b29f2ac429e8d60",
+        "src/engineering/local_exchange/package_integrity.py": "155c88b2cef2244003c571e1e1a7c04233bc286330bf1c70f0835d2045a9fab5"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-036",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-036 allocated to CMP-028; gate D; scope D; requires external gate or independent review.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-059",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-059 allocated to CMP-028; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-OUT-001",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-OUT-001 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-OUT-004",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-OUT-004 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-OUT-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-OUT-010 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-OUT-011",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/lifecycle_supervision.py",
+        "src/engineering/platform/physical_approval.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-OUT-011 allocated to CMP-015; interfaces INT-011; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
+        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
+      }
+    },
+    {
+      "requirement_id": "ZARC-OUT-013",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-architecture.yml",
+      "scope": "Candidate mapping for ZARC-OUT-013 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
+      }
+    },
+    {
+      "requirement_id": "ZARC-GOV-003",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-GOV-003 allocated to CMP-028; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-008",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-008 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-039",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/capability_maturity.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-STD-039 allocated to CMP-027; interfaces INT-022; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/capability_maturity.py": "57687ec73162a405725585435db634007d3b8127d364d935a8092f851e4ca15c",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-062",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-062 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-063",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-063 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-STD-064",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-STD-064 allocated to CMP-028; gate R; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-05.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-R3-GV-05.1 allocated to CMP-028; scope D; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-R3-GV-06.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-R3-GV-06.1 allocated to CMP-028; scope H1; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-GOV-002.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/generate_independent_review_pack.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/platform_report.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-GOV-002.1 allocated to CMP-026; interfaces INT-023; scope R; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/generate_independent_review_pack.py": "4be8a3d40d3c731e33aeedcbb1ec19725ba892c33f5036ef51e9ed134926f583",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/platform_report.py": "87453ec34e47e52869d2a0e7091cecfa380fad0b604c809474f8dd6535c32132"
+      }
+    },
+    {
+      "requirement_id": "ZARC-GOV-003.1",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/pipeline/generate_implementation_register.py",
+        "src/engineering/pipeline/reconcile_completion.py",
+        "src/engineering/platform/supply_chain_statement.py",
+        "src/engineering/platform/lifecycle_authority.py",
+        "src/engineering/platform/continuous_indicators.py",
+        "src/engineering/services/qualification_review.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/prepare-implementation-register.yml",
+      "scope": "Candidate mapping for ZARC-GOV-003.1 allocated to CMP-028; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/pipeline/generate_implementation_register.py": "81dacad30ca791110e41d7574952b66c9e356c6275794480928296007d1ce56f",
+        "src/engineering/pipeline/reconcile_completion.py": "72624be8e35997888acb0f05ef56303a5a9d263d567d5ffa2761a98ad34a1f06",
+        "src/engineering/platform/supply_chain_statement.py": "b036517b913441d6422c3c7ac2ea1084f0edb2d40cd093c53fee2fd7632a03d3",
+        "src/engineering/platform/lifecycle_authority.py": "42b454164647387ae66c99891648656fed76d688ec42d1b44e24fa6d5fe01b22",
+        "src/engineering/platform/continuous_indicators.py": "59c4734585eb80baca5633b88bebe52f8bcbc5156dca7848b4dd8514990b27ef",
+        "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94"
+      }
+    },
+    {
+      "requirement_id": "ZARC-HOST-012",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-HOST-012 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-HOST-001",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-HOST-001 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-HOST-011",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-HOST-011 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-HOST-010",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/services/host_isolation.py",
+        "src/engineering/platform/processor_domains.py",
+        "src/engineering/platform/isolation_budget.py",
+        "src/engineering/simulation/host_domain_observations.py",
+        "src/engineering/simulation/host_resources.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-renode-host.yml",
+      "scope": "Candidate mapping for ZARC-HOST-010 allocated to CMP-019; interfaces INT-015; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/services/host_isolation.py": "08197a30827af366f8e2a7149671f5092a96565561f321df0002e052fcf04428",
+        "src/engineering/platform/processor_domains.py": "c01ebc4dff7797f5bd59d87ef4705077eea848834766895d6515c147716b327a",
+        "src/engineering/platform/isolation_budget.py": "0414af188461d1dd6e6900a99c2f22efd46ec8e9789458e756cb23353a404f80",
+        "src/engineering/simulation/host_domain_observations.py": "8265712bda35cbfdcab2bb504ab0213489c27052744604612fdc73cc1e1237d4",
+        "src/engineering/simulation/host_resources.py": "2324eb86121c9ecff2bf00c56cf96be2cd72a9dcf9b99cbaf79a17ddc7ecb426"
+      }
+    },
+    {
+      "requirement_id": "ZARC-ADP-001",
+      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "source_paths": [
+        "src/engineering/platform/model_admission.py",
+        "src/engineering/platform/model_drift.py",
+        "src/engineering/platform/inference_runtime.py",
+        "src/engineering/platform/inference_provider.py",
+        "src/engineering/platform/inference_evaluation.py",
+        "src/engineering/platform/inference_input_quality.py"
+      ],
+      "test_paths": [],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Candidate mapping for ZARC-ADP-001 allocated to CMP-022; interfaces INT-018; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow_test_refs": [],
+      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "reviewed_files": {
+        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
+        "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
+        "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
+        "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
+        "src/engineering/platform/inference_provider.py": "673b240b83bb85838b4de01d158eef14ed9439a595e2d6372afe059dd2150d92",
+        "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
+        "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
+      }
     }
   ]
 }
