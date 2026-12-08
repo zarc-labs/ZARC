@@ -54,7 +54,7 @@ def _journey(site: Site, current: str) -> str:
         ("architecture", "Architecture", "draft 5.0.0-draft.1"),
         ("design", "Detailed design", "draft"),
         ("implementation", "Implementation", "candidate"),
-        ("verification", "Development verification", "scoped tests executed"),
+        ("verification", "Development verification", "revision-specific results"),
         ("acceptance", "Independent acceptance", site.approval["decision"]["acceptance_evidence"]),
         ("pilots", "Pilots", "none"),
         ("ecosystem", "Ecosystem adoption", "none"),

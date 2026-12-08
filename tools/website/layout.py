@@ -66,8 +66,14 @@ def publication_meta(site: Site) -> str:
 
 def status_tags(site: Site) -> str:
     decision = site.approval["decision"]
+    maintainer = site.architecture_baseline.get("maintainer_approval", {})
+    owner_status = (
+        '<span class="status-chip status-approved">Maintainer decision: APPROVED</span>'
+        if maintainer.get("status") == "APPROVED" else ""
+    )
     return (
-        f'<span class="status-chip status-{"approved" if decision["status"] == "APPROVED" else "draft"}">Requirements {e(decision["status"].title())}</span>'
+        owner_status
+        + f'<span class="status-chip status-{"approved" if decision["status"] == "APPROVED" else "draft"}">Requirements {e(decision["status"].title())}</span>'
         f'<span class="status-chip status-draft">Architecture {e(site.architecture_baseline["architecture_baseline"])}</span>'
         '<span class="status-chip status-draft">Candidate implementation</span>'
         f'<span class="status-chip status-notrun">Acceptance {e(decision["acceptance_evidence"])}</span>'

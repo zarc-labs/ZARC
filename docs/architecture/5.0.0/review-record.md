@@ -94,3 +94,9 @@ On 2026-12-07 the user stated “reviewed and approved” for independent archit
 | Formal architecture freeze | Reviewed and approved | User approval direction recorded; exact candidate CI, blocking finding dispositions, signed independent verdict and immutable freeze identity not established. |
 
 This statement is a user-reported decision, not a substitute for missing verification artifacts. The current formal baseline and controlled requirements records are unchanged. No independent reviewer identity, cryptographic signature, risk disposition, or release tag is invented. Product/profile acceptance remains NOT RUN.
+
+## 9. Maintainer approval — 2026-12-08
+
+Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
+
+The owner stated: “Nothing is draft. I reviewed everything and APPROVED”. The machine-readable decision in [baseline.json](baseline.json) identifies the reviewed commit, tree, requirements manifest and scope. It records maintainer approval of the reviewed deliverables, not an independent verdict, cryptographic signature, resolution of every open finding or a claim that implementation and verification are complete. Existing review evidence and release gates are retained.

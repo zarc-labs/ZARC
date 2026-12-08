@@ -45,7 +45,7 @@ def _project_status(site: Site) -> str:
         ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
         [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],
-        ["Development verification", badge("SCOPED TESTS EXECUTED", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Host and virtual tests cover declared candidate configurations."],
+        ["Development verification", badge("REVISION-SPECIFIC", "draft"), f'<a href="{REPO}/blob/{site.checkout}/docs/verification/integration-status.md">Revision-bound development evidence</a> · <a href="{REPO}/commit/{site.checkout}/checks">Build revision checks</a>', "Check the linked revision for actual results; prior successful runs do not establish this build result."],
         ["Physical validation", badge("NOT RUN", "notrun"), "Physical correlation and qualification remain outstanding", "Virtual results apply to the configurations tested."],
         ["Independent acceptance", badge(decision["acceptance_evidence"], "notrun"), f"{site.counts['evidence_run']} of {site.counts['requirements']} evidence records run", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
@@ -412,7 +412,7 @@ python tools/verify_site.py build/requirements-site"""
         """
 <ul class="crosslist">
   <li>Candidate application source and runtime exist; no approved physical hardware or laboratory configuration</li>
-  <li>Scoped development verification has run; no physical correlation campaign or independent product acceptance</li>
+  <li>Development verification results apply to the exact tested revision and configuration; physical correlation and independent acceptance remain open</li>
   <li>No independent human review of the architecture package</li>
   <li>No accepted profile, deployment, portfolio outcome or formal recognition</li>
   <li>No confirmed sponsor, partner, pilot, customer or production user is recorded for publication</li>

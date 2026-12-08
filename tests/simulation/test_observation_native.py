@@ -141,3 +141,63 @@ class NativeObservationTests(unittest.TestCase):
                             if process.poll() is None:
                                 process.kill()
                                 process.wait()
+
+    def test_native_gap_recovery_and_restart(self):
+        """CON-009/012/015: actual host C frames, controlled receiver lifecycle."""
+        from engineering.simulation.observation_receiver import (
+            Clock, Receiver, ReceiverError, Route, receive_frame,
+        )
+        bindings = ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json")
+        for binding in bindings:
+            with self.subTest(binding=binding):
+                receiver = Receiver([Route("a", "ECU_A", "device", binding, 10)])
+                receiver.advance(3)
+                receiver.open("a", 1, 1, Clock("device", "host", 1, 0, 0))
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    with subprocess.Popen([str(self.peer), binding, "framed-sequence"],
+                                          stdout=tx, stderr=subprocess.PIPE) as process:
+                        tx.close()
+                        try:
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], -1)
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], 10)
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "SNAPSHOT_REQUIRED")
+                            self.assertIsNone(receiver.view("a")["value"])
+                            self.assertEqual(receive_frame(rx, receiver, "a", 1), "ACCEPTED")
+                            self.assertEqual(receiver.view("a")["value"], 30)
+                            self.assertEqual(receiver.view("a")["generation"], 3)
+                            with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
+                                receive_frame(rx, receiver, "a", 1)
+                            self.assertEqual(receiver.view("a")["status"], "LINK_DOWN")
+                            self.assertIsNone(receiver.view("a")["value"])
+                            self.assertEqual(process.wait(timeout=2), 0)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()
+                receiver.open("a", 5, 2, Clock("device", "host", 2, 0, 0))
+                self.assertEqual(receiver.view("a")["status"], "SNAPSHOT_REQUIRED")
+                old = wire.encode({**FIXTURE, "quality": 1}, binding)
+                with self.assertRaisesRegex(ReceiverError, "SESSION"):
+                    receiver.receive("a", 1, "snapshot", old)
+                with self.assertRaisesRegex(ReceiverError, "PRODUCER_OR_EPOCH"):
+                    receiver.receive("a", 5, "snapshot", old)
+                self.assertIsNone(receiver.view("a")["value"])
+                tx, rx = socket.socketpair()
+                with tx, rx:
+                    with subprocess.Popen([str(self.peer), binding, "framed-restart"],
+                                          stdout=tx, stderr=subprocess.PIPE) as process:
+                        tx.close()
+                        try:
+                            self.assertEqual(receive_frame(rx, receiver, "a", 5), "ACCEPTED")
+                            view = receiver.view("a")
+                            self.assertEqual((view["session"], view["epoch"], view["generation"]),
+                                             (5, 2, 0))
+                            self.assertEqual(view["value"], 7)
+                            self.assertEqual(process.wait(timeout=2), 0)
+                        finally:
+                            if process.poll() is None:
+                                process.kill()
+                                process.wait()
