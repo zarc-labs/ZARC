@@ -14,6 +14,7 @@ from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
 from .engineering_studio import build_preview
+from .serialization import canonical_bytes
 from .one_to_many import FIXTURES, PROFILES, verify_record
 from engineering.simulation.virtual_lab import FunctionalVehicleLab, LIMITS
 from engineering.simulation.diagnostic_session import DiagnosticSessions
@@ -45,7 +46,7 @@ def functional_run(configuration, events):
         rows.append({"tick": item["observation"]["tick"], "applied": item["applied"]})
     final = lab.stop()
     # Copy the caller-owned input before sealing and retain no per-step full snapshots.
-    configuration = json.loads(studio.canonical(configuration))
+    configuration = json.loads(canonical_bytes(configuration))
     return studio.seal({"schema": "zarc.studio-functional/1", "configuration": configuration,
                         "events": rows, "final": final, "native_execution": "NOT RUN",
                         "acceptance": "NOT RUN", "conformance": "C0"})
@@ -80,7 +81,7 @@ def functional_workspace(value, revision):
             or value["source_commit"] != revision):
         raise ValueError("Functional workspace revision or schema mismatch")
     functional_run(value["configuration"], value["events"])
-    return json.loads(studio.canonical(value))
+    return json.loads(canonical_bytes(value))
 
 
 def diagnostic_view(root, capture, variant, pins, policy, principal, role):
@@ -133,7 +134,7 @@ def exchange_view(repeats):
 
 def write_new(path, value):
     with Path(path).open("xb") as stream:
-        stream.write(studio.canonical(value) + b"\n")
+        stream.write(canonical_bytes(value) + b"\n")
 
 
 def export_twin(folder, data, scene):
