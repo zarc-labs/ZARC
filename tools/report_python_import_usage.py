@@ -30,10 +30,18 @@ def report(roots):
             for name in imports:
                 for owner in owners.get(name, []):
                     observed.setdefault(owner, set()).add(str(path))
-    all_names = {d.metadata["Name"] for d in md.distributions() if d.metadata.get("Name")}
-    return {"scope": "static direct imports only; absence is not proof of non-use",
+    distributions = {d.metadata["Name"]: d for d in md.distributions() if d.metadata.get("Name")}
+    # Retain declared metadata and console entry points so the reviewer can
+    # distinguish transitive/build/CLI roles from absent source imports.
+    metadata = {}
+    for name, dist in sorted(distributions.items()):
+        metadata[name] = {"requires_dist": sorted(getattr(dist, "requires", None) or []),
+                          "console_scripts": sorted(ep.name for ep in getattr(dist, "entry_points", ())
+                                                    if ep.group == "console_scripts")}
+    return {"scope": "static import evidence and installed metadata; absence is not proof of non-use",
             "observed": {k: sorted(v) for k, v in sorted(observed.items())},
-            "review_candidates": sorted(all_names - observed.keys())}
+            "metadata": metadata,
+            "review_candidates": sorted(distributions.keys() - observed.keys())}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
