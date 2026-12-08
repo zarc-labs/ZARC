@@ -536,28 +536,33 @@
       "requirement": "ZARC shall expose authorized observation descriptors or explicit visibility limits for each admitted system object through selected local or host engineering views. Visibility shall be bounded, provenance-bearing and denied by default where authorization is absent.",
       "acceptance_criteria": "Reconcile every allocated component, service, resource, interface and deployment unit to the catalog; verify state, validity and access classification. Missing or protected detail is explicit, never healthy by default. The minimal local view requires no network or cloud; the report identifies the profile and authorization basis.",
       "disposition": "PARTIAL",
-      "finding": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "2228069c0f870a9227bb3bd77454fd53fe1bed84",
+      "finding": "Prior unchanged offline observation catalog and diagnostic session evidence retained. Physical campaign assessment now invokes the catalog against the supplied pinned inventory and observation policy and reports REVIEW_REQUIRED; the plan decision verifier binds the signed decision to exact plan digest, target, configuration and five allocated requirements. Inspected campaign fixture checks absent service observation is UNKNOWN and rejects mismatched allocation/digest. Actual complete system inventory, trusted observation authority, independent inspection and exact-revision execution remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-028",
         "design": "docs/design/engineering-services/svc-028-system-observation-catalog.md",
         "source_paths": [
           "src/engineering/simulation/diagnostic_session.py",
-          "src/engineering/services/observation_catalog.py"
+          "src/engineering/services/observation_catalog.py",
+          "src/engineering/platform/physical_campaign.py",
+          "src/engineering/platform/physical_approval.py"
         ],
         "test_paths": [
           "tests/simulation/test_diagnostic_session.py",
-          "tests/engineering_services/test_observation_catalog.py"
+          "tests/engineering_services/test_observation_catalog.py",
+          "tests/platform/test_physical_campaign.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Complete reconciliation of a supplied, digest-pinned configuration inventory across component, service, resource, interface and deployment unit types. Local, default-denied descriptors with explicit unavailable state. Actual product inventory and authorization owner approval remain open.",
+        "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
           "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_all_allocations_and_protection",
-          "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale"
+          "tests.engineering_services.test_observation_catalog.ObservationCatalogTests.test_valid_and_stale",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_external_digest_and_allocation"
         ]
       },
       "reviewed_files": {
@@ -566,7 +571,10 @@
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
         "src/engineering/services/observation_catalog.py": "a5446041c95204761ba995340650542b69484a58",
         "tests/engineering_services/test_observation_catalog.py": "e55d8cc7e5ed28a841baa819272092c90b4b09f4",
-        "docs/design/engineering-services/svc-028-system-observation-catalog.md": "31bf585375850a0824df28565f9d591aa3708887"
+        "docs/design/engineering-services/svc-028-system-observation-catalog.md": "31bf585375850a0824df28565f9d591aa3708887",
+        "src/engineering/platform/physical_campaign.py": "3036761ed84e3a0d57d17dbc3d08220318abad61",
+        "src/engineering/platform/physical_approval.py": "5cba3f6afb5bd28a188d111fefd2ca3497ea9323",
+        "tests/platform/test_physical_campaign.py": "755e554c1b7dca72190b8558628db030727e86ba"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -643,31 +651,53 @@
       "requirement": "ZARC shall expose allocated health and resource indicators with specified sampling, units, validity and ownership.",
       "acceptance_criteria": "Compare independent observations of CPU, memory, task progress, communication, I/O, power, storage and update status where allocated and measurable; unavailable values carry reason. Bounds/drop accounting follows ZARC-SVC-009.",
       "disposition": "PARTIAL",
-      "finding": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Current static ELF observations and allocation accounting remain distinct from runtime indicators. Native bounded sampler preserves owner, unit, source, epoch and sequence, accounts for missed/dropped/invalid observations and exposes unavailable reasons; Zephyr adapters read stack, slab, execution-cycle and task/health counters when configured. Tests exercise bounded retention, unavailable/missed samples and native stack probe; paired-stream verifier checks every allocated interval, distinct source pins, tolerance and loss, holding incomplete coverage. CPU cycles are not utilization. Actual admitted communication/I/O/power/storage/update providers, independent physical measurements and full qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-029",
         "design": "docs/architecture/5.0.0/06-software-design.md",
         "source_paths": [
-          "src/engineering/simulation/ecu_resources.py"
+          "src/engineering/simulation/ecu_resources.py",
+          "src/engineering/platform/continuous_indicators.py",
+          "src/engineering/platform/physical_campaign.py",
+          "src/runtime/core/include/zarc/native_indicator_sampler.h",
+          "src/runtime/core/include/zarc/zephyr_indicator_probes.h",
+          "src/runtime/core/include/zarc/zephyr_resource_measurement.h"
         ],
         "test_paths": [
-          "tests/simulation/test_ecu_resources.py"
+          "tests/simulation/test_ecu_resources.py",
+          "tests/platform/test_continuous_indicators.py",
+          "tests/platform/test_physical_campaign.py",
+          "src/runtime/core/zephyr-tests/svc-029/src/main.c"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Static synthetic ARM ELF load-range metrics report exact bytes and image identity; runtime high-water and approved budget explicitly unavailable. Runtime CPU, task, network, I/O, power, storage and health sampling, ownership and independent observations remain open.",
+        "scope": "Bounded native indicator sampling and actual stack/slab/CPU/task/health adapters with continuous independent comparison and explicit loss; target-specific remaining providers and physical correlation remain open.",
         "unit_test_ids": [
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
-          "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint",
+          "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_complete",
+          "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_missing_tail",
+          "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_gap_and_wrong_slot",
+          "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_loss_and_disagreement",
+          "tests.platform.test_continuous_indicators.ContinuousIndicatorTests.test_unavailable",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_unavailable_indicator"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/ecu_resources.py": "3734e3b3f3af4a92a6eb7b01754ad66c2d1a5bfc",
-        "tests/simulation/test_ecu_resources.py": "48982f43aab93394defc5588a979f718c2a456a4"
+        "src/engineering/simulation/ecu_resources.py": "be18b05ef8797b87914bf063ddb3b572d42d5b1e",
+        "tests/simulation/test_ecu_resources.py": "25b48fbfe2483b50d32eac5ebe2a27bf65d1da65",
+        "src/engineering/platform/continuous_indicators.py": "d8e78c449a2cd9790228b173e1c99a589ea05c4c",
+        "src/engineering/platform/physical_campaign.py": "3036761ed84e3a0d57d17dbc3d08220318abad61",
+        "src/runtime/core/include/zarc/native_indicator_sampler.h": "d306733a5c6e204a29cf02130726adc48edc09ff",
+        "src/runtime/core/include/zarc/zephyr_indicator_probes.h": "dee9741558071887cb440367bef12a60e806ee0a",
+        "src/runtime/core/include/zarc/zephyr_resource_measurement.h": "3cafc5b4e5173d16baa2bc7e1c06ea40e728cbec",
+        "tests/platform/test_continuous_indicators.py": "99dc635ef893c5fd869751b2a6cb14d8eab8bdac",
+        "tests/platform/test_physical_campaign.py": "755e554c1b7dca72190b8558628db030727e86ba",
+        "src/runtime/core/zephyr-tests/svc-029/src/main.c": "5a21699605eed004af65f8ac87952d5ec77a7b3f"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1424,21 +1454,31 @@
       "requirement": "The benign G1 local task shall meet the approved profile deadline, initially 10 ms for the G1-C-LAB profile. The deadline and its evidence shall be re-approved whenever the profile workload changes.",
       "acceptance_criteria": "On the approved G1-C-LAB physical workload, independently timestamp every release and completion for 24 h. Zero observed misses of the approved deadline; publish sample count, maximum and timing uncertainty, and separately accept response-time analysis. This is not a WCET proof; the result is valid only for the recorded configuration.",
       "disposition": "PARTIAL",
-      "finding": "zarc_measure counts provided release/completion samples, maximum elapsed duration and deadline misses; the fixture detects one synthetic 11 ms miss and rejects reversed timestamps. These are supplied integers, not independently captured physical timestamps. Approved workload, 24-hour zero-miss campaign, uncertainty and response-time analysis remain required. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current core counts supplied timing samples and misses. Native periodic capture records releases/completions in fixed storage, latches overlap, overflow and marker failure; selected Zephyr tests use a fixture marker and three releases, not physical measurements. Independent edge parser pairs one outstanding task and reconciles exact streamed rows with digest, zero loss and bounded sequence; physical campaign requires a complete 24-hour release schedule, zero misses and no uncertainty-crossing samples. Separate fixed-priority response analysis uses supplied bounds and explicit assumptions. Actual approved 10 ms workload, calibrated independent marker capture, 24-hour physical run and approved response-time analysis remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-RT-010",
         "design": "docs/design/engineering-services/native-core.md",
         "source_paths": [
           "src/runtime/core/src/core.c",
-          "src/runtime/core/include/zarc/core.h"
+          "src/runtime/core/include/zarc/core.h",
+          "src/engineering/platform/independent_timing_capture.py",
+          "src/engineering/platform/physical_campaign.py",
+          "src/engineering/platform/response_time_analysis.py",
+          "src/runtime/core/include/zarc/campaign_capture.h",
+          "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "src/runtime/core/include/zarc/zephyr_timing_marker.h"
         ],
         "test_paths": [
-          "src/runtime/core/tests/test_core.c"
+          "src/runtime/core/tests/test_core.c",
+          "tests/platform/test_independent_timing_capture.py",
+          "tests/platform/test_physical_campaign.py",
+          "tests/platform/test_response_time_analysis.py",
+          "src/runtime/core/zephyr-tests/rt-010/src/main.c"
         ],
         "workflow": ".github/workflows/verify-native-core.yml",
-        "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment.",
+        "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open.",
         "workflow_test_refs": [
           {
             "job": "host",
@@ -1452,16 +1492,39 @@
             "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
             "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (SIL)"
           }
+        ],
+        "unit_test_ids": [
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_exact_capture",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_loss",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_overlap",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_missing_end",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_clock_reversal",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_pair_mismatch",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_digest_mismatch",
+          "tests.platform.test_independent_timing_capture.IndependentTimingCaptureTests.test_completion_after_window",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_missing_release_and_simulation"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
-        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
-        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
-        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
-        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
-        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
-        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "simulation/renode/core.robot": "cd237c777785e96c6f00d03e37d50c5d26bda5a9",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
+        "src/engineering/platform/independent_timing_capture.py": "97397bbd9454b7d5beca3e5dff57b726ff978de3",
+        "src/engineering/platform/physical_campaign.py": "3036761ed84e3a0d57d17dbc3d08220318abad61",
+        "src/engineering/platform/response_time_analysis.py": "48ced606a2b9b5a21a53ecbd8dd1197dcec6f77e",
+        "src/runtime/core/include/zarc/campaign_capture.h": "f9e913482e55a235cc3669e2572875e0cd4cea41",
+        "src/runtime/core/include/zarc/zephyr_periodic.h": "177e924b5db20f0ba65dfedbf448e00537b03d64",
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h": "b66459ca5aa77a98f5c3a7d717afaa45111d63a8",
+        "tests/platform/test_independent_timing_capture.py": "6af9bb6f46affe5264f5ccfe3139053b23bef027",
+        "tests/platform/test_physical_campaign.py": "755e554c1b7dca72190b8558628db030727e86ba",
+        "tests/platform/test_response_time_analysis.py": "8da0f9db9057768ff5381ac77c9f1ba8368f915a",
+        "src/runtime/core/zephyr-tests/rt-010/src/main.c": "823963148b0612d37775d80ac5a97b6588a199e6"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1484,21 +1547,28 @@
       "requirement": "ZARC shall keep nominal queue occupancy below 80 percent.",
       "acceptance_criteria": "For each allocated nominal queue in the approved G1-C-LAB workload, record high-water occupancy divided by configured usable capacity. Each ratio is strictly below 0.80; test saturation separately under ZARC-RT-005 and report its specified disposition.",
       "disposition": "PARTIAL",
-      "finding": "zarc_push/pop implement eight-element FIFO, reject-new full result, saturating drop counter and high-water tracking; the test fills/drains the queue and verifies saturation. It intentionally reaches 100 percent in the stress fixture, not a nominal occupancy measurement. No approved workload or per-queue below-80-percent evidence. Exact-main host and Renode jobs succeeded in workflow run 47706549422; host logs show ZARC-CORE PASS and Renode robot suite finished successfully.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current core FIFO tracks saturation and high water. Native queue contract exposes current, lifetime and epoch occupancy; measured Zephyr ingress serializes mutations and snapshots, checks queue/slab consistency and latches detected bypass or contention. Native test fixtures distinguish nominal 3/5 peak from separate 2/2 saturation and verify detectable bypass invalidation. Campaign assessment requires strictly below 80 percent for every allocated queue and cumulative peak reconciliation with epoch, sequence, terminal snapshot and zero loss. Tests cover exact 80 percent HOLD, false summary, missing terminal and resets. Actual approved workload, complete physical queue inventory and independent saturation disposition remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-RT-013",
         "design": "docs/design/engineering-services/native-core.md",
         "source_paths": [
           "src/runtime/core/src/core.c",
-          "src/runtime/core/include/zarc/core.h"
+          "src/runtime/core/include/zarc/core.h",
+          "src/engineering/platform/physical_campaign.py",
+          "src/engineering/platform/resource_high_water.py",
+          "src/runtime/core/include/zarc/native_queue.h",
+          "src/runtime/core/include/zarc/zephyr_measured_ingress.h"
         ],
         "test_paths": [
-          "src/runtime/core/tests/test_core.c"
+          "src/runtime/core/tests/test_core.c",
+          "tests/platform/test_physical_campaign.py",
+          "tests/platform/test_resource_high_water.py",
+          "src/runtime/core/zephyr-tests/rt-013/src/main.c"
         ],
         "workflow": ".github/workflows/verify-native-core.yml",
-        "scope": "Bounded FIFO and high-water counter tested at saturation; nominal workload below 80 percent is not measured.",
+        "scope": "Native bounded queue metrics and measured ingress plus strict nominal peak/capacity reconciliation; all allocated physical queues, approved workload and separate saturation disposition remain open.",
         "workflow_test_refs": [
           {
             "job": "host",
@@ -1512,16 +1582,28 @@
             "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
             "scope": "Intentional queue saturation and high-water count; not nominal occupancy (SIL)"
           }
+        ],
+        "unit_test_ids": [
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+          "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_false_summary",
+          "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_missing_terminal"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "a3822f4d7dd194adff0c82f31838034bda4f74c0",
-        "src/runtime/core/src/core.c": "92fff050a87242fe5a11e6b0fbc172240439bb49",
-        "src/runtime/core/include/zarc/core.h": "53b3699b1f3254bbedd85e36f252bf348d498381",
-        "src/runtime/core/tests/test_core.c": "f414512fa723edca56a8de2102d289e7ab2d3170",
-        ".github/workflows/verify-native-core.yml": "f7835b316df165f678d0c509d8861d08434b19fa",
-        "simulation/renode/core.robot": "f0aa2da4c5beb6ed63dcf6a0ea46a5a7e6fe6e62",
-        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a"
+        "src/runtime/core/src/core.c": "c88f9f45631fed1d1f30cd720dd57ce578fc2ed8",
+        "src/runtime/core/include/zarc/core.h": "f55d95335aef55f76c9eb69c4733a3cd746d7906",
+        "src/runtime/core/tests/test_core.c": "0f3589554fdc925ff3bd369265be34f041f95426",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "simulation/renode/core.robot": "cd237c777785e96c6f00d03e37d50c5d26bda5a9",
+        "src/runtime/core/README.md": "c22df5a3d522fa921fce2698b448e76fcfcf388a",
+        "src/engineering/platform/physical_campaign.py": "3036761ed84e3a0d57d17dbc3d08220318abad61",
+        "src/engineering/platform/resource_high_water.py": "f5a0d5803d0678e978c945ae3f32aefd70698f14",
+        "src/runtime/core/include/zarc/native_queue.h": "9ef7d7b5d48f76a56f0544e4d03fc7928545d2d8",
+        "src/runtime/core/include/zarc/zephyr_measured_ingress.h": "ffd9d84da3d5c60626b99b572dc1c0efeed6ebf8",
+        "tests/platform/test_physical_campaign.py": "755e554c1b7dca72190b8558628db030727e86ba",
+        "tests/platform/test_resource_high_water.py": "8803d75860535c9239a5b7148eaf5240f51b1d22",
+        "src/runtime/core/zephyr-tests/rt-013/src/main.c": "857c424dc5a80780405afbe7b78c1098da9a63cf"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -2524,31 +2606,56 @@
       "requirement": "ZARC shall maintain at least 20 percent flash and RAM headroom in the laboratory reference.",
       "acceptance_criteria": "For the approved G1-C-LAB target, separately compute (available budget minus used bytes) / available budget for flash and RAM; both are at least 20%. Include reserved sections, maximum allocated stack and pool use; record linker map, runtime high-water observations and analysis assumptions.",
       "disposition": "PARTIAL",
-      "finding": "measure_elf checks bounded little-endian ELF32 ARM executable headers and nonempty load segments, counts union of load-address ranges and marks runtime high-water and approved budget unavailable. Tests cover overlap, zero-file ranges, malformed/overflow/wrong-machine cases. measure_bundle binds verified image digests and source revision; the linked tests do not execute that bundle path. No approved RAM/flash region budgets, reserved/stack/pool maxima or runtime high-water; 20 percent headroom remains unestablished.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current bounded ARM ELF measurement counts distinct load intervals. Added declared allocation accounting binds ELF and linker-map identities, disjoint flash/RAM regions and reserved/stack/pool intervals, union counts overlaps and applies exact 20 percent threshold separately. Tests cover boundary, one-byte shortfall, invalid region and identity mismatch. Runtime sample summarizer reports observed maxima and missing/gapped coverage without inferring unsampled peaks; Zephyr probes expose stack and slab measurements when configured. Campaign assessment requires full-window cumulative high-water trace reconciliation, actual allocation inventory and terminal samples. Approved physical budgets, linker-map verification, full reservations and actual runtime/physical measurements remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-RT-012",
         "design": "simulation/vehicle/ecu-resources.md",
         "source_paths": [
-          "src/engineering/simulation/ecu_resources.py"
+          "src/engineering/simulation/ecu_resources.py",
+          "src/engineering/simulation/runtime_memory.py",
+          "src/engineering/platform/physical_campaign.py",
+          "src/engineering/platform/resource_high_water.py",
+          "src/runtime/core/include/zarc/zephyr_resource_measurement.h"
         ],
         "test_paths": [
-          "tests/simulation/test_ecu_resources.py"
+          "tests/simulation/test_ecu_resources.py",
+          "tests/simulation/test_runtime_memory.py",
+          "tests/platform/test_physical_campaign.py",
+          "tests/platform/test_resource_high_water.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Static program-header range measurement of verified fixture ELF images only. No approved G1-C-LAB memory budget, full linker allocation, runtime high-water or 20 percent headroom claim.",
+        "scope": "Static ELF and supplied runtime memory evidence, native stack/slab probes, headroom and full-window peak reconciliation; actual approved physical allocations and measurements remain open.",
         "unit_test_ids": [
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
           "tests.simulation.test_ecu_resources.EcuResourceTests.test_invalid_load_or_header_refused",
-          "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint"
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_nonload_segments_do_not_establish_footprint",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_declared_headroom_exact_boundary_and_union",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_headroom_refuses_bad_regions_and_unbound_image",
+          "tests.simulation.test_ecu_resources.EcuResourceTests.test_allocation_report_binds_inventory_and_identity",
+          "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_exact_capacity_and_observed_maximum",
+          "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_missing_region_and_sampling_gap",
+          "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_over_budget_takes_precedence_over_incomplete",
+          "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_bad_samples_refused",
+          "tests.simulation.test_runtime_memory.RuntimeMemoryTests.test_invalid_plan_and_digest_refused",
+          "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
+          "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_complete",
+          "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_reset"
         ]
       },
       "reviewed_files": {
-        "simulation/vehicle/ecu-resources.md": "4d3115ae0f58f8acef0c26625d69809cda3818c1",
-        "src/engineering/simulation/ecu_resources.py": "3734e3b3f3af4a92a6eb7b01754ad66c2d1a5bfc",
-        "tests/simulation/test_ecu_resources.py": "48982f43aab93394defc5588a979f718c2a456a4"
+        "simulation/vehicle/ecu-resources.md": "cf219c7c7667329a8ec05e04bf5c1ff267c2d566",
+        "src/engineering/simulation/ecu_resources.py": "be18b05ef8797b87914bf063ddb3b572d42d5b1e",
+        "tests/simulation/test_ecu_resources.py": "25b48fbfe2483b50d32eac5ebe2a27bf65d1da65",
+        "src/engineering/simulation/runtime_memory.py": "f7dffecba3d135b39b6115f002f019c7e98cb5aa",
+        "src/engineering/platform/physical_campaign.py": "3036761ed84e3a0d57d17dbc3d08220318abad61",
+        "src/engineering/platform/resource_high_water.py": "f5a0d5803d0678e978c945ae3f32aefd70698f14",
+        "src/runtime/core/include/zarc/zephyr_resource_measurement.h": "3cafc5b4e5173d16baa2bc7e1c06ea40e728cbec",
+        "tests/simulation/test_runtime_memory.py": "eaabc3c29cc74c23e65906d838eadbf9c35dc0fd",
+        "tests/platform/test_physical_campaign.py": "755e554c1b7dca72190b8558628db030727e86ba",
+        "tests/platform/test_resource_high_water.py": "8803d75860535c9239a5b7148eaf5240f51b1d22"
       },
       "reviewed_allocation": {
         "kind": "requirement",
