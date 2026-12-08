@@ -84,7 +84,7 @@ class InventoryValidationTests(unittest.TestCase):
 
 class ScenarioSchemaTests(unittest.TestCase):
     def test_scenario_template_valid(self):
-        scenario_path = Path("simulation/virtual-lab/scenarios/SCN-FUNC-001.json")
+        scenario_path = Path("simulation/virtual-lab/scenarios/scn-func-001-body-switch-pwm.json")
         if scenario_path.exists():
             scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
             self.assertIn("id", scenario)
