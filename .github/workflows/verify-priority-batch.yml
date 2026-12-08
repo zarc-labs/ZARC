@@ -8,6 +8,9 @@ on:
       - 'src/runtime/core/**'
       - 'tests/simulation/**'
       - 'tests/local_exchange/**'
+      - 'tests/engineering_services/**'
+      - 'tests/test_*'
+      - 'docs/design/engineering-services/**'
       - 'tools/run_priority_verification.py'
       - '.github/workflows/verify-priority-batch.yml'
   workflow_dispatch:
@@ -62,4 +65,25 @@ jobs:
         with:
           name: priority-execution-evidence
           path: build/priority-evidence/
+          if-no-files-found: error
+  review-inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Generate exact-revision discovery and unsigned review inputs
+        run: |
+          set -euxo pipefail
+          python3 -m tools.source_discovery_inventory --out build/review-inputs/source-discovery-inventory.json
+          python3 -m tools.generate_independent_review_pack --out build/review-inputs/independent-review
+          python3 -m tools.generate_validation_plan --out build/review-inputs/validation-plan
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: unsigned-review-and-discovery-inputs
+          path: build/review-inputs/
           if-no-files-found: error

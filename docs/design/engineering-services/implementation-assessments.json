@@ -7585,10 +7585,10 @@
       "requirement_id": "ZARC-VER-012",
       "requirement": "ZARC shall track structural coverage at the allocated assurance level, including justified unreachable code and reviewed exclusions.",
       "acceptance_criteria": "Independent coverage report reconciles build identity, test execution and exclusions; unreviewed deficits block selected gate.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Candidate scoped Python statement coverage evaluator checks pinned plan, revision and execution/coverage identities; holds unreviewed exclusions and deficits. Actual approved scope, CI gate integration, native and assurance-specific coverage and independent review remain open. The mapping identifies 1 source path(s), 1 test path(s), 6 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Independent coverage report reconciles build identity, test execution and exclusions; unreviewed deficits block selected gate. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The scoped Python statement-coverage evaluator checks externally supplied plan SHA-256, source commit, execution and coverage digests, configuration/build digests and per-file threshold. It refuses overlapping line inventories and invalid exclusions; missing coverage, nonpassing execution, unreviewed deficits, below-threshold and empty measurable scope hold the verdict. Tests exercise those holds and mismatched identities; output explicitly disclaims review authenticity. Approved complete scope, actual coverage provenance, native/branch/MC/DC as allocated and mandatory gate integration remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-VER-012",
         "design": "docs/design/engineering-services/ver-012-structural-coverage-gate.md",
@@ -7632,7 +7632,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-EVD-001",
@@ -7752,16 +7752,20 @@
       "requirement": "ZARC shall pin toolchain versions and upstream build inputs.",
       "acceptance_criteria": "Immutable manifest, hashes and reproducible result recorded.",
       "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-024; scope LAB, gate G2; allocated owner: Quality Owner. Required evidence: Immutable manifest, hashes and reproducible result recorded. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "finding": "Existing native-core workflow pins west, the Zephyr release tag and checksum-verified Renode archive; install-sdk.sh checks exact SDK/toolchain/hosttools archive digests, and record-workspace.sh records resolved west manifest and actual checkouts. verify_workflow_actions.py refuses mutable external action references. These are concrete candidate contributions, not a complete immutable upstream input manifest or reproduced release. Candidate mapping, full transitive inputs and exact reproducible result remain open.",
+      "review_method": "Targeted tracked-source and evidence discovery; related paths inspected, no canonical candidate mapping or exact-revision qualification recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": null,
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6"
+        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6",
+        ".github/workflows/verify-native-core.yml": "5116cc07d7452dd1f03256e5209eff807f03dc33",
+        "simulation/renode/install-sdk.sh": "6a45f5b6b7b0471a7ed223b7feaec95e7c54c18c",
+        "simulation/renode/record-workspace.sh": "b15d43f29ec64d0b9824765237cdb64dbf975df3",
+        "tools/verify_workflow_actions.py": "61ce015f6c9a209fc9bd1ea25d9f44ec64787d7c"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -7777,16 +7781,16 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-VER-004",
       "requirement": "Each test report shall record the exact test configuration and raw observations.",
       "acceptance_criteria": "Procedure, expected/actual, verdict, reviewer and identity present.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Exact revision unit execution recording and refusal of invalid outcome metadata; complete raw observation, reviewer and configuration-specific evidence remains open. The mapping identifies 1 source path(s), 1 test path(s), 3 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Procedure, expected/actual, verdict, reviewer and identity present. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "RecordedResult captures individual unittest terminal states with precedence for failure/error and subtest skips; the runner binds the clean Git revision and requirement manifest SHA-256, preserves explicit selector joins and treats missing execution as incomplete. Tests assert all eight observed unittest states and independent parent/clause joins. The report intentionally omits exception text and test data and does not provide complete per-case procedure, expected/actual raw observation, exact configuration/build identity or accountable reviewer. Those remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-VER-004",
         "design": "docs/architecture/5.0.0/21-vv-strategy.md",
@@ -7829,7 +7833,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-VER-009",
@@ -7919,10 +7923,10 @@
       "requirement_id": "ZARC-VER-016",
       "requirement": "ZARC shall build and verify all admitted release configurations plus an approved feature-interaction coverage set in CI using pinned inputs and enforcing applicable regression/resource budgets.",
       "acceptance_criteria": "CI evidence lists all admitted release configurations, positive and rejected combinations and rationale for feature-interaction coverage; unsupported combinations are not claimed. Controlled build, regression and budget failures fail their gate and identify affected configuration. Physical evidence remains separate.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Exact-main workflow aggregation and refusal of absent/nonpassing mandatory workflow evidence; complete admitted configuration and feature-interaction inventory remains open. The mapping identifies 1 source path(s), 1 test path(s), 6 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: CI evidence lists all admitted release configurations, positive and rejected combinations and rationale for feature-interaction coverage; unsupported combinations are not claimed. Controlled build, regression and budget failures fail their gate and identify affected configuration. Physical evidence remains separate. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The aggregator admits only the exact main push revision and selects the latest attempt for each of 19 named mandatory workflows; missing, running, cancelled and failed executions cannot produce PASS. Tests check missing/wrong revision, PR exclusion, failure/retry and mandatory virtual runtime. It aggregates workflows, not the complete admitted configuration/feature interaction inventory or measured resource budget, and its mandatory list does not include every optional PR test. Approved release configuration matrix and independent qualification remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-VER-016",
         "design": "docs/architecture/5.0.0/21-vv-strategy.md",
@@ -7966,7 +7970,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-ENG-021",
@@ -8454,10 +8458,10 @@
       "requirement_id": "ZARC-VER-019",
       "requirement": "ZARC shall apply the same traceability, provenance, accountable review and verification controls to AI-generated and human-authored software, tests and engineering artifacts.",
       "acceptance_criteria": "Sample changes show accountable reviewer, test identity and trace; automated evidence gate rejects an unrun test represented as passed.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Candidate AI assessment binds model/proposal, scoped execution and reviewer metadata to digests, refuses absent/nonpassing tests and self-authorization; human review is not independently authenticated and the full repository-wide equivalence of controls remains open. The mapping identifies 1 source path(s), 1 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Sample changes show accountable reviewer, test identity and trace; automated evidence gate rejects an unrun test represented as passed. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The AI review evaluator binds policy, model/input/assessment digest, exact-revision execution and scoped human verdict; missing or nonpassing test selectors and an unmatched reviewer hold the decision. Tests inspect absent execution, skipped/failed/partial results, changed proposal/evidence and independent reviewer metadata. This covers the candidate AI assessment workflow but not repository-wide equal controls for all AI and human source, tests and engineering artifacts; identity authentication and non-unit evidence remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-VER-019",
         "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
@@ -8501,7 +8505,7 @@
         ],
         "verification_strategy": "Test and Simulation"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-ENG-023",
@@ -8562,10 +8566,10 @@
       "requirement_id": "ZARC-ENG-024",
       "requirement": "ZARC shall prohibit AI-generated assessment from independently granting an engineering acceptance verdict.",
       "acceptance_criteria": "Synthetic generated proposal with incomplete evidence remains OPEN until an accountable authorized reviewer and applicable tests accept it; preserve provenance and reviewer identity.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: AI-generated assessment remains OPEN without separately pinned exact-revision passing unit evidence and allocated separate human reviewer record. Reuses VER-022 metadata review; actual identity authentication, non-unit evidence and authorized final decision remain open. The mapping identifies 3 source path(s), 1 test path(s), 6 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Synthetic generated proposal with incomplete evidence remains OPEN until an accountable authorized reviewer and applicable tests accept it; preserve provenance and reviewer identity. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The evaluator rejects author/reviewer identity overlap, requires scoped passing test outcomes and an externally pinned human verdict binding policy, proposal and execution. Missing data, conflict, nonpass or mismatched identities remain OPEN; even the matching fixture yields READY_FOR_AUTHORIZED_DECISION, with AI acceptance authority false and acceptance NOT RUN. Tests exercise those states and pin mismatch. Gate policy, actual human identity/authority, evidence authenticity and authorized decision must be externally established.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-024",
         "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
@@ -8615,7 +8619,7 @@
         ],
         "verification_strategy": "Test and Simulation"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-EVD-003",
@@ -8765,10 +8769,10 @@
       "requirement_id": "ZARC-ENG-020",
       "requirement": "ZARC shall separate component conformance outcomes from project endorsement and product qualification in its public ecosystem records.",
       "acceptance_criteria": "Review admitted, failed, withdrawn and unreviewed synthetic records; verify exact versions, scope, limitations and no implied certification or commercial endorsement.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Candidate digest-bound outcome projection separates four reported conformance states from endorsement, certification and qualification. Actual evidence verification, authorized review/withdrawal history and approved public publication remain open. The mapping identifies 1 source path(s), 1 test path(s), 5 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Review admitted, failed, withdrawn and unreviewed synthetic records; verify exact versions, scope, limitations and no implied certification or commercial endorsement. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The projection validates exact edition, component/profile/fixture versions, artifact and evidence digests, explicit limitations and unique scope keys. Four outcome states are retained; UNREVIEWED cannot cite verdict evidence, and every record explicitly disclaims endorsement, certification and product qualification. Tests exercise all states, invalid claims, wrong pins, duplicate and distinct versions. Evidence contents are not verified; actual independent conformance, approved public publication and withdrawal history remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-020",
         "design": "docs/design/engineering-services/eng-020-component-outcomes.md",
@@ -8813,7 +8817,7 @@
         ],
         "verification_strategy": "Review and Analysis"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-ENG-035",
@@ -8971,10 +8975,10 @@
       "requirement_id": "ZARC-VER-022.1",
       "requirement": "The release shall name independent evidence actors and reconcile each clause requiring independent acceptance with the approval gate.",
       "acceptance_criteria": "Review the lab, recipient, assessor or peer required by each applicable clause. One person holding several roles does not satisfy documented independence.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Distinct reviewer identity and organization restrictions; actual approved independent actors and complete clause-scoped verdict coverage remain open. The mapping identifies 1 source path(s), 1 test path(s), 3 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Review the lab, recipient, assessor or peer required by each applicable clause. One person holding several roles does not satisfy documented independence. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The verdict validator compares requirement, gate, scope and evidence digest to external policy, derives declared independence from author identity and organization, and holds mismatched affiliation, conflicts, inadequate competence, future date and nonpass verdict. Tests distinguish self, same organization and independent declared organization. It does not authenticate reviewer metadata or enumerate all release clauses and their independent actor allocations; a complete named actor roster and actual decisions remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-VER-022.1",
         "design": "docs/design/ver-022-acceptance-verdict.md",
@@ -9015,7 +9019,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-ENG-006.1",
@@ -9503,17 +9507,21 @@
       "requirement_id": "ZARC-ADOPT-022",
       "requirement": "ZARC shall demonstrate coexistence of distributed standalone ECUs and a selected scalable zonal or hybrid multi-controller topology in the reference portfolio, with explicit admission or open status for each proposed placement.",
       "acceptance_criteria": "Demonstrate autonomous standalone operation without a host; independent conventional CAN, CAN FD and LIN peer fixtures on selected physical reference targets; and a hybrid/zonal reference with at least four physical controllers and approved independent failure domains. These may be separate benches. Compare equivalent allocated typed behavior across placements; record actual protocols, topology, failure results and unvalidated scope. Missing physical interfaces remain OPEN; simulation cannot close the physical criterion. In the portfolio placement matrix, separately record distributed, domain, zonal, central and real-time island cases; for each claimed placement, demonstrate representative admitted composition, typed behavior, resources and authority with applicable independent evidence. Missing placements remain OPEN, not automatically supported.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-030; scope P, gate G3; allocated owner: Platform Owner. Required evidence: Demonstrate autonomous standalone operation without a host; independent conventional CAN, CAN FD and LIN peer fixtures on selected physical reference targets; and a hybrid/zonal reference with at least four physical controllers and approved independent failure domains. These may be separate benches. Compare equivalent allocated typed behavior across placements; record actual protocols, topology, failure results and unvalidated scope. Missing physical interfaces remain OPEN; simulation cannot close the physical criterion. In the portfolio placement matrix, separately record distributed, domain, zonal, central and real-time island cases; for each claimed placement, demonstrate representative admitted composition, typed behavior, resources and authority with applicable independent evidence. Missing placements remain OPEN, not automatically supported. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PHYSICAL_GATE",
+      "finding": "The integrated vehicle scenario documents four H743ZI Zephyr nodes on an isolated virtual CAN FD hub, with two variants and raw capture requirements. The DD-009 bench and physical-correlation plan explicitly lack hardware admission and physical results. This is relevant SIL evidence planning, not the required independent conventional CAN/CAN FD/LIN physical peer fixtures, four physical controllers, failure-domain approval or full placement matrix. Physical portfolio demonstration remains gated.",
+      "review_method": "Targeted tracked-source and evidence discovery; related paths inspected, no canonical candidate mapping or exact-revision qualification recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": null,
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6"
+        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6",
+        "simulation/vehicle/README.md": "3603c4ca33fd03a480b049c9d0954c70482d334c",
+        "simulation/vehicle/scenario.json": "aae027bc9fa3c8b1eefd4c4c4d94ac9a3d9c04bf",
+        "docs/design/local-engineering/DD-009-embedded-prototype.md": "d4bd7d113120c70afdb800e986160435af5ea459",
+        "docs/verification/review/physical-correlation.md": "3100d51ab5db2432c10460c211aa0ada04bceaae"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -9530,7 +9538,7 @@
         ],
         "verification_strategy": "Test and Inspection"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-ADOPT-036",
@@ -17376,16 +17384,19 @@
       "requirement": "ZARC shall publish and maintain a versioned profile catalog declaring, for each profile, its required and optional requirements, dependencies, conformance level, supported configurations and evidence set. Every requirement shall belong to exactly one core or profile; an unassigned requirement shall fail the release build.",
       "acceptance_criteria": "The catalog validates against its schema; an automated assignment check reports zero unassigned and zero multiply-assigned requirements; a release is rejected when an unknown or unassigned profile is declared.",
       "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-026; scope D, gate D; allocated owner: Product Owner. Required evidence: The catalog validates against its schema; an automated assignment check reports zero unassigned and zero multiply-assigned requirements; a release is rejected when an unknown or unassigned profile is declared. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "finding": "ARC-030 contains a draft deployment profile catalogue and the applicability resolver validates declared image profile selections against controlled requirements, but the latter does not validate a complete versioned profile catalog with required/optional requirement assignments and conformance levels. Its tests demonstrate applicability and independent clauses, not zero multiply assigned/unassigned requirements across the release catalogue. Formal mapping, executable catalogue schema and release assignment gate remain open.",
+      "review_method": "Targeted tracked-source and evidence discovery; related paths inspected, no canonical candidate mapping or exact-revision qualification recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": null,
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6"
+        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6",
+        "docs/architecture/5.0.0/30-deployment-profiles.md": "19f81572355c7759440bead0018998829aaec058",
+        "src/engineering/services/configuration_applicability.py": "81e8dcb88ee55f8262bdbd2a09176b8c9f4be11b",
+        "tests/engineering_services/test_configuration_applicability.py": "6120be55302b0728e6f84b26a41b4abcb20540df"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -17401,7 +17412,7 @@
         ],
         "verification_strategy": "Review and Analysis"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-GOV-002",
@@ -17682,17 +17693,21 @@
       "requirement_id": "ZARC-STD-036",
       "requirement": "Before promotion of a normative technical clause to stable standard scope, at least two independently governed implementations shall demonstrate interoperability for its mandatory behavior.",
       "acceptance_criteria": "Pass cross-implementation exchanges for the selected scope. Document shared components; two ports of one implementation alone do not satisfy the proposed promotion rule.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-028; scope D, gate D; allocated owner: Verification Owner. Required evidence: Pass cross-implementation exchanges for the selected scope. Document shared components; two ports of one implementation alone do not satisfy the proposed promotion rule. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "EXTERNAL_GATE",
+      "finding": "The DDS candidate instantiates two participants of the same pinned Cyclone DDS library; its test invokes one implementation. The CommonAPI candidate resolves IDs and exchanges with a separate ZARC SOME/IP fixture process, not an independently governed implementation. These are candidate interoperability paths, but neither establishes two independent governance authorities or cross-implementation evidence for a normative clause. Named independent implementers and pinned evidence remain required.",
+      "review_method": "Targeted tracked-source and evidence discovery; related paths inspected, no canonical candidate mapping or exact-revision qualification recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": null,
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6"
+        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6",
+        "src/engineering/simulation/communication_dds.py": "5eb744aeef78c35c5a28801bcac6169349676a9f",
+        "tests/simulation/test_communication_dds.py": "9ff95e219d0ebb355ca84d998d3a360655dd5aa6",
+        "src/engineering/simulation/commonapi_contract.py": "d38b35420d7d8957b25d34cff7068d6d321ddcb1",
+        "tests/simulation/test_commonapi_contract.py": "4c6beb62dc5cdc994745720843cdded1a66ffd35"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -17706,7 +17721,7 @@
         ],
         "verification_strategy": "Independent review and test when the acceptance criterion specifies a fixture"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-STD-038",
@@ -18197,16 +18212,22 @@
       "requirement": "ZARC shall preserve agreed semantic behavior and authority across selected independent communication and service peers using applicable existing standards.",
       "acceptance_criteria": "Selected pinned peer fixtures verify versions, units, quality, availability, direction, timing and restart behavior; physical or independent peer evidence where applicable, no blanket protocol claim.",
       "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-009; scope PORT, gate G5; allocated owner: Product Owner. Required evidence: Selected pinned peer fixtures verify versions, units, quality, availability, direction, timing and restart behavior; physical or independent peer evidence where applicable, no blanket protocol claim. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "finding": "Related communication candidates were located: bounded DDS sample and QoS loopback exchange, CommonAPI deployment/response matching, and typed observation receiver with link session, producer epoch, quality and stale-state checks. Their scope is selected local or virtual fixtures; no comprehensive portfolio-level approved peer matrix, units/direction/quality/authority equivalence or independent physical peer evidence follows. Explicit mapping and independent scoped verification remain open.",
+      "review_method": "Targeted tracked-source and evidence discovery; related paths inspected, no canonical candidate mapping or exact-revision qualification recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": null,
       "reviewed_files": {
         "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
         "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
         "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
         "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
-        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6"
+        "docs/design/engineering-services/candidate-implementation-links.json": "22500a96a2c91f8fd8881e79c907bebba8fbefe6",
+        "src/engineering/simulation/communication_dds.py": "5eb744aeef78c35c5a28801bcac6169349676a9f",
+        "tests/simulation/test_communication_dds.py": "9ff95e219d0ebb355ca84d998d3a360655dd5aa6",
+        "src/engineering/simulation/commonapi_contract.py": "d38b35420d7d8957b25d34cff7068d6d321ddcb1",
+        "tests/simulation/test_commonapi_contract.py": "4c6beb62dc5cdc994745720843cdded1a66ffd35",
+        "src/engineering/simulation/observation_receiver.py": "230497751925ed7bbafe0dd9aac02b10ac9be42a",
+        "simulation/vehicle/README.md": "3603c4ca33fd03a480b049c9d0954c70482d334c"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -18222,7 +18243,7 @@
         ],
         "verification_strategy": "Review and Analysis"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-OUT-006",
@@ -19248,10 +19269,10 @@
       "requirement_id": "ZARC-PRF-001.1",
       "requirement": "The project shall maintain an executable profile and feature registry with non-overlapping identifiers, dependencies and machine-readable applicability.",
       "acceptance_criteria": "Independent evaluators reproduce permitted and forbidden combinations from the same manifest.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Direct partial clause contribution: executable candidate applicability resolves selected feature facts, implications and independent clause scope, holds unknowns and conflicting decisions. Complete versioned profile catalog, non-overlapping feature identifiers, approved dependencies and independent evaluator remain open. The mapping identifies 1 source path(s), 1 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Independent evaluators reproduce permitted and forbidden combinations from the same manifest. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified",
-      "reviewed_base": "eb365830dcbc203247855fd3515c7caafb9d17fe",
+      "disposition": "PARTIAL",
+      "finding": "The applicability resolver validates pinned controlled 380 requirements and 111 activation/20 qualifier vocabulary entries, rejects duplicate or unknown features, checks dependencies and unresolved aliases, derives selected image applicability and retains portfolio allocations. The separate clause resolver checks all 46 clause identities and requires independently allocated basis and clause-specific review; tests exercise conflicting absence, dependency holds and parent/child separation. The resolver is not a complete versioned supported-profile registry or independent evaluator; authenticated feature and scope allocation and release admission remain open.",
+      "review_method": "AI-assisted revision-bound semantic inspection of linked source, design and test assertions; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73399e40b8f3bf28375da5a1762d392bf7808e44",
       "candidate_link": {
         "requirement_id": "ZARC-PRF-001.1",
         "design": "docs/design/configuration-applicability.md",
@@ -19295,7 +19316,7 @@
         ],
         "verification_strategy": "Review and Analysis"
       },
-      "allocation_review_base": "eb365830dcbc203247855fd3515c7caafb9d17fe"
+      "allocation_review_base": "73399e40b8f3bf28375da5a1762d392bf7808e44"
     },
     {
       "requirement_id": "ZARC-GOV-002.1",
