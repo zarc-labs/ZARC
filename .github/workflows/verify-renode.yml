@@ -6,7 +6,7 @@ on:
       - 'tools/verify-dependency-source.sh'
       - 'tools/install-native-host-tools.sh'
       - 'simulation/renode/**'
-      - 'simulation/virtual-lab/models/**'
+      - 'simulation/virtual-lab/**'
       - 'src/runtime/core/**'
       - 'tools/verify_binary_identity.py'
       - 'tests/test_vhl_infrastructure.py'
@@ -23,14 +23,47 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
+  p01-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run P01 host regressions independently of emulator provisioning
+        run: |
+          set -euxo pipefail
+          mkdir -p build
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_protocol.c -o build/p01-protocol-test
+          build/p01-protocol-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_thermal.c -o build/p01-thermal-test
+          build/p01-thermal-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
+          build/p01-grant-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_recovery.c -o build/p01-recovery-test
+          build/p01-recovery-test
+          python3 simulation/renode/test_p01_plant.py
+          python3 simulation/renode/test_p01_plant_oracle.py
+          python3 simulation/renode/test_p01_hpc_oracle.py
+          python3 simulation/virtual-lab/verification/test_p01_gate.py
+          python3 simulation/virtual-lab/verification/test_p01_physical.py
+          python3 simulation/virtual-lab/visualization/test_p01_studio.py
+          python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
   sil:
-    runs-on: ubuntu-latest
+    needs: p01-host
+    runs-on: ubuntu-24.04
     timeout-minutes: 75
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
       - name: Install build tools
         run: |
           bash tools/install-native-host-tools.sh
@@ -76,8 +109,6 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
-      - name: Verify binary identity regression
-        run: python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
       - name: Build P01 target application once
         run: |
           set -euxo pipefail
@@ -120,20 +151,6 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build/p01-network-evidence
-          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_protocol.c -o build/p01-protocol-test
-          build/p01-protocol-test
-          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_thermal.c -o build/p01-thermal-test
-          build/p01-thermal-test
-          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
-          build/p01-grant-test
-          cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_recovery.c -o build/p01-recovery-test
-          build/p01-recovery-test
-          python3 simulation/renode/test_p01_plant.py
-          python3 simulation/renode/test_p01_plant_oracle.py
-          python3 simulation/renode/test_p01_hpc_oracle.py
-          python3 simulation/virtual-lab/verification/test_p01_gate.py
-          python3 simulation/virtual-lab/verification/test_p01_physical.py
-          python3 simulation/virtual-lab/visualization/test_p01_studio.py
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/p01-network-evidence"
           bash "$GITHUB_WORKSPACE/simulation/renode/build-p01-network.sh"
@@ -208,6 +225,9 @@ jobs:
         with:
           name: p01-runtime-evidence
           path: build
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
       - name: Provision isolated virtual Linux and Renode tools
         run: |
           set -euxo pipefail
