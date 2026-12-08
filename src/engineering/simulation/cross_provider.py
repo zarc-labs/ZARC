@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 from pathlib import Path
 
 from .provider import VARIANTS
+from ._utilities import digest
 from .verification_package import verify
 
 MAX_BYTES = 1024 * 1024
@@ -26,10 +26,6 @@ def read_bounded(path: Path) -> bytes:
     if len(raw) > MAX_BYTES:
         raise ValueError("input exceeds size limit")
     return raw
-
-
-def digest(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
 
 
 def qemu_observations(raw: bytes) -> dict:

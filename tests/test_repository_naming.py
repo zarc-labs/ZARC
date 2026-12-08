@@ -41,6 +41,30 @@ class RepositoryNamingTests(unittest.TestCase):
         self.assertTrue(valid_filename("simulation/renode/nucleo_h743zi.repl"))
         self.assertFalse(valid_filename("docs/nucleo_h743zi.repl"))
 
+    def test_exact_native_toolchain_paths(self):
+        for path in (
+            "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h",
+            "simulation/os-profiles/freertos-mps2/startup.S",
+            "simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv",
+            "website/studio-workspace.js",
+        ):
+            self.assertTrue(valid_filename(path), path)
+        for path in ("docs/FreeRTOSConfig.h", "src/startup.S", "docs/Exchange.srv",
+                     "website/studio_workspace.js"):
+            self.assertFalse(valid_filename(path), path)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("zarc_micro_service_peer", "zarc_service_fixture_interfaces"):
+                rel = "simulation/vehicle/ros-service/" + name
+                package = root / rel / "package.xml"
+                package.parent.mkdir(parents=True)
+                self.assertFalse(valid_directory(root, rel))
+                package.write_text("<package><name>other</name></package>")
+                self.assertFalse(valid_directory(root, rel))
+                package.write_text("<package><name>" + name + "</name></package>")
+                self.assertTrue(valid_directory(root, rel))
+                self.assertFalse(valid_directory(root, "docs/" + name))
+
     def test_python_declarations_and_framework_overrides(self):
         source = """class VehicleController:
     def read_speed(self): pass

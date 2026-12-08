@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from stat import S_ISREG
 from typing import Protocol
 from engineering.local_exchange.serialization import sha256_bytes
 
@@ -29,9 +30,28 @@ class Provider(Protocol):
 
 
 def read_capture(path: Path) -> bytes:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_CAPTURE:
+    if path.is_symlink() or not path.is_file():
         raise ValueError(f"capture unavailable or outside size limit: {path.name}")
-    return path.read_bytes()
+    with path.open("rb") as handle:
+        raw = handle.read(MAX_CAPTURE + 1)
+    if len(raw) > MAX_CAPTURE:
+        raise ValueError(f"capture unavailable or outside size limit: {path.name}")
+    return raw
+
+
+def capture_mode(path: Path, follow: bool) -> str:
+    """Classify the subscription baseline; file arrival is not producer authentication."""
+    if not follow:
+        return "RECORDED_REPLAY"
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return "LIVE_CAPTURE"
+    except OSError:
+        return "RECORDED_REPLAY"
+    # Even a partially populated file contains historical bytes. Keep its whole
+    # subscription historical instead of claiming fresh native observations.
+    return "LIVE_CAPTURE" if S_ISREG(info.st_mode) and info.st_size == 0 else "RECORDED_REPLAY"
 
 
 def parse_event(line: str, role: str) -> dict:

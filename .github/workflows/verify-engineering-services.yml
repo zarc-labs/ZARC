@@ -28,3 +28,10 @@ jobs:
       - run: python3 -m unittest -v "tests.engineering_services.test_services.$SUITE"
         env:
           SUITE: ${{ matrix.suite }}
+      - name: Verify lifecycle supervision and cleanup ordering
+        if: matrix.suite == 'CompositionTests'
+        run: python3 -m unittest -v tests.engineering_services.test_lifecycle_supervision
+
+      - name: Verify signed update qualification records
+        if: matrix.suite == 'DeploymentTests'
+        run: python3 -m unittest -v tests.engineering_services.test_update_qualification

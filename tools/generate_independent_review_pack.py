@@ -101,7 +101,7 @@ def main():
             writer.writerow(dict(id=i["id"],kind=i["kind"],requirement=s["Requirement"],acceptance_criteria=s["Acceptance"],
                 scope=s["Scope"],gate=s.get("Gate",""),component=a["Component_ID"],interfaces=a["Interface_IDs"],adrs=a["ADR_IDs"],
                 allocation_rationale=a["Review_Note"],evidence_plan=a["Evidence_Plan"],review_state="NOT REVIEWED"))
-    print(f"426 requirement/clause inputs; {len(record['deliverables'])} architecture deliverables; all decisions NOT RECORDED")
+    print(f"{len(record['requirements_and_clauses'])} requirement/clause inputs; {len(record['deliverables'])} architecture deliverables; all decisions NOT RECORDED")
 
 if __name__=="__main__":
     main()

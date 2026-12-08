@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zarc.declaration-structure-fixture-report/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile",
+    "fixture_version",
+    "schema_sha256",
+    "suite_sha256",
+    "rows",
+    "result",
+    "scope",
+    "unsupported",
+    "acceptance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "zarc.declaration-structure-fixture-report/1"
+    },
+    "profile": {
+      "const": "zarc.conformance/1.0.0"
+    },
+    "fixture_version": {
+      "const": "zarc.declaration-structure-fixtures/1"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "suite_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "expected_valid",
+          "actual_valid",
+          "failed_keywords",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "category": {
+            "enum": [
+              "positive",
+              "negative",
+              "boundary"
+            ]
+          },
+          "expected_valid": {
+            "type": "boolean"
+          },
+          "actual_valid": {
+            "type": "boolean"
+          },
+          "failed_keywords": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          }
+        }
+      }
+    },
+    "result": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "scope": {
+      "const": "JSON_SCHEMA_STRUCTURE_ONLY"
+    },
+    "unsupported": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance": {
+      "const": "NOT RUN"
+    }
+  }
+}

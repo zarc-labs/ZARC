@@ -5,6 +5,8 @@ on:
     paths:
       - 'docs/design/engineering-services/**'
       - 'tools/generate_implementation_register.py'
+      - 'tools/deep_obligation_trace.py'
+      - 'tests/test_deep_obligation_trace.py'
       - 'tests/test_implementation_register.py'
       - 'tests/engineering_services/**'
       - 'tests/simulation/**'
@@ -31,8 +33,9 @@ jobs:
           persist-credentials: false
       - run: python3 docs/verify_requirements_5.py
       - run: python3 tools/verify_architecture.py
-      - run: python3 tools/generate_implementation_register.py --out build/alpha-register
-      - run: python3 tools/generate_implementation_register.py --out build/alpha-register-repeat && diff -qr build/alpha-register build/alpha-register-repeat
+      - run: python3 -m unittest -v tests.test_deep_obligation_trace
+      - run: python3 -m tools.generate_implementation_register --out build/alpha-register
+      - run: python3 -m tools.generate_implementation_register --out build/alpha-register-repeat && diff -qr build/alpha-register build/alpha-register-repeat
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: alpha-implementation-register

@@ -7,17 +7,13 @@ from pathlib import Path
 
 from engineering.local_exchange.serialization import canonical_bytes, sha256_object
 from . import diagnostic_dashboard as dashboard
+from ._utilities import require
 from .diagnostic_console import read_json
 from .diagnostic_session import DiagnosticSessions
 from .provider import ROLES, VARIANTS
 
 SCHEMA = "zarc.diagnostic-campaign/1"
 RUNS = {"first": "a", "second": "b"}
-
-
-def require(condition, reason):
-    if not condition:
-        raise ValueError(reason)
 
 
 def load_presentation(bundle, pin):

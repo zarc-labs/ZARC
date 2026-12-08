@@ -26,10 +26,13 @@ class BundleTests(unittest.TestCase):
             evidence=root/"captures"
             for variant,duty in VARIANTS.items():
                 target=evidence/variant
+                # Model a live subscription before creating the synthetic capture.
+                subscription=events(target/"a/body.uart",True,variant=variant)
                 for run in ("a","b"):
                     (target/run).mkdir(parents=True)
                     for role in ROLES: (target/run/f"{role}.uart").write_bytes(synthetic(role,duty))
-                rows=list(events(target/"a/body.uart",True,variant=variant))
+                rows=list(subscription)
+                self.assertEqual({row["mode"] for row in rows},{"LIVE_CAPTURE"})
                 (target/"live.sse").write_text("".join("data: "+json.dumps(row)+"\n\n" for row in rows)+"event: done\ndata: {}\n\n")
                 (target/"elfs").mkdir()
                 (target/"models").mkdir()
@@ -57,9 +60,9 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(data["impact"]["unchanged_image_hashes"], ["sensor", "gateway", "observer"])
             output = root / "presentation.html"
             export(out, digest, output)
-            self.assertEqual(output.read_text(), render(data))
-            self.assertIn("Product acceptance: NOT RUN", output.read_text())
-            self.assertIn("No physical power or savings claim", output.read_text())
+            self.assertEqual(output.read_text(encoding="utf-8"), render(data))
+            self.assertIn("Product acceptance: NOT RUN", output.read_text(encoding="utf-8"))
+            self.assertIn("No physical power or savings claim", output.read_text(encoding="utf-8"))
             scene = root / "vehicle.gltf"
             export_scene(out, digest, "revised", "first", scene)
             asset = json.loads(scene.read_text())

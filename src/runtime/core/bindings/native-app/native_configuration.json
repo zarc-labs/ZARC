@@ -1,0 +1,104 @@
+{
+  "composition": {
+    "schema": "zarc.service-composition/1",
+    "target": "candidate-native-app",
+    "environment": "SIL",
+    "execution_mode": "native-sil",
+    "capabilities": {
+      "native": true,
+      "physical": false
+    },
+    "budgets": {
+      "ram_bytes": 8192,
+      "flash_bytes": 65536,
+      "cpu_permille": 800
+    },
+    "services": [
+      {
+        "id": "source",
+        "version": "1",
+        "selected": true,
+        "mandatory": true,
+        "requires": [
+          "native"
+        ],
+        "dependencies": [],
+        "resources": [
+          "source-observation"
+        ],
+        "allocation": {
+          "ram_bytes": 4096,
+          "flash_bytes": 32768,
+          "cpu_permille": 400
+        }
+      },
+      {
+        "id": "sink",
+        "version": "1",
+        "selected": true,
+        "mandatory": true,
+        "requires": [
+          "native"
+        ],
+        "dependencies": [
+          "source"
+        ],
+        "resources": [
+          "sink-output"
+        ],
+        "allocation": {
+          "ram_bytes": 4096,
+          "flash_bytes": 32768,
+          "cpu_permille": 400
+        }
+      }
+    ]
+  },
+  "bindings": {
+    "source": {
+      "id": 1,
+      "deadline_ms": 1000,
+      "forbidden": [
+        "physical"
+      ],
+      "allowed_modes": [
+        "native-sil"
+      ]
+    },
+    "sink": {
+      "id": 2,
+      "deadline_ms": 1000,
+      "forbidden": [
+        "physical"
+      ],
+      "allowed_modes": [
+        "native-sil"
+      ]
+    }
+  },
+  "resource_ids": {
+    "source-observation": 0,
+    "sink-output": 1
+  },
+  "routes": [
+    {
+      "source": "source",
+      "destination": "sink",
+      "resource": "source-observation"
+    }
+  ],
+  "controller_placement": {
+    "known": [
+      "candidate-native-app"
+    ],
+    "local": "candidate-native-app",
+    "services": {
+      "source": [
+        "candidate-native-app"
+      ],
+      "sink": [
+        "candidate-native-app"
+      ]
+    }
+  }
+}

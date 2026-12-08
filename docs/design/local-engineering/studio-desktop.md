@@ -79,3 +79,7 @@ capability matrix using the existing topology validator. The twin tab can
 inspect static ELF load-range observations using the existing evidence-bound
 resource measurement. These are configuration and static observations, not
 runtime resource budgets, physical measurements, or additional native profiles.
+
+## Expanded Studio workflow
+
+The Architecture tab opens the validated fixed native topology and observation monitor. Functional workspaces can be prepared in the browser or desktop and configured in the step-wise provider facade. The local Scenario, Local tools, and Recorded digital twin tabs expose the selected host comparison, QEMU batch, dependency discovery, verified offline replay and glTF/GLB workflows. See `studio-session-workflow.md` for limits and regression selectors. `python PATH_OUTSIDE_CHECKOUT/launch.py --check` checks the recorded interpreter's Tk import; graphical display and native environment remain separate prerequisites.

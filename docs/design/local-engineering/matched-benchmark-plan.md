@@ -56,3 +56,24 @@ any commercial claim under ZARC-R3-EC-01/02/03 and ZARC-VER-017.
    actual independent verdict. Do not equate pilot readiness with H1 acceptance.
 
 Candidate preparation only. Product acceptance NOT RUN, C0.
+
+## Work attribution (ZARC-ENG-027)
+
+The digest-bound task observation accepted by compare_evidenced may include
+an attribution list in its measurement. Each segment has a unique task-local
+segment_id, category (PLATFORM, EXTERNAL_PROVIDER or PRODUCT_SPECIFIC), role,
+task_boundary_sha256 and reused_capability_sha256 (null when no reused
+capability is identified). Manual and automated active seconds partition
+the recorded active labor time; machine-only elapsed time is not labor and
+must not be inserted into either field. Wait seconds, manual actions and
+active uncertainty seconds also reconcile exactly to the task observation.
+Duplicate segments and nonreconciling partitions are refused.
+
+The report retains the original task partitions and sums each category per
+workflow, party and trial only when all tasks have supplied complete
+partitions. Otherwise the attribution is UNRESOLVED, with missing task IDs
+and no invented zero totals. Existing cost arithmetic is unchanged. Raw
+observation pins bind the declared roles, task boundaries and reuse
+identities; they do not prove the identities' authorship, actual effort,
+scope equivalence or independent review. This candidate provides the
+software accounting mechanism, not a measured commercial result.

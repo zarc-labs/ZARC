@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify native binding evidence parser
+        run: python3 -m unittest discover -s src/runtime/core/bindings/canfd -p test_verify_metrics.py -v
       - name: Install build tools
         run: |
           sudo apt-get update

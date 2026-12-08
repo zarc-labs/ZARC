@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_NATIVE_DIAGNOSTIC_GATE_H
+#define ZARC_NATIVE_DIAGNOSTIC_GATE_H
+#include "zarc/native_app.h"
+#include "zarc/diagnostic_event.h"
+
+/* Candidate selected benign-service integration. Caller-owned storage must
+ * outlive the runtime, be initialized to zero, and not be modified outside
+ * the serialized runtime owner. Composition approval is an external duty.
+ * No physical actuator or safety-function behavior is claimed. */
+#define ZARC_NATIVE_DIAG_EVENTS 4u
+/* A selected provider owns authenticated, rollback-protected persistence.
+ * Explicit empty history is a valid versioned record, never an I/O failure.
+ * Read/write must be synchronous and bounded by the selected product budget.
+ * Context, service and code jointly identify the allocated block. */
+struct zarc_native_diagnostic_storage {
+    void *context;
+    bool (*read)(void *,uint32_t,uint16_t,struct zarc_diag_history *);
+    bool (*write)(void *,uint32_t,uint16_t,const struct zarc_diag_history *);
+};
+struct zarc_native_diagnostic_gate {
+    struct zarc_diag_policy policies[ZARC_NATIVE_DIAG_EVENTS];
+    struct zarc_diag_event events[ZARC_NATIVE_DIAG_EVENTS];
+    uint32_t frame_epoch[ZARC_NATIVE_DIAG_EVENTS];
+    uint32_t epoch;
+    struct zarc_native_diagnostic_storage storage;
+    uint8_t count;
+    bool bound, storage_bound;
+    bool history_admitted[ZARC_NATIVE_DIAG_EVENTS];
+};
+/* Bind once before first start. Policy and mapping are copied. The selected
+ * service remains unavailable until its own current-epoch evidence qualifies. */
+enum zarc_result zarc_native_diagnostic_bind(
+    struct zarc_native_app *, uint32_t service,
+    struct zarc_native_diagnostic_gate *, const struct zarc_diag_policy *,
+    size_t count, bool composition_admitted);
+/* Attach once after diagnostic bind and before first start. A failed restore
+ * leaves the selected service inhibited; do not silently substitute defaults.
+ * An unselected volatile-only gate does not imply durable history. */
+enum zarc_result zarc_native_diagnostic_attach_storage(
+    struct zarc_native_app *,uint32_t service,
+    const struct zarc_native_diagnostic_storage *);
+/* Only the trusted serialized owner may supply measured quality and the
+ * independently retained evidence callback. No diagnostic wire input. */
+enum zarc_result zarc_native_diagnostic_sample(
+    struct zarc_native_app *, uint32_t service, uint16_t code,
+    enum zarc_diag_quality, bool enabled, bool storage, int32_t measurement,
+    zarc_diag_evidence, void *ctx);
+#endif

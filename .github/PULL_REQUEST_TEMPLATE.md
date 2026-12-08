@@ -1,6 +1,6 @@
 ## Change and scope
 
-Related issue(s), affected requirement/clauses, configuration, changed design/source/test/publication paths, exact candidate revision and rationale:
+Related issue(s), affected requirements and clauses, configuration, changed design/source/test/publication paths, exact candidate revision and rationale:
 
 ## Verification
 
@@ -8,7 +8,7 @@ Related issue(s), affected requirement/clauses, configuration, changed design/so
 - [ ] Requirements trace, reciprocal interfaces, terminology/naming, document and website consistency checked.
 - [ ] Record raw observations, coverage, failed/skipped cases, unsupported configurations and remaining limitations.
 - [ ] Independent review required at the applicable gate; reviewer identity and conflict declaration recorded separately.
-- [ ] Do not change approval or acceptance status without actual authorized decision.
+- [ ] Approval or acceptance status is unchanged unless an authorized decision and its evidence are recorded.
 
 ## Closure
 

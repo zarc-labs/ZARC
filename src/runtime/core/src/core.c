@@ -2,6 +2,8 @@
 #include "zarc/core.h"
 #include <string.h>
 
+#define ZARC_VALUE_MAX 100u
+
 static uint32_t get32(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1]<<8) |
@@ -15,7 +17,7 @@ static enum zarc_result fields(const struct zarc_request *r)
 {
     if (!r) return ZARC_INVALID;
     if (r->major!=1) return ZARC_INCOMPATIBLE;
-    if (r->method!=1 || r->value>100 || r->reserved ||
+    if (r->method!=1 || r->value>ZARC_VALUE_MAX || r->reserved ||
         !r->session || !r->id || !r->principal) return ZARC_INVALID;
     return ZARC_OK;
 }
@@ -70,9 +72,67 @@ enum zarc_result zarc_admit(struct zarc_link *l,const struct zarc_request *r,
     l->last_id=r->id;l->retained=*r;l->retained_valid=true;
     return ZARC_OK;
 }
+enum zarc_result zarc_invocation_close(struct zarc_invocation *v)
+{
+    if (!v) return ZARC_INVALID;
+    if (v->busy) return ZARC_CONFLICT;
+    zarc_link_close(&v->link);
+    v->retained=(struct zarc_invocation_result){0};
+    v->principal=0; v->context=NULL; v->clock_ms=NULL;
+    v->authorize=NULL; v->handle=NULL;
+    return ZARC_OK;
+}
+enum zarc_result zarc_invocation_open(struct zarc_invocation *v,uint32_t session,
+    uint32_t principal,uint32_t limit,void *context,uint32_t (*clock_ms)(void *),
+    bool (*authorize)(void *,uint32_t,const struct zarc_request *),
+    enum zarc_result (*handle)(void *,const struct zarc_request *))
+{
+    if (!v || !session || !principal || !clock_ms || !authorize || !handle) return ZARC_INVALID;
+    if (v->busy || v->link.available || session<=v->last_session) return ZARC_CONFLICT;
+    v->busy=true;
+    v->last_clock=clock_ms(context);
+    v->last_session=session; v->principal=principal; v->handler_limit_ms=limit;
+    v->context=context; v->clock_ms=clock_ms; v->authorize=authorize; v->handle=handle;
+    v->retained=(struct zarc_invocation_result){0};
+    zarc_link_open(&v->link,session); v->busy=false;
+    return ZARC_OK;
+}
+enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request *r,
+    struct zarc_invocation_result *out)
+{
+    if (!v || !out) return ZARC_INVALID;
+    if (v->busy) return ZARC_CONFLICT;
+    enum zarc_result result=fields(r);
+    if (result!=ZARC_OK) return result;
+    if (!v->link.available || r->session!=v->link.session) return ZARC_UNAVAILABLE;
+    if (r->principal!=v->principal) return ZARC_DENIED;
+    v->busy=true;
+    bool allowed=v->authorize(v->context,v->principal,r), repeat=false;
+    uint32_t now=v->clock_ms(v->context);
+    if (now<v->last_clock) {
+        v->busy=false; zarc_invocation_close(v); return ZARC_UNAVAILABLE;
+    }
+    v->last_clock=now;
+    result=zarc_admit(&v->link,r,v->principal,allowed,now,&repeat);
+    if (result!=ZARC_OK) { v->busy=false; return result; }
+    if (repeat) { *out=v->retained; out->repeat=true; v->busy=false; return ZARC_OK; }
+    /* Invoke the admitted copy, not mutable caller storage. */
+    enum zarc_result effect=v->handle(v->context,&v->link.retained);
+    uint32_t end=v->clock_ms(v->context);
+    struct zarc_invocation_result record={.outcome=ZARC_UNKNOWN,.begin_ms=now,.end_ms=end};
+    if (effect>=ZARC_OK && effect<=ZARC_UNKNOWN) {
+        record.outcome=effect; record.outcome_valid=effect!=ZARC_UNKNOWN;
+    }
+    record.timing_valid=end>=now;
+    record.deadline_missed=record.timing_valid && v->handler_limit_ms && end-now>v->handler_limit_ms;
+    *out=record; v->busy=false;
+    if (!record.timing_valid) { zarc_invocation_close(v); return ZARC_OK; }
+    v->last_clock=end; v->retained=record;
+    return ZARC_OK;
+}
 enum zarc_result zarc_reconcile(const struct zarc_observation *o,uint32_t epoch,uint32_t prev)
 {
-    if (!o || !o->valid || o->measured_value>100 || !epoch || o->epoch!=epoch)
+    if (!o || !o->valid || o->measured_value>ZARC_VALUE_MAX || !epoch || o->epoch!=epoch)
         return ZARC_UNAVAILABLE;
     if (prev==UINT32_MAX || o->generation!=prev+1) return ZARC_UNKNOWN;
     return ZARC_OK;
@@ -91,8 +151,10 @@ enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service 
     if (rt->admitted) return ZARC_CONFLICT;
     if (!s || !n || n>ZARC_MAX_SERVICES) return ZARC_INVALID;
     uint16_t claims=0,done=0,mask=(uint16_t)((1u<<n)-1u);
+    const uint32_t resource_mask=(UINT32_C(1)<<ZARC_MAX_RESOURCES)-UINT32_C(1);
     for (size_t i=0;i<n;i++) {
         if ((s[i].dependencies&~mask) || (s[i].dependencies&(1u<<i))) return ZARC_INVALID;
+        if (((uint32_t)s[i].resources & ~resource_mask) != 0u) return ZARC_INVALID;
         if (claims&s[i].resources) return ZARC_CONFLICT;
         claims|=s[i].resources;
     }
@@ -142,11 +204,21 @@ void zarc_stop(struct zarc_runtime *rt)
 void zarc_fault(struct zarc_runtime *rt,uint8_t service)
 {
     if (!rt || !rt->admitted || service>=rt->count) return;
-    rt->services[service].state=ZARC_FAULT;
+    /* Compute the bounded transitive dependent set before changing state.
+     * Only the failed service and services depending on it are affected. */
+    uint16_t affected=(uint16_t)(1u<<service);
     for (uint8_t pass=0;pass<rt->count;pass++)
         for (uint8_t i=0;i<rt->count;i++)
-            if (rt->services[i].state==ZARC_READY && !deps_ready(rt,i))
-                rt->services[i].state=ZARC_FAULT;
+            if (rt->services[i].dependencies&affected)
+                affected|=(uint16_t)(1u<<i);
+    for (uint8_t i=0;i<rt->count;i++) {
+        if (!(affected&(1u<<i))) continue;
+        struct zarc_service *s=&rt->services[i];
+        /* A later restart must obtain fresh readiness, not reuse cached
+         * pre-fault initialization. Inactive dependents stay stopped. */
+        s->hardware_ready=false;
+        if (i==service || s->state!=ZARC_STOPPED) s->state=ZARC_FAULT;
+    }
 }
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t i)
 {

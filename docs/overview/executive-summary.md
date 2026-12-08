@@ -1,0 +1,171 @@
+# ZARC Executive Summary
+
+## Overview
+
+ZARC (version 5.0.0) provides a vendor-neutral framework for automotive suppliers and OEMs to exchange engineering evidence—test results, verification records, and compliance artifacts—using existing tools and workflows.
+
+## The Problem
+
+Automotive engineering involves complex supply chains where:
+
+- **Suppliers** must demonstrate compliance with OEM requirements
+- **OEMs** must verify supplier evidence without re-running tests
+- **Evidence integrity** must be maintained across organizational boundaries
+- **Configuration traceability** must link results to specific revisions
+- **Acceptance authority** must remain with the evidence recipient
+
+Traditional approaches rely on ad-hoc document exchange, manual verification, and implicit trust—creating risk, duplication, and delays.
+
+## The ZARC Solution
+
+ZARC defines standardized schemas, controlled baselines, and verification methodologies that enable:
+
+| Capability | Benefit |
+|------------|---------|
+| **Controlled Requirements** | Single source of truth with traceability to architecture |
+| **Evidence Schemas** | Standardized format for verification records |
+| **Integrity Controls** | Cryptographic digests ensure artifact authenticity |
+| **Scope Boundaries** | Clear separation of producer and recipient authority |
+| **Portable Runtime** | Cross-platform verification without tool lock-in |
+| **Verification Fixtures** | Renode, QEMU, and SIL Kit integration |
+
+## Current Status
+
+**ZARC 5.0.0 is a development baseline.** Key status indicators:
+
+| Aspect | Status | Notes |
+|--------|--------|-------|
+| Requirements | **PENDING** approval | 380 requirements, 46 clauses |
+| Architecture | **DRAFT** | 30 chapters, 20 ADRs |
+| Implementation | **CANDIDATE** | H0 prototype complete |
+| Evidence | **NOT RUN** | No acceptance executed |
+| Conformance | **C0** | Candidate level |
+
+This baseline is suitable for:
+- Architecture review and feedback
+- Integration planning
+- Tool development
+- Methodology evaluation
+
+This baseline is **not** suitable for:
+- Production deployment decisions
+- Compliance certification
+- Supplier approval
+
+## For Decision Makers
+
+### OEM Engineering Leaders
+
+ZARC provides:
+- Standardized evidence format reducing integration complexity
+- Clear traceability from requirements to verification
+- Tool-agnostic approach preserving existing investments
+- Transparent status boundaries preventing over-claiming
+
+### Supplier Engineering Leaders
+
+ZARC provides:
+- Clear requirements and acceptance criteria
+- Standardized evidence submission format
+- Portable verification reducing rework
+- Explicit scope boundaries protecting IP
+
+### Quality and Compliance Managers
+
+ZARC provides:
+- Controlled baselines with approval records
+- Cryptographic integrity verification
+- Complete traceability matrices
+- Explicit "NOT RUN" boundaries preventing false claims
+
+## Technical Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    ZARC 5.0.0 Baseline                       │
+├─────────────────────────────────────────────────────────────┤
+│  Requirements (380)  │  Architecture (30 chapters, 20 ADRs) │
+├─────────────────────────────────────────────────────────────┤
+│              Engineering Services (Python)                   │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
+│  │   Evidence   │  │  Composition │  │    Trust     │      │
+│  │  Management  │  │   & Policy   │  │  & Security  │      │
+│  └──────────────┘  └──────────────┘  └──────────────┘      │
+├─────────────────────────────────────────────────────────────┤
+│              Verification Fixtures                           │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
+│  │    Renode    │  │     QEMU     │  │   SIL Kit    │      │
+│  └──────────────┘  └──────────────┘  └──────────────┘      │
+├─────────────────────────────────────────────────────────────┤
+│              Portable Runtime (C)                            │
+│              Cross-platform verification                     │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Adoption Path
+
+### Phase 1: Evaluation (Current)
+- Review requirements and architecture
+- Run verification fixtures locally
+- Provide feedback via GitHub Discussions
+- Assess integration with existing tools
+
+### Phase 2: Integration Planning
+- Map ZARC requirements to internal processes
+- Identify tool adaptation needs
+- Plan pilot projects with willing partners
+- Establish feedback channels
+
+### Phase 3: Pilot Deployment
+- Implement evidence generation for selected requirements
+- Exchange pilot evidence with partners
+- Validate end-to-end workflows
+- Refine based on experience
+
+### Phase 4: Production Use
+- Full requirements coverage
+- Multi-partner evidence exchange
+- Continuous improvement integration
+- Compliance documentation
+
+## Key Differentiators
+
+| Traditional Approach | ZARC Approach |
+|---------------------|---------------|
+| Ad-hoc document exchange | Standardized schemas |
+| Implicit trust | Cryptographic integrity |
+| Tool-specific formats | Portable runtime |
+| Unclear acceptance authority | Explicit scope boundaries |
+| Manual traceability | Automated trace matrices |
+| Vendor lock-in | Open standards |
+
+## Risk Mitigation
+
+ZARC addresses common supply chain risks:
+
+| Risk | ZARC Mitigation |
+|------|-----------------|
+| Evidence tampering | SHA-256 digests on all artifacts |
+| Configuration drift | Exact revision tracking |
+| Scope confusion | Explicit "NOT RUN" boundaries |
+| Tool dependency | Portable C runtime |
+| Vendor lock-in | Open standards, MIT license |
+| Acceptance over-claiming | Separate producer/recipient authority |
+
+## Next Steps
+
+1. **Review the requirements** at [Engineering Portal](https://zarc-labs.github.io/ZARC/)
+2. **Read the architecture** in [docs/architecture/5.0.0/](docs/architecture/5.0.0/README.md)
+3. **Run verification locally** using the [Quick Start](README.md#quick-start) guide
+4. **Join the discussion** on [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
+5. **Contact maintainers** for private consultations
+
+## Contact
+
+- **General inquiries**: conduct@zarc-labs.org
+- **Technical questions**: [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
+- **Security concerns**: [Private Reporting](https://github.com/zarc-labs/ZARC/security/advisories/new)
+
+---
+
+*This document summarizes ZARC 5.0.0 as of December 2026. The requirements baseline is pending approval and the architecture is draft. Product acceptance has not been executed.*

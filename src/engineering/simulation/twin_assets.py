@@ -8,10 +8,9 @@ import hashlib
 import json
 import struct
 
+from ._utilities import DATA_URI_PREFIX as PREFIX
 from .interchange import inspect_gltf, MAX_BYTES
 from .twin_workbench import functional_scene
-
-PREFIX = "data:application/octet-stream;base64,"
 
 
 def to_glb(scene):
