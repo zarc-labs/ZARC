@@ -257,6 +257,39 @@ Use the pinned provisioning instructions and supported commands in the [Renode v
 
 These fixtures demonstrate the expected evidence format and scope boundaries.
 
+## Reference integration and handoff checklist
+
+Use this candidate checklist for ZARC-ADOPT-040 and the independent H1 handoff. The integrator owns the result and must record the actual configuration and limitations; the author of the checklist does not supply the recipient decision.
+
+| Stage | Required record | Exit |
+| --- | --- | --- |
+| Entry | Supplier and recipient organizations, authorized export, disclosure scope, agreed contract and native tool versions | Both parties confirm scope and data authority |
+| Configuration | Full Git source revision, requirements manifest identity, selected profile, schema versions, exact fixture and independently derived expected observations | Immutable identities and applicable interface contracts are available |
+| Baseline | Native comparison task, toolchain, inputs, agreed measurement method and acceptance criteria | Reproducible starting configuration |
+| Development fixture | Run the [workspace checks](../../README.md#verify-the-workspace) and candidate H0 package/verification commands above | Record exact command, tool versions, result, raw artifact locations and digest |
+| Independent receiver | Verify the selected contract without relying on producer-only internals; exercise valid, refused, missing and unsupported inputs | Record separate result, limitations and unresolved claims |
+| Controlled change | Record affected, unaffected and unknown evidence; test substitution, migration and exit | No automatic acceptance or evidence reuse |
+| Decision | Named independent recipient, review scope, evidence identifiers and signed decision | Accept, reject or defer only within allocated authority |
+
+### Candidate integration evidence record
+
+Copy the following fields into a controlled participant record; blank fields are unresolved, not passes. Do not commit proprietary exports or credentials.
+
+| Field | Value to record |
+| --- | --- |
+| Participant organizations and roles | |
+| Authorized scope and permission reference | |
+| Source commit and configuration digest | |
+| Requirements, clauses and interface identities | |
+| Contract/schema versions and tool versions | |
+| Input/oracle identities and deciding criteria | |
+| Command, raw evidence and artifact digests | |
+| Actual result and limitations | |
+| Affected evidence and re-verification | |
+| Recipient decision, authority, date and signature reference | |
+
+The actual independent deployment exercise remains NOT RUN. See [H1 entry and acceptance tracking](https://github.com/zarc-labs/ZARC/issues/319) and the [interface design worklists](../design/engineering-services/implementation-assessment.md). A successful local candidate package is not an independent handoff or a product verdict.
+
 ## Support and Feedback
 
 - **Technical questions**: [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
