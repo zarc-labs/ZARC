@@ -95,7 +95,7 @@ def main():
     with out.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, sort_keys=True, indent=2)
         handle.write("\n")
-    print("426 controlled rows reconciled; semantic review and acceptance remain open")
+    print(f"{len(report['rows'])} controlled rows reconciled; semantic review and acceptance remain open")
     return 0
 
 
