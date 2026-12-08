@@ -17,42 +17,11 @@ The companion gap analysis identifies the currently unmapped obligations, includ
 | PORT | 13 |
 | R | 6 |
 
-### Physical Hardware (P scope - 56 requirements)
-- **Action needed**: Procure target hardware platforms
-- **Evidence needed**: Physical test results, hardware validation reports
-- **Blocked by**: Budget, hardware availability, lab setup
-- **Candidate approach**: Create simulation models where possible; document hardware-specific requirements
+### Interpret applicability without assuming a closure mechanism
 
-### Supplier Integration (PORT scope - 16 requirements)
-- **Action needed**: Engage supplier pilots
-- **Evidence needed**: Integration test results, supplier certification
-- **Blocked by**: Supplier agreements, NDA, integration environment
-- **Candidate approach**: Document integration procedures; prepare supplier-facing documentation
+The table above counts exactly 79 obligations at the pinned planning revision. The applicability scope describes the relevant configuration or decision context, not a determination that software work is impossible. In particular P does not establish a hardware-only obligation, PORT does not establish an exclusively supplier-owned obligation, and H1 is an independent supplier handoff rather than a blanket physical-hardware gate.
 
-### Documentation (D scope - 18 requirements)
-- **Action needed**: Complete documentation deliverables
-- **Evidence needed**: Review approvals, publication records
-- **Blocked by**: Review process, approval authority
-- **Candidate approach**: Draft documentation; submit for review
-
-### Lab Setup (LAB scope - 6 requirements)
-- **Action needed**: Establish physical lab
-- **Evidence needed**: Calibration records, measurement reports
-- **Blocked by**: Equipment procurement, lab space, instrumentation
-- **Candidate approach**: Define lab procedures; prepare equipment specifications
-
-### Standardization (R scope - 6 requirements)
-- **Action needed**: Submit to standards bodies
-- **Evidence needed**: Submission receipts, conformance test results
-- **Blocked by**: Standards body process, fees, review cycles
-- **Candidate approach**: Prepare submission packages; document conformance arguments
-
-### Hardware Validation (H1 scope - 1 requirement)
-- **Action needed**: Execute hardware validation campaign
-- **Evidence needed**: Test reports, validation results
-- **Blocked by**: Hardware availability, test fixture
-- **Candidate approach**: Define validation procedure; prepare test cases
-
+For each of the 79 rows, evaluate the exact acceptance criteria and record the applicable software, design, test, documentation, physical, independent-review and external contributions separately. A gap may require several contributions. Candidate implementation links must identify actual source and test behavior; they cannot be created solely to increase a coverage metric. Retain the evidence boundary and do not close a physical or external criterion with a synthetic fixture.
 
 ## Next steps
 
