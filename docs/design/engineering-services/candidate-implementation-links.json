@@ -7103,6 +7103,25 @@
       "unit_test_ids": [
         "tests.test_public_engineering_evidence.PublicEngineeringEvidenceTests.test_projection_is_allowlisted_and_revision_bound"
       ]
+    },
+    {
+      "requirement_id": "ZARC-ENG-025",
+      "design": "docs/design/engineering-services/eng-025-stage-integration.md",
+      "source_paths": [
+        "src/engineering/platform/stage_integration.py"
+      ],
+      "test_paths": [
+        "tests/platform/test_stage_integration.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Bounded synthetic two-stage fixture retains distinct component identity, stage owner and update responsibility; predecessor digest and declared compatibility are reconciled, missing authorization or mismatched approval holder holds. Five isolated host tests passed; authorization is not authenticated, real multistage approval, independent review and integrated exact-revision execution remain open.",
+      "unit_test_ids": [
+        "tests.platform.test_stage_integration.StageIntegrationTests.test_distinct_stage_identity_and_responsibility",
+        "tests.platform.test_stage_integration.StageIntegrationTests.test_incompatible_and_missing_authorization_hold",
+        "tests.platform.test_stage_integration.StageIntegrationTests.test_wrong_identity_owner_and_upstream_hold",
+        "tests.platform.test_stage_integration.StageIntegrationTests.test_missing_unexpected_and_duplicate_stage",
+        "tests.platform.test_stage_integration.StageIntegrationTests.test_malformed_and_non_distinct_plan_refused"
+      ]
     }
   ]
 }
