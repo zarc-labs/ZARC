@@ -3,6 +3,7 @@ name: Verify virtual Zephyr runtime
 on:
   pull_request:
     paths:
+      - 'tools/verify-dependency-source.sh'
       - 'src/runtime/core/**'
       - '.github/workflows/verify-zephyr-runtime-virtual.yml'
   push:
@@ -28,6 +29,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/virtual-runtime-evidence"
