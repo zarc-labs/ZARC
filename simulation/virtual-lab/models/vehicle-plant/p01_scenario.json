@@ -1,0 +1,35 @@
+[
+  {
+    "commands": {
+      "drive": 500,
+      "auxiliary": 1000
+    }
+  },
+  {
+    "commands": {
+      "drive": 500,
+      "auxiliary": 1000
+    }
+  },
+  {
+    "commands": {
+      "drive": 500,
+      "auxiliary": 1000
+    }
+  },
+  {
+    "commands": {
+      "drive": 500,
+      "auxiliary": 1000
+    }
+  },
+  {
+    "commands": {
+      "brake": 1000
+    },
+    "sensor_faults": {
+      "voltage": "DISCONNECTED"
+    }
+  },
+  {}
+]
