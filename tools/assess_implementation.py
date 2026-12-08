@@ -130,7 +130,9 @@ def reviewed_rows(register, reviews, blobs):
             reasons.append("ALLOCATION_CHANGED")
         if link != (item["candidate"] or {}).get("additional_links"):
             reasons.append("CANDIDATE_LINK_CHANGED")
-        if any(blobs.get(path) != digest for path, digest in pins.items()):
+        changed_files = [{"path": path, "reviewed_blob": digest, "current_blob": blobs.get(path)}
+                         for path, digest in sorted(pins.items()) if blobs.get(path) != digest]
+        if changed_files:
             reasons.append("REVIEWED_FILE_CHANGED_OR_MISSING")
         output[rid] = {"disposition": "STALE_REVIEW" if reasons else state,
                        "review_status": "STALE" if reasons else "RECORDED",
@@ -138,7 +140,7 @@ def reviewed_rows(register, reviews, blobs):
                        "review_method": record["review_method"],
                        "reviewed_base": record["reviewed_base"],
                        "reviewed_allocation": allocation, "allocation_review_base": record["allocation_review_base"],
-                       "reviewed_files": pins, "stale_reasons": reasons}
+                       "reviewed_files": pins, "stale_reasons": reasons, "changed_reviewed_files": changed_files}
     return output
 
 
@@ -154,7 +156,7 @@ def assess(register, execution, reviews, blobs):
         link = candidate.get("additional_links", {})
         review = reviewed.get(rid, {"disposition": "NOT ASSESSED", "review_status": "PENDING",
                                     "review_finding": "", "review_method": "",
-                                    "reviewed_base": None, "reviewed_files": {}, "stale_reasons": [],
+                                    "reviewed_base": None, "reviewed_files": {}, "stale_reasons": [], "changed_reviewed_files": [],
                                     "reviewed_allocation": None, "allocation_review_base": None})
         # A reviewer assertion is not a test result. In particular a failing or
         # absent explicit unit result cannot be represented as verified implementation.
