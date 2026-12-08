@@ -184,12 +184,23 @@ def make(root):
     return {"schema":"zarc.implementation-register/1","source_commit":source["source_commit"],
             "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_tag":source["previous_requirements_tag"],"acceptance":"NOT RUN",
             "summary":dict(Counter(r["implementation_state"] for r in rows)),
+            "explicit_candidate_mapping": explicit_mapping_summary(rows),
             "rows":rows,"component_worklists":component_work,"interface_worklists":icds,
             "limitations":["candidate links are not a semantic review or a passed requirement",
               "unassessed means no reviewed link, not proof of absent implementation",
               "candidate source/test links describe partial implementation, not test execution or full acceptance",
               "clause assessment is independent of its parent",
               "review and actual evidence must be recorded by accountable reviewers"]}
+
+def explicit_mapping_summary(rows):
+    """Distinguish explicit candidate records from other candidate references."""
+    mapped = sorted(row["id"] for row in rows
+                    if (row["candidate"] or {}).get("additional_links") is not None)
+    mapped_ids = set(mapped)
+    unmapped = sorted(row["id"] for row in rows if row["id"] not in mapped_ids)
+    return {"mapped": len(mapped), "unmapped": len(unmapped),
+            "unmapped_ids": unmapped, "acceptance": "NOT RUN"}
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -238,6 +249,7 @@ def main():
                       "components":len(result["component_worklists"]),
                       "interfaces":len(result["interface_worklists"]),
                       "summary":result["summary"],
+                      "explicit_candidate_mapping":result["explicit_candidate_mapping"],
                       "accepted":0},sort_keys=True))
 
 if __name__=="__main__":
