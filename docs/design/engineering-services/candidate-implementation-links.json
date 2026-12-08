@@ -6994,6 +6994,26 @@
         "tests.local_exchange.test_package.PackageTests.test_untouched_package_verifies",
         "tests.local_exchange.test_package.PackageTests.test_missing_artifact_is_reported_as_missing"
       ]
+    },
+    {
+      "requirement_id": "ZARC-VER-010",
+      "design": "docs/design/source-quality-verification.md",
+      "source_paths": [
+        "tools/source_quality.py"
+      ],
+      "test_paths": [
+        "tests/test_source_quality.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate tracked-file coding checks, bounded static analyzer execution, revision-bound manual and MISRA assessment declarations and fail-closed missing/stale records. This does not establish guideline coverage for all target compiler configurations, actual approved deviations, compiler diagnostics reconciliation, independent review or release acceptance.",
+      "unit_test_ids": [
+        "tests.test_source_quality.SourceQualityTests.test_inventory_and_clean_checkout",
+        "tests.test_source_quality.SourceQualityTests.test_coding_rules",
+        "tests.test_source_quality.SourceQualityTests.test_missing_and_complete_attestations",
+        "tests.test_source_quality.SourceQualityTests.test_stale_and_duplicate_records",
+        "tests.test_source_quality.SourceQualityTests.test_static_scope_and_tool_failures",
+        "tests.test_source_quality.SourceQualityTests.test_exact_line_count_type"
+      ]
     }
   ]
 }
