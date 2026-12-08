@@ -78,3 +78,20 @@ class ClockSdkPreflightTests(unittest.TestCase):
         result = self.run_preflight()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [str(path) for path in paths])
+
+
+class ClockWorkflowCoverageTests(unittest.TestCase):
+    def test_native_campaign_inputs_trigger_pull_request_verification(self):
+        trigger = WORKFLOW.read_text(encoding="utf-8").split("  push:", 1)[0]
+        for path in (
+            "src/engineering/simulation/synchronized_campaign.py",
+            "src/engineering/simulation/lockstep_native_campaign.py",
+            "tests/simulation/test_synchronized_campaign.py",
+            "tests/simulation/test_clock_sdk_preflight.py",
+            "simulation/renode/install-sdk.sh",
+            "simulation/renode/record-workspace.sh",
+            "simulation/renode/firmware/**",
+            "simulation/renode/nucleo_h743zi.repl",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f"      - '{path}'", trigger)
