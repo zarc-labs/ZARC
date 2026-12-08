@@ -350,28 +350,33 @@
       "requirement": "Supplier deliverables shall support explicit licensing boundaries, isolation of proprietary application components and customer-specific configuration without mandatory core forks.",
       "acceptance_criteria": "For H1 demonstrate one authorized supplier evidence exchange, named IP and license boundaries, no disclosure outside approved scope, and trace to recipient decision. For a multi-customer deployment claim, separately build two controlled variants from common core without cross-customer data. Customer contractual acceptance uses the selected ZARC-SUP-017 allocation.",
       "disposition": "PARTIAL",
-      "finding": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "d4c1af1ab931f62491ac591a1bde0b77fb3cdabf",
+      "finding": "Prior unchanged permissions and variant packaging evidence remains applicable. Added supplier_contract verifies both distinct policy-pinned signer identities and binds contract, IP schedule and build policy artifacts; a separately scoped customer decision binds binary, build log, IP review and test report digests. Inspected synthetic tests exercise a decision, changed artifact, mismatched scope and wrong signer. Actual authorized supplier exchange, recipient decision, legal authority, and production native variant qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-011",
         "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
         "source_paths": [
           "src/engineering/local_exchange/permissions.py",
-          "src/engineering/local_exchange/customer_builds.py"
+          "src/engineering/local_exchange/customer_builds.py",
+          "src/engineering/local_exchange/supplier_contract.py"
         ],
         "test_paths": [
           "tests/local_exchange/test_impact_trace_permissions.py",
-          "tests/local_exchange/test_customer_builds.py"
+          "tests/local_exchange/test_customer_builds.py",
+          "tests/local_exchange/test_supplier_contract.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open.",
+        "scope": "Deterministic selected build packaging of independently pinned common core and customer-specific components, named license and IP owners, exact disclosure policy and two distinct variants. Actual contractual acceptance, supplier exchange and production native compilation remain open. Synthetic mutual contract signature and IP/build artifact binding tests; actual supplier authority and contractual/legal acceptance remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_internal_view_contains_restricted_field",
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_supplier_view_denies_restricted_field_without_value",
           "tests.local_exchange.test_impact_trace_permissions.PermissionTests.test_permission_case_passes",
           "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_two_isolated_reproducible_builds",
-          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused"
+          "tests.local_exchange.test_customer_builds.CustomerBuildTests.test_disclosure_and_common_core_refused",
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_contract_and_build_decision",
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_scope_and_artifact_rejection",
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
         ]
       },
       "reviewed_files": {
@@ -380,7 +385,9 @@
         "tests/local_exchange/test_impact_trace_permissions.py": "7549bccd61cd50a84048a30f1b96b2f48718140f",
         "src/engineering/local_exchange/customer_builds.py": "9c21e3f8a3ea4ea9fee2457caa3821cc632bc9a8",
         "tests/local_exchange/test_customer_builds.py": "4180a8aa7ba8703401c093f70cf34b9f0b235320",
-        "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md": "d45acfd8741ee7ffc2572927b2710ce4baaf812e"
+        "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md": "d45acfd8741ee7ffc2572927b2710ce4baaf812e",
+        "src/engineering/local_exchange/supplier_contract.py": "10be30a5fdd2b4fb607b74808df761896020c9a4",
+        "tests/local_exchange/test_supplier_contract.py": "9b97a902b4cf57b59a4cb893a59db80744a81c43"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -403,31 +410,48 @@
       "requirement": "ZARC shall preserve approved property and power semantics in VHAL mappings.",
       "acceptance_criteria": "Pinned AAOS property fixtures cover readiness and unavailable status. Record the pinned AAOS release or source revision, VHAL backend and interface revision, property IDs, access modes and availability states used by the fixtures. Exercise declared unavailable behavior and reject unsupported properties explicitly.",
       "disposition": "PARTIAL",
-      "finding": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status; rejects unsupported property and release. Power/readiness mappings, admitted VHAL backend/interface and native peer verification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Current Android 14 r11 local projection preserves selected float property IDs, signed values, units and unavailable/error semantics; tests cover additional fuel, battery and temperature properties. Read-only power projection requires fresh ON request and report plus local controller readiness. Provider session pins selected property inventory, identity and interface revision, rejects reused epochs and failed lifecycle transitions, and reports missing, stale or conflicting observations. Inspected tests cover these cases. No actual Binder implementation, authenticated provider, approved product access or native peer verification established.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-HOST-004",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
         "source_paths": [
-          "src/engineering/platform/vhal_observation.py"
+          "src/engineering/platform/vhal_observation.py",
+          "src/engineering/platform/vhal_power.py",
+          "src/engineering/platform/vhal_backend.py"
         ],
         "test_paths": [
-          "tests/platform/test_vhal_observation.py"
+          "tests/platform/test_vhal_observation.py",
+          "tests/platform/test_vhal_power.py",
+          "tests/platform/test_vhal_backend.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status; rejects unsupported property and release. Power/readiness mappings, admitted VHAL backend/interface and native peer verification remain open.",
+        "scope": "Local Android 14 r11 read-only property projection preserves signed speed, odometer units, elapsed timestamp and unavailable/error status. Selected power/readiness and local provider session handle stale observations, restart, failed initialization and manifest admission; no Binder backend, production permissions or independent native peer established.",
         "unit_test_ids": [
           "tests.platform.test_vhal_observation.VhalObservationTests.test_signed_speed_preserved",
           "tests.platform.test_vhal_observation.VhalObservationTests.test_odometer",
           "tests.platform.test_vhal_observation.VhalObservationTests.test_unavailable_and_error",
-          "tests.platform.test_vhal_observation.VhalObservationTests.test_unsupported_properties_and_shapes"
+          "tests.platform.test_vhal_observation.VhalObservationTests.test_unsupported_properties_and_shapes",
+          "tests.platform.test_vhal_power.VhalPowerTests.test_selected_ready_requires_local_controller",
+          "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+          "tests.platform.test_vhal_power.VhalPowerTests.test_reject_unsupported_data",
+          "tests.platform.test_vhal_backend.VhalBackendTests.test_poll_stale_and_unavailable",
+          "tests.platform.test_vhal_backend.VhalBackendTests.test_restart_requires_new_epoch_and_clears_history",
+          "tests.platform.test_vhal_backend.VhalBackendTests.test_failed_open_requires_cleanup",
+          "tests.platform.test_vhal_backend.VhalPowerSessionTests.test_power_poll_in_same_epoch_and_fail_closed",
+          "tests.platform.test_vhal_backend.VhalPowerSessionTests.test_manifest_admission"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
-        "src/engineering/platform/vhal_observation.py": "90bc159075af013bac307681c4ed73441b91681d",
-        "tests/platform/test_vhal_observation.py": "cf4655494e3d1eddc4e3ed5525b971011d303980"
+        "src/engineering/platform/vhal_observation.py": "1eb9fc7e0bd2e45af756ef3121fd31b08bae9f0a",
+        "tests/platform/test_vhal_observation.py": "427fcc81ce1a9d0a2d9ec75c21ea375b98e3b38c",
+        "src/engineering/platform/vhal_power.py": "6cee4255128085a118db0404fe143c53b90a59b3",
+        "src/engineering/platform/vhal_backend.py": "518fad7cfa44c9a1bd995968215fe10519f50886",
+        "tests/platform/test_vhal_power.py": "4ee3526279a5ae37417d7980e13cd4ffee613d17",
+        "tests/platform/test_vhal_backend.py": "dbc41e072b686f9b00311ced3479a568765d88a4",
+        "src/engineering/platform/vhal_stream.py": "1cb19aaf8bd0293f34a49d6c24136507a3d6cfde"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -450,28 +474,35 @@
       "requirement": "ZARC shall identify diagnostic records by source, epoch, monotonic timestamp, quality, schema version, allocated correlation ID and build/configuration identity.",
       "acceptance_criteria": "Golden records validate fields and correlation across a benign multi-service scenario; missing clock synchronization explicit; protected data excluded. Distributed correlation follows ZARC-CON-032.",
       "disposition": "PARTIAL",
-      "finding": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
-      "review_method": "AI-assisted candidate source and regression test inspection; targeted tests and full checkout CI not yet executed at this revision; independent approval and acceptance not recorded.",
-      "reviewed_base": "9787d06bb998f8cc8385927f41ee2a2820d4c304",
+      "finding": "Prior unchanged normalized identity and session evidence retained. Added collect reconciles finite source-owned captures against pinned correlation allocation, reports missing or unknown loss and only establishes fixture ordering for complete nonoverlapping intervals in a common declared reference domain and epoch. Tests cover overlap, missing/expired calibration, mismatched reference, source mismatch and truncation. Actual source authentication, native capture, independent clock measurements and distributed scenario qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-008",
         "design": "docs/design/engineering-services/svc-008-diagnostic-record-identity.md",
         "source_paths": [
           "src/engineering/simulation/diagnostic_session.py",
-          "src/engineering/simulation/diagnostic_identity.py"
+          "src/engineering/simulation/diagnostic_identity.py",
+          "src/engineering/simulation/diagnostic_collection.py"
         ],
         "test_paths": [
           "tests/simulation/test_diagnostic_session.py",
-          "tests/simulation/test_diagnostic_identity.py"
+          "tests/simulation/test_diagnostic_identity.py",
+          "tests/simulation/test_diagnostic_collection.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open.",
+        "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open. Bounded collection preserves source, correlation, declared reference epoch and loss/uncertainty; actual synchronized native/physical measurements remain open.",
         "unit_test_ids": [
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
           "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
           "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_complete_and_incomplete",
           "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_identity_and_disclosure_refused",
-          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock"
+          "tests.simulation.test_diagnostic_identity.DiagnosticIdentityTests.test_epoch_conflicts_and_missing_clock",
+          "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_order_and_uncertainty",
+          "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_loss_missing_and_expired_clock",
+          "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_truncation_source_and_pin",
+          "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_reference_domain_and_epoch_must_match",
+          "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_unidentified_reference_is_not_a_calibration"
         ]
       },
       "reviewed_files": {
@@ -480,7 +511,9 @@
         "tests/simulation/test_diagnostic_session.py": "61e63d4401adcf8c34e4b3385aa2db070827eba4",
         "src/engineering/simulation/diagnostic_identity.py": "2ac6f683dabaa1850097e5cf2162167490ce0b2f",
         "tests/simulation/test_diagnostic_identity.py": "e279c6cb31a9e550ccf55be40dc6f96c22ce160e",
-        "docs/design/engineering-services/svc-008-diagnostic-record-identity.md": "1d4882c7203c67221da9ebc83c9c06b14c669734"
+        "docs/design/engineering-services/svc-008-diagnostic-record-identity.md": "1d4882c7203c67221da9ebc83c9c06b14c669734",
+        "src/engineering/simulation/diagnostic_collection.py": "f5e65f40416d5f360fdb19e5cc65c33bff77437f",
+        "tests/simulation/test_diagnostic_collection.py": "16b005b877ea91ce07af3b60e6063f9fed85c007"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -556,9 +589,9 @@
       "requirement": "Selected migration tooling shall translate legally authorized existing signal, component-interface or diagnostic descriptions into validated native configuration without silent semantic loss.",
       "acceptance_criteria": "Use pinned synthetic or licensed fixtures, e.g. DBC, LDF, authorized ARXML or diagnostic descriptions for the selected format. Compare supported identifiers, types, units, scaling, directions, initial/invalid values and versions to expected output; ambiguous or unsupported mappings are explicitly reported and block unattended admission. Rights and version limitations recorded.",
       "disposition": "PARTIAL",
-      "finding": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open.",
-      "review_method": "AI-assisted candidate source and test inspection; prior implementation retained; full checkout execution not independently repeated; independent approval and acceptance not recorded.",
-      "reviewed_base": "ab2e3568ff6d3c64878520881b37fd60cfaf8b23",
+      "finding": "Current migration validates pinned source, local XSD and rights declaration, resolves typed references and preserves selected integer type, direction, unit, rational scaling/offset and raw initial/invalid values. Added IDENTICAL computation requires no extra transform; tests cover exact identity, signed send variant and reject identity with untranslated transform. Unsupported, ambiguous or unallocated objects hold output; fixture grammar is synthetic and tests require optional lxml. Licensed production editions, wider mappings, target build and independent review remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SUP-006",
         "design": "docs/design/engineering-services/sup-006-semantic-arxml-migration.md",
@@ -585,8 +618,8 @@
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
         "src/engineering/platform/arxml_inventory.py": "9f7ad98b39d439ac7cd3b20b964683e3beda385e",
         "tests/platform/test_arxml_inventory.py": "672fbd86319671997721b742814a436fee1e4c1c",
-        "src/engineering/platform/arxml_migration.py": "1d037b5297ffeb2fb8b0cdc28b942da939ed6f4c",
-        "tests/platform/test_arxml_migration.py": "7c2a81dae1f91e31c109a13b3284d9db36c9206c",
+        "src/engineering/platform/arxml_migration.py": "7868950173129811ba003e1ba478a090b4387456",
+        "tests/platform/test_arxml_migration.py": "8a584e50703100a6bec8d3b9bec1292c02a5f9aa",
         "docs/design/engineering-services/sup-006-semantic-arxml-migration.md": "e0f5904ff6fbda7f305e834af2da920c996edead"
       },
       "reviewed_allocation": {
@@ -1558,32 +1591,42 @@
       "requirement": "Build-time composition shall refuse unsupported execution modes, conflicting hardware resources, declared resource allocations exceeding the admitted budget and contradictory or unknown capability predicates; mandatory feature dependency resolution is governed by ZARC-SVC-002.",
       "acceptance_criteria": "Invalid feature/core/resource combinations fail before deployment, including contradictory or unknown capability predicates and mandatory dependency omission. Applicability resolution is verified under ZARC-VER-023. Evaluate valid exact-budget and one-over-budget aggregate composition fixtures for each declared additive resource, including CPU and memory where allocated; reject overflow, missing allocations and unsupported placement. Declared totals do not establish measured schedulability or runtime isolation.",
       "disposition": "PARTIAL",
-      "finding": "resolve_service_configuration validates exact fields, supported mode/environment pairing, booleans, mandatory selection, unique resource owners and bounded RAM/flash/CPU totals. CompositionTests covers exact budgets and one-over each, missing/false capability, dependency and conflicting-resource failures. Missing/overflow allocations and unsupported placement need systematic cases and admitted profile constraints; declared sums are not actual schedulability. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current composition validates mode, capability and resource inventories and bounded additive RAM/flash/CPU totals before resolving selection. Native generator additionally restricts the fixture target/capabilities and mandatory services, forbids contradictory predicates, rejects overlapping resource indices and disallowed controller placement. Inspected host and native generator tests cover exact budgets, one-over and missing allocation for each resource, invalid mode, invented capabilities and placement refusal. Full admitted target inventory, aggregate runtime measurements and schedulability remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-PL-003",
         "design": "docs/design/engineering-services/engineering-control.md",
         "source_paths": [
-          "src/engineering/services/composition.py"
+          "src/engineering/services/composition.py",
+          "src/engineering/services/native_configuration.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_services.py"
+          "tests/engineering_services/test_services.py",
+          "tests/engineering_services/test_native_configuration.py"
         ],
         "workflow": ".github/workflows/verify-engineering-services.yml",
-        "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open.",
+        "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open. Native generator checks exact budgets, modes, fixture authority, placements and dependency inventory; actual measured resource qualification remains open.",
         "unit_test_ids": [
           "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
-          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_controller_placement",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
-        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
-        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
-        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+        "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
+        ".github/workflows/verify-engineering-services.yml": "e2c466ad5988c423d96a73665d6754a32cda5eb2",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
-        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef",
+        "src/engineering/services/native_configuration.py": "bc73c9c00a984c7260c0490ee1600a7ee3b6dc62",
+        "tests/engineering_services/test_native_configuration.py": "15c728cb04bc61729bc6555b9be42a0dae42e80d",
+        "src/runtime/core/bindings/native-app/native_configuration.json": "48a2e6c046714cfa9a4a5921e2ab719ded2ae69b"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1606,32 +1649,41 @@
       "requirement": "Composition shall reject cyclic dependencies, unresolved feature dependencies and missing mandatory dependencies before deployment.",
       "acceptance_criteria": "Invalid dependency fixtures fail admission. Test unresolved feature dependencies and missing mandatory dependencies using the same build-time invalid-combination fixture as ZARC-PL-003.",
       "disposition": "PARTIAL",
-      "finding": "sort_dependencies rejects missing/self dependencies and cycles before returning deterministic sorted order; selected services cannot omit a declared mandatory service. CompositionTests covers cycle, missing dependency and omitted mandatory fixtures. Full native feature graph, implied feature resolution and deployment integration remain unverified. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current selected-service dependency sort rejects missing/self dependencies and cycles; mandatory omission refuses admission. Native generator separately checks all declared entries including disabled services and pins fixture mandatory source/sink selection. Inspected host and native tests cover missing and cyclic dependencies, removed or downgraded mandatory services and disabled unresolved dependencies. Full target graph, deployment integration and exact-revision execution remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-002",
         "design": "docs/design/engineering-services/engineering-control.md",
         "source_paths": [
-          "src/engineering/services/composition.py"
+          "src/engineering/services/composition.py",
+          "src/engineering/services/native_configuration.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_services.py"
+          "tests/engineering_services/test_services.py",
+          "tests/engineering_services/test_native_configuration.py"
         ],
         "workflow": ".github/workflows/verify-engineering-services.yml",
-        "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open.",
+        "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open. Selected native generator rejects unresolved/cyclic and missing mandatory dependencies including disabled inventory; full target/configuration qualification remains open.",
         "unit_test_ids": [
           "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
-          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_exact_budget_and_deterministic_generation",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_invalid_native_combinations",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_fixture_authority_cannot_be_self_declared",
+          "tests.engineering_services.test_native_configuration.NativeConfigurationTests.test_disabled_dependency_inventory"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
-        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
-        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
-        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+        "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
+        ".github/workflows/verify-engineering-services.yml": "e2c466ad5988c423d96a73665d6754a32cda5eb2",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
-        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef",
+        "src/engineering/services/native_configuration.py": "bc73c9c00a984c7260c0490ee1600a7ee3b6dc62",
+        "tests/engineering_services/test_native_configuration.py": "15c728cb04bc61729bc6555b9be42a0dae42e80d",
+        "src/runtime/core/bindings/native-app/native_configuration.json": "48a2e6c046714cfa9a4a5921e2ab719ded2ae69b"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -1654,9 +1706,9 @@
       "requirement": "ZARC shall prevent controller readiness whenever required capabilities, dependency validation or configuration admission fails.",
       "acceptance_criteria": "Missing capability and invalid configuration fixtures prevent readiness.",
       "disposition": "PARTIAL",
-      "finding": "resolve_service_configuration raises before returning a resolved manifest on unknown/unavailable capability, invalid configuration or dependency/resource conflict; tests exercise invalid fixtures. No controller lifecycle is invoked by this tool, so the actual readiness latch across invalid admission, startup and recovery must be exercised separately. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current host composition rejects absent/unknown required capability, invalid manifest or conflicting dependency/resource allocation before returning a resolved configuration. Inspected invalid fixture tests cover these refusals. The linked resolver has no controller readiness latch, so actual startup, invalid admission and recovery readiness integration remain open; no controller-level verification inferred.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SYS-006",
         "design": "docs/design/engineering-services/engineering-control.md",
@@ -1674,9 +1726,9 @@
       },
       "reviewed_files": {
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
-        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
-        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
-        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+        "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
+        ".github/workflows/verify-engineering-services.yml": "e2c466ad5988c423d96a73665d6754a32cda5eb2",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
         "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
       },
@@ -1763,31 +1815,39 @@
       "requirement": "ZARC shall expose the reason and source constraint for each rejected proposed component placement in the resolved engineering configuration.",
       "acceptance_criteria": "Submit valid and invalid benign placement candidates with authority, resource and dependency conflicts; report the responsible constraints and preserve valid configuration.",
       "disposition": "PARTIAL",
-      "finding": "Composition raises diagnostic ValueError messages for unknown capability, resource ownership, unresolved dependency and over-budget resource. It returns no rejected placement report or constraint-source ID; tests assert exception type rather than responsible constraint and preserved admitted configuration. Full authority/placement trace remains open. Exact-main workflow 47706549457 CompositionTests passed; relevant selectors appear in job log.",
-      "review_method": "AI-assisted exact-main requirement, source, detailed-design, test and CI-log inspection; limited development evidence, no independent review or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Current CompositionRejection supplies a source_constraint; review_component_placements evaluates each proposal independently against a preserved admitted baseline. Host tests assert reasons and exact constraint identifiers for authority, resource, dependency, capability, budget and policy refusals. Controller move review separately tests placement denial, baseline preservation, global resource owner and dependency order, unmapped resources and cross-controller cycles. Caller-declared authority, actual target movement and independent qualification remain open.",
+      "review_method": "AI-assisted revision-bound changed-source and test inspection; unchanged prior evidence retained; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-032",
         "design": "docs/design/engineering-services/engineering-control.md",
         "source_paths": [
-          "src/engineering/services/composition.py"
+          "src/engineering/services/composition.py",
+          "src/engineering/services/controller_placement.py"
         ],
         "test_paths": [
-          "tests/engineering_services/test_services.py"
+          "tests/engineering_services/test_services.py",
+          "tests/engineering_services/test_controller_placement.py"
         ],
         "workflow": ".github/workflows/verify-engineering-services.yml",
-        "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open.",
+        "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open. Placement review retains baseline, reports rejected constraint and tests cross-controller conflict and dependency order; actual target movement remains open.",
         "unit_test_ids": [
-          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures"
+          "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
+          "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_move_preserves_baseline_and_global_owner",
+          "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_unmapped_resource_and_budget_refusal",
+          "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_global_conflict_requires_explicit_arbitration",
+          "tests.engineering_services.test_controller_placement.ControllerPlacementTests.test_cross_dependency_cycle_and_unowned_resource_refused"
         ]
       },
       "reviewed_files": {
         "docs/design/engineering-services/engineering-control.md": "7b9bd77c85e9cd354a3af9d2fcf065edffd6d842",
-        "src/engineering/services/composition.py": "f74b4726715b89d8cbfed3d5d5cdacd189ff39b2",
-        "tests/engineering_services/test_services.py": "e94049118886ef9b8a2893ead2764d3d60ceb60c",
-        ".github/workflows/verify-engineering-services.yml": "cab012e6fb7ca7dcd42ea78b09f90e613a46deec",
+        "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+        "tests/engineering_services/test_services.py": "6309befb1ddc84d4e9c4f639c0ef8b6b01ab86b4",
+        ".github/workflows/verify-engineering-services.yml": "e2c466ad5988c423d96a73665d6754a32cda5eb2",
         "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
-        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef"
+        "tests/fixtures/engineering-services/composition.json": "f912c7df0157a907286b34c35d9bb172cb66ffef",
+        "src/engineering/services/controller_placement.py": "3d6d21528351d346e7cea86251afadb94a8f32b6",
+        "tests/engineering_services/test_controller_placement.py": "6d03ef376a0df17b83d671dc83eb2f43f131d127"
       },
       "reviewed_allocation": {
         "kind": "requirement",
