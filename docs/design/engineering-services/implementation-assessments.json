@@ -4212,6 +4212,529 @@
         "verification_strategy": "Analysis and Test"
       },
       "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-VER-021.1",
+      "requirement": "The handoff shall record how one controlled change affects dependent configuration, tests and evidence validity.",
+      "acceptance_criteria": "Repeat the task with affected, unaffected and unknown evidence; invalidate the affected results and justify each reused result.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: the dependency change classifier compares configuration and semantic pins, invalidates changed dependencies, holds unknown dependencies, and identifies candidate unchanged checks without authorizing reuse. Source tests cover eight synthetic change classes against a declared reference, missing dependencies and preservation of failed source results; all reference checks remain required. Actual repeated independent H1 handoff, complete dependency closure, evidence-specific recipient justification and approved reuse remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-021.1",
+        "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+        "source_paths": [
+          "src/engineering/local_exchange/evidence_validity.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_evidence_validity.py"
+        ],
+        "unit_test_ids": [
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result"
+        ],
+        "scope": "Synthetic shadow reference for controlled changes; actual independent H1 handoff and justified reuse remain open.",
+        "workflow": ".github/workflows/verify.yml"
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/dependency-evidence-policy.md": "ff0e39b98946d02a34eaaf4d8438b3b346e031ed",
+        "src/engineering/local_exchange/evidence_validity.py": "86466d930ca2ccab66b7003d79e89995b05cd2e0",
+        "tests/local_exchange/test_evidence_validity.py": "45dc3596c0e29b93eeb4a2e2daafe4a3e5575ab4",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-VER-021",
+        "scope": "H1",
+        "gate": "",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Test"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-OUT-008",
+      "requirement": "ZARC shall enable controlled reuse of engineering evidence across versions, configurations and organizational boundaries without weakening required verification or reviewer independence. Reuse shall rest on a declared evidence-reuse contract.",
+      "acceptance_criteria": "An independent recipient checks scope, assumptions, provenance, validity and invalidation triggers; known benign changes invalidate affected evidence while preserving valid unchanged records; unknown impact is reported as OPEN. No reuse is accepted without a recorded recipient decision and an evidence identifier.",
+      "disposition": "PARTIAL",
+      "finding": "The classifier preserves original source outcomes/evidence pins, classifies invalidated, held and candidate unchanged results using configuration and eight dependency classes, and records recipient decision NOT_RECORDED, reuse_authorized false and reduction_allowed false. Tests cover unknown or removed dependencies, mismatched configuration and nonpassing prior results. A complete evidence reuse contract with workload and method assumptions, organizational authority and an actual independent recipient decision is not provided by this module; actual version/configuration exchange and justified reuse remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-OUT-008",
+        "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+        "source_paths": [
+          "src/engineering/local_exchange/evidence_validity.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_evidence_validity.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate dependency-change classification identifies invalidated, held and proposed recheck items, preserves original source outcomes and never waives required execution or authorizes reuse. Independent organization exchange, actual evidence reuse decisions and full configuration/version coverage remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/dependency-evidence-policy.md": "ff0e39b98946d02a34eaaf4d8438b3b346e031ed",
+        "src/engineering/local_exchange/evidence_validity.py": "86466d930ca2ccab66b7003d79e89995b05cd2e0",
+        "tests/local_exchange/test_evidence_validity.py": "45dc3596c0e29b93eeb4a2e2daafe4a3e5575ab4",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G5",
+        "component": "CMP-013",
+        "interfaces": [
+          "INT-009"
+        ],
+        "adrs": [
+          "ADR-0008"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ENG-005",
+      "requirement": "ZARC shall declare the configuration, workload, assumptions, method version, validity boundaries and invalidation triggers for every evidence item offered for reuse.",
+      "acceptance_criteria": "Inspect an evidence package for complete scope; reject reuse when one required boundary, assumption or invalidation trigger is missing or incompatible. The rejection is recorded with the missing field and the responsible owner.",
+      "disposition": "PARTIAL",
+      "finding": "The snapshot and check validators require exact configuration identity, dependency class and semantic pins, source-result state and evidence digest when supplied; empty or unknown dependencies and nonpassing/missing evidence hold, and changed configuration invalidates. Tests cover unknown, missing, wrong configuration and unbound source references. Required workload, method version, assumptions, explicit validity boundaries and per-item invalidation triggers/owner rejection report are not complete fields in this schema; evidence-package review remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-005",
+        "design": "docs/design/local-engineering/dependency-evidence-policy.md",
+        "source_paths": [
+          "src/engineering/local_exchange/evidence_validity.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_evidence_validity.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/dependency-evidence-policy.md": "ff0e39b98946d02a34eaaf4d8438b3b346e031ed",
+        "src/engineering/local_exchange/evidence_validity.py": "86466d930ca2ccab66b7003d79e89995b05cd2e0",
+        "tests/local_exchange/test_evidence_validity.py": "45dc3596c0e29b93eeb4a2e2daafe4a3e5575ab4",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G2",
+        "component": "CMP-012",
+        "interfaces": [
+          "INT-008"
+        ],
+        "adrs": [
+          "ADR-0008"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ENG-027",
+      "requirement": "ZARC shall separately attribute measured engineering work to platform, external providers and product-specific work in competitive evaluations.",
+      "acceptance_criteria": "For matched workflow record roles, task boundaries, manual and automated effort, reused external capabilities and uncertainty; avoid double counting or attributing provider benefits solely to ZARC.",
+      "disposition": "PARTIAL",
+      "finding": "The benchmark attribution validator requires unique task-local segment IDs, three work categories, role, task-boundary pin and optional reused-capability pin; manual/automated active time, wait, actions and uncertainty must reconcile to measured totals. Tests assert category totals, preserved external capability identity, refusal of double counting and unresolved rather than zero attribution when a task is missing. Synthetic measurements do not establish matched real workflow effort or independent attribution; machine-only elapsed time exclusion remains caller responsibility.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-027",
+        "design": "docs/design/local-engineering/matched-benchmark-plan.md",
+        "source_paths": [
+          "src/engineering/local_exchange/benchmark_evidence.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_benchmark_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Digest-bound benchmark task work partitions reconcile active/manual/automated effort, wait, actions and uncertainty by platform/external/product category; missing attribution stays unresolved. Actual measured matched workflows and independent attribution review remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_work_attribution_reconciles_and_preserves_provider_reuse",
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_missing_attribution_never_reports_zero_work",
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_work_attribution_rejects_double_count_and_invalid_owner"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/local-engineering/matched-benchmark-plan.md": "45429d90b73d0e6bd2623bdf7833f163b5042e74",
+        "src/engineering/local_exchange/benchmark_evidence.py": "2251b38b37cf097be804b60da38adbfb98e2a9a0",
+        "tests/local_exchange/test_benchmark_evidence.py": "f0ca1db89e910eac706250a280dadbe0efbf25ab",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G5",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-TEC-006",
+      "requirement": "ZARC shall measure integration, defect-isolation and repeat-verification effort, manual actions and change-impact selection correctness for a selected equivalent cross-supplier workflow.",
+      "acceptance_criteria": "Under ZARC-VER-017, predefine benign defect and change cases, participant roles and workload; report manual steps, effort, missed affected tests, false exclusions, uncertainty, negative or unavailable results. Reuse ZARC-ENG-008 selection evidence without double counting.",
+      "disposition": "PARTIAL",
+      "finding": "The evidenced benchmark consumes separately pinned plan and raw task observations, checks comparable environment identities and records complete, failed and unavailable outcomes; incomplete observations hold aggregate comparison. Tests assert cost uncertainty interval, manual action accounting, missing/failed tasks and mismatched baseline refusal. This module does not itself measure integration/defect-isolation effort or score missed affected tests and false exclusions; predefined benign cases, linked ENG-008 selection results without double counting, matched independent execution and publication remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-TEC-006",
+        "design": "docs/design/benchmark-evidence.md",
+        "source_paths": [
+          "src/engineering/local_exchange/benchmark_evidence.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_benchmark_evidence.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Matched task effort and uncertainty accounting; actual measured equivalent workflows and change-impact error study remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_complete_comparison_and_uncertainty",
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_failed_and_missing_tasks_preserved",
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_evidence_pin_and_duplicate_refusal",
+          "tests.local_exchange.test_benchmark_evidence.EvidencedBenchmarkTests.test_mismatched_environment_and_baseline"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/benchmark-evidence.md": "07e9c3da2f40940696aa35f3a46b3801bbdd7082",
+        "src/engineering/local_exchange/benchmark_evidence.py": "2251b38b37cf097be804b60da38adbfb98e2a9a0",
+        "tests/local_exchange/test_benchmark_evidence.py": "f0ca1db89e910eac706250a280dadbe0efbf25ab",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G5",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ENG-029",
+      "requirement": "ZARC shall maintain a versioned stakeholder evidence register distinguishing documented pain, benchmark inference, engineering hypothesis, partner confirmation and unavailable information.",
+      "acceptance_criteria": "Review selected region, sector and role entries with source dates, need traces, confidence limitations, external responsibility and explicit gaps; no fabricated confirmation. Retain the source type and whether findings are attributable to a specific stakeholder, a survey population, or a program-level observation. Record a named owner and next evidence step for material coverage gaps.",
+      "disposition": "PARTIAL",
+      "finding": "The register validator binds controlled needs bytes, consecutive revisions, region/sector/role/need coverage, owner and next step. It distinguishes five evidence kinds and three attribution classes, requires source identity/date for available evidence, prohibits invented source references for unavailable evidence and labels partner confirmation declared unverified. Tests cover explicit open gaps, attribution, invalid/future sources, duplicate evidence, changed needs and revision changes. Actual source authenticity, global coverage selection, partner confirmation and owner review remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-029",
+        "design": "docs/design/stakeholder-evidence-register.md",
+        "source_paths": [
+          "tools/stakeholder_evidence_register.py"
+        ],
+        "test_paths": [
+          "tests/test_stakeholder_evidence_register.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Versioned evidence classifications, need and source identities, attribution and gap ownership; actual source evidence, coverage and accountable review remain open.",
+        "unit_test_ids": [
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_classification_and_scope",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_gap_is_explicit",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_inference_is_not_confirmation",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_refusals",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_duplicate_and_changed_need_identity",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_unavailable_cannot_claim_evidence",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_revision_diff_tracks_changes_and_removals",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_revision_diff_rejects_skipped_revision",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_malformed_controlled_need_row"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/stakeholder-evidence-register.md": "a920e5f0709643198dbcb238e73f66e923850858",
+        "tools/stakeholder_evidence_register.py": "9bd5a54fe1f5078ad8d73a188570eb69e0ce532e",
+        "tests/test_stakeholder_evidence_register.py": "163050f374e278dcc8a01bfac8775bcfc4411d3e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ENG-029.1",
+      "requirement": "The programme shall maintain a region and actor evidence matrix distinguishing policy, announcement, shipped scope, research, forecast and partner-confirmed use.",
+      "acceptance_criteria": "The matrix discloses OEM, suppliers, service and testing gaps; each material unverified entry has an owner and next evidence step.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: the register stores coverage by region, sector, role and need, with named owner and next step, identifies selected gaps and unselected needs, and distinguishes partner declaration from inference. Tests exercise gap reporting and revision changes. Source_type is free text except the partner record requirement, not a controlled policy/announcement/shipped/research/forecast classification; OEM/supplier/service/test actor completeness is not enforced. Actual region and actor matrix and accountable coverage review remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-029.1",
+        "design": "docs/design/stakeholder-evidence-register.md",
+        "source_paths": [
+          "tools/stakeholder_evidence_register.py"
+        ],
+        "test_paths": [
+          "tests/test_stakeholder_evidence_register.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Clause-specific region/sector/role coverage and owner/next-step gap reporting; complete policy/announcement/shipped/research/forecast source classifications and actual OEM/actor coverage remain open.",
+        "unit_test_ids": [
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_classification_and_scope",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_gap_is_explicit",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_inference_is_not_confirmation",
+          "tests.test_stakeholder_evidence_register.StakeholderEvidenceTests.test_partner_evidence_requires_record_and_attribution"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/stakeholder-evidence-register.md": "a920e5f0709643198dbcb238e73f66e923850858",
+        "tools/stakeholder_evidence_register.py": "9bd5a54fe1f5078ad8d73a188570eb69e0ce532e",
+        "tests/test_stakeholder_evidence_register.py": "163050f374e278dcc8a01bfac8775bcfc4411d3e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-ENG-029",
+        "scope": "D",
+        "gate": "",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-PL-010",
+      "requirement": "ZARC shall maintain authoritative capability maturity records for exact board, revision, profile, transport, OS and toolchain configurations, distinguishing candidate, software-implemented, simulated, physically validated and independently qualified states. The records shall feed the public support matrix generated under ZARC-DX-002.",
+      "acceptance_criteria": "For each exact target and capability, publish separately attributable software, simulation, physical validation and independent qualification verdicts, evidence references and open gaps. An unavailable or failed gate cannot be represented as passed; a qualified subset cannot promote a different board, build, driver or application. Public output is generated from the authoritative records under ZARC-DX-002.",
+      "disposition": "PARTIAL",
+      "finding": "The capability reconciler binds exact family, board/revision, profile, transport, OS/toolchain versions, capability, source commit and configuration/image/driver/application digests. It retains separate software/simulation/physical/independent gate verdicts and origins; required nonpassing or missing gates hold. Tests cover failed and missing gates, other target/build refusal, unavailable evidence and reported passes without publication authority. Authoritative evidence authentication, approved required-gate allocation and DX-002 support matrix generation remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-PL-010",
+        "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+        "source_paths": [
+          "src/engineering/platform/capability_maturity.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_capability_maturity.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate exact-target gate record reconciliation; separate software, simulation, physical and independent reported verdicts, digest-bound scope, missing gate hold and no cross-configuration inheritance. Evidence authentication, approved release gate policy, performance envelopes and public matrix publication remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_unavailable_cannot_cite_execution",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_pin_and_duplicate_refusal"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/pl-010-capability-maturity.md": "dd8b28c76a12fa52d25f507055a24e3a1ff67a1e",
+        "src/engineering/platform/capability_maturity.py": "7c9023e2c92a785b12726f2ddf8c3bb1fa71d6a1",
+        "tests/platform/test_capability_maturity.py": "a9e61125f4858e833eda30bdd90f7234f14f7e9e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-026",
+        "interfaces": [
+          "INT-023"
+        ],
+        "adrs": [
+          "ADR-0018"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ASR-008",
+      "requirement": "Each release shall state exact supported configurations, scope and limitations, distinguishing candidate, simulated, physically validated and independently qualified states. Supplier-facing support claims shall be limited to exact admitted configurations under ZARC-PL-010; unsupported production, interoperability, safety and security claims shall not be published.",
+      "acceptance_criteria": "Reviewed statement reconciles ZARC-PL-010 evidence, dependency limitations and accepted scope. Candidate, simulation, physical and independently qualified results are distinguishable; no unaccepted configuration or unsupported conformity claim is published. The consolidated evidence record ZARC-EVD-002 confirms that published partner claims agree with authoritative target maturity data.",
+      "disposition": "PARTIAL",
+      "finding": "The exact-configuration maturity report separates reported software, simulation, physical and independent results, refuses cross-board/build inheritance and never authorizes publication. Tests explicitly verify missing/failed gates, wrong identities and all reported passes without authority. No release support statement, dependency limitation reconciliation, actual approved scope or EVD-002 partner claim consistency check is produced by this module; authorized publication and independent review remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ASR-008",
+        "design": "docs/design/engineering-services/pl-010-capability-maturity.md",
+        "source_paths": [
+          "src/engineering/platform/capability_maturity.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_capability_maturity.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Partial exact-configuration support evidence reconciliation separates software, simulation, physical and independent reported gate states, holds missing or failed evidence, prevents inheritance across builds and denies publication authority. Actual approved public release statement, authenticated evidence and dependency limitations remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_missing_and_failed_gates_are_held",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_all_reported_passes_never_authorize_publication",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_other_board_or_build_cannot_inherit_evidence",
+          "tests.platform.test_capability_maturity.CapabilityMaturityTests.test_distinct_target_retains_open_gates"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/pl-010-capability-maturity.md": "dd8b28c76a12fa52d25f507055a24e3a1ff67a1e",
+        "src/engineering/platform/capability_maturity.py": "7c9023e2c92a785b12726f2ddf8c3bb1fa71d6a1",
+        "tests/platform/test_capability_maturity.py": "a9e61125f4858e833eda30bdd90f7234f14f7e9e",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G4",
+        "component": "CMP-012",
+        "interfaces": [
+          "INT-008"
+        ],
+        "adrs": [
+          "ADR-0008"
+        ],
+        "verification_strategy": "Review"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-VER-005",
+      "requirement": "ZARC shall state simulation model limits and required physical correlation for simulation claims.",
+      "acceptance_criteria": "Model scope and differential plan complete; virtual execution does not imply physical qualification.",
+      "disposition": "PARTIAL",
+      "finding": "The correlation comparator requires pinned plan and observation records with matching logical scenario, source, stimulus and oracle, distinct declared providers and instrument/calibration references for physical inputs. It compares all allocated exact or integer samples conservatively using uncertainty, reporting unavailable/inconclusive/mismatch and holding nonmatches. Tests exercise synthetic match, missing and conflicting observations and scope/calibration refusal. Model fidelity limits and a complete approved differential plan are not established by the calculator; actual physical correlation remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-VER-005",
+        "design": "docs/design/signal-migration-correlation.md",
+        "source_paths": [
+          "src/engineering/simulation/observation_correlation.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_observation_correlation.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Pinned comparison scope and conservative synthetic uncertainty; actual differential model plan and physical correlation remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_conservative_matching_and_provenance_limit",
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_inconclusive_mismatch_and_missing",
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_pin_scope_and_calibration_refusals",
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_duplicate_and_invalid_unavailable_refusal"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/signal-migration-correlation.md": "1a252777a396642df57a98c5a91e431620068e5f",
+        "src/engineering/simulation/observation_correlation.py": "5204440b93d6309fa06f66cf4159c4fc753efc2d",
+        "tests/simulation/test_observation_correlation.py": "271697231b9cd85ef5fbcc58cd8a0c7b5f311566",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-020",
+        "interfaces": [
+          "INT-016"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Simulation"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
+    },
+    {
+      "requirement_id": "ZARC-ENG-012",
+      "requirement": "ZARC shall predefine measurable virtual-to-physical comparison tolerances and conditions for each claimed correlated behavior.",
+      "acceptance_criteria": "Compare selected same logical stimulus on virtual and instrumented physical fixture against predefined tolerances; record model, instrumentation uncertainty, mismatch and unvalidated scope.",
+      "disposition": "PARTIAL",
+      "finding": "The comparison plan allocates observable type, unit, tolerance and sample count and binds review, stimulus and oracle references before comparison; conservative summed uncertainty produces match only within tolerance and definite mismatch only outside even favorable bounds. Tests cover exact type mismatch, integer match/uncertainty/mismatch, missing observations and invalid calibration/scope. No authenticated preapproval, actual same-stimulus bench acquisition, model fidelity inventory or physical provenance is established; independent physical comparison remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "4be81761edfad823fc21cbe961da52391cb3cb4b",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-012",
+        "design": "docs/design/signal-migration-correlation.md",
+        "source_paths": [
+          "src/engineering/simulation/observation_correlation.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_observation_correlation.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Software correlation plan and tolerance evaluation; authorized tolerances, physical instrumentation and matched bench execution remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_conservative_matching_and_provenance_limit",
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_inconclusive_mismatch_and_missing",
+          "tests.simulation.test_observation_correlation.ObservationCorrelationTests.test_pin_scope_and_calibration_refusals"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/signal-migration-correlation.md": "1a252777a396642df57a98c5a91e431620068e5f",
+        "src/engineering/simulation/observation_correlation.py": "5204440b93d6309fa06f66cf4159c4fc753efc2d",
+        "tests/simulation/test_observation_correlation.py": "271697231b9cd85ef5fbcc58cd8a0c7b5f311566",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-020",
+        "interfaces": [
+          "INT-010",
+          "INT-016"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Simulation"
+      },
+      "allocation_review_base": "4be81761edfad823fc21cbe961da52391cb3cb4b"
     }
   ]
 }
