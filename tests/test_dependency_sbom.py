@@ -21,3 +21,11 @@ class DependencySbomTests(unittest.TestCase):
         with patch.object(md, "distributions", return_value=[Distribution("A_B", "1"), Distribution("a-b", "2")]):
             with self.assertRaises(ValueError):
                 export()
+
+    def test_required_and_conditional_dependencies(self):
+        rows = [Distribution("parent", "1", ("child>=1", "extra; extra == 'demo'")), Distribution("child", "1")]
+        with patch.object(md, "distributions", return_value=rows):
+            result = export()
+        edges = {row["ref"]: row["dependsOn"] for row in result["dependencies"]}
+        self.assertEqual(edges["pkg:pypi/parent@1"], ["pkg:pypi/child@1"])
+        self.assertTrue(any("extra;" in prop["value"] for prop in result["metadata"]["properties"]))
