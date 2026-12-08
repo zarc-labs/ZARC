@@ -3741,6 +3741,477 @@
         "verification_strategy": "Test and Inspection"
       },
       "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-STD-002",
+      "requirement": "The technical committee shall apply organization-level voting, affiliation disclosure, recusals and a documented anti-capture rule.",
+      "acceptance_criteria": "Simulate one sponsor holding multiple seats and show that the voting and quorum rules prevent unilateral approval.",
+      "disposition": "PARTIAL",
+      "finding": "The proposed ballot rule validates declared seat, organization, voting group, affiliations and recusal, collapses multiple seats in one group to at most one vote, rejects shared affiliations split across groups, excludes recused groups, and holds conflicting ballots or insufficient quorum/majority. Tests show sponsor seat multiplication cannot approve, separate groups satisfy the proposed rule, and recusal cannot be bypassed by another seat. Charter adoption, independent roster/affiliation validation and authorized committee operation remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-STD-002",
+        "design": "docs/design/std-002-committee-ballot.md",
+        "source_paths": [
+          "tools/committee_ballot.py"
+        ],
+        "test_paths": [
+          "tests/test_committee_ballot.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate organization-level ballot, recusal and anti-capture rules; approved charter, verified roster, independence and actual committee operation remain open.",
+        "unit_test_ids": [
+          "tests.test_committee_ballot.CommitteeBallotTests.test_sponsor_multiple_seats_cannot_approve",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_independent_majority_and_quorum",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_conflicting_seats_hold",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_recusal_cannot_be_bypassed_by_second_seat",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_shared_affiliation_cannot_be_split",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_abstention_counts_only_for_quorum",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_missing_and_invalid_records",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_four_groups_require_three_affirmative"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/std-002-committee-ballot.md": "ced5cd29db8c707fa6fba352554712bdb18b476d",
+        "tools/committee_ballot.py": "47151973b532d8a199523faa8bc1d942c0c07d66",
+        "tests/test_committee_ballot.py": "62a3c6d08807b901338fb3e2651c4672973b43ca",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Independent review and test when the acceptance criterion specifies a fixture"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-GOV-001",
+      "requirement": "ZARC shall publish and operate neutral multi-vendor governance covering contribution, conflict of interest, technical decision rights, security response and succession.",
+      "acceptance_criteria": "A published charter is active; maintainers from more than one organization participate; decisions are logged; a conflict-of-interest declaration exists for each decision-maker.",
+      "disposition": "PARTIAL",
+      "finding": "The linked ballot evaluator contributes neutral group-vote counting and disclosed affiliation/recusal checks; tests cover multi-organization fixture, sponsor seat multiplication and conflicting votes. The design explicitly identifies the voting thresholds as a proposal. It does not publish or operate a charter, establish actual multi-vendor maintainers, record authoritative decision logs, contribution rules, security response or succession; those programme-level obligations remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-GOV-001",
+        "design": "docs/design/std-002-committee-ballot.md",
+        "source_paths": [
+          "tools/committee_ballot.py"
+        ],
+        "test_paths": [
+          "tests/test_committee_ballot.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate neutral voting mechanics for organizational groups, conflicts and recusal. Actual multi-vendor governance, published charter, security response, succession and authenticated decisions remain open.",
+        "unit_test_ids": [
+          "tests.test_committee_ballot.CommitteeBallotTests.test_sponsor_multiple_seats_cannot_approve",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_independent_majority_and_quorum",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_recusal_cannot_be_bypassed_by_second_seat",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_shared_affiliation_cannot_be_split"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/std-002-committee-ballot.md": "ced5cd29db8c707fa6fba352554712bdb18b476d",
+        "tools/committee_ballot.py": "47151973b532d8a199523faa8bc1d942c0c07d66",
+        "tests/test_committee_ballot.py": "62a3c6d08807b901338fb3e2651c4672973b43ca",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-GOV-001.1",
+      "requirement": "The specification project shall publish a charter defining scope, decision authority, membership access, quorum, voting rules and funding disclosures.",
+      "acceptance_criteria": "A public charter and worked ballot show how another organization can participate and how a conflicted vote is handled.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: the candidate ballot tool and design define proposed quorum, voting rules and group recusal; tests show independent group participation and exclusion of a conflicted group. No approved public charter with scope, decision authority, membership access or funding disclosures is supplied by the linked artifacts, nor an actual participation decision. Clause-specific governance review remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-GOV-001.1",
+        "design": "docs/design/std-002-committee-ballot.md",
+        "source_paths": [
+          "tools/committee_ballot.py"
+        ],
+        "test_paths": [
+          "tests/test_committee_ballot.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Direct partial clause contribution: candidate worked ballot evaluates organization-level votes, quorum, conflicts and recusal and refuses sponsor seat multiplication. Public adopted charter, membership access, funding disclosures and an actual independent organization participation decision remain open.",
+        "unit_test_ids": [
+          "tests.test_committee_ballot.CommitteeBallotTests.test_sponsor_multiple_seats_cannot_approve",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_independent_majority_and_quorum",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_recusal_cannot_be_bypassed_by_second_seat",
+          "tests.test_committee_ballot.CommitteeBallotTests.test_shared_affiliation_cannot_be_split"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/std-002-committee-ballot.md": "ced5cd29db8c707fa6fba352554712bdb18b476d",
+        "tools/committee_ballot.py": "47151973b532d8a199523faa8bc1d942c0c07d66",
+        "tests/test_committee_ballot.py": "62a3c6d08807b901338fb3e2651c4672973b43ca",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-GOV-001",
+        "scope": "D",
+        "gate": "",
+        "component": "CMP-028",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0016"
+        ],
+        "verification_strategy": "Review"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-013",
+      "requirement": "ZARC shall meet link and electrical configuration requirements for selected standard/automotive Ethernet PHYs, including allocated multi-gigabit variants.",
+      "acceptance_criteria": "Physical link, throughput and recovery evidence against approved configuration.",
+      "disposition": "PARTIAL",
+      "finding": "Read-only Link model admits selected declared PHY types and configured rates from 100 Mbps to 10 Gbps, requires carrier/full duplex/rate match, withdraws availability on mismatch and requires explicit approved recovery before increasing generation. Test exercises one 1000BASE-T1 logical observation/loss/recovery sequence and wrong rate. No actual electrical PHY configuration, hardware driver, measured link throughput, independent peer or allocated multigigabit fixture is demonstrated; physical acceptance remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-013",
+        "design": "simulation/vehicle/ethernet-link.md",
+        "source_paths": [
+          "src/engineering/simulation/ethernet_link.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_ethernet_link.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected Ethernet PHY observation state and explicit recovery; actual hardware driver and independent peer remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_ethernet_link.EthernetTests.test_loss_and_explicit_recovery"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/ethernet-link.md": "cdb67c76a3db802d9e5e3c9953d1ac27279548f9",
+        "src/engineering/simulation/ethernet_link.py": "8efea0a2f8d7e84e4efb48cb0e39babe84b3b258",
+        "tests/simulation/test_ethernet_link.py": "c162494a59b46a5def418d9d1055b695ab2a0f49",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-011",
+        "interfaces": [
+          "INT-026"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-TEC-002",
+      "requirement": "ZARC shall justify each capability it intends to own against maintained native, upstream and external alternatives before authorizing an independent implementation. The alternatives register shall record version, license, maintainership, equivalent workflow, limitations and the evidence supporting adoption or rejection. An unresolved comparison blocks the affected ownership decision.",
+      "acceptance_criteria": "Review one real alternative per evaluated work package or substantiate absence. An independent reviewer can reproduce the comparison, identify an accountable owner and explain the adoption, adaptation or replacement decision.",
+      "disposition": "PARTIAL",
+      "finding": "The portfolio change evaluator requires explicit reuse/defer/develop alternatives and decision metadata tied to a proposal and holds absent/stale reviews; tests exercise those decisions, changed proposal and missing triggers. It does not inventory actual maintained native/upstream/external alternatives per capability, enforce version/license/maintainership or equivalent-workflow fields, reproduce comparisons, or provide authorized ownership decisions. Those full acceptance criteria remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-TEC-002",
+        "design": "docs/design/technology-change-review.md",
+        "source_paths": [
+          "tools/technology_change_review.py"
+        ],
+        "test_paths": [
+          "tests/test_technology_change_review.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Partial governance mechanism: proposal review requires reuse, defer and develop alternatives, reviewer, rationale, impact and evidence identity and holds missing or outdated decisions. Real maintained alternative comparisons with versions, licenses, maintainership and equivalent tasks for each work package, and authorized independent disposition remain open.",
+        "unit_test_ids": [
+          "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/technology-change-review.md": "0baad1243e8ceb6848a146e51e971aca4217aa1e",
+        "tools/technology_change_review.py": "cde62993cf6b7c9179857f9b198333a7ebd6d568",
+        "tests/test_technology_change_review.py": "25a8cf99f570895d7c266496c1edb47cf611c22f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "D",
+        "gate": "D",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-TEC-002.1",
+      "requirement": "The project shall review overlap with maintained standards and open projects before accepting a new normative capability.",
+      "acceptance_criteria": "Each proposal names alternatives, an equivalent task, identified gap, owner and adopt, profile, extend or defer disposition.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: STANDARD_CHANGE is a validated trigger with source date/digest and proposal-bound impact/alternatives/review; fixtures cover triggers, missing review and changed proposal. The existing reuse/defer/develop alternatives do not distinguish required adopt/profile/extend/defer outcomes and do not require an equivalent task, identified overlap/gap or accountable capability owner. Actual standards/open-project review remains open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-TEC-002.1",
+        "design": "docs/design/technology-change-review.md",
+        "source_paths": [
+          "tools/technology_change_review.py"
+        ],
+        "test_paths": [
+          "tests/test_technology_change_review.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Direct partial clause contribution: STANDARD_CHANGE proposals require alternative dispositions, source date/digest, impact and reviewer; missing review or changed proposal holds. Explicit capability-level standards/project overlap, equivalent task, gap and accountable ownership plus adopt/profile/extend/defer decision remain open.",
+        "unit_test_ids": [
+          "tests.test_technology_change_review.TechnologyChangeTests.test_all_triggers_and_decisions",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_missing_review_and_missing_trigger",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_changed_proposal_invalidates_reviews",
+          "tests.test_technology_change_review.TechnologyChangeTests.test_review_predates_source"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/technology-change-review.md": "0baad1243e8ceb6848a146e51e971aca4217aa1e",
+        "tools/technology_change_review.py": "cde62993cf6b7c9179857f9b198333a7ebd6d568",
+        "tests/test_technology_change_review.py": "25a8cf99f570895d7c266496c1edb47cf611c22f",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-TEC-002",
+        "scope": "D",
+        "gate": "",
+        "component": "-",
+        "interfaces": [],
+        "adrs": [
+          "ADR-0001"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-SUP-003",
+      "requirement": "ZARC shall publish maintenance ownership, support duration, patch/response policy, API deprecation, dependency end-of-life and migration routes for platform releases.",
+      "acceptance_criteria": "Publish support dates, supported configurations, owners, response/backport policy, dependency EOL, migration route, archived build inputs and funding assumptions. Independently rebuild an admitted historical release and exercise a supported transition under ZARC-ADOPT-038; longer commitments require agreement.",
+      "disposition": "PARTIAL",
+      "finding": "The dependency transition evaluator contributes scoped direct/transitive EOL impact, configuration maintenance, owner, due date, alternative feasibility reference and migration/reverification plan. Tests cover synthetic support ending, unresolved responsibility and missing/overdue transition plans. It does not publish release-specific support durations, patch/backport policy, archived build inputs or funding assumptions, nor execute an independent historical rebuild or transition. Full support-policy publication and acceptance remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-SUP-003",
+        "design": "docs/design/dependency-transition.md",
+        "source_paths": [
+          "src/engineering/platform/dependency_transition.py"
+        ],
+        "test_paths": [
+          "tests/platform/test_dependency_transition.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Partial dependency discontinuation review maps directly and transitively affected configurations to proposed transition plans and holds missing or unavailable alternatives. Published support dates, owners, backports, archived builds, funding and independent historical rebuild remain open.",
+        "unit_test_ids": [
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_direct_and_transitive_impact",
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_missing_and_incomplete_plan",
+          "tests.platform.test_dependency_transition.DependencyTransitionTests.test_unavailable_alternative_and_unexpected_plan"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/dependency-transition.md": "1ec7668ae6b8bed9b2837a977abb25a7bcdf2e67",
+        "src/engineering/platform/dependency_transition.py": "bc9441ec190d7d79b42fb31ddd9281f2f2fd9f2f",
+        "tests/platform/test_dependency_transition.py": "20d1036a88c6ddf8cdae5b47fa3d865a01725278",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G5",
+        "component": "CMP-029",
+        "interfaces": [
+          "INT-024"
+        ],
+        "adrs": [
+          "ADR-0017"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-SUP-017",
+      "requirement": "Each customer integration package shall allocate customer-specific requirements, quality obligations and acceptance evidence to controlled product records without forking the requirements register; verification follows the allocated acceptance criteria.",
+      "acceptance_criteria": "Two representative partner packages map clauses to the requirements register or product allocations, owners, acceptance and confidentiality. Assess IATF customer-specific requirements, APQP/PPAP or VDA 2, FMEA, 8D and field change processes where contracted; missing inputs open. No platform certification claim.",
+      "disposition": "PARTIAL",
+      "finding": "The linked supplier contract verifier checks distinct policy-pinned supplier/customer signatures over contract, IP schedule and build policy, then binds a signed customer decision to exact binary, build log, IP review and test report digests. Tests use synthetic signatures and capture bytes, check mismatch and wrong signer, and leave product acceptance NOT RUN. The linked design describes customer packaging rather than complete contract quality allocation. Two representative partner packages, clause-to-product mapping, owners and contracted IATF/APQP/PPAP/VDA/FMEA/8D/field-change evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-SUP-017",
+        "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
+        "source_paths": [
+          "src/engineering/local_exchange/supplier_contract.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_supplier_contract.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Synthetic mutually signed contract and customer build decision checks bind scope, IP schedule, build policy and evidence bytes. Actual customer-specific allocation, quality obligations, contracted process review and independent partner acceptance remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_contract_and_build_decision",
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_scope_and_artifact_rejection",
+          "tests.local_exchange.test_supplier_contract.ContractTests.test_reject_wrong_signer"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md": "d45acfd8741ee7ffc2572927b2710ce4baaf812e",
+        "src/engineering/local_exchange/supplier_contract.py": "10be30a5fdd2b4fb607b74808df761896020c9a4",
+        "tests/local_exchange/test_supplier_contract.py": "9b97a902b4cf57b59a4cb893a59db80744a81c43",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "PORT",
+        "gate": "G5",
+        "component": "CMP-029",
+        "interfaces": [
+          "INT-024"
+        ],
+        "adrs": [
+          "ADR-0017"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-027",
+      "requirement": "ZARC shall provide configuration and update evidence supporting applicable regulated vehicle obligations, including selected UN R155/R156 and ISO 24089.",
+      "acceptance_criteria": "Responsible vehicle program reviews compliance evidence mapping; no platform type approval claimed.",
+      "disposition": "PARTIAL",
+      "finding": "The update qualification verifier validates six distinct signed scoped evidence roles against externally pinned policy/challenge, target/configuration, custody, storage, installed identity, health/recovery capture and review. Tests exercise synthetic complete and failed/unavailable health, wrong scope/challenge, missing durable boundary and tampered capture. The function does not interpret opaque capture content or establish actual custody or regulatory compliance, and grants no activation authority; actual UN R155/R156 and ISO 24089 applicability mapping and responsible vehicle-program review remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-027",
+        "design": "docs/design/engineering-services/update-qualification-evidence.md",
+        "source_paths": [
+          "src/engineering/services/update_qualification.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_update_qualification.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Candidate update evidence validates signed scoped installed identity, storage, health and recovery inputs, refuses mismatched/replayed evidence and grants no physical activation authority. Applicable regulatory allocation, actual product campaign, qualified reviewer and vehicle approval remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_failed_or_unavailable_health_is_not_accepted",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/update-qualification-evidence.md": "eaab97f92238261ad3374b7513e63b7f6f3e4186",
+        "src/engineering/services/update_qualification.py": "0a2e9dd5f21dcf038ccf33d2c7aba94bbe8f17a8",
+        "tests/engineering_services/test_update_qualification.py": "99db964747d1a6627a42af00522945618f093763",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G4",
+        "component": "CMP-016",
+        "interfaces": [
+          "INT-012"
+        ],
+        "adrs": [
+          "ADR-0011"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-027.1",
+      "requirement": "A selected update profile shall bind the installed configuration, campaign classification, release evidence, authorization and recovery result.",
+      "acceptance_criteria": "A benign fixture distinguishes missing required authorization, installed but unaccepted state, accepted update and controlled recovery.",
+      "disposition": "PARTIAL",
+      "finding": "Separate clause review: the signed qualification verifier binds installed digest/configuration and scoped custody/storage/health/recovery evidence, requires exact boundary dispositions and distinguishes HEALTH_ACCEPTED, HEALTH_PENDING, HEALTH_FAILED and HEALTH_UNAVAILABLE based on signed input. Tests use synthetic evidence, refuse missing boundary, wrong recovered digest and unbound review; recovery authorization is an opaque captured digest, not a validated authorization decision. Campaign classification, missing actual authorization fixture, authorized release records and physical recovery remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-027.1",
+        "design": "docs/design/engineering-services/update-qualification-evidence.md",
+        "source_paths": [
+          "src/engineering/services/update_qualification.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_update_qualification.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Direct partial clause contribution: candidate signed installed identity, scoped custody/storage/health/recovery evidence and approved/pending/failed health records. Actual campaign classification, production authorization, physical recovery and regulated vehicle review remain open.",
+        "unit_test_ids": [
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_scoped_signed_bundle_is_not_activation_authority",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_failed_or_unavailable_health_is_not_accepted",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_stale_replayed_or_wrong_scope",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_missing_boundary_wrong_identity_and_storage",
+          "tests.engineering_services.test_update_qualification.UpdateQualificationTests.test_refuses_capture_tampering_and_unbound_review"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/update-qualification-evidence.md": "eaab97f92238261ad3374b7513e63b7f6f3e4186",
+        "src/engineering/services/update_qualification.py": "0a2e9dd5f21dcf038ccf33d2c7aba94bbe8f17a8",
+        "tests/engineering_services/test_update_qualification.py": "99db964747d1a6627a42af00522945618f093763",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-ADOPT-027",
+        "scope": "P",
+        "gate": "",
+        "component": "CMP-016",
+        "interfaces": [
+          "INT-012"
+        ],
+        "adrs": [
+          "ADR-0011"
+        ],
+        "verification_strategy": "Analysis and Test"
+      },
+      "allocation_review_base": "23b2fe7917b7c6576403555690cdfe85f34b5fac"
     }
   ]
 }
