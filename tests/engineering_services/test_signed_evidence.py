@@ -49,3 +49,23 @@ class SignatureTests(unittest.TestCase):
                          {"maintenance_authorized":False}):
             with self.assertRaises(ValueError):admit(initial,data,sig,self.pem,self.anchor,artifact,**{**kwargs,**override})
         with self.assertRaises(ValueError):admit(initial,data,sig,self.pem,self.anchor,artifact+b"x",**kwargs)
+
+    def test_signed_metadata_rejects_ambiguous_json(self):
+        artifact = b"candidate bench bytes"
+        metadata = {"schema": "zarc.signed-update/1", "target": "bench",
+                    "configuration_sha256": "a"*64,
+                    "artifact_sha256": sha256_bytes(artifact), "counter": 2}
+        data = canonical_bytes(metadata)
+        initial = State("b"*64, 1)
+        kwargs = {"expected_target": "bench", "expected_configuration": "a"*64,
+                  "compatible": True, "maintenance_authorized": True}
+        variants = (
+            (data[:-1] + b',"counter":2}', "duplicate JSON key"),
+            (data.replace(b'"counter":2', b'"counter":NaN'), "nonfinite JSON value"),
+        )
+        for payload, reason in variants:
+            with self.subTest(reason=reason):
+                signature = sign_development(payload, self.key)
+                with self.assertRaisesRegex(ValueError, reason):
+                    admit(initial, payload, signature, self.pem, self.anchor,
+                          artifact, **kwargs)
