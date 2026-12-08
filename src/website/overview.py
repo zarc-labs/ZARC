@@ -9,10 +9,9 @@ R35_FILES = ("gt-r-r35.glb", "gt-r-r35.webp")
 
 
 def r35_assets():
-    for directory in ("assets", "local-assets"):
-        folder = ROOT / "website" / directory / "r35"
-        if all((folder / name).is_file() for name in R35_FILES):
-            return folder
+    # Do not publish supplied third-party model or derived poster until the
+    # rights disposition in issue #372 is independently approved. The generic
+    # procedural vehicle remains available without those assets.
     return None
 
 
