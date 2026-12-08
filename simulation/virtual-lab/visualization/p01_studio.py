@@ -42,7 +42,7 @@ def snapshot(directory, guest, verdict=None):
                    "fail":"ZARC-P01-HPC FAIL" in h,"grants":grants},
             "acceptance_report":verdict if isinstance(verdict,dict) else None}
 def serve(directory, guest, port):
-    page=Path(__file__).with_name("p01_studio.html").read_bytes()
+    page=Path(__file__).with_name("p01-studio.html").read_bytes()
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path=="/": data=page; kind="text/html; charset=utf-8"

@@ -46,7 +46,7 @@ def verify_manifest(root, directory, expected, commit):
     if bounded(folder/"source-commit.txt",128).strip()!=commit:
         raise ValueError(f"{directory}: wrong source revision")
     actual={}
-    for line in bounded(folder/"artifacts.sha256",65536).splitlines():
+    for line in bounded(folder/"images.sha256",65536).splitlines():
         m=re.fullmatch(r"([0-9a-f]{64}) [ *](.+)",line)
         if not m or m[2] not in expected or m[2] in actual:
             raise ValueError(f"{directory}: malformed, unexpected or duplicate artifact")
@@ -89,9 +89,9 @@ def assess(root, commit):
         hashes.update(verify_manifest(root,d,expected,commit))
     tests={d:verify_robot(root/"build"/d,expected) for d,expected in EXPECTED.items()}
     renode=root/"simulation/renode"; hpc=root/"build/p01-hpc-evidence"
-    oracle(renode/"verify-p01-hpc.py")(bounded(hpc/"hpc-uart.log",16*1024*1024))
+    oracle(renode/"verify_p01_hpc.py")(bounded(hpc/"hpc-uart.log",16*1024*1024))
     trace=root/"build/p01-plant-evidence/hpc/grants.jsonl"
-    oracle(renode/"verify-p01-plant.py")(bounded(trace,65536),bounded(hpc/"plant-hpc-uart.log",16*1024*1024))
+    oracle(renode/"verify_p01_plant.py")(bounded(trace,65536),bounded(hpc/"plant-hpc-uart.log",16*1024*1024))
     return {"schema":"zarc.p01-selected-evidence/1","commit":commit,
             "selected_verdict":"PASS_SCOPED","full_virtual_acceptance":"BLOCKED",
             "physical_acceptance":"NOT RUN","product_acceptance":"NOT RUN",

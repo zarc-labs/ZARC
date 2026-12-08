@@ -118,7 +118,7 @@ jobs:
           west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/applications/p01" -d "$GITHUB_WORKSPACE/build/p01" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           cd "$GITHUB_WORKSPACE"
           git rev-parse HEAD > build/p01-evidence/source-commit.txt
-          sha256sum build/p01/zephyr/zephyr.elf build/p01/zephyr/zephyr.hex build/p01/zephyr/zephyr.bin > build/p01-evidence/artifacts.sha256
+          sha256sum build/p01/zephyr/zephyr.elf build/p01/zephyr/zephyr.hex build/p01/zephyr/zephyr.bin > build/p01-evidence/images.sha256
           cp build/p01/zephyr/.config build/p01-evidence/zephyr.config
           cp build/p01/zephyr/zephyr.dts build/p01-evidence/
           cp build/p01/compile_commands.json build/p01-evidence/
@@ -131,9 +131,9 @@ jobs:
       - name: Execute unchanged P01 ELF on Renode
         run: |
           set -euxo pipefail
-          sha256sum -c build/p01-evidence/artifacts.sha256
+          sha256sum -c build/p01-evidence/images.sha256
           renode-test --results-dir build/p01-results simulation/renode/p01-runtime.robot 2>&1 | tee build/p01-evidence/console.log
-          sha256sum -c build/p01-evidence/artifacts.sha256
+          sha256sum -c build/p01-evidence/images.sha256
       - name: Retain P01 build and execution evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -157,9 +157,9 @@ jobs:
       - name: Execute connected native two and four ECU scenarios
         run: |
           set -euxo pipefail
-          sha256sum -c build/p01-network-evidence/artifacts.sha256
+          sha256sum -c build/p01-network-evidence/images.sha256
           renode-test --results-dir build/p01-network-results --include embedded simulation/renode/p01-network.robot 2>&1 | tee build/p01-network-evidence/console.log
-          sha256sum -c build/p01-network-evidence/artifacts.sha256
+          sha256sum -c build/p01-network-evidence/images.sha256
       - name: Retain P01 network artifacts and evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -13,7 +13,7 @@ class GateTests(unittest.TestCase):
             h=hashlib.sha256(data.read_bytes()).hexdigest()
             commit="a"*40
             (folder/"source-commit.txt").write_text(commit)
-            manifest=folder/"artifacts.sha256"
+            manifest=folder/"images.sha256"
             manifest.write_text(f"{h}  build/image\n")
             self.assertEqual(verify_manifest(root,"evidence",{"build/image"},commit),{"build/image":h})
             with self.assertRaises(ValueError): verify_manifest(root,"evidence",{"build/image"},"b"*40)

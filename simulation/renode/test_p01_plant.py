@@ -2,7 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from P01Plant import P01Plant,model
+from p01_plant import P01Plant,model
 
 class ModelTests(unittest.TestCase):
     def test_feedback_and_bounds(self):

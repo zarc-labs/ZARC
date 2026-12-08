@@ -6,8 +6,8 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 e=build/p01-hpc-evidence
 mkdir -p "$e"
-sha256sum -c build/p01-network-evidence/artifacts.sha256
-sha256sum -c "$e/artifacts.sha256"
+sha256sum -c build/p01-network-evidence/images.sha256
+sha256sum -c "$e/images.sha256"
 test "$(cat build/p01-network-evidence/source-commit.txt)" = "$(git rev-parse HEAD)"
 test "$(cat "$e/source-commit.txt")" = "$(git rev-parse HEAD)"
 bridge="zpbr$$"; ren="zpren$$"; qtap="zpq$$"
@@ -49,9 +49,9 @@ kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
 qpid=""
-python3 simulation/renode/verify-p01-hpc.py "$e/hpc-uart.log"
-sha256sum -c build/p01-network-evidence/artifacts.sha256
-sha256sum -c "$e/artifacts.sha256"
+python3 simulation/renode/verify_p01_hpc.py "$e/hpc-uart.log"
+sha256sum -c build/p01-network-evidence/images.sha256
+sha256sum -c "$e/images.sha256"
 sha256sum "$e/hpc-uart.log" "$e/renode-console.log" > "$e/capture.sha256"
 # Start a fresh guest for the separate plant scenario: sequence identities
 # are not transferable across simulator restarts.
@@ -76,8 +76,8 @@ kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
 qpid=""
-python3 simulation/renode/verify-p01-plant.py build/p01-plant-evidence/hpc/grants.jsonl "$e/plant-hpc-uart.log"
-sha256sum -c build/p01-network-evidence/artifacts.sha256
-sha256sum -c "$e/artifacts.sha256"
+python3 simulation/renode/verify_p01_plant.py build/p01-plant-evidence/hpc/grants.jsonl "$e/plant-hpc-uart.log"
+sha256sum -c build/p01-network-evidence/images.sha256
+sha256sum -c "$e/images.sha256"
 sha256sum "$e/plant-hpc-uart.log" "$e/plant-console.log" build/p01-plant-evidence/hpc/grants.jsonl > "$e/plant-capture.sha256"
 printf 'PASS: selected five-node virtual telemetry integration; physical acceptance NOT RUN\n' > "$e/scope.txt"

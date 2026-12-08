@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 *** Settings ***
 Library    OperatingSystem
-Library    P01Plant.py
+Library    p01_plant.py
 *** Variables ***
 ${ROOT}    ${CURDIR}/../..
 ${TAP}    none

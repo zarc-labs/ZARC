@@ -15,7 +15,7 @@ aarch64-linux-gnu-gcc -static -std=c11 -O2 -Wall -Wextra -Werror \
 make -C "$src" O="$out/buildroot" qemu_aarch64_virt_defconfig
 make -C "$src" O="$out/buildroot" BR2_ROOTFS_OVERLAY="$out/overlay" -j2
 cd "$root"
-sha256sum build/p01-hpc/overlay/p01-hpc build/p01-hpc/buildroot/images/Image build/p01-hpc/buildroot/images/rootfs.ext4 > build/p01-hpc-evidence/artifacts.sha256
+sha256sum build/p01-hpc/overlay/p01-hpc build/p01-hpc/buildroot/images/Image build/p01-hpc/buildroot/images/rootfs.ext4 > build/p01-hpc-evidence/images.sha256
 git rev-parse HEAD > build/p01-hpc-evidence/source-commit.txt
 git -C "$src" rev-parse HEAD > build/p01-hpc-evidence/buildroot-commit.txt
 aarch64-linux-gnu-gcc --version > build/p01-hpc-evidence/compiler-version.txt

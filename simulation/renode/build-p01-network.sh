@@ -19,4 +19,4 @@ cd "$root"
 git rev-parse HEAD > build/p01-network-evidence/source-commit.txt
 for role in "${roles[@]}"; do
   sha256sum build/p01-network/"$role"/zephyr/zephyr.{elf,bin,hex}
-done > build/p01-network-evidence/artifacts.sha256
+done > build/p01-network-evidence/images.sha256

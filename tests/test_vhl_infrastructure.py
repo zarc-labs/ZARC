@@ -23,9 +23,9 @@ class BinaryIdentityTests(unittest.TestCase):
                  "--manifest", str(manifest), "--out", str(report)],
                 capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 1)
-            evidence = json.loads(report.read_text(encoding="utf-8"))
-            self.assertEqual(evidence["artifacts_checked"], 0)
-            self.assertFalse(evidence["all_pass"])
+            report_data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(report_data["artifacts_checked"], 0)
+            self.assertFalse(report_data["all_pass"])
 
     def test_matching_hashes_pass(self):
         passed, message = verify_identity("abc123", "abc123", "abc123")

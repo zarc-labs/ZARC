@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-spec=importlib.util.spec_from_file_location("oracle",Path(__file__).with_name("verify-p01-plant.py"))
+spec=importlib.util.spec_from_file_location("oracle",Path(__file__).with_name("verify_p01_plant.py"))
 oracle=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracle)
 
