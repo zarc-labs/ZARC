@@ -32,6 +32,7 @@ jobs:
         with:
           python-version: "3.12.8"
       - name: Record portable host and run scoped engineering checks
+        shell: bash
         run: |
           python -c "import pathlib,platform,sys,json; p=pathlib.Path('build/portable-host'); p.mkdir(parents=True,exist_ok=True); (p/'environment.json').write_text(json.dumps({'os':platform.platform(),'machine':platform.machine(),'python':sys.version,'scope':'candidate portable host; native qualification not run'}),encoding='utf-8')"
           git rev-parse HEAD > build/portable-host/commit.txt
