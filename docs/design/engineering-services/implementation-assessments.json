@@ -6,9 +6,9 @@
       "requirement": "Under product policy, each selected diagnostic event manager shall represent configured event-to-diagnostic-code mappings, event status, qualification and debounce, occurrence counters, aging and allocated freeze-frame data.",
       "acceptance_criteria": "Golden event sequences verify code mapping, threshold transitions, aging, counter saturation, freeze-frame association and reset retention; unavailable persistence or unmapped codes are reported according to the configured policy. Diagnostic protocol exposure is separately verified under ZARC-ADOPT-017.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic host event manager covers configured fixture codes, debounce, aging, saturated failure counter, freeze-frame capture, volatile reset and explicitly digest-pinned history restore. Full occurrence-counter saturation, admitted product policy, durable persistence and complete qualification remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Source inspection confirms configured fixture code validation, debounce, aging, freeze-frame association and saturated failure and episode occurrence counters. New host history save/load uses bounded digest-pinned JSON and atomic replacement; inspected tests cover occurrence saturation, restart, corrupt or oversized history and failed replacement. Existing mapped selectors do not cover every added regression. Actual admitted product policy, physical ECU persistence/power-loss durability and complete qualification remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-015",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -30,8 +30,8 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
-        "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
+        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -54,9 +54,9 @@
       "requirement": "The selected diagnostic event manager shall enforce configured event enable and storage conditions without modifying underlying measured fault quality.",
       "acceptance_criteria": "Test enabled/disabled transitions and event qualification boundaries; disabled storage does not fabricate healthy status or erase independently required evidence.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic enable and storage controls preserve measured failure and retained history in the selected regression. Full transition matrix and independently required evidence retention across admitted configurations remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "The current sample path records measured FAILED independently of qualification and storage; disabled storage prevents recording or aging stored history, while disabled qualification sets status UNKNOWN. Existing enable/storage regression asserts retained history and unchanged failure quality. Full policy transition matrix and independently required evidence retention across admitted configurations remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-025",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -74,8 +74,8 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
-        "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
+        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -98,9 +98,9 @@
       "requirement": "The selected diagnostic function-availability policy shall determine availability of each allocated benign function from configured event states and approved inhibit conditions.",
       "acceptance_criteria": "Golden event combinations, stale event and unknown state produce specified availability; inhibited function cannot be represented as available, and independent functions are unaffected.",
       "disposition": "PARTIAL",
-      "finding": "Synthetic configured dependency policy distinguishes inhibited, available and stale or unknown state; an unrelated function remains available in the tested case. Approved product inhibit policies, complete golden combinations and integration with actual function enforcement remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded",
-      "reviewed_base": "4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077",
+      "finding": "Current EventManager requires CONFIRMED inhibition for mapped dependencies, allows optional PENDING/UNKNOWN inhibition, and returns AVAILABLE only when every dependency is PASSED; unrelated empty-dependency fixture stays available. Golden combination and policy/snapshot identity tests exercise stale, disabled and conflicting events. Actual approved inhibit policy and integrated function enforcement remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-SVC-026",
         "design": "docs/architecture/5.0.0/06-software-design.md",
@@ -111,15 +111,17 @@
           "tests/simulation/test_diagnostic_events.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Synthetic configured dependency policy distinguishes inhibited, available and stale or unknown state; an unrelated function remains available in the tested case. Approved product inhibit policies, complete golden combinations and integration with actual function enforcement remain open.",
+        "scope": "Synthetic configured per-event inhibit states with confirmed-fault inhibition mandatory, optional pending/unknown inhibition, fail-closed unresolved availability, independent functions and snapshot policy binding. Approved product policies, actual function enforcement and independent acceptance remain open.",
         "unit_test_ids": [
-          "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_availability_stale_unknown_and_reset"
+          "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_availability_stale_unknown_and_reset",
+          "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_configured_inhibit_conditions_golden_combinations",
+          "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_inhibit_policy_validation_and_snapshot_binding"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6",
-        "src/engineering/simulation/diagnostic_events.py": "f4fdb19db6129366a721036f9f44b94328773edc",
-        "tests/simulation/test_diagnostic_events.py": "99f5029755dac8a7a955722a6b3e558344cb86b1"
+        "src/engineering/simulation/diagnostic_events.py": "175275f13e7265d86921b501a0c84d3cde69c893",
+        "tests/simulation/test_diagnostic_events.py": "c41c18f9b41d60364cf4e553589f3d16b8e4e112"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -198,9 +200,9 @@
       "requirement": "ZARC shall disclose admitted interoperability functionality by selected protocol profile and independently verified capability rather than a blanket standard-support claim.",
       "acceptance_criteria": "For the selected engineering contract, compare the pinned native reference peer and the independent external peer over their documented common subset. Publish per-peer supported, untested and incompatible behavior. Two test fixtures maintained by one implementation may support a test plan but cannot establish independent implementation.",
       "disposition": "PARTIAL",
-      "finding": "Local versioned fixture reports distinguish data semantics, unsupported fields and untested peer dimensions. No pinned native-versus-independent external peer comparison or protocol conformance established.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Current local FixtureAdapter preserves version/configuration binding, data mapping, quality and explicit loss, and reports separate compatibility dimensions. Supplied dimension records are digest-bound but not independently authenticated; matrix generation similarly retains missing cells. Tests inspect local contract and unsupported observations, not native-versus-independent external peer behavior. No independently verified protocol profile or blanket standard support is established.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-034",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -220,8 +222,8 @@
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
-        "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
-        "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
+        "src/engineering/platform/interoperability.py": "900ba9480ccd42f87d2adeb9e006916fe61c431c",
+        "tests/platform/test_interoperability.py": "362aad08c8f3d361f9755385c168d9d5019d4f6b"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -244,9 +246,9 @@
       "requirement": "ZARC shall report separate applicability and verdicts for data semantics, tooling, source, binary and target behaviour for each claimed compatibility dimension. A single aggregate verdict shall not hide an incompatible dimension.",
       "acceptance_criteria": "Report correct, distinct verdicts for fixtures including compatible data with an incompatible runtime, unsupported fields and an unverified target. The report identifies the dimension, configuration, evidence identifier and verdict; no aggregate PASS is allowed where a dimension is FAIL, BLOCKED or NOT RUN.",
       "disposition": "PARTIAL",
-      "finding": "Local fixture preserves separate compatibility dimensions and prevents aggregate PASS when other dimensions are untested or fields are unavailable. Mixed incompatible runtime cases, per-dimension evidence identifiers and approved applicability remain open.",
-      "review_method": "AI-assisted source and test inspection; owner-authorized development; independent review not recorded; original source review 4cef49d9dbbbe5ed7d36c8c8f1f35ae85933e077; narrow design correction diff re-reviewed at 75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743 with source and test file identities unchanged",
-      "reviewed_base": "75932a0b5154d1e1d1a3c25ae3f9e7ee8f6f4743",
+      "finding": "Current dimension_verdicts reports five separate applicability/verdict/evidence/configuration records, preserves local data semantics against supplied overrides, and prioritizes FAIL, BLOCKED and NOT RUN over aggregate PASS. Tests explicitly combine compatible data with failed binary and untested target, missing fields, invalid applicability and mismatched digest. Selected version matrix helper also retains missing cells but its execution is not established by this inspection. Supplied evidence authenticity and approved applicability remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-R3-CO-05",
         "design": "docs/architecture/5.0.0/08-interfaces.md",
@@ -257,17 +259,20 @@
           "tests/platform/test_interoperability.py"
         ],
         "workflow": ".github/workflows/verify.yml",
-        "scope": "Local fixture preserves separate compatibility dimensions and prevents aggregate PASS when other dimensions are untested or fields are unavailable. Mixed incompatible runtime cases, per-dimension evidence identifiers and approved applicability remain open.",
+        "scope": "Local mapped observation and scoped, externally digest-pinned supplied evidence records report per-dimension applicability, configuration, evidence identity, origin and verdict. Failures, blocked and untested dimensions prevent aggregate PASS. Independent peer verification and product acceptance remain separate.",
         "unit_test_ids": [
           "tests.platform.test_interoperability.InteroperabilityTests.test_all_ecosystems_use_only_local_contract",
           "tests.platform.test_interoperability.InteroperabilityTests.test_unmapped_field_reports_loss",
-          "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit"
+          "tests.platform.test_interoperability.InteroperabilityTests.test_optional_missing_is_explicit",
+          "tests.platform.test_interoperability.InteroperabilityTests.test_compatible_data_incompatible_runtime_distinct_evidence",
+          "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_aggregate_and_applicability",
+          "tests.platform.test_interoperability.InteroperabilityTests.test_dimension_evidence_refuses_invalid_scope_identity_and_override"
         ]
       },
       "reviewed_files": {
         "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
-        "src/engineering/platform/interoperability.py": "226f8a466182b32c4028379a45a26ca410d2e9fa",
-        "tests/platform/test_interoperability.py": "3dd6e78090668aa5e56f8788aa7da45932ad4512"
+        "src/engineering/platform/interoperability.py": "900ba9480ccd42f87d2adeb9e006916fe61c431c",
+        "tests/platform/test_interoperability.py": "362aad08c8f3d361f9755385c168d9d5019d4f6b"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -2131,9 +2136,9 @@
       "requirement": "ZARC shall measure first-use, recurring and exit costs against a matched incumbent workflow over an agreed horizon, with separate totals by participating organization.",
       "acceptance_criteria": "Publish labor, setup, training, licenses, hardware, compute, support, maintenance, verification, rework and exit figures or reasoned exclusions for each participant.",
       "disposition": "PARTIAL",
-      "finding": "compare_matched requires paired inventory by workflow, party, trial and ten tasks, exact declared input/configuration/obligation/output digests, active and wait time, and four direct cost categories. It calculates labor rounded once and per-party totals. The test uses invented seconds and rates. No measured first-use, recurring or exit costs, approved horizon or independently authenticated measurements.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Reinspection of unchanged compare_matched and its tests confirms paired inventory by party/workflow/trial/ten tasks, declared scope pins, active and wait time, four direct cost categories and rounded labor totals. Updated benchmark plan adds work attribution accounting but does not change cost arithmetic or provide measured evidence. Actual first-use, recurring and exit costs, approved horizon and independent observations remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-R3-EC-01",
         "design": "docs/design/local-engineering/matched-benchmark-plan.md",
@@ -2150,7 +2155,7 @@
         "workflow": ".github/workflows/verify.yml"
       },
       "reviewed_files": {
-        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "docs/design/local-engineering/matched-benchmark-plan.md": "45429d90b73d0e6bd2623bdf7833f163b5042e74",
         "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
         "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
       },
@@ -2173,9 +2178,9 @@
       "requirement": "ZARC shall agree cost and resource limits with each participating organization before evaluation and record acceptance by the party bearing any cost transfer.",
       "acceptance_criteria": "Compare each participant's measured costs with the agreed limits. Report an unapproved transfer as unresolved even when system-wide costs fall.",
       "disposition": "PARTIAL",
-      "finding": "compare_matched requires per-party rates and budgets and flags increased cost or budget overrun as unresolved; cost_transfer_approval remains NOT RECORDED. The test injects recipient license cost and verifies unresolved disposition. Protocol authority explicitly CANDIDATE_NOT_APPROVED; actual party-approved budget and consent to a cost transfer are external.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Unchanged calculator requires per-party rates and budgets and records increased cost or budget overrun as unresolved; the recipient license-cost fixture exercises this and cost_transfer_approval remains NOT RECORDED. Updated benchmark plan preserves explicit party authorization and cost-transfer review. Actual party-approved limits and consent remain external.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-R3-EC-02",
         "design": "docs/design/local-engineering/matched-benchmark-plan.md",
@@ -2192,7 +2197,7 @@
         "workflow": ".github/workflows/verify.yml"
       },
       "reviewed_files": {
-        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "docs/design/local-engineering/matched-benchmark-plan.md": "45429d90b73d0e6bd2623bdf7833f163b5042e74",
         "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
         "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
       },
@@ -2215,9 +2220,9 @@
       "requirement": "Competitive benchmarks shall compare equivalent functionality, workload, operating conditions and assurance scope against legally accessible pinned baselines using a predefined protocol; selected cross-supplier workflow productivity is evaluated under ZARC-TEC-006.",
       "acceptance_criteria": "For software-only metrics use matched hardware, compiler and instrumentation or disclose justified differences. For system/BOM metrics compare equivalent allocated functionality on explicitly identified complete architectures, including migration and qualification costs. Publish scope, test inputs, uncertainty, failures and unavailable baseline data; no unsupported superiority claim. For the declared reference workload, use a pinned native Zephyr workflow to isolate the integration and repeat-verification effort attributable to ZARC. Separately compare the selected automotive workflow against a pinned, legally accessible AUTOSAR Classic reference at equivalent functionality, workload, and assurance scope. Record exact versions, configuration, participant roles, manual steps, effort, uncertainty, and unavailable or negative results. Where equivalence or lawful access cannot be established, leave that comparison open and identify the missing inputs. For a selected cross-supplier workflow, compare defect-isolation time, manual operations and repeat-verification effort using predefined benign defects and change cases; assess missed affected tests and false exclusions, report uncertainty and negative outcomes.",
       "disposition": "PARTIAL",
-      "finding": "The calculator enforces matching declared scope pins, complete paired inventory and evidence digest shape; the negative tests change scope pins, omit records and duplicate records. Declared equivalence is not independently verified. No actual pinned Zephyr/AUTOSAR baseline execution, lawful access, matched workload/instrumentation, uncertainty, missed-impact assessment, or comparative productivity result.",
-      "review_method": "AI-assisted exact-main requirement, source, design and test inspection; test execution not independently repeated for this review; no independent approval or acceptance",
-      "reviewed_base": "0e81364e073b069c1a4cc4fb777577a4754efc95",
+      "finding": "Unchanged matched calculator enforces declared scope pins and complete paired inventory; tests refuse changed scope pins, omissions and duplicates. Updated benchmark plan specifies independent equivalence, raw evidence, repeated trials, negative results and attribution without claiming actual measurements. Lawful pinned Zephyr/AUTOSAR comparisons, equivalent workload and assurance scope, uncertainty and independent productivity/impact evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, test and changed-design inspection; owner-authorized development; exact-revision execution and independent review not recorded",
+      "reviewed_base": "73ff514c03e1590d2449a8dddcc411dbf565546c",
       "candidate_link": {
         "requirement_id": "ZARC-VER-017",
         "design": "docs/design/local-engineering/matched-benchmark-plan.md",
@@ -2234,7 +2239,7 @@
         "workflow": ".github/workflows/verify.yml"
       },
       "reviewed_files": {
-        "docs/design/local-engineering/matched-benchmark-plan.md": "1a8a041e2a39873d5d89c1937fb79bc95ae3e7f8",
+        "docs/design/local-engineering/matched-benchmark-plan.md": "45429d90b73d0e6bd2623bdf7833f163b5042e74",
         "src/engineering/local_exchange/benchmark_compare.py": "5d954132866de57cfe19b0acd2faeb455b181dda",
         "tests/local_exchange/test_matched_benchmark.py": "77c993ed8de2f063021d403b62910a135f387968"
       },
