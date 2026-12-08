@@ -5309,6 +5309,502 @@
         "verification_strategy": "Test and Inspection"
       },
       "allocation_review_base": "bc5cfa3a3857b38753c1af9f411b2922394259c4"
+    },
+    {
+      "requirement_id": "ZARC-CON-004",
+      "requirement": "ZARC shall reject mandatory values that are unknown.",
+      "acceptance_criteria": "Invalid enum/required-field fixtures fail deterministically.",
+      "disposition": "PARTIAL",
+      "finding": "The closed seven-field table rejects unknown or missing fields, wrong exact types, version mismatch, zero boot epoch and quality outside 0–2. JSON/CBOR/Protobuf decoding validates then requires canonical re-encoding; the C peer enforces corresponding bounds. Test source checks invalid quality, extra fields, boolean/numeric mismatch and malformed wire. This is a read-only observation fixture, not the approved mandatory-value domain of all operations; selected production enums and runtime admission remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-004",
+        "design": "simulation/vehicle/typed-observation.md",
+        "source_paths": [
+          "src/engineering/simulation/typed_observation.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_typed_observation.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected typed observation schema bounds and generated JSON schema; full approved operation types, ranges and runtime admission remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_typed_observation.TypedObservationTests.test_bounds_and_types",
+          "tests.simulation.test_typed_observation.TypedObservationTests.test_bad_cbor_and_bindings",
+          "tests.simulation.test_typed_observation.TypedObservationTests.test_generated_json_schema"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/typed-observation.md": "57945aebf9f304f35ad96f973feee88039932cb1",
+        "src/engineering/simulation/typed_observation.py": "82bef676d035cadd35032ca37cfc6154067a5973",
+        "tests/simulation/test_typed_observation.py": "c2b15d5b812468045b50801df8279fd1d31cc351",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "simulation/typed-observation-native/README.md": "ca76ad2d132c05afdfb8ee93f7e12eafb7cea2ae",
+        "simulation/typed-observation-native/observation.c": "3f8f9c689caad1cc67735cd675d6f1977ce25f60",
+        "simulation/typed-observation-native/observation.h": "9ac052c3fed2646be1d09b7646676e0ec36dd401",
+        "simulation/typed-observation-native/peer.c": "fefcad387837661cfb2146cfd85c7ffdb18cc7d2",
+        "tests/simulation/test_observation_native.py": "da05a67552616409d069ea35ea2a85f81bb8357c"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-CON-009",
+      "requirement": "ZARC shall include quality, producer boot epoch and generation in observations independently of link-session identity.",
+      "acceptance_criteria": "Host stale and restarted producer/peer fixtures preserve boot/session distinction.",
+      "disposition": "PARTIAL",
+      "finding": "The selected schema carries quality, nonzero boot epoch and generation independently of transport session; receiver state tracks link-local session and boot epoch separately, withdraws values on link loss and rejects stale sessions/epochs. Native C peer now emits snapshot, event, gap and recovery frames plus a separate epoch-2 restart fixture. New test checks generation reset under session 5 and old-session/epoch refusal. Epoch and clock inputs are fixture-controlled; actual independently measured boot identity and selected producer integration remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-009",
+        "design": "simulation/vehicle/typed-observation.md",
+        "source_paths": [
+          "src/engineering/simulation/typed_observation.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_typed_observation.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected typed cross-binding observation semantics; actual producer restart, stale detection and link separation remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding",
+          "tests.simulation.test_typed_observation.TypedObservationTests.test_actual_protobuf_golden_and_cross_binding"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/typed-observation.md": "57945aebf9f304f35ad96f973feee88039932cb1",
+        "src/engineering/simulation/typed_observation.py": "82bef676d035cadd35032ca37cfc6154067a5973",
+        "tests/simulation/test_typed_observation.py": "c2b15d5b812468045b50801df8279fd1d31cc351",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "simulation/typed-observation-native/README.md": "ca76ad2d132c05afdfb8ee93f7e12eafb7cea2ae",
+        "simulation/typed-observation-native/observation.c": "3f8f9c689caad1cc67735cd675d6f1977ce25f60",
+        "simulation/typed-observation-native/observation.h": "9ac052c3fed2646be1d09b7646676e0ec36dd401",
+        "simulation/typed-observation-native/peer.c": "fefcad387837661cfb2146cfd85c7ffdb18cc7d2",
+        "tests/simulation/test_observation_native.py": "da05a67552616409d069ea35ea2a85f81bb8357c",
+        "src/engineering/simulation/observation_receiver.py": "230497751925ed7bbafe0dd9aac02b10ac9be42a",
+        "tests/simulation/test_observation_receiver.py": "a5cae8662efc7d0d9209a91a6f40e90d13ca2c5b",
+        "simulation/vehicle/observation-receiver.md": "1a3309f66940dd277d861841ee1d0b62948abb65"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-CON-011",
+      "requirement": "ZARC shall maintain semantic contract behavior across the UART companion link.",
+      "acceptance_criteria": "Golden fixtures pass approved UART target configuration.",
+      "disposition": "PARTIAL",
+      "finding": "The private PTY exchange uses bounded nonblocking serial transfer and deadline, length framing and the existing registry handshake. The native host regression compiles the C core and C++ UART peer; Python constructs fixed request bytes and asserts retained duplicate, conflict, authority refusal and response state. No approved target UART configuration, actual peripheral timing or independent target peer execution is demonstrated.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-011",
+        "design": "simulation/vehicle/communication-uart.md",
+        "source_paths": [
+          "src/engineering/simulation/communication_uart.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_communication_uart.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected private PTY UART companion exchange and bounded receive; physical UART driver, timing and independent peer remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+          "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/communication-uart.md": "cd31043b11d4b50615dcf878ca094b05508425a9",
+        "src/engineering/simulation/communication_uart.py": "06138c208927dd34456608acbeaace0f5b441387",
+        "tests/simulation/test_communication_uart.py": "3b0be82a6433f52c0af3561a07053b63c564b2f1",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G2",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-CON-017",
+      "requirement": "ZARC shall use one selected target UART API, assign exclusive peripheral ownership and separate console access.",
+      "acceptance_criteria": "Native driver supports chosen API; no conflicting callbacks; buffer lifecycle and recovery verified.",
+      "disposition": "PARTIAL",
+      "finding": "The UART fixture allocates its own private raw POSIX PTY, with nonblocking bounded reads and writes and descriptor cleanup. Test source exercises oversized frame refusal, deadline and separate native host peer. This does not select or enforce the Zephyr UART driver API, exclusive physical peripheral ownership, callback arbitration or target buffer lifecycle; those remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-017",
+        "design": "simulation/vehicle/communication-uart.md",
+        "source_paths": [
+          "src/engineering/simulation/communication_uart.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_communication_uart.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected companion stream framing and bounded exchange; complete approved interface semantics and native provider evidence remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_communication_uart.UARTTests.test_exchange",
+          "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/communication-uart.md": "cd31043b11d4b50615dcf878ca094b05508425a9",
+        "src/engineering/simulation/communication_uart.py": "06138c208927dd34456608acbeaace0f5b441387",
+        "tests/simulation/test_communication_uart.py": "3b0be82a6433f52c0af3561a07053b63c564b2f1",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-002",
+        "interfaces": [
+          "INT-003"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-CON-018",
+      "requirement": "Each transport provider shall publish its ordering, delivery, sizing, backpressure and failure mapping.",
+      "acceptance_criteria": "Provider capability/mapping conformance available for each selected binding.",
+      "disposition": "PARTIAL",
+      "finding": "The transport contract table declares ordering, delivery, maximum logical frame size, backpressure and named failure mappings for nine registered host adapter identities. Publication returns detached data and admission rejects unsupported versions, operations and size; tests compare provider inventory and assert timeout maps to unknown with session invalidation/no retry. These declarations and tests do not establish conformance of every selected production transport or measured provider resource bounds.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-CON-018",
+        "design": "docs/design/engineering-services/con-018-software-implementation.md",
+        "source_paths": [
+          "src/engineering/simulation/transport_contracts.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_transport_contracts.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected host transport contract publication and version, operation and size admission; independent transport and standard-edition conformance remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_transport_contracts.TransportContractsTests.test_every_registered_host_provider_has_explicit_contract",
+          "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/con-018-software-implementation.md": "4019ba18734734425357085e04dae69808bf8075",
+        "src/engineering/simulation/transport_contracts.py": "166035f39fff8c4ee3c50928811438e56ec5912c",
+        "tests/simulation/test_transport_contracts.py": "dc3a89072b6d66465c3a07213530d539be79fb89",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/simulation/protocol_runtime.py": "d9ab1248be8162e974bf10870145a845d419657a"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G3",
+        "component": "CMP-009",
+        "interfaces": [
+          "INT-003",
+          "INT-004"
+        ],
+        "adrs": [
+          "ADR-0007"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-PL-011",
+      "requirement": "For public interfaces, ZARC shall specify semantic API compatibility and applicable ABI, endianness, alignment, width, ownership and serialization constraints, including selected foreign-language bindings without introducing a second mandatory core runtime.",
+      "acceptance_criteria": "Cross-target golden vectors and supported compiler/ABI checks pass. For selected C++ or Rust bindings, verify layout, error and ownership behavior. No raw-structure wire ABI assumption.",
+      "disposition": "PARTIAL",
+      "finding": "Deterministic CBOR uses explicit network-order integer and length widths, canonical encoded-key order and strict type/size refusal; tests assert golden vectors. Additional C11 observation binding uses explicit fixed-width fields, caller-owned buffers and byte encoding rather than struct layout. Host tests compile C and C++ caller, compare all three wire bindings and check atomic refusal. Supported target compiler/ABI, alignment budgets and independently admitted cross-target peer remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-PL-011",
+        "design": "simulation/vehicle/typed-cbor.md",
+        "source_paths": [
+          "src/engineering/simulation/typed_cbor.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_typed_cbor.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected deterministic CBOR byte representation; native bindings, cross-target ABI and independent admitted peer remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_typed_cbor.TypedCborTests.test_golden_vectors",
+          "tests.simulation.test_typed_cbor.TypedCborTests.test_nested_and_map_order"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/typed-cbor.md": "d7c94da474b6b84bddbeb812f0a9fe769a39f38d",
+        "src/engineering/simulation/typed_cbor.py": "f7495403869a63ca3dfba663bce47e37d0554e98",
+        "tests/simulation/test_typed_cbor.py": "996966f65036be6148bd09cd3efca3b184eb0bfd",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "simulation/typed-observation-native/README.md": "ca76ad2d132c05afdfb8ee93f7e12eafb7cea2ae",
+        "simulation/typed-observation-native/observation.c": "3f8f9c689caad1cc67735cd675d6f1977ce25f60",
+        "simulation/typed-observation-native/observation.h": "9ac052c3fed2646be1d09b7646676e0ec36dd401",
+        "simulation/typed-observation-native/peer.c": "fefcad387837661cfb2146cfd85c7ffdb18cc7d2",
+        "tests/simulation/test_observation_native.py": "da05a67552616409d069ea35ea2a85f81bb8357c"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-001",
+        "interfaces": [
+          "INT-001"
+        ],
+        "adrs": [
+          "ADR-0003"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-017",
+      "requirement": "For every selected automotive diagnostic integration, ZARC shall expose an explicitly versioned service catalog with configured identifiers, diagnostic-code mappings and response semantics through authorized diagnostic services.",
+      "acceptance_criteria": "For selected UDS or other admitted protocol scope, independent approved tester verifies supported service/identifier catalog, diagnostic-code mapping, unsupported service and unavailable behavior. Where selected, an authorized ODX description or equivalent machine-readable tester input matches the catalog. Session, transport and event behavior remain independently verified.",
+      "disposition": "PARTIAL",
+      "finding": "The immutable synthetic read-only UDS catalog validates bounded identifiers and byte records; explicit caller authority gates the selected service, and unsupported service, incorrect length and unknown identifier yield defined negative responses. Tests check copy isolation, bounds and these refusals. A catalog version constant exists but a complete machine-readable approved service/identifier and DTC mapping, unavailable behavior across selected services, approved tester/ODX and independent session/transport evidence remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-017",
+        "design": "simulation/vehicle/diagnostic-uds.md",
+        "source_paths": [
+          "src/engineering/simulation/diagnostic_uds.py"
+        ],
+        "test_paths": [
+          "tests/simulation/test_diagnostic_uds.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Selected read-only synthetic diagnostic service; complete DTC, ODX/OTX, sessions and independent tester evidence remain open.",
+        "unit_test_ids": [
+          "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_selected_read",
+          "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_refusals",
+          "tests.simulation.test_diagnostic_uds.ReadOnlyUDSTests.test_bounds"
+        ]
+      },
+      "reviewed_files": {
+        "simulation/vehicle/diagnostic-uds.md": "8fcd03d436e92b35c3b66b8c21cccd7a050d00c3",
+        "src/engineering/simulation/diagnostic_uds.py": "c60cdf9073fa8cf49df5d0f4e14ed34affb0bb0a",
+        "tests/simulation/test_diagnostic_uds.py": "95e14b5b1d27501203de366432f3a6e9d31be253",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "P",
+        "gate": "G3",
+        "component": "CMP-018",
+        "interfaces": [
+          "INT-014"
+        ],
+        "adrs": [
+          "ADR-0012"
+        ],
+        "verification_strategy": "Test and Inspection"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-ENG-015",
+      "requirement": "ZARC shall construct a versioned reproduction package from authorized incident observations with only the data approved for the reproduction purpose.",
+      "acceptance_criteria": "Use synthetic incident containing relevant and out-of-scope data; export only approved stimulus, identities, validity, time relationships and model limitations; record missing information.",
+      "disposition": "PARTIAL",
+      "finding": "Reproduction export validates caller-pinned disclosure and source-record digests, selects only approved bounded scalar or invalid-null observations and retains relative ticks, clock scale, model identity, missing stimuli and redaction counts. Tests inspect omitted private content, exact pins, missing data and malformed selected observations. New replay rebuilds the export and refuses unsupported or incomplete selected data. Lawful authorization and trusted real recorder/model provenance remain external.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-015",
+        "design": "docs/design/engineering-services/incident-reproduction.md",
+        "source_paths": [
+          "src/engineering/local_exchange/incident_reproduction.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_incident_reproduction.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Scoped synthetic scalar stimulus export, pinned disclosure and relative time; lawful authorization, trusted provenance, wider stimulus formats and independent reproduction remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_policy_and_record_pins",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_selected_invalid_and_duplicate_observation_refusal"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/incident-reproduction.md": "afe98aeebc64b8cecc35bdf79f0ea35bb9b5ccf0",
+        "src/engineering/local_exchange/incident_reproduction.py": "21a02c6fd0e43b943cd82d156e531dc4b872fdeb",
+        "tests/local_exchange/test_incident_reproduction.py": "96062258681b8c79220c959b9a1e71e4182f672b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/local_exchange/observation_replay.py": "93532bef2a26bb2eaf525ea239f8a70f29bbba4e",
+        "tests/local_exchange/test_observation_replay.py": "ef33abe099e71b0d8208a3068e1c8441a59f0b95",
+        "docs/design/engineering-services/priority-verification-batch.md": "0e4cbbe69fa1a78589bdaecf6f8c8622929ed4e6"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-025",
+        "interfaces": [
+          "INT-021"
+        ],
+        "adrs": [
+          "ADR-0015"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-ENG-016",
+      "requirement": "ZARC shall link each admitted reproduced field issue to a controlled regression scenario or an explicit reason reproduction is not possible.",
+      "acceptance_criteria": "Independent reviewer follows synthetic incident to reproducible benign scenario or documented unresolved limitation; scenario records exact versions and verdict.",
+      "disposition": "PARTIAL",
+      "finding": "Regression linkage requires exact reproduction digest and controlled scenario version, source commit, scenario/fixture digests and supplied verdict; incomplete stimuli prevent LINKED, while UNRESOLVED requires reason and owner. New bounded synthetic replay drives the typed receiver with selected integer/invalid samples and produces digest-pinned outcomes; tests compare JSON/CBOR, invalid-value suppression and determinism. The replay report is not yet authenticated or automatically bound to an exact executed scenario by link_regression; independent execution, reviewer and actual admitted field issues remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-016",
+        "design": "docs/design/engineering-services/incident-reproduction.md",
+        "source_paths": [
+          "src/engineering/local_exchange/incident_reproduction.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_incident_reproduction.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Versioned regression scenario linkage and explicit unresolved reason; independent execution, actual scenario verification and review remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_missing_stimulus_requires_open_disposition",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_exact_versions_and_verdict_preservation",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_regression_refuses_invalid_identity_and_fabricated_status"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/incident-reproduction.md": "afe98aeebc64b8cecc35bdf79f0ea35bb9b5ccf0",
+        "src/engineering/local_exchange/incident_reproduction.py": "21a02c6fd0e43b943cd82d156e531dc4b872fdeb",
+        "tests/local_exchange/test_incident_reproduction.py": "96062258681b8c79220c959b9a1e71e4182f672b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/local_exchange/observation_replay.py": "93532bef2a26bb2eaf525ea239f8a70f29bbba4e",
+        "tests/local_exchange/test_observation_replay.py": "ef33abe099e71b0d8208a3068e1c8441a59f0b95",
+        "docs/design/engineering-services/priority-verification-batch.md": "0e4cbbe69fa1a78589bdaecf6f8c8622929ed4e6"
+      },
+      "reviewed_allocation": {
+        "kind": "requirement",
+        "parent_id": "",
+        "scope": "LAB",
+        "gate": "G2",
+        "component": "CMP-014",
+        "interfaces": [
+          "INT-010"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
+    },
+    {
+      "requirement_id": "ZARC-ENG-016.1",
+      "requirement": "A selected incident profile shall identify the authoritative recorder and distinguish its retained record from engineering exports and simulations.",
+      "acceptance_criteria": "A synthetic report preserves links, provenance, redactions and evidence limitations without claiming that the engineering export meets recorder rules.",
+      "disposition": "PARTIAL",
+      "finding": "The export separates authoritative recorder identity and retained record reference from its own digest and approved model identity, relative stimuli and redaction count. Tests assert preservation of recorder reference, absence of unselected content and explicit limitations. Replay report retains the reproduction digest and labels synthetic logical time and NOT RUN acceptance. Actual selected recorder profile, trusted retained-record identity, regulatory recorder compliance and independent review remain open.",
+      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
+      "reviewed_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-016.1",
+        "design": "docs/design/engineering-services/incident-reproduction.md",
+        "source_paths": [
+          "src/engineering/local_exchange/incident_reproduction.py"
+        ],
+        "test_paths": [
+          "tests/local_exchange/test_incident_reproduction.py"
+        ],
+        "workflow": ".github/workflows/verify.yml",
+        "scope": "Explicit authoritative recorder reference distinct from engineering export, redactions and model limitations; selected actual incident profile and recorder-rule evidence remain open.",
+        "unit_test_ids": [
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_scoped_relative_stimulus_and_provenance",
+          "tests.local_exchange.test_incident_reproduction.IncidentReproductionTests.test_policy_and_record_pins"
+        ]
+      },
+      "reviewed_files": {
+        "docs/design/engineering-services/incident-reproduction.md": "afe98aeebc64b8cecc35bdf79f0ea35bb9b5ccf0",
+        "src/engineering/local_exchange/incident_reproduction.py": "21a02c6fd0e43b943cd82d156e531dc4b872fdeb",
+        "tests/local_exchange/test_incident_reproduction.py": "96062258681b8c79220c959b9a1e71e4182f672b",
+        ".github/workflows/verify.yml": "c6d11fc0795337a130be5dee7efefca4395c3538",
+        "src/engineering/local_exchange/observation_replay.py": "93532bef2a26bb2eaf525ea239f8a70f29bbba4e",
+        "tests/local_exchange/test_observation_replay.py": "ef33abe099e71b0d8208a3068e1c8441a59f0b95",
+        "docs/design/engineering-services/priority-verification-batch.md": "0e4cbbe69fa1a78589bdaecf6f8c8622929ed4e6"
+      },
+      "reviewed_allocation": {
+        "kind": "clause",
+        "parent_id": "ZARC-ENG-016",
+        "scope": "P",
+        "gate": "",
+        "component": "CMP-014",
+        "interfaces": [
+          "INT-010"
+        ],
+        "adrs": [
+          "ADR-0009"
+        ],
+        "verification_strategy": "Review and Analysis"
+      },
+      "allocation_review_base": "0ccc15326f91430caa1ab3584e42420a6a5598f9"
     }
   ]
 }
