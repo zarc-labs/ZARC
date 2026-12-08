@@ -53,7 +53,10 @@ jobs:
           west build -p always -b qemu_cortex_m3 "$GITHUB_WORKSPACE/simulation/providers/qemu" -d "$GITHUB_WORKSPACE/build/qemu"
           cd "$GITHUB_WORKSPACE"
           qemu="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
-          if [[ -z "$qemu" ]]; then sudo apt-get install -y qemu-system-arm; qemu="$(command -v qemu-system-arm)"; fi
+          if [[ -z "$qemu" || ! -x "$qemu" ]]; then
+            echo "::error::QEMU ARM executable absent from checksum-verified SDK; no unpinned fallback" >&2
+            exit 1
+          fi
           "$qemu" --version > build/qemu-evidence/qemu-version.txt
           sha256sum build/qemu/zephyr/zephyr.elf > build/qemu-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/qemu/zephyr/zephyr.elf > build/qemu-evidence/sections.txt
