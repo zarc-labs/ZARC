@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from .data import ARCH, REPO, ROOT, Site
+from .data import ARCH, REPO, Site
 from .layout import e, publication_meta, status_tags, CSP, public_url
 
 R35_FILES = ("gt-r-r35.glb", "gt-r-r35.webp")
