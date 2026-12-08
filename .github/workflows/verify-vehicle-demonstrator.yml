@@ -11,6 +11,7 @@ on:
       - 'tests/simulation/**'
       - '.github/workflows/verify-vehicle-demonstrator.yml'
       - 'simulation/renode/nucleo_h743zi.repl'
+      - 'simulation/renode/lab.py'
   push:
     branches: [main]
   workflow_dispatch:
@@ -30,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests/simulation -t . -v
-      - run: bash -n simulation/vehicle/build.sh
+      - run: bash -n simulation/vehicle/build.sh && bash -n simulation/vehicle/run-native.sh && bash -n simulation/vehicle/run-exchange.sh
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -78,50 +79,7 @@ jobs:
           bash "$GITHUB_WORKSPACE/simulation/vehicle/build.sh" "$VARIANT"
       - name: Execute twice with real native UART capture and local live telemetry
         run: |
-          set -euo pipefail
-          case "$VARIANT" in baseline) duty=50;; revised) duty=25;; *) exit 2;; esac
-          mkdir -p build/vehicle-evidence build/vehicle-results
-          python -m engineering.simulation.telemetry build/vehicle-evidence/a/body.uart --live --variant "$VARIANT" > build/vehicle-evidence/telemetry.log 2>&1 &
-          server_pid=$!
-          stream_pid=""
-          multi_pid=""
-          multi_stream_pid=""
-          cleanup() {
-            if [[ -n "$stream_pid" ]]; then kill "$stream_pid" 2>/dev/null || true; fi
-            if [[ -n "$multi_stream_pid" ]]; then kill "$multi_stream_pid" 2>/dev/null || true; fi
-            if [[ -n "$multi_pid" ]]; then kill "$multi_pid" 2>/dev/null || true; fi
-            kill "$server_pid" 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8766/ -o build/vehicle-evidence/twin.html
-          : > build/vehicle-evidence/live.headers
-          curl --fail --max-time 180 --no-buffer --dump-header build/vehicle-evidence/live.headers http://127.0.0.1:8766/events > build/vehicle-evidence/live.sse &
-          stream_pid=$!
-          python -m engineering.simulation.multi_telemetry build/vehicle-evidence/a "$VARIANT" --live > build/vehicle-evidence/multi-telemetry.log 2>&1 &
-          multi_pid=$!
-          curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8767/ -o build/vehicle-evidence/multi-twin.html
-          : > build/vehicle-evidence/multi-live.headers
-          curl --fail --max-time 180 --no-buffer --dump-header build/vehicle-evidence/multi-live.headers http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
-          multi_stream_pid=$!
-          # Both subscriptions must snapshot their capture baselines before the native run.
-          for attempt in {1..100}; do
-            if grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/live.headers &&
-               grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/multi-live.headers; then
-              break
-            fi
-            kill -0 "$stream_pid" "$multi_stream_pid"
-            sleep 0.1
-          done
-          grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/live.headers
-          grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/multi-live.headers
-          test ! -e robot_output.xml
-          renode-test --results-dir build/vehicle-results --variable "VARIANT:$VARIANT" --variable "DUTY:$duty" simulation/vehicle/vehicle.robot 2>&1 | tee build/vehicle-evidence/console.log
-          wait "$stream_pid"
-          wait "$multi_stream_pid"
-          python -m simulation.vehicle.verify_multi_stream "$VARIANT" build/vehicle-evidence
-          python -m simulation.vehicle.provenance "$VARIANT" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode"
-          python -m simulation.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
-          python -m simulation.vehicle.interface_observations "$VARIANT" "$(git rev-parse HEAD)" build/vehicle-evidence
+          bash simulation/vehicle/run-native.sh "$VARIANT" "$RUNNER_TEMP/renode" python
       - name: Retain native artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -155,49 +113,8 @@ jobs:
         with:
           name: vehicle-revised
           path: build/captures/revised
-      - name: Execute H0 and bind actual SIL observations in a distinct envelope
-        run: |
-          set -euo pipefail
-          python -m engineering.local_exchange demo --created 2026-01-01T00:00:00Z
-          python -m engineering.simulation.verification_package build --h0 build/h0/package --evidence build/captures --scenario simulation/vehicle/scenario.json --output build/vehicle-exchange > build/vehicle-exchange.sha256
-          python -m engineering.simulation.verification_package build --h0 build/h0/package --evidence build/captures --scenario simulation/vehicle/scenario.json --output build/vehicle-exchange-repeat > build/vehicle-exchange-repeat.sha256
-          diff -qr build/vehicle-exchange build/vehicle-exchange-repeat
-          cmp build/vehicle-exchange.sha256 build/vehicle-exchange-repeat.sha256
-      - name: Verify recipient envelope in isolated network namespace
-        run: |
-          set -euo pipefail
-          sudo unshare --net runuser -u "$(id -un)" -- env PYTHONPATH="$GITHUB_WORKSPACE/src:$GITHUB_WORKSPACE" "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
-      - name: Generate deterministic offline presentation from verified evidence
-        run: |
-          set -euo pipefail
-          python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation.html
-          python -B -m engineering.simulation.vehicle_presentation --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/vehicle-presentation-repeat.html
-          cmp build/vehicle-presentation.html build/vehicle-presentation-repeat.html
-      - name: Assess recipient contracts against verified native evidence
-        run: |
-          set -euo pipefail
-          for output in build/native-recipient-review.json build/native-recipient-review-repeat.json; do
-            python -B -m engineering.local_exchange.native_recipient_review --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --expected-source-commit "$(git rev-parse HEAD)" --profiles tests/fixtures/local-engineering/native-recipient-profiles.json --output "$output"
-          done
-          cmp build/native-recipient-review.json build/native-recipient-review-repeat.json
-          python -B -m engineering.local_exchange.one_to_many_campaign --repeats 3
-      - name: Generate per-ECU fixture coverage inventory from verified native evidence
-        run: |
-          python -B -m engineering.simulation.ecu_coverage --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/ecu-coverage.json
-      - name: Measure static load ranges of every verified ECU image
-        run: |
-          python -B -m engineering.simulation.ecu_resources --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --output build/ecu-resources.json
-      - name: Export evidence-bound portable vehicle scenes
-        run: |
-          set -euo pipefail
-          for variant in baseline revised; do
-            for run in first second; do
-              output="build/vehicle-$variant-$run.gltf"
-              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output"
-              python -B -m engineering.simulation.vehicle_scene --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" --variant "$variant" --run "$run" --output "$output.repeat"
-              cmp "$output" "$output.repeat"
-            done
-          done
+      - name: Execute shared native engineering exchange in isolated network namespace
+        run: bash simulation/vehicle/run-exchange.sh isolated python3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: vehicle-engineering-exchange

@@ -64,6 +64,8 @@ def inventory(register, entries):
             link(path, "design", row["id"])
         if extra.get("workflow"):
             link(extra["workflow"], "workflow", row["id"])
+        for ref in extra.get("workflow_test_refs", []):
+            link(ref.get("workflow", extra["workflow"]), "workflow", row["id"])
     files = []
     summary = defaultdict(Counter)
     for path, obj in sorted(entries.items()):

@@ -48,6 +48,14 @@ def case_plan(case):
     raise ValueError(f"Unknown or separately provisioned lab case: {case}")
 
 
+def native_test_command(case, suite, variables, renode):
+    """Use the CI native vehicle capture path for both vehicle variants."""
+    if case.startswith("vehicle-"):
+        return ["bash", "simulation/vehicle/run-native.sh",
+                case.removeprefix("vehicle-"), str(renode), sys.executable]
+    return ["renode-test", "--results-dir", "build/lab-results", *variables, suite]
+
+
 def digest(path):
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Required regular file is missing: {path}")
@@ -154,8 +162,8 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
                                env=env, check=True, timeout=timeout)
             result["section_report_sha256"][name] = digest(section_report)
         result["workspace_sha256"] = digest(evidence / "west-checkouts.tsv")
-        run_command(["renode-test", "--results-dir", "build/lab-results",
-                     *variables, suite], checkout, env, log, timeout)
+        run_command(native_test_command(case, suite, variables, renode),
+                    checkout, env, log, timeout)
         native_report = checkout / "robot_output.xml"
         result["declared_tests"] = robot_case_names(checkout / suite)
         result["tests"] = robot_result(native_report, result["declared_tests"])
@@ -173,11 +181,72 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
                          str(evidence), case.removeprefix("vehicle-")],
                         checkout, env, log, timeout)
             result["replay_sha256"] = digest(evidence / "lab-replay.json")
+            result["live_evidence_sha256"] = {
+                name: digest(evidence / name) for name in (
+                    "live.sse", "multi-live.sse", "multi-stream-verification.json",
+                    "provenance.json", "interface-observations.json",
+                    "diagnostic-native-correlation.json",
+                )
+            }
         result["status"] = "PASS"
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, ET.ParseError) as error:
         result["error"] = str(error)
     finally:
         write_report(report, result)
+    return result
+
+
+VEHICLE_CASES = ("vehicle-baseline", "vehicle-revised")
+
+
+def exchange_state(cases, results, commit):
+    """Only attempt a complete exchange for a passing, same-revision pair."""
+    if not set(VEHICLE_CASES).issubset(cases):
+        return "NOT RUN"
+    by_case = {item["case"]: item for item in results}
+    if any(by_case.get(case, {}).get("status") != "PASS" or
+           by_case[case].get("source_commit") != commit for case in VEHICLE_CASES):
+        return "BLOCKED"
+    return "READY"
+
+
+def run_exchange(output, commit, timeout):
+    """Run the same exchange as CI; local execution has no OS isolation claim."""
+    checkout = output / "vehicle-baseline" / "checkout"
+    build = checkout / "build"
+    result = {"status": "FAIL", "source_commit": commit,
+              "scope": "SIL development only", "acceptance": "NOT RUN",
+              "recipient_network_isolation": "NOT RUN"}
+    try:
+        captures = build / "captures"
+        captures.mkdir()
+        for case in VEHICLE_CASES:
+            source = output / case / "checkout" / "build" / "vehicle-evidence"
+            shutil.copytree(source, captures / case.removeprefix("vehicle-"), symlinks=True)
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+            (str(checkout / "src"), str(checkout))))
+        run_command(["bash", "simulation/vehicle/run-exchange.sh", "local", sys.executable],
+                    checkout, env, output / "exchange-console.log", timeout)
+        manifest = build / "vehicle-exchange" / "manifest.json"
+        expected = (build / "vehicle-exchange.sha256").read_text(encoding="utf-8").strip()
+        verified = json.loads((build / "vehicle-verify.json").read_text(encoding="utf-8"))
+        if digest(manifest) != expected or verified.get("manifest_sha256") != expected or verified.get("verdict") != "PASS":
+            raise ValueError("Exchange verification did not match the manifest")
+        result["manifest_sha256"] = expected
+        result["artifact_sha256"] = {
+            name: digest(build / name) for name in (
+                "vehicle-verify.json", "vehicle-presentation.html",
+                "native-recipient-review.json", "ecu-coverage.json", "ecu-resources.json",
+                "one-to-many-campaign/campaign.json", "one-to-many-campaign/benchmark.json",
+                *(f"vehicle-{variant}-{run}.gltf" for variant in ("baseline", "revised")
+                  for run in ("first", "second")),
+            )
+        }
+        result["status"] = "PASS"
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+        result["error"] = str(error)
+    finally:
+        write_report(output / "exchange-result.json", result)
     return result
 
 
@@ -229,7 +298,8 @@ def main():
     output.mkdir(parents=True)
     summary = {"source_commit": commit, "status": "INCOMPLETE", "acceptance": "NOT RUN",
                "scope": "SIL development only", "renode_version": version,
-               "sdk_version": sdk_version, "selected_cases": list(cases), "results": []}
+               "sdk_version": sdk_version, "selected_cases": list(cases), "results": [],
+               "exchange": {"status": "INCOMPLETE" if set(VEHICLE_CASES).issubset(cases) else "NOT RUN"}}
     write_report(output / "summary.json", summary)
     for case in cases:
         folder = output / case
@@ -246,7 +316,15 @@ def main():
         summary["results"].append(result)
         write_report(output / "summary.json", summary)
         print(f"{case}: {result['status']}", flush=True)
-    summary["status"] = "PASS" if all(item["status"] == "PASS" for item in summary["results"]) else "FAIL"
+    state = exchange_state(cases, summary["results"], commit)
+    if state == "READY":
+        summary["exchange"] = run_exchange(output, commit, args.timeout)
+    else:
+        summary["exchange"] = {"status": state, "acceptance": "NOT RUN"}
+    summary["status"] = "PASS" if (
+        all(item["status"] == "PASS" for item in summary["results"]) and
+        summary["exchange"]["status"] in ("PASS", "NOT RUN")
+    ) else "FAIL"
     write_report(output / "summary.json", summary)
     return int(summary["status"] != "PASS")
 
