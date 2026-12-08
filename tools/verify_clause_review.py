@@ -21,7 +21,9 @@ if {r["Clause_ID"] for r in review} != {r["Clause_ID"] for r in frozen}:
     errors.append("review Clause_ID set does not match frozen clauses")
 for r in review:
     cid = r["Clause_ID"]
-    if r["Inherited_Primary"] != trace[cid]["Component_ID"]:
+    if cid not in trace:
+        errors.append(f"{cid}: missing clause trace record")
+    elif r["Inherited_Primary"] != trace[cid]["Component_ID"]:
         errors.append(f"{cid}: Inherited_Primary mismatch")
     if not set(r["Proposed_Support"].split(";")) <= components:
         errors.append(f"{cid}: unknown component in Proposed_Support")
