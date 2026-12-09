@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: MIT */
+/* Isolated virtual console fixture only: never drives actual actuators. */
+#include <zephyr/device.h>
+#include <zephyr/drivers/uart.h>
+#include <zephyr/kernel.h>
+#include <zephyr/sys/printk.h>
+#include "session_protocol.h"
+#include <string.h>
+
+int vhl_console_session(void)
+{
+    const struct device *uart = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+    struct vhl_service service;
+    char line[VHL_SESSION_LINE_MAX];
+    size_t count = 0;
+    bool discarded = false;
+    if (!device_is_ready(uart) || !vhl_init(&service, VHL_ROLE_ID)) return 1;
+    printk("ZARC-VHL SESSION READY role=%s\n", VHL_ROLE_NAME);
+    for (;;) {
+        unsigned char byte;
+        if (uart_poll_in(uart, &byte) != 0) {
+            k_sleep(K_MSEC(2));
+            continue;
+        }
+        if (byte == '\r') continue;
+        if (byte != '\n') {
+            if (byte < 32u || byte > 126u || count >= sizeof line - 1u)
+                discarded = true;
+            else if (!discarded) line[count++] = (char)byte;
+            continue;
+        }
+        line[count] = '\0';
+        if (!discarded && strcmp(line, "VHL STOP") == 0) {
+            printk("ZARC-VHL SESSION STOP role=%s\n", VHL_ROLE_NAME);
+            return 0;
+        }
+        struct vhl_sample sample;
+        struct vhl_status status;
+        if (discarded || !vhl_parse_sample(line, &sample)) {
+            service.armed = false;
+            printk("ZARC-VHL SAMPLE REJECT role=%s\n", VHL_ROLE_NAME);
+        } else {
+            const bool accepted = vhl_step(&service, &sample, &status);
+            printk("ZARC-VHL STATUS role=%s seq=%u mode=%u request=%u eligible=%u accepted=%u\n",
+                   VHL_ROLE_NAME, (unsigned int)status.sequence, (unsigned int)status.mode,
+                   (unsigned int)status.requested, (unsigned int)status.eligible,
+                   (unsigned int)accepted);
+        }
+        count = 0;
+        discarded = false;
+    }
+}
