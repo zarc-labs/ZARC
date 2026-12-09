@@ -77,3 +77,11 @@ No physical device or network socket is used. Both runs retain raw UART and
 require unchanged original build artifacts. Missing or divergent native
 records fail the selected campaign. These source additions do not qualify
 production hardware or close full-scope acceptance.
+
+Each accepted sample records actual guest uptime, local cycle delta and
+observed stack free space. These are native local measurements, not WCET,
+physical performance or synchronization accuracy. The native session also
+withholds input after a valid nonzero sample and requires each target to
+emit a local kernel-clock timeout before testing fresh-zero recovery. The
+five-second timeout is a selected bench liveness assumption, not an approved
+vehicle deadline.
