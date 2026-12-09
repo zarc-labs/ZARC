@@ -40,8 +40,9 @@ static inline enum zarc_result zarc_rt_timing_observe(struct zarc_rt_timing *t,
     }
     return gap?ZARC_UNKNOWN:ZARC_OK;
 }
-/* Duration uses the externally allocated time unit (for example 24 h
- * expressed in instrument ticks). An incomplete campaign is not success. */
+/* Legacy observed-span check only. No expected release cadence or final
+ * independent release count is available here. For RT-010 acceptance use
+ * zarc_rt_periodic_campaign_close with pinned period and total counts. */
 static inline enum zarc_result zarc_rt_timing_result(const struct zarc_rt_timing *t,
     uint64_t required_duration,bool independent_physical)
 {
@@ -83,7 +84,10 @@ static inline enum zarc_result zarc_uart_timing_record(struct zarc_uart_timing *
         boundary!=u->boundary || ring_peak>u->ring_capacity) return ZARC_INVALID;
     uint64_t previous=u->timing.samples;
     /* Incomplete/lost have no valid admission or refusal acknowledgement. */
-    const bool acknowledged=outcome!=ZARC_UART_INCOMPLETE && outcome!=ZARC_UART_LOST;
+    /* Legacy API has no independent acknowledgement flag. Do not infer
+     * one for duplicate, reordered, incomplete or lost requests. Use the
+     * instrumented campaign API for explicit acknowledgement evidence. */
+    const bool acknowledged=outcome==ZARC_UART_ADMITTED || outcome==ZARC_UART_REFUSED;
     enum zarc_result r=zarc_rt_timing_observe(&u->timing,offered_sequence,first_bit,
         terminal_tick,acknowledged);
     if (u->timing.samples!=previous) {
