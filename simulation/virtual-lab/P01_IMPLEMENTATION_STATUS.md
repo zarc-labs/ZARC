@@ -19,7 +19,7 @@ No scenario is accepted, no obligation is dispositioned, and no physical claim i
 layer. The full replacement position, the gap list and the remediation order are in
 [docs/verification/vhl-physical-replacement-review.md](../../docs/verification/vhl-physical-replacement-review.md).
 
-## 1. P01 Demonstration Scenarios (18/18 defined, 0 observed)
+## 1. P01 Demonstration Scenarios (18/18 defined, 1 fully observed)
 
 Scenario definitions exist and cite controlled obligations. `tools/trace_vhl_verification.py`
 validates that every cited identifier is in the controlled register, rejects any scenario that
@@ -29,6 +29,12 @@ Each step may carry an `observation` binding to a retained native artifact;
 `pass_criteria` entry in the 18 definitions is the disposition `NOT RUN` rather than a boolean, and
 `scenario-schema.json` restricts those values to `NOT RUN` / `OBSERVED` / `CONTRADICTED`, so a
 definition states what must hold without asserting that it holds.
+
+The `Observation` column below is measured, not declared: it is the recorder's `steps_bound` count
+over the retained evidence of the last run whose three jobs all passed (`verify-renode` run
+48257431978 at `94e0b3ff`), where 36 of the 83 defined steps resolve against a retained artifact.
+One scenario, P01-S02, has every step observed that way; its `acceptance` and
+`verification_disposition` are still `NOT RUN` because observing steps is not granting acceptance.
 
 | Scenario | Name | Category | Definition | Observation |
 |----------|------|----------|------------|-------------|
@@ -40,7 +46,7 @@ definition states what must hold without asserting that it holds.
 | P01-S06 | Temperature fan | FUNCTIONAL | Defined | 3/4 steps bound |
 | P01-S07 | Battery power | FUNCTIONAL | Defined | 2/5 steps bound |
 | P01-S08 | Sleep/wake | FUNCTIONAL | Defined | 0/5 steps bound |
-| P01-S09 | CAN recovery | RECOVERY | Defined | 4/5 steps bound |
+| P01-S09 | CAN recovery | RECOVERY | Defined | 4/5 steps bound (PR #733) |
 | P01-S10 | ECU restart | RECOVERY | Defined | 0/5 steps bound |
 | P01-S11 | Sensor fault | FUNCTIONAL | Defined | 2/5 steps bound |
 | P01-S12 | HPC communication | INTEGRATION | Defined | 3/5 steps bound |
@@ -51,7 +57,8 @@ definition states what must hold without asserting that it holds.
 | P01-S17 | Configuration | FUNCTIONAL | Defined | 2/4 steps bound |
 | P01-S18 | Verification | INTEGRATION | Defined | 3/5 steps bound |
 
-**Definitions:** 18/18. **Scenario verdicts observed from retained evidence:** 0/18. P01-S08,
+**Definitions:** 18/18. **Scenarios with every step observed from retained evidence:** 1/18
+(P01-S02); the other 17 keep at least one unbound step and are recorded `NOT RUN`. P01-S08,
 P01-S10 and P01-S14 have no native counterpart at all: sleep/wake, watchdog reset and
 update/rollback are not exercised by any firmware scenario.
 
@@ -134,7 +141,7 @@ below records the strongest true statement per criterion.
 | 4 | All selected networks connected and functional | NO | Emulator-internal CAN FD hub and Ethernet switch only; no external topology |
 | 5 | All sensors/actuators interact through native drivers | NO | ADC/GPIO/PWM through the Renode platform model for one MCU family |
 | 6 | Central HPC communicates with embedded ECUs | NO | Requires the failing `p01-hpc` evidence |
-| 7 | Closed-loop scenarios execute without substitution | NO | Thermal loop closes in Renode for selected scenarios; 0/18 scenario verdicts observed |
+| 7 | Closed-loop scenarios execute without substitution | NO | Thermal loop closes in Renode for selected scenarios; 1/18 scenarios has every step observed, and an observed step is not an accepted scenario |
 | 8 | Fault detection and recovery scenarios pass | NO | CAN-loss and hold/rearm are native; no fault channel exists for the host models |
 | 9 | Virtual timing and resource criteria pass | NO | Logical quanta only; no wall-clock, WCET or time-synchronisation evidence |
 | 10 | All applicable SRS dispositions traceable | NO | 426/426 obligations have a candidate link record, 420 of them naming candidate source; `trace.csv` records `NOT RUN` evidence for all 380 parent requirements, which is mapping rather than verification traceability |
@@ -254,7 +261,7 @@ The P01 prototype is accepted only when each item below is independently admitte
 
 ### Current Gap to Acceptance
 
-- Scenario verdicts observed from retained evidence: 0/18
+- Scenario verdicts observed from retained evidence: 1/18 scenarios fully observed, 36/83 steps observed
 - Accepted VHL criteria: 0/12
 - `main` CI: 2 of 3 jobs passing; workflow conclusion is failure
 
