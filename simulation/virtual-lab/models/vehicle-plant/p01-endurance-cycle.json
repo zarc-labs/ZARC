@@ -1,0 +1,34 @@
+[
+  {
+    "request": "OFF",
+    "commands": {}
+  },
+  {
+    "request": "WAKE",
+    "commands": {}
+  },
+  {
+    "request": "WAKE",
+    "commands": {}
+  },
+  {
+    "request": "WAKE",
+    "commands": {}
+  },
+  {
+    "request": "WAKE",
+    "commands": {}
+  },
+  {
+    "request": "WAKE",
+    "commands": {
+      "drive": 500
+    }
+  },
+  {
+    "request": "SLEEP",
+    "commands": {
+      "brake": 1000
+    }
+  }
+]
