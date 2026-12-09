@@ -152,6 +152,9 @@ static int output(uint32_t value)
     if (value>1) return -1;
     int a=gpio_pin_set_dt(&led,(int)value);
     int b=pwm_set_dt(&pwm,PERIOD,value?ACTIVE_PULSE:0);
+    /* Driver completion is not physical readback or an atomic transaction. */
+    if (a||b)
+        printk("ZARC-P01-NET %s OUTPUT-FAIL gpio=%d pwm=%d\n",names[P01_ROLE],a,b);
     return a||b?-1:0;
 }
 static int source_start(void *p)

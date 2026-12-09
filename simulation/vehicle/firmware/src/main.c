@@ -130,8 +130,17 @@ int main(void)
                 }
             } else if (ZARC_ROLE == BODY) {
                 duty = zarc_fixture_duty(input, ZARC_DUTY);
-                if (gpio_pin_set_dt(&led, input) ||
-                    pwm_set_dt(&pwm, PWM_MSEC(20), PWM_MSEC(20) * duty / 100)) {
+                const int gpio_status=gpio_pin_set_dt(&led,input);
+                const int pwm_status=pwm_set_dt(&pwm,PWM_MSEC(20),PWM_MSEC(20)*duty/100);
+                if (gpio_status || pwm_status) {
+                    /* Driver return codes are evidence of command completion,
+                     * not physical output state. Attempt both bench outputs
+                     * inactive without claiming atomicity or a safe state. */
+                    printk("ZARC-VEH OUTPUT-FAIL gpio=%d pwm=%d\n",gpio_status,pwm_status);
+                    const int gpio_cleanup=gpio_pin_set_dt(&led,0);
+                    const int pwm_cleanup=pwm_set_dt(&pwm,PWM_MSEC(20),0);
+                    if (gpio_cleanup || pwm_cleanup)
+                        printk("ZARC-VEH CLEANUP-FAIL gpio=%d pwm=%d\n",gpio_cleanup,pwm_cleanup);
                     return fail("output");
                 }
             }
