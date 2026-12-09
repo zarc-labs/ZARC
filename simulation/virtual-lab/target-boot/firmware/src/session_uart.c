@@ -8,6 +8,8 @@
 #include "session_protocol.h"
 #include <string.h>
 
+#define VHL_SESSION_TIMEOUT_MS 5000u
+
 int vhl_console_session(void)
 {
     const struct device *uart = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
@@ -15,9 +17,16 @@ int vhl_console_session(void)
     char line[VHL_SESSION_LINE_MAX];
     size_t count = 0;
     bool discarded = false;
+    uint32_t last_sample_ms = k_uptime_get_32();
     if (!device_is_ready(uart) || !vhl_init(&service, VHL_ROLE_ID)) return 1;
     printk("ZARC-VHL SESSION READY role=%s\n", VHL_ROLE_NAME);
     for (;;) {
+        const uint32_t now = k_uptime_get_32();
+        if (service.armed && now - last_sample_ms >= VHL_SESSION_TIMEOUT_MS) {
+            service.armed = false;
+            printk("ZARC-VHL TIMEOUT role=%s seq=%u\n", VHL_ROLE_NAME,
+                   (unsigned int)service.sequence);
+        }
         unsigned char byte;
         if (uart_poll_in(uart, &byte) != 0) {
             k_sleep(K_MSEC(2));
@@ -44,6 +53,7 @@ int vhl_console_session(void)
             const uint32_t started = k_cycle_get_32();
             const bool accepted = vhl_step(&service, &sample, &status);
             const uint32_t elapsed = k_cycle_get_32() - started;
+            if (accepted) last_sample_ms = k_uptime_get_32();
             size_t stack_free = 0;
             if (k_thread_stack_space_get(k_current_get(), &stack_free) != 0) {
                 printk("ZARC-VHL METRIC FAIL role=%s\n", VHL_ROLE_NAME);
