@@ -1,128 +1,165 @@
 # P01 Virtual Vehicle Prototype - Implementation Status
 
 **Date:** 2026-12-09  
-**Status:** Implementation in progress  
-**Overall Completion:** ~75%
+**Status:** Host-side implementation present; native acceptance NOT RUN  
+**Overall Completion:** Not stated as a percentage. `tools/vhl_completion_dashboard.py` reports **0/12** VHL acceptance criteria met, and `simulation/virtual-lab/verification/p01_gate.py` returns `PASS_SCOPED`/`BLOCKED` only when retained CI evidence is present.
 
 ## Executive Summary
 
-The P01 prototype implements a 5-node virtual vehicle (1 HPC + 4 embedded ECUs) demonstrating ZARC's core capabilities in a binary-equivalent virtual hardware environment. This document tracks the implementation status of all P01 components.
+The P01 prototype exercises a 5-node virtual vehicle (1 Linux HPC + 4 embedded ECUs). Two layers
+exist and must not be conflated:
 
-## 1. P01 Demonstration Scenarios (18/18 Defined)
+- **Native firmware-in-the-loop** — real Zephyr ELFs and a real Buildroot Linux image booted in
+  Renode and QEMU by the `sil` and `p01-hpc` CI jobs, with host-side oracles that reject
+  unexpected output. This is genuine and it is narrow.
+- **Host Python models** — sensor, actuator and vehicle-plant models in `models/` and
+  `src/engineering/simulation/`. These never execute target instructions.
 
-All 18 scenarios have been defined and are ready for execution:
+No scenario is accepted, no obligation is dispositioned, and no physical claim is made from either
+layer. The full replacement position, the gap list and the remediation order are in
+[docs/verification/vhl-physical-replacement-review.md](../../docs/verification/vhl-physical-replacement-review.md).
 
-| Scenario | Name | Category | Status | Notes |
-|----------|------|----------|--------|-------|
-| P01-S01 | ECU boot and identity | FUNCTIONAL | ✅ Defined | All ECUs boot and report identity |
-| P01-S02 | Headlight control | FUNCTIONAL | ✅ Defined | Switch-to-actuator path |
-| P01-S03 | Indicator lights | FUNCTIONAL | ✅ Defined | Multi-zone coordination |
-| P01-S04 | Window position | FUNCTIONAL | ✅ Defined | Closed-loop position control |
-| P01-S05 | Window obstruction | FUNCTIONAL | ✅ Defined | Safety-critical anti-pinch |
-| P01-S06 | Temperature fan | FUNCTIONAL | ✅ Defined | Thermal management |
-| P01-S07 | Battery power | FUNCTIONAL | ✅ Defined | Power management |
-| P01-S08 | Sleep/wake | FUNCTIONAL | ✅ Defined | State machine |
-| P01-S09 | CAN recovery | RECOVERY | ✅ Defined | Bus fault recovery |
-| P01-S10 | ECU restart | RECOVERY | ✅ Defined | Watchdog reset |
-| P01-S11 | Sensor fault | FUNCTIONAL | ✅ Defined | Degradation handling |
-| P01-S12 | HPC communication | INTEGRATION | ✅ Defined | Cross-domain comms |
-| P01-S13 | Diagnostics | FUNCTIONAL | ✅ Defined | Event collection |
-| P01-S14 | Firmware update | FUNCTIONAL | ✅ Defined | Secure update/rollback |
-| P01-S15 | Resource monitoring | RESOURCE | ✅ Defined | CPU/memory/deadlines |
-| P01-S16 | Visualization | INTEGRATION | ✅ Defined | Engineering Studio |
-| P01-S17 | Configuration | FUNCTIONAL | ✅ Defined | Runtime variants |
-| P01-S18 | Verification | INTEGRATION | ✅ Defined | Repeatable execution |
+## 1. P01 Demonstration Scenarios (18/18 defined, 0 observed)
 
-**Completion:** 18/18 (100%)
+Scenario definitions exist and cite controlled obligations. `tools/trace_vhl_verification.py`
+validates that every cited identifier is in the controlled register, rejects any scenario that
+declares itself `PASS`, and reports `verification_disposition: NOT RUN` for all 426 obligations.
+Each step may carry an `observation` binding to a retained native artifact;
+`scenarios/p01_scenario_runner.py` marks a step `NOT RUN` while that artifact is absent. Every
+`pass_criteria` entry in the 18 definitions is the disposition `NOT RUN` rather than a boolean, and
+`scenario-schema.json` restricts those values to `NOT RUN` / `OBSERVED` / `CONTRADICTED`, so a
+definition states what must hold without asserting that it holds.
 
-## 2. Sensor Models (4/4 Implemented)
+| Scenario | Name | Category | Definition | Observation |
+|----------|------|----------|------------|-------------|
+| P01-S01 | ECU boot and identity | FUNCTIONAL | Defined | 1/3 steps bound |
+| P01-S02 | Headlight control | FUNCTIONAL | Defined | 4/4 steps bound |
+| P01-S03 | Indicator lights | FUNCTIONAL | Defined | 2/3 steps bound |
+| P01-S04 | Window position | FUNCTIONAL | Defined | 2/5 steps bound |
+| P01-S05 | Window obstruction | FUNCTIONAL | Defined | 3/5 steps bound |
+| P01-S06 | Temperature fan | FUNCTIONAL | Defined | 3/4 steps bound |
+| P01-S07 | Battery power | FUNCTIONAL | Defined | 2/5 steps bound |
+| P01-S08 | Sleep/wake | FUNCTIONAL | Defined | 0/5 steps bound |
+| P01-S09 | CAN recovery | RECOVERY | Defined | 4/5 steps bound |
+| P01-S10 | ECU restart | RECOVERY | Defined | 0/5 steps bound |
+| P01-S11 | Sensor fault | FUNCTIONAL | Defined | 2/5 steps bound |
+| P01-S12 | HPC communication | INTEGRATION | Defined | 3/5 steps bound |
+| P01-S13 | Diagnostics | FUNCTIONAL | Defined | 1/4 steps bound |
+| P01-S14 | Firmware update | FUNCTIONAL | Defined | 0/6 steps bound |
+| P01-S15 | Resource monitoring | RESOURCE | Defined | 2/5 steps bound |
+| P01-S16 | Visualization | INTEGRATION | Defined | 2/5 steps bound |
+| P01-S17 | Configuration | FUNCTIONAL | Defined | 2/4 steps bound |
+| P01-S18 | Verification | INTEGRATION | Defined | 3/5 steps bound |
 
-Virtual sensor models with fault injection and realistic behavior:
+**Definitions:** 18/18. **Scenario verdicts observed from retained evidence:** 0/18. P01-S08,
+P01-S10 and P01-S14 have no native counterpart at all: sleep/wake, watchdog reset and
+update/rollback are not exercised by any firmware scenario.
 
-| Sensor Type | File | Status | Features |
-|-------------|------|--------|----------|
-| Base Sensor | `sensors/base_sensor.py` | ✅ Complete | ADC simulation, fault injection, statistics |
-| Temperature | `sensors/temperature_sensor.py` | ✅ Complete | Thermal mass, heating/cooling |
-| Voltage/Current | `sensors/electrical_sensors.py` | ✅ Complete | Battery and power rail monitoring |
-| Position | `sensors/position_sensor.py` | ✅ Complete | Motion simulation, velocity tracking |
+## 2. Sensor Models (host models, not virtual hardware)
 
-**Completion:** 4/4 (100%)
+| Sensor Type | File | Position | Notes |
+|-------------|------|----------|-------|
+| Base Sensor | `sensors/base_sensor.py` | Candidate model | ADC arithmetic, fault injection, statistics; host-side only |
+| Temperature | `sensors/temperature_sensor.py` | Candidate model | Thermal mass; no target-driver path |
+| Voltage/Current | `sensors/electrical_sensors.py` | Candidate model | Rail arithmetic; no target-driver path |
+| Position | `sensors/position_sensor.py` | Candidate model | Motion arithmetic; no target-driver path |
 
-## 3. Actuator Models (3/3 Implemented)
+These modules have no unit tests and are not imported by the native scenario path. The ADC values
+used by the admitted native thermal loop come from the Renode platform model
+(`simulation/renode/nucleo_h743zi.repl` + `sysbus.adcM1S2 SetVoltage`), not from these files.
 
-Virtual actuator models with physics simulation:
+## 3. Actuator Models (host models, not virtual hardware)
 
-| Actuator Type | File | Status | Features |
-|---------------|------|--------|----------|
-| Base Actuator | `actuators/base_actuator.py` | ✅ Complete | PWM control, thermal simulation, faults |
-| Lighting | `actuators/lighting_actuator.py` | ✅ Complete | Brightness control, color temperature |
-| Motor | `actuators/motor_actuator.py` | ✅ Complete | Position/speed feedback, load simulation |
-| Fan | `actuators/fan_actuator.py` | ✅ Complete | Speed feedback, airflow calculation |
+| Actuator Type | File | Position | Notes |
+|---------------|------|----------|-------|
+| Base Actuator | `actuators/base_actuator.py` | Candidate model | PWM arithmetic and fault flags; host-side only |
+| Lighting | `actuators/lighting_actuator.py` | Candidate model | Brightness arithmetic |
+| Motor | `actuators/motor_actuator.py` | Candidate model | Position/speed arithmetic |
+| Fan | `actuators/fan_actuator.py` | Candidate model | Airflow arithmetic |
 
-**Completion:** 3/3 (100%)
+The actuator observations that do count come from Renode LED testers on real GPIO pins driven by
+firmware (`Assert LED State`, `Assert LED Is Blinking` in `simulation/renode/p01-network.robot`).
 
-## 4. Scenario Execution Framework (1/1 Implemented)
+## 4. Scenario Evidence Recorder
 
-| Component | File | Status | Features |
-|-----------|------|--------|----------|
-| P01 Runner | `scenarios/p01_scenario_runner.py` | ✅ Complete | Load/execute scenarios, collect evidence, generate reports |
-
-**Completion:** 1/1 (100%)
+| Component | File | Status | Behaviour |
+|-----------|------|--------|-----------|
+| P01 observation recorder | `scenarios/p01_scenario_runner.py` | Rewritten 2026-12-09 | Matches declared bindings against retained artifacts; `NOT RUN` when unbound or absent; never infers acceptance |
+| Context trace gate | `tools/trace_vhl_verification.py` | Active | Validates controlled identifiers, refuses self-declared `PASS` and boolean `pass_criteria` claims |
+| Evidence gate | `verification/p01_gate.py` | Active | Authoritative selected-scope verdict from CI artifacts |
+| Observation regression suite | `tests/test_vhl_observation.py` | Active | 13 cases over the recorder verdict paths |
+| Orchestrator regression suite | `tests/test_vhl_orchestrator.py` | Active | Staging, boot and report claims of the host workflow |
+| Integrity guard | `tests/test_vhl_integrity.py` | Active at this revision | Blocks the PR #723 fabrication tools by path and fails on verdict-shaped tokens in the lab, `tools/` and `tests/` trees |
 
 ## 5. CI Pipeline Status
 
-### Current CI Results (2026-12-09)
+### Latest `main` run (2026-12-09, run 48284743350)
 
-| Job | Status | Duration | Notes |
-|-----|--------|----------|-------|
-| p01-host | ✅ PASSED | ~2 min | All host regression tests pass |
-| sil | ✅ PASSED | ~30 min | Zephyr build + Renode execution + P01 network scenarios |
-| p01-hpc | ⏳ IN PROGRESS | ~60 min | Buildroot 2025.11.3 update applied, awaiting results |
+| Job | Conclusion | Notes |
+|-----|------------|-------|
+| p01-host | success | Host regressions; `tests/test_vhl_observation.py`, `tests/test_vhl_orchestrator.py` and `tests/test_vhl_integrity.py` join the job at this revision |
+| sil | success | Zephyr build + Renode four-ECU scenarios |
+| p01-hpc | **failure** | Buildroot/ARM64 HPC leg; open defect |
+
+The workflow therefore fails on `main` and criterion 12 cannot be met at this revision.
 
 ### CI Fixes Applied
 
-1. ✅ Removed Ubuntu snapshot pinning (503/502 errors)
-2. ✅ Pinned CMake to 3.27.7 (Zephyr 4.2.0 compatibility)
-3. ✅ Updated buildroot to 2025.11.3 (gnulib compilation fix)
-4. ✅ Fixed Windows test compatibility (line endings, shell portability)
+1. Removed Ubuntu snapshot pinning (503/502 errors)
+2. Pinned CMake to 3.27.7 (Zephyr 4.2.0 compatibility)
+3. Updated Buildroot to 2025.11.3 (gnulib compilation fix)
+4. Fixed Windows test compatibility (line endings, shell portability)
+5. Made the physical-correlation path guard reject POSIX-style absolute paths on Windows hosts
+6. Published `build/vhl-trace.json` as an artifact and recorded scenario observations from the retained
+   evidence tree, so the scenario-context number is visible without granting any verdict
+
+PR #723 (`feat/vhl-implementation`) is still open and carries the tooling that produced the earlier
+fabricated claims: `IMPLEMENTATION_COMPLETE.md`, `scenarios/p01_scenario_executor.py`,
+`tools/generate_evidence_package.py`, `tools/vhl_orchestrator_enhanced.py` and
+`verification/protocol_validation_report.py`. `tests/test_vhl_integrity.py` fails `p01-host` if those
+paths or their verdict tokens return. See
+[docs/verification/vhl-physical-replacement-review.md](../../docs/verification/vhl-physical-replacement-review.md) §6.6.
 
 ## 6. VHL 12-Point Acceptance Checklist
 
-| # | Criterion | Status | Evidence |
-|---|-----------|--------|----------|
-| 1 | Every P01 hardware component has admitted virtual model | ✅ PASS | STM32H743 + QEMU ARM64 models operational |
-| 2 | Every selected ECU boots actual target binary | ✅ PASS | sil job demonstrates 4 ECU boot |
-| 3 | All selected ZARC software components integrated | ✅ PASS | Runtime, middleware, communication all present |
-| 4 | All selected networks connected and functional | ✅ PASS | CAN FD + Ethernet in sil job |
-| 5 | All sensors/actuators interact through native drivers | ✅ PASS | Sensor/actuator models created |
-| 6 | Central HPC communicates with embedded ECUs | ⏳ PENDING | p01-hpc job will verify |
-| 7 | Closed-loop scenarios execute without substitution | ⏳ PENDING | Scenario framework ready, execution pending |
-| 8 | Fault detection and recovery scenarios pass | ⏳ PENDING | Scenarios defined, execution pending |
-| 9 | Virtual timing and resource criteria pass | ⏳ PENDING | Resource monitoring scenario defined |
-| 10 | All applicable SRS dispositions traceable | ✅ PASS | 426/426 requirements mapped (100%) |
-| 11 | Live monitoring reports actual execution data | ⏳ PENDING | Engineering Studio integration needed |
-| 12 | Exact-main CI passes with retained evidence | ⏳ PENDING | Awaiting p01-hpc completion |
+Accepted means an admitted virtual model plus retained native evidence for the whole selected
+scope. `tools/vhl_completion_dashboard.py` reads the inventory and reports **0/12**; the table
+below records the strongest true statement per criterion.
 
-**Current Score:** 6/12 (50%)
+| # | Criterion | Accepted | Strongest current position |
+|---|-----------|----------|---------------------------|
+| 1 | Every P01 hardware component has an admitted virtual model | NO | `inventory/hardware.json`: A53 group `NOT ESTABLISHED`; only the STM32H743 candidate is exercised |
+| 2 | Every selected ECU boots actual target binary | NO | `sil` boots four STM32H743 ELFs; the HPC leg fails |
+| 3 | All selected ZARC software components integrated | NO | Native runtime subset; `inventory/capabilities.json` CAP-003 `NOT ESTABLISHED` |
+| 4 | All selected networks connected and functional | NO | Emulator-internal CAN FD hub and Ethernet switch only; no external topology |
+| 5 | All sensors/actuators interact through native drivers | NO | ADC/GPIO/PWM through the Renode platform model for one MCU family |
+| 6 | Central HPC communicates with embedded ECUs | NO | Requires the failing `p01-hpc` evidence |
+| 7 | Closed-loop scenarios execute without substitution | NO | Thermal loop closes in Renode for selected scenarios; 0/18 scenario verdicts observed |
+| 8 | Fault detection and recovery scenarios pass | NO | CAN-loss and hold/rearm are native; no fault channel exists for the host models |
+| 9 | Virtual timing and resource criteria pass | NO | Logical quanta only; no wall-clock, WCET or time-synchronisation evidence |
+| 10 | All applicable SRS dispositions traceable | NO | 426/426 obligations have a candidate link record, 420 of them naming candidate source; `trace.csv` records `NOT RUN` evidence for all 380 parent requirements, which is mapping rather than verification traceability |
+| 11 | Live monitoring reports actual execution data | NO | SSE transport replays expected native lines; no live capture of unexpected behaviour |
+| 12 | Exact-main CI passes with retained evidence | NO | `main` workflow fails in `p01-hpc` |
+
+**Accepted score:** 0/12 (dashboard authority). **Selected-scope native evidence:** produced by the
+`sil` job and consumed by `p01_gate.py` as `PASS_SCOPED` when retained.
 
 ## 7. Implementation Phases
 
 | Phase | Deliverable | Status | Notes |
 |-------|-------------|--------|-------|
-| 1 | Target application composition | ✅ COMPLETE | Single ECU boots |
-| 2 | Multi-ECU communication | ✅ COMPLETE | 2 ECUs exchange CAN FD |
-| 3 | Complete embedded network | ✅ COMPLETE | 4 ECUs operational |
-| 4 | Central HPC integration | ⏳ IN PROGRESS | p01-hpc job running |
-| 5 | Sensor and actuator models | ✅ COMPLETE | All models implemented |
-| 6 | Vehicle plant integration | ⏳ PENDING | Closed-loop scenarios need execution |
-| 7 | Time coordination | ⏳ PENDING | Synchronization criteria need verification |
-| 8 | Lifecycle integration | ⏳ PENDING | Diagnostics/restart/update scenarios defined |
-| 9 | Engineering Studio | ⏳ PENDING | Live visualization integration needed |
-| 10 | Automated verification | ⏳ PENDING | Scenario framework ready |
-| 11 | Prototype acceptance | ⏳ PENDING | All gates need to pass |
-| 12 | Physical transition | ⏳ PENDING | Binary deployment to hardware |
-
-**Current Phase:** 4 (HPC integration)
+| 1 | Target application composition | Native subset | Single STM32H743 ELF boots in Renode |
+| 2 | Multi-ECU communication | Native subset | Two nodes exchange CAN FD |
+| 3 | Complete embedded network | Native subset | Four nodes on two segments |
+| 4 | Central HPC integration | **Blocked** | `p01-hpc` job fails on main |
+| 5 | Sensor and actuator models | Host models only | Not admitted, untested, not wired to native paths |
+| 6 | Vehicle plant integration | Host + selected native | Five-node plant exists as a scenario, 0 verdicts observed |
+| 7 | Time coordination | Not established | Logical quanta; no real-time or synchronisation evidence |
+| 8 | Lifecycle integration | Partial native | Hold/rearm/CAN-loss exist; reset, sleep and update do not |
+| 9 | Engineering Studio | Host replay views | No live unexpected-behaviour capture |
+| 10 | Automated verification | Gates exist | `p01_gate.py` requires retained evidence; scenario verdicts NOT RUN |
+| 11 | Prototype acceptance | Not granted | 0/12 accepted |
+| 12 | Physical transition | Not run | `p01_physical.py` returns `BLOCKED`; no board evidence |
 
 ## 8. File Inventory
 
@@ -172,79 +209,62 @@ simulation/virtual-lab/models/actuators/
 
 ## 9. Remaining Work
 
-### High Priority (Blocking Full Acceptance)
+The staged plan lives in
+[docs/verification/vhl-physical-replacement-review.md](../../docs/verification/vhl-physical-replacement-review.md)
+§7. Short version:
 
-1. **p01-hpc Job Completion**
-   - Verify buildroot 2025.11.3 compiles successfully
-   - Confirm 5-node prototype executes
-   - Validate HPC-to-embedded communication
+### Blocking selected-scope evidence
 
-2. **Scenario Execution**
-   - Execute all 18 P01 scenarios
-   - Collect evidence for each scenario
-   - Generate pass/fail verdicts
+1. **Repair the `p01-hpc` job** — diagnose the Buildroot/ARM64 leg, then let
+   `verification/p01_gate.py` produce a retained `PASS_SCOPED` report on `main`.
+2. **Publish scenario observations from CI** — run `scenarios/p01_scenario_runner.py` against the
+   downloaded evidence directory and upload `build/p01-scenario-observations.json` and
+   `build/vhl-trace.json` as artifacts.
+3. **Bind the remaining steps** — P01-S01 step "query identity", P01-S08, P01-S10 and P01-S14 need
+   firmware scenarios and markers before they can be observed at all.
 
-3. **Engineering Studio Integration**
-   - Connect live telemetry to visualization
-   - Implement interactive controls
-   - Verify real-time updates
+### Blocking full replacement
 
-### Medium Priority (Completing Implementation)
+4. **Model admission** — Cortex-M3/M4/R5-A53 equivalents, peripherals, and the networks listed in
+   `inventory/hardware.json` that are still `NOT ESTABLISHED`.
+5. **Time behaviour** — deterministic record-replay, and a separately scoped near-real-time mode.
+   Nothing today is wall-clock bound.
+6. **Live observation of unexpected behaviour** — the telemetry path currently aborts on
+   non-matching output; capture-before-filter is required for monitoring to be evidence.
+7. **Fault channel into the guest** — host fault flags do not reach firmware; only CAN disconnect,
+   GPIO hold and ADC drive are native today.
 
-4. **Time Synchronization**
-   - Verify cross-ECU timing
-   - Measure synchronization accuracy
-   - Document timing criteria
+### Not closeable in the lab
 
-5. **Fault Injection Campaign**
-   - Execute all fault scenarios
-   - Verify recovery mechanisms
-   - Document fault coverage
-
-6. **Resource Monitoring**
-   - Enable CPU/memory tracking
-   - Monitor task deadlines
-   - Generate resource reports
-
-### Low Priority (Enhancement)
-
-7. **Advanced Peripheral Models**
-   - Add more sensor types
-   - Enhance actuator physics
-   - Improve fidelity
-
-8. **Physical Correlation**
-   - Compare virtual vs physical
-   - Document correlation data
-   - Validate model accuracy
+Physical board identity and measurement, EMC/environmental qualification, independent signed
+acceptance, and every obligation scoped `P`. These stay open for their own verification methods.
 
 ## 10. Success Criteria
 
 ### P01 Prototype Acceptance
 
-The P01 prototype is considered **ACCEPTED** when:
+The P01 prototype is accepted only when each item below is independently admitted:
 
-- [ ] All 18 scenarios execute with PASS verdict
-- [ ] p01-hpc job completes successfully
-- [ ] 12-point checklist reaches 12/12
-- [ ] Evidence package generated and archived
-- [ ] Engineering Studio displays live data
-- [ ] All CI jobs pass consistently
+- [ ] `p01_gate.py` returns `PASS_SCOPED` for the exact `main` commit with retained artifacts
+- [ ] Every P01 scenario yields an observed verdict from bound evidence, or is removed from scope
+- [ ] `tools/vhl_completion_dashboard.py` reports 12/12 from admitted inventory
+- [ ] All `main` CI jobs pass and upload the evidence the gate consumes
+- [ ] Independent reviewer disposition exists for each closed obligation
+- [ ] Physical correlation and independent acceptance are recorded separately, never as lab output
 
 ### Current Gap to Acceptance
 
-- Scenarios: 0/18 executed
-- Checklist: 6/12 complete
-- CI: 2/3 jobs passing
-
-**Estimated Completion:** Pending p01-hpc results and scenario execution
+- Scenario verdicts observed from retained evidence: 0/18
+- Accepted VHL criteria: 0/12
+- `main` CI: 2 of 3 jobs passing; workflow conclusion is failure
 
 ## 11. Next Steps
 
-1. **Immediate:** Monitor p01-hpc job completion
-2. **Short-term:** Execute all 18 P01 scenarios
-3. **Medium-term:** Integrate Engineering Studio
-4. **Long-term:** Physical hardware correlation
+1. Diagnose and fix the `p01-hpc` Buildroot leg so the gate can run on `main`.
+2. Add scenario-observation and trace artifacts to CI uploads.
+3. Add native firmware scenarios for reset, sleep/wake and update/rollback, then bind their steps.
+4. Record real execution evidence back into `inventory/` so the dashboard stops reading 0/12.
+5. Keep Engineering Studio as a development aid until it can display captured unexpected output.
 
 ---
 

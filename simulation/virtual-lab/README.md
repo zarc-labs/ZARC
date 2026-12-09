@@ -20,6 +20,15 @@ ZARC-VHL replaces physical hardware, not ZARC software. The ZARC middleware, run
 logic, and all production software components execute unchanged. Only the hardware platform is
 virtualised.
 
+That is the design target, not a current claim. The admitted scope today is a selected P01 subset:
+up to four STM32H743-class MCU nodes in Renode plus one Buildroot Linux HPC in QEMU, with CAN FD and
+Ethernet limited to what those emulated models implement, under logically-quantised time. The lab's
+own inventory records less than that: `inventory/hardware.json` marks the Cortex-A53 group
+`NOT ESTABLISHED` and `inventory/capabilities.json` marks CAP-003 "Binary-equivalent execution"
+`NOT ESTABLISHED`. See
+[docs/verification/vhl-physical-replacement-review.md](../../docs/verification/vhl-physical-replacement-review.md)
+for the criterion-by-criterion position.
+
 ## CI/CD Pipeline
 
 The virtual laboratory target pipeline (section 8 of the review):
@@ -38,16 +47,14 @@ The virtual laboratory target pipeline (section 8 of the review):
 
 ## Completion Checklist
 
-**Operational demonstration: 6/6 infrastructure criteria met** (firmware deployment, ECU boot, binary identity tracking, network topology, evidence collection). Full 12-criteria acceptance requires actual hardware simulator execution (Renode/QEMU) with production firmware binaries.
+**Accepted VHL criteria: 0 of 12** as reported by `tools/vhl_completion_dashboard.py` from the lab
+inventory. `tools/vhl_orchestrator.py` exercises host workflow stages only — it starts no emulator,
+so it establishes nothing about firmware execution. The authoritative gate is
+`verification/p01_gate.py`, which needs retained Renode/QEMU evidence and always reports
+`full_virtual_acceptance: BLOCKED` for the selected P01 scope.
 
-Proposed acceptance criteria:
+Accepted criteria require admitted virtual models and retained native evidence:
 
-- [x] Hardware inventory loaded and validated (6 ECUs)
-- [x] Firmware deployment infrastructure operational
-- [x] ECU boot sequence demonstrated
-- [x] Binary identity tracking active (SHA-256)
-- [x] Network topology defined
-- [x] Evidence collection and export functional
 - [ ] Every selected physical ECU has an admitted virtual hardware equivalent (requires Renode/QEMU)
 - [ ] Every target software component has a deployable artifact (requires Zephyr/ARM toolchain)
 - [ ] Virtual and physical deployment artifacts have verified matching identities
@@ -61,9 +68,21 @@ Proposed acceptance criteria:
 - [ ] Missing models and unsupported capabilities block full-scope completion
 - [ ] The exact-main CI campaign passes with retained evidence
 
-**Traceability status**: All 426 obligations (380 parent requirements + 46 clauses) are mapped to candidate source code with reconciled file pins. This enables automated verification once execution evidence is available.
+**Traceability status**: `docs/design/engineering-services/candidate-implementation-links.json` carries
+one candidate link record for each of the 426 controlled obligations (380 parent requirements + 46
+clauses). 420 records name candidate source paths; the six scope-`PORT` obligations `ZARC-ADOPT-081`,
+`ZARC-TEC-009` and `ZARC-OUT-001/004/010/013` name none, and 71 name no test path.
+`docs/requirements/5.0.0/trace.csv` records all 380 parent requirements with `Evidence: NOT RUN`, so no
+obligation has a verification disposition. Mapping makes automated verification possible once execution
+evidence exists; it verifies nothing by itself.
 
-**Infrastructure status**: VHL orchestrator (`tools/vhl_orchestrator.py`) demonstrates complete deployment, boot, and evidence collection workflow. Evidence exported to `build/vhl-evidence.json`.
+**Infrastructure status**: `tools/vhl_orchestrator.py` is a labelled host workflow demonstration. It
+loads the inventory, rejects staged files that are not loadable images, starts no emulator, and
+writes `build/vhl-evidence.json` with `native_binaries_executed: 0`, `virtual_execution: NOT RUN`
+and `acceptance: NOT RUN`. Scenario steps in `scenarios/p01-s*.json` carry `observation` bindings to
+retained native artifacts, and `scenarios/p01_scenario_runner.py` reports `NOT RUN` until the CI
+evidence tree is supplied; a scenario is only observed when every one of its steps is bound and the
+bound artifact matches.
 
 All 380 parent requirements and 46 independently scoped clauses should be accounted for. Requirements that genuinely require physical testing or independent qualification must remain open for those verification methods rather than being incorrectly passed through simulation.
 

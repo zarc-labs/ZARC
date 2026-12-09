@@ -34,8 +34,18 @@ All 380 parent requirements and 46 independently scoped clauses should be accoun
 ## Current status
 
 - **Completion**: 0/12 operational criteria
-- **Traceability**: 426/426 requirements mapped to candidate source (100%)
-- **File pins**: All reviewed-file hashes reconciled with current working tree
+- **Obligation mapping**: `docs/design/engineering-services/candidate-implementation-links.json`
+  carries one record for each of the 426 controlled obligations. 420 records name candidate source
+  paths; the six scope-`PORT` obligations `ZARC-ADOPT-081`, `ZARC-TEC-009` and `ZARC-OUT-001/004/010/013`
+  name none, and 71 name no test path. Mapping is a precondition for verification, not a disposition.
+- **Verification dispositions**: `docs/requirements/5.0.0/trace.csv` records all 380 parent
+  requirements with `Evidence: NOT RUN`. No obligation is verified.
+- **File pins**: 78 mapping records pin 405 reviewed file paths to base commit
+  `56163bab073e0a2041850424b0849670a5768589`. Four pinned paths —
+  `src/engineering/pipeline/generate_implementation_register.py`, `src/engineering/platform/inference_provider.py`,
+  `src/engineering/platform/inference_runtime.py`, `src/engineering/services/evidence.py` — no longer
+  hash to the recorded digest, affecting 22 records. Those pins describe the reviewed revision, not the
+  current tree; `tools/reconcile_assessment_pins.py` is the reconciliation path and no CI gate checks it.
 - Requirements that genuinely require physical testing must remain open
 - Virtual lab verification does not replace physical qualification
 
