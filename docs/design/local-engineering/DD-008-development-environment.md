@@ -139,4 +139,4 @@ Those belong to the LAB increment and require architecture approval (DD-009).
 
 ## 10. Checkout command regression check
 
-Run `python tools/verify_development_commands.py` from the repository root. CI executes the documented H0 command set in subprocesses with an explicit checkout source path, isolated output directory, version comparison and expected blocked strict trace. Standalone installation is not part of this candidate's support scope.
+The retired H0 command runner ([historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/verify_development_commands.py)) executed the documented H0 command set in subprocesses with an explicit checkout source path, isolated output directory, version comparison and expected blocked strict trace. It is not part of the current CI workflows. Standalone installation is not part of this candidate's support scope.

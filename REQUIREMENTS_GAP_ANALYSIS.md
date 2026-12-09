@@ -4,7 +4,7 @@
 **Baseline:** ZARC 5.0.0 - 380 requirements + 46 clauses = 426 controlled obligations  
 **Commit:** `1ae01da926cf06b2e57e05837ef557edaaed5379`  
 **Sources (read-only):** `requirements.csv`, `clauses.csv`, `trace.csv`, `needs.csv`, `candidate-implementation-links.json`, `implementation-assessments.json`, architecture traceability `--check`.  
-**Regenerate:** `python tools/gen_requirements_gap_analysis.py`  
+**Historical generator:** [historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/gen_requirements_gap_analysis.py) (retired from the active tree)  
 **Method:** every count below is computed from the registers; cross-references are validated in section 1. Realization is reported in explicit layers (section 3); the controlled verification state (`Evidence = NOT RUN`, `Status = DRAFT`, conformance C0) is preserved and is NOT promoted here.
 
 ## Executive summary
@@ -197,4 +197,4 @@ ZARC 5.0.0 is **structurally complete**: 100.0% allocated/traceable, 83.3% imple
 
 **Verification and acceptance remain genuinely unstarted by design:** 0/380 requirements verified, conformance C0, approval PENDING. 136/380 requirements (35.8%) can progress to L4 with the existing host/sim harness + CI; the remaining 244 are gated on physical hardware, an independent human reviewer, and a certification/acceptance decision. Those are not achievable - and must not be claimed - by self-execution alone.
 
-Reproduce with `python tools/gen_requirements_gap_analysis.py`; see `build/realization/REALIZATION_DASHBOARD.md` for the run-time verifier evidence.
+Reproduce from the pre-cleanup revision using its historical generator; see `build/realization/REALIZATION_DASHBOARD.md` for the run-time verifier evidence.

@@ -20,6 +20,8 @@ controlled SRS 5.0.0 nor closes any acceptance criterion.
 Use a clean checkout with GCC (including its analyzer), CMake, Python and
 the existing host dependencies. Create a fresh output directory:
 
+Historical campaign command (retired from the active tree; [historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/simulation/virtual-lab/verification/run-wp12-wp20-source.sh)):
+
     export ZARC_EXPECTED_COMMIT="$(git rev-parse HEAD)"
     bash simulation/virtual-lab/verification/run-wp12-wp20-source.sh /tmp/zarc-wp-source
 

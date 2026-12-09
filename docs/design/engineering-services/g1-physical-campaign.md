@@ -60,8 +60,7 @@ response-time recurrence for the stated single-core scheduling model.
 It requires reviewed execution bounds, blocking and jitter and cannot
 establish WCET or approve its own assumptions.
 
-Use PYTHONPATH=src:. python tools/assess_g1_physical_campaign.py --help
-for the offline streaming assessment command. It expects independently
+The retired offline streaming assessment command is preserved as a [historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/assess_g1_physical_campaign.py). It expects independently
 acquired canonical timing CSV, plan and evidence JSON, a separately
 reviewed plan digest and a principal established by the trusted caller.
 A zero command exit only means no arithmetic HOLD, not qualification.

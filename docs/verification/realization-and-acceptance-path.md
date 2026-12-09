@@ -5,7 +5,7 @@ acceptance, names the owner, and states the exact gate or artifact that must be 
 It is the honest counterpart to the stale single-figure scores: it does not claim any
 layer that has not actually run.
 
-- Regenerate the evidence-backed status with: `python tools/realization_harness.py`
+- Historical evidence-backed status generator: [historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/realization_harness.py) (retired from the active tree).
 - Authoritative outputs: `build/realization/REALIZATION_DASHBOARD.md`, `build/realization/REALIZATION_STATUS.json`
 - Authoritative acceptance gate: `simulation/virtual-lab/verification/p01_gate.py`
 

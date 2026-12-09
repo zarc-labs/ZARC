@@ -30,7 +30,6 @@ python tools/verify_architecture.py
 python tools/check_terminology.py --enforce
 python tools/verify_publications.py
 python -m unittest discover -s tests -t . -v
-python tools/verify_development_commands.py
 python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
@@ -41,6 +40,10 @@ Use an empty output directory for each portal build; if `build/requirements-site
 The terminology audit scans the active requirements, Word and PDF publications as well as all other tracked files. Install Poppler (`pdftotext`) locally before running the audit. No signed or unsigned file is exempt from terminology review.
 
 ZARC is distributed under the [MIT license](LICENSE).
+
+## Script retention
+
+Standalone manual campaign launchers and report-generation scripts not required by the active CI workflows have been retired. The earlier commands remain available in the [pre-cleanup revision](https://github.com/zarc-labs/ZARC/tree/69bcacce7b4f9faa0a9d655793781e1e10d76ee9); historical review records may refer to them. Product source, test modules, CI support and portal tooling are retained.
 
 ## External collaboration
 

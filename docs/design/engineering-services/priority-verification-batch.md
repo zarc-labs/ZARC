@@ -33,7 +33,7 @@ manifest blob and tool versions. A missing or skipped selected test prevents
 a successful host batch verdict. Physical and independent verification,
 the full canonical CI and integration remain separate gates.
 
-Local host command (requires the selected prerequisites, including private
+Historical local host command (retired from the active tree; see [historical script](https://github.com/zarc-labs/ZARC/blob/69bcacce7b4f9faa0a9d655793781e1e10d76ee9/tools/run_priority_verification.py); requires the selected prerequisites, including private
 vcan/ISO-TP for kernel cases):
 
     PYTHONPATH=src:. python -m tools.run_priority_verification --output build/priority-evidence/host-results.json
