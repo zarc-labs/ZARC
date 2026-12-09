@@ -3,7 +3,15 @@
 Phase 8 adds native bounded fault/log records, maintenance hold, valid CAN
 sample timeout and explicit fresh zero-demand rearm. The maintenance test
 is executable; native timeout injection, persistence, ECU reset epoch
-negotiation, update installation and rollback remain open.
+negotiation, update installation and rollback remain open until target execution.
+A native link-disconnection scenario is now defined and required by the scoped
+gate. The CAN FD bench binding v2 carries a sender boot epoch and sequence;
+old epochs and replays are refused, a higher epoch forces a local hold, and a
+subsequent fresh zero is required before rearm. Local UDP observations use
+their own increasing sequence, including zero-output hold notifications.
+Without a journal-backed sender epoch, an ECU restart remains fail-closed.
+Receiver restart floor persistence, authenticated peer identity and native
+restart negotiation evidence are still open.
 
 The selected journal implementation now reserves a durable local boot marker
 before application start, including boots without subsequent observations.

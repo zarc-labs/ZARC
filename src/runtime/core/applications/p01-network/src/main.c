@@ -46,6 +46,7 @@ static uint32_t received, state_start, acknowledged;
 static int current=-1, ack_value=-1;
 static bool inhibited, held;
 static uint32_t last_rx;
+static struct p01_peer_cursor can_peer;
 static const struct gpio_dt_spec maintenance=GPIO_DT_SPEC_GET(DT_ALIAS(sw0),gpios);
 static uint16_t thermal_counts;
 static const struct device *const adc=DEVICE_DT_GET(DT_NODELABEL(adc1));
@@ -182,8 +183,14 @@ static int broker(void *p,uint8_t resource,uint32_t value)
     return output(value);
 #else
     if (transmitted==UINT32_MAX) return -1;
-    struct can_frame f={.id=BUS_ID,.dlc=8,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS};
-    p01_encode(f.data,P01_ROLE,++transmitted,(uint8_t)value);
+    struct can_frame f={.id=BUS_ID,.dlc=P01_CAN_DLC,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS};
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    const uint32_t epoch=diagnostic_epoch;
+#else
+    /* Without durable storage, restart cannot grant a new peer epoch. */
+    const uint32_t epoch=1;
+#endif
+    p01_can_encode(f.data,P01_ROLE,epoch,++transmitted,(uint8_t)value);
     return can_send(bus,&f,K_MSEC(50),NULL,NULL);
 #endif
 }
@@ -324,6 +331,20 @@ static void telemetry(uint32_t seq,uint8_t value)
     (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc);
     (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&peer,sizeof peer);
 }
+static int enter_hold(enum p01_hold hold)
+{
+    if (held) return 0;
+    zarc_native_queue_cancel(&queue);
+    if (zarc_native_pause_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
+        diagnostic(ZARC_RECORD_FAULT,100,(uint32_t)hold)) return -1;
+    held=true; current=0;
+    if (received==UINT32_MAX) return -1;
+    /* Publish a new local observation rather than reusing a stale CAN sequence. */
+    state_start=++received;
+    telemetry(received,0);
+    printk("ZARC-P01-LIFE %s HOLD reason=%u\n",names[P01_ROLE],(unsigned)hold);
+    return 0;
+}
 static int observe_network(void)
 {
     for (unsigned i=0;i<4;i++) {
@@ -390,31 +411,52 @@ int main(void)
         int m=gpio_pin_get_dt(&maintenance);
         reason="maintenance-input";
         if (m<0) goto fail;
-        enum p01_hold hold=p01_hold_reason(m!=0,received!=0,clock_ms(NULL),last_rx);
-        if (!held && hold!=P01_HOLD_NONE) {
+        enum p01_hold hold=p01_hold_reason(m!=0,can_peer.epoch!=0,clock_ms(NULL),last_rx);
+        if (hold!=P01_HOLD_NONE) {
             reason="hold";
-            zarc_native_queue_cancel(&queue);
-            if (zarc_native_pause_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
-                diagnostic(ZARC_RECORD_FAULT,100,(uint32_t)hold)) goto fail;
-            held=true; current=0; state_start=received;
-            printk("ZARC-P01-LIFE %s HOLD reason=%u\n",names[P01_ROLE],(unsigned)hold);
+            if (enter_hold(hold)) goto fail;
         }
         reason="diagnostic-storage";
         if (drain_records()) goto fail;
         struct can_frame frame;
         if (k_msgq_get(&rx,&frame,K_MSEC(10))==0) {
-            uint32_t seq; uint8_t v;
-            if (frame.id!=BUS_ID||!(frame.flags&CAN_FRAME_FDF)||
-                (frame.flags&(CAN_FRAME_IDE|CAN_FRAME_RTR))||
-                !p01_decode(frame.data,frame.dlc,PEER,&seq,&v)||seq<=received) {
+            /* Recheck the deadline and maintenance after the blocking receive. */
+            m=gpio_pin_get_dt(&maintenance);
+            reason="maintenance-input";
+            if (m<0) goto fail;
+            hold=p01_hold_reason(m!=0,can_peer.epoch!=0,clock_ms(NULL),last_rx);
+            if (hold!=P01_HOLD_NONE) {
+                reason="hold";
+                if (enter_hold(hold)) goto fail;
+            }
+            uint32_t epoch,remote_seq; uint8_t v;
+            enum p01_peer_result peer_status=P01_PEER_REFUSED;
+            const uint32_t prior=can_peer.sequence;
+            if (frame.id==BUS_ID && (frame.flags&CAN_FRAME_FDF) &&
+                !(frame.flags&(CAN_FRAME_IDE|CAN_FRAME_RTR)) &&
+                frame.dlc==P01_CAN_DLC &&
+                p01_can_decode(frame.data,P01_CAN_SIZE,PEER,&epoch,&remote_seq,&v))
+                peer_status=p01_peer_observe(&can_peer,epoch,remote_seq);
+            if (peer_status==P01_PEER_REFUSED) {
                 printk("ZARC-P01-NET %s REJECT\n",names[P01_ROLE]);
                 if (diagnostic(ZARC_RECORD_FAULT,101,0)) goto fail;
                 continue;
             }
             last_rx=clock_ms(NULL);
+            if (peer_status==P01_PEER_RESTART) {
+                reason="restart";
+                if (enter_hold(P01_HOLD_RESTART)) goto fail;
+                printk("ZARC-P01-LIFE %s PEER-EPOCH %u\n",names[P01_ROLE],(unsigned)epoch);
+                /* The first frame of a new epoch cannot itself rearm. */
+                if (received==UINT32_MAX) goto fail;
+                telemetry(++received,0);
+                continue;
+            }
+            reason="observation-sequence";
+            if (received==UINT32_MAX) goto fail;
+            uint32_t seq=++received;
             if (held) {
-                bool rearm=p01_may_rearm(m!=0,v,seq,received);
-                received=seq;
+                bool rearm=p01_may_rearm(m!=0,v,remote_seq,prior);
                 if (!rearm) { telemetry(seq,0); continue; }
                 reason="resume";
                 if (zarc_native_resume_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
@@ -424,7 +466,6 @@ int main(void)
             }
             reason="dispatch";
             if (publish(v)) goto fail;
-            received=seq;
             uint8_t actual=inhibited?0:v;
             if (current!=actual) {
                 current=actual; state_start=seq;

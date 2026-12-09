@@ -253,3 +253,24 @@ Native Supply Voltage Feedback Inhibits And Recovers Selected Load
 Native Position Feedback Closes Spring Return Actuator Loop
     [Tags]    embedded
     Run Feedback Fixture    position    1    1    1    1    0    0    0    0    1
+
+Native CAN Loss Requires Fresh Zero Demand Before Recovery
+    [Tags]    embedded
+    Setup Topology
+    ${z}    ${e}    ${led}=    Create Pair    front    body    frontbus
+    Set Switch    front    body    ${z}    ${led}    1    ${False}
+    Execute Command    mach set "front"
+    Execute Command    connector Disconnect sysbus.fdcan1 frontbus
+    Wait For Line On Uart    ZARC-P01-LIFE front HOLD reason=2    testerId=${z}    timeout=10
+    Wait For Line On Uart    ZARC-P01-DIAG front kind=0 code=100 value=2 tick=[0-9]+ epoch=[0-9]+    testerId=${z}    treatAsRegex=true
+    Assert LED State    false    testerId=${led}
+    Execute Command    mach set "front"
+    Execute Command    connector Connect sysbus.fdcan1 frontbus
+    Execute Command    emulation RunFor "1.0"
+    Assert LED State    false    testerId=${led}
+    Execute Command    mach set "body"
+    Execute Command    sysbus.gpioPortC.button Release
+    Wait For Line On Uart    ZARC-P01-LIFE front REARM seq=[0-9]+    testerId=${z}    treatAsRegex=true    timeout=10
+    Assert LED State    false    testerId=${led}
+    Set Switch    front    body    ${z}    ${led}    1    ${False}
+    Set Switch    front    body    ${z}    ${led}    0    ${False}
