@@ -1,0 +1,160 @@
+/* SPDX-License-Identifier: MIT */
+#include "zarc/interop_profile.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int failures;
+
+#define CHECK(expr) do { if (!(expr)) { \
+    fprintf(stderr, "FAIL %s:%d %s\n", __FILE__, __LINE__, #expr); failures++; } } while (0)
+
+static void test_publication(void)
+{
+    struct zarc_interop_binding binding;
+    memset(&binding, 0, sizeof(binding));
+
+    CHECK(zarc_interop_publish(NULL, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_EXCHANGE,
+        1u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, (enum zarc_interop_peer)9, 1u,
+        ZARC_INTEROP_EXCHANGE, 1u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 0u, ZARC_INTEROP_EXCHANGE,
+        1u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    /* A direction of none describes nothing. */
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_NONE,
+        1u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u,
+        (enum zarc_interop_direction)9, 1u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_SEND,
+        0u, 1u, 1u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_SEND,
+        1u, 0u, 0u, 64u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_SEND,
+        1u, 1u, 1u, 0u, 1u) == ZARC_INVALID);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_SEND,
+        1u, 1u, 1u, 64u, 0u) == ZARC_INVALID);
+    /* A realized behaviour outside the mandatory set is not part of the binding. */
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_SEND,
+        1u, 0x1u, 0x2u, 64u, 1u) == ZARC_INVALID);
+
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_EXCHANGE,
+        1u, 0x3u, 0x3u, 64u, 7u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 1u, ZARC_INTEROP_EXCHANGE,
+        1u, 0x3u, 0x3u, 64u, 7u) == ZARC_CONFLICT);
+    CHECK(binding.refusals == 1u);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_J1939, 2u, ZARC_INTEROP_RECEIVE,
+        1u, 0x1u, 0x0u, 8u, 3u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_OEM, 1u, ZARC_INTEROP_SEND, 1u,
+        0x1u, 0x1u, 16u, 4u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 1u, ZARC_INTEROP_EXCHANGE,
+        1u, 0x1u, 0x1u, 1u, 5u) == ZARC_OK);
+    CHECK(binding.count == ZARC_INTEROP_PROFILES);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_NETWORK, 1u, ZARC_INTEROP_RECEIVE,
+        1u, 0x1u, 0x1u, 1u, 6u) == ZARC_FULL);
+}
+
+static void test_admission(void)
+{
+    struct zarc_interop_binding binding;
+    uint32_t missing = 0u;
+    memset(&binding, 0, sizeof(binding));
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_AUTOSAR, 2u, ZARC_INTEROP_EXCHANGE,
+        0x3u, 0x3u, 0x3u, 64u, 1u) == ZARC_OK);
+    /* The J1939 binding makes two behaviours mandatory but realizes one. */
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_J1939, 2u, ZARC_INTEROP_RECEIVE,
+        1u, 0x3u, 0x1u, 8u, 3u) == ZARC_OK);
+
+    CHECK(zarc_interop_admit(NULL, ZARC_PEER_AUTOSAR, 2u, 1u, &missing) ==
+        ZARC_INVALID);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_AUTOSAR, 2u, 1u, NULL) ==
+        ZARC_INVALID);
+    CHECK(zarc_interop_admit(&binding, (enum zarc_interop_peer)9, 2u, 1u, &missing)
+        == ZARC_INVALID);
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_AUTOSAR, 2u, 0u, &missing) ==
+        ZARC_INVALID);
+
+    /* A peer with no binding at all is unknown, not a mismatch. */
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_OEM, 1u, 1u, &missing) ==
+        ZARC_UNKNOWN);
+    CHECK(binding.mismatches == 0u);
+    /* The same peer at an unpublished version is a mismatch. */
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_AUTOSAR, 1u, 1u, &missing) ==
+        ZARC_INCOMPATIBLE);
+    CHECK(missing == 0u);
+    CHECK(binding.mismatches == 1u);
+
+    /* An unrealized mandatory behaviour is refused and named. */
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_J1939, 2u, 1u, &missing) ==
+        ZARC_INCOMPATIBLE);
+    CHECK(missing == 0x2u);
+    CHECK(binding.linked == false);
+
+    /* An unauthorized role is denied. */
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_AUTOSAR, 2u, 0x4u, &missing) ==
+        ZARC_DENIED);
+    CHECK(binding.linked == false);
+
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_AUTOSAR, 2u, 0x2u, &missing) ==
+        ZARC_OK);
+    CHECK(binding.linked == true);
+    CHECK(binding.active_peer == (uint16_t)ZARC_PEER_AUTOSAR);
+    CHECK(binding.refusals == 3u);
+}
+
+static void test_exchange_and_loss(void)
+{
+    struct zarc_interop_binding binding;
+    uint32_t missing = 0u;
+    uint32_t limit = 0u;
+    memset(&binding, 0, sizeof(binding));
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_OEM, 1u, ZARC_INTEROP_SEND,
+        1u, 0x1u, 0x1u, 16u, 4u) == ZARC_OK);
+    CHECK(zarc_interop_publish(&binding, ZARC_PEER_FILE, 1u, ZARC_INTEROP_EXCHANGE,
+        1u, 0x1u, 0x1u, 1u, 5u) == ZARC_OK);
+
+    /* No exchange before the link is admitted. */
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) ==
+        ZARC_UNAVAILABLE);
+    CHECK(zarc_interop_exchange(NULL, ZARC_INTEROP_SEND, &limit) == ZARC_INVALID);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, NULL) == ZARC_INVALID);
+
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_OEM, 1u, 1u, &missing) == ZARC_OK);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) == ZARC_OK);
+    CHECK(limit == 16u);
+    /* A send-only binding cannot be used to receive. */
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_RECEIVE, &limit) ==
+        ZARC_DENIED);
+    CHECK(zarc_interop_exchange(&binding, (enum zarc_interop_direction)9, &limit) ==
+        ZARC_INVALID);
+    CHECK(binding.exchanges == 1u);
+
+    /* An exchange binding covers both directions. */
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 1u, &missing) == ZARC_OK);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_RECEIVE, &limit) == ZARC_OK);
+    CHECK(limit == 1u);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) == ZARC_OK);
+
+    /* Loss is explicit, exchanges stop, and admission is the recovery. */
+    CHECK(zarc_interop_lost(&binding) == ZARC_OK);
+    CHECK(binding.linked == false);
+    CHECK(binding.lost == true);
+    CHECK(binding.losses == 1u);
+    CHECK(zarc_interop_lost(&binding) == ZARC_CONFLICT);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) ==
+        ZARC_UNAVAILABLE);
+
+    CHECK(zarc_interop_admit(&binding, ZARC_PEER_FILE, 1u, 1u, &missing) == ZARC_OK);
+    CHECK(binding.lost == false);
+    CHECK(binding.recoveries == 1u);
+    CHECK(zarc_interop_exchange(&binding, ZARC_INTEROP_SEND, &limit) == ZARC_OK);
+}
+
+int main(void)
+{
+    test_publication();
+    test_admission();
+    test_exchange_and_loss();
+    if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
+    printf("ZARC-INTEROP-PROFILE PASS\n");
+    return 0;
+}

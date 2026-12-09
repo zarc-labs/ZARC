@@ -12,7 +12,9 @@ add_library(zarc_native STATIC
   src/redundant_observation.c src/replica_observation.c
   src/cyclic_exchange.c src/packed_signals.c src/isotp.c
   src/observation_freshness.c src/vehicle_mode.c
-  src/doip.c src/someip_service.c src/power_sequence.c src/broker_lease.c src/sensor_sample.c)
+  src/doip.c src/someip_service.c src/power_sequence.c src/broker_lease.c src/sensor_sample.c
+  src/diagnostic_catalog.c src/interop_profile.c src/ipc_session.c
+  src/domain_compat.c src/record_identity.c)
 add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -36,7 +38,9 @@ set(native_headers
   rt_allocation.h rt_measurement.h accelerator_admission.h
   portfolio_evidence.h portfolio_lifecycle.h
   cyclic_exchange.h packed_signals.h isotp.h observation_freshness.h
-  vehicle_mode.h doip.h someip_service.h power_sequence.h broker_lease.h sensor_sample.h)
+  vehicle_mode.h doip.h someip_service.h power_sequence.h broker_lease.h sensor_sample.h
+  diagnostic_catalog.h interop_profile.h ipc_session.h domain_compat.h
+  record_identity.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
