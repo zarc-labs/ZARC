@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+name: ZARC Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zarc-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Record revision and tool versions
+        run: |
+          git rev-parse HEAD
+          python3 --version
+          cmake --version
+          c++ --version
+
+      - name: Check Python source syntax
+        run: python3 -m compileall -q src tests tools
+
+      - name: Run selected Python regression tests
+        run: python3 -m unittest -v tests.test_dependency_review
+
+      - name: Configure and build native host runtime
+        run: |
+          cmake -S src/runtime/core/tests -B build/smoke -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=OFF
+          cmake --build build/smoke --parallel 2
+
+      - name: Execute native host smoke tests
+        run: ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30
+
+      - name: Record smoke scope
+        if: always()
+        run: |
+          {
+            echo "## ZARC smoke test"
+            echo "Revision: $(git rev-parse HEAD)"
+            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests."
+            echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
