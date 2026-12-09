@@ -1,15 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_request.h"
 #include <string.h>
-static int find(const struct zarc_native_app *r,uint32_t id)
-{
-    for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return i;
-    return -1;
-}
 static bool ready(const struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource)
 {
     if (!r || !r->running || r->faulted || r->busy) return false;
-    const int s=find(r,source), d=find(r,destination);
+    const int s=zarc_native_app_find(r,source), d=zarc_native_app_find(r,destination);
     if (s<0 || d<0 || !zarc_owns(&r->logical,(uint8_t)s,resource) || r->logical.services[d].state!=ZARC_READY) return false;
     for (uint8_t i=0;i<r->route_count;++i)
         if (r->routes[i].source==source && r->routes[i].destination==destination && r->routes[i].resource==resource) return true;

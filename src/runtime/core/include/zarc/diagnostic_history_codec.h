@@ -26,10 +26,14 @@ static inline uint32_t zarc_diag_get32(const uint8_t *p)
     return n;
 }
 static inline enum zarc_result zarc_diag_history_encode(
-    const struct zarc_diag_history *h,uint32_t service,uint8_t *out,size_t len)
+    const struct zarc_diag_history *h,const struct zarc_diag_policy *policy,
+    uint32_t service,uint8_t *out,size_t len)
 {
-    if (!h || !service || !out || len!=ZARC_DIAG_HISTORY_BYTES ||
-        !zarc_diag_history_valid(h,&h->policy)) return ZARC_INVALID;
+    /* The caller supplies the reviewed policy. Validating a history against the
+     * policy embedded in that same history would check nothing, so encoding a
+     * history that disagrees with the supplied policy is refused, as decode does. */
+    if (!h || !policy || !service || !out || len!=ZARC_DIAG_HISTORY_BYTES ||
+        !zarc_diag_history_valid(h,policy)) return ZARC_INVALID;
     out[0]='Z'; out[1]='D'; out[2]='H'; out[3]='R';
     zarc_diag_put32(out+4,service);
     zarc_diag_put32(out+8,h->version);

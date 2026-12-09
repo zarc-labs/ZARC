@@ -103,7 +103,7 @@ static enum zarc_state checked_state(struct checked_fixture *f,uint32_t id) {
 }
 static enum zarc_result checked_send(struct checked_fixture *f,uint32_t generation,
                                      const struct zarc_native_lifecycle_policy *p) {
-    struct zarc_native_observation o={.version=1,.epoch=f->rt.epoch,.generation=generation,.tick=f->clock,.value=42,.quality=1,.producer="source"};
+    struct zarc_native_observation o={.version=1,.epoch=f->rt.epoch,.generation=generation,.tick=f->clock,.value=42,.quality=ZARC_OBSERVATION_GOOD,.producer="source"};
     uint8_t bytes[72]; size_t n=0;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
     return zarc_native_dispatch_checked(&f->rt,1,2,0,bytes,n,p,&f->report);
@@ -231,7 +231,7 @@ static void test_independent_routed_service(void) {
     s[1].event_fail=true;
     ZARC_TEST_CHECK(checked_send(&f,1,&policy)==ZARC_UNAVAILABLE && f.rt.running && !f.rt.faulted);
     ZARC_TEST_CHECK(checked_state(&f,1)==ZARC_READY && checked_state(&f,2)==ZARC_FAULT && checked_state(&f,3)==ZARC_FAULT && checked_state(&f,4)==ZARC_READY);
-    struct zarc_native_observation o={.version=1,.epoch=f.rt.epoch,.generation=1,.tick=f.clock,.value=42,.quality=1,.producer="independent"};
+    struct zarc_native_observation o={.version=1,.epoch=f.rt.epoch,.generation=1,.tick=f.clock,.value=42,.quality=ZARC_OBSERVATION_GOOD,.producer="independent"};
     uint8_t bytes[72]; size_t n=0;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,bytes,sizeof bytes,&n)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_dispatch_checked(&f.rt,4,4,3,bytes,n,&policy,&f.report)==ZARC_OK);
@@ -664,20 +664,21 @@ int main(void) {
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,1,1,42)==ZARC_DENIED && f.value==0);
     ZARC_TEST_CHECK(zarc_native_pause(&f.rt,1)==ZARC_CONFLICT && zarc_native_pause(&f.rt,2)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,2,1,42)==ZARC_DENIED && zarc_native_resume(&f.rt,2)==ZARC_OK);
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=1,.producer="source"};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=1,.tick=10,.value=42,.quality=ZARC_OBSERVATION_GOOD,.producer="source"};
     uint8_t wire[72]; size_t n=0; f.clock=10;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,1,1,0,wire,n)==ZARC_DENIED);
     ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,2,2,1,wire,n)==ZARC_DENIED);
-    /* Unavailable quality is not an operational measurement. Neither
+    /* Unusable qualities are not operational measurements. Neither
      * refusal consumes the generation nor invokes the resource handler. */
-    for (uint32_t quality=0;quality<=2;quality+=2) {
-        o.quality=quality;
+    const uint32_t unusable[]={ZARC_OBSERVATION_UNAVAILABLE,ZARC_OBSERVATION_INVALID};
+    for (size_t i=0;i<sizeof unusable/sizeof unusable[0];++i) {
+        o.quality=unusable[i];
         ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
         ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_UNAVAILABLE);
         ZARC_TEST_CHECK(!f.value && !f.rt.delivered && !f.rt.timing.samples);
     }
-    o.quality=1;
+    o.quality=ZARC_OBSERVATION_GOOD;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_OK && f.value==42 && f.rt.delivered==1);
     ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,1,2,0,wire,n)==ZARC_UNKNOWN);

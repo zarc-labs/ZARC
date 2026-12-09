@@ -9,7 +9,7 @@
 #undef ZARC_CBOR_CHECK
 static void test_signal_conversion(void) {
     struct zarc_native_observation input={.version=1,.epoch=2,.generation=3,.tick=4,
-        .value=5,.quality=1,.producer="ecu"};
+        .value=5,.quality=ZARC_OBSERVATION_GOOD,.producer="ecu"};
     const struct zarc_signal_representation source={1,1,1000};
     struct zarc_signal_mapping mapping={.source={1,1,1000},.target={2,1,1},
         .gain=1,.offset=0,.denominator=10,.minimum=-100,.maximum=100,.saturate=false};
@@ -19,7 +19,8 @@ static void test_signal_conversion(void) {
     for (size_t i=0;i<sizeof values/sizeof values[0];++i) {
         input.value=values[i];
         ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK);
-        ZARC_TEST_CHECK(out.observation.value==expected[i] && out.observation.quality==1);
+        ZARC_TEST_CHECK(out.observation.value==expected[i] &&
+            out.observation.quality==ZARC_OBSERVATION_GOOD);
         ZARC_TEST_CHECK(out.status==(i<4?ZARC_SIGNAL_ROUNDED:ZARC_SIGNAL_EXACT));
         ZARC_TEST_CHECK(out.observation.epoch==2 && out.observation.generation==3 &&
             out.observation.tick==4 && !strcmp(out.observation.producer,"ecu"));
@@ -27,20 +28,23 @@ static void test_signal_conversion(void) {
     }
     input.value=1001;
     ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK &&
-        out.status==ZARC_SIGNAL_OUT_OF_RANGE && out.observation.quality==2);
+        out.status==ZARC_SIGNAL_OUT_OF_RANGE && out.observation.quality==ZARC_OBSERVATION_INVALID);
     mapping.saturate=true;
     ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK &&
         out.status==ZARC_SIGNAL_SATURATED && out.observation.value==100);
     input.value=-1001;
     ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK &&
         out.status==ZARC_SIGNAL_SATURATED && out.observation.value==-100);
-    for (uint32_t quality=0;quality<=2;quality+=2) {
+    const uint32_t unusable[]={ZARC_OBSERVATION_UNAVAILABLE,ZARC_OBSERVATION_INVALID};
+    for (size_t i=0;i<sizeof unusable/sizeof unusable[0];++i) {
+        const uint32_t quality=unusable[i];
         input.quality=quality;
         ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK &&
             out.observation.value==0 && out.observation.quality==quality &&
-            out.status==(quality?ZARC_SIGNAL_INVALID:ZARC_SIGNAL_UNAVAILABLE));
+            out.status==(quality==ZARC_OBSERVATION_INVALID
+                         ?ZARC_SIGNAL_INVALID:ZARC_SIGNAL_UNAVAILABLE));
     }
-    input.quality=1; input.value=INT32_MIN;
+    input.quality=ZARC_OBSERVATION_GOOD; input.value=INT32_MIN;
     mapping.gain=1; mapping.denominator=1;
     mapping.minimum=INT32_MIN; mapping.maximum=INT32_MAX;
     ZARC_TEST_CHECK(zarc_native_signal_convert(&input,&source,&mapping,&out)==ZARC_OK &&
@@ -65,7 +69,8 @@ static void test_signal_conversion(void) {
 int main(void) {
     test_signal_conversion();
     test_cbor_schema();
-    struct zarc_native_observation o={.version=1,.epoch=1,.generation=2,.tick=3,.value=-42,.quality=2,.producer="ecu"}, decoded={0};
+    struct zarc_native_observation o={.version=1,.epoch=1,.generation=2,.tick=3,.value=-42,
+        .quality=ZARC_OBSERVATION_INVALID,.producer="ecu"}, decoded={0};
     const uint8_t golden[]={8,1,18,3,'e','c','u',24,1,32,2,40,3,48,83,56,2};
     uint8_t wire[72]={0}; size_t n=0;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK && n==sizeof golden && !memcmp(wire,golden,n));

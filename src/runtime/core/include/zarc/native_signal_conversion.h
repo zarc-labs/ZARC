@@ -49,9 +49,10 @@ static inline enum zarc_result zarc_native_signal_convert(
     struct zarc_signal_conversion result;
     result.observation=*input;
     result.representation=mapping->target;
-    if (input->quality!=1u) {
+    if (input->quality!=ZARC_OBSERVATION_GOOD) {
         result.observation.value=0;
-        result.status=input->quality==0u?ZARC_SIGNAL_UNAVAILABLE:ZARC_SIGNAL_INVALID;
+        result.status=input->quality==ZARC_OBSERVATION_UNAVAILABLE
+            ?ZARC_SIGNAL_UNAVAILABLE:ZARC_SIGNAL_INVALID;
     } else {
         /* All operands are int32_t; products plus offset fit int64_t.
          * Range checks use exact numerator before any rounding. */
@@ -64,7 +65,7 @@ static inline enum zarc_result zarc_native_signal_convert(
                 result.status=ZARC_SIGNAL_SATURATED;
             } else {
                 result.observation.value=0;
-                result.observation.quality=2u;
+                result.observation.quality=ZARC_OBSERVATION_INVALID;
                 result.status=ZARC_SIGNAL_OUT_OF_RANGE;
             }
         } else {

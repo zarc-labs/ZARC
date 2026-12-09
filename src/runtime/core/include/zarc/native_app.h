@@ -39,6 +39,15 @@ struct zarc_native_app {
     uint32_t (*clock_ms)(void *);
     int (*resource)(void *,uint8_t,uint32_t);
 };
+/* Shared lookup of a registered application by identifier: the table index, or
+ * -1 when the table is absent or the identifier is unknown. Callers must test
+ * the result before indexing application tables. */
+static inline int zarc_native_app_find(const struct zarc_native_app *r,uint32_t id)
+{
+    if (!r) return -1;
+    for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return (int)i;
+    return -1;
+}
 enum zarc_result zarc_native_init(struct zarc_native_app *,uint8_t,uint16_t,void *,uint32_t (*)(void *),int (*)(void *,uint8_t,uint32_t));
 /* Optional bounded records owned by this runtime; attach before first start. */
 enum zarc_result zarc_native_attach_records(struct zarc_native_app *,struct zarc_records *);

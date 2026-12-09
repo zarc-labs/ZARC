@@ -95,7 +95,7 @@ static int publish(struct zone *z,uint8_t value)
 {
     if (z->generation==UINT32_MAX) return -1;
     struct zarc_native_observation o={.version=1,.epoch=z->runtime.epoch,.generation=++z->generation,
-        .tick=clock_ms(NULL),.value=value,.quality=1,.producer="zone"};
+        .tick=clock_ms(NULL),.value=value,.quality=ZARC_OBSERVATION_GOOD,.producer="zone"};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
     return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
         zarc_native_enqueue(&z->queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&

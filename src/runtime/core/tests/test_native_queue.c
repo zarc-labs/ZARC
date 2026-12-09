@@ -35,7 +35,7 @@ static enum zarc_result send_quality(struct fixture *f,unsigned source,unsigned 
         zarc_native_enqueue(&f->q,source,dest,(uint8_t)(source-1),wire,n);
 }
 static enum zarc_result send(struct fixture *f,unsigned source,unsigned dest,unsigned gen,unsigned tick,unsigned val,bool snapshot) {
-    return send_quality(f,source,dest,gen,tick,val,1,snapshot);
+    return send_quality(f,source,dest,gen,tick,val,ZARC_OBSERVATION_GOOD,snapshot);
 }
 static const struct zarc_native_transition_limits limits[]={
     {1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10},{5,10,10,10,10}
@@ -170,12 +170,12 @@ static void test_reserved_fanout(void) {
 static void test_unavailable_quality(void) {
     struct fixture f; struct actor a[5]; setup(&f,a);
     ZARC_TEST_CHECK(send(&f,1,2,1,10,11,false)==ZARC_OK);
-    ZARC_TEST_CHECK(send_quality(&f,1,2,2,10,12,0,false)==ZARC_UNAVAILABLE);
+    ZARC_TEST_CHECK(send_quality(&f,1,2,2,10,12,ZARC_OBSERVATION_UNAVAILABLE,false)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(!f.q.count && f.q.cancelled==1 && !f.n);
-    ZARC_TEST_CHECK(send_quality(&f,1,2,2,10,12,2,true)==ZARC_UNAVAILABLE && !f.n);
+    ZARC_TEST_CHECK(send_quality(&f,1,2,2,10,12,ZARC_OBSERVATION_INVALID,true)==ZARC_UNAVAILABLE && !f.n);
     ZARC_TEST_CHECK(send(&f,1,2,2,10,12,false)==ZARC_UNKNOWN && !f.n);
     ZARC_TEST_CHECK(send(&f,1,2,2,10,12,true)==ZARC_OK && f.n==1 && f.events[0]==12);
-    ZARC_TEST_CHECK(send_quality(&f,1,2,3,10,13,2,false)==ZARC_UNAVAILABLE && f.n==1);
+    ZARC_TEST_CHECK(send_quality(&f,1,2,3,10,13,ZARC_OBSERVATION_INVALID,false)==ZARC_UNAVAILABLE && f.n==1);
     ZARC_TEST_CHECK(send(&f,1,2,3,10,13,true)==ZARC_OK && f.n==2 && f.events[1]==13);
     ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
 }
