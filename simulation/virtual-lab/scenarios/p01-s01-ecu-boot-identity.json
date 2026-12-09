@@ -3,19 +3,55 @@
   "name": "P01-S01: All ECUs boot and report identity",
   "category": "FUNCTIONAL",
   "description": "All five P01 ECUs (HPC, 2 zonal, body, power) boot their target firmware and report their identity via diagnostic messages",
-  "requirements": ["ZARC-FUNC-001", "ZARC-DIAG-001"],
-  "ecus": ["ECU-HPC-001", "ECU-ZONAL-001", "ECU-ZONAL-002", "ECU-BODY-001", "ECU-POWER-001"],
-  "networks": ["NET-ETH-001", "NET-CANFD-001", "NET-CANFD-002"],
-  "preconditions": ["All virtual hardware powered off", "Firmware images deployed to all ECUs"],
+  "requirements": [
+    "ZARC-SVC-003",
+    "ZARC-PL-024"
+  ],
+  "ecus": [
+    "ECU-HPC-001",
+    "ECU-ZONAL-001",
+    "ECU-ZONAL-002",
+    "ECU-BODY-001",
+    "ECU-POWER-001"
+  ],
+  "networks": [
+    "NET-ETH-001",
+    "NET-CANFD-001",
+    "NET-CANFD-002"
+  ],
+  "preconditions": [
+    "All virtual hardware powered off",
+    "Firmware images deployed to all ECUs"
+  ],
   "steps": [
-    {"action": "Power on all ECUs", "expected": "All ECUs begin boot sequence"},
-    {"action": "Wait for boot completion", "expected": "All ECUs report READY status"},
-    {"action": "Query each ECU identity", "expected": "Each ECU returns correct ECU ID and firmware version"}
+    {
+      "action": "Power on all ECUs",
+      "expected": "All ECUs begin boot sequence"
+    },
+    {
+      "action": "Wait for boot completion",
+      "expected": "All ECUs report READY status",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/hpc/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear|body|power) READY runtime=1"
+      }
+    },
+    {
+      "action": "Query each ECU identity",
+      "expected": "Each ECU returns correct ECU ID and firmware version"
+    }
   ],
   "pass_criteria": {
-    "all_ecus_booted": true,
-    "identity_verified": true,
-    "firmware_version_correct": true
+    "all_ecus_booted": "NOT RUN",
+    "identity_verified": "NOT RUN",
+    "firmware_version_correct": "NOT RUN"
   },
-  "requirement_context": "Basic boot and identity verification for all P01 ECUs"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

@@ -3,22 +3,53 @@
   "name": "P01-S10: ECU restart and service recovery",
   "category": "RECOVERY",
   "description": "ECU watchdog reset triggered, ECU restarts, services recover to operational state",
-  "requirements": ["ZARC-RECOVERY-003", "ZARC-RECOVERY-004"],
-  "ecus": ["ECU-BODY-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Body ECU operational", "Services running"],
+  "requirements": [
+    "ZARC-SYS-007",
+    "ZARC-CON-009"
+  ],
+  "ecus": [
+    "ECU-BODY-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Body ECU operational",
+    "Services running"
+  ],
   "steps": [
-    {"action": "Trigger watchdog reset", "expected": "Watchdog timeout occurs"},
-    {"action": "ECU resets", "expected": "MCU resets to initial state"},
-    {"action": "Boot sequence executes", "expected": "Firmware boots from reset vector"},
-    {"action": "Services initialize", "expected": "ZARC services start"},
-    {"action": "Normal operation resumes", "expected": "CAN communication active"}
+    {
+      "action": "Trigger watchdog reset",
+      "expected": "Watchdog timeout occurs"
+    },
+    {
+      "action": "ECU resets",
+      "expected": "MCU resets to initial state"
+    },
+    {
+      "action": "Boot sequence executes",
+      "expected": "Firmware boots from reset vector"
+    },
+    {
+      "action": "Services initialize",
+      "expected": "ZARC services start"
+    },
+    {
+      "action": "Normal operation resumes",
+      "expected": "CAN communication active"
+    }
   ],
   "pass_criteria": {
-    "reset_triggered": true,
-    "boot_completed": true,
-    "services_recovered": true,
-    "communication_restored": true
+    "reset_triggered": "NOT RUN",
+    "boot_completed": "NOT RUN",
+    "services_recovered": "NOT RUN",
+    "communication_restored": "NOT RUN"
   },
-  "requirement_context": "Watchdog reset and service recovery"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

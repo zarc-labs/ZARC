@@ -3,21 +3,63 @@
   "name": "P01-S04: Window motor responds with position feedback",
   "category": "FUNCTIONAL",
   "description": "Window switch command drives motor and receives position feedback through closed-loop control",
-  "requirements": ["ZARC-FUNC-020", "ZARC-FUNC-021"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["All ECUs booted", "Window motor model connected to zonal controller"],
+  "requirements": [
+    "ZARC-ADOPT-003",
+    "ZARC-ADOPT-002"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "All ECUs booted",
+    "Window motor model connected to zonal controller"
+  ],
   "steps": [
-    {"action": "Command window UP", "expected": "Body ECU sends window control message"},
-    {"action": "Zonal ECU drives motor PWM", "expected": "Motor PWM activates"},
-    {"action": "Motor model moves window", "expected": "Position feedback changes"},
-    {"action": "Position feedback returns to controller", "expected": "Zonal ECU reads position ADC"},
-    {"action": "Controller reports position", "expected": "Position value transmitted on CAN FD"}
+    {
+      "action": "Command window UP",
+      "expected": "Body ECU sends window control message"
+    },
+    {
+      "action": "Zonal ECU drives motor PWM",
+      "expected": "Motor PWM activates",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native Position Feedback Closes Spring Return Actuator Loop"
+      }
+    },
+    {
+      "action": "Motor model moves window",
+      "expected": "Position feedback changes"
+    },
+    {
+      "action": "Position feedback returns to controller",
+      "expected": "Zonal ECU reads position ADC",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/position/*.uart",
+        "pattern": "ZARC-P01-PLANT (front|rear) adc=[0-9]+ demand=[0-9]+ output=[0-9]+ seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Controller reports position",
+      "expected": "Position value transmitted on CAN FD"
+    }
   ],
   "pass_criteria": {
-    "motor_driven": true,
-    "position_changing": true,
-    "feedback_received": true
+    "motor_driven": "NOT RUN",
+    "position_changing": "NOT RUN",
+    "feedback_received": "NOT RUN"
   },
-  "requirement_context": "Closed-loop actuator control with position feedback"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

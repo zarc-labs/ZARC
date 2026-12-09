@@ -3,22 +3,70 @@
   "name": "P01-S12: Communication between HPC and embedded controllers",
   "category": "INTEGRATION",
   "description": "HPC (QEMU ARM64 Linux) communicates with embedded ECUs via Ethernet-to-CAN gateway",
-  "requirements": ["ZARC-INTEGRATION-001", "ZARC-INTEGRATION-002"],
-  "ecus": ["ECU-HPC-001", "ECU-ZONAL-001"],
-  "networks": ["NET-ETH-001", "NET-CANFD-001"],
-  "preconditions": ["HPC running Linux with ZARC applications", "Ethernet network established"],
+  "requirements": [
+    "ZARC-ADOPT-022",
+    "ZARC-NET-003"
+  ],
+  "ecus": [
+    "ECU-HPC-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-ETH-001",
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "HPC running Linux with ZARC applications",
+    "Ethernet network established"
+  ],
   "steps": [
-    {"action": "HPC sends Ethernet frame", "expected": "Frame transmitted on Ethernet"},
-    {"action": "Zonal ECU receives frame", "expected": "Ethernet driver processes frame"},
-    {"action": "Protocol translation occurs", "expected": "Ethernet message converted to CAN"},
-    {"action": "CAN message transmitted", "expected": "Message sent on CAN FD bus"},
-    {"action": "Response returns to HPC", "expected": "CAN-to-Ethernet response received"}
+    {
+      "action": "HPC sends Ethernet frame",
+      "expected": "Frame transmitted on Ethernet",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-hpc-results/robot_output.xml",
+        "test": "Four Native ECUs And Linux HPC Exchange Actual Ethernet Telemetry"
+      }
+    },
+    {
+      "action": "Zonal ECU receives frame",
+      "expected": "Ethernet driver processes frame",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/hpc/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear|body|power) HPC ACK 1 seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Protocol translation occurs",
+      "expected": "Ethernet message converted to CAN"
+    },
+    {
+      "action": "CAN message transmitted",
+      "expected": "Message sent on CAN FD bus"
+    },
+    {
+      "action": "Response returns to HPC",
+      "expected": "CAN-to-Ethernet response received",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-hpc-evidence/*uart.log",
+        "pattern": "ZARC-P01-HPC (front|rear) STATE [01] seq=[1-9][0-9]* delivered=[1-9][0-9]*"
+      }
+    }
   ],
   "pass_criteria": {
-    "ethernet_transmitted": true,
-    "protocol_translated": true,
-    "can_transmitted": true,
-    "response_received": true
+    "ethernet_transmitted": "NOT RUN",
+    "protocol_translated": "NOT RUN",
+    "can_transmitted": "NOT RUN",
+    "response_received": "NOT RUN"
   },
-  "requirement_context": "HPC-to-embedded cross-domain communication"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

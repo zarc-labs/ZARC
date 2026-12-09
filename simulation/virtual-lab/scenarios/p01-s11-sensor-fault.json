@@ -3,22 +3,62 @@
   "name": "P01-S11: Detection of invalid or unavailable sensor data",
   "category": "FUNCTIONAL",
   "description": "Sensor fault injected, invalid data detected, fallback strategy activated",
-  "requirements": ["ZARC-FUNC-060", "ZARC-DIAG-010"],
-  "ecus": ["ECU-BODY-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Temperature sensor operational"],
+  "requirements": [
+    "ZARC-ADOPT-002",
+    "ZARC-ADOPT-050"
+  ],
+  "ecus": [
+    "ECU-BODY-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Temperature sensor operational"
+  ],
   "steps": [
-    {"action": "Normal sensor reading", "expected": "Valid temperature value"},
-    {"action": "Inject sensor fault (open circuit)", "expected": "ADC reads out-of-range value"},
-    {"action": "Sensor validation detects fault", "expected": "Invalid data flag set"},
-    {"action": "Fallback strategy activates", "expected": "Default value or safe state used"},
-    {"action": "Diagnostic event logged", "expected": "Sensor fault DTC stored"}
+    {
+      "action": "Normal sensor reading",
+      "expected": "Valid temperature value"
+    },
+    {
+      "action": "Inject sensor fault (open circuit)",
+      "expected": "ADC reads out-of-range value",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-PLANT (front|rear) adc=[0-9]+ demand=[0-9]+ output=[0-9]+ seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Sensor validation detects fault",
+      "expected": "Invalid data flag set"
+    },
+    {
+      "action": "Fallback strategy activates",
+      "expected": "Default value or safe state used"
+    },
+    {
+      "action": "Diagnostic event logged",
+      "expected": "Sensor fault DTC stored",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-DIAG (front|rear|body|power) kind=[0-9]+ code=[0-9]+ value=[0-9]+ tick=[0-9]+ epoch=[0-9]+"
+      }
+    }
   ],
   "pass_criteria": {
-    "fault_detected": true,
-    "invalid_data_flagged": true,
-    "fallback_activated": true,
-    "diagnostic_logged": true
+    "fault_detected": "NOT RUN",
+    "invalid_data_flagged": "NOT RUN",
+    "fallback_activated": "NOT RUN",
+    "diagnostic_logged": "NOT RUN"
   },
-  "requirement_context": "Sensor validation and degradation handling"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

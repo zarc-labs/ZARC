@@ -2,24 +2,58 @@
   "id": "SCN-FUNC-014",
   "name": "P01-S14: Authorized test firmware update and rollback",
   "category": "FUNCTIONAL",
-  "description": "Firmware update authorized, flashed, verified, then rolled back to previous version",
-  "requirements": ["ZARC-FUNC-070", "ZARC-SECURITY-001"],
-  "ecus": ["ECU-BODY-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Current firmware operational", "Update image available"],
+  "description": "Firmware update authorization, flash, identity verification, then rollback to the previous version",
+  "requirements": [
+    "ZARC-ASR-006",
+    "ZARC-ADOPT-028"
+  ],
+  "ecus": [
+    "ECU-BODY-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Current firmware operational",
+    "Update image available"
+  ],
   "steps": [
-    {"action": "Authorization check", "expected": "Update authorized"},
-    {"action": "Flash new firmware", "expected": "Firmware written to flash"},
-    {"action": "Verify firmware identity", "expected": "SHA-256 matches expected"},
-    {"action": "New firmware runs", "expected": "Updated version operational"},
-    {"action": "Rollback commanded", "expected": "Previous firmware restored"},
-    {"action": "Rollback verified", "expected": "Original version operational"}
+    {
+      "action": "Authorization check",
+      "expected": "Update authorized"
+    },
+    {
+      "action": "Flash new firmware",
+      "expected": "Firmware written to flash"
+    },
+    {
+      "action": "Verify firmware identity",
+      "expected": "SHA-256 matches expected"
+    },
+    {
+      "action": "New firmware runs",
+      "expected": "Updated version operational"
+    },
+    {
+      "action": "Rollback commanded",
+      "expected": "Previous firmware restored"
+    },
+    {
+      "action": "Read active version after rollback",
+      "expected": "Original version operational"
+    }
   ],
   "pass_criteria": {
-    "authorized": true,
-    "flashed": true,
-    "verified": true,
-    "rolled_back": true
+    "authorized": "NOT RUN",
+    "flashed": "NOT RUN",
+    "verified": "NOT RUN",
+    "rolled_back": "NOT RUN"
   },
-  "requirement_context": "Secure firmware update and rollback capability"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

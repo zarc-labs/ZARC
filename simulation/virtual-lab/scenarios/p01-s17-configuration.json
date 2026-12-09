@@ -3,20 +3,58 @@
   "name": "P01-S17: Configuration-driven application variant changes",
   "category": "FUNCTIONAL",
   "description": "Vehicle configuration changed, application behavior adapts without recompilation",
-  "requirements": ["ZARC-FUNC-080", "ZARC-FUNC-081"],
-  "ecus": ["ECU-BODY-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Base firmware operational", "Configuration file available"],
+  "requirements": [
+    "ZARC-ADOPT-036",
+    "ZARC-ADOPT-005"
+  ],
+  "ecus": [
+    "ECU-BODY-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Base firmware operational",
+    "Configuration file available"
+  ],
   "steps": [
-    {"action": "Load initial configuration", "expected": "Variant A behavior active"},
-    {"action": "Change configuration", "expected": "New configuration loaded"},
-    {"action": "Application adapts", "expected": "Variant B behavior active"},
-    {"action": "Verify behavior change", "expected": "Different control logic observed"}
+    {
+      "action": "Load initial configuration",
+      "expected": "Variant A behavior active"
+    },
+    {
+      "action": "Change configuration",
+      "expected": "New configuration loaded",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native Configuration Variant Changes PWM Without Changing Domain Source"
+      }
+    },
+    {
+      "action": "Application adapts",
+      "expected": "Variant B behavior active"
+    },
+    {
+      "action": "Verify behavior change",
+      "expected": "Different control logic observed",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native Configuration Variant Changes PWM Without Changing Domain Source"
+      }
+    }
   ],
   "pass_criteria": {
-    "configuration_loaded": true,
-    "behavior_changed": true,
-    "no_recompilation": true
+    "configuration_loaded": "NOT RUN",
+    "behavior_changed": "NOT RUN",
+    "no_recompilation": "NOT RUN"
   },
-  "requirement_context": "Runtime configuration and variant management"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }
