@@ -170,13 +170,19 @@ public:
         return {binary,"-cpu","cortex-m3","-machine","lm3s6965evb","-vga","none","-nographic",
                 "-monitor","none","-serial","stdio","-nic","none","-kernel",elf};
     }
+    // Selected M-mode QEMU virt configurations match the pinned Zephyr
+    // v4.2.0 qemu_riscv32 and qemu_riscv64 board flags.
+    static std::vector<std::string> riscv(const std::string& binary,const std::string& elf,bool rv64) {
+        return {binary,"-cpu",rv64?"riscv64":"riscv32","-machine","virt","-bios","none",
+                "-m","256","-nographic","-monitor","none","-serial","stdio","-nic","none","-kernel",elf};
+    }
     bool configure(std::uint32_t id,std::uint64_t resources) noexcept override {
-        if (!id || !resources || pid_>=0 || command_.empty() || command_[0].empty() || command_[0][0]!='/' ||
+        if (!id || !resources || pid_>=0 || fd_>=0 || command_.empty() || command_[0].empty() || command_[0][0]!='/' ||
             timeout_.count()<=0 || timeout_.count()>30000 || !budget_.valid() || !link_.configured()) return false;
         id_=id; return true;
     }
     bool initialize() noexcept override {
-        if (!id_ || pid_>=0) return false;
+        if (!id_ || pid_>=0 || fd_>=0) return false;
         int sockets[2];
         if (socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,sockets)) return false;
         // Avoid dup2(old,old) retaining CLOEXEC when a caller closed stdio.

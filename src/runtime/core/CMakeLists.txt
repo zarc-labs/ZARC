@@ -8,7 +8,8 @@ include(CMakePackageConfigHelpers)
 # conformance claim; the version denotes the SRS edition only.
 add_library(zarc_native STATIC
   src/core.c src/cbor_schema.c src/native_app.c src/native_e2e.c
-  src/native_observation.c src/native_queue.c src/native_request.c)
+  src/native_observation.c src/native_queue.c src/native_request.c
+  src/redundant_observation.c src/replica_observation.c)
 add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -24,11 +25,11 @@ set(native_headers
   core.h cbor_schema.h native_app.h native_e2e.h native_observation.h
   native_queue.h native_request.h native_records.h native_diagnostic_gate.h
   diagnostic_event.h diagnostic_history_codec.h diagnostic_journal.h
-  diagnostic_readonly.h native_arbitration.h native_selection.h
+  diagnostic_readonly.h diagnostic_session.h native_arbitration.h native_selection.h
   native_signal_conversion.h numeric.h resource_provider.h resource_feedback.h
   periodic_supervision.h power_loss_response.h grouped_signals.h
   scheduling.h event_count.h dma_ownership.h work_buffer.h trigger_observation.h
-  native_indicator_sampler.h campaign_capture.h)
+  native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
@@ -57,6 +58,25 @@ if(ZARC_NATIVE_OPENSSL_TRUST)
       target_compile_options(test_native_trust PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     add_test(NAME native_trust_selected_provider COMMAND test_native_trust)
+  endif()
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test_redundant_replica tests/test_redundant_replica.c)
+  target_link_libraries(test_redundant_replica PRIVATE zarc_native)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_redundant_replica PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME redundant_replica_observation COMMAND test_redundant_replica)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(test_redundant_loopback tests/test_redundant_loopback.c)
+    target_link_libraries(test_redundant_loopback PRIVATE zarc_native)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_redundant_loopback PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME redundant_loopback_paths COMMAND test_redundant_loopback)
+    set_tests_properties(redundant_loopback_paths PROPERTIES TIMEOUT 10)
   endif()
 endif()
 

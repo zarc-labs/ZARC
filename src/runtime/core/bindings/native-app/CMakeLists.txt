@@ -16,4 +16,5 @@ if(NOT ZARC_CONFIGURATION_RESULT EQUAL 0)
   message(FATAL_ERROR "Native configuration admission failed")
 endif()
 target_include_directories(app PRIVATE ../../include "${CMAKE_CURRENT_BINARY_DIR}")
-target_sources(app PRIVATE src/main.c ../../src/core.c ../../src/native_app.c ../../src/native_observation.c ../../src/native_queue.c)
+target_sources(app PRIVATE src/main.c ../../src/core.c ../../src/native_app.c ../../src/native_observation.c ../../src/native_queue.c
+    ../../src/redundant_observation.c ../../src/replica_observation.c)

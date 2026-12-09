@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import os
 import platform
 import unittest
 from unittest.mock import patch
@@ -64,6 +65,36 @@ class InferenceProviderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sample identity"):
             self.evaluate(expected_samples_sha256="b"*64)
         self.assertEqual(self.provider.observe()["reason"], "NO_CURRENT_OUTPUT")
+
+    def test_cuda_admission_and_no_cpu_substitution(self):
+        self.manifest.update(runtime="pytorch-cuda", runtime_version="2.10.0+cu128")
+        self.start()
+        report={"model_sha256":digest(self.model),"samples_sha256":digest(self.samples),
+                "runtime_version":"2.10.0+cu128","runtime":"PyTorch",
+                "reference_comparison":"PASS","device":"cpu"}
+        with patch("engineering.platform.inference_provider._execute", return_value=("COMPLETED",report)):
+            self.assertEqual(self.evaluate()["reason"],"PROVIDER_OUTPUT_MISMATCH")
+        with patch("engineering.platform.inference_provider._execute", return_value=("PROVIDER_FAILED",None)):
+            self.assertEqual(self.evaluate()["reason"],"PROVIDER_FAILED")
+        self.assertEqual(self.provider.observe()["reason"],"NO_CURRENT_OUTPUT")
+        bad={**self.manifest,"runtime_version":"2.10.0+cpu"}
+        with self.assertRaises(ValueError):
+            admit_model(self.model,bad,expected_manifest_sha256=digest(bad))
+
+    def test_real_cuda_worker_when_explicitly_allocated(self):
+        version=os.environ.get("ZARC_CUDA_RUNTIME_VERSION")
+        if not version:
+            self.skipTest("No explicit pinned CUDA execution profile")
+        self.manifest.update(runtime="pytorch-cuda",runtime_version=version)
+        self.start()
+        report=self.evaluate(timeout_ms=60000)
+        self.assertEqual(report["decision"],"ADVISORY_EVALUATION",report)
+        self.assertEqual(report["evaluation"]["device"],"cuda:0")
+        self.assertEqual(report["evaluation"]["reference_comparison"],"PASS")
+        self.assertAlmostEqual(report["evaluation"]["predictions"][0],9.0)
+        self.assertFalse(report["execution_authority"])
+        self.provider.stop()
+        self.assertEqual(self.provider.observe()["reason"],"PROVIDER_UNAVAILABLE")
 
     def test_expired_output_withdrawn_and_busy_refusal(self):
         self.start()

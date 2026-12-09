@@ -3,6 +3,8 @@
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/native_queue.h"
+#include "zarc/redundant_observation.h"
+#include "zarc/replica_observation.h"
 #include "zarc/periodic_supervision.h"
 #include "zarc/scheduling.h"
 #include "zarc/zephyr_work_buffer.h"
@@ -229,7 +231,60 @@ static int local_during_host_outage(struct zarc_native_observation observation)
         (unsigned)(runtime.delivered-baseline),(unsigned)host_outbox.dropped,(unsigned)max_elapsed);
     return 0;
 }
+/* Two actual native contexts, bounded handoff using the kernel queue.
+ * No physical core placement or hardware lockstep claim. */
+struct replica_sample { uint8_t slot; uint32_t value; };
+K_MSGQ_DEFINE(replica_events,sizeof(struct replica_sample),2,_Alignof(struct replica_sample));
+K_THREAD_STACK_DEFINE(replica_stack_a,1024);
+K_THREAD_STACK_DEFINE(replica_stack_b,1024);
+static struct k_thread replica_thread_a,replica_thread_b;
+static void replica_worker(void *arg,void *unused1,void *unused2)
+{
+    (void)unused1; (void)unused2;
+    const uint8_t slot=*(const uint8_t *)arg;
+    volatile uint32_t input=42;
+    const struct replica_sample sample={slot,input*256u};
+    (void)k_msgq_put(&replica_events,&sample,K_NO_WAIT);
+}
+static int native_replica_and_path(void)
+{
+    static uint8_t ids[]={0,1};
+    struct zarc_replica_pair pair={0};
+    struct zarc_redundant_receiver receiver={0};
+    uint32_t result=0;
+    const uint32_t started=k_uptime_get_32();
+    CHECK(started<=UINT32_MAX-2000u);
+    CHECK(zarc_replica_open(&pair,1,true)==ZARC_OK);
+    CHECK(zarc_replica_begin(&pair,1,started,started+2000u)==ZARC_OK);
+    k_thread_create(&replica_thread_a,replica_stack_a,K_THREAD_STACK_SIZEOF(replica_stack_a),
+        replica_worker,&ids[0],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    k_thread_create(&replica_thread_b,replica_stack_b,K_THREAD_STACK_SIZEOF(replica_stack_b),
+        replica_worker,&ids[1],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    for (unsigned i=0;i<2;++i) {
+        struct replica_sample sample;
+        CHECK(k_msgq_get(&replica_events,&sample,K_SECONDS(1))==0);
+        CHECK(zarc_replica_submit(&pair,sample.slot,1,1,sample.value,k_uptime_get_32())==ZARC_OK);
+    }
+    CHECK(k_thread_join(&replica_thread_a,K_SECONDS(1))==0);
+    CHECK(k_thread_join(&replica_thread_b,K_SECONDS(1))==0);
+    const uint32_t now=k_uptime_get_32();
+    CHECK(zarc_replica_finish(&pair,now,&result)==ZARC_OK && result==10752u);
+    CHECK(zarc_redundant_open(&receiver,1,1000,true)==ZARC_OK);
+    CHECK(zarc_redundant_path(&receiver,0,true)==ZARC_OK);
+    CHECK(zarc_redundant_path(&receiver,1,true)==ZARC_OK);
+    struct zarc_path_observation observation={1,1,now,result},out={0};
+    bool deliver=false;
+    CHECK(zarc_redundant_receive(&receiver,0,&observation,now,true,&deliver)==ZARC_OK && deliver);
+    CHECK(zarc_redundant_receive(&receiver,1,&observation,now,true,&deliver)==ZARC_OK && !deliver);
+    CHECK(zarc_redundant_path(&receiver,0,false)==ZARC_OK);
+    CHECK(zarc_redundant_read(&receiver,now,&out)==ZARC_OK && out.value==result);
+    CHECK(zarc_redundant_path(&receiver,1,false)==ZARC_OK);
+    CHECK(zarc_redundant_read(&receiver,now,&out)==ZARC_UNAVAILABLE);
+    printk("ZARC-NATIVE-APP replica and path observation PASS\n");
+    return 0;
+}
 int main(void) {
+    CHECK(native_replica_and_path()==0);
     CHECK(test_independent_supervision()==0);
     const struct zarc_native_descriptor source={ZARC_GENERATED_SOURCE_DESCRIPTOR,
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};

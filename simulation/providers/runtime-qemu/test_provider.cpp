@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "provider.hpp"
+#include <cstdio>
 #include "../../../src/runtime/core/tests/test_check.h"
 using namespace zarc;
 static void run(const std::vector<std::string>& command) {
@@ -44,10 +45,58 @@ static void run_pair(const std::vector<std::string>& command) {
     ZARC_TEST_CHECK(e.seal(1,2,10)==Result::ok && e.seal(2,2,10)==Result::ok && e.advance(10)==Result::ok);
     ZARC_TEST_CHECK(e.shutdown()==Result::ok);
 }
+// Independent guest restart must not advance, stop or reset its peer.
+static void run_independent_lifecycle(const std::vector<std::string>& command) {
+    QemuGuest a(command,std::chrono::seconds(10)),b(command,std::chrono::seconds(10));
+    ZARC_TEST_CHECK(a.configure(1,1) && b.configure(2,2));
+    ZARC_TEST_CHECK(a.initialize() && b.initialize());
+    const auto a_epoch=a.link_epoch(),b_epoch=b.link_epoch();
+    ZARC_TEST_CHECK(a.step(10) && b.step(10));
+    const Message retained{10,1,1,2,42,1};
+    ZARC_TEST_CHECK(b.receive(retained));
+    std::uint32_t value=0;
+    ZARC_TEST_CHECK(b.observe_transformed(retained,value) && value==10752u);
+    ZARC_TEST_CHECK(a.reset() && a.link_epoch()!=a_epoch && b.link_epoch()==b_epoch);
+    ZARC_TEST_CHECK(b.observe_transformed(retained,value) && value==10752u);
+    ZARC_TEST_CHECK(a.step(1) && b.step(20));
+    ZARC_TEST_CHECK(a.shutdown() && !a.link_available() && b.link_available());
+    ZARC_TEST_CHECK(b.step(30) && b.shutdown());
+}
+static void run_mixed(const std::vector<std::string>& arm,const std::vector<std::string>& rv32,
+                      const std::vector<std::string>& rv64) {
+    QemuGuest a(arm,std::chrono::seconds(10)),b(rv32,std::chrono::seconds(10)),
+              c(rv64,std::chrono::seconds(10));
+    QemuGuest* peers[]={&a,&b,&c};
+    for (std::uint32_t i=0;i<3u;++i)
+        ZARC_TEST_CHECK(peers[i]->configure(i+1u,UINT64_C(1)<<i) && peers[i]->initialize());
+    const auto arm_epoch=a.link_epoch(), rv32_epoch=b.link_epoch(), rv64_epoch=c.link_epoch();
+    for (std::uint32_t i=0;i<3u;++i) {
+        const Message m{10,1,1,i+1u,42,1};
+        std::uint32_t value=0;
+        ZARC_TEST_CHECK(peers[i]->step(10) && peers[i]->receive(m));
+        ZARC_TEST_CHECK(peers[i]->observe_transformed(m,value) && value==10752u);
+    }
+    ZARC_TEST_CHECK(b.reset() && b.link_epoch()!=rv32_epoch);
+    ZARC_TEST_CHECK(a.link_epoch()==arm_epoch && c.link_epoch()==rv64_epoch);
+    ZARC_TEST_CHECK(b.step(10) && a.step(20) && c.step(20));
+    const Message restarted{10,1,1,2,43,2};
+    const Message continuing{20,2,1,3,44,1};
+    std::uint32_t value=0;
+    ZARC_TEST_CHECK(b.receive(restarted) && b.observe_transformed(restarted,value) && value==11008u);
+    ZARC_TEST_CHECK(c.receive(continuing) && c.observe_transformed(continuing,value) && value==11264u);
+    ZARC_TEST_CHECK(b.shutdown() && a.link_available() && c.link_available());
+    ZARC_TEST_CHECK(a.shutdown() && c.shutdown());
+    std::puts("ZARC-MIXED ARM RV32 RV64 PASS");
+}
 int main(int argc,char** argv) {
-    if (argc==4 && std::string(argv[1])=="--qemu") { const auto command=QemuGuest::cortex_m3(argv[2],argv[3]); run(command); run_pair(command); return 0; }
+    if (argc==8 && std::string(argv[1])=="--mixed") {
+        run_mixed(QemuGuest::cortex_m3(argv[2],argv[3]),QemuGuest::riscv(argv[4],argv[5],false),
+                  QemuGuest::riscv(argv[6],argv[7],true));
+        return 0;
+    }
+    if (argc==4 && std::string(argv[1])=="--qemu") { const auto command=QemuGuest::cortex_m3(argv[2],argv[3]); run(command); run_pair(command); run_independent_lifecycle(command); return 0; }
     if (argc!=2) return 2;
-    run({argv[1]}); run_pair({argv[1]});
+    run({argv[1]}); run_pair({argv[1]}); run_independent_lifecycle({argv[1]});
     QemuGuest bad({argv[1],"bad"}); Execution e({1,2,1});
     ZARC_TEST_CHECK(e.add(1,1,bad)==Result::ok && e.start()==Result::ok);
     ZARC_TEST_CHECK(e.advance(100)==Result::fault && e.health().time==0 && !bad.link_available());

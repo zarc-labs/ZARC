@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+tests:
+  zarc.processor_profiles.runtime_power:
+    platform_allow:
+      - qemu_cortex_m3
+      - qemu_riscv32
+      - qemu_riscv64
+    integration_platforms:
+      - qemu_cortex_m3
+      - qemu_riscv32
+      - qemu_riscv64
+    tags: [zarc, power, kernel]
+    timeout: 60

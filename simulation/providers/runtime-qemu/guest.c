@@ -9,6 +9,7 @@ static int zero(const uint8_t *p,unsigned n) {
     return 1;
 }
 int zarc_qg_apply(struct zarc_qg_state *s,const uint8_t *in,uint8_t *out) {
+    if (!s || !in || !out || in==out) return 0;
     const uint8_t *p=in+1;
     memcpy(out,in,ZARC_QG_PACKET);
     if (s->stopped) goto reject;
