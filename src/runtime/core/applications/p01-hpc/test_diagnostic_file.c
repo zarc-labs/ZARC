@@ -3,10 +3,17 @@
 #include "zarc/diagnostic_file.h"
 #include "../../tests/test_check.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 int main(void)
 {
-    char path[]="/tmp/zarc-journal-XXXXXX";
+    /* This fixture exercises the POSIX descriptor/locking backend only.
+     * Honor the runner's temporary directory; no Windows/target claim. */
+    const char *directory=getenv("TMPDIR");
+    if (!directory || !*directory) directory="/tmp";
+    char path[4096];
+    const int length=snprintf(path,sizeof path,"%s/zarc-journal-XXXXXX",directory);
+    ZARC_TEST_CHECK(length>0 && (size_t)length<sizeof path);
     int fd=mkstemp(path);
     ZARC_TEST_CHECK(fd>=0);
     uint8_t erased[ZARC_DIAG_SLOT_SIZE*2];
