@@ -1,0 +1,21 @@
+{
+  "id": "SCN-FUNC-004",
+  "name": "P01-S03: Indicator lights operate through zonal control",
+  "category": "FUNCTIONAL",
+  "description": "Hazard/indicator switch activates left and right indicator lights through zonal architecture",
+  "requirements": ["ZARC-FUNC-012", "ZARC-FUNC-013"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001", "ECU-ZONAL-002"],
+  "networks": ["NET-CANFD-001", "NET-CANFD-002"],
+  "preconditions": ["All ECUs booted", "Indicator actuators connected to both zonal controllers"],
+  "steps": [
+    {"action": "Activate hazard switch", "expected": "Body ECU detects hazard request"},
+    {"action": "Body ECU broadcasts to both zones", "expected": "Both zonal ECUs receive indicator command"},
+    {"action": "Zonal ECUs flash indicators", "expected": "Left and right indicators flash in sync"}
+  ],
+  "pass_criteria": {
+    "hazard_detected": true,
+    "both_zones_commanded": true,
+    "indicators_flashing": true
+  },
+  "requirement_context": "Multi-zone coordination for safety-critical lighting"
+}

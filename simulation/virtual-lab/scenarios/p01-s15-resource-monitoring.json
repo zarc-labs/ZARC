@@ -1,0 +1,24 @@
+{
+  "id": "SCN-RESOURCE-015",
+  "name": "P01-S15: Resource and deadline monitoring",
+  "category": "RESOURCE",
+  "description": "CPU load, memory usage, and task deadlines monitored and reported",
+  "requirements": ["ZARC-NFR-001", "ZARC-NFR-002"],
+  "ecus": ["ECU-BODY-001"],
+  "networks": [],
+  "preconditions": ["All tasks running", "Resource monitoring enabled"],
+  "steps": [
+    {"action": "Monitor CPU load", "expected": "Load percentage reported"},
+    {"action": "Monitor memory usage", "expected": "Heap/stack usage reported"},
+    {"action": "Monitor task deadlines", "expected": "Deadline misses logged"},
+    {"action": "Stress test resources", "expected": "High load applied"},
+    {"action": "Resource alerts generated", "expected": "Threshold violations logged"}
+  ],
+  "pass_criteria": {
+    "cpu_monitored": true,
+    "memory_monitored": true,
+    "deadlines_monitored": true,
+    "alerts_generated": true
+  },
+  "requirement_context": "Runtime resource monitoring and deadline tracking"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "SCN-INTEGRATION-012",
+  "name": "P01-S12: Communication between HPC and embedded controllers",
+  "category": "INTEGRATION",
+  "description": "HPC (QEMU ARM64 Linux) communicates with embedded ECUs via Ethernet-to-CAN gateway",
+  "requirements": ["ZARC-INTEGRATION-001", "ZARC-INTEGRATION-002"],
+  "ecus": ["ECU-HPC-001", "ECU-ZONAL-001"],
+  "networks": ["NET-ETH-001", "NET-CANFD-001"],
+  "preconditions": ["HPC running Linux with ZARC applications", "Ethernet network established"],
+  "steps": [
+    {"action": "HPC sends Ethernet frame", "expected": "Frame transmitted on Ethernet"},
+    {"action": "Zonal ECU receives frame", "expected": "Ethernet driver processes frame"},
+    {"action": "Protocol translation occurs", "expected": "Ethernet message converted to CAN"},
+    {"action": "CAN message transmitted", "expected": "Message sent on CAN FD bus"},
+    {"action": "Response returns to HPC", "expected": "CAN-to-Ethernet response received"}
+  ],
+  "pass_criteria": {
+    "ethernet_transmitted": true,
+    "protocol_translated": true,
+    "can_transmitted": true,
+    "response_received": true
+  },
+  "requirement_context": "HPC-to-embedded cross-domain communication"
+}

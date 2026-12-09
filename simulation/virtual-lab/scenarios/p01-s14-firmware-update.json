@@ -1,0 +1,25 @@
+{
+  "id": "SCN-FUNC-014",
+  "name": "P01-S14: Authorized test firmware update and rollback",
+  "category": "FUNCTIONAL",
+  "description": "Firmware update authorized, flashed, verified, then rolled back to previous version",
+  "requirements": ["ZARC-FUNC-070", "ZARC-SECURITY-001"],
+  "ecus": ["ECU-BODY-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Current firmware operational", "Update image available"],
+  "steps": [
+    {"action": "Authorization check", "expected": "Update authorized"},
+    {"action": "Flash new firmware", "expected": "Firmware written to flash"},
+    {"action": "Verify firmware identity", "expected": "SHA-256 matches expected"},
+    {"action": "New firmware runs", "expected": "Updated version operational"},
+    {"action": "Rollback commanded", "expected": "Previous firmware restored"},
+    {"action": "Rollback verified", "expected": "Original version operational"}
+  ],
+  "pass_criteria": {
+    "authorized": true,
+    "flashed": true,
+    "verified": true,
+    "rolled_back": true
+  },
+  "requirement_context": "Secure firmware update and rollback capability"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "SCN-FUNC-008",
+  "name": "P01-S07: Simulated battery monitoring and power management",
+  "category": "FUNCTIONAL",
+  "description": "Battery voltage and current sensors feed power management logic which controls load shedding",
+  "requirements": ["ZARC-FUNC-040", "ZARC-FUNC-041"],
+  "ecus": ["ECU-POWER-001", "ECU-BODY-001"],
+  "networks": ["NET-CANFD-002"],
+  "preconditions": ["Battery model connected", "Voltage and current sensors connected"],
+  "steps": [
+    {"action": "Battery voltage normal", "expected": "ADC reads nominal voltage"},
+    {"action": "Apply load stimulus", "expected": "Current increases, voltage drops"},
+    {"action": "Power ECU monitors battery", "expected": "Voltage below threshold detected"},
+    {"action": "Power management activates", "expected": "Load shedding command sent"},
+    {"action": "Non-essential loads shed", "expected": "Body ECU receives shed command"}
+  ],
+  "pass_criteria": {
+    "battery_monitored": true,
+    "low_voltage_detected": true,
+    "load_shedding_commanded": true
+  },
+  "requirement_context": "Power management and load shedding logic"
+}

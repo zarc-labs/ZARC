@@ -1,0 +1,24 @@
+{
+  "id": "SCN-INTEGRATION-018",
+  "name": "P01-S18: Repeatable system-level verification",
+  "category": "INTEGRATION",
+  "description": "Complete P01 verification campaign executed with deterministic results",
+  "requirements": ["ZARC-VERIFY-001", "ZARC-VERIFY-002"],
+  "ecus": ["ECU-HPC-001", "ECU-BODY-001", "ECU-ZONAL-001", "ECU-ZONAL-002", "ECU-POWER-001"],
+  "networks": ["NET-ETH-001", "NET-CANFD-001", "NET-CANFD-002"],
+  "preconditions": ["All P01 scenarios defined", "Verification infrastructure operational"],
+  "steps": [
+    {"action": "Execute verification campaign", "expected": "All scenarios run in sequence"},
+    {"action": "Collect evidence", "expected": "Logs, traces, artifacts captured"},
+    {"action": "Generate verdict", "expected": "PASS/FAIL for each scenario"},
+    {"action": "Repeat execution", "expected": "Identical results"},
+    {"action": "Compare results", "expected": "Deterministic behavior confirmed"}
+  ],
+  "pass_criteria": {
+    "all_scenarios_executed": true,
+    "evidence_collected": true,
+    "verdicts_generated": true,
+    "repeatable": true
+  },
+  "requirement_context": "Deterministic, repeatable system-level verification"
+}

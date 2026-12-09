@@ -1,0 +1,24 @@
+{
+  "id": "SCN-RECOVERY-010",
+  "name": "P01-S10: ECU restart and service recovery",
+  "category": "RECOVERY",
+  "description": "ECU watchdog reset triggered, ECU restarts, services recover to operational state",
+  "requirements": ["ZARC-RECOVERY-003", "ZARC-RECOVERY-004"],
+  "ecus": ["ECU-BODY-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Body ECU operational", "Services running"],
+  "steps": [
+    {"action": "Trigger watchdog reset", "expected": "Watchdog timeout occurs"},
+    {"action": "ECU resets", "expected": "MCU resets to initial state"},
+    {"action": "Boot sequence executes", "expected": "Firmware boots from reset vector"},
+    {"action": "Services initialize", "expected": "ZARC services start"},
+    {"action": "Normal operation resumes", "expected": "CAN communication active"}
+  ],
+  "pass_criteria": {
+    "reset_triggered": true,
+    "boot_completed": true,
+    "services_recovered": true,
+    "communication_restored": true
+  },
+  "requirement_context": "Watchdog reset and service recovery"
+}

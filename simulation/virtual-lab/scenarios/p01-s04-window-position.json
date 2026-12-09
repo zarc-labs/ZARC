@@ -1,0 +1,23 @@
+{
+  "id": "SCN-FUNC-005",
+  "name": "P01-S04: Window motor responds with position feedback",
+  "category": "FUNCTIONAL",
+  "description": "Window switch command drives motor and receives position feedback through closed-loop control",
+  "requirements": ["ZARC-FUNC-020", "ZARC-FUNC-021"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["All ECUs booted", "Window motor model connected to zonal controller"],
+  "steps": [
+    {"action": "Command window UP", "expected": "Body ECU sends window control message"},
+    {"action": "Zonal ECU drives motor PWM", "expected": "Motor PWM activates"},
+    {"action": "Motor model moves window", "expected": "Position feedback changes"},
+    {"action": "Position feedback returns to controller", "expected": "Zonal ECU reads position ADC"},
+    {"action": "Controller reports position", "expected": "Position value transmitted on CAN FD"}
+  ],
+  "pass_criteria": {
+    "motor_driven": true,
+    "position_changing": true,
+    "feedback_received": true
+  },
+  "requirement_context": "Closed-loop actuator control with position feedback"
+}

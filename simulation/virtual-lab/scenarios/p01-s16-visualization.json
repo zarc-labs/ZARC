@@ -1,0 +1,23 @@
+{
+  "id": "SCN-INTEGRATION-016",
+  "name": "P01-S16: Live vehicle visualization",
+  "category": "INTEGRATION",
+  "description": "Engineering Studio displays live vehicle state from all ECUs",
+  "requirements": ["ZARC-STUDIO-001", "ZARC-STUDIO-002"],
+  "ecus": ["ECU-HPC-001", "ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-ETH-001"],
+  "preconditions": ["All ECUs operational", "Engineering Studio running"],
+  "steps": [
+    {"action": "ECUs emit telemetry", "expected": "Sensor/actuator data streamed"},
+    {"action": "HPC aggregates data", "expected": "Vehicle state assembled"},
+    {"action": "Studio connects to HPC", "expected": "WebSocket connection established"},
+    {"action": "Live visualization renders", "expected": "3D vehicle model updates"},
+    {"action": "Interactive controls work", "expected": "User inputs propagate to ECUs"}
+  ],
+  "pass_criteria": {
+    "telemetry_streaming": true,
+    "visualization_rendered": true,
+    "interactive_controls": true
+  },
+  "requirement_context": "Real-time vehicle state visualization"
+}

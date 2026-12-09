@@ -1,0 +1,24 @@
+{
+  "id": "SCN-RECOVERY-009",
+  "name": "P01-S09: CAN communication interruption and recovery",
+  "category": "RECOVERY",
+  "description": "CAN FD bus fault injected, communication stops, fault cleared, communication recovers",
+  "requirements": ["ZARC-RECOVERY-001", "ZARC-RECOVERY-002"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Normal CAN communication established"],
+  "steps": [
+    {"action": "Verify normal communication", "expected": "Messages flowing on CAN FD"},
+    {"action": "Inject bus fault", "expected": "CAN controller reports bus error"},
+    {"action": "Communication stops", "expected": "No messages transmitted"},
+    {"action": "Clear bus fault", "expected": "CAN controller error cleared"},
+    {"action": "Communication resumes", "expected": "Messages flow again"}
+  ],
+  "pass_criteria": {
+    "fault_detected": true,
+    "communication_stopped": true,
+    "fault_cleared": true,
+    "communication_recovered": true
+  },
+  "requirement_context": "Bus fault detection and recovery"
+}

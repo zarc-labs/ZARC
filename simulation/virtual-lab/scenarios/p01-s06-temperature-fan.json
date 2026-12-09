@@ -1,0 +1,22 @@
+{
+  "id": "SCN-FUNC-007",
+  "name": "P01-S06: Temperature controls cooling fan",
+  "category": "FUNCTIONAL",
+  "description": "Temperature sensor reading drives cooling fan PWM through closed-loop thermal management",
+  "requirements": ["ZARC-FUNC-030", "ZARC-FUNC-031"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Temperature sensor model connected", "Cooling fan actuator connected"],
+  "steps": [
+    {"action": "Set temperature stimulus high", "expected": "Temperature ADC reads high value"},
+    {"action": "Controller processes temperature", "expected": "ZARC thermal logic activates"},
+    {"action": "Fan control message sent", "expected": "CAN FD message with fan duty cycle"},
+    {"action": "Zonal ECU drives fan PWM", "expected": "Fan PWM duty cycle increases"}
+  ],
+  "pass_criteria": {
+    "temperature_detected": true,
+    "fan_controlled": true,
+    "closed_loop_maintained": true
+  },
+  "requirement_context": "Thermal management closed-loop control"
+}

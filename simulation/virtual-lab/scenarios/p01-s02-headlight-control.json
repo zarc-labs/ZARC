@@ -1,0 +1,22 @@
+{
+  "id": "SCN-FUNC-003",
+  "name": "P01-S02: Headlight switch controls remote lighting",
+  "category": "FUNCTIONAL",
+  "description": "Driver operates headlight switch on body controller. Signal propagates through zonal controller to lighting actuator.",
+  "requirements": ["ZARC-FUNC-010", "ZARC-FUNC-011"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["All ECUs booted", "Lighting actuator connected to zonal controller"],
+  "steps": [
+    {"action": "Set headlight switch to ON", "expected": "Body ECU reads GPIO HIGH"},
+    {"action": "Body ECU processes switch state", "expected": "ZARC generates lighting control message"},
+    {"action": "Message transmitted on CAN FD", "expected": "Zonal ECU receives control message"},
+    {"action": "Zonal ECU drives lighting output", "expected": "Lighting PWM activates"}
+  ],
+  "pass_criteria": {
+    "switch_detected": true,
+    "message_transmitted": true,
+    "lighting_activated": true
+  },
+  "requirement_context": "End-to-end switch-to-actuator control path"
+}

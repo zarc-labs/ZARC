@@ -1,0 +1,23 @@
+{
+  "id": "SCN-FUNC-006",
+  "name": "P01-S05: Simulated window obstruction produces protective response",
+  "category": "FUNCTIONAL",
+  "description": "Window motor encounters obstruction, current spike detected, motor reverses to protect against pinch",
+  "requirements": ["ZARC-SAFETY-001", "ZARC-SAFETY-002"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Window motor running", "Obstruction stimulus available"],
+  "steps": [
+    {"action": "Command window UP", "expected": "Motor driving normally"},
+    {"action": "Apply obstruction stimulus", "expected": "Motor current spikes"},
+    {"action": "Current sensor detects spike", "expected": "ADC reads overcurrent"},
+    {"action": "Controller detects obstruction", "expected": "Obstruction fault declared"},
+    {"action": "Motor reverses", "expected": "PWM reverses direction"}
+  ],
+  "pass_criteria": {
+    "obstruction_detected": true,
+    "fault_declared": true,
+    "motor_reversed": true
+  },
+  "requirement_context": "Safety-critical anti-pinch protection (not validated for real vehicle use)"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "SCN-FUNC-011",
+  "name": "P01-S11: Detection of invalid or unavailable sensor data",
+  "category": "FUNCTIONAL",
+  "description": "Sensor fault injected, invalid data detected, fallback strategy activated",
+  "requirements": ["ZARC-FUNC-060", "ZARC-DIAG-010"],
+  "ecus": ["ECU-BODY-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Temperature sensor operational"],
+  "steps": [
+    {"action": "Normal sensor reading", "expected": "Valid temperature value"},
+    {"action": "Inject sensor fault (open circuit)", "expected": "ADC reads out-of-range value"},
+    {"action": "Sensor validation detects fault", "expected": "Invalid data flag set"},
+    {"action": "Fallback strategy activates", "expected": "Default value or safe state used"},
+    {"action": "Diagnostic event logged", "expected": "Sensor fault DTC stored"}
+  ],
+  "pass_criteria": {
+    "fault_detected": true,
+    "invalid_data_flagged": true,
+    "fallback_activated": true,
+    "diagnostic_logged": true
+  },
+  "requirement_context": "Sensor validation and degradation handling"
+}

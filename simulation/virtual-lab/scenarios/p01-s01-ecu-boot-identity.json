@@ -1,0 +1,21 @@
+{
+  "id": "SCN-FUNC-002",
+  "name": "P01-S01: All ECUs boot and report identity",
+  "category": "FUNCTIONAL",
+  "description": "All five P01 ECUs (HPC, 2 zonal, body, power) boot their target firmware and report their identity via diagnostic messages",
+  "requirements": ["ZARC-FUNC-001", "ZARC-DIAG-001"],
+  "ecus": ["ECU-HPC-001", "ECU-ZONAL-001", "ECU-ZONAL-002", "ECU-BODY-001", "ECU-POWER-001"],
+  "networks": ["NET-ETH-001", "NET-CANFD-001", "NET-CANFD-002"],
+  "preconditions": ["All virtual hardware powered off", "Firmware images deployed to all ECUs"],
+  "steps": [
+    {"action": "Power on all ECUs", "expected": "All ECUs begin boot sequence"},
+    {"action": "Wait for boot completion", "expected": "All ECUs report READY status"},
+    {"action": "Query each ECU identity", "expected": "Each ECU returns correct ECU ID and firmware version"}
+  ],
+  "pass_criteria": {
+    "all_ecus_booted": true,
+    "identity_verified": true,
+    "firmware_version_correct": true
+  },
+  "requirement_context": "Basic boot and identity verification for all P01 ECUs"
+}

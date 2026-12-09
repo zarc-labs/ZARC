@@ -1,0 +1,22 @@
+{
+  "id": "SCN-FUNC-017",
+  "name": "P01-S17: Configuration-driven application variant changes",
+  "category": "FUNCTIONAL",
+  "description": "Vehicle configuration changed, application behavior adapts without recompilation",
+  "requirements": ["ZARC-FUNC-080", "ZARC-FUNC-081"],
+  "ecus": ["ECU-BODY-001"],
+  "networks": ["NET-CANFD-001"],
+  "preconditions": ["Base firmware operational", "Configuration file available"],
+  "steps": [
+    {"action": "Load initial configuration", "expected": "Variant A behavior active"},
+    {"action": "Change configuration", "expected": "New configuration loaded"},
+    {"action": "Application adapts", "expected": "Variant B behavior active"},
+    {"action": "Verify behavior change", "expected": "Different control logic observed"}
+  ],
+  "pass_criteria": {
+    "configuration_loaded": true,
+    "behavior_changed": true,
+    "no_recompilation": true
+  },
+  "requirement_context": "Runtime configuration and variant management"
+}

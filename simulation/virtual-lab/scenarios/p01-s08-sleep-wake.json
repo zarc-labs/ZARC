@@ -1,0 +1,24 @@
+{
+  "id": "SCN-FUNC-009",
+  "name": "P01-S08: Vehicle sleep and wake-up",
+  "category": "FUNCTIONAL",
+  "description": "Vehicle enters sleep mode after timeout, then wakes on switch stimulus",
+  "requirements": ["ZARC-FUNC-050", "ZARC-FUNC-051"],
+  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001", "ECU-ZONAL-002", "ECU-POWER-001"],
+  "networks": ["NET-CANFD-001", "NET-CANFD-002"],
+  "preconditions": ["All ECUs active", "No switch activity"],
+  "steps": [
+    {"action": "Wait for sleep timeout", "expected": "All ECUs enter sleep mode"},
+    {"action": "Monitor bus activity", "expected": "Minimal CAN traffic"},
+    {"action": "Apply wake stimulus", "expected": "GPIO interrupt triggers wake"},
+    {"action": "ECUs wake up", "expected": "All ECUs return to active state"},
+    {"action": "Normal operation resumes", "expected": "CAN traffic returns to normal"}
+  ],
+  "pass_criteria": {
+    "sleep_entered": true,
+    "low_power_verified": true,
+    "wake_triggered": true,
+    "normal_resumed": true
+  },
+  "requirement_context": "Sleep/wake state machine and wakeup sources"
+}
