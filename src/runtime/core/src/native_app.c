@@ -516,7 +516,10 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
      * callback or acquire its mediated resource authority; see the quality
      * codes in zarc/native_observation.h. */
     if (o.quality!=ZARC_OBSERVATION_GOOD) return reject(r,ZARC_UNAVAILABLE);
+    /* Platform clock sampling is not a service callback. */
+    r->busy=true; r->active=0;
     uint32_t now=r->clock_ms(r->platform);
+    r->busy=false;
     if (now<minimum) {
         if (sample) sample->clock_regressed=true;
         return reject(r,ZARC_UNAVAILABLE);
@@ -527,6 +530,7 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
         return reject(r,ZARC_DENIED);
     r->busy=true; r->active=destination; *generation=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
+    r->active=0;
     uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
     if (sample) *sample=(struct zarc_native_callback_sample){now,end,true,end<now};
     if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) {

@@ -52,7 +52,10 @@ static void invalidate_all(struct zarc_native_queue *q)
 }
 static bool clock_read(struct zarc_native_queue *q,uint32_t *now)
 {
+    /* Match the runtime's platform-callback ownership boundary. */
+    q->app->busy=true; q->app->active=0;
     *now=q->app->clock_ms(q->app->platform);
+    q->app->busy=false;
     if (q->reserved_routes && q->clock_seen && *now<q->last_clock) {
         q->clock_fault=true; invalidate_all(q); return false;
     }
