@@ -70,6 +70,7 @@ def p01(root, commit):
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
     from p01_gate import assess
+    from p01_images import verify as verify_images
     recomputed = assess(root, commit)
     if recomputed != gate:
         raise ValueError("P01 retained gate does not match recomputed result")
@@ -78,8 +79,11 @@ def p01(root, commit):
         actual = {name: digest(child(root, name)) for name in paths}
         if any(gate["artifacts"].get(name) != h for name, h in actual.items()):
             raise ValueError(f"{role}: P01 artifact mismatch")
-        rows.append({"ecu": ecu, "role": role, "scope": "P01_SELECTED_NETWORK",
-                     "artifacts": actual})
+        row = {"ecu": ecu, "role": role, "scope": "P01_SELECTED_NETWORK", "artifacts": actual}
+        if role in ("front", "rear"):
+            folder = root / "build/p01-network" / role / "zephyr"
+            row["file_image_equivalence"] = verify_images(folder / "zephyr.elf", folder / "zephyr.bin", folder / "zephyr.hex")
+        rows.append(row)
     return rows
 
 
