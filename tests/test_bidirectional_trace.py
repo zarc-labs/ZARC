@@ -72,6 +72,15 @@ class BidirectionalTraceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build()
 
+    def test_native_symbol_reverse_does_not_inherit_clause(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["native_source_anchors"] = [{"path": "src/a.c", "symbol": "zarc_f",
+                                           "anchor": "int zarc_f(void)", "scope": "fixture"}]
+        report = self.build()
+        self.assertEqual(report["reverse"]["native_symbols"], {"src/a.c::zarc_f": ["R1"]})
+        self.assertEqual(report["rows"][1]["native_source_anchors"], [])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
     def test_multiple_workflows_preserve_reverse_identity(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]
         link["workflow_test_refs"].append(dict(link["workflow_test_refs"][0],
