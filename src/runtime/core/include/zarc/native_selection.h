@@ -149,4 +149,56 @@ static inline enum zarc_result zarc_native_select_placed(
     if (covered!=selected) return ZARC_UNAVAILABLE;
     return zarc_native_select(runtime,target,entries,count,routes,route_count,totals);
 }
+/* Caller-owned admission evidence; no physical placement or measured
+ * consumption claim. The report is published only on successful selection.
+ * Inputs and output must not alias each other or the runtime. */
+struct zarc_native_selection_record {
+    uint32_t service_id, required_features, forbidden_features, allowed_modes;
+    struct zarc_native_allocation allocation;
+    uint32_t allowed_controllers;
+    bool selected, allocation_declared;
+};
+struct zarc_native_selection_report {
+    struct zarc_native_selection_target target;
+    struct zarc_native_allocation totals;
+    uint32_t known_controllers, controller;
+    size_t count;
+    struct zarc_native_selection_record entries[ZARC_MAX_SERVICES];
+};
+static inline enum zarc_result zarc_native_select_placed_report(
+    struct zarc_native_app *runtime,const struct zarc_native_selection_target *target,
+    const struct zarc_native_selection_entry *entries,size_t count,
+    const struct zarc_native_route *routes,size_t route_count,
+    uint32_t known_controllers,uint32_t controller,
+    const struct zarc_native_placement *placements,size_t placement_count,
+    struct zarc_native_selection_report *report)
+{
+    if (!report) return ZARC_INVALID;
+    struct zarc_native_allocation totals={0};
+    enum zarc_result result=zarc_native_select_placed(runtime,target,entries,count,
+        routes,route_count,known_controllers,controller,placements,placement_count,&totals);
+    if (result!=ZARC_OK) return result;
+    struct zarc_native_selection_report next={0};
+    next.target=*target;
+    next.totals=totals;
+    next.known_controllers=known_controllers;
+    next.controller=controller;
+    next.count=count;
+    for (size_t i=0;i<count;++i) {
+        const struct zarc_native_selection_entry *e=&entries[i];
+        struct zarc_native_selection_record *r=&next.entries[i];
+        r->service_id=e->descriptor.id;
+        r->required_features=e->required_features;
+        r->forbidden_features=e->forbidden_features;
+        r->allowed_modes=e->allowed_modes;
+        r->allocation=e->allocation;
+        r->selected=e->selected;
+        r->allocation_declared=e->allocation_declared;
+        for (size_t j=0;j<placement_count;++j)
+            if (placements[j].service_id==r->service_id)
+                r->allowed_controllers=placements[j].allowed_controllers;
+    }
+    *report=next;
+    return ZARC_OK;
+}
 #endif
