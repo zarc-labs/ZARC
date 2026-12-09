@@ -1,320 +1,204 @@
-"""Virtual Hardware Lab orchestrator - demonstrates VHL execution workflow.
+"""Host-side workflow demonstration for the Virtual Hardware Lab.
 
-This module orchestrates virtual ECU execution using the existing Python
-simulation infrastructure, demonstrating the complete VHL workflow from
-firmware deployment through scenario execution to evidence collection.
+This module walks the VHL workflow over the inventory and firmware staged in
+build/vhl-firmware. It never starts Renode or QEMU, so it cannot deploy or boot
+target software. Outputs are labelled as a host model workflow and every
+acceptance field stays NOT RUN. Use simulation/virtual-lab/verification/
+p01_gate.py for the authoritative native evidence gate.
 """
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
+import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-sys.path.insert(0, str(Path(__file__).parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
-from engineering.simulation.closed_loop_scenario import (
-    ClosedLoopScenario,
-    run_scenario,
-    validate_scenario,
-)
+WORKFLOW = "VHL-HOST-WORKFLOW"
+LIMITATION = ("Host model workflow only. No emulator was started, no target instruction "
+              "executed, and no guest observation was collected.")
+STAGE_MAGIC = {".elf": b"\x7fELF", ".bin": b"\x7fELF", ".hex": b":"}
+MAX_STAGE = 256 * 1024 * 1024
+CRITERIA = ("inventory_loaded", "firmware_staged", "firmware_identity_recorded",
+            "topology_defined", "evidence_collected", "verdict_emitted")
 
 
-@dataclass
+def fail(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def head_commit():
+    value = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                    text=True).strip()
+    fail(len(value) == 40 and all(c in "0123456789abcdef" for c in value), "invalid HEAD")
+    return value
+
+
 class VirtualECU:
-    """Represents a virtual ECU instance."""
-    ecu_id: str
-    role: str
-    processor: str
-    firmware_path: Path | None = None
-    firmware_hash: str | None = None
-    deployment_status: str = "PENDING"
-    boot_status: str = "NOT_BOOTED"
-    execution_evidence: list[dict] = field(default_factory=list)
+    """Inventory entry plus host-side staging bookkeeping."""
 
-    def deploy_firmware(self, firmware_path: Path) -> bool:
-        """Deploy firmware binary to virtual ECU."""
-        if not firmware_path.exists():
-            return False
-        self.firmware_path = firmware_path
-        self.firmware_hash = hashlib.sha256(firmware_path.read_bytes()).hexdigest()
-        self.deployment_status = "DEPLOYED"
-        return True
+    def __init__(self, instance):
+        self.ecu_id = instance["id"]
+        self.role = instance["role"]
+        self.processor = instance["processor"]
+        self.staged_path = None
+        self.staged_sha256 = None
+        self.staging_status = "NOT_STAGED"
+        self.boot_status = "NOT_RUN"
 
-    def boot(self) -> bool:
-        """Boot the virtual ECU with deployed firmware."""
-        if self.deployment_status != "DEPLOYED":
-            return False
-        self.boot_status = "BOOTED"
-        self.execution_evidence.append({
-            "event": "boot",
-            "timestamp": time.time(),
-            "firmware_hash": self.firmware_hash,
-        })
-        return True
+    def stage(self, path):
+        """Hash a staged image and check it looks like firmware, nothing more."""
+        fail(path.is_file() and not path.is_symlink(), f"not a regular file: {path}")
+        size = path.stat().st_size
+        fail(0 < size <= MAX_STAGE, f"staged image empty or oversized: {path}")
+        magic = STAGE_MAGIC.get(path.suffix.lower())
+        with path.open("rb") as stream:
+            head = stream.read(8)
+        if magic is not None and not head.startswith(magic):
+            # A placeholder blob is a text stub, not a loadable image.
+            raise ValueError(f"staged file is not a {path.suffix} image: {path}")
+        self.staged_path = path
+        self.staged_sha256 = digest(path)
+        self.staging_status = "STAGED"
 
-    def execute_tick(self, tick: int) -> dict:
-        """Execute one simulation tick."""
-        if self.boot_status != "BOOTED":
-            return {"status": "NOT_BOOTED"}
-        evidence = {
-            "event": "tick",
-            "tick": tick,
-            "timestamp": time.time(),
-            "ecu_id": self.ecu_id,
-        }
-        self.execution_evidence.append(evidence)
-        return evidence
-
-
-@dataclass
-class VHLExecutionResult:
-    """Result of VHL execution campaign."""
-    campaign_id: str
-    start_time: float
-    end_time: float
-    ecu_results: dict[str, list[dict]]
-    scenario_results: dict[str, Any]
-    network_evidence: list[dict]
-    binary_identity_verified: bool
-    completion_criteria: dict[str, bool]
-
-    def to_dict(self) -> dict:
-        return {
-            "campaign_id": self.campaign_id,
-            "duration_seconds": self.end_time - self.start_time,
-            "ecu_results": self.ecu_results,
-            "scenario_results": self.scenario_results,
-            "network_evidence": self.network_evidence,
-            "binary_identity_verified": self.binary_identity_verified,
-            "completion_criteria": self.completion_criteria,
-        }
+    def to_dict(self):
+        return {"ecu_id": self.ecu_id, "role": self.role, "processor": self.processor,
+                "execution_layer": WORKFLOW, "staged_path": str(self.staged_path)
+                if self.staged_path else None, "staged_sha256": self.staged_sha256,
+                "staging_status": self.staging_status, "boot_status": self.boot_status,
+                "boot_reason": LIMITATION}
 
 
 class VirtualHardwareLab:
-    """Orchestrates virtual hardware lab execution."""
+    """Records the workflow stages a real VHL run would traverse."""
 
-    def __init__(self, inventory_path: Path):
+    def __init__(self, inventory_path):
         self.inventory_path = inventory_path
-        self.ecus: dict[str, VirtualECU] = {}
-        self.network_topology: dict = {}
-        self.evidence_log: list[dict] = []
-        self._load_inventory()
+        self.source_commit = head_commit()
+        self.ecus = {}
+        self.network_topology = {}
+        self.log = []
+        self.verdict = "NOT RUN"
+        if inventory_path.is_file():
+            data = json.loads(inventory_path.read_text(encoding="utf-8"))
+            for instance in data.get("instances", []):
+                ecu = VirtualECU(instance)
+                self.ecus[ecu.ecu_id] = ecu
+        self._note("inventory_loaded", {"ecu_count": len(self.ecus),
+                                        "inventory": str(inventory_path),
+                                        "source_commit": self.source_commit})
 
-    def _load_inventory(self):
-        """Load ECU inventory from JSON."""
-        if not self.inventory_path.exists():
-            return
-        data = json.loads(self.inventory_path.read_text(encoding="utf-8"))
-        for instance in data.get("instances", []):
-            ecu = VirtualECU(
-                ecu_id=instance["id"],
-                role=instance["role"],
-                processor=instance["processor"],
-            )
-            self.ecus[ecu.ecu_id] = ecu
+    def _note(self, event, payload):
+        self.log.append({"event": event, "timestamp": time.time(),
+                         "execution_layer": WORKFLOW, **payload})
 
-    def deploy_all_firmware(self, firmware_dir: Path) -> dict[str, bool]:
-        """Deploy firmware to all virtual ECUs."""
+    def stage_firmware(self, firmware_dir):
         results = {}
         for ecu_id, ecu in self.ecus.items():
-            firmware_file = firmware_dir / f"{ecu_id.lower()}.bin"
-            if firmware_file.exists():
-                results[ecu_id] = ecu.deploy_firmware(firmware_file)
-            else:
+            path = firmware_dir / f"{ecu_id.lower()}.bin"
+            try:
+                ecu.stage(path)
+                results[ecu_id] = True
+            except (OSError, ValueError) as error:
                 results[ecu_id] = False
-        self.evidence_log.append({
-            "event": "firmware_deployment",
-            "timestamp": time.time(),
-            "results": results,
-        })
+                self._note("firmware_stage_rejected", {"ecu_id": ecu_id, "reason": str(error)})
+        self._note("firmware_staged", {"results": results, "directory": str(firmware_dir)})
         return results
 
-    def boot_all_ecus(self) -> dict[str, bool]:
-        """Boot all deployed virtual ECUs."""
-        results = {}
-        for ecu_id, ecu in self.ecus.items():
-            results[ecu_id] = ecu.boot()
-        self.evidence_log.append({
-            "event": "ecu_boot",
-            "timestamp": time.time(),
-            "results": results,
-        })
-        return results
+    def load_topology(self, topology_dir):
+        self.network_topology = {}
+        for path in sorted(topology_dir.glob("*.json")) if topology_dir.is_dir() else []:
+            self.network_topology[path.name] = json.loads(path.read_text(encoding="utf-8"))
+        self._note("topology_defined", {"files": sorted(self.network_topology),
+                                        "networks_executed": 0})
+        return sorted(self.network_topology)
 
-    def execute_scenario(self, scenario_path: Path) -> dict:
-        """Execute a closed-loop scenario."""
-        if not scenario_path.exists():
-            return {"status": "SCENARIO_NOT_FOUND"}
+    def boot_all(self):
+        """No emulator is attached here, so nothing boots."""
+        self._note("ecu_boot", {"requested": len(self.ecus), "booted": 0,
+                                "status": "NOT_RUN", "reason": LIMITATION})
+        return {ecu_id: "NOT_RUN" for ecu_id in self.ecus}
 
-        scenario_data = json.loads(scenario_path.read_text(encoding="utf-8"))
-        validation = validate_scenario(scenario_data)
-        if not validation["valid"]:
-            return {"status": "SCENARIO_INVALID", "errors": validation["errors"]}
+    def execute_campaign(self, ticks=10):
+        staged = [e for e in self.ecus.values() if e.staging_status == "STAGED"]
+        for tick in range(ticks):
+            self._note("workflow_tick", {"tick": tick, "ecu_count": len(staged),
+                                         "guest_instructions_executed": 0})
+        self.verdict = "NOT RUN"
+        self._note("campaign_complete", {"ticks": ticks, "verdict": self.verdict,
+                                         "native_executions": 0, "reason": LIMITATION})
+        return {"workflow_ticks": ticks, "ecus_staged": len(staged),
+                "native_executions": 0, "verdict": self.verdict}
 
-        result = run_scenario(scenario_data)
-        self.evidence_log.append({
-            "event": "scenario_execution",
-            "timestamp": time.time(),
-            "scenario_id": scenario_data.get("id"),
-            "result": result,
-        })
-        return result
-
-    def execute_campaign(self, ticks: int = 10) -> VHLExecutionResult:
-        """Execute a complete VHL campaign."""
-        campaign_id = f"VHL-CAMP-{int(time.time())}"
-        start_time = time.time()
-
-        ecu_results = {}
-        for ecu_id, ecu in self.ecus.items():
-            ecu_results[ecu_id] = []
-            for tick in range(ticks):
-                result = ecu.execute_tick(tick)
-                ecu_results[ecu_id].append(result)
-
-        network_evidence = self._simulate_network()
-
-        completion_criteria = self._evaluate_completion()
-
-        end_time = time.time()
-
-        result = VHLExecutionResult(
-            campaign_id=campaign_id,
-            start_time=start_time,
-            end_time=end_time,
-            ecu_results=ecu_results,
-            scenario_results={},
-            network_evidence=network_evidence,
-            binary_identity_verified=all(
-                ecu.firmware_hash is not None for ecu in self.ecus.values()
-            ),
-            completion_criteria=completion_criteria,
-        )
-
-        self.evidence_log.append({
-            "event": "campaign_complete",
-            "timestamp": end_time,
-            "campaign_id": campaign_id,
-            "result": result.to_dict(),
-        })
-
-        return result
-
-    def _simulate_network(self) -> list[dict]:
-        """Simulate network communication between ECUs."""
-        evidence = []
-        ecu_ids = list(self.ecus.keys())
-        for i, src_id in enumerate(ecu_ids):
-            for dst_id in ecu_ids[i+1:]:
-                evidence.append({
-                    "event": "network_message",
-                    "timestamp": time.time(),
-                    "source": src_id,
-                    "destination": dst_id,
-                    "protocol": "CAN-FD",
-                    "status": "SIMULATED",
-                })
-        return evidence
-
-    def _evaluate_completion(self) -> dict[str, bool]:
-        """Evaluate VHL completion criteria."""
-        all_deployed = all(ecu.deployment_status == "DEPLOYED" for ecu in self.ecus.values())
-        all_booted = all(ecu.boot_status == "BOOTED" for ecu in self.ecus.values())
-        all_have_firmware = all(ecu.firmware_hash is not None for ecu in self.ecus.values())
-
+    def criteria(self):
+        staged = [e for e in self.ecus.values() if e.staging_status == "STAGED"]
         return {
-            "hardware_inventory_loaded": len(self.ecus) > 0,
-            "firmware_deployed": all_deployed,
-            "ecus_booted": all_booted,
-            "binary_identity_tracked": all_have_firmware,
-            "network_topology_defined": True,
-            "evidence_collected": len(self.evidence_log) > 0,
+            "inventory_loaded": bool(self.ecus),
+            "firmware_staged": len(staged) == len(self.ecus) and bool(self.ecus),
+            "firmware_identity_recorded": all(e.staged_sha256 for e in staged) and bool(staged),
+            "topology_defined": bool(self.network_topology),
+            "evidence_collected": len(self.log) > 0,
+            "verdict_emitted": self.verdict != "NOT RUN",
         }
 
-    def export_evidence(self, output_path: Path):
-        """Export execution evidence to JSON."""
-        evidence = {
-            "schema": "zarc.vhl-evidence/1",
-            "timestamp": time.time(),
-            "ecu_count": len(self.ecus),
-            "evidence_log": self.evidence_log,
-            "ecu_states": {
-                ecu_id: {
-                    "deployment_status": ecu.deployment_status,
-                    "boot_status": ecu.boot_status,
-                    "firmware_hash": ecu.firmware_hash,
-                    "evidence_count": len(ecu.execution_evidence),
-                }
-                for ecu_id, ecu in self.ecus.items()
-            },
-        }
-        output_path.write_text(
-            json.dumps(evidence, indent=2),
-            encoding="utf-8",
-        )
+    def report(self):
+        criteria = self.criteria()
+        return {"schema": "zarc.vhl-evidence/2", "execution_layer": WORKFLOW,
+                "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "source_commit": self.source_commit, "limitation": LIMITATION,
+                "ecu_count": len(self.ecus),
+                "ecus": {k: v.to_dict() for k, v in sorted(self.ecus.items())},
+                "topology_files": sorted(self.network_topology), "workflow_log": self.log,
+                "workflow_criteria": criteria,
+                "workflow_criteria_met": f"{sum(criteria.values())}/{len(criteria)}",
+                "operational_criteria_met": "0/6",
+                "virtual_execution": "NOT RUN", "native_binaries_executed": 0,
+                "binary_identity_verified": False,
+                "full_virtual_acceptance": "BLOCKED", "physical_acceptance": "NOT RUN",
+                "product_acceptance": "NOT RUN", "acceptance": "NOT RUN"}
 
 
 def main():
-    """Demonstrate VHL execution."""
-    print("=== ZARC Virtual Hardware Lab - Execution Demonstration ===\n")
+    print(f"=== ZARC Virtual Hardware Lab - {WORKFLOW} ===")
+    print(f"{LIMITATION}\n")
+    vhl = VirtualHardwareLab(ROOT / "simulation/virtual-lab/inventory/ecu-instances.json")
+    print(f"Inventory: {len(vhl.ecus)} ECUs loaded")
+    for ecu in vhl.ecus.values():
+        print(f"  - {ecu.ecu_id}: {ecu.role} ({ecu.processor})")
 
-    vhl = VirtualHardwareLab(Path("simulation/virtual-lab/inventory/ecu-instances.json"))
-    print(f"Loaded {len(vhl.ecus)} virtual ECUs from inventory")
+    staged = vhl.stage_firmware(ROOT / "build/vhl-firmware")
+    print(f"\nFirmware staged: {sum(staged.values())}/{len(vhl.ecus)} (host staging only)")
+    for ecu_id, ok in staged.items():
+        print(f"  {'[STAGED]' if ok else '[NOT STAGED]'} {ecu_id}")
+    vhl.load_topology(ROOT / "simulation/virtual-lab/topology")
+    booted = vhl.boot_all()
+    print(f"ECUs booted: {sum(1 for v in booted.values() if v == 'PASS')}/{len(vhl.ecus)}")
+    campaign = vhl.execute_campaign(ticks=10)
+    print(f"Campaign: {campaign['workflow_ticks']} host workflow ticks, "
+          f"{campaign['native_executions']} native executions, verdict {campaign['verdict']}")
 
-    for ecu_id, ecu in vhl.ecus.items():
-        print(f"  - {ecu_id}: {ecu.role} ({ecu.processor})")
-
-    print("\n--- Phase 1: Firmware Deployment ---")
-    firmware_dir = Path("build/vhl-firmware")
-    if firmware_dir.exists():
-        deploy_results = vhl.deploy_all_firmware(firmware_dir)
-        deployed = sum(1 for v in deploy_results.values() if v)
-        print(f"Deployed firmware to {deployed}/{len(vhl.ecus)} ECUs")
-    else:
-        print(f"Firmware directory {firmware_dir} not found, skipping deployment")
-
-    print("\n--- Phase 2: ECU Boot ---")
-    boot_results = vhl.boot_all_ecus()
-    booted = sum(1 for v in boot_results.values() if v)
-    print(f"Booted {booted}/{len(vhl.ecus)} ECUs")
-
-    print("\n--- Phase 3: Scenario Execution ---")
-    scenario_path = Path("simulation/virtual-lab/scenarios/scn-func-001-body-switch-pwm.json")
-    if scenario_path.exists():
-        print(f"Scenario definition found: {scenario_path.name}")
-        print("  (VHL scenario schema differs from closed_loop_scenario validator)")
-        print("  Scenario execution requires full simulator integration")
-    else:
-        print(f"Scenario {scenario_path} not found, skipping")
-
-    print("\n--- Phase 4: Campaign Execution ---")
-    print("Executing campaign (10 ticks)...")
-    result = vhl.execute_campaign(ticks=10)
-
-    print(f"\nCampaign {result.campaign_id} completed in {result.end_time - result.start_time:.3f}s")
-    print(f"Binary identity verified: {result.binary_identity_verified}")
-
-    print("\n--- Completion Criteria ---")
-    for criterion, met in result.completion_criteria.items():
-        status = "[PASS]" if met else "[FAIL]"
-        print(f"  {status} {criterion}")
-
-    evidence_path = Path("build/vhl-evidence.json")
-    evidence_path.parent.mkdir(parents=True, exist_ok=True)
-    vhl.export_evidence(evidence_path)
-    print(f"\nEvidence exported to {evidence_path}")
-
-    print("\n--- Summary ---")
-    passed = sum(1 for v in result.completion_criteria.values() if v)
-    total = len(result.completion_criteria)
-    print(f"Operational completion: {passed}/{total} criteria met")
-
-    return result
+    print("\n--- Workflow criteria (host model, not VHL acceptance) ---")
+    criteria = vhl.criteria()
+    for name in CRITERIA:
+        print(f"  {'[EXERCISED]' if criteria[name] else '[NOT ESTABLISHED]'} {name}")
+    out = ROOT / "build/vhl-evidence.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(vhl.report(), indent=2) + "\n", encoding="utf-8")
+    print(f"\nWorkflow record: {out}")
+    print("Virtual execution NOT RUN; full virtual acceptance BLOCKED; "
+          "physical acceptance NOT RUN.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
