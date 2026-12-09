@@ -13,8 +13,6 @@ DEFERRED_GATES = (
     "Prepare implementation register",
     "Prepare independent architecture review inputs",
     "Verify 5.0.0 requirements",
-    "Verify architecture package",
-    "Verify architecture clause review inventory",
     "Verify requirement semantic review",
     "Verify engineering services",
     "Verify local engineering workflow",
@@ -107,7 +105,14 @@ class AggregateVerificationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         self.assertEqual(absent_gate_workflows(root), sorted(DEFERRED_GATES))
         self.assertEqual(manual_only_gate_workflows(root), ["Verify Renode virtual prototype"])
-        self.assertEqual(len(EXPECTED), len(DEFERRED_GATES) + 1)
+        # Restoration is incremental, so the invariant is "every active gate has its
+        # file and at least one gate runs" rather than the previous fixed "+1", which
+        # hard-coded the single surviving gate and rejected any honest restoration.
+        active = set(EXPECTED) - set(DEFERRED_GATES)
+        self.assertTrue(active, "no gate has an active workflow file")
+        for name in active:
+            self.assertTrue((root / ".github" / "workflows" / GATE_WORKFLOWS[name]).exists(), name)
+        self.assertTrue(manual_only_gate_workflows(root), "no gate is manual-only")
 
     def test_declared_gate_workflows_use_the_expected_gate_name(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
