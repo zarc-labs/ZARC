@@ -59,4 +59,57 @@ static inline enum zarc_result zarc_zephyr_health_report(
     *out=next;
     return ZARC_OK;
 }
+/* RT-034: designated independent response owner. Poll on an admitted
+ * independent native execution context even when the worker never runs.
+ * Poll gap and detection-to-reaction duration are separate observations;
+ * neither proves fault-onset latency or preempts an unbounded callback. */
+struct zarc_health_supervisor {
+    struct zarc_health_context monitored;
+    k_tid_t owner;
+    uint64_t max_poll_gap,max_response,last_poll,detected,completed;
+    uint32_t epoch,faults;
+    bool bound,reacted,response_met,supervisor_late;
+    bool (*reaction)(void *,uint32_t,uint32_t);
+    void *context;
+};
+static inline enum zarc_result zarc_health_supervisor_bind(
+    struct zarc_health_supervisor *s,const struct zarc_health_context *monitored,
+    uint64_t max_poll_gap,uint64_t max_response,
+    bool (*reaction)(void *,uint32_t,uint32_t),void *context)
+{
+    if (!s || !monitored || !monitored->id || !monitored->periodic ||
+        !max_poll_gap || !max_response || !reaction || k_is_in_isr()) return ZARC_INVALID;
+    if (s->bound) return ZARC_CONFLICT;
+    if (!monitored->periodic->owner || monitored->periodic->owner==k_current_get())
+        return ZARC_DENIED;
+    struct zarc_health_report report;
+    if (zarc_zephyr_health_report(monitored,1,&report)!=ZARC_OK ||
+        report.degraded || !report.entries[0].epoch) return ZARC_UNAVAILABLE;
+    s->monitored=*monitored; s->owner=k_current_get(); s->epoch=report.entries[0].epoch;
+    s->max_poll_gap=max_poll_gap; s->max_response=max_response;
+    s->reaction=reaction; s->context=context;
+    s->last_poll=(uint64_t)k_uptime_ticks(); s->bound=true; return ZARC_OK;
+}
+static inline enum zarc_result zarc_health_supervisor_poll(struct zarc_health_supervisor *s)
+{
+    if (!s || !s->bound || k_is_in_isr() || s->owner!=k_current_get()) return ZARC_DENIED;
+    struct zarc_health_report report;
+    const uint64_t begin=(uint64_t)k_uptime_ticks();
+    if (begin<s->last_poll || begin-s->last_poll>s->max_poll_gap) {
+        s->supervisor_late=true; s->faults|=ZARC_HEALTH_UNAVAILABLE;
+    }
+    s->last_poll=begin;
+    if (zarc_zephyr_health_report(&s->monitored,1,&report)!=ZARC_OK ||
+        report.entries[0].epoch!=s->epoch) s->faults|=ZARC_HEALTH_UNAVAILABLE;
+    else s->faults|=report.entries[0].faults;
+    if (!s->faults) return ZARC_OK;
+    if (!s->reacted) {
+        s->reacted=true; s->detected=begin;
+        const bool ok=s->reaction(s->context,s->monitored.id,s->faults);
+        s->completed=(uint64_t)k_uptime_ticks();
+        s->response_met=ok && s->completed>=s->detected &&
+            s->completed-s->detected<=s->max_response;
+    }
+    return ZARC_UNAVAILABLE;
+}
 #endif
