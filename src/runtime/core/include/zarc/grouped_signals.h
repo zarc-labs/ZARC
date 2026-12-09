@@ -21,6 +21,10 @@ struct zarc_group_snapshot {
     bool complete;
 };
 
+/* Zero initialize before the first initialization: the stored configured
+ * epoch is read, so uninitialized storage is not a supported starting point.
+ * Reinitialization must follow a completed review of the previous epoch; it
+ * deliberately discards the staged values and received mask. */
 static inline enum zarc_result zarc_group_init(struct zarc_signal_group *g,
                                                uint32_t epoch, uint16_t required)
 {
@@ -36,6 +40,10 @@ static inline enum zarc_result zarc_group_begin(struct zarc_signal_group *g,
 {
     if (!g || !g->configured || !generation) return ZARC_INVALID;
     if (epoch != g->epoch) return ZARC_UNAVAILABLE;
+    /* UINT32_MAX is the terminal generation. It can be opened once and can
+     * never be followed, so the group must be reinitialized with a greater
+     * epoch rather than wrapped. */
+    if (g->generation == UINT32_MAX) return ZARC_FULL;
     if (generation <= g->generation) return ZARC_CONFLICT;
     g->generation = generation; g->received = 0; g->sealed = false; g->active = true;
     for (size_t i = 0; i < ZARC_GROUP_MAX_MEMBERS; ++i) g->values[i] = 0;
@@ -56,8 +64,11 @@ static inline enum zarc_result zarc_group_put(struct zarc_signal_group *g,
 }
 /* Publishing an incomplete generation is explicit and seals it. Missing
  * values remain zero but are never valid; check complete and received.
- * Publication is a repeatable snapshot read, not a delivery event. A sealed
- * generation cannot be modified; a newer generation or epoch replaces it. */
+ * Publication is a repeatable snapshot read, not a delivery event: calling it
+ * again for the same sealed generation returns the identical snapshot and
+ * never consumes or advances anything. Delivery, acknowledgement and any
+ * "already handled" decision belong to the caller; a consumer must compare
+ * epoch and generation rather than count publications. */
 static inline enum zarc_result zarc_group_publish(struct zarc_signal_group *g,
                                                   struct zarc_group_snapshot *out)
 {

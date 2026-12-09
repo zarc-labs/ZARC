@@ -2,8 +2,13 @@
 """Validate signed, scope-bound qualification review inputs without approving them."""
 import re
 
-from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
-from .trust import verify_detached, MAX_RECORD
+from engineering.local_exchange.serialization import (
+    canonical_bytes,
+    sha256_bytes,
+    sha256_object,
+)
+
+from .trust import MAX_RECORD, verify_detached
 
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 MAX_ARTIFACTS_PER_CASE = 32
@@ -33,12 +38,17 @@ def exact(value, fields, reason):
 def validate_worklist(rows):
     require(isinstance(rows, list) and len(rows) == 426, "incomplete qualification worklist")
     by_id = {}
-    fields = ("id", "parent_id", "scope", "gate", "profile", "component", "interfaces",
-              "method", "acceptance_criterion", "execution", "approval")
+    fields = ("id", "parent_id", "scope", "gate", "profile", "planning_basis", "component",
+              "interfaces", "method", "acceptance_criterion", "execution", "approval")
     for row in rows:
         exact(row, fields, "invalid qualification worklist row")
+        # A clause worklist row inherits the parent gate and profile, so the row must
+        # say so; a requirement row must not claim unattempted clause planning.
+        clause = bool(row["parent_id"])
         require(all(isinstance(value, str) for value in row.values())
                 and identifier(row["id"]) and row["id"] not in by_id and row["scope"] in SCOPES
+                and row["gate"] and row["planning_basis"]
+                and clause == ("INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED" in row["planning_basis"])
                 and row["acceptance_criterion"].strip() and row["method"].strip()
                 and row["execution"] == "NOT RUN" and row["approval"] == "NOT RECORDED",
                 "invalid or duplicate planned item")

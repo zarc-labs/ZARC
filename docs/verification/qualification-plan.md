@@ -2,7 +2,7 @@
 
 Status: review input, not approved execution authorization. Requirements approval PENDING; product acceptance NOT RUN.
 
-Generate the [validation and verification worklists](review/README.md) from the active needs, requirements, clauses and architecture allocation. All 54 needs are traced to requirement IDs; all 380 requirements and 46 clauses retain their own acceptance criteria and applicable scope. Linkage is structural only; confirm adequacy with actual stakeholders. Existing H0 and candidate implementation links are not qualification verdicts.
+Generate the [validation and verification worklists](review/README.md) from the active needs, requirements, clauses and architecture allocation. All 54 needs are traced to requirement IDs; all 380 requirements and 46 clauses retain their own acceptance criteria and applicable scope. Clause plan rows repeat the parent gate and profile as inherited context and label that basis in `planning_basis`; they are not clause-specific qualification plans. Linkage is structural only; confirm adequacy with actual stakeholders. Existing H0 and candidate implementation links are not qualification verdicts.
 
 ## Execution stages
 

@@ -33,6 +33,9 @@ static int power_loss_response_test(void)
     CHECK(zarc_power_loss_bind(&r,&policy,true,&f,power_loss_clock,power_loss_operation)==ZARC_INVALID);
     policy=selected;
     CHECK(zarc_power_loss_bind(&r,&policy,true,&f,power_loss_clock,power_loss_operation)==ZARC_OK);
+    /* Retiring the binding is refused while the epoch's only notification is
+     * still outstanding. */
+    CHECK(zarc_power_loss_release(&r)==ZARC_CONFLICT);
     policy.action=ZARC_POWER_LOSS_QUIESCE;
     CHECK(zarc_power_loss_notify(&r,6,10,true,&report)==ZARC_DENIED);
     CHECK(zarc_power_loss_notify(&r,7,10,false,&report)==ZARC_DENIED);
@@ -43,6 +46,14 @@ static int power_loss_response_test(void)
           f.observed==ZARC_POWER_LOSS_PERSIST);
     CHECK(zarc_power_loss_notify(&r,7,10,true,&report)==ZARC_CONFLICT && f.calls==1);
     CHECK(zarc_power_loss_bind(&r,&selected,true,&f,power_loss_clock,power_loss_operation)==ZARC_CONFLICT);
+    /* A newly approved response policy after recovery needs an explicit
+     * release and a strictly greater epoch; the old epoch is never replayed. */
+    CHECK(zarc_power_loss_release(&r)==ZARC_OK);
+    CHECK(!r.bound && r.retired_epoch==7);
+    struct zarc_power_loss_policy next={8,20,5,ZARC_POWER_LOSS_QUIESCE};
+    CHECK(zarc_power_loss_bind(&r,&selected,true,&f,power_loss_clock,power_loss_operation)==ZARC_CONFLICT);
+    CHECK(zarc_power_loss_bind(&r,&next,true,&f,power_loss_clock,power_loss_operation)==ZARC_OK);
+    CHECK(zarc_power_loss_release(&r)==ZARC_CONFLICT);
     /* Late admission, exact hold-up boundary, failed callback, overrun and
      * regressed clock. Reset here simulates distinct isolated fixture boots. */
     for (unsigned i=0;i<6;++i) {

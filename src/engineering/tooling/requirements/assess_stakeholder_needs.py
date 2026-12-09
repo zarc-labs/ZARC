@@ -10,6 +10,16 @@ from pathlib import Path
 
 
 SCHEMA = "zarc.implementation-assessment-report/1"
+# Permitted disposition per review state, mirroring the assessment generator
+# (engineering.tooling.pipeline.assess_implementation). A value outside this
+# table did not come from that pipeline, so it must not be counted as if it had.
+DISPOSITIONS = {
+    "RECORDED": {"IMPLEMENTED", "PARTIAL", "NOT_VERIFIED", "NOT_DEMONSTRATED",
+                 "CONDITIONAL", "NOT_APPLICABLE", "PHYSICAL_GATE", "EXTERNAL_GATE"},
+    "STALE": {"STALE_REVIEW"},
+    "PENDING": {"NOT ASSESSED"},
+    "REQUIRES_EVIDENCE": {"NOT_VERIFIED"},
+}
 
 
 def index(rows, key):
@@ -53,6 +63,13 @@ def assess_needs(needs, requirements, clauses, report, revision, manifest):
         children[parent].append(identifier)
     if any(row.get("acceptance") != "NOT RUN" for row in assessed.values()):
         raise ValueError("technical assessment cannot grant acceptance")
+    for identifier, row in assessed.items():
+        state = row.get("review_status")
+        if state not in DISPOSITIONS:
+            raise ValueError(f"{identifier}: unrecognized review status {state!r}")
+        if row.get("disposition") not in DISPOSITIONS[state]:
+            raise ValueError(f"{identifier}: disposition {row.get('disposition')!r} is not "
+                             f"permitted for review status {state}")
 
     def summarize(identifiers):
         records = [assessed[identifier] for identifier in identifiers]

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Reconcile AI-generated assessment, scoped tests and accountable human review."""
 from copy import deepcopy
-from engineering.tooling.verification.test_category_gate import digest, pin, require, text
-from engineering.tooling.verification.acceptance_verdict import validate_verdict
+
+from .acceptance_verdict import validate_verdict
+from .test_category_gate import digest, pin, require, text
 
 MAX_TESTS = 4096
 
@@ -22,6 +23,9 @@ def review_assessment(policy, proposal, execution, verdict, *, expected_policy_s
         return pin(expected) and digest(value) == expected
 
     identity_keys = ("source_commit", "requirements_manifest_sha256")
+    # The policy pins the configuration the assessment claims to describe. Source and
+    # manifest identity alone do not establish that the tests ran under it.
+    configuration_key = "configuration_sha256"
     require(fields(policy, ("schema", *identity_keys, "requirement_id", "gate",
                             "scope", "configuration_sha256", "required_test_ids",
                             "reviewer_ids", "author_ids", "author_organizations",
@@ -55,6 +59,7 @@ def review_assessment(policy, proposal, execution, verdict, *, expected_policy_s
             "invalid or out-of-scope AI proposal")
     require(pinned(proposal, expected_proposal_sha256), "proposal identity mismatch")
     reasons, results = [], []
+    configuration_reconciled = False
     if execution is None:
         require(expected_execution_sha256 is None, "execution pin without record")
         reasons.append("EXECUTION_MISSING")
@@ -62,6 +67,7 @@ def review_assessment(policy, proposal, execution, verdict, *, expected_policy_s
     else:
         require(type(execution) is dict and execution.get("schema") == "zarc.unit-execution/1"
                 and all(execution.get(k) == policy[k] for k in identity_keys)
+                and execution.get(configuration_key) in (None, policy[configuration_key])
                 and execution.get("acceptance") == "NOT RUN"
                 and type(execution.get("test_outcomes")) is dict
                 and pinned(execution, expected_execution_sha256), "execution identity mismatch")
@@ -69,6 +75,11 @@ def review_assessment(policy, proposal, execution, verdict, *, expected_policy_s
         require(all(text(k) and v in ("PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL",
                                      "EXPECTED_FAILURE", "UNEXPECTED_SUCCESS", "INCOMPLETE")
                     for k, v in outcomes.items()), "invalid test outcomes")
+        configuration_reconciled = execution.get(configuration_key) == policy[configuration_key]
+        if not configuration_reconciled:
+            # An execution record without the pinned configuration leaves exact
+            # correspondence unestablished, so the review cannot be ready.
+            reasons.append("CONFIGURATION_NOT_RECONCILED")
         if execution.get("development_verdict") != "PASS":
             reasons.append("EXECUTION_NOT_PASSING")
     for selector in policy["required_test_ids"]:
@@ -98,6 +109,8 @@ def review_assessment(policy, proposal, execution, verdict, *, expected_policy_s
               "execution_sha256": expected_execution_sha256,
               "verdict_sha256": expected_verdict_sha256,
               "review_bundle_sha256": bundle,
+              "configuration_reconciliation": ("MATCH" if configuration_reconciled
+                                               else "NOT_ESTABLISHED"),
               "proposal": deepcopy(proposal), "tests": results,
               "human_review": deepcopy(verdict), "review_validation": reviewed,
               "decision": "OPEN" if reasons else "READY_FOR_AUTHORIZED_DECISION",

@@ -28,11 +28,15 @@ NAV_DE = {
     "requirements": "Anforderungen",
     "architecture": "Architektur",
     "roadmap": "Fahrplan",
-    "prototype": "Prototyp (EN)",
+    "prototype": "Prototyp",
     "transparency": "Transparenz",
     "partners": "Partner",
     "library": "Dokumentation",
 }
+
+# Only the landing page exists in German. Every other navigation target is an
+# English page, so a German label there must say which language it opens.
+GERMAN_PAGES = {"de/index.html"}
 
 CSP = (
     "default-src 'self'; base-uri 'none'; object-src 'none'; "
@@ -97,16 +101,27 @@ def linkify(site: Site, text: str, root: str = "") -> str:
 
 def req_list(site: Site, text: str, root: str = "") -> str:
     seen = []
+    unresolved = []
     for match in REQ_TOKEN.finditer(text or ""):
         identifier = match.group(0).rstrip("-")
-        if identifier in site.requirement_by_id and identifier not in seen:
-            seen.append(identifier)
+        if identifier in site.requirement_by_id:
+            if identifier not in seen:
+                seen.append(identifier)
+        elif identifier not in unresolved:
+            unresolved.append(identifier)
     if not seen:
         return f'<span class="muted">{e(text or "—")}</span>'
-    return " · ".join(
+    parts = [
         f'<a class="mono" href="{root}requirements/{e(identifier)}.html">{e(identifier)}</a>'
         for identifier in seen
+    ]
+    # A reference the register does not resolve must stay visible: dropping it
+    # would present a partial list as the complete one.
+    parts.extend(
+        f'<span class="muted" title="no controlled requirement record">{e(identifier)}</span>'
+        for identifier in unresolved
     )
+    return " · ".join(parts)
 
 
 def source_link(source: Source) -> str:
@@ -132,6 +147,10 @@ def stat(value: object, label: str, note: str = "") -> str:
 
 
 def table(headers: list[str], rows: list[list[str]], caption: str = "", cls: str = "") -> str:
+    """A table whose every row spans the header; a short row is a defect."""
+    for index, row in enumerate(rows):
+        if len(row) != len(headers):
+            raise ValueError(f"table row {index} has {len(row)} cells, header has {len(headers)}")
     head = "".join(f'<th scope="col">{h}</th>' for h in headers)
     body = "".join("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>" for row in rows)
     caption_html = f"<caption>{e(caption)}</caption>" if caption else ""
@@ -154,9 +173,13 @@ def _nav_html(root: str, active: str, lang: str) -> str:
     # The landing page uses a compact navigation; the engineering pages retain all routes.
     entries = [entry for entry in NAV if entry[2] in {"requirements", "architecture", "roadmap", "prototype", "transparency", "library"}] if active == "home" else NAV
     for href, label, key in entries:
+        english_only = lang == "de" and href not in GERMAN_PAGES
         text = NAV_DE.get(key, label) if lang == "de" else label
+        if english_only:
+            text = f"{text} (EN)"
         current = ' aria-current="page"' if key == active else ""
-        links.append(f'<a href="{root}{href}"{current}>{e(text)}</a>')
+        language = ' lang="en" hreflang="en"' if english_only else ""
+        links.append(f'<a href="{root}{href}"{current}{language}>{e(text)}</a>')
     return "".join(links)
 
 
@@ -173,7 +196,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
       <p class="tiny muted">Projektleitung: {e(site.maintainer_status)} · Formale Anforderungsgenehmigung: {requirements_state} · Architektur {e(site.architecture_baseline['architecture_baseline'])} · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
     </div>
     <div><p class="footer-title">Prüfen</p><a href="{root}requirements.html">Anforderungen</a><a href="{root}architecture.html">Architektur</a><a href="{root}transparency.html">Transparenz</a></div>
-    <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historische signierte Version</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT-Lizenz</a></div>
+    <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historische signierte Version</a><a href="{e(site.licence_url)}" rel="external noopener">MIT-Lizenz</a></div>
     <div><p class="footer-title">Sprache</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
   </div>
   <div class="wrap footer-base">
@@ -190,7 +213,7 @@ def _footer(site: Site, lang: str, root: str) -> str:
       <p class="tiny muted">Maintainer decision {e(site.maintainer_status)} · Formal requirements decision {e(decision['status'].lower())} · Architecture {e(site.architecture_baseline['architecture_baseline'])} · Candidate implementation · Acceptance {e(decision['acceptance_evidence'].lower())}.</p>
     </div>
     <div><p class="footer-title">Inspect</p><a href="{root}requirements.html">Requirements</a><a href="{root}architecture.html">Architecture</a><a href="{root}transparency.html">Transparency</a><a href="{root}qa.html">Site QA</a></div>
-    <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historical signed release</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>
+    <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Historical signed release</a><a href="{e(site.licence_url)}" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>
     <div><p class="footer-title">Language</p><a href="{root}index.html" lang="en" hreflang="en">English</a><a href="{root}de/index.html" lang="de" hreflang="de">Deutsch</a></div>
   </div>
   <div class="wrap footer-base">
@@ -269,7 +292,7 @@ def page(
       <div class="header-tools">
         {lang_switch}
         <a class="tool" href="{REPO}" rel="external noopener" aria-label="ZARC on GitHub">GitHub</a>
-        <button class="tool" type="button" data-theme-toggle aria-label="{'Farbschema wechseln' if lang == 'de' else 'Switch colour theme'}">Theme</button>
+        <button class="tool" type="button" data-theme-toggle aria-label="{'Farbschema wechseln' if lang == 'de' else 'Switch colour theme'}">{'Farbe' if lang == 'de' else 'Theme'}</button>
       </div>
     </div>
   </header>

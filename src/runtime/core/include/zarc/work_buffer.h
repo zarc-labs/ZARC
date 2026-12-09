@@ -21,7 +21,18 @@ struct zarc_work_buffer_pool {
 /* Zero initialize once; never reset or move a live pool. All transitions
  * are serialized by its designated owner. No dynamic allocation.
  * Only the selected executor may acknowledge completion/cancellation,
- * after all asynchronous accesses have ceased. A ticket is not authority. */
+ * after all asynchronous accesses have ceased. A ticket is not authority.
+ *
+ * ZARC_FULL from acquire is normally temporary (every usable slot is busy).
+ * zarc_buffer_exhausted distinguishes the permanent case: every slot has
+ * consumed its generation sequence and the pool can never allocate again. */
+static inline bool zarc_buffer_exhausted(const struct zarc_work_buffer_pool *p)
+{
+    if (!p) return false;
+    for (uint8_t i = 0; i < ZARC_WORK_BUFFER_COUNT; ++i)
+        if (p->slots[i].generation != UINT32_MAX) return false;
+    return true;
+}
 static inline struct zarc_work_buffer_slot *zarc_buffer_lookup(
     struct zarc_work_buffer_pool *p, struct zarc_buffer_ticket t)
 {

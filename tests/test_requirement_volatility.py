@@ -5,7 +5,10 @@ import io
 import unittest
 
 from engineering.tooling.requirements.requirement_volatility import (
-    CLAUSE_FIELDS, REQUIREMENT_FIELDS, compare, snapshot,
+    CLAUSE_FIELDS,
+    REQUIREMENT_FIELDS,
+    compare,
+    snapshot,
 )
 
 
@@ -83,6 +86,21 @@ class RequirementVolatilityTests(unittest.TestCase):
             snapshot("a" * 40, req, b"", hashlib.sha256(req).hexdigest(), hashlib.sha256(b"").hexdigest())
         with self.assertRaises(ValueError):
             capture("b" * 40, [parent(self.a, Acceptance=" ")], [clause(self.a + ".1", self.a)])
+
+    def test_padded_field_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "invalid register row"):
+            capture("b" * 40, [parent(self.a, Acceptance=" criterion")], [clause(self.a + ".1", self.a)])
+
+    def test_identifier_formats_are_register_specific(self):
+        with self.assertRaisesRegex(ValueError, "invalid identifier"):
+            capture("b" * 40, [parent(self.a + ".1")], [clause(self.a + ".1", self.a)])
+        for identifier in (self.a, self.a + ".01", self.a + ".0"):
+            with self.subTest(identifier=identifier), self.assertRaisesRegex(ValueError, "invalid identifier"):
+                capture("b" * 40, [parent(self.a)], [clause(identifier, self.a)])
+
+    def test_clause_identity_must_belong_to_its_parent(self):
+        with self.assertRaisesRegex(ValueError, "orphan or mismatched clause"):
+            capture("b" * 40, [parent(self.a), parent(self.b)], [clause(self.b + ".1", self.a)])
 
 
 if __name__ == "__main__":

@@ -19,9 +19,9 @@ Apply these rules to all tracked paths and content. Use established toolchain co
 | Web APIs | resource nouns, versioned when needed | /api/v1/vehicles |
 | Vehicle signals | established COVESA VSS names where applicable | Vehicle.Speed |
 
-Use standard filenames required by GitHub, Git, SPDX/REUSE, CMake, Zephyr and Python, including README.md, LICENSE, CMakeLists.txt, prj.conf and __init__.py. Preserve exact external protocol names and distinguish their semantics. The automated filename check permits root Git and project metadata names, README.md, CMakeLists.txt, the REUSE LICENSES directory and MIT.txt, version-number directories, Python package names, traceable ADR/DD/ICD/VIEW document IDs, H0/H1 test-case IDs in fixtures, and the Renode board-definition filename simulation/renode/nucleo_h743zi.repl. These formatting conventions do not exempt any file from content scanning.
+Use standard filenames required by GitHub, Git, SPDX/REUSE, CMake, Zephyr and Python, including README.md, LICENSE, CMakeLists.txt, prj.conf and __init__.py. Preserve exact external protocol names and distinguish their semantics. The automated filename check permits root Git and project metadata names, README.md, CMakeLists.txt, version-number directories, Python package names, traceable ADR/DD/ICD/VIEW document IDs, H0/H1 test-case IDs in fixtures, and the exact toolchain paths recorded in the [naming exception register](naming-exceptions.json). These formatting conventions do not exempt any file from content scanning.
 
-The checker also enforces Python function and class declaration names and project-owned JSON Schema property names. Python private class names may have a leading underscore; required framework overrides such as unittest lifecycle methods and HTTP request handlers retain their defined names. JSON Schema property checks apply to project-owned schemas; external standard field names and versioned public contracts must be reviewed before changes. C/C++ and JavaScript source identifier conventions still require language-aware review.
+The checker also enforces Python function and class declaration names, module and class level constant names, and local variable names, plus project-owned JSON Schema property names. Python private class names may have a leading underscore; required framework overrides such as unittest lifecycle methods and HTTP request handlers retain their defined names, including overrides inherited through a local base class or reached through an import alias. Boolean-returning names are reported for review rather than enforced, because return-type inference is a heuristic that cannot judge meaning. JSON Schema property checks apply to project-owned schemas; external standard field names and versioned public contracts must be reviewed before changes. C/C++ and JavaScript source identifier conventions still require language-aware review.
 
 ## Repository layout
 
@@ -45,14 +45,6 @@ GitHub's recognized `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLA
 
 ### Native toolchain path conventions
 
-The following exact path exceptions retain required upstream or build-system spellings. Owners below denote responsible maintenance workstreams, not an approval or a claimed independent review.
+The exact-path exceptions are held in the [naming exception register](naming-exceptions.json), which the checker loads. Every entry records the path, the requirement it satisfies, the reason and the maintenance owner; the loader refuses an entry without a reason or an owner, a duplicate path or an unknown requirement. Owners denote responsible maintenance workstreams, not an approval or a claimed independent review. A directory entry marked `package-name` additionally requires a `package.xml` whose declared name matches the directory. Adding an exception is a reviewed change to the register, not an edit to the checker.
 
-| Exact path | Reason | Maintenance owner |
-| --- | --- | --- |
-| `simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h` | FreeRTOS kernel configuration include name | OS profile maintainers |
-| `simulation/os-profiles/freertos-mps2/startup.S` | Uppercase assembly suffix selects compiler preprocessing | OS profile maintainers |
-| `simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv` | ROS interface type name matches generated bindings | ROS service fixture maintainers |
-| `simulation/vehicle/ros-service/zarc_service_fixture_interfaces` | Directory matches the declared ROS interface package name | ROS service fixture maintainers |
-| `simulation/vehicle/ros-service/zarc_micro_service_peer` | Directory matches the declared ROS peer package name | ROS service fixture maintainers |
-
-The checker still scans all file content. The directory exceptions require a matching package.xml name. Ordinary web assets follow lowercase kebab-case.
+The checker still scans all file content. Ordinary web assets follow lowercase kebab-case.

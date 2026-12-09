@@ -1,5 +1,6 @@
 """Synthetic fixture event manager regression tests."""
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -140,6 +141,29 @@ class DiagnosticEventsTests(unittest.TestCase):
                     save_event_history(self.manager, path, now=5)
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_directory_sync_failure_after_replacement(self):
+        """A failed directory sync after a successful replacement is reported.
+
+        The new file is already visible, but no digest is returned and the
+        fixture clock does not advance, so the caller cannot mistake an
+        unconfirmed outcome for durable history.
+        """
+        self.sample(1, True)
+        self.sample(2, True)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "history.json"
+            save_event_history(self.manager, path, now=3)
+            self.sample(4, False)
+            failure = ValueError("history replaced but directory durability is unconfirmed")
+            with patch("engineering.simulation.diagnostic_events._sync_directory",
+                       side_effect=failure):
+                with self.assertRaisesRegex(ValueError, "durability"):
+                    save_event_history(self.manager, path, now=5)
+            self.assertEqual(json.loads(path.read_text())["fixture_time_ms"], 5)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            # now=4 is still accepted, proving the failed save did not commit time.
+            save_event_history(self.manager, path, now=4)
 
     def test_occurrence_counter_saturates_across_episodes(self):
         manager = EventManager([EventPolicy(self.code, 1, 1, 1, 10)], {})

@@ -168,7 +168,11 @@ fixed record ring. Per-metric IDs bind domain, owner, unit, source and
 sampling interval to reviewed composition. Delayed polls count missing slots;
 they never fabricate catch-up samples. Retention overflow drops the new
 record and counts the loss. Invalid/unavailable readings retain explicit
-reasons, not a valid zero. Native probes expose stack high-water bytes,
+reasons, not a valid zero. A latched fault ends the measurement for that
+sampler instance: later polls record nothing, the records retained before the
+fault stay readable with their own reasons but are excluded from calibration
+or verification, and recovery needs a fresh zero-initialized sampler with a
+greater epoch. Native probes expose stack high-water bytes,
 slab peak blocks, thread execution cycles, task completion count and health
 fault bits. CPU cycles are not utilization. The target must select native
 features and unit conversions, schedule the separate observation owner,

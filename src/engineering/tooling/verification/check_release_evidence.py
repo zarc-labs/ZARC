@@ -3,8 +3,8 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path, PurePosixPath
 import re
+from pathlib import Path, PurePosixPath
 
 ROLES = (
     "scope", "requirements_approval", "architecture_approval", "risk_dispositions",
@@ -13,6 +13,18 @@ ROLES = (
     "safety_security", "profile_declaration", "release_decision",
 )
 MAX_BYTES = 128 * 1024 * 1024
+# A digest match proves the bytes. It cannot prove that the artifact is the right
+# evidence for the role it is declared under, so that judgement is a named, open review.
+SEMANTIC_REVIEW = {
+    "state": "NOT PERFORMED",
+    "required": True,
+    "owner": "release owner with an independent reviewer",
+    "questions": [
+        "Does the artifact address the evidence role it is declared under?",
+        "Is it complete for the revision, profile and candidate it claims?",
+        "Was it produced by the accountable activity, rather than restated or reconstructed?",
+    ],
+}
 
 
 def require(condition, message):
@@ -64,7 +76,7 @@ def inspect_evidence(root, manifest, revision):
     rows = []
     for role in ROLES:
         if role not in entries:
-            rows.append(dict(role=role, state="MISSING"))
+            rows.append(dict(role=role, state="MISSING", role_suitability="NOT ASSESSED"))
             continue
         entry = entries[role]
         require(isinstance(entry, dict) and set(entry) == {"path", "sha256"}, "invalid entry")
@@ -73,13 +85,23 @@ def inspect_evidence(root, manifest, revision):
         try:
             digest, size = artifact_digest(root, entry["path"])
             state = "MATCH" if digest == entry["sha256"] and size else "MISMATCH"
-            rows.append(dict(role=role, path=entry["path"], state=state, actual_sha256=digest, bytes=size))
+            rows.append(dict(role=role, path=entry["path"], state=state, actual_sha256=digest,
+                             bytes=size, role_suitability="NOT ASSESSED"))
         except (OSError, ValueError) as error:
-            rows.append(dict(role=role, path=entry["path"], state="UNAVAILABLE", reason=str(error)))
-    return dict(revision=revision, inventory="MATCH" if all(row["state"] == "MATCH" for row in rows)
-                else "HOLD", release="HOLD", authority_verified=False, acceptance_verified=False,
+            rows.append(dict(role=role, path=entry["path"], state="UNAVAILABLE", reason=str(error),
+                             role_suitability="NOT ASSESSED"))
+    inventory = "MATCH" if all(row["state"] == "MATCH" for row in rows) else "HOLD"
+    return dict(revision=revision, inventory=inventory,
+                release="HOLD", authority_verified=False, acceptance_verified=False,
+                semantic_release_evidence_review=SEMANTIC_REVIEW,
+                hold_reasons=(["INVENTORY_INCOMPLETE"] if inventory != "MATCH" else []) + [
+                    "EVIDENCE_ROLE_SUITABILITY_NOT_ASSESSED", "RELEASE_AUTHORITY_NOT_VERIFIED",
+                    "ACCEPTANCE_NOT_VERIFIED"],
                 limitations=["Manifest revision is caller-supplied; provenance is not authenticated.",
-                             "Artifact contents, completeness, approvals and independent acceptance require review."],
+                             ("A MATCH row establishes artifact-byte correspondence only: whether the "
+                              "artifact is suitable evidence for its declared role is not established here."),
+                             ("Artifact contents, completeness, approvals and independent acceptance "
+                              "require the separate semantic release-evidence review and human decision.")],
                 artifacts=rows)
 
 

@@ -22,7 +22,15 @@ dispatch is single-owner and calls only the allocated benign callback; it is not
 physical safety mechanism. The supplied admission boolean is trusted composition input,
 not proof of policy approval. No external diagnostic endpoint is added.
 
-Tests: existing native core CI runs the new C test; Python tests:
+Tests: the native fixtures run only where they are registered. `src/runtime/core/tests/CMakeLists.txt` registers `host_core_regression` plus one `host_core_<fixture>`
+result for each subordinate fixture, including `diagnostic_event`,
+`diagnostic_history`, `diagnostic_history_codec`, `diagnostic_transition_matrix`,
+`diagnostic_recovery` and `diagnostic_direct_transition`; the packaged build
+registers `core_regression`. The smoke workflow fails when a named result is
+missing. The journal, file and read-only application fixtures under
+`applications/` are host-only builds that this inventory does not compile, so
+their results are recorded separately and are not claimed here.
+Python tests:
 `PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p 'test_diagnostic*.py' -v`.
 Clock calibration inputs must be independently pinned; the collector does not measure
 or assert actual synchronization. Capture streams are finite, not live transport.
@@ -30,14 +38,23 @@ All acceptance remains NOT RUN until the approved evidence is available.
 
 Native history increment: policy identity is bound on first sample or restore;
 substituting another code, threshold or policy is refused. Versioned historical
-records contain occurrence count, saturation, freeze frame and frame epoch.
-The storage provider owns authenticated, rollback-protected serialization;
-failed read/write leaves an explicit unavailable state. Reset never restores
-measured health or function authority. Tests cover 96 combinations of previous
-and next enable/storage conditions, measured quality and occurrence policies.
-The in-memory test provider is not evidence of physical persistence. The
+records contain occurrence count, saturation, incomplete-evidence marking, freeze
+frame and frame epoch. The event keeps the frame epoch it accepted, so the same
+frame cannot be re-saved under another capture identity; a new capture or an
+aging expiry clears the association. The storage provider owns authenticated,
+rollback-protected serialization; failed read/write leaves an explicit
+unavailable state. Such a failure is recovered only through an explicitly
+verified replacement sink, which discards the unrepairable occurrence count and
+freeze frame and keeps the policy binding. Reset never restores measured health
+or function authority. Tests cover 96 combinations of previous and next
+enable/storage conditions, measured quality and occurrence policies, plus every
+direct transition between qualified states. The in-memory test provider is not
+evidence of physical persistence. Timestamps are one strictly increasing 32-bit
+millisecond counter per run: a counter rollover or restart is a discontinuity
+handled by saving history and restoring into a fresh zero-initialized event. The
 capture owner supplies the retained frame epoch; product integration must bind
-it to actual source records. No product approval or acceptance is asserted.
+it to actual source records and to the reset identity of the clock. No product
+approval or acceptance is asserted.
 
 Native SIL collection integration: the existing vehicle evidence campaign now
 projects both actual four-role UART captures into metadata-only correlation

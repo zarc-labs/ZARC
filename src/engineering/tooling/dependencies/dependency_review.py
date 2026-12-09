@@ -3,9 +3,8 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 FIELDS = {"id", "version", "owner", "checked", "latest", "advisories", "support",
           "license", "source", "evidence_sha256", "distribution", "notice", "change"}
@@ -97,11 +96,21 @@ def evaluate(register, inventory, as_of, cadence_days=30):
                 "\n\n".join(notices) + "\n")
 
 
-def main():
+def write_record(path, content):
+    """A review is a dated snapshot; an earlier record is never replaced."""
+    target = Path(path)
+    try:
+        with target.open("x", encoding="utf-8") as stream:
+            stream.write(content)
+    except FileExistsError:
+        raise ValueError(f"{target}: existing review record is preserved, not overwritten") from None
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("register", "inventory", "as-of", "report", "notice"):
         parser.add_argument("--" + field, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     raw_register = Path(args.register).read_bytes()
     raw_inventory = Path(args.inventory).read_bytes()
     report, notice = evaluate(parse_register(raw_register.decode("utf-8")),
@@ -110,8 +119,10 @@ def main():
     report["inventory_sha256"] = hashlib.sha256(raw_inventory).hexdigest()
     paths = [Path(p).resolve() for p in (args.register, args.inventory, args.report, args.notice)]
     require(len(set(paths)) == 4, "input/output paths must be distinct")
-    Path(args.report).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    Path(args.notice).write_text(notice, encoding="utf-8")
+    existing = [p for p in paths[2:] if p.exists()]
+    require(not existing, "existing review record preserved: " + ", ".join(map(str, existing)))
+    write_record(args.report, json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_record(args.notice, notice)
     return 1 if report["hold"] else 0
 
 

@@ -74,7 +74,34 @@ jobs:
           cmake --build build/smoke --parallel 2
 
       - name: Execute native host smoke tests
-        run: ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30
+        run: ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 120 --output-junit build/smoke/ctest.xml
+
+      - name: Require the principal native regressions to have executed
+        run: |
+          python3 -m engineering verification check-ctest-scope --junit build/smoke/ctest.xml \
+            --require host_core_regression --require host_assertion_fixture \
+            --require host_execution --require host_execution_c \
+            --require host_link_session --require host_execution_benchmark \
+            --require native_observation --require native_app \
+            --require native_app_teardown --require native_app_cpp \
+            --require test_request_link --require test_canfd_link
+
+      - name: Build and test the installable native package
+        run: |
+          cmake -S src/runtime/core -B build/package -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/build/prefix"
+          cmake --build build/package --parallel 2
+          ctest --test-dir build/package --output-on-failure --no-tests=error --timeout 120 --output-junit build/package/ctest.xml
+          python3 -m engineering verification check-ctest-scope --junit build/package/ctest.xml \
+            --require core_regression --require assertion_fixture \
+            --require redundant_replica_observation --require redundant_loopback_paths
+
+      - name: Verify a downstream consumer of the installed package
+        run: |
+          cmake --install build/package
+          cmake -S src/runtime/core/tests/package-consumer -B build/consumer \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/build/prefix"
+          cmake --build build/consumer --parallel 2
+          ./build/consumer/zarc_package_consumer
 
       - name: Record smoke scope
         if: always()
@@ -82,7 +109,8 @@ jobs:
           {
             echo "## ZARC smoke test"
             echo "Revision: $(git rev-parse HEAD)"
-            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests."
-            echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
+            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests, installable native package tests and a downstream package consumer."
+            echo "Registration is enforced: a missing or skipped native test fails the run."
+            echo "Independent Protobuf interoperability (ZARC_NATIVE_PROTOBUF_PEER=OFF), physical timing, target qualification and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"

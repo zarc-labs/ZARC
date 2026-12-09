@@ -101,9 +101,8 @@ static inline int zarc_verified_write(void *context,uint32_t value)
 
 /* Build a provider with the same logical semantics and identity. Storage
  * must remain valid while the bank is configured. The wrapper must not be
- * nested; zero initialize once. A replacement or restarted generation
- * provider requires fresh wrapper storage after verified release and removal
- * of all bank references; never reset generation history in a live wrapper. */
+ * nested; zero initialize once and replace only after verified release of the
+ * bank and an explicit deinitialization of this wrapper. */
 static inline enum zarc_result zarc_verified_provider_init(
     struct zarc_verified_resource *r,const struct zarc_resource_provider *p,
     int (*sample)(void *,struct zarc_resource_measurement *),
@@ -127,6 +126,24 @@ static inline enum zarc_result zarc_verified_provider_init(
     return ZARC_OK;
 }
 
+/* Deliberate replacement and recovery lifecycle. The owning bank must have
+ * been deconfigured and every acquisition released before this call; the
+ * wrapper itself must be idle with no retained feedback. Deinitialization
+ * clears the remembered generation sequence, clock, tolerance and policy, so
+ * a restarted measurement provider whose generation counter begins again can
+ * be installed by a fresh init. A provider that restarts without this step is
+ * refused by the monotonic generation check, which cannot tell a reset from a
+ * replay. Retained measurements belong to the caller and are not copied. */
+static inline enum zarc_result zarc_verified_provider_deinit(
+    struct zarc_verified_resource *r)
+{
+    if (!r || !r->configured) return ZARC_INVALID;
+    if (r->busy || r->attempted || r->ready || r->measurement.valid)
+        return ZARC_CONFLICT;
+    *r=(struct zarc_verified_resource){0};
+    return ZARC_OK;
+}
+
 /* For a target whose initialization contract includes an expected value.
  * Validate the policy before creating the wrapper. Every acquire (including
  * resume) must observe this value within tolerance before becoming ready. */
@@ -146,7 +163,8 @@ static inline enum zarc_result zarc_verified_provider_init_expected(
 }
 
 /* Local owner only. A pause/stop must invalidate feedback by releasing the
- * associated bank; resuming must acquire and sample again. */
+ * associated bank; resuming must acquire and sample again. A provider restart
+ * with a reset generation sequence requires deinit plus a fresh init. */
 static inline enum zarc_result zarc_verified_read(struct zarc_verified_resource *r,
     uint32_t maximum_age_ms,struct zarc_resource_measurement *out)
 {

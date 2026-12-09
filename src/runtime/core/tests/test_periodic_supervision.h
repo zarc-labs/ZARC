@@ -46,16 +46,19 @@ static int scheduling_analysis_test(void)
     CHECK(zarc_schedule_observe(&tasks[0],&a,2,2,1)==ZARC_UNKNOWN && a.samples==3);
     CHECK(zarc_schedule_observe(&tasks[1],&b,1,2,2)==ZARC_OK);
     CHECK(b.samples==1 && !b.deadline_misses && !b.execution_overruns);
-    CHECK(a.priority==1 && a.period==10 && a.deadline==8 &&
-          a.execution_budget==3 && a.blocking==1);
-    struct zarc_schedule_task changed=tasks[0];
-    changed.deadline=9;
-    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_CONFLICT && a.samples==3);
-    changed.period=0;
-    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_INVALID && a.samples==3);
-    changed=tasks[0]; changed.execution=9;
-    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_INVALID && a.samples==3);
+    CHECK(b.deadline==5 && b.execution_budget==2);
     CHECK(zarc_schedule_observe(&tasks[1],&b,1,1,2)==ZARC_INVALID && b.samples==1);
+    /* A budget change inside one measurement epoch cannot extend the same
+     * evidence: the counters and retained budget stay untouched. */
+    tasks[0].deadline=9;
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,2,1)==ZARC_CONFLICT);
+    CHECK(a.samples==3 && a.deadline==8 && a.maximum_response==9);
+    tasks[0].deadline=8;
+    tasks[0].execution=2;
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,2,1)==ZARC_CONFLICT);
+    CHECK(a.samples==3 && a.execution_budget==3 && a.maximum_execution==4);
+    tasks[0].execution=3;
+    CHECK(zarc_schedule_observe(&tasks[0],&a,1,2,1)==ZARC_OK && a.samples==4);
     return 0;
 }
 
@@ -151,6 +154,21 @@ static int independent_supervision_test(void)
     CHECK(zarc_periodic_complete(&m, 5, 11, true) == ZARC_UNAVAILABLE);
     CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
     CHECK(f.calls == 5 && f.faults == ZARC_PERIODIC_COUNTER);
+    /* A later classification in the same epoch is notified separately even
+     * though the first fault already reached the reaction. */
+    CHECK(zarc_periodic_init(&m, 6, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_begin(&m, 6, 10) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 6 && f.epoch == 6 && f.faults == ZARC_PERIODIC_DEADLINE);
+    CHECK(zarc_periodic_complete(&m, 6, 16, false) == ZARC_UNAVAILABLE);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 7 && f.epoch == 6 &&
+          f.faults == (ZARC_PERIODIC_DEADLINE | ZARC_PERIODIC_LOGICAL));
+    /* One supervisor cannot be repointed at another monitored context. */
+    struct zarc_periodic other = {0};
+    CHECK(zarc_periodic_init(&other, 1, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &other, 16, periodic_reaction, &f) == ZARC_CONFLICT);
+    CHECK(f.calls == 7);
     CHECK(scheduling_analysis_test()==0);
     return 0;
 }

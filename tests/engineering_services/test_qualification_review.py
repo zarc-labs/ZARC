@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: MIT
+import unittest
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 
-from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
+from engineering.local_exchange.serialization import (
+    canonical_bytes,
+    sha256_bytes,
+    sha256_object,
+)
 from engineering.services.qualification_review import review_inputs
 from engineering.services.trust import openssl, sign_development
 from engineering.tooling.requirements.generate_validation_plan import ROOT, build
@@ -88,6 +92,17 @@ class QualificationReviewTests(unittest.TestCase):
         self.artifacts[self.observed] = b"altered"
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             self.review([self.signed()])
+
+    def test_clause_rows_must_declare_inherited_planning(self):
+        original = self.worklist
+        self.addCleanup(setattr, self, "worklist", original)
+        for change in ({"planning_basis": "RECORDED_REQUIREMENT"}, {"gate": ""}):
+            worklist = deepcopy(original)
+            self.worklist = worklist
+            next(row for row in worklist if row["parent_id"]).update(change)
+            with self.subTest(change=change), \
+                    self.assertRaisesRegex(ValueError, "invalid or duplicate planned item"):
+                self.review([])
 
     def test_missing_and_conflicting_review_authority(self):
         self.artifacts = {}

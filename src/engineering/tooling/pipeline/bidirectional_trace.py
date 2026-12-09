@@ -3,8 +3,9 @@
 from collections import defaultdict
 
 
-def build_trace(register, needs, requirements, clauses, verification):
+def build_trace(register, needs, requirements, clauses, verification, withdrawn=()):
     """Report links and unresolved entries, never infer execution or acceptance."""
+    withdrawn = set(withdrawn)
     rows = register["rows"]
     indexed = {row["id"]: row for row in rows}
     if (len(indexed) != len(rows) or set(requirements) & set(clauses)
@@ -15,8 +16,8 @@ def build_trace(register, needs, requirements, clauses, verification):
     if any(not value for value in reserved) or len(reserved) != len(set(reserved)):
         raise ValueError("duplicate or empty verification identity")
     reverse = {key: defaultdict(set) for key in (
-        "needs", "components", "interfaces", "design_paths", "source_paths",
-        "test_paths", "unit_tests", "verification_ids")}
+        "needs", "components", "interfaces", "adrs", "design_paths", "source_paths",
+        "test_paths", "unit_tests", "verification_ids", "owners", "profiles", "clauses")}
     workflow_reverse = defaultdict(set)
     forward = []
     without_selectors = []
@@ -32,6 +33,9 @@ def build_trace(register, needs, requirements, clauses, verification):
         if (ver["Method"] != source["Verification_method"]
                 or ver["Evidence"] != "NOT RUN" or source["Evidence"] != "NOT RUN"):
             raise ValueError("verification plan or evidence drift: " + rid)
+        # The reserved identity is not merely unique: it must name its requirement.
+        if ver["Verification_ID"] != "V-" + rid:
+            raise ValueError("verification identity convention drift: " + rid)
     for rid, item in indexed.items():
         is_clause = rid in clauses
         source = clauses[rid] if is_clause else requirements[rid]
@@ -44,6 +48,12 @@ def build_trace(register, needs, requirements, clauses, verification):
                 or item["acceptance_criteria"] != source["Acceptance"]
                 or item["acceptance"] != "NOT RUN"):
             raise ValueError("controlled row or clause context drift: " + rid)
+        # The implementation record must agree with the controlled gate and method, not
+        # only with the requirement text.
+        if item["gate"] != source.get("Gate", ""):
+            raise ValueError("controlled gate drift: " + rid)
+        if not is_clause and item["verification_strategy"] != verification[rid]["Method"]:
+            raise ValueError("controlled verification method drift: " + rid)
         parent_source = requirements[parent] if is_clause else source
         direct_needs = [] if is_clause else need_ids[rid]
         parent_need_context = need_ids[parent] if is_clause else []
@@ -52,6 +62,15 @@ def build_trace(register, needs, requirements, clauses, verification):
         design_paths = sorted({p for p in (candidate.get("design"), link.get("design")) if p})
         unit_tests = link.get("unit_test_ids", [])
         workflow_refs = link.get("workflow_test_refs", [])
+        workflow_state = candidate.get("workflow_state")
+        # A recorded reference whose workflow is absent from this revision cannot be
+        # resolved, so it is neither a live linkage nor a missing selector.
+        if unit_tests or (workflow_refs and workflow_state == "PRESENT"):
+            link_state = "SELECTOR LINKED"
+        elif workflow_refs:
+            link_state = "SELECTOR UNRESOLVED"
+        else:
+            link_state = "NOT LINKED"
         row = {
             "id": rid, "kind": item["kind"], "parent_id": parent,
             "stakeholder_needs": direct_needs, "parent_need_context": parent_need_context,
@@ -66,9 +85,10 @@ def build_trace(register, needs, requirements, clauses, verification):
             "design_paths": design_paths, "source_paths": candidate.get("paths", []),
             "test_paths": link.get("test_paths", []), "unit_tests": unit_tests,
             "workflow": link.get("workflow"), "workflow_test_refs": workflow_refs,
+            "workflow_state": workflow_state,
             "candidate_scope": link.get("scope", candidate.get("scope")),
             "candidate_reference": candidate.get("test_reference"),
-            "test_link_state": "SELECTOR LINKED" if unit_tests or workflow_refs else "NOT LINKED",
+            "test_link_state": link_state,
             "execution": "NOT JOINED", "acceptance": "NOT RUN",
         }
         forward.append(row)
@@ -76,9 +96,16 @@ def build_trace(register, needs, requirements, clauses, verification):
             without_candidate.append(rid)
         if not unit_tests and not workflow_refs:
             without_selectors.append(rid)
-        for key in ("interfaces", "design_paths", "source_paths", "test_paths", "unit_tests"):
+        for key in ("interfaces", "adrs", "design_paths", "source_paths", "test_paths", "unit_tests"):
             for value in row[key]:
                 reverse[key][value].add(rid)
+        # Every relationship the forward row carries is indexed in reverse, so no
+        # relation has to be re-derived from a separate report.
+        for key, value in (("owners", row["owner"]), ("profiles", row["profile"])):
+            if value:
+                reverse[key][value].add(rid)
+        if is_clause:
+            reverse["clauses"][parent].add(rid)
         if row["component"] != "-":
             reverse["components"][row["component"]].add(rid)
         for value in direct_needs:
@@ -87,7 +114,8 @@ def build_trace(register, needs, requirements, clauses, verification):
             reverse["verification_ids"][row["verification_id"]].add(rid)
         for ref in workflow_refs:
             workflow = ref.get("workflow", row["workflow"])
-            workflow_reverse[(workflow, ref["job"], ref["test_path"], ref["selector"])].add(rid)
+            workflow_reverse[(workflow, ref["job"], ref["test_path"], ref["selector"],
+                              "WITHDRAWN" if workflow in withdrawn else "PRESENT")].add(rid)
     for need in needs:
         reverse["needs"][need]
     return {
@@ -98,7 +126,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         "reverse": {key: {value: sorted(ids) for value, ids in sorted(index.items())}
                     for key, index in reverse.items()},
         "workflow_reverse": [{"workflow": key[0], "job": key[1], "test_path": key[2],
-                              "selector": key[3], "requirement_ids": sorted(ids)}
+                              "selector": key[3], "state": key[4],
+                              "requirement_ids": sorted(ids)}
                              for key, ids in sorted(workflow_reverse.items())],
         "without_candidate": sorted(without_candidate),
         "without_test_selectors": sorted(without_selectors),
@@ -106,6 +135,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         "limitations": [
             "Candidate references identify partial design and implementation, not verified coverage.",
             "Clause parent context is not a direct stakeholder need, verification or acceptance link.",
+            "A workflow reference declared withdrawn names a check absent from this revision.",
+            "Ownership, profile, ADR and parent-clause indexes describe relationships, not approvals.",
             "Reserved verification identities do not identify executed evidence.",
             "Execution outcomes, applicable configuration and independent approval remain separate.",
         ],

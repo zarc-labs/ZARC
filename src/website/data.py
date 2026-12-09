@@ -203,19 +203,24 @@ class Site:
     source_state: str = "CLEAN"
 
     def __post_init__(self) -> None:
-        self.requirement_by_id = {row["ID"]: row for row in self.requirements}
-        self.need_by_id = {row["ID"]: row for row in self.needs}
-        self.trace_by_id = {row["Requirement_ID"]: row for row in self.trace}
-        self.allocation_by_id = {row["Requirement_ID"]: row for row in self.allocations}
+        self.requirement_by_id = _index(self.requirements, "ID", "requirements")
+        self.need_by_id = _index(self.needs, "ID", "needs")
+        self.trace_by_id = _index(self.trace, "Requirement_ID", "trace")
+        self.allocation_by_id = _index(self.allocations, "Requirement_ID", "allocations")
         self.clauses_by_parent = defaultdict(list)
         for clause in self.clauses:
             self.clauses_by_parent[clause["Parent_ID"]].append(clause)
-        self.capability_by_id = {row["Capability_ID"]: row for row in self.capabilities}
-        self.component_by_id = {row["Component_ID"]: row for row in self.components}
+        self.capability_by_id = _index(self.capabilities, "Capability_ID", "capabilities")
+        self.component_by_id = _index(self.components, "Component_ID", "components")
         self.need_requirements = defaultdict(list)
         for row in self.requirements:
             for need in _split(row["Stakeholder_needs"]):
                 self.need_requirements[need].append(row["ID"])
+        # A requirement that cites a need the catalogue does not define would
+        # silently disappear from the need listings; it is a defect, not a gap.
+        unknown = sorted(set(self.need_requirements) - set(self.need_by_id))
+        if unknown:
+            raise ValueError(f"requirements cite undefined stakeholder needs: {unknown[:5]}")
         self.scope_counts = Counter(row["Scope"] for row in self.requirements)
         self.family_counts = Counter(_family(row["ID"]) for row in self.requirements)
         self.profile_counts = Counter(row["Profile"] for row in self.requirements)
@@ -225,6 +230,11 @@ class Site:
     @property
     def requirements_status(self) -> str:
         return "approved" if self.approval["decision"]["status"] == "APPROVED" else "pending approval"
+
+    @property
+    def licence_url(self) -> str:
+        """The licence at the published revision, not at a moving branch."""
+        return f"{REPO}/blob/{self.checkout}/LICENSE"
 
     @property
     def maintainer_status(self) -> str:
@@ -259,11 +269,24 @@ class Site:
             "adrs": len(self.adrs),
             "risks": len(self.risks),
             "scopes": len(self.scope_counts),
-            "evidence_run": sum(1 for row in self.requirements if row["Evidence"] != "NOT RUN"),
+            # The verification register records the verification state; the
+            # requirement row duplicates it, so it is reconciled, not trusted.
+            "evidence_run": sum(1 for row in self.trace if row["Evidence"] != "NOT RUN"),
             "allocated": sum(1 for row in self.requirements if row["ID"] in self.allocation_by_id),
             "trace": len(self.trace),
             "mappings": len(self.mappings),
         }
+
+
+def _index(rows: list[dict], key: str, label: str) -> dict:
+    """Index rows by a controlled identity; a repeated identity is a defect."""
+    result = {}
+    for row in rows:
+        identifier = row[key]
+        if identifier in result:
+            raise ValueError(f"{label}: duplicate identity {identifier}")
+        result[identifier] = row
+    return result
 
 
 def _split(value: str) -> list[str]:
@@ -573,6 +596,12 @@ def _check(site: Site) -> None:
         raise ValueError("the catalog and the portal scope labels differ")
     if set(site.requirement_by_id) != set(site.allocation_by_id):
         raise ValueError("architecture allocation does not cover the register exactly")
+    if set(site.requirement_by_id) != set(site.trace_by_id):
+        raise ValueError("the verification register does not cover the requirements exactly")
+    divergent = sorted(identifier for identifier, row in site.requirement_by_id.items()
+                       if row["Evidence"] != site.trace_by_id[identifier]["Evidence"])
+    if divergent:
+        raise ValueError(f"requirement and verification evidence states differ: {divergent[:5]}")
     inventories = {
         "view": [view.view_id for view in site.views],
         "decision": [adr.adr_id for adr in site.adrs],

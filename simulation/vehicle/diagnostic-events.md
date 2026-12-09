@@ -1,7 +1,8 @@
 # VDC diagnostic event and offline console candidate
 
-Status: 11 isolated host tests PASS on the four new source/test files.
-Prior diagnostic-session tests, full integrated regression and native execution
+Status: 11 isolated host tests PASS on the four new source/test files. The
+persistence-sync fixture added with the durability correction has NOT RUN in this
+revision. Prior diagnostic-session tests, full integrated regression and native execution
 NOT RUN. Acceptance NOT RUN.
 
 This increment separates synthetic event qualification from recorded ECU

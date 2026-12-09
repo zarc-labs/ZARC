@@ -9,9 +9,34 @@ import argparse
 import ast
 import importlib.metadata as md
 import json
+import platform
+import sys
 from pathlib import Path
 
+
+def environment_identity():
+    """The interpreter and installed distributions the screen was computed in.
+
+    Without this a later reader cannot tell whether a distribution was absent from
+    the environment or present and simply not imported.
+    """
+    distributions = {}
+    for distribution in md.distributions():
+        name = distribution.metadata.get("Name")
+        if not name:
+            continue
+        version = distribution.metadata.get("Version") or "NOT RECORDED"
+        if distributions.setdefault(name, version) != version:
+            raise ValueError("conflicting installed versions for " + name)
+    return {"python": platform.python_version(),
+            "implementation": platform.python_implementation(),
+            "executable": sys.executable,
+            "platform": platform.platform(),
+            "distributions": dict(sorted(distributions.items()))}
+
+
 def report(roots):
+    environment = environment_identity()
     owners = md.packages_distributions()
     observed = {}
     files = set()
@@ -32,8 +57,10 @@ def report(roots):
                     observed.setdefault(owner, set()).add(str(path))
     all_names = {d.metadata["Name"] for d in md.distributions() if d.metadata.get("Name")}
     return {"scope": "static direct imports only; absence is not proof of non-use",
+            "environment": environment,
             "observed": {k: sorted(v) for k, v in sorted(observed.items())},
             "review_candidates": sorted(all_names - observed.keys())}
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -41,6 +68,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     a.out.write_text(json.dumps(report(a.roots), indent=2) + "\n", encoding="utf-8")
+
 
 if __name__ == "__main__":
     main()

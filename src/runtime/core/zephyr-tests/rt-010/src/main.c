@@ -73,23 +73,36 @@ ZTEST(rt010,test_overlapping_release)
     zassert_equal(c.released,2);
     zassert_equal(c.count,0);
 }
-ZTEST(rt010,test_clock_regression_and_fault_accounting)
+/* A regressed completion clock accounts exactly one loss for the rejected
+ * operation, and every later release is counted in both released and lost
+ * without ever becoming the active sample. */
+ZTEST(rt010,test_clock_regression_and_post_fault_accounting)
 {
     struct zarc_campaign_capture c={0};
-    zarc_campaign_release(&c,10);
-    zarc_campaign_complete(&c,9,true);
+    zarc_campaign_release(&c,50);
+    zarc_campaign_complete(&c,60,true);
+    zassert_false(c.fault);
+    zassert_equal(c.lost,0);
+    zarc_campaign_complete(&c,55,true);
     zassert_true(c.fault);
-    zassert_false(c.active);
     zassert_equal(c.lost,1);
-    zassert_equal(c.completed,0);
-    zarc_campaign_release(&c,11);
-    zassert_equal(c.released,2);
+    zassert_equal(c.completed,1);
+    const uint64_t released=c.released;
+    zarc_campaign_release(&c,70);
+    zassert_equal(c.released,released+1);
     zassert_equal(c.lost,2);
     zassert_false(c.active);
-    zassert_equal(c.count,0);
-    zarc_campaign_release(&c,8);
-    zassert_equal(c.released,3);
+    zarc_campaign_release(&c,80);
+    zassert_equal(c.released,released+2);
     zassert_equal(c.lost,3);
+    zassert_false(c.active);
+    zarc_campaign_complete(&c,90,true);
+    zassert_equal(c.lost,4);
+    zassert_equal(c.count,0);
+    const struct zarc_campaign_status status=zarc_campaign_status_get(&c);
+    zassert_equal(status.lost,4);
+    zassert_false(status.active);
+    zassert_true(status.fault);
 }
 ZTEST(rt010,test_marker_failure_latches)
 {

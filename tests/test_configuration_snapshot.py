@@ -26,7 +26,9 @@ class ConfigurationSnapshotTests(unittest.TestCase):
         self.current = self.save()
 
     def git(self, *args):
-        return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.PIPE).decode().strip()
+        # Inherited commit-signing configuration must not decide whether the fixture commits.
+        return subprocess.check_output(['git', '-c', 'commit.gpgsign=false', '-C', str(self.root), *args],
+                                       stderr=subprocess.PIPE).decode().strip()
 
     def write(self, path, value):
         file = self.root / path

@@ -5,8 +5,8 @@ import csv
 import hashlib
 import io
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
 REQUIREMENT_FIELDS = (
     "ID", "Parent", "Scope", "Gate", "Owner", "Profile", "Applicability",
@@ -14,6 +14,10 @@ REQUIREMENT_FIELDS = (
     "Stakeholder_needs", "Status", "Evidence",
 )
 CLAUSE_FIELDS = ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance")
+# A requirement identity and a clause identity are different formats. Accepting one
+# in the other register would let a scoped obligation pass as a parent requirement.
+REQUIREMENT_ID = r"ZARC-[A-Z0-9]+(?:-[A-Z0-9]+)+"
+CLAUSE_ID = rf"{REQUIREMENT_ID}\.[1-9][0-9]*"
 ADMINISTRATIVE = {"Status", "Evidence"}
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -23,7 +27,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def parse_register(raw, digest, fields):
+def parse_register(raw, digest, fields, identifier_pattern):
     require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, "invalid register size")
     require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid digest")
     require(hashlib.sha256(raw).hexdigest() == digest, "register digest mismatch")
@@ -31,9 +35,12 @@ def parse_register(raw, digest, fields):
     require(tuple(next(reader, ())) == fields, "unexpected register header")
     rows = {}
     for values in reader:
-        require(len(values) == len(fields) and all(v.strip() for v in values), "invalid register row")
+        # Padded cells are a formatting defect, not content: they would compare
+        # unequal to the same value read by another tool.
+        require(len(values) == len(fields) and all(v and v == v.strip() for v in values),
+                "invalid register row")
         identifier = values[0]
-        require(re.fullmatch(r"ZARC-[A-Z0-9]+(?:-[A-Z0-9]+)+(?:\.[0-9]+)?", identifier), "invalid identifier")
+        require(re.fullmatch(identifier_pattern, identifier), "invalid identifier")
         require(identifier not in rows, "duplicate identifier")
         rows[identifier] = dict(zip(fields, values))
     require(rows, "empty register")
@@ -42,12 +49,13 @@ def parse_register(raw, digest, fields):
 
 def snapshot(revision, requirements, clauses, requirements_digest, clauses_digest):
     require(isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision), "invalid revision")
-    parents = parse_register(requirements, requirements_digest, REQUIREMENT_FIELDS)
-    children = parse_register(clauses, clauses_digest, CLAUSE_FIELDS)
+    parents = parse_register(requirements, requirements_digest, REQUIREMENT_FIELDS, REQUIREMENT_ID)
+    children = parse_register(clauses, clauses_digest, CLAUSE_FIELDS, CLAUSE_ID)
     require(not set(parents) & set(children), "overlapping identifiers")
     for identifier, row in children.items():
         parent = row["Parent_ID"]
-        require(parent in parents and identifier.startswith(parent + "."), "orphan or mismatched clause")
+        require(parent in parents and re.fullmatch(rf"{re.escape(parent)}\.[1-9][0-9]*", identifier),
+                "orphan or mismatched clause")
     return dict(revision=revision, requirements_sha256=requirements_digest,
                 clauses_sha256=clauses_digest, requirements=parents, clauses=children)
 

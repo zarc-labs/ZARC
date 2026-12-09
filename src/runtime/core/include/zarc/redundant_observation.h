@@ -19,7 +19,8 @@ struct zarc_redundant_receiver {
     uint8_t available, seen_paths;
     bool configured, seen, conflict;
 };
-/* Zero-initialize before first open; later opens require a newer epoch. */
+/* The receiver must be zero-initialized before zarc_redundant_open; open reads
+ * no prior state and refuses to lower an already configured epoch. */
 enum zarc_result zarc_redundant_open(struct zarc_redundant_receiver *, uint32_t, uint32_t, bool);
 enum zarc_result zarc_redundant_path(struct zarc_redundant_receiver *, uint8_t, bool);
 enum zarc_result zarc_redundant_receive(struct zarc_redundant_receiver *, uint8_t,

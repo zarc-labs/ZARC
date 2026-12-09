@@ -12,6 +12,7 @@ import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -47,11 +48,40 @@ COUNTS = {
     "activation_conditions": 111, "scope_qualifiers": 20, "trace_rows": 380,
     "historical_mapping_rows": 267,
 }
+SCOPES = {"H0", "H1", "D", "LAB", "P", "PORT", "R"}
+GATES = {"H0", "H1", "D", "G0", "G1", "G2", "G3", "G4", "G5", "P", "R"}
+OWNERS = {
+    "AI Owner", "Developer Experience Owner", "Platform Owner", "Product Owner",
+    "Program Owner", "Quality Owner", "Safety and Security Owner", "Safety Owner",
+    "Security Owner", "Tooling Owner", "Verification Owner",
+}
+METHODS = {"Review", "Analysis", "Test", "Inspection", "Simulation", "HIL"}
+# One controlled criterion states a complete condition rather than a method list.
+# It is a recorded value, so adopting another sentence requires an explicit edit here.
+METHOD_SENTENCES = {
+    "Independent review and test when the acceptance criterion specifies a fixture",
+}
+MAPPING_DISPOSITIONS = {"RETAINED_ID", "REALLOCATED", "CONSOLIDATED"}
+# The mapping schema carries no reviewer identity or date, so any state other than
+# pending would be unsubstantiated by the record itself.
+MAPPING_REVIEW_STATES = {"PENDING"}
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def controlled_method(value):
+    """A verification method names controlled methods, not free prose."""
+    if value in METHOD_SENTENCES:
+        return True
+    return all(part in METHODS for part in re.split(r",\s*|\s+and\s+", value))
+
+
+def default_signers_path():
+    """The authorization file a revision must establish for itself."""
+    return ROOT / ".github/allowed-signers" / BASELINE
 
 
 def sha256(data):
@@ -90,6 +120,10 @@ def publication(path):
     """Read the SRS's native Word headings, labelled fields and data tables."""
     with ZipFile(path) as archive:
         document = ET.fromstring(archive.read("word/document.xml"))
+        furniture = sorted(name for name in archive.namelist()
+                           if re.fullmatch(r"word/(?:header|footer)\d*\.xml", name))
+        furniture_text = " ".join(
+            paragraph_text(ET.fromstring(archive.read(name))) for name in furniture)
     tables = {}
     requirements, clauses = [], []
     current = None
@@ -101,13 +135,19 @@ def publication(path):
             if rows[0] == ["Need", "Engineering problem to address"]:
                 require("needs" not in tables, "duplicate needs table")
                 tables["needs"] = [{"ID": key, "Need": value} for key, value in rows[1:]]
-            if rows[0] == ["Term", "Meaning"] and any(key.startswith("SELECTED:") for key, _ in rows[1:]):
+            elif rows[0] == ["Term", "Meaning"] and any(key.startswith("SELECTED:") for key, _ in rows[1:]):
                 require("vocabulary" not in tables, "duplicate vocabulary table")
                 tables["vocabulary"] = [
                     {"Condition": key, "Meaning": value,
                      "Kind": "activation" if key.startswith("SELECTED:") else "qualifier"}
                     for key, value in rows[1:]
                 ]
+            else:
+                # A supporting table may explain, but normative text placed here
+                # would escape the register comparison below.
+                body = " ".join(cell for row in rows[1:] for cell in row)
+                require("shall" not in body.casefold(),
+                        f"supporting table {rows[0][0]!r} carries normative text")
             continue
         if not element.tag.endswith("}p"):
             continue
@@ -120,21 +160,38 @@ def publication(path):
                 current = {"ID": text}
                 requirements.append(current)
             continue
-        if current is None or "  " not in text:
+        if current is None:
             continue
+        require(not element.findall(".//w:drawing", NAMESPACE)
+                and not element.findall(".//w:pict", NAMESPACE),
+                f"{current['ID']}: a figure inside a requirement record is not compared")
+        if not text.strip():
+            continue
+        # Every paragraph of a requirement record must be a recognised field, so
+        # no normative sentence can sit outside the comparison.
+        require("  " in text, f"{current['ID']}: unrecognised paragraph in the record: {text[:60]!r}")
         label, value = text.split("  ", 1)
         if label == "Allocation":
-            scope, gate, owner, profile = value.split(" · ", 3)
+            parts = value.split(" · ")
+            require(len(parts) == 4, f"{current['ID']}: malformed allocation")
+            require(not {"Scope", "Gate", "Owner", "Profile"} & set(current),
+                    f"{current['ID']}: duplicate Allocation in publication")
+            scope, gate, owner, profile = parts
             current.update(Scope=scope, Gate=gate, Owner=owner, Profile=profile)
         elif label == "Applicability":
+            require("Applicability" not in current, f"{current['ID']}: duplicate Applicability in publication")
             applicability, _, claim = value.removesuffix(".").partition(". Claim scope: ")
             current.update(Applicability=applicability, Claim_scope=claim)
         elif label in {"Requirement", "Acceptance"}:
             require(label not in current, f"{current['ID']}: duplicate {label} in publication")
             current[label] = value
         elif label == "Verification":
+            require("Verification_method" not in current,
+                    f"{current['ID']}: duplicate Verification in publication")
             current["Verification_method"] = value
         elif label == "Stakeholder need":
+            require("Stakeholder_needs" not in current,
+                    f"{current['ID']}: duplicate Stakeholder need in publication")
             needs = value.split(" · ")
             current.update(Parent=needs[0], Stakeholder_needs=";".join(needs))
         elif re.fullmatch(rf"{CLAUSE_ID} · .+", label):
@@ -146,10 +203,16 @@ def publication(path):
             require(clause and clause["Parent_ID"] == current["ID"] and
                     "Acceptance" not in clause, f"{current['ID']}: orphan clause acceptance")
             clause["Acceptance"] = value
-    return requirements, clauses, tables["needs"], tables["vocabulary"], paragraph_text(document)
+        else:
+            require(False, f"{current['ID']}: unrecognised field {label!r} in the record")
+    require(set(tables) == {"needs", "vocabulary"},
+            "the document does not contain exactly one needs table and one vocabulary table")
+    return (requirements, clauses, tables["needs"], tables["vocabulary"],
+            paragraph_text(document) + "\n" + furniture_text)
 
 
-def validate_approval(payload, manifest, directory, allowed_signers, require_approved):
+def validate_approval(payload, manifest, directory, allowed_signers, require_approved,
+                      expected_signers=None):
     approval = json.loads((directory / "approval.json").read_bytes())
     require(set(approval) == {"decision", "signature"}, "approval fields")
     decision = approval["decision"]
@@ -169,11 +232,18 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
         require(approval["signature"] is None and all(decision[k] is None for k in
                 ("signer", "approved_at", "selected_scope")), "pending approval claims assent")
         return "PENDING"
-    require(decision["status"] == "APPROVED" and allowed_signers is not None,
-            "approval requires an independently maintained allowed-signers file")
-    require(isinstance(decision["approved_at"], str) and
-            re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", decision["approved_at"]),
+    require(decision["status"] == "APPROVED", f"unknown approval status {decision['status']!r}")
+    require(allowed_signers is not None,
+            "an approved record requires its own authorized allowed-signers file"
+            + (f" at {expected_signers}" if expected_signers else ""))
+    timestamp = decision["approved_at"]
+    require(isinstance(timestamp, str) and
+            re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", timestamp),
             "approval timestamp must be UTC")
+    try:
+        datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        raise ValueError(f"approval timestamp is not a real calendar instant: {timestamp}") from None
     require(isinstance(decision["selected_scope"], str) and decision["selected_scope"].strip(),
             "approved scope is required")
     require(isinstance(decision["signer"], str) and re.fullmatch(r"[A-Za-z0-9@._-]+", decision["signer"]),
@@ -184,11 +254,14 @@ def validate_approval(payload, manifest, directory, allowed_signers, require_app
     with tempfile.TemporaryDirectory() as temp:
         signature = Path(temp) / "decision.sig"
         signature.write_text(approval["signature"], encoding="utf-8")
-        check = subprocess.run(
-            ["ssh-keygen", "-Y", "verify", "-f", str(allowed_signers),
-             "-I", decision["signer"], "-n", "zarc-requirements-approval", "-s", str(signature)],
-            input=signed, capture_output=True,
-        )
+        try:
+            check = subprocess.run(
+                ["ssh-keygen", "-Y", "verify", "-f", str(allowed_signers),
+                 "-I", decision["signer"], "-n", "zarc-requirements-approval", "-s", str(signature)],
+                input=signed, capture_output=True, timeout=60,
+            )
+        except subprocess.TimeoutExpired:
+            raise ValueError("signature verification did not complete within 60 seconds") from None
         require(check.returncode == 0, "approval signature or signer is invalid")
     return "APPROVED"
 
@@ -237,6 +310,10 @@ def validate(allowed_signers=None, require_approved=False):
         links = row["Stakeholder_needs"].split(";")
         require(re.fullmatch(REQ_ID, identifier) and row["Parent"] == links[0] and
                 set(links) <= need_ids.keys() and len(links) == len(set(links)), f"{identifier}: ID or needs")
+        require(row["Scope"] in SCOPES and row["Gate"] in GATES and row["Owner"] in OWNERS,
+                f"{identifier}: scope, gate or owner outside the controlled vocabulary")
+        require(controlled_method(row["Verification_method"]),
+                f"{identifier}: unrecognised verification method {row['Verification_method']!r}")
         require(set(row["Applicability"].split(" / ")) <= vocabulary.keys(),
                 f"{identifier}: unknown applicability condition")
         require(row["Status"] == ("DRAFT" if approval_status == "PENDING" else "BASELINED") and row["Evidence"] == "NOT RUN" and
@@ -262,6 +339,8 @@ def validate(allowed_signers=None, require_approved=False):
         require((primary == key) == (key in req_ids) and
                 (row["Disposition"] == "CONSOLIDATED") == (key != primary),
                 f"{key}: invalid mapping disposition")
+        require(row["Disposition"] in MAPPING_DISPOSITIONS, f"{key}: unrecognised mapping disposition")
+        require(row["Review"] in MAPPING_REVIEW_STATES, f"{key}: unsubstantiated mapping review state")
         for field in ("Statement", "Acceptance"):
             source_field = "Requirement" if field == "Statement" else field
             comparison = "IDENTICAL" if old_ids[key][source_field] == req_ids[primary][source_field] else "REVISED"
@@ -276,9 +355,16 @@ def validate(allowed_signers=None, require_approved=False):
     references = set(re.findall(rf"\b(?:{CLAUSE_ID}|{REQ_ID})\b", full_text))
     require(not references - req_ids.keys() - clauses_by_id.keys() - {"ZARC-SRS-5"},
             f"publication references unknown or legacy IDs: {references - req_ids.keys() - clauses_by_id.keys() - {'ZARC-SRS-5'}}")
-    status = validate_approval(manifest_bytes, manifest, directory, allowed_signers, require_approved)
+    status = validate_approval(manifest_bytes, manifest, directory, allowed_signers, require_approved,
+                              default_signers_path())
     print(f"PASS: {len(req)} requirements, {len(clauses)} clauses, {len(mapping)} historical dispositions; "
           f"DOCX rendering and artifact hashes match. Approval: {status}; acceptance: NOT RUN.")
+    print("Compared: every requirement record field, clause row, need, vocabulary row, data table and "
+          "identifier reference in the DOCX body, header and footer. Not compared: explanatory prose, "
+          "cover wording and figure content; supporting tables are only required to carry no normative "
+          "text. The PDF is covered by its recorded digest, not by textual equivalence here "
+          "(src/engineering/tooling/publication/verify_publications.py performs that "
+          "comparison).")
 
 
 def main():
@@ -295,7 +381,9 @@ def main():
                 signers = Path(tmp) / "allowed_signers"
                 signers.write_text(env_signers + "\n", encoding="utf-8")
             if signers is None:
-                repository_signers = ROOT / ".github/allowed-signers" / BASELINE
+                # Each revision must establish its own authorization; an earlier
+                # baseline's signer file is never reused implicitly.
+                repository_signers = default_signers_path()
                 if repository_signers.is_file():
                     signers = repository_signers
             validate(signers, args.require_approved)

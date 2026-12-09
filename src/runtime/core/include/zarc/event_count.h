@@ -46,4 +46,17 @@ static inline enum zarc_result zarc_event_count_take(struct zarc_event_count *c,
     *taken = n;
     return ZARC_OK;
 }
+
+/* Explicit recovery after overflow. A latched overflow is only cleared when the
+ * caller acknowledges that the lost occurrences have been dispositioned; this
+ * is the only supported way to return the counter to a known-empty state. */
+static inline enum zarc_result zarc_event_count_reset(struct zarc_event_count *c,
+                                                     bool acknowledge_loss)
+{
+    if (!c) return ZARC_INVALID;
+    if (c->overflow && !acknowledge_loss) return ZARC_CONFLICT;
+    c->pending = 0;
+    c->overflow = false;
+    return ZARC_OK;
+}
 #endif

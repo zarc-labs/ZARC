@@ -24,3 +24,8 @@ Native unit fixture covers untrusted/stale notification, copied action,
 exact admitted work budget, repeated notification, late admission, failure,
 overrun and clock regression. Both host and native-core workflow jobs compile
 and invoke the test; results require execution at the exact revision.
+
+A completed binding is retired explicitly: release is refused until the one
+accepted notification has been consumed, and a newly approved policy after
+recovery must carry a strictly greater epoch. An older notification is then
+refused by construction rather than replayed against the new policy.

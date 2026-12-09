@@ -147,14 +147,113 @@ static int diagnostic_transition_matrix_test(void)
         }
     return 0;
 }
+static int diagnostic_direct_transition_test(void)
+{
+    /* AUD-606: every direct transition between qualified states, with no
+     * intervening unknown-quality sample. PASS does not clear CONFIRMED before
+     * pass_samples, and the retained counters and frame survive each step. */
+    const struct zarc_diag_policy p={1,2,2,2,10,true};
+    struct zarc_diag_event e={0};
+    struct diag_fixture f={0,0,true};
+    const struct zarc_diag_dependency dep={&e,&p};
+    CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,false,11,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_PENDING);
+    CHECK(zarc_diag_sample(&e,&p,2,ZARC_DIAG_FAIL,true,false,12,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_CONFIRMED && e.occurrences==1);
+    /* CONFIRMED to CONFIRMED: a further failure neither re-counts nor unfreezes. */
+    CHECK(zarc_diag_sample(&e,&p,3,ZARC_DIAG_FAIL,true,false,13,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_CONFIRMED && e.occurrences==1 && !e.stored);
+    /* CONFIRMED to CONFIRMED across one passing sample, then CONFIRMED to PASSED. */
+    CHECK(zarc_diag_sample(&e,&p,4,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_CONFIRMED && e.passes==1);
+    CHECK(zarc_diag_sample(&e,&p,5,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_PASSED && zarc_diag_available(&e,&p,5));
+    CHECK(zarc_diag_dispatch(true,&dep,1,5,diag_call,&f)==ZARC_OK && f.calls==1);
+    /* PASSED to PENDING, then PENDING to CONFIRMED with a second occurrence. */
+    CHECK(zarc_diag_sample(&e,&p,6,ZARC_DIAG_FAIL,true,false,21,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_PENDING);
+    CHECK(zarc_diag_sample(&e,&p,7,ZARC_DIAG_FAIL,true,false,22,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_CONFIRMED && e.occurrences==2);
+    /* CONFIRMED to UNQUALIFIED through a disabled sample; dispatch is denied. */
+    CHECK(zarc_diag_sample(&e,&p,8,ZARC_DIAG_FAIL,false,false,23,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_UNQUALIFIED && !e.enabled);
+    CHECK(zarc_diag_dispatch(true,&dep,1,8,diag_call,&f)==ZARC_DENIED && f.calls==1);
+    /* UNQUALIFIED holds until pass_samples, then becomes PASSED directly. */
+    CHECK(zarc_diag_sample(&e,&p,9,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_UNQUALIFIED);
+    CHECK(zarc_diag_sample(&e,&p,10,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(e.status==ZARC_DIAG_PASSED && zarc_diag_available(&e,&p,10));
+    CHECK(zarc_diag_dispatch(true,&dep,1,10,diag_call,&f)==ZARC_OK && f.calls==2);
+    CHECK(f.evidence==10);
+    return 0;
+}
+static int diagnostic_recovery_test(void)
+{
+    /* AUD-604/605: the retained freeze frame stays bound to the epoch accepted
+     * at save time, an incomplete record is distinguishable from a complete one,
+     * and a latched evidence failure needs an explicitly verified replacement. */
+    const struct zarc_diag_policy p={61,1,1,2,10,true};
+    struct zarc_diag_event e={0}, restored={0};
+    struct diag_fixture f={0,0,true};
+    struct diag_history_fixture disk={.ok=true};
+    uint32_t epoch=0;
+    CHECK(zarc_diag_sample(&e,&p,1,ZARC_DIAG_FAIL,true,true,77,diag_sink,&f)==ZARC_OK);
+    CHECK(e.stored && e.occurrences==1 && e.frame_epoch==0);
+    /* A retained frame cannot be saved without its trusted epoch. */
+    CHECK(zarc_diag_save_history(&e,0,diag_write_history,&disk)==ZARC_INVALID);
+    CHECK(disk.record.version==0);
+    CHECK(zarc_diag_save_history(&e,6,diag_write_history,&disk)==ZARC_OK);
+    CHECK(e.frame_epoch==6 && disk.record.frame_epoch==6 && disk.record.stored &&
+          !disk.record.incomplete);
+    /* Re-saving the same frame under another epoch is refused, not re-associated. */
+    CHECK(zarc_diag_save_history(&e,7,diag_write_history,&disk)==ZARC_CONFLICT);
+    CHECK(disk.record.frame_epoch==6);
+    CHECK(zarc_diag_save_history(&e,6,diag_write_history,&disk)==ZARC_OK);
+    /* Aging out the frame clears its epoch association. */
+    CHECK(zarc_diag_sample(&e,&p,2,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_sample(&e,&p,3,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(!e.stored && !e.frame_epoch);
+    CHECK(zarc_diag_save_history(&e,0,diag_write_history,&disk)==ZARC_OK);
+    CHECK(!disk.record.stored && !disk.record.frame_epoch && !disk.record.incomplete);
+    /* A new capture starts unbound and takes the epoch supplied at its save. */
+    CHECK(zarc_diag_sample(&e,&p,4,ZARC_DIAG_FAIL,true,true,88,diag_sink,&f)==ZARC_OK);
+    CHECK(e.stored && e.frame==88 && e.frame_epoch==0 && e.occurrences==2);
+    CHECK(zarc_diag_save_history(&e,9,diag_write_history,&disk)==ZARC_OK && disk.record.frame_epoch==9);
+    /* A sink failure latches unavailability and marks the record incomplete. */
+    f.retain=false;
+    CHECK(zarc_diag_sample(&e,&p,5,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    CHECK(e.evidence_failed);
+    f.retain=true;
+    CHECK(zarc_diag_save_history(&e,9,diag_write_history,&disk)==ZARC_OK);
+    CHECK(disk.record.stored && disk.record.frame_epoch==9 && disk.record.incomplete);
+    /* Restoring an incomplete record keeps its counters but re-latches failure. */
+    CHECK(zarc_diag_restore_history(&restored,&p,diag_read_history,&disk,&epoch)==ZARC_OK);
+    CHECK(epoch==9 && restored.frame_epoch==9 && restored.occurrences==2 &&
+          restored.stored && restored.evidence_failed);
+    CHECK(!zarc_diag_available(&restored,&p,5));
+    /* Recovery requires a verified replacement and discards unrepairable state. */
+    CHECK(zarc_diag_recover(NULL,true)==ZARC_INVALID);
+    CHECK(zarc_diag_recover(&restored,false)==ZARC_DENIED && restored.evidence_failed);
+    CHECK(zarc_diag_recover(&restored,true)==ZARC_OK);
+    CHECK(!restored.evidence_failed && restored.status==ZARC_DIAG_UNQUALIFIED &&
+          !restored.stored && !restored.occurrences && !restored.frame_epoch &&
+          restored.policy_bound);
+    CHECK(zarc_diag_recover(&restored,true)==ZARC_CONFLICT);
+    /* The retained policy binding still refuses a different policy afterwards. */
+    CHECK(zarc_diag_sample(&restored,&p,10,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_OK);
+    CHECK(zarc_diag_available(&restored,&p,10));
+    struct zarc_diag_policy other=p; other.code=62;
+    CHECK(zarc_diag_sample(&restored,&other,11,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_CONFLICT);
+    return 0;
+}
 
 static int diagnostic_history_codec_test(void)
 {
     const struct zarc_diag_policy policy={41,2,3,4,100,true};
-    struct zarc_diag_history h={.version=1,.frame_epoch=3,.frame_ms=42,
+    struct zarc_diag_history h={.version=ZARC_DIAG_HISTORY_VERSION,.frame_epoch=3,.frame_ms=42,
         .policy=policy,.occurrences=UINT16_MAX,.frame=INT32_MIN,.stored=true,.saturated=true};
     const uint8_t golden[ZARC_DIAG_HISTORY_BYTES]={
-        'Z','D','H','R',7,0,0,0,1,0,0,0,3,0,0,0,42,0,0,0,100,0,0,0,
+        'Z','D','H','R',7,0,0,0,2,0,0,0,3,0,0,0,42,0,0,0,100,0,0,0,
         41,0,2,0,3,0,4,0,255,255,7,0,0,0,0,128};
     uint8_t bytes[ZARC_DIAG_HISTORY_BYTES];
     struct zarc_diag_history out={0};
@@ -162,7 +261,13 @@ static int diagnostic_history_codec_test(void)
     for (size_t i=0;i<sizeof bytes;++i) CHECK(bytes[i]==golden[i]);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK);
     CHECK(out.frame==INT32_MIN && out.occurrences==UINT16_MAX && out.frame_epoch==3 &&
-          out.frame_ms==42 && out.stored && out.saturated);
+          out.frame_ms==42 && out.stored && out.saturated && !out.incomplete);
+    /* Incomplete evidence has its own flag bit, so a record is never mistaken
+     * for a fully recorded episode. */
+    bytes[34]|=0x08u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && out.incomplete);
+    bytes[34]&=0xf7u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && !out.incomplete);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes-1,7,&policy,&out)==ZARC_INVALID);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,8,&policy,&out)==ZARC_INCOMPATIBLE);
     struct zarc_diag_policy other=policy; other.fail_samples=3;
@@ -173,11 +278,14 @@ static int diagnostic_history_codec_test(void)
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
     bytes[35]=0; bytes[34]|=0x80u;
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    bytes[34]=(bytes[34]&0x7fu)|0x10u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    bytes[34]&=0xefu;
     CHECK(out.frame==INT32_MIN && out.frame_epoch==3);
     h.frame=INT32_MAX;
     CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_OK);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && out.frame==INT32_MAX);
-    h=(struct zarc_diag_history){.version=1,.policy=policy};
+    h=(struct zarc_diag_history){.version=ZARC_DIAG_HISTORY_VERSION,.policy=policy};
     CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_OK);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && !out.stored && !out.occurrences);
     return 0;

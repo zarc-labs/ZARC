@@ -37,6 +37,18 @@ static int work_buffer_test(void)
     for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) exhausted.slots[i].generation=UINT32_MAX;
     CHECK(zarc_buffer_acquire(&exhausted,&again,&ptr)==ZARC_UNAVAILABLE);
 
+    /* Temporary pool fullness and permanent generation exhaustion share the
+     * ZARC_FULL result but are distinguishable through zarc_buffer_exhausted. */
+    struct zarc_work_buffer_pool x = {0};
+    CHECK(!zarc_buffer_exhausted(&x));
+    CHECK(zarc_buffer_acquire(&x,&again,&ptr) == ZARC_OK);
+    CHECK(!zarc_buffer_exhausted(&x));
+    for (uint8_t i = 0; i < ZARC_WORK_BUFFER_COUNT; ++i)
+        x.slots[i].generation = UINT32_MAX;
+    CHECK(zarc_buffer_exhausted(&x));
+    CHECK(zarc_buffer_acquire(&x,&again,&ptr) == ZARC_FULL);
+    CHECK(!zarc_buffer_exhausted(NULL));
+
     /* A request to cancel is not a terminal result or measured feedback. */
     struct zarc_work_buffer_pool q = {0};
     struct zarc_buffer_ticket first = {0}, next = {0};

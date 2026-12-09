@@ -18,7 +18,7 @@ REQUIRED = (
     "CONTRIBUTING.md",
     "GOVERNANCE.md",
     "README.md",
-    "REQUIREMENTS_GAP_ANALYSIS.md",
+    "requirements-gap-analysis.md",
     "REUSE.toml",
     "SECURITY.md",
     "SUPPORT.md",

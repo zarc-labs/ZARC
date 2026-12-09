@@ -3,7 +3,8 @@
 import unittest
 from pathlib import Path
 from engineering.tooling.verification.aggregate_verification import (EXPECTED, GATE_WORKFLOWS, absent_gate_workflows,
-                                          aggregate, manual_only_gate_workflows,
+                                          aggregate, gate_states, manual_only_gate_workflows,
+                                          push_state, trigger_block, unattainable_gates,
                                           unresolved_workflows)
 
 # Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
@@ -40,10 +41,51 @@ DEFERRED_GATES = (
 
 class AggregateVerificationTests(unittest.TestCase):
     def runs(self):
-        return [{"name": name, "head_sha": "a", "head_branch": "main", "event": "push",
+        return [{"name": name, "path": ".github/workflows/" + GATE_WORKFLOWS[name]
+                                        + "@refs/heads/main",
+                 "head_sha": "a", "head_branch": "main", "event": "push",
                  "status": "completed", "conclusion": "success", "id": index,
                  "run_number": 1, "html_url": "https://github.com/zarc-labs/ZARC/actions"}
                 for index, name in enumerate(EXPECTED)]
+
+    def test_display_names_alone_are_not_workflow_identity(self):
+        runs = [{**run, "path": ".github/workflows/other.yml@refs/heads/main"} for run in self.runs()]
+        result = aggregate("a", runs)
+        self.assertEqual(result["verdict"], "INCOMPLETE")
+        self.assertTrue(all(row["state"] == "MISSING" for row in result["workflows"]))
+
+    def test_trigger_section_is_interpreted_not_pattern_matched(self):
+        self.assertEqual(trigger_block("on:\n  push:\n    branches: [main]\n"),
+                         {"push": {"branches": ["main"]}})
+        self.assertEqual(trigger_block('"on": [push, pull_request]\n'), ["push", "pull_request"])
+        self.assertEqual(trigger_block("on:\n  workflow_dispatch:\n"), {"workflow_dispatch": None})
+        with self.assertRaisesRegex(ValueError, "no trigger section"):
+            trigger_block("jobs:\n  build:\n")
+
+    def test_push_trigger_filters_are_evaluated(self):
+        import tempfile
+
+        def state(text):
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "workflow.yml"
+                path.write_text(text, encoding="utf-8")
+                return push_state(path)["state"]
+
+        self.assertEqual(state("on:\n  push:\n"), "MAIN_PUSH")
+        self.assertEqual(state("on:\n  push:\n    branches: [main]\n"), "MAIN_PUSH")
+        self.assertEqual(state("on:\n  push:\n    branches: [release]\n"), "BRANCHES_EXCLUDE_MAIN")
+        self.assertEqual(state("on:\n  push:\n    branches: [release]\n    branches-ignore: [main]\n"),
+                         "BRANCHES_EXCLUDE_MAIN")
+        self.assertEqual(state("on:\n  pull_request:\n"), "NO_PUSH_TRIGGER")
+        self.assertEqual(state("on: push\n"), "MAIN_PUSH")
+
+    def test_gate_state_distinguishes_absent_from_manual(self):
+        root = Path(__file__).resolve().parents[1]
+        states = gate_states(root)
+        self.assertEqual(sorted(states), sorted(EXPECTED))
+        self.assertEqual(states["Verify Renode virtual prototype"]["state"], "NO_PUSH_TRIGGER")
+        self.assertEqual(sorted(unattainable_gates(root)),
+                         sorted(absent_gate_workflows(root) + manual_only_gate_workflows(root)))
 
     def test_complete(self):
         self.assertEqual(aggregate("a", self.runs())["verdict"], "PASS")

@@ -6,9 +6,10 @@
 /* Candidate analysis for one preemptive fixed-priority core, distinct
  * priorities (smaller number is higher), constrained deadlines, bounded
  * blocking, zero release jitter. ISR and scheduler overhead must be included
- * in supplied execution or interference bounds. All timing fields use one
- * common allocated unit, including the observed response/execution samples.
- * No measured WCET implied. */
+ * in supplied execution or interference bounds. No measured WCET implied.
+ * One time unit is shared by period, deadline, execution, blocking, response
+ * and every measured sample. The unit is the caller's selected trusted
+ * scheduler tick; this module never converts or assumes a duration. */
 struct zarc_schedule_task {
     uint32_t id,priority,period,deadline,execution,blocking;
 };
@@ -64,28 +65,35 @@ static inline enum zarc_result zarc_schedule_analyze(
 
 /* Evidence is scoped to an individual function and restart epoch.
  * Elapsed and execution samples must come from the selected scheduler's
- * trusted measurement boundary. Observed maxima are not WCET guarantees. */
+ * trusted measurement boundary. Observed maxima are not WCET guarantees.
+ * The deadline and execution budget that the samples were judged against are
+ * retained here, so evidence never has to be re-read against whatever budget
+ * the task happens to declare later. A budget change inside one epoch is a
+ * new configuration and is refused rather than mixed into these counters. */
 struct zarc_schedule_evidence {
     uint32_t id,epoch,samples,maximum_response,maximum_execution;
     uint32_t deadline_misses,execution_overruns;
-    uint32_t priority,period,deadline,execution_budget,blocking;
+    uint32_t deadline,execution_budget;
 };
 static inline enum zarc_result zarc_schedule_observe(
     const struct zarc_schedule_task *task,struct zarc_schedule_evidence *e,
     uint32_t epoch,uint32_t response,uint32_t execution)
 {
-    if (!task || !e || !epoch || !task->id || !task->deadline ||
-        !task->period || task->deadline>task->period || !task->execution ||
+    /* The same complete task constraints as zarc_schedule_analyze, plus the
+     * sample ordering that only observation can see. */
+    if (!task || !e || !epoch || !task->id || !task->period || !task->deadline ||
+        task->deadline>task->period || !task->execution ||
         task->execution>task->deadline || execution>response) return ZARC_INVALID;
     if (e->id && e->id!=task->id) return ZARC_CONFLICT;
     if (e->epoch && e->epoch!=epoch) return ZARC_UNKNOWN;
-    if (e->samples && (e->priority!=task->priority || e->period!=task->period ||
-        e->deadline!=task->deadline || e->execution_budget!=task->execution ||
-        e->blocking!=task->blocking)) return ZARC_CONFLICT;
+    /* Timing budgets are part of the measured configuration. Evidence taken
+     * under one budget cannot be extended under another within an epoch. */
+    if (e->samples && (e->deadline!=task->deadline ||
+        e->execution_budget!=task->execution)) return ZARC_CONFLICT;
     if (e->samples==UINT32_MAX) return ZARC_FULL;
-    e->priority=task->priority; e->period=task->period; e->deadline=task->deadline;
-    e->execution_budget=task->execution; e->blocking=task->blocking;
-    e->id=task->id; e->epoch=epoch; ++e->samples;
+    e->id=task->id; e->epoch=epoch;
+    e->deadline=task->deadline; e->execution_budget=task->execution;
+    ++e->samples;
     if (response>e->maximum_response) e->maximum_response=response;
     if (execution>e->maximum_execution) e->maximum_execution=execution;
     const bool missed=response>task->deadline;

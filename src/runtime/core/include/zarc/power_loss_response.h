@@ -23,10 +23,14 @@ struct zarc_power_loss_response {
     void *context;
     uint32_t (*clock_ms)(void *);
     bool (*perform)(void *,enum zarc_power_loss_action);
+    uint32_t retired_epoch;
     bool bound, consumed;
 };
-/* Zero-initialize before binding. One immutable policy per object; create
- * fresh owner storage only after recovery and disposition of prior evidence. */
+/* Zero initialize before first bind. Binding reads the stored state, so
+ * uninitialized storage is not a supported starting point. The bound epoch is
+ * the only epoch this instance will ever accept; installing a newly approved
+ * policy after recovery requires the release below and a strictly greater
+ * epoch, because a replayed older notification must never be accepted. */
 static inline enum zarc_result zarc_power_loss_bind(
     struct zarc_power_loss_response *r,const struct zarc_power_loss_policy *p,
     bool admitted,void *context,uint32_t (*clock_ms)(void *),
@@ -38,8 +42,22 @@ static inline enum zarc_result zarc_power_loss_bind(
         return ZARC_INVALID;
     if (!admitted) return ZARC_DENIED;
     if (r->bound) return ZARC_CONFLICT;
+    if (p->epoch<=r->retired_epoch) return ZARC_CONFLICT;
     *r=(struct zarc_power_loss_response){.policy=*p,.context=context,
         .clock_ms=clock_ms,.perform=perform,.bound=true};
+    return ZARC_OK;
+}
+/* Retire a completed binding so a newly approved policy can be installed.
+ * Refused until the one accepted notification of the bound epoch has been
+ * consumed, because an outstanding notification must still reach its
+ * callback. The report belongs to the caller and must already be copied out:
+ * this call retains only the retired epoch to enforce a strictly increasing
+ * policy epoch. */
+static inline enum zarc_result zarc_power_loss_release(struct zarc_power_loss_response *r)
+{
+    if (!r || !r->bound) return ZARC_INVALID;
+    if (!r->consumed) return ZARC_CONFLICT;
+    *r=(struct zarc_power_loss_response){.retired_epoch=r->policy.epoch};
     return ZARC_OK;
 }
 /* One accepted notification per bound epoch, including refusal for too little

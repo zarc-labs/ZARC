@@ -1,9 +1,24 @@
 """Candidate execution trace must preserve individual outcomes and scope."""
 # SPDX-License-Identifier: MIT
 import io
+import os
+import platform
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
-from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes
+from engineering.pipeline.generate_implementation_register import ROOT
+from engineering.pipeline.record_unit_execution import (
+    RecordedResult,
+    confined_output,
+    discovered_test_ids,
+    environment,
+    join_outcomes,
+    measured,
+    run,
+)
 
 
 class UnitExecutionRecordTests(unittest.TestCase):
@@ -98,6 +113,46 @@ class UnitExecutionRecordTests(unittest.TestCase):
             trace["rows"][0]["unit_test_ids"] = selectors
             with self.subTest(selectors=selectors), self.assertRaisesRegex(ValueError, "selector"):
                 join_outcomes(trace, {"a": "PASS"}, "a")
+
+    def test_environment_records_the_reproducing_interpreter(self):
+        record = environment()
+        self.assertEqual(record["python_version"], platform.python_version())
+        self.assertTrue(record["python_implementation"])
+        self.assertTrue(record["platform"])
+        distributions = record["distributions"]
+        self.assertEqual(list(distributions), sorted(distributions))
+        self.assertTrue(all(name == name.lower() for name in distributions))
+
+    def test_reports_are_confined_to_build(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        self.assertEqual(confined_output(root, root / "build" / "execution.json"),
+                         (root / "build" / "execution.json").resolve())
+        for outside in (root / "build", root / "docs" / "execution.json", root):
+            with self.subTest(outside=outside), self.assertRaisesRegex(ValueError, "under build"):
+                confined_output(root, outside)
+
+    def test_child_process_records_discovery_and_environment(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "tests").mkdir()
+        (root / "tests" / "__init__.py").write_text("")
+        (root / "tests" / "test_fixture.py").write_text(
+            "import unittest\n\n\nclass Fixture(unittest.TestCase):\n"
+            "    def test_pass(self):\n        self.assertTrue(True)\n")
+        search = [str(ROOT / "src"), str(ROOT)]
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(search)}):
+            record = measured(root, 300)
+        self.assertEqual(record["discovered"], 1)
+        self.assertEqual(record["outcomes"], {"tests.test_fixture.Fixture.test_pass": "PASS"})
+        self.assertTrue(record["successful"])
+        self.assertEqual(record["environment"]["python_version"], platform.python_version())
+
+    def test_execution_deadline_stops_a_nonterminating_run(self):
+        with self.assertRaisesRegex(ValueError, "overall deadline"):
+            measured(ROOT, 0.001)
+        with self.assertRaisesRegex(ValueError, "deadline must be positive"):
+            run(ROOT, ROOT / "build" / "unit-execution.json", 0)
 
 
 if __name__ == "__main__":

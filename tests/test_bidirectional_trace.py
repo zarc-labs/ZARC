@@ -9,7 +9,7 @@ class BidirectionalTraceTests(unittest.TestCase):
     def setUp(self):
         self.needs = {"N1": {}, "N2": {}, "N3": {}}
         self.requirements = {"R1": {
-            "Stakeholder_needs": "N1;N2", "Parent": "N1", "Scope": "LAB",
+            "Stakeholder_needs": "N1;N2", "Parent": "N1", "Scope": "LAB", "Gate": "G2",
             "Owner": "Quality", "Profile": "Core", "Requirement": "Required behavior",
             "Acceptance": "Check behavior", "Verification_method": "Test", "Evidence": "NOT RUN"}}
         self.clauses = {"R1.1": {"Parent_ID": "R1", "Scope": "P",
@@ -18,7 +18,7 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.register = {"source_commit": "a" * 40, "requirements_manifest_sha256": "b" * 64, "rows": [
             {"id": "R1", "kind": "requirement", "parent_id": "", "scope": "LAB", "gate": "G2",
              "requirement": "Required behavior", "acceptance_criteria": "Check behavior",
-             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": [],
+             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": ["ADR-0001"],
              "verification_strategy": "Test", "acceptance": "NOT RUN",
              "candidate": {"design": "docs/design.md", "paths": ["src/a.py"], "additional_links": {
                  "design": "docs/detail.md", "test_paths": ["tests/test_a.py"],
@@ -71,6 +71,44 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.verification.clear()
         with self.assertRaises(ValueError):
             self.build()
+
+    def test_withdrawn_workflow_reference_is_unresolved(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["unit_test_ids"] = []
+        linked = self.build()
+        self.assertEqual(linked["rows"][0]["test_link_state"], "SELECTOR UNRESOLVED")
+        self.assertEqual(linked["workflow_reverse"][0]["state"], "PRESENT")
+        report = build_trace(self.register, self.needs, self.requirements, self.clauses,
+                             self.verification, withdrawn={".github/workflows/test.yml"})
+        self.assertEqual(report["rows"][0]["test_link_state"], "SELECTOR UNRESOLVED")
+        self.assertEqual(report["workflow_reverse"][0]["state"], "WITHDRAWN")
+        # The reference is still recorded, so the obligation is not selector-free.
+        self.assertEqual(report["without_test_selectors"], ["R1.1"])
+        self.register["rows"][0]["candidate"]["workflow_state"] = "PRESENT"
+        self.assertEqual(self.build()["rows"][0]["test_link_state"], "SELECTOR LINKED")
+
+    def test_reverse_indexes_every_forward_relationship(self):
+        reverse = self.build()["reverse"]
+        self.assertEqual(reverse["owners"], {"Quality": ["R1"]})
+        self.assertEqual(reverse["profiles"], {"Core": ["R1"]})
+        self.assertEqual(reverse["adrs"], {"ADR-0001": ["R1"]})
+        self.assertEqual(reverse["clauses"], {"R1": ["R1.1"]})
+
+    def test_gate_verification_identity_and_method_are_independently_checked(self):
+        before = copy.deepcopy(self.register)
+        self.register["rows"][0]["gate"] = "G0"
+        with self.assertRaisesRegex(ValueError, "controlled gate drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.verification["R1"]["Verification_ID"] = "V-OTHER"
+        with self.assertRaisesRegex(ValueError, "verification identity convention drift"):
+            self.build()
+        self.verification["R1"]["Verification_ID"] = "V-R1"
+        self.register["rows"][0]["verification_strategy"] = "Analysis"
+        with self.assertRaisesRegex(ValueError, "controlled verification method drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.assertEqual(self.build()["rows"][0]["gate"], "G2")
 
     def test_multiple_workflows_preserve_reverse_identity(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]

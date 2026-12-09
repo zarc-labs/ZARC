@@ -1,4 +1,16 @@
 /* SPDX-License-Identifier: MIT */
+/* Host-POSIX fixture for the diagnostic file provider.
+ *
+ * Platform scope, recorded here so portability and verification reports can cite
+ * it: this file needs POSIX.1-2008 (`mkstemp`, `pread`, `pwrite`, `fdatasync`,
+ * `flock`, `O_NOFOLLOW`) and a writable /tmp. It is compiled and run on the host
+ * only; it is not part of the Zephyr fixtures, the installed ZarcNative package
+ * or the smoke CTest inventory. A green run establishes POSIX file behaviour on
+ * that host, never flash qualification, physical persistence, power-loss
+ * retention or product acceptance. */
+#if !defined(__unix__) && !defined(__APPLE__)
+#error "POSIX host fixture only; it is not a target build"
+#endif
 #define _GNU_SOURCE
 #include "zarc/diagnostic_file.h"
 #include "../../tests/test_check.h"

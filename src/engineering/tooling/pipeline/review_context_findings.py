@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: MIT
 import argparse
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 
-IDENTITY = ("path", "line", "term", "file_sha256", "text_sha256")
+IDENTITY = ("path", "line", "column", "term", "file_sha256", "text_sha256")
 STATES = {"RETAIN", "REVISE", "UNRESOLVED"}
 
 
@@ -16,12 +17,18 @@ def identity(row):
     return tuple(row[key] for key in IDENTITY)
 
 
-def reconcile(scan, decisions):
+def reconcile(scan, decisions, revision_date, today):
+    """revision_date and today bound the review date: it cannot precede the revision
+    that was reviewed, and a dated review cannot be scheduled in the future."""
     if (scan.get("schema") != 1 or scan.get("errors") != []
             or scan.get("semantic_review_complete") is not False):
         raise ValueError("invalid or incomplete scan")
     if decisions.get("schema") != 1 or decisions.get("commit") != scan["commit"]:
         raise ValueError("review revision mismatch")
+    if date.fromisoformat(revision_date).isoformat() != revision_date:
+        raise ValueError("source revision date must use YYYY-MM-DD")
+    if date.fromisoformat(today).isoformat() != today:
+        raise ValueError("current date must use YYYY-MM-DD")
     files = {row["path"]: row["sha256"] for row in scan["files"]}
     if len(files) != len(scan["files"]):
         raise ValueError("duplicate file inventory")
@@ -51,6 +58,10 @@ def reconcile(scan, decisions):
             raise ValueError("missing reviewer, method, rationale or date")
         if date.fromisoformat(row["review_date"]).isoformat() != row["review_date"]:
             raise ValueError("review date must use YYYY-MM-DD")
+        if row["review_date"] < revision_date:
+            raise ValueError("review date precedes the reviewed revision")
+        if row["review_date"] > today:
+            raise ValueError("review date is later than the day of review")
         recorded[key] = row
     result = []
     for key, row in sorted(findings.items()):
@@ -62,10 +73,30 @@ def reconcile(scan, decisions):
     return {"schema": 1, "commit": scan["commit"], "rows": result, "counts": counts,
             "open_count": sum(row["disposition"] != "RETAIN" for row in result),
             "noncontextual_findings": sum(row["action"] != "context-review" for row in scan["findings"]),
+            "review_window": {"revision_date": revision_date, "reviewed_on_or_before": today},
             "independent_approval": "NOT RECORDED", "acceptance": "NOT RUN",
             "limitations": ["Decision identities do not authenticate reviewers.",
                             "Retained findings do not establish whole-file or visual review.",
                             "Revisions require a new scan and review of changed inputs."]}
+
+
+def strict_object(pairs):
+    seen = {}
+    for key, value in pairs:
+        if key in seen:
+            raise ValueError("duplicate JSON field: " + key)
+        seen[key] = value
+    return seen
+
+
+def revision_date(root, commit, run=subprocess.run):
+    """The committer date of the reviewed revision, in UTC, as YYYY-MM-DD."""
+    result = run(["git", "show", "-s", "--format=%cI", commit], cwd=root,
+                 capture_output=True, text=True, check=True)
+    stamp = result.stdout.strip()
+    if not stamp:
+        raise ValueError("no committer date for the reviewed revision: " + commit)
+    return date.fromtimestamp(datetime.fromisoformat(stamp).timestamp()).isoformat()
 
 
 def main():
@@ -75,10 +106,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("decisions", type=Path)
     args = parser.parse_args()
-    decisions = json.loads(args.decisions.read_text(encoding="utf-8"))
+    decisions = json.loads(args.decisions.read_text(encoding="utf-8"), object_pairs_hook=strict_object)
     if checkout_identity_errors(ROOT, decisions["commit"]):
         raise ValueError("checkout is not the reviewed revision")
-    result = reconcile(scan(ROOT), decisions)
+    source_date = revision_date(ROOT, decisions["commit"])
+    scanned = scan(ROOT)
+    result = reconcile(scanned, decisions, source_date, date.today().isoformat())
     if checkout_identity_errors(ROOT, decisions["commit"]):
         raise ValueError("checkout changed during review")
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
