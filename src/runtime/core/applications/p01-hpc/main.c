@@ -15,7 +15,7 @@
 #include "grant.h"
 #include "zarc/native_queue.h"
 #include "zarc/diagnostic_file.h"
-#include "zarc/diagnostic_readonly.h"
+#include "zarc/diagnostic_session.h"
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 struct zone {
     struct zarc_native_app runtime;
@@ -130,16 +130,23 @@ static int inspect_journal(const char *path)
         zarc_diag_open(&journal,&backend)!=ZARC_DIAG_OK) goto done;
     uint8_t count[]={0x22,0xf1,0x00}, last[]={0x22,0xf1,0x01};
     uint8_t response[ZARC_P01_DIAG_RESPONSE_MAX];
-    size_t n=zarc_diag_readonly_exchange(&journal,true,count,sizeof count,response,sizeof response);
-    if (n!=8||response[0]!=0x62) goto done;
+    struct zarc_local_diag_session session={0};
+    const uint32_t now=clock_ms(NULL);
+    size_t n=0;
+    if (zarc_local_diag_open(&session,1,1,now,1000,2,true)!=ZARC_OK ||
+        zarc_local_diag_exchange(&session,&journal,1,1,clock_ms(NULL),true,
+            count,sizeof count,response,sizeof response,&n)!=ZARC_OK ||
+        n!=8||response[0]!=0x62) goto done;
     printf("ZARC-P01-JOURNAL count=%u\n",(unsigned)journal.next);
     if (journal.next) {
-        n=zarc_diag_readonly_exchange(&journal,true,last,sizeof last,response,sizeof response);
-        if (n!=33||response[0]!=0x62) goto done;
+        if (zarc_local_diag_exchange(&session,&journal,1,1,clock_ms(NULL),true,
+            last,sizeof last,response,sizeof response,&n)!=ZARC_OK ||
+            n!=33||response[0]!=0x62) goto done;
         printf("ZARC-P01-JOURNAL last=");
         for (size_t i=0;i<n;++i) printf("%02x",(unsigned)response[i]);
         putchar('\n');
     }
+    zarc_local_diag_close(&session);
     status=0;
 done:
     zarc_diag_file_close(&file);
