@@ -41,6 +41,15 @@ static int numeric_test(void)
     CHECK(zarc_q16_multiply(98304,131072,&out)==ZARC_OK && out==196608);
     CHECK(zarc_q16_multiply(-1,32768,&out)==ZARC_OK && out==-1);
     CHECK(zarc_q16_multiply(INT32_MAX,131072,&out)==ZARC_FULL && out==-1);
+    /* Check the actual compiler/CPU's selected native float encoding.
+     * Unsupported representations must refuse without modifying output. */
+    out=77;
+    const enum zarc_result native=zarc_native_float_to_i32(1.5f,&out);
+    CHECK((native==ZARC_OK && out==2) || (native==ZARC_UNAVAILABLE && out==77));
+    if (native==ZARC_OK) {
+        CHECK(zarc_native_float_to_i32(-1.5f,&out)==ZARC_OK && out==-2);
+        CHECK(zarc_native_float_to_i32(-0.0f,&out)==ZARC_OK && out==0);
+    }
     return 0;
 }
 #endif
