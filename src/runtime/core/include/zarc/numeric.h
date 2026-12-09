@@ -2,6 +2,8 @@
 #ifndef ZARC_NUMERIC_H
 #define ZARC_NUMERIC_H
 #include "zarc/core.h"
+#include <float.h>
+#include <string.h>
 
 /* Exact integer rational scaling for portable candidate algorithms.
  * Inputs and output are signed 32-bit; intermediate product is signed
@@ -58,5 +60,24 @@ static inline enum zarc_result zarc_binary32_to_i32(uint32_t bits,int32_t *out)
 static inline enum zarc_result zarc_q16_multiply(int32_t a,int32_t b,int32_t *out)
 {
     return zarc_scale_i32(a,b,65536,out);
+}
+/* Native float adapter only for selected IEEE binary32 representation.
+ * Reject incompatible format or byte/word order rather than silently
+ * interpreting it. No FP arithmetic is performed by this adapter;
+ * native FP-using algorithms require their own context/rounding admission. */
+static inline enum zarc_result zarc_native_float_to_i32(float value,int32_t *out)
+{
+    if (!out) return ZARC_INVALID;
+    if (sizeof(float)!=sizeof(uint32_t) || FLT_RADIX!=2 ||
+        FLT_MANT_DIG!=24 || FLT_MAX_EXP!=128 || FLT_MIN_EXP!=-125)
+        return ZARC_UNAVAILABLE;
+    const float one=1.0f,negative_zero=-0.0f;
+    uint32_t bits=0,one_bits=0,zero_bits=0;
+    memcpy(&one_bits,&one,sizeof one_bits);
+    memcpy(&zero_bits,&negative_zero,sizeof zero_bits);
+    if (one_bits!=UINT32_C(0x3f800000) || zero_bits!=UINT32_C(0x80000000))
+        return ZARC_UNAVAILABLE;
+    memcpy(&bits,&value,sizeof bits);
+    return zarc_binary32_to_i32(bits,out);
 }
 #endif
