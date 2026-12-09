@@ -134,9 +134,9 @@ class VirtualArtifactDeployment:
                        maintenance_authorized):
         """Accept or roll back a trial using independently supplied observations.
 
-        On failure, select only the verified prior payload; no arbitrary image
-        or counter rollback is available. The caller must reload the returned
-        selection and independently observe it before declaring guest readiness.
+        On failure, retain both images and enter RECOVERY_BLOCKED. Reading the
+        prior stored bytes does not establish restored guest identity or health.
+        Recovery selection and confirmation are separate explicit operations.
         """
         if maintenance_authorized is not True or type(healthy) is not bool:
             raise ValueError("invalid trial disposition authority")
@@ -147,15 +147,39 @@ class VirtualArtifactDeployment:
                     or state.phase != "HEALTH_PENDING"
                     or observed_digest != state.pending_digest):
                 raise ValueError("stale or inapplicable trial observation")
-            recovery_digest = None
-            if not healthy:
-                self._image(db, state.previous_digest)
-                recovery_digest = state.previous_digest
-            result = health(state, healthy=healthy, observed_digest=observed_digest,
-                            recovery_digest=recovery_digest)
+            result = health(state, healthy=healthy, observed_digest=observed_digest)
             next_sequence = self._checkpoint(db, sequence, state, result)
             if result.phase == "READY":
                 db.execute("DELETE FROM image WHERE digest<>?", (result.active_digest,))
+            return next_sequence
+
+    def recovery_artifact(self, expected_sequence, *, maintenance_authorized):
+        """Return the retained prior bytes without accepting a recovered state."""
+        if maintenance_authorized is not True:
+            raise ValueError("recovery selection requires local maintenance authorization")
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if (type(expected_sequence) is not int or sequence != expected_sequence
+                    or state.phase != "RECOVERY_BLOCKED"):
+                raise ValueError("stale or inapplicable recovery selection")
+            return sequence, state.previous_digest, self._image(db, state.previous_digest)
+
+    def confirm_recovery(self, expected_sequence, *, observed_artifact, healthy,
+                         maintenance_authorized):
+        """Commit recovery only after the external loader observes the prior image."""
+        if maintenance_authorized is not True or healthy is not True:
+            raise ValueError("recovery requires authorized, healthy observation")
+        observed_digest = self._digest(observed_artifact)
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if (type(expected_sequence) is not int or sequence != expected_sequence
+                    or state.phase != "RECOVERY_BLOCKED"
+                    or observed_digest != state.previous_digest
+                    or self._image(db, state.previous_digest) != observed_artifact):
+                raise ValueError("stale or inapplicable recovery observation")
+            restored = State(state.previous_digest, state.previous_counter)
+            next_sequence = self._checkpoint(db, sequence, state, restored)
+            db.execute("DELETE FROM image WHERE digest<>?", (restored.active_digest,))
             return next_sequence
 
     def inspect(self):

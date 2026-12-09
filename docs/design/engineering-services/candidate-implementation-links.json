@@ -629,7 +629,7 @@
         "tests/engineering_services/test_virtual_artifact_deployment.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open. Selected virtual artifact installation retains actual signed candidate and original bytes in a bounded transactional store, with explicit trial selection and rollback. Native loader execution remains unverified.",
+      "scope": "Single-unit local transactional journal for the admitted synthetic deployment state machine, atomic transitions, interruption recovery and actual observed identity reconciliation. Physical power-loss/flash/boot evidence, storage admission and trusted hardware observations remain open. Selected virtual artifact installation retains actual signed candidate and original bytes in a bounded transactional store, with explicit trial selection and rollback. Native loader execution remains unverified. Failed trial remains recovery-blocked until explicitly confirmed prior identity and health; stored image access is not restored readiness.",
       "unit_test_ids": [
         "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery",
         "tests.engineering_services.test_deployment_journal.DeploymentJournalTests.test_restart_at_each_boundary",
@@ -637,7 +637,8 @@
         "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_signed_install_and_reopen",
         "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_failed_trial_restores_original_bytes",
         "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_refused_signature_stale_checkpoint_and_wrong_observation",
-        "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_corrupted_payload_blocks_selection"
+        "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_corrupted_payload_blocks_selection",
+        "tests.engineering_services.test_virtual_artifact_deployment.VirtualArtifactDeploymentTests.test_recovery_refuses_stale_wrong_unhealthy_and_unauthorized_observations"
       ]
     },
     {

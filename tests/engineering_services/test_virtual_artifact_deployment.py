@@ -56,9 +56,34 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
     def test_failed_trial_restores_original_bytes(self):
         self.stage()
         self.open().select_trial(1, maintenance_authorized=True)
+        self.assertEqual(self.open().complete_trial(2, observed_artifact=self.new, healthy=False,
+                                                   maintenance_authorized=True), 3)
+        self.assertEqual(self.open().inspect()["phase"], "RECOVERY_BLOCKED")
+        with self.assertRaises(ValueError):
+            self.open().selected_artifact()
+        self.assertEqual(self.open().recovery_artifact(3, maintenance_authorized=True),
+                         (3, sha256_bytes(self.old), self.old))
+        self.assertEqual(self.open().inspect()["phase"], "RECOVERY_BLOCKED")
+        self.assertEqual(self.open().confirm_recovery(3, observed_artifact=self.old, healthy=True,
+                                                      maintenance_authorized=True), 4)
+        self.assertEqual(self.open().selected_artifact()[1:], ("READY", sha256_bytes(self.old), self.old))
+
+    def test_recovery_refuses_stale_wrong_unhealthy_and_unauthorized_observations(self):
+        self.stage()
+        self.open().select_trial(1, maintenance_authorized=True)
         self.open().complete_trial(2, observed_artifact=self.new, healthy=False,
                                    maintenance_authorized=True)
-        self.assertEqual(self.open().selected_artifact()[1:], ("READY", sha256_bytes(self.old), self.old))
+        for sequence, artifact, healthy, authorized in (
+                (2, self.old, True, True), (3, self.new, True, True),
+                (3, self.old, False, True), (3, self.old, True, False)):
+            with self.subTest(sequence=sequence, healthy=healthy, authorized=authorized):
+                with self.assertRaises(ValueError):
+                    self.open().confirm_recovery(sequence, observed_artifact=artifact, healthy=healthy,
+                                                 maintenance_authorized=authorized)
+        with self.assertRaises(ValueError):
+            self.open().recovery_artifact(3, maintenance_authorized=False)
+        self.assertEqual(self.open().inspect()["phase"], "RECOVERY_BLOCKED")
+        self.assertEqual(self.open().inspect()["sequence"], 3)
 
     def test_refused_signature_stale_checkpoint_and_wrong_observation(self):
         with self.assertRaises(ValueError):
