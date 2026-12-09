@@ -2,9 +2,11 @@
 #include "zarc/native_queue.h"
 #include <string.h>
 static void count(uint32_t *p) { if (*p!=UINT32_MAX) ++*p; }
+/* Service slot lookup; same contract as the runtime helper in native_app.c:
+ * the registered index, or -1 when the identifier is unknown. */
 static int find(const struct zarc_native_app *r,uint32_t id)
 {
-    for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return i;
+    if (r) for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return i;
     return -1;
 }
 static int route_index(const struct zarc_native_app *r,uint32_t s,uint32_t d,uint8_t resource)
@@ -17,9 +19,17 @@ static bool matches(const struct zarc_native_pending *p,const struct zarc_native
 {
     return p->source==r->source && p->destination==r->destination && p->resource==r->resource;
 }
+static uint32_t producer_generation(const struct zarc_native_app *r,uint32_t id)
+{
+    /* A source that is not a registered service has no recorded generation.
+     * Indexing find()'s -1 result would read outside the generation array. */
+    const int s=find(r,id);
+    return s<0?0u:r->generation[s];
+}
 static uint32_t previous(const struct zarc_native_queue *q,int route)
 {
-    return q->reserved_routes?q->generation[route]:q->app->generation[find(q->app,q->app->routes[route].source)];
+    return q->reserved_routes?q->generation[route]:
+        producer_generation(q->app,q->app->routes[route].source);
 }
 static uint16_t all_routes(const struct zarc_native_app *r)
 {
@@ -220,7 +230,9 @@ static enum zarc_result dispatch_reserved(struct zarc_native_queue *q,int route,
     result=zarc_native_dispatch_route_checked(q->app,binding->source,binding->destination,binding->resource,wire,size,q->policy,q->report,&q->generation[route],snapshot,now,&sample);
     if (sample.attempted) {
         int d=find(q->app,binding->destination);
-        q->last_sample=(struct zarc_native_dispatch_sample){binding->source,binding->destination,o.epoch,o.generation,o.tick,sample.begin_ms,sample.end_ms,q->app->app[d].deadline_ms,binding->resource,q->count,result};
+        /* An unregistered destination has no declared deadline to report. */
+        uint32_t deadline=d<0?0u:q->app->app[d].deadline_ms;
+        q->last_sample=(struct zarc_native_dispatch_sample){binding->source,binding->destination,o.epoch,o.generation,o.tick,sample.begin_ms,sample.end_ms,deadline,binding->resource,q->count,result};
         q->sample_valid=true; q->last_clock=sample.end_ms;
     }
     if (sample.clock_regressed) { q->clock_fault=true; invalidate_all(q); }
@@ -232,7 +244,7 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *q)
 {
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     sync_epoch(q);
-    if (!q->count) return ZARC_UNAVAILABLE;
+    if (!q->count) return reject(q,ZARC_UNAVAILABLE);
     uint8_t selected=0;
     if (q->core_routes) {
         int core=-1,bulk=-1;
@@ -298,19 +310,19 @@ enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t
     q->invalid_routes&=(uint16_t)~(1u<<route); q->floor[route]=0;
     return ZARC_OK;
 }
-enum zarc_result zarc_native_queue_observe(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,struct zarc_native_observation *out)
+enum zarc_result zarc_native_queue_advance_and_observe(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,struct zarc_native_observation *out)
 {
     if (!out || !q || !q->reserved_routes) return ZARC_INVALID;
-    if (!usable(q)) return ZARC_UNAVAILABLE;
+    if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     int route=route_index(q->app,source,destination,resource),s=find(q->app,source),d=find(q->app,destination);
-    if (route<0 || s<0 || d<0) return ZARC_DENIED;
+    if (route<0 || s<0 || d<0) return reject(q,ZARC_DENIED);
     uint32_t now;
-    if (!clock_read(q,&now) || (q->invalid_routes&(1u<<route))) return ZARC_UNAVAILABLE;
+    if (!clock_read(q,&now) || (q->invalid_routes&(1u<<route))) return reject(q,ZARC_UNAVAILABLE);
     if (!zarc_owns(&q->app->logical,(uint8_t)s,resource) || q->app->logical.services[d].state!=ZARC_READY) {
-        invalidate(q,route,0); return ZARC_UNAVAILABLE;
+        invalidate(q,route,0); return reject(q,ZARC_UNAVAILABLE);
     }
     if (q->latest[route].tick>now || now-q->latest[route].tick>q->app->app[d].deadline_ms) {
-        invalidate(q,route,0); return ZARC_EXPIRED;
+        invalidate(q,route,0); return reject(q,ZARC_EXPIRED);
     }
     *out=q->latest[route]; return ZARC_OK;
 }

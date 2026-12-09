@@ -10,6 +10,7 @@
 #define REQUEST_ID 0x321
 #define RESPONSE_ID 0x322
 #define REQUEST_DLC 11 /* CAN FD DLC 11 encodes exactly 20 bytes. */
+#define REQUEST_DLC_SHORT 10 /* Raw DLC 10 encodes 16 bytes, not the 20-byte wire. */
 #define RESPONSE_DLC 8
 #define CASES 8
 static const struct device *const bus=DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
@@ -41,7 +42,7 @@ static int client(void)
         struct can_frame tx={.id=REQUEST_ID,.dlc=REQUEST_DLC,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS};
         if(zarc_encode(&r,tx.data,ZARC_WIRE_SIZE)!=ZARC_OK) return failure("encode");
         if(i==3) tx.data[0]=2;
-        if(i==6) tx.dlc=10;
+        if(i==6) tx.dlc=REQUEST_DLC_SHORT;
         uint32_t released=k_uptime_get_32();
         if(can_send(bus,&tx,K_MSEC(500),NULL,NULL)) return failure("send");
         struct can_frame response;

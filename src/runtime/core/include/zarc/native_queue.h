@@ -69,7 +69,10 @@ enum zarc_result zarc_native_queue_reset(struct zarc_native_queue *);
  * A refused read leaves the output untouched. Neither a stale nor a stopped
  * queue is reported as an empty healthy queue. */
 enum zarc_result zarc_native_queue_metrics_read(const struct zarc_native_queue *,struct zarc_native_queue_metrics *);
-enum zarc_result zarc_native_queue_observe(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,struct zarc_native_observation *);
+/* Reserved-route recovery view of the last accepted observation. Reads the
+ * clock and may invalidate the route, so it mutates queue state; a refusal is
+ * counted. Use zarc_native_queue_metrics_read for a read-only sample. */
+enum zarc_result zarc_native_queue_advance_and_observe(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,struct zarc_native_observation *);
 enum zarc_result zarc_native_enqueue(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 enum zarc_result zarc_native_run_next(struct zarc_native_queue *);
 /* Trusted selected transport explicitly identifies an authoritative snapshot.
