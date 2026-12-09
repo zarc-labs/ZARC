@@ -430,7 +430,7 @@
         "src/runtime/core/tests/test_rt_native_gaps.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open. Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open.",
+      "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open. Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open. Native simulator release/completion capture fixture; approved independent 24-hour physical observation remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -444,6 +444,13 @@
           "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
           "selector": "CHECK(zarc_rt_timing_observe(&t,4,20,30,true)==ZARC_EXPIRED && t.misses==1);",
           "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-010/src/main.c",
+          "selector": "ZTEST(rt010,test_native_capture)",
+          "scope": "Native simulator release/completion capture fixture; approved independent 24-hour physical observation remains open."
         }
       ],
       "unit_test_ids": [
@@ -492,6 +499,18 @@
           "symbol": "zarc_rt_timing_result",
           "anchor": "static inline enum zarc_result zarc_rt_timing_result(const struct zarc_rt_timing *t,",
           "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_attach_capture",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_attach_capture(",
+          "scope": "Native simulator release/completion capture fixture; approved independent 24-hour physical observation remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_capture_read",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_capture_read(",
+          "scope": "Native simulator release/completion capture fixture; approved independent 24-hour physical observation remains open."
         }
       ]
     },
@@ -2418,13 +2437,15 @@
       "requirement_id": "ZARC-RT-008",
       "design": "docs/design/engineering-services/rt-008-periodic.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/periodic_supervision.h"
+        "src/runtime/core/include/zarc/periodic_supervision.h",
+        "src/runtime/core/include/zarc/zephyr_periodic.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_periodic_supervision.h"
+        "src/runtime/core/tests/test_periodic_supervision.h",
+        "src/runtime/core/zephyr-tests/rt-008/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Wrap-aware monotonic tick, nominal release and late-cycle checks; target timing allocation and wall-clock independence evidence remain open.",
+      "scope": "Wrap-aware monotonic tick, nominal release and late-cycle checks; target timing allocation and wall-clock independence evidence remain open. Selected native full-width monotonic clock guard; target timing and drift campaign remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -2443,6 +2464,13 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-008/src/main.c",
+          "selector": "ZTEST(rt008,test_full_width_native_clock_guard)",
+          "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
         }
       ],
       "retired_workflow": ".github/workflows/verify-native-core.yml",
@@ -2482,6 +2510,32 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(zarc_periodic_poll(&a, 99) == ZARC_UNAVAILABLE && a.clock_fault)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_poll_full",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_poll_full(",
+          "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_start",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_start(",
+          "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_begin",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_begin(",
+          "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_periodic.h",
+          "symbol": "zarc_zephyr_periodic_complete",
+          "anchor": "static inline enum zarc_result zarc_zephyr_periodic_complete(",
+          "scope": "Selected native full-width monotonic clock guard; target timing and drift campaign remain open."
         }
       ]
     },
@@ -2489,13 +2543,15 @@
       "requirement_id": "ZARC-RT-015",
       "design": "docs/design/engineering-services/rt-015-periodic.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/periodic_supervision.h"
+        "src/runtime/core/include/zarc/periodic_supervision.h",
+        "src/runtime/core/include/zarc/zephyr_health.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_periodic_supervision.h"
+        "src/runtime/core/tests/test_periodic_supervision.h",
+        "src/runtime/core/zephyr-tests/rt-015/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Separate logical, liveness and deadline fault flags in a serialized periodic owner; full runtime health reporting integration remains open.",
+      "scope": "Separate logical, liveness and deadline fault flags in a serialized periodic owner; full runtime health reporting integration remains open. Selected native health classification fixture; allocated target supervision evidence remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -2514,6 +2570,13 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-015/src/main.c",
+          "selector": "ZTEST(rt015,test_native_logical_failure)",
+          "scope": "Selected native health classification fixture; allocated target supervision evidence remains open."
         }
       ],
       "retired_workflow": ".github/workflows/verify-native-core.yml",
@@ -2553,6 +2616,14 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(a.logical_fault && !a.deadline_fault && a.completed == 0)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_health.h",
+          "symbol": "zarc_zephyr_health_report",
+          "anchor": "static inline enum zarc_result zarc_zephyr_health_report(",
+          "scope": "Selected native health classification fixture; allocated target supervision evidence remains open."
         }
       ]
     },
@@ -2560,13 +2631,14 @@
       "requirement_id": "ZARC-RT-016",
       "design": "docs/design/engineering-services/rt-016-periodic.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/periodic_supervision.h"
+        "src/runtime/core/include/zarc/periodic_supervision.h",
+        "src/runtime/core/include/zarc/zephyr_progress_watchdog.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Fresh-progress gate for two required contexts; actual watchdog service, allocation and independent reaction evidence remain open.",
+      "scope": "Fresh-progress gate for two required contexts; actual watchdog service, allocation and independent reaction evidence remain open. Selected native progress-gated watchdog adapter; actual driver binding and approved independent response remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -2624,6 +2696,20 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(zarc_periodic_watchdog(required, 2, 15) == ZARC_UNAVAILABLE)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_progress_watchdog.h",
+          "symbol": "zarc_progress_watchdog_bind",
+          "anchor": "static inline enum zarc_result zarc_progress_watchdog_bind(",
+          "scope": "Selected native progress-gated watchdog adapter; actual driver binding and approved independent response remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_progress_watchdog.h",
+          "symbol": "zarc_progress_watchdog_service",
+          "anchor": "static inline enum zarc_result zarc_progress_watchdog_service(struct zarc_progress_watchdog *w)",
+          "scope": "Selected native progress-gated watchdog adapter; actual driver binding and approved independent response remain open."
         }
       ]
     },
@@ -2631,13 +2717,15 @@
       "requirement_id": "ZARC-RT-034",
       "design": "docs/design/engineering-services/rt-034-periodic.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/periodic_supervision.h"
+        "src/runtime/core/include/zarc/periodic_supervision.h",
+        "src/runtime/core/include/zarc/zephyr_health.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_periodic_supervision.h"
+        "src/runtime/core/tests/test_periodic_supervision.h",
+        "src/runtime/core/zephyr-tests/rt-015/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Logical independent polling and one reaction notification per epoch for missed activation and overrun; native scheduling independence and approved reaction bounds remain open.",
+      "scope": "Logical independent polling and one reaction notification per epoch for missed activation and overrun; native scheduling independence and approved reaction bounds remain open. Selected independent native supervisor observes missed activation; actual approved physical response bound remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -2650,6 +2738,13 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-015/src/main.c",
+          "selector": "ZTEST(rt015,test_independent_response_when_worker_never_runs)",
+          "scope": "Selected independent native supervisor observes missed activation; actual approved physical response bound remains open."
         }
       ],
       "retired_workflow": ".github/workflows/verify-native-core.yml",
@@ -2677,6 +2772,20 @@
           "test_path": "src/runtime/core/tests/test_periodic_supervision.h",
           "selector": "CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_health.h",
+          "symbol": "zarc_health_supervisor_bind",
+          "anchor": "static inline enum zarc_result zarc_health_supervisor_bind(",
+          "scope": "Selected independent native supervisor observes missed activation; actual approved physical response bound remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_health.h",
+          "symbol": "zarc_health_supervisor_poll",
+          "anchor": "static inline enum zarc_result zarc_health_supervisor_poll(struct zarc_health_supervisor *s)",
+          "scope": "Selected independent native supervisor observes missed activation; actual approved physical response bound remains open."
         }
       ]
     },
@@ -3111,13 +3220,15 @@
       "requirement_id": "ZARC-RT-020",
       "design": "docs/design/engineering-services/rt-020-work-buffer.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/work_buffer.h"
+        "src/runtime/core/include/zarc/work_buffer.h",
+        "src/runtime/core/include/zarc/zephyr_work_buffer.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_work_buffer.h"
+        "src/runtime/core/tests/test_work_buffer.h",
+        "src/runtime/core/zephyr-tests/rt-020/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Fixed four-slot work buffer preserves submitted/cancel-pending storage until acknowledged and uses generation tickets to reject stale completion; native asynchronous executor, synchronized cancellation and allocated workload integration remain open.",
+      "scope": "Fixed four-slot work buffer preserves submitted/cancel-pending storage until acknowledged and uses generation tickets to reject stale completion; native asynchronous executor, synchronized cancellation and allocated workload integration remain open. Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -3130,6 +3241,13 @@
           "test_path": "src/runtime/core/tests/test_work_buffer.h",
           "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
           "scope": "Candidate regression assertion (host); not an acceptance claim."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-020/src/main.c",
+          "selector": "ZTEST(rt020,test_running_cancel_retains_buffer_until_callback_exits)",
+          "scope": "Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open."
         }
       ],
       "retired_workflow": ".github/workflows/verify-native-core.yml",
@@ -3157,6 +3275,26 @@
           "test_path": "src/runtime/core/tests/test_work_buffer.h",
           "selector": "CHECK(again.slot == tickets[0].slot && again.generation > tickets[0].generation)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_work_buffer.h",
+          "symbol": "zarc_zephyr_buffer_acquire",
+          "anchor": "static inline enum zarc_result zarc_zephyr_buffer_acquire(",
+          "scope": "Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_work_buffer.h",
+          "symbol": "zarc_zephyr_buffer_submit",
+          "anchor": "static inline enum zarc_result zarc_zephyr_buffer_submit(",
+          "scope": "Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_work_buffer.h",
+          "symbol": "zarc_zephyr_buffer_finish",
+          "anchor": "static inline enum zarc_result zarc_zephyr_buffer_finish(",
+          "scope": "Selected native cancellation retains ownership until callback exits; target driver cancellation and timing remain open."
         }
       ]
     },
@@ -3164,13 +3302,14 @@
       "requirement_id": "ZARC-RT-023",
       "design": "docs/design/engineering-services/rt-023-dma-ownership.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/dma_ownership.h"
+        "src/runtime/core/include/zarc/dma_ownership.h",
+        "src/runtime/core/include/zarc/zephyr_dma_boundary.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_dma_ownership.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Serialized DMA ownership checks alignment, generation and cancellation lifetime, latches boundary failure; callbacks are synthetic, so physical cache maintenance, barriers, concurrent synchronization and independent transfer integrity remain open.",
+      "scope": "Serialized DMA ownership checks alignment, generation and cancellation lifetime, latches boundary failure; callbacks are synthetic, so physical cache maintenance, barriers, concurrent synchronization and independent transfer integrity remain open. Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -3228,6 +3367,26 @@
           "test_path": "src/runtime/core/tests/test_dma_ownership.h",
           "selector": "CHECK(zarc_dma_complete(&after,second)==ZARC_UNAVAILABLE && !zarc_dma_cpu_owned(&after))",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_dma_boundary.h",
+          "symbol": "zarc_zephyr_dma_prepare",
+          "anchor": "static inline enum zarc_result zarc_zephyr_dma_prepare(void *context,void *buffer,",
+          "scope": "Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_dma_boundary.h",
+          "symbol": "zarc_zephyr_dma_finish",
+          "anchor": "static inline enum zarc_result zarc_zephyr_dma_finish(void *context,void *buffer,",
+          "scope": "Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_dma_boundary.h",
+          "symbol": "zarc_zephyr_dma_bind",
+          "anchor": "static inline enum zarc_result zarc_zephyr_dma_bind(struct zarc_dma_owner *owner,",
+          "scope": "Optional native cache and barrier adapter; actual DMA device and coherency evidence remain open."
         }
       ]
     },
@@ -3235,13 +3394,14 @@
       "requirement_id": "ZARC-RT-024",
       "design": "docs/design/engineering-services/rt-024-trigger-observation.md",
       "source_paths": [
-        "src/runtime/core/include/zarc/trigger_observation.h"
+        "src/runtime/core/include/zarc/trigger_observation.h",
+        "src/runtime/core/include/zarc/zephyr_trigger_capture.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_trigger_observation.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Serialized trigger observation queue computes age, timing error with supplied uncertainty, sequence loss and overrun; native capture/output scheduling, independently measured timing accuracy, jitter and clock transitions remain open.",
+      "scope": "Serialized trigger observation queue computes age, timing error with supplied uncertainty, sequence loss and overrun; native capture/output scheduling, independently measured timing accuracy, jitter and clock transitions remain open. Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -3299,6 +3459,26 @@
           "test_path": "src/runtime/core/tests/test_trigger_observation.h",
           "selector": "CHECK(zarc_trigger_read(&q,1,7,199,&out) == ZARC_UNAVAILABLE && q.clock_fault)",
           "scope": "Candidate regression assertion (native); not an acceptance claim."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_trigger_capture.h",
+          "symbol": "zarc_zephyr_trigger_bind",
+          "anchor": "static inline enum zarc_result zarc_zephyr_trigger_bind(struct zarc_zephyr_trigger *t,",
+          "scope": "Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_trigger_capture.h",
+          "symbol": "zarc_zephyr_trigger_capture",
+          "anchor": "static inline enum zarc_result zarc_zephyr_trigger_capture(struct zarc_zephyr_trigger *t,",
+          "scope": "Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_trigger_capture.h",
+          "symbol": "zarc_zephyr_trigger_read",
+          "anchor": "static inline enum zarc_result zarc_zephyr_trigger_read(struct zarc_zephyr_trigger *t,",
+          "scope": "Selected native synchronized trigger capture; actual hardware timestamp provider and calibrated timing remain open."
         }
       ]
     },
@@ -3528,15 +3708,17 @@
       "design": "docs/design/engineering-services/rt-002-runnable-allocations.md",
       "source_paths": [
         "src/engineering/platform/runnable_allocations.py",
-        "src/runtime/core/include/zarc/rt_allocation.h"
+        "src/runtime/core/include/zarc/rt_allocation.h",
+        "src/runtime/core/include/zarc/zephyr_context_inventory.h"
       ],
       "test_paths": [
         "tests/platform/test_runnable_allocations.py",
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/zephyr-tests/rt-002/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open.",
+      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open. Generated allocation fixture drives a real native_sim thread; complete target context inventory remains open.",
       "unit_test_ids": [
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_signed_native_priority_and_inventory",
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_event_and_approved_shared_stack",
@@ -3595,6 +3777,13 @@
           "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
           "selector": "CHECK(zarc_rt_reconcile(a,2,o,1)==ZARC_UNAVAILABLE);",
           "scope": "Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-002/src/main.c",
+          "selector": "ZTEST(rt002,test_generated_descriptor_drives_real_thread)",
+          "scope": "Generated allocation fixture drives a real native_sim thread; complete target context inventory remains open."
         }
       ],
       "native_source_anchors": [
@@ -3603,6 +3792,12 @@
           "symbol": "zarc_rt_reconcile",
           "anchor": "static inline enum zarc_result zarc_rt_reconcile(const struct zarc_rt_context *allocated,",
           "scope": "Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_context_inventory.h",
+          "symbol": "zarc_native_collect_threads",
+          "anchor": "static inline enum zarc_result zarc_native_collect_threads(",
+          "scope": "Generated allocation fixture drives a real native_sim thread; complete target context inventory remains open."
         }
       ]
     },
@@ -3610,13 +3805,15 @@
       "requirement_id": "ZARC-RT-006",
       "design": "docs/design/engineering-services/rt-006-ownership.md",
       "source_paths": [
-        "src/engineering/platform/state_ownership.py"
+        "src/engineering/platform/state_ownership.py",
+        "src/runtime/core/include/zarc/zephyr_device_ownership.h"
       ],
       "test_paths": [
-        "tests/platform/test_state_ownership.py"
+        "tests/platform/test_state_ownership.py",
+        "src/runtime/core/zephyr-tests/rt-006/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Declared device and shared-state writer allocation validation; actual runtime synchronization, writer admission and snapshot consistency remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Declared device and shared-state writer allocation validation; actual runtime synchronization, writer admission and snapshot consistency remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open.",
       "unit_test_ids": [
         "tests.platform.test_state_ownership.StateOwnershipTests.test_valid_and_scope",
         "tests.platform.test_state_ownership.StateOwnershipTests.test_device_multiple_writer_refused",
@@ -3660,6 +3857,39 @@
           "test_path": "tests/platform/test_state_ownership.py",
           "selector": "def test_duplicate_writer_and_build_mismatch(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-006/src/main.c",
+          "selector": "ZTEST(rt006,test_native_writer_and_snapshot)",
+          "scope": "Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_device_ownership.h",
+          "symbol": "zarc_zephyr_device_write",
+          "anchor": "static inline enum zarc_result zarc_zephyr_device_write(",
+          "scope": "Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_device_ownership.h",
+          "symbol": "zarc_zephyr_device_observe_publish",
+          "anchor": "static inline enum zarc_result zarc_zephyr_device_observe_publish(",
+          "scope": "Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_device_ownership.h",
+          "symbol": "zarc_zephyr_device_read",
+          "anchor": "static inline enum zarc_result zarc_zephyr_device_read(",
+          "scope": "Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_device_ownership.h",
+          "symbol": "zarc_zephyr_shared_write",
+          "anchor": "static inline enum zarc_result zarc_zephyr_shared_write(",
+          "scope": "Selected native writer and snapshot ownership fixture; all target devices and concurrency paths remain open."
         }
       ]
     },
@@ -3667,13 +3897,15 @@
       "requirement_id": "ZARC-RT-007",
       "design": "docs/design/engineering-services/rt-007-lock-order.md",
       "source_paths": [
-        "src/engineering/platform/lock_order.py"
+        "src/engineering/platform/lock_order.py",
+        "src/runtime/core/include/zarc/zephyr_ranked_lock.h"
       ],
       "test_paths": [
-        "tests/platform/test_lock_order.py"
+        "tests/platform/test_lock_order.py",
+        "src/runtime/core/zephyr-tests/rt-006/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Declared lock order and bounded normalized trace checking; native collector completeness, priority protocol enforcement and calibrated timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Declared lock order and bounded normalized trace checking; native collector completeness, priority protocol enforcement and calibrated timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open.",
       "unit_test_ids": [
         "tests.platform.test_lock_order.LockOrderTests.test_valid_nested_trace",
         "tests.platform.test_lock_order.LockOrderTests.test_order_and_external_wait",
@@ -3717,6 +3949,39 @@
           "test_path": "tests/platform/test_lock_order.py",
           "selector": "def test_invalid_inputs(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-006/src/main.c",
+          "selector": "ZTEST(rt006,test_ranked_native_mutex)",
+          "scope": "Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_ranked_lock.h",
+          "symbol": "zarc_ranked_lock_init",
+          "anchor": "static inline enum zarc_result zarc_ranked_lock_init(struct zarc_ranked_lock *l,",
+          "scope": "Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_ranked_lock.h",
+          "symbol": "zarc_ranked_lock_take",
+          "anchor": "static inline enum zarc_result zarc_ranked_lock_take(struct zarc_lock_scope *s,",
+          "scope": "Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_ranked_lock.h",
+          "symbol": "zarc_ranked_lock_release",
+          "anchor": "static inline enum zarc_result zarc_ranked_lock_release(struct zarc_lock_scope *s,",
+          "scope": "Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_ranked_lock.h",
+          "symbol": "zarc_ranked_external_wait_allowed",
+          "anchor": "static inline bool zarc_ranked_external_wait_allowed(const struct zarc_lock_scope *s)",
+          "scope": "Selected native mutex order and wait-bound fixture; actual allocated hold, blocking and priority-inversion timing remain open."
         }
       ]
     },
@@ -3725,15 +3990,17 @@
       "design": "docs/design/engineering-services/rt-019-context-reconciliation.md",
       "source_paths": [
         "src/engineering/platform/runtime_contexts.py",
-        "src/runtime/core/include/zarc/rt_allocation.h"
+        "src/runtime/core/include/zarc/rt_allocation.h",
+        "src/runtime/core/include/zarc/zephyr_context_inventory.h"
       ],
       "test_paths": [
         "tests/platform/test_runtime_contexts.py",
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "src/runtime/core/zephyr-tests/rt-019/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open.",
+      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open. Native simulator startup and steady inventory plus callback probes; complete target and vendor reconciliation remains open.",
       "unit_test_ids": [
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_exact_reconciliation",
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_missing_unexpected_and_mismatch",
@@ -3792,6 +4059,13 @@
           "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
           "selector": "o[1].id=3;",
           "scope": "Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-019/src/main.c",
+          "selector": "ZTEST(rt019,test_startup_and_steady_native_inventory)",
+          "scope": "Native simulator startup and steady inventory plus callback probes; complete target and vendor reconciliation remains open."
         }
       ],
       "native_source_anchors": [
@@ -3800,6 +4074,24 @@
           "symbol": "zarc_rt_reconcile",
           "anchor": "static inline enum zarc_result zarc_rt_reconcile(const struct zarc_rt_context *allocated,",
           "scope": "Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_context_inventory.h",
+          "symbol": "zarc_native_collect_threads",
+          "anchor": "static inline enum zarc_result zarc_native_collect_threads(",
+          "scope": "Native simulator startup and steady inventory plus callback probes; complete target and vendor reconciliation remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_context_inventory.h",
+          "symbol": "zarc_native_reconcile_threads",
+          "anchor": "static inline enum zarc_result zarc_native_reconcile_threads(",
+          "scope": "Native simulator startup and steady inventory plus callback probes; complete target and vendor reconciliation remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_context_inventory.h",
+          "symbol": "zarc_native_callback_snapshot",
+          "anchor": "static inline struct zarc_native_callback_record zarc_native_callback_snapshot(",
+          "scope": "Native simulator startup and steady inventory plus callback probes; complete target and vendor reconciliation remains open."
         }
       ]
     },
@@ -4032,14 +4324,24 @@
       "requirement_id": "ZARC-RT-003",
       "design": "docs/design/engineering-services/rt-003-native-isr-ingress.md",
       "source_paths": [
-        "src/runtime/core/bindings/native-app/src/main.c"
+        "src/runtime/core/bindings/native-app/src/main.c",
+        "src/runtime/core/include/zarc/zephyr_bounded_isr.h"
       ],
       "test_paths": [
-        "src/runtime/core/bindings/native-app/src/main.c"
+        "src/runtime/core/bindings/native-app/src/main.c",
+        "src/runtime/core/zephyr-tests/rt-013/src/main.c"
       ],
-      "workflow": null,
-      "scope": "Zephyr timer ISR nonblocking queue submission tested at saturation and available capacity; actual full ISR timing, approved bounds and uncertainty remain open.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Zephyr timer ISR nonblocking queue submission tested at saturation and available capacity; actual full ISR timing, approved bounds and uncertainty remain open. Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-013/src/main.c",
+          "selector": "ZTEST(rt013,test_native_isr_ingress)",
+          "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "retired_workflow_test_refs": [
         {
@@ -4054,6 +4356,32 @@
           "selector": "CHECK(atomic_get(&release_in_isr) && atomic_get(&release_count)==2 && !atomic_get(&enqueue_failed));",
           "scope": "Native timer callback admitted when space exists."
         }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_isr.h",
+          "symbol": "zarc_isr_begin",
+          "anchor": "static inline enum zarc_result zarc_isr_begin(struct zarc_isr_ingress *s)",
+          "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_isr.h",
+          "symbol": "zarc_isr_offer",
+          "anchor": "static inline enum zarc_result zarc_isr_offer(struct zarc_isr_ingress *s,uint32_t value)",
+          "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_isr.h",
+          "symbol": "zarc_isr_end",
+          "anchor": "static inline enum zarc_result zarc_isr_end(struct zarc_isr_ingress *s)",
+          "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_isr.h",
+          "symbol": "zarc_isr_snapshot",
+          "anchor": "static inline enum zarc_result zarc_isr_snapshot(struct zarc_isr_ingress *s,",
+          "scope": "Selected native Zephyr ISR fixture exercises bounded nonblocking admission and overflow accounting; physical interrupt duration and device pending evidence remain open."
+        }
       ]
     },
     {
@@ -4067,7 +4395,7 @@
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
       "workflow": null,
-      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open.",
+      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open. Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment.",
       "workflow_test_refs": [],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "retired_workflow_test_refs": [
@@ -4089,6 +4417,20 @@
           "selector": "CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));",
           "scope": "Host recovery drain."
         }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
+          "symbol": "zarc_host_outbox_offer",
+          "anchor": "static inline enum zarc_result zarc_host_outbox_offer(struct zarc_host_outbox *o,",
+          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
+          "symbol": "zarc_host_outbox_take",
+          "anchor": "static inline enum zarc_result zarc_host_outbox_take(const struct zarc_host_outbox *o,",
+          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment."
+        }
       ]
     },
     {
@@ -4096,13 +4438,15 @@
       "design": "docs/design/engineering-services/rt-014-reserved-dispatch.md",
       "source_paths": [
         "src/runtime/core/src/native_queue.c",
-        "src/runtime/core/include/zarc/native_queue.h"
+        "src/runtime/core/include/zarc/native_queue.h",
+        "src/runtime/core/include/zarc/zephyr_reserved_dispatch.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_native_queue.c"
+        "src/runtime/core/tests/test_native_queue.c",
+        "src/runtime/core/zephyr-tests/rt-014/src/main.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected native queue core reservations and bounded bulk grant order; actual scheduling and physical timing remain open.",
+      "scope": "Selected native queue core reservations and bounded bulk grant order; actual scheduling and physical timing remain open. Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -4115,6 +4459,13 @@
           "test_path": "src/runtime/core/tests/test_native_queue.c",
           "selector": "ZARC_TEST_CHECK(zarc_native_run_next(&f.q)==ZARC_OK && f.events[4]==12);",
           "scope": "Host CTest candidate bounded bulk grant."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-014/src/main.c",
+          "selector": "ZTEST(rt014,test_core_service_with_bulk_backpressure)",
+          "scope": "Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open."
         }
       ],
       "retired_workflow": ".github/workflows/verify.yml",
@@ -4130,6 +4481,26 @@
           "test_path": "src/runtime/core/tests/test_native_queue.c",
           "selector": "assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[4]==12);",
           "scope": "Host CTest candidate bounded bulk grant."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_reserved_dispatch.h",
+          "symbol": "zarc_reserved_admit",
+          "anchor": "static inline enum zarc_result zarc_reserved_admit(",
+          "scope": "Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_reserved_dispatch.h",
+          "symbol": "zarc_reserved_submit",
+          "anchor": "static inline enum zarc_result zarc_reserved_submit(",
+          "scope": "Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_reserved_dispatch.h",
+          "symbol": "zarc_reserved_receive",
+          "anchor": "static inline enum zarc_result zarc_reserved_receive(",
+          "scope": "Selected native separated queue and bulk-backpressure fixture; allocated target interference remains open."
         }
       ]
     },
@@ -5481,7 +5852,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open. Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open.",
+      "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open. Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open. Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -5489,6 +5860,13 @@
           "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
           "selector": "CHECK(zarc_rt_reserve(&q,1,1,(enum zarc_rt_resource)i,1)==ZARC_FULL);",
           "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-005/src/main.c",
+          "selector": "ZTEST(rt005,test_native_slab_and_queue_boundaries)",
+          "scope": "Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open."
         }
       ],
       "retired_workflow": ".github/workflows/verify-zephyr-runtime-virtual.yml",
@@ -5518,6 +5896,18 @@
           "symbol": "zarc_rt_release",
           "anchor": "static inline enum zarc_result zarc_rt_release(struct zarc_rt_quota *q,uint32_t owner,",
           "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_ingress.h",
+          "symbol": "zarc_zephyr_ingress_submit",
+          "anchor": "static inline enum zarc_result zarc_zephyr_ingress_submit(",
+          "scope": "Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_bounded_ingress.h",
+          "symbol": "zarc_zephyr_ingress_take",
+          "anchor": "static inline enum zarc_result zarc_zephyr_ingress_take(",
+          "scope": "Selected native slab and queue exhaustion and recovery fixture; full critical allocation-site inventory remains open."
         }
       ]
     },
@@ -5532,7 +5922,7 @@
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
       "workflow": null,
-      "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open.",
+      "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open. Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open.",
       "workflow_test_refs": [],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "retired_workflow_test_refs": [
@@ -5547,6 +5937,20 @@
           "test_path": "src/runtime/core/bindings/native-app/src/main.c",
           "selector": "CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));",
           "scope": "Virtual host recovery."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
+          "symbol": "zarc_host_outbox_offer",
+          "anchor": "static inline enum zarc_result zarc_host_outbox_offer(struct zarc_host_outbox *o,",
+          "scope": "Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
+          "symbol": "zarc_host_outbox_take",
+          "anchor": "static inline enum zarc_result zarc_host_outbox_take(const struct zarc_host_outbox *o,",
+          "scope": "Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open."
         }
       ]
     },
@@ -9895,13 +10299,14 @@
       "requirement_id": "ZARC-RT-021",
       "design": "docs/design/vehicle-mode-coordination.md",
       "source_paths": [
-        "src/engineering/services/vehicle_mode.py"
+        "src/engineering/services/vehicle_mode.py",
+        "src/runtime/core/include/zarc/zephyr_pm_guard.h"
       ],
       "test_paths": [
         "tests/engineering_services/test_vehicle_mode.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Logical mode transitions require fresh endpoint/dependency observations, bounded transition windows and separate epochs, retaining controller state across host restart. Actual power/clock transition timing, local deadline budgets, peripheral ownership and physical availability remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Logical mode transitions require fresh endpoint/dependency observations, bounded transition windows and separate epochs, retaining controller state across host restart. Actual power/clock transition timing, local deadline budgets, peripheral ownership and physical availability remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Optional native PM guard implementation; actual device integration, transition and timing evidence remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_denial_and_complete_mode_sequence",
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_host_restart_does_not_restart_controller",
@@ -9910,7 +10315,27 @@
         "tests.engineering_services.test_vehicle_mode.VehicleModeTests.test_timeout_and_freshness"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_pm_guard.h",
+          "symbol": "zarc_pm_guard_get",
+          "anchor": "static inline enum zarc_result zarc_pm_guard_get(struct zarc_pm_guard *g)",
+          "scope": "Optional native PM guard implementation; actual device integration, transition and timing evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_pm_guard.h",
+          "symbol": "zarc_pm_guard_put",
+          "anchor": "static inline enum zarc_result zarc_pm_guard_put(struct zarc_pm_guard *g)",
+          "scope": "Optional native PM guard implementation; actual device integration, transition and timing evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_pm_guard.h",
+          "symbol": "zarc_pm_guard_reconcile",
+          "anchor": "static inline enum zarc_result zarc_pm_guard_reconcile(struct zarc_pm_guard *g,",
+          "scope": "Optional native PM guard implementation; actual device integration, transition and timing evidence remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-038",
@@ -11098,13 +11523,14 @@
       "source_paths": [
         "src/runtime/core/include/zarc/scheduling.h",
         "src/runtime/core/include/zarc/periodic_supervision.h",
-        "src/engineering/platform/runnable_allocations.py"
+        "src/engineering/platform/runnable_allocations.py",
+        "src/runtime/core/include/zarc/zephyr_zbus_observation.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_periodic_supervision.h"
       ],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-RT-018 allocated to CMP-004; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-RT-018 allocated to CMP-004; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet.",
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
@@ -11114,7 +11540,33 @@
         "src/engineering/platform/runnable_allocations.py": "1a14b1703da2c8b53735b83ed35e0902e64bcf7e1b24525df0188ef83e527a6c",
         "src/runtime/core/tests/test_periodic_supervision.h": "79149b1e1248986bdb901955925b5eb9537f4fec8cd6a3fdb45681aa461a13cf"
       },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "retired_workflow": ".github/workflows/verify-native-core.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
+          "symbol": "zarc_zbus_bind",
+          "anchor": "static inline enum zarc_result zarc_zbus_bind(struct zarc_zbus_binding *b,",
+          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
+          "symbol": "zarc_zbus_publish",
+          "anchor": "static inline enum zarc_result zarc_zbus_publish(struct zarc_zbus_binding *b,",
+          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
+          "symbol": "zarc_zbus_observer_begin",
+          "anchor": "static inline enum zarc_result zarc_zbus_observer_begin(struct zarc_zbus_observer_probe *p)",
+          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
+          "symbol": "zarc_zbus_observer_end",
+          "anchor": "static inline enum zarc_result zarc_zbus_observer_end(struct zarc_zbus_observer_probe *p)",
+          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-022",
@@ -11122,11 +11574,12 @@
       "source_paths": [
         "src/engineering/platform/response_time_analysis.py",
         "src/engineering/platform/independent_timing_capture.py",
-        "src/runtime/core/include/zarc/zephyr_timing_marker.h"
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h",
+        "src/runtime/core/include/zarc/zephyr_smp_channel.h"
       ],
       "test_paths": [],
       "workflow": null,
-      "scope": "Candidate mapping for ZARC-RT-022 allocated to CMP-005; interfaces INT-007; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "scope": "Candidate mapping for ZARC-RT-022 allocated to CMP-005; interfaces INT-007; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open.",
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
@@ -11135,7 +11588,33 @@
         "src/engineering/platform/independent_timing_capture.py": "3fd859e497fc2834787b125a081727de10681d0173d1a08122fc6d5cb60e2455",
         "src/runtime/core/include/zarc/zephyr_timing_marker.h": "311e8525d2a5ee309c73b68fa29f62009044a9acbd7df03d9c24789bac03fabf"
       },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "retired_workflow": ".github/workflows/verify-native-core.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_smp_channel.h",
+          "symbol": "zarc_smp_pin",
+          "anchor": "static inline enum zarc_result zarc_smp_pin(const struct zarc_smp_assignment *a,",
+          "scope": "Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_smp_channel.h",
+          "symbol": "zarc_smp_channel_bind",
+          "anchor": "static inline enum zarc_result zarc_smp_channel_bind(struct zarc_smp_channel *c,",
+          "scope": "Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_smp_channel.h",
+          "symbol": "zarc_smp_send",
+          "anchor": "static inline enum zarc_result zarc_smp_send(struct zarc_smp_channel *c,",
+          "scope": "Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/zephyr_smp_channel.h",
+          "symbol": "zarc_smp_receive",
+          "anchor": "static inline enum zarc_result zarc_smp_receive(struct zarc_smp_channel *c,",
+          "scope": "Optional native SMP channel and affinity implementation; actual target configuration, AMP provider and interference campaign remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-014",
