@@ -19,6 +19,20 @@ ANCHOR_PATH = Path("docs/design/engineering-services/interface-anchor-reconcilia
 ALLOCATION_FIELDS = ("kind", "parent_id", "scope", "gate", "component", "interfaces", "adrs", "verification_strategy")
 REVIEW_STATES = {"PARTIAL", "NOT_DEMONSTRATED", "EXTERNAL_GATE", "PHYSICAL_GATE",
                  "CONDITIONAL", "NOT_VERIFIED", "NOT_APPLICABLE", "IMPLEMENTED"}
+# No acceptance is run here, so "acceptance" is a constant and nothing may be
+# derived from it. A work item is open unless a recorded disposition implements it
+# or excludes it from scope; that is the honest basis of the gap list, not a
+# computed result.
+OPEN_BASIS = ("Rows carrying neither an IMPLEMENTED nor a NOT_APPLICABLE technical "
+              "disposition; acceptance is NOT RUN for every row, so this is an inventory of "
+              "unfinished work, not a failure count.")
+CLOSED_DISPOSITIONS = {"IMPLEMENTED", "NOT_APPLICABLE"}
+
+
+def is_open(row):
+    """A row is open unless a recorded disposition implements it or excludes it from scope."""
+    return row["disposition"] not in CLOSED_DISPOSITIONS
+
 
 
 def tracked_blobs(root):
@@ -202,7 +216,8 @@ def assess(register, execution, reviews, blobs):
             result.append({**entry, "allocation_kind": key,
                            "assessment_counts": dict(Counter(row["disposition"] for row in relevant)),
                            "open_requirement_ids": sorted(row["requirement_id"] for row in relevant
-                                                          if row["acceptance"] != "PASS"),
+                                                          if is_open(row)),
+                           "open_requirement_basis": OPEN_BASIS,
                            "source_paths": sorted({path for row in relevant for path in row["candidate_sources"]}),
                            "design_references": sorted({row["candidate_design"] for row in relevant
                                                         if row["candidate_design"]}),
@@ -211,10 +226,19 @@ def assess(register, execution, reviews, blobs):
         return result
     components = design_worklist(register["component_worklists"], "COMPONENT")
     interfaces = design_worklist(register["interface_worklists"], "INTERFACE")
-    if (len(components) != 30 or len(interfaces) != 28
-            or len({row["id"] for row in components}) != 30
-            or len({row["id"] for row in interfaces}) != 28):
-        raise ValueError("incomplete design inventory")
+    # The expectation comes from the register's own allocations, so a legitimate
+    # baseline change cannot trip a hard-coded count; a shortfall is reported as a delta.
+    allocated_components = {row["component"] for row in register["rows"] if row["component"]}
+    allocated_interfaces = {iid for row in register["rows"] for iid in row["interfaces"]}
+    component_ids = [entry["id"] for entry in register["component_worklists"]]
+    interface_ids = [entry["id"] for entry in register["interface_worklists"]]
+    if len(set(component_ids)) != len(component_ids) or len(set(interface_ids)) != len(interface_ids):
+        raise ValueError("duplicate design worklist identity")
+    uncovered = (sorted(allocated_components - set(component_ids)), sorted(allocated_interfaces - set(interface_ids)))
+    if uncovered[0] or uncovered[1]:
+        raise ValueError("design worklists omit allocated identities: "
+                         + f"{len(uncovered[0])} components {uncovered[0][:5]}, "
+                           f"{len(uncovered[1])} interfaces {uncovered[1][:5]}")
     return {"schema": "zarc.implementation-assessment-report/1",
             "source_commit": inventory["source_commit"],
             "requirements_manifest_sha256": inventory["requirements_manifest_sha256"],
@@ -223,12 +247,15 @@ def assess(register, execution, reviews, blobs):
             "recorded_reviews": len(rows) - pending, "pending_reviews": pending,
             "technical_reviews_recorded": len(rows) - semantic_pending,
             "semantic_reviews_pending": semantic_pending,
+            "open_rows": sum(1 for row in rows if is_open(row)), "gap_basis": OPEN_BASIS,
+            "design_worklist_counts": {"COMPONENT": len(components), "INTERFACE": len(interfaces)},
             "review_depth_counts": dict(Counter(row["review_depth"] for row in rows)),
             "rows": rows, "component_worklists": components, "interface_worklists": interfaces,
             "limitations": ["Technical dispositions are explicit review records, not inferred from links.",
                             "Changed controlled text, allocation, candidate links or reviewed files invalidate a record.",
                             "Unit results do not replace workflow, native, independent or physical evidence.",
                             "Design worklists are inputs to detailed design and ICDs, not completed designs.",
+                            "Open work lists are rows neither implemented nor out of scope, not failures.",
                             "No acceptance is granted by this report."]}
 
 
@@ -238,9 +265,11 @@ def write_reports(report, out):
         (out / name).write_text(json.dumps(content, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
                                 encoding="utf-8")
     write_json("implementation-assessment.json", report)
+    open_rows = [row for row in report["rows"] if is_open(row)]
     write_json("implementation-gaps.json", {"source_commit": report["source_commit"],
                "requirements_manifest_sha256": report["requirements_manifest_sha256"],
-               "acceptance": "NOT RUN", "rows": [r for r in report["rows"] if r["acceptance"] != "PASS"]})
+               "acceptance": "NOT RUN", "gap_basis": report["gap_basis"],
+               "open_rows": len(open_rows), "total_rows": len(report["rows"]), "rows": open_rows})
     write_json("component-design-worklist.json", report["component_worklists"])
     write_json("interface-design-worklist.json", report["interface_worklists"])
     rows = report["rows"]
@@ -256,7 +285,9 @@ def write_reports(report, out):
              "Pending or stale dispositions: " + str(report["pending_reviews"]),
              "Recorded source-level technical reviews: " + str(report["technical_reviews_recorded"]),
              "Pending source-level reviews or discovery: " + str(report["semantic_reviews_pending"]),
-             "Acceptance: NOT RUN", "", "## Dispositions", ""]
+             "Open work rows: " + str(len(open_rows)) + " of " + str(len(rows)),
+             "Acceptance: NOT RUN", "", "## Open work", "", report["gap_basis"], "",
+             "## Dispositions", ""]
     lines.extend("- " + state + ": " + str(count) for state, count in sorted(report["assessment_counts"].items()))
     lines.extend(["", "## Limitations", ""] + ["- " + item for item in report["limitations"]])
     (out / "traceability-report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -268,8 +299,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    root = Path.cwd().resolve()
-    out = args.out.resolve()
+    root = Path(__file__).resolve().parents[1]
+    out = (root / args.out).resolve()
     if not out.is_relative_to(root / "build"):
         parser.error("output must be under build/")
     revision = checkout_identity(root)

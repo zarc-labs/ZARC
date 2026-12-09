@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: MIT
+from contextlib import redirect_stderr, redirect_stdout
+import io
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
+import tools.gen_architecture_traceability as trace
 from tools.gen_architecture_traceability import check_generated, write_csv
 
 
@@ -27,6 +31,60 @@ class ArchitectureTraceReportTests(unittest.TestCase):
             self.assertEqual(check_generated(expected, report, summary), [str(table)])
             table.write_text("ID,Scope\nR1,PORT\n", encoding="utf-8")
             self.assertEqual(check_generated(expected, report, summary), [str(table)])
+
+    def test_generated_report_text_is_lf_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "report.md"
+            trace.write_text(target, "line one\nline two\n")
+            self.assertEqual(target.read_bytes(), b"line one\nline two\n")
+
+    def run_main(self, argv, clean=False):
+        original = trace.tracked_checkout_is_clean
+        trace.tracked_checkout_is_clean = lambda: clean
+        self.addCleanup(setattr, trace, "tracked_checkout_is_clean", original)
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                return trace.main(argv), out.getvalue() + err.getvalue()
+            except SystemExit as exit_error:
+                return exit_error.code, out.getvalue() + err.getvalue()
+
+    def test_controlled_tables_are_untouched_by_the_default_run(self):
+        controlled = {path: path.read_bytes() for path in (trace.OUT, trace.CL_OUT, trace.REPORT)}
+        target = trace.ROOT / "build" / "traceability-dry-run-test"
+        shutil.rmtree(target, ignore_errors=True)
+        code, output = self.run_main(["--out", "build/traceability-dry-run-test"])
+        self.assertEqual(code, 0)
+        self.assertIn("Dry run", output)
+        self.assertEqual({path: path.read_bytes() for path in (trace.OUT, trace.CL_OUT, trace.REPORT)}, controlled)
+        self.assertEqual({path.name for path in target.iterdir()},
+                         {trace.OUT.name, trace.CL_OUT.name, trace.REPORT.name})
+        shutil.rmtree(target, ignore_errors=True)
+
+    def test_apply_requires_a_clean_tracked_checkout(self):
+        controlled = {path: path.read_bytes() for path in (trace.OUT, trace.CL_OUT, trace.REPORT)}
+        code, output = self.run_main(["--apply"])
+        self.assertEqual(code, 2)
+        self.assertIn("REFUSED", output)
+        self.assertEqual({path: path.read_bytes() for path in (trace.OUT, trace.CL_OUT, trace.REPORT)}, controlled)
+
+    def test_report_option_writes_only_under_build(self):
+        code, output = self.run_main(["--report", "docs/not-a-report.md"])
+        self.assertEqual(code, 2)
+        self.assertIn("must write under build/", output)
+        self.assertFalse((trace.ROOT / "docs" / "not-a-report.md").exists())
+        target = trace.ROOT / "build" / "traceability-report-test" / "report.md"
+        code, output = self.run_main(["--out", "build/traceability-report-test",
+                                      "--report", "build/traceability-report-test/report.md"])
+        self.assertEqual(code, 0)
+        self.assertIn("# Traceability analysis report", target.read_text(encoding="utf-8"))
+        shutil.rmtree(target.parent, ignore_errors=True)
+
+    def test_check_accepts_no_writing_options(self):
+        for argv in (["--check", "--apply"], ["--check", "--report", "build/x.md"]):
+            code, output = self.run_main(argv)
+            self.assertEqual(code, 2)
+            self.assertIn("--check is read-only", output)
 
 
 if __name__ == "__main__":
