@@ -96,3 +96,14 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# DoIP diagnostic transport: framing, routing activation, connection
+# lifecycle and diagnostic acknowledgements (ZARC-CON-020).
+add_executable(test_doip test_doip.c "${ZARC_NATIVE_BASE}/src/doip.c")
+target_include_directories(test_doip PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_doip PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_doip PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME doip COMMAND test_doip)
+set_tests_properties(doip PROPERTIES TIMEOUT 15)

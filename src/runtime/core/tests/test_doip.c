@@ -1,0 +1,230 @@
+/* SPDX-License-Identifier: MIT */
+#include <stdio.h>
+#include <string.h>
+#include "zarc/doip.h"
+
+#define CHECK(x) do { if (!(x)) { printf("ZARC-DOIP FAIL line %d\n",__LINE__); return 1; } } while (0)
+
+static bool admit_tester(void *context, uint16_t tester)
+{
+    (void)context;
+    return tester != 0x0F01u;
+}
+
+static void activation_payload(uint8_t *payload, uint16_t tester, uint8_t kind)
+{
+    payload[0] = (uint8_t)(tester >> 8);
+    payload[1] = (uint8_t)tester;
+    payload[2] = kind;
+    payload[3] = 0;
+    payload[4] = 0;
+    payload[5] = 0;
+    payload[6] = 0;
+}
+
+int main(void)
+{
+    struct zarc_doip_config config = {0};
+    config.entity_address = 0x0E00u;
+    config.vehicle_address = 0x0E80u;
+    config.max_connections = 2;
+    config.require_activation = true;
+    config.allow_default_activation = true;
+    config.allow_central_activation = false;
+    config.activation_timeout_ms = 1000;
+    config.inactivity_timeout_ms = 5000;
+    config.admit = admit_tester;
+    memcpy(config.vin, "ZARC0000000000001", ZARC_DOIP_VIN_LENGTH);
+
+    struct zarc_doip node = {0};
+    CHECK(zarc_doip_init(&node, &config) == ZARC_OK);
+    CHECK(zarc_doip_init(&node, &config) == ZARC_CONFLICT);
+
+    struct zarc_doip spare = {0};
+    struct zarc_doip_config bad = config;
+    bad.entity_address = 0;
+    CHECK(zarc_doip_init(&spare, &bad) == ZARC_INVALID);
+    bad = config;
+    bad.admit = NULL;
+    CHECK(zarc_doip_init(&spare, &bad) == ZARC_INVALID);
+    bad = config;
+    bad.max_connections = 0;
+    CHECK(zarc_doip_init(&spare, &bad) == ZARC_INVALID);
+    bad = config;
+    bad.activation_timeout_ms = 0;
+    CHECK(zarc_doip_init(&spare, &bad) == ZARC_INVALID);
+
+    uint8_t request[64];
+    uint8_t response[64];
+    uint8_t out[64];
+    uint8_t activation[7];
+    size_t length = 0;
+    size_t response_length = 0;
+    enum zarc_doip_type type = ZARC_DOIP_VEHICLE_ID_REQUEST;
+    const uint8_t *payload = NULL;
+    size_t payload_length = 0;
+
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_VEHICLE_ID_REQUEST, NULL, 0, request,
+        sizeof request, &length) == ZARC_OK);
+    CHECK(length == ZARC_DOIP_HEADER);
+    CHECK(zarc_doip_receive(&node, 1, request, length, 100, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(type == ZARC_DOIP_VEHICLE_ID_RESPONSE);
+    CHECK(payload_length == 23);
+    CHECK(memcmp(payload, config.vin, ZARC_DOIP_VIN_LENGTH) == 0);
+    CHECK(payload[17] == 0x0E && payload[18] == 0x00);
+    CHECK(payload[19] == 0x0E && payload[20] == 0x80);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_FREE);
+
+    uint8_t broken[ZARC_DOIP_HEADER];
+    memcpy(broken, request, sizeof broken);
+    broken[1] = 0x00;
+    response_length = 0;
+    CHECK(zarc_doip_receive(&node, 1, broken, sizeof broken, 110, response,
+        sizeof response, &response_length) == ZARC_INVALID);
+    CHECK(response_length == 0);
+    CHECK(node.malformed == 1);
+
+    activation_payload(activation, 0x0F02u, 0x11u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 1, request, length, 1000, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(type == ZARC_DOIP_ROUTING_ACTIVATION_RESPONSE);
+    CHECK(payload_length == 13);
+    CHECK(payload[4] == ZARC_DOIP_ROUTING_UNSUPPORTED_TYPE);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_PENDING);
+    CHECK(node.refused == 1);
+
+    CHECK(zarc_doip_poll(&node, 1999) == 0);
+    CHECK(zarc_doip_poll(&node, 2000) == 1);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_FREE);
+
+    activation_payload(activation, 0x0F01u, 0x00u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 1, request, length, 2100, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ROUTING_REJECTED);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_PENDING);
+    CHECK(node.refused == 2);
+
+    CHECK(zarc_doip_poll(&node, 3100) == 1);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_FREE);
+
+    activation_payload(activation, 0x0F02u, 0x00u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 1, request, length, 3200, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ROUTING_SUCCESS);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_ACTIVATED);
+    CHECK(node.activations == 1);
+
+    uint8_t diagnostic[7] = {0x0F, 0x02, 0x0E, 0x00, 0x22, 0xF1, 0x90};
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, diagnostic,
+        sizeof diagnostic, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3300, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(response_length == 0);
+    CHECK(zarc_doip_routing(&node, 2) == ZARC_DOIP_ROUTING_PENDING);
+    CHECK(node.refused == 3);
+
+    activation_payload(activation, 0x0F02u, 0xE0u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3350, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ROUTING_REJECTED);
+    CHECK(node.refused == 4);
+
+    activation_payload(activation, 0x0F02u, 0x00u);
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ROUTING_ACTIVATION_REQUEST, activation,
+        sizeof activation, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3400, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ROUTING_SUCCESS);
+    CHECK(zarc_doip_routing(&node, 2) == ZARC_DOIP_ROUTING_ACTIVATED);
+    CHECK(node.activations == 2);
+
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, diagnostic,
+        sizeof diagnostic, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3500, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(type == ZARC_DOIP_DIAGNOSTIC_ACK);
+    CHECK(payload_length == 8);
+    CHECK(payload[4] == ZARC_DOIP_ACK_OK);
+    CHECK(payload[5] == 0x0F && payload[6] == 0x02 && payload[7] == 0x22);
+    CHECK(node.accepted == 1);
+    CHECK(node.connections[1].rx_diagnostic == 1);
+
+    uint8_t wrong_target[7] = {0x0F, 0x02, 0x0E, 0x01, 0x22, 0x00, 0x00};
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, wrong_target,
+        sizeof wrong_target, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3600, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ACK_UNREACHABLE);
+    CHECK(node.refused == 5);
+
+    uint8_t foreign[7] = {0x0F, 0x04, 0x0E, 0x00, 0x22, 0x00, 0x00};
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_DIAGNOSTIC_MESSAGE, foreign,
+        sizeof foreign, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 2, request, length, 3700, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(payload[4] == ZARC_DOIP_ACK_INVALID_SOURCE);
+    CHECK(node.refused == 6);
+
+    response_length = 0;
+    CHECK(zarc_doip_receive(&node, 3, request, length, 3710, response,
+        sizeof response, &response_length) == ZARC_DENIED);
+    CHECK(response_length == 0);
+
+    uint8_t body[2] = {0x62, 0xF1};
+    CHECK(zarc_doip_send_diagnostic(&node, 1, body, sizeof body, 3800, out,
+        sizeof out, &length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(out, length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(type == ZARC_DOIP_DIAGNOSTIC_MESSAGE);
+    CHECK(payload_length == 6);
+    CHECK(payload[0] == 0x0E && payload[1] == 0x00);
+    CHECK(payload[2] == 0x0F && payload[3] == 0x02);
+    CHECK(payload[4] == 0x62 && payload[5] == 0xF1);
+    CHECK(zarc_doip_send_diagnostic(&node, 1, body, 0, 3810, out, sizeof out,
+        &length) == ZARC_INVALID);
+    CHECK(zarc_doip_send_diagnostic(&node, 1, body, sizeof body, 3810, out, 10,
+        &length) == ZARC_INVALID);
+
+    uint8_t alive[2] = {0x0F, 0x02};
+    CHECK(zarc_doip_frame_write(ZARC_DOIP_ALIVE_CHECK_REQUEST, alive,
+        sizeof alive, request, sizeof request, &length) == ZARC_OK);
+    CHECK(zarc_doip_receive(&node, 1, request, length, 3900, response,
+        sizeof response, &response_length) == ZARC_OK);
+    CHECK(zarc_doip_frame_read(response, response_length, &type, &payload,
+        &payload_length) == ZARC_OK);
+    CHECK(type == ZARC_DOIP_ALIVE_CHECK_RESPONSE);
+    CHECK(payload_length == 2 && payload[0] == 0x0E && payload[1] == 0x00);
+
+    CHECK(zarc_doip_poll(&node, 8900) == 2);
+    CHECK(zarc_doip_routing(&node, 1) == ZARC_DOIP_ROUTING_FREE);
+    CHECK(zarc_doip_routing(&node, 2) == ZARC_DOIP_ROUTING_FREE);
+    printf("ZARC-DOIP PASS\n");
+    return 0;
+}
