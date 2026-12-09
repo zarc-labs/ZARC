@@ -17,7 +17,7 @@ struct zarc_health_context {
 };
 struct zarc_health_entry {
     uint32_t id,epoch,sampled_tick,completed,faults;
-    uint64_t elapsed,due;
+    uint64_t elapsed,due,observed_tick;
     bool active;
 };
 struct zarc_health_report {
@@ -40,10 +40,12 @@ static inline enum zarc_result zarc_zephyr_health_report(
     struct zarc_health_report next={.count=count};
     for (size_t i=0;i<count;++i) {
         struct zarc_periodic m={0};
-        enum zarc_result state=zarc_zephyr_periodic_snapshot(contexts[i].periodic,&m);
+        uint64_t observed_tick=0;
+        enum zarc_result state=zarc_zephyr_periodic_snapshot_at(contexts[i].periodic,&m,&observed_tick);
         struct zarc_health_entry *entry=&next.entries[i];
         entry->id=contexts[i].id; entry->epoch=m.epoch;
         entry->sampled_tick=m.last_tick; entry->completed=m.completed;
+        entry->observed_tick=observed_tick;
         entry->elapsed=m.elapsed; entry->due=m.due; entry->active=m.active;
         if (m.liveness_fault) entry->faults|=ZARC_HEALTH_LIVENESS;
         if (m.deadline_fault) entry->faults|=ZARC_HEALTH_DEADLINE;
