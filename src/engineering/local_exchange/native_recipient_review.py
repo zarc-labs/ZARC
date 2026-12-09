@@ -12,6 +12,9 @@ from .serialization import canonical_bytes, load_json, sha256_file, sha256_objec
 
 RUNS = ("first", "second")
 SCHEMA = "synthetic.vehicle-recipient-profiles/1"
+# Recipient and configuration identifiers are carried into report filenames, so
+# they are restricted to characters that are inert in a shell and a filesystem.
+IDENTITY = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 
 
 def validate_profiles(document):
@@ -27,9 +30,9 @@ def validate_profiles(document):
             "maximum_command_percent"
         }:
             raise ValueError("invalid profile fields")
-        for field in ("recipient_id", "configuration_id"):
-            value = profile[field]
-            if not isinstance(value, str) or not 1 <= len(value) <= 80 or not all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in value):
+        for key in ("recipient_id", "configuration_id"):
+            value = profile[key]
+            if not isinstance(value, str) or not 1 <= len(value) <= 80 or not all(c in IDENTITY for c in value):
                 raise ValueError("invalid profile identity")
         identity, configuration = profile["recipient_id"], profile["configuration_id"]
         if identity in identities or configuration in configurations:
@@ -53,9 +56,12 @@ def _observe_variant(data, variant, profile):
         events = body["events"]
         if len(events) != 3 or [(e["sequence"], e["button"]) for e in events] != [(0, False), (1, True), (2, False)]:
             raise ValueError("unexpected body command sequence")
-        value = events[1]["duty"]
-        if type(value) is not int or not 0 <= value <= 100:
+        # Every observed duty is bounded before it is compared: the release
+        # command check reads the first and last events, not only the middle one.
+        duties = [event["duty"] for event in events]
+        if any(type(duty) is not int or not 0 <= duty <= 100 for duty in duties):
             raise ValueError("invalid observed duty")
+        value = duties[1]
         gateway = nodes["gateway"]
         rejected = "ZARC-VEH REJECT gateway malformed" in gateway["markers"]
         checks = [
@@ -64,8 +70,8 @@ def _observe_variant(data, variant, profile):
              "result": "PASS" if limit_low <= value <= limit_high else "FAIL",
              "capture_sha256": body["sha256"], "sequence": 1,
              "body_elf_sha256": record["elfs"]["body"]},
-            {"check_id": "RELEASE_COMMAND", "observed_percent": [events[0]["duty"], events[2]["duty"]],
-             "result": "PASS" if events[0]["duty"] == events[2]["duty"] == 0 else "FAIL",
+            {"check_id": "RELEASE_COMMAND", "observed_percent": [duties[0], duties[2]],
+             "result": "PASS" if duties[0] == duties[2] == 0 else "FAIL",
              "capture_sha256": body["sha256"], "sequences": [0, 2]},
             {"check_id": "GATEWAY_REJECTION", "observed_rejection": rejected,
              "result": "PASS" if rejected else "FAIL",

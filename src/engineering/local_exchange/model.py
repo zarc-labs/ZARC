@@ -225,21 +225,44 @@ def load_workspace(root: Path, registry: SchemaRegistry | None = None) -> Loaded
 
 
 def take_snapshot(root: Path) -> dict[str, dict]:
+    """Inventory every entry under a root without reading outside it.
+
+    A symbolic link is recorded by its own target string, never by the content
+    it names: following the link would hash a file outside the workspace and
+    would let the link be retargeted while the recorded digest of the earlier
+    target stayed the same. Non-regular entries other than links are skipped
+    because they carry no workspace content to compare.
+    """
+    root = Path(root)
     snapshot: dict[str, dict] = {}
-    for path in sorted(Path(root).rglob("*")):
-        if not path.is_file():
-            continue
+    for path in sorted(root.rglob("*")):
         relative = str(path.relative_to(root)).replace("\\", "/")
-        mode = path.stat().st_mode
+        info = path.lstat()
+        if stat.S_ISLNK(info.st_mode):
+            snapshot[relative] = {
+                "sha256": None,
+                "size": None,
+                # Separators are normalised so a snapshot compares equal across hosts.
+                "link_to": str(path.readlink()).replace("\\", "/"),
+            }
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            continue
         snapshot[relative] = {
             "sha256": sha256_file(path),
-            "size": path.stat().st_size,
-            "read_only": not bool(mode & stat.S_IWRITE),
+            "size": info.st_size,
+            "read_only": not bool(info.st_mode & stat.S_IWRITE),
         }
     return snapshot
 
 
 def compare_snapshots(before: dict[str, dict], after: dict[str, dict]) -> list[dict]:
+    """Report per-path differences between two snapshots.
+
+    Entries are compared as recorded, so a retargeted link and a rewritten file
+    both count as modified. A field added or dropped by one side is a difference
+    rather than an equality.
+    """
     differences = []
     for path in sorted(set(before) | set(after)):
         old = before.get(path)
@@ -248,7 +271,7 @@ def compare_snapshots(before: dict[str, dict], after: dict[str, dict]) -> list[d
             differences.append({"path": path, "change": "created"})
         elif new is None:
             differences.append({"path": path, "change": "deleted"})
-        elif old["sha256"] != new["sha256"] or old["size"] != new["size"]:
+        elif old != new:
             differences.append({"path": path, "change": "modified"})
     return differences
 

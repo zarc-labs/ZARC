@@ -137,7 +137,9 @@ def inspect_workspace(
     else:
         workspace = load_workspace(root)
         validation = validate_workspace(workspace)
-        network_attempts = 0
+        # Without the guard nothing observes socket use, so the record cannot
+        # claim that no attempt was made. It holds no count instead.
+        network_attempts = None
     after = take_snapshot(root)
     snapshot_differences = compare_snapshots(before, after)
     source_unchanged = not snapshot_differences
@@ -147,7 +149,10 @@ def inspect_workspace(
         "configuration_id": workspace.configuration_id,
         "offline": offline,
         "network_attempts": network_attempts,
-        "workspace_read_only": all(item["read_only"] for item in before.values()) if before else False,
+        # An empty snapshot has nothing observed, so it is not reported as
+        # read-only by the vacuous truth of all() over no files. A symbolic link
+        # records no permission of its own, so it is not counted as protected.
+        "workspace_read_only": bool(before) and all(item.get("read_only", False) for item in before.values()),
         "source_unchanged": source_unchanged,
         "snapshot_differences": snapshot_differences,
         "file_count": len(before),
@@ -163,7 +168,18 @@ def inspect_workspace(
 
     actual = inventory_view(workspace)
     result["inventory"] = actual
-    integrity_ok = source_unchanged and network_attempts == 0
+    # Only a measured zero satisfies the offline precondition of this case, so
+    # an unmonitored run cannot pass. The reasons are always recorded, empty
+    # when the integrity conditions hold, rather than only on the failure path.
+    integrity_reasons = [
+        reason for reason, failed in (
+            ("SOURCE_CHANGED", not source_unchanged),
+            ("NETWORK_NOT_MONITORED", network_attempts is None),
+            ("NETWORK_ATTEMPT_OBSERVED", network_attempts not in (None, 0)),
+        ) if failed
+    ]
+    integrity_ok = not integrity_reasons
+    result["integrity_reasons"] = integrity_reasons
     if expected_inventory is None:
         result.update({"verdict": "PASS" if integrity_ok else "FAIL",
                        "oracle_match": None, "oracle_differences": []})
