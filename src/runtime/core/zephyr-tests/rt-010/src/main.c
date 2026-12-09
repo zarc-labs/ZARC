@@ -2,6 +2,7 @@
 #include <zephyr/ztest.h>
 #include "zarc/zephyr_periodic.h"
 #include "zarc/zephyr_resource_measurement.h"
+#include "zarc/zephyr_interference_probe.h"
 
 static struct zarc_zephyr_periodic periodic;
 static struct zarc_campaign_capture capture;
@@ -108,5 +109,43 @@ ZTEST(rt010,test_marker_failure_latches)
     zassert_equal(zarc_zephyr_periodic_capture_read(&p,&row,&status),ZARC_UNAVAILABLE);
     zassert_true(status.fault);
     zassert_true(status.lost>0);
+}
+/* Native timer ISR and actual task execution are distinct observations.
+ * This is a short fixture; the physical 24-hour campaign needs an
+ * independently calibrated instrument and the approved target workload. */
+static struct zarc_interference_probe irq_probe;
+K_SEM_DEFINE(probe_done,0,1);
+static enum zarc_result probe_start_result,probe_end_result;
+static void probe_timer_expiry(struct k_timer *timer)
+{
+    ARG_UNUSED(timer);
+    probe_start_result=zarc_interference_probe_begin(&irq_probe);
+    probe_end_result=zarc_interference_probe_end(&irq_probe);
+    k_sem_give(&probe_done);
+}
+K_TIMER_DEFINE(probe_timer,probe_timer_expiry,NULL);
+ZTEST(rt010,test_native_irq_timing_probe)
+{
+    struct zarc_interference_probe_report r;
+    zassert_equal(zarc_interference_probe_bind(&irq_probe,k_ms_to_ticks_ceil32(100)),ZARC_OK);
+    k_timer_start(&probe_timer,K_MSEC(10),K_NO_WAIT);
+    zassert_equal(k_sem_take(&probe_done,K_SECONDS(1)),0);
+    k_timer_stop(&probe_timer);
+    zassert_equal(probe_start_result,ZARC_OK);
+    zassert_equal(probe_end_result,ZARC_OK);
+    zassert_equal(zarc_interference_probe_read(&irq_probe,&r),ZARC_OK);
+    zassert_equal(r.samples,1);
+    zassert_false(r.active);
+    zassert_false(r.fault);
+}
+ZTEST(rt010,test_native_stack_reservation)
+{
+    struct zarc_stack_measurement stack;
+    struct zarc_rt_memory_watermark watermark;
+    zassert_equal(zarc_measure_stack(k_current_get(),&stack),ZARC_OK);
+    /* Fixture-only usable reservation; real map must add guard/alignment. */
+    zassert_equal(zarc_measure_stack_region(k_current_get(),1,stack.usable,1,&watermark),ZARC_OK);
+    zassert_equal(watermark.reserved,stack.usable);
+    zassert_true(watermark.peak<=watermark.reserved);
 }
 ZTEST_SUITE(rt010,NULL,NULL,NULL,NULL,NULL);
