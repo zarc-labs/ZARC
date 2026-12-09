@@ -4,7 +4,9 @@
 #include "zarc/native_app.h"
 /* Selected existing fixed request contract (not an approved production ICD).
  * Single-owner caller binds verified local principal and policy externally.
- * One retained result matches zarc_link's existing retention semantics. */
+ * One retained result matches zarc_link's existing retention semantics.
+ * Retain evidence externally before closure or epoch change; historical
+ * outcomes are deliberately not readable through an unavailable live route. */
 struct zarc_native_request_outcome {
     enum zarc_result handler_status, verdict;
     uint32_t epoch,id,started_ms,completed_ms;
@@ -25,6 +27,8 @@ struct zarc_native_request_link {
 extern "C" {
 #endif
 enum zarc_result zarc_native_request_open(struct zarc_native_request_link *,struct zarc_native_app *,uint32_t,uint32_t,uint32_t,uint32_t,uint8_t,void *,enum zarc_result (*)(void *,const struct zarc_request *));
+enum zarc_result zarc_native_request_close_checked(struct zarc_native_request_link *);
+/* Compatibility wrapper; checked close reports busy-state refusal. */
 void zarc_native_request_close(struct zarc_native_request_link *);
 enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *,uint32_t,bool,const uint8_t *,size_t,struct zarc_native_request_outcome *);
 enum zarc_result zarc_native_request_outcome_read(const struct zarc_native_request_link *,uint32_t,bool,uint32_t,uint32_t,struct zarc_native_request_outcome *);

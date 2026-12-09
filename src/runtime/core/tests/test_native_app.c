@@ -2,13 +2,14 @@
 #include "zarc/native_app.h"
 #include "zarc/native_diagnostic_gate.h"
 #include "zarc/native_request.h"
+#include "zarc/native_queue.h"
 #include "zarc/resource_provider.h"
 #include "test_check.h"
 #include <string.h>
 struct fixture { struct zarc_native_app rt; uint32_t clock,value; unsigned log[24],used; bool slow; };
 struct app { struct fixture *f; unsigned id; bool bad; };
-static int start(void *p) { struct app *a=p; a->f->log[a->f->used++]=a->id; return a->bad; }
-static int stop(void *p) { struct app *a=p; a->f->log[a->f->used++]=10+a->id; return 0; }
+static int start(void *p) { struct app *a=p; ZARC_TEST_CHECK(a->f->used<sizeof a->f->log/sizeof a->f->log[0]); a->f->log[a->f->used++]=a->id; return a->bad; }
+static int stop(void *p) { struct app *a=p; ZARC_TEST_CHECK(a->f->used<sizeof a->f->log/sizeof a->f->log[0]); a->f->log[a->f->used++]=10+a->id; return 0; }
 static int change(void *p) { (void)p; return 0; }
 static uint32_t clock_ms(void *p) { return ((struct fixture*)p)->clock; }
 static int resource(void *p,uint8_t id,uint32_t value) {
@@ -53,12 +54,12 @@ static int checked_resource(void *p,uint8_t id,uint32_t value) {
     f->writes[id]=value; return 0;
 }
 static int checked_start(void *p) {
-    struct checked_service *s=p; s->f->log[s->f->used++]=s->id;
+    struct checked_service *s=p; ZARC_TEST_CHECK(s->f->used<sizeof s->f->log/sizeof s->f->log[0]); s->f->log[s->f->used++]=s->id;
     if (s->clock_regress) --s->f->clock; else s->f->clock+=s->start_delay;
     return s->start_fail;
 }
 static int checked_stop(void *p) {
-    struct checked_service *s=p; s->f->log[s->f->used++]=10+s->id;
+    struct checked_service *s=p; ZARC_TEST_CHECK(s->f->used<sizeof s->f->log/sizeof s->f->log[0]); s->f->log[s->f->used++]=10+s->id;
     s->f->clock+=s->stop_delay; return s->stop_fail;
 }
 static int checked_pause(void *p) {
@@ -300,6 +301,10 @@ static void test_request_clock_regression(void) {
     checked_init(&f,s);
     ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_request_close_checked(NULL)==ZARC_INVALID);
+    f.rt.busy=true;
+    ZARC_TEST_CHECK(zarc_native_request_close_checked(&link)==ZARC_CONFLICT && link.admission.available);
+    f.rt.busy=false;
     struct zarc_request request={1,1,42,0,7,1,200,11};
     uint8_t bytes[ZARC_WIRE_SIZE];
     f.clock=101;
@@ -310,7 +315,8 @@ static void test_request_clock_regression(void) {
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==42);
     ZARC_TEST_CHECK(!link.admission.available && outcome.id==1);
     ZARC_TEST_CHECK(zarc_native_request_outcome_read(&link,11,true,7,1,&outcome)==ZARC_UNAVAILABLE);
-    zarc_native_request_close(&link);
+    ZARC_TEST_CHECK(zarc_native_request_close_checked(&link)==ZARC_OK && !link.runtime && link.last_session==7);
+    ZARC_TEST_CHECK(zarc_native_queue_cancel_checked(NULL)==ZARC_INVALID);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,8,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
     request.session=8; request.id=1;

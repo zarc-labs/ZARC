@@ -38,6 +38,8 @@ struct zarc_record_buffer {
     uint64_t tick, sequence;
     bool initialized;
 };
+/* Destructive initialization: caller must stop producers, drain or
+ * disposition pending records, and retain prior accounting before reuse. */
 static inline bool zarc_record_init(struct zarc_record_buffer *b,
     const struct zarc_record_policy p[ZARC_RECORD_CLASSES])
 {
@@ -90,6 +92,8 @@ static inline enum zarc_record_status zarc_record_offer(struct zarc_record_buffe
     if(l->count>l->peak) l->peak=l->count;
     return ZARC_RECORD_OK;
 }
+/* Strict priority may starve lower classes. Product owner allocates a
+ * sufficient drain budget; expiration is independent of draining. */
 static inline enum zarc_record_status zarc_record_take(struct zarc_record_buffer *b,
     struct zarc_record_item *out,enum zarc_record_class *type,uint64_t tick)
 {

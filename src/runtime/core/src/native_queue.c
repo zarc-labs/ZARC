@@ -269,9 +269,10 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *q)
     }
     return result;
 }
-void zarc_native_queue_cancel(struct zarc_native_queue *q)
+enum zarc_result zarc_native_queue_cancel_checked(struct zarc_native_queue *q)
 {
-    if (!q || !q->app || q->app->busy) return;
+    if (!q || !q->app || !q->limit) return ZARC_INVALID;
+    if (q->app->busy) return ZARC_CONFLICT;
     sync_epoch(q);
     if (q->reserved_routes) {
         for (uint8_t i=0;i<q->app->route_count;++i) invalidate(q,i,0);
@@ -281,6 +282,11 @@ void zarc_native_queue_cancel(struct zarc_native_queue *q)
         if (route<0) { remove_at(q,0); count(&q->cancelled); }
         else invalidate(q,route,p->generation);
     }
+    return ZARC_OK;
+}
+void zarc_native_queue_cancel(struct zarc_native_queue *q)
+{
+    (void)zarc_native_queue_cancel_checked(q);
 }
 enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,const uint8_t *wire,size_t size)
 {
