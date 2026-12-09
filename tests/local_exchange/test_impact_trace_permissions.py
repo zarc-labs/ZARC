@@ -27,12 +27,22 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(self.result["unresolved_requirements"], ["REQ-COMMS-001", "REQ-DIAG-001"])
 
     def test_evidence_states_preserve_identity_and_source_verdict(self):
+        source_records = {
+            item["evidence_id"]: item
+            for _, data in self.workspace.role("evidence")
+            for item in data.get("evidence", [])
+        }
         states = {item["evidence_id"]: item for item in self.result["evidence"]}
         self.assertEqual(states["EVD-CHARGE-001"]["state"], "INVALIDATED")
         self.assertEqual(states["EVD-THERM-001"]["state"], "RETAINED")
         self.assertEqual(states["EVD-COMMS-001"]["state"], "HELD")
         for item in states.values():
-            self.assertTrue(item["source_verdict_unchanged"])
+            record = source_records.get(item["evidence_id"])
+            self.assertEqual(
+                item["source_verdict"],
+                record["source_verdict"] if record else None,
+                f"source_verdict must be carried through from the evidence record for {item['evidence_id']}",
+            )
             self.assertTrue(item["identity_preserved"])
             self.assertEqual(len(item["artifact_sha256"]), 64)
 

@@ -118,6 +118,9 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
     require(bool(plan["queues"]) and digest(evidence["queue_trace_sha256"])
             and digest(evidence["separate_saturation_report_sha256"]), "queue evidence required")
     queues = {}
+    # ZARC-RT-013 requires each occupancy ratio strictly below 0.80, unlike the
+    # ZARC-RT-012 "at least 20 percent headroom" wording above, so exactly 80%
+    # of capacity is a HOLD here and a PASS for flash or RAM.
     for queue, capacity in plan["queues"].items():
         peak = evidence["queues"][queue]
         require(integer(capacity, 1) and integer(peak) and peak <= capacity, "invalid queue peak")

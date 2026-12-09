@@ -86,6 +86,9 @@ Evidence is joined by exact ID; missing links become `UNRESOLVED`, not silently
 accepted. Closure is `STRUCTURALLY_COMPLETE` only when every requirement has every
 link and all referenced evidence is `PASS`. Because the fixture records source
 evidence as not run, closure is `BLOCKED` and `acceptance_state` is `NOT RUN`.
+The record reports `closure`, integrity findings and counts only. It states no
+`verdict` field: a structural join is not a verification result, and this record is
+retained inside the recipient package.
 
 ## 6. Change impact (H0-03)
 
@@ -98,7 +101,9 @@ evidence as not run, closure is `BLOCKED` and `acceptance_state` is `NOT RUN`.
    touched; `UNRESOLVED` when a required link is missing or explicitly unknown.
 3. Evidence states: `INVALIDATED` if it verifies a changed subject, `RETAINED` if its
    identity and subject are untouched, `HELD` if its applicability cannot be resolved.
-4. Record `source_verdict_unchanged`, `identity_preserved` and artifact digests.
+4. Carry `source_verdict` from the source record and record `identity_preserved` and
+   artifact digests. Whether a source verdict was rewritten is a comparison against the
+   source records, never a constant this tool may assert.
 5. Compare the classification with the case oracle; oracle mismatch is `FAIL`.
 6. `acceptance_gate` is `BLOCKED` while any requirement or evidence is unresolved.
 7. Regression selection never reduces mandatory verification; `reduction_allowed` is
