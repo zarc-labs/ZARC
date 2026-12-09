@@ -111,7 +111,8 @@ set_tests_properties(vehicle_mode PROPERTIES TIMEOUT 15)
 
 # Integrated portable candidate module regression tests.
 foreach(module doip someip_service power_sequence broker_lease sensor_sample
-    safety_monitor)
+    safety_monitor
+    contract_semantics service_descriptor lifecycle_ownership session_reset placement actuator_service)
   add_executable(test_${module} test_${module}.c "${ZARC_NATIVE_BASE}/src/${module}.c")
   target_include_directories(test_${module} PRIVATE "${ZARC_NATIVE_BASE}/include")
   target_compile_features(test_${module} PRIVATE c_std_11)
