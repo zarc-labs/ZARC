@@ -75,10 +75,30 @@ class VirtualLabTests(unittest.TestCase):
                 robot_result(report)
             report.write_text('<robot><suite><test><status status="PASS"/></test><status status="PASS"/></suite></robot>')
             self.assertEqual(robot_result(report), 1)
+            # A native report carries an encoding declaration, so the bytes are
+            # parsed rather than decoded into a string first.
+            report.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                              '<robot><suite><test><status status="PASS"/></test>'
+                              '<status status="PASS"/></suite></robot>', encoding="utf-8")
+            self.assertEqual(robot_result(report), 1)
             self.assertEqual(len(digest(report)), 64)
             original = digest(report)
             report.write_text("changed")
             self.assertNotEqual(digest(report), original)
+
+    def test_native_report_refuses_entity_declarations(self):
+        # xml.etree expands internal DTD entities, so a report that declares one
+        # is refused before parsing instead of being expanded.
+        body = '<robot><suite><test><status status="PASS"/></test><status status="PASS"/></suite></robot>'
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "robot.xml"
+            for prefix in ('<!DOCTYPE robot [<!ENTITY boom "' + "x" * 4096 + '">]>',
+                           '<!ENTITY x "y">',
+                           '<?xml version="1.0"?><!DOCTYPE robot [<!ENTITY e SYSTEM "file:///x">]>'):
+                with self.subTest(prefix=prefix[:30]):
+                    report.write_text(prefix + body, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        robot_result(report)
 
     def test_vehicle_replay_requires_both_native_capture_sets(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,14 +1,26 @@
 """Host provider tests; native process calls and strict parser boundary are mocked."""
 # SPDX-License-Identifier: MIT
+import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import ModuleType
-import json
 import sys
 import unittest
 from unittest.mock import patch
 
 from engineering.simulation import qemu_provider as q
+from engineering.simulation.cross_provider import qemu_observations, read_bounded
+
+
+def capture():
+    """Marker bytes the pinned fixture writes on one complete logical run."""
+    rows = [f"ZARC-QEMU {v} {i} {b} {d if b else 0}"
+            for v, d in enumerate((50, 25)) for i, b in enumerate((0, 1, 0))]
+    return ("\n".join(rows + ["ZARC-QEMU STACK UNUSED 128", "ZARC-QEMU DONE"]) + "\n").encode()
+
+
+NATIVE = capture()
 
 
 class QemuProviderTests(unittest.TestCase):
@@ -48,55 +60,73 @@ class QemuProviderTests(unittest.TestCase):
         binary = root / "qemu"; binary.write_bytes(b"mock executable"); binary.chmod(0o700)
         return source, "a" * 40, workspace, sdk, binary, output
 
-    def test_success_and_failure_dispatch(self):
-        for reject in (None, "capture", "version", "build", "launch"):
+    def dispatch(self, root, raw, commands, reject=None):
+        """Stand in for the host tools only; the capture oracle stays the shipped one."""
+        args = self.fixture(root); output = args[-1]
+        responses = iter(["a" * 40, "b" * 40, "b" * 40, "", "QEMU mock"])
+        def run(argv, cwd, env, log, timeout):
+            commands.append(argv)
+            if argv[0] == "west":
+                elf = output / "build/zephyr/zephyr.elf"
+                elf.parent.mkdir(parents=True); elf.write_bytes(b"firmware")
+                if reject == "build":
+                    args[-2].write_bytes(b"replaced executable")
+            if argv[0] == sys.executable:
+                (output / "uart.txt").write_bytes(raw)
+                if reject == "launch":
+                    args[-2].write_bytes(b"replaced executable")
+        def query(argv, cwd):
+            if reject == "version" and argv[-1] == "--version":
+                args[-2].write_bytes(b"replaced executable")
+            return next(responses)
+        lab = ModuleType("simulation.renode.lab"); lab.run_command = run
+        parser = ModuleType("engineering.simulation.cross_provider")
+        parser.qemu_observations = qemu_observations; parser.read_bounded = read_bounded
+        modules = {"simulation": ModuleType("simulation"),
+                   "simulation.renode": ModuleType("simulation.renode"),
+                   "simulation.renode.lab": lab, "engineering.simulation.cross_provider": parser}
+        with patch.dict(sys.modules, modules), patch.object(q.shutil, "which", return_value="west"), \
+             patch.object(q, "query", side_effect=query):
+            return q.execute(*args)
+
+    def test_dispatch_refuses_changed_and_missing_inputs(self):
+        for reject in ("version", "build", "launch"):
             with self.subTest(reject=reject), TemporaryDirectory() as d:
-                args = self.fixture(Path(d)); output = args[-1]
-                commands = []
-                def run(argv, cwd, env, log, timeout):
-                    commands.append(argv)
-                    if argv[0] == "west":
-                        elf = output / "build/zephyr/zephyr.elf"
-                        elf.parent.mkdir(parents=True); elf.write_bytes(b"firmware")
-                        if reject == "build":
-                            args[-2].write_bytes(b"replaced executable")
-                    if argv[0] == sys.executable:
-                        (output / "uart.txt").write_bytes(b"capture")
-                        if reject == "launch":
-                            args[-2].write_bytes(b"replaced executable")
-                def parse(raw):
-                    self.assertEqual(raw, b"capture")
-                    if reject == "capture":
-                        raise ValueError("capture refused")
-                    return {"baseline": [], "revised": []}
-                lab = ModuleType("simulation.renode.lab"); lab.run_command = run
-                parser = ModuleType("engineering.simulation.cross_provider")
-                parser.qemu_observations = parse; parser.read_bounded = lambda p: p.read_bytes()
-                modules = {"simulation": ModuleType("simulation"),
-                           "simulation.renode": ModuleType("simulation.renode"),
-                           "simulation.renode.lab": lab, "engineering.simulation.cross_provider": parser}
-                responses = iter(["a" * 40, "b" * 40, "b" * 40, "", "QEMU mock"])
-                def query(argv, cwd):
-                    if reject == "version" and argv[-1] == "--version":
-                        args[-2].write_bytes(b"replaced executable")
-                    return next(responses)
-                with patch.dict(sys.modules, modules), patch.object(q.shutil, "which", return_value="west"), \
-                     patch.object(q, "query", side_effect=query):
-                    if reject:
-                        message = "capture refused" if reject == "capture" else "QEMU executable changed"
-                        with self.assertRaisesRegex(ValueError, message):
-                            q.execute(*args)
-                        self.assertFalse((output / "qemu-provider.json").exists())
-                    else:
-                        record = q.execute(*args)
-                        self.assertEqual(record["native_result"], "PASS")
-                        self.assertEqual(record["acceptance"], "NOT RUN")
-                        self.assertEqual(json.loads((output / "qemu-provider.json").read_text()), record)
+                root = Path(d); commands = []
+                with self.assertRaisesRegex(ValueError, "QEMU executable changed"):
+                    self.dispatch(root, NATIVE, commands, reject)
+                self.assertFalse((root / "out" / "qemu-provider.json").exists())
                 if reject == "version":
                     self.assertEqual(commands, [])
                 else:
                     self.assertEqual(len(commands), 3 if reject == "build" else 4)
                     self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
+
+    def test_pass_verdict_is_derived_from_the_captured_bytes(self):
+        with TemporaryDirectory() as d:
+            root = Path(d); commands = []
+            record = self.dispatch(root, NATIVE, commands)
+            self.assertEqual(record["native_result"], "PASS")
+            self.assertEqual(record["acceptance"], "NOT RUN")
+            self.assertEqual(record["observations"], qemu_observations(NATIVE))
+            self.assertEqual(record["uart_sha256"], hashlib.sha256(NATIVE).hexdigest())
+            self.assertEqual(json.loads((root / "out" / "qemu-provider.json").read_text()), record)
+            self.assertEqual(len(commands), 4)
+            self.assertEqual(commands[-1][:3], ["git", "worktree", "remove"])
+
+    def test_contradictory_capture_yields_no_record(self):
+        # The shipped oracle has to refuse the run, so a capture that contradicts
+        # the logical fixture cannot leave a PASS record behind.
+        for raw in (NATIVE.replace(b"ZARC-QEMU DONE\n", b""),
+                    NATIVE.replace(b"ZARC-QEMU 1 1 1 25", b"ZARC-QEMU 1 1 1 50"),
+                    NATIVE + b"ZARC-QEMU DONE\n",
+                    NATIVE.replace(b"ZARC-QEMU STACK UNUSED 128\n", b""),
+                    NATIVE.replace(b"ZARC-QEMU 0 0 0 0", b"ZARC-QEMU FAIL")):
+            with self.subTest(tail=raw[-26:]), TemporaryDirectory() as d:
+                root = Path(d)
+                with self.assertRaises(ValueError):
+                    self.dispatch(root, raw, [])
+                self.assertFalse((root / "out" / "qemu-provider.json").exists())
 
     def test_facade_qemu_mode(self):
         from engineering.simulation.provider_session import ProviderSession

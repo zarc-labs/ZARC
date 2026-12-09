@@ -134,5 +134,32 @@ Path("robot_output.xml").write_text('<robot><suite><test name="{campaign.CASE}">
         self.assertFalse((self.output / "campaign.json").exists())
 
 
+class LockstepSuiteTests(unittest.TestCase):
+    """The shipped suite must bind each marker to the line form it declares."""
+    SUITE = Path(__file__).resolve().parents[2] / "simulation/providers/lockstep/lockstep.robot"
+    MARKERS = ("ZARC-LOCKSTEP CLOCK PASS", "ZARC-SIL BOOT", "ZARC-SIL CODEC ROUNDTRIP OK",
+               "ZARC-SIL TRUNCATED REJECTED", "ZARC-SIL WAKE 3", "ZARC-SIL SMOKE DONE")
+
+    def test_no_whole_log_substring_expectation(self):
+        body = self.SUITE.read_text(encoding="utf-8").split("*** Test Cases ***", 1)[1]
+        # Should Contain is satisfied by a marker quoted inside any other message.
+        self.assertNotIn("Should Contain", body)
+        for marker in self.MARKERS:
+            self.assertIn(marker, body)
+
+    def test_expectations_are_counted_per_retained_line(self):
+        body = self.SUITE.read_text(encoding="utf-8")
+        for line in ("${grant_lines}=    Get File Lines    ${OUT}/grants.txt",
+                     "${uart_lines}=    Get File Lines    ${OUT}/native.uart",
+                     "Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
+                     "Count Values In List    ${uart_lines}    ${marker}"):
+            self.assertIn(line, body)
+        for library in ("Collections", "OperatingSystem", "Process"):
+            self.assertIn(f"Library    {library}", body)
+        # Any FAIL token contradicts the run, matching the Python capture oracles.
+        self.assertIn("(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])", body)
+        self.assertIn("Should Not Match Regexp    ${line}    ${FAIL_TOKEN}", body)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,14 @@ def tracked_text():
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_scan_excludes_only_the_guard_itself(self):
+        here = Path(__file__).resolve()
+        paths = list(tracked_text())
+        self.assertNotIn(here, paths)
+        self.assertIn(ROOT / "tools" / "vhl_orchestrator.py", paths)
+        self.assertTrue(any(path.parent == here.parent for path in paths),
+                        "the guard must keep scanning its own test directory")
+
     def test_fabrication_tooling_absent(self):
         for relative in FORBIDDEN:
             with self.subTest(path=relative):

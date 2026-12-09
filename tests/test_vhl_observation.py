@@ -172,12 +172,27 @@ class ObservationTests(unittest.TestCase):
         scenarios = ROOT / "simulation/virtual-lab/scenarios"
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)
+            # The discovered inventory is passed rather than an empty list, so every
+            # binding artifact is resolved through the same path guard a real evidence
+            # tree uses, and a malformed binding is caught here instead of being skipped.
+            files = runner.discover(evidence)
             known = runner.controlled_ids()
+            bindings = 0
             for path in sorted(scenarios.glob("p01-*.json")):
-                result = runner.run(path, runner.discover(evidence), evidence, known, "0" * 40)
+                for step in json.loads(path.read_text(encoding="utf-8")).get("steps", []):
+                    binding = step.get("observation")
+                    if binding is None:
+                        continue
+                    bindings += 1
+                    try:
+                        runner.matching(files, evidence, binding["artifact"])
+                    except ValueError as error:
+                        self.fail(f"{path.name}: {error}")
+                result = runner.run(path, files, evidence, known, "0" * 40)
                 self.assertEqual(result["observation_verdict"], "NOT_RUN", path.name)
                 self.assertEqual(result["steps_bound"], 0, path.name)
                 self.assertNotEqual(result["declared_status"], "PASS", path.name)
+            self.assertGreater(bindings, 0, "the shipped scenarios declare no binding")
 
     # The embedded plant captures hold the Zephyr application lines and the HPC logs hold the
     # Linux application lines. ZARC-P01-LIFE is matched by Renode UART testers inside

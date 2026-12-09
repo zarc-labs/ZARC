@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
-from p01_feedback import applied_voltage_uv, model
+from p01_feedback import applied_voltage_uv, commit_feedback, model, start_feedback
 
 class FeedbackTests(unittest.TestCase):
     def test_renode_millivolt_quantization(self):
@@ -28,5 +30,32 @@ class FeedbackTests(unittest.TestCase):
                          [2475000,1650000,825000,0,0])
         with self.assertRaises(ValueError): model.PositionLoad(1001)
         with self.assertRaises(ValueError): p.step(True)
+
+    def test_native_failure_token_rejects_capture(self):
+        # The firmware writes STORAGE-FAIL and STORAGE-CLOSE-FAIL at the end of
+        # the ZARC-P01-DIAG line, so a " FAIL " scan with a trailing space
+        # accepted both. Each capture below carries the token only there.
+        for marker in ("ZARC-P01-DIAG front STORAGE-FAIL",
+                       "ZARC-P01-DIAG front STORAGE-CLOSE-FAIL",
+                       "ZARC-P01-NET front FAIL init"):
+            with self.subTest(marker=marker), TemporaryDirectory() as d:
+                root=Path(d); start_feedback("position",root/"feedback.jsonl")
+                log=root/"front.uart"
+                log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n"+marker+"\n",
+                               encoding="utf-8")
+                with self.assertRaises(ValueError): commit_feedback(log,1)
+
+    def test_every_retained_row_is_ordered(self):
+        # The newest row agrees with the plant state, so validating rows[-1]
+        # alone accepted a capture whose older row reissued a sequence.
+        with TemporaryDirectory() as d:
+            root=Path(d); start_feedback("position",root/"feedback.jsonl")
+            log=root/"front.uart"
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=2\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n",encoding="utf-8")
+            with self.assertRaises(ValueError): commit_feedback(log,1)
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n",encoding="utf-8")
+            commit_feedback(log,1)
+            self.assertEqual((root/"feedback.jsonl").read_text().count("\n"),1)
 
 if __name__=="__main__": unittest.main()
