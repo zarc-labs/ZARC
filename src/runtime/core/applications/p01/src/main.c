@@ -35,6 +35,10 @@ static int output(uint32_t value)
     if (value > 1u) { return -1; }
     int gpio_status = gpio_pin_set_dt(&led, (int)value);
     int pwm_status = pwm_set_dt(&pwm, PERIOD, value ? PERIOD / 2u : 0u);
+    /* Both commands are attempted; a driver failure leaves the physical
+     * effect unknown. The runtime failure path owns bench deassertion. */
+    if (gpio_status || pwm_status)
+        printk("ZARC-P01 OUTPUT-FAIL gpio=%d pwm=%d\n",gpio_status,pwm_status);
     return gpio_status || pwm_status ? -1 : 0;
 }
 static int source_start(void *context)
