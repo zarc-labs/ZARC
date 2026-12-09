@@ -32,7 +32,7 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
     def open(self):
         return VirtualArtifactDeployment(self.path, unit="bench", configuration_sha256=self.config)
 
-    def stage(self, sequence=0, signature=None):
+    def stage(self, sequence=0, signature=None, authorized=True):
         metadata = canonical_bytes({"schema": "zarc.signed-update/2", "target": "bench",
             "hardware": "virtual", "configuration_sha256": self.config,
             "artifact_sha256": sha256_bytes(self.new), "counter": 2,
@@ -41,7 +41,7 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
             signature=sign_development(metadata, self.key) if signature is None else signature,
             public_key=self.pem, artifact=self.new, policy=self.policy,
             expected_policy_sha256=sha256_object(self.policy), observed_units={},
-            observed_hardware="virtual")
+            observed_hardware="virtual", maintenance_authorized=authorized)
 
     def test_signed_install_and_reopen(self):
         self.assertEqual(self.stage()[0], 1)
@@ -63,6 +63,8 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
     def test_refused_signature_stale_checkpoint_and_wrong_observation(self):
         with self.assertRaises(ValueError):
             self.stage(signature=b"0" * 64)
+        with self.assertRaises(ValueError):
+            self.stage(authorized=False)
         self.assertEqual(self.open().inspect()["sequence"], 0)
         self.stage()
         with self.assertRaises(ValueError):

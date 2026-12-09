@@ -57,6 +57,8 @@ class VirtualArtifactDeployment:
         sequence, state = self._journal._read(db)
         expected = {state.active_digest}
         if state.pending_digest is not None:
+            if state.pending_digest == state.active_digest:
+                raise ValueError("ambiguous pending artifact identity")
             expected.add(state.pending_digest)
         count, = db.execute("SELECT count(*) FROM image").fetchone()
         if count != len(expected):
@@ -88,7 +90,9 @@ class VirtualArtifactDeployment:
 
     def stage_signed(self, expected_sequence, *, metadata, signature, public_key,
                      artifact, policy, expected_policy_sha256, observed_units,
-                     observed_hardware):
+                     observed_hardware, maintenance_authorized):
+        if maintenance_authorized is not True or not isinstance(policy, dict):
+            raise ValueError("signed staging requires authorized local maintenance and policy")
         digest = self._digest(artifact)
         with self._transaction() as db:
             sequence, state = self._read(db)
