@@ -9,7 +9,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 from .generate_independent_review_pack import ARC, ROOT, pack, read
-from .workflow_test_refs import validate_workflow_test_refs
+from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
 from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
 def split(value):
@@ -64,6 +64,9 @@ def make_test_trace(register):
             "test_reference": candidate.get("test_reference") if not case_ids else None,
             "candidate_scope": link.get("scope", candidate.get("scope")),
             "workflow": link.get("workflow"),
+            "workflow_state": "CURRENT REFERENCE" if link.get("workflow") else "CURRENT WORKFLOW OPEN",
+            "retired_workflow": link.get("retired_workflow"),
+            "retired_workflow_test_refs": link.get("retired_workflow_test_refs", []),
             "trace_state": state,
             "acceptance": item["acceptance"],
         })
@@ -130,13 +133,14 @@ def make(root):
         if rid not in known or rid in seen:
             raise ValueError("unknown or duplicate candidate link: " + rid)
         seen.add(rid)
-        for key in ("design", "workflow", "scope"):
+        for key in ("design", "scope"):
             if not isinstance(link[key], str) or not link[key].strip():
                 raise ValueError("incomplete candidate link: " + rid)
         for key in ("source_paths", "test_paths"):
             if not isinstance(link[key], list) or len(set(link[key])) != len(link[key]):
                 raise ValueError("missing or duplicate candidate paths: " + rid)
-        for rel in [link["design"], link["workflow"], *link["source_paths"], *link["test_paths"]]:
+        validate_candidate_workflow(root, link, tracked=tracked)
+        for rel in [link["design"], *link["source_paths"], *link["test_paths"]]:
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)

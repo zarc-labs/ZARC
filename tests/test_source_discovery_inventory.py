@@ -118,3 +118,18 @@ class CandidatePreflightTests(unittest.TestCase):
         self.candidate["links"].append(deepcopy(self.candidate["links"][0]))
         with self.assertRaisesRegex(ValueError, "duplicate"):
             candidate_preflight(self.candidate, self.entries, "b" * 40)
+
+
+    def test_retired_workflow_remains_explicitly_open(self):
+        link = self.candidate["links"][0]
+        link["retired_workflow"] = link["workflow"]
+        link["retired_workflow_test_refs"] = link["workflow_test_refs"]
+        link["workflow"] = None
+        link["workflow_test_refs"] = []
+        report = candidate_preflight(self.candidate, self.entries, "b" * 40)
+        self.assertEqual(report["unassigned_primary_workflow_records"], 1)
+        self.assertEqual(report["missing_primary_workflow_records"], 0)
+        self.assertEqual(report["missing_test_workflow_references"], 0)
+        self.assertEqual(report["rows"][0]["retired_workflow_test_ref_count"], 3)
+        self.assertTrue(report["rows"][0]["unassigned_primary_workflow"])
+        self.assertEqual(report["acceptance"], "NOT RUN")

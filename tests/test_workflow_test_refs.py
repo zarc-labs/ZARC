@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from engineering.pipeline.workflow_test_refs import validate_workflow_test_refs, workflow_jobs
+from engineering.pipeline.workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs, workflow_jobs
 
 
 class WorkflowTestReferenceTests(unittest.TestCase):
@@ -80,3 +80,16 @@ class WorkflowTestReferenceTests(unittest.TestCase):
             self.link["workflow_test_refs"][1]["workflow"] = path
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "invalid workflow path"):
                 validate_workflow_test_refs(self.root, self.link)
+
+
+    def test_retired_primary_is_explicit_open_not_current_evidence(self):
+        link = {"workflow": None, "retired_workflow": ".github/workflows/old.yml",
+                "workflow_test_refs": [], "retired_workflow_test_refs": [self.link["workflow_test_refs"][0]]}
+        validate_candidate_workflow(self.root, link, tracked=set())
+        self.assertEqual(validate_workflow_test_refs(self.root, link), [])
+        for bad in ({"workflow": None}, dict(link, retired_workflow="../old.yml"),
+                    dict(link, workflow_test_refs=self.link["workflow_test_refs"])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_candidate_workflow(self.root, bad, tracked=set())
+        with self.assertRaisesRegex(ValueError, "not tracked"):
+            validate_candidate_workflow(self.root, self.link, tracked=set())

@@ -80,3 +80,24 @@ anchors before updating the canonical records:
 
 The C++ execution interface and optional native trust provider also require
 reverse trace review. None of these observations changes controlled acceptance.
+
+
+### Current versus retired verification anchors
+
+The canonical candidate register retains former workflow paths in
+`retired_workflow` and former selectors in `retired_workflow_test_refs`.
+A null current `workflow` explicitly means current workflow assignment is
+open. Historical paths and selectors are not joined to current execution.
+The original retired source/test paths are retained for discovery rather
+than presented as tracked current files.
+
+This migration retains 426 original primary workflow references and
+140 former workflow selectors. 44 obligations have a current primary
+workflow after scoped host-anchor reconciliation; 382
+remain open. 78 current native workflow selectors are source anchors,
+not execution results. Old native-target selectors are not relabeled host
+tests. The selected E2E test and local read-only diagnostic session are
+added to existing smoke and SDK test execution respectively. All controlled
+assessments with changed candidate links require explicit re-review; prior
+pins and acceptance are not rewritten. The preflight exits nonzero while
+current workflow assignments remain open.
