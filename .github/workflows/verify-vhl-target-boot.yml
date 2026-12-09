@@ -21,6 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s simulation/virtual-lab/target-boot -p test_run.py -v
+      - name: Verify recovered STM32 firmware image parser
+        run: python3 simulation/virtual-lab/verification/test_p01_images.py
   native:
     needs: host
     runs-on: ubuntu-24.04
