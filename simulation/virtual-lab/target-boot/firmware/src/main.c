@@ -5,7 +5,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/core.h"
-#include "role-service.h"
+#include "role_service.h"
 
 static int refuse(void)
 {
@@ -53,15 +53,15 @@ int main(void)
     sample.sequence++;
     sample.request = true;
     if (!vhl_step(&role, &sample, &status) ||
-        status.observed != (VHL_ROLE_ID != VHL_SAFETY_OBSERVER))
+        status.eligible != (VHL_ROLE_ID != VHL_SAFETY_OBSERVER))
         return refuse();
     sample.sequence++;
     sample.valid = false;
-    if (!vhl_step(&role, &sample, &status) || status.observed)
+    if (!vhl_step(&role, &sample, &status) || status.eligible)
         return refuse();
     sample.sequence++;
     sample.valid = true;
-    if (!vhl_step(&role, &sample, &status) || status.observed)
+    if (!vhl_step(&role, &sample, &status) || status.eligible)
         return refuse();
     zarc_stop(&runtime);
     if (zarc_ready(&runtime))
