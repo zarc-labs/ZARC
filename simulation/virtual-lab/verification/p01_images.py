@@ -7,7 +7,6 @@ uses erased-byte 0xff padding where HEX contains no data. This verifies
 retained image contents, not a simulator memory readback or physical flash.
 """
 import hashlib
-from pathlib import Path
 import struct
 
 FLASH_BASE=0x08000000
