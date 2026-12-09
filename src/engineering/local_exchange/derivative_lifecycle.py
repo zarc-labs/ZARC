@@ -27,6 +27,14 @@ def _time(value):
     return type(value) is int and 0 <= value <= MAX_TICK
 
 
+def _expire(state, current, tick):
+    for original, package in tuple(current.items()):
+        record = state[package]
+        if tick >= record["expires"]:
+            record["state"] = "EXPIRED"
+            del current[original]
+
+
 def project_lifecycle(events, *, expected_head, authorized_actors, now):
     """Validate a bounded append-only log and report current admissibility.
 
@@ -52,6 +60,10 @@ def project_lifecycle(events, *, expected_head, authorized_actors, now):
                 or not 1 <= len(row["rationale"].strip()) <= 1024
                 or len(row["rationale"]) > 1024):
             raise ValueError("invalid derivative decision or history chain")
+        # Resolve expiry at the decision tick, not only the final query tick.
+        # This allows a new distinct approval after expiry without permitting
+        # an already expired package to be withdrawn or superseded as current.
+        _expire(state, current, row["tick"])
         action, package, original = row["event"], row["package"], row["original"]
         target, expires = row["target"], row["expires"]
         if action in ("APPROVE", "SUPERSEDE"):
@@ -86,10 +98,8 @@ def project_lifecycle(events, *, expected_head, authorized_actors, now):
         prior_tick, previous = row["tick"], sha256_object(row)
     if previous != expected_head:
         raise ValueError("history head differs from trusted pin")
-    for package, record in state.items():
-        if record["state"] == "APPROVED" and now >= record["expires"]:
-            record["state"] = "EXPIRED"
-            current.pop(record["original"], None)
+    _expire(state, current, now)
+    for record in state.values():
         record["admissible"] = record["state"] == "APPROVED"
     return {"head": previous, "packages": state, "current": current,
             "decision_authenticity": "EXTERNAL", "acceptance": "NOT RUN"}

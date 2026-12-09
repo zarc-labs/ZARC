@@ -33,6 +33,19 @@ class DerivativeLifecycleTests(unittest.TestCase):
         self.assertEqual(report["packages"][B]["disposition_actor"], "reviewer")
         self.assertEqual(report["current"], {})
 
+    def test_expiry_at_decision_tick(self):
+        first = event("APPROVE", A, 1, expires=5)
+        fresh = event("APPROVE", B, 5, previous=sha256_object(first))
+        report = project([first, fresh])
+        self.assertEqual(report["packages"][A]["state"], "EXPIRED")
+        self.assertEqual(report["current"], {ORIGINAL: B})
+        with self.assertRaises(ValueError):
+            project([first, event("SUPERSEDE", B, 5,
+                                  previous=sha256_object(first), target=A)])
+        with self.assertRaises(ValueError):
+            project([first, event("WITHDRAW", A, 5,
+                                  previous=sha256_object(first), expires=None)])
+
     def test_expiry(self):
         first = event("APPROVE", A, 1)
         self.assertTrue(project([first], now=19)["packages"][A]["admissible"])

@@ -8849,7 +8849,8 @@
         "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_supersession_and_withdrawal",
         "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_expiry",
         "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_tamper_truncation_and_unauthorized",
-        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_no_reapproval"
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_no_reapproval",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_expiry_at_decision_tick"
       ]
     },
     {
