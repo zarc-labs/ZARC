@@ -108,7 +108,7 @@ firmware (`Assert LED State`, `Assert LED Is Blinking` in `simulation/renode/p01
 | sil | success | Zephyr build + Renode four-ECU scenarios |
 | p01-hpc | **failure** | Buildroot/ARM64 HPC leg; open defect |
 
-The workflow therefore fails on `main` and criterion 12 cannot be met at this revision.
+The workflow therefore fails on `main` and criterion 12 cannot be met at this revision. Separately, criterion 12 is stated against the aggregate gate inventory in [docs/verification/integration-status.md](../../docs/verification/integration-status.md): 26 of its 27 gates have no workflow file in the tree and the remaining one is dispatched manually, so no revision currently produces push-triggered exact-`main` gate runs at all.
 
 ### CI Fixes Applied
 
@@ -146,7 +146,7 @@ below records the strongest true statement per criterion.
 | 9 | Virtual timing and resource criteria pass | NO | Logical quanta only; no wall-clock, WCET or time-synchronisation evidence |
 | 10 | All applicable SRS dispositions traceable | NO | 426/426 obligations have a candidate link record, 420 of them naming candidate source; `trace.csv` records `NOT RUN` evidence for all 380 parent requirements, which is mapping rather than verification traceability |
 | 11 | Live monitoring reports actual execution data | NO | SSE transport replays expected native lines; no live capture of unexpected behaviour |
-| 12 | Exact-main CI passes with retained evidence | NO | `main` workflow fails in `p01-hpc` |
+| 12 | Exact-main CI passes with retained evidence | NO | `main` workflow fails in `p01-hpc`; no gate in the aggregate inventory triggers on a main push |
 
 **Accepted score:** 0/12 (dashboard authority). **Selected-scope native evidence:** produced by the
 `sil` job and consumed by `p01_gate.py` as `PASS_SCOPED` when retained.

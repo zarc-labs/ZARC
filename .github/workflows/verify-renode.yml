@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-name: Verify Renode virtual prototype (manual)
+name: Verify Renode virtual prototype
 on:
   workflow_dispatch:
 concurrency:
