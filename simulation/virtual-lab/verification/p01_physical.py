@@ -3,14 +3,19 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import ntpath
+import posixpath
 import re
 
 ROLES=("front","rear","body","power","hpc")
 def digest(p):
     with p.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
 def local(root,name):
-    if not isinstance(name,str) or not name or Path(name).is_absolute():
+    # Reject absolute and traversal forms on every host: a POSIX-looking path is
+    # not absolute under Windows ntpath rules but still escapes the evidence root.
+    if not isinstance(name,str) or not name or posixpath.isabs(name) or ntpath.isabs(name) \
+            or PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts:
         raise ValueError("relative evidence path required")
     p=(root/name).resolve(strict=True)
     if not p.is_relative_to(root.resolve()) or not p.is_file() or not p.stat().st_size:
