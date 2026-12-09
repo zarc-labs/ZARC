@@ -32,11 +32,13 @@ class VirtualLabTests(unittest.TestCase):
         for case in CASES:
             with self.subTest(case=case):
                 _, suite, variables, _, _ = case_plan(case)
-                command = native_test_command(case, suite, variables, Path("/opt/renode"))
+                # The root is passed through verbatim; its separators are the host's.
+                renode = Path("/opt/renode")
+                command = native_test_command(case, suite, variables, renode)
                 if case.startswith("vehicle-"):
                     self.assertEqual(command, [
                         "bash", "simulation/vehicle/run-native.sh",
-                        case.removeprefix("vehicle-"), "/opt/renode", sys.executable,
+                        case.removeprefix("vehicle-"), str(renode), sys.executable,
                     ])
                 else:
                     self.assertEqual(command, [

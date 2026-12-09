@@ -80,6 +80,10 @@ class ClockSdkPreflightTests(unittest.TestCase):
         self.assertEqual(result.stdout.splitlines(), [str(path) for path in paths])
 
 
+# The defining workflow was withdrawn from the tree. Keep the trigger assertion so a
+# restored workflow is checked, and skip while there is nothing to read.
+@unittest.skipUnless(WORKFLOW.is_file(),
+                     f"{WORKFLOW.name} is not in the tree")
 class ClockWorkflowCoverageTests(unittest.TestCase):
     def test_native_campaign_inputs_trigger_pull_request_verification(self):
         trigger = WORKFLOW.read_text(encoding="utf-8").split("  push:", 1)[0]

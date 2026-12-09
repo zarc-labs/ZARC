@@ -54,7 +54,9 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying. They also run `.github/workflows/terminology-check.yml`.
+No workflow in the tree builds, verifies or deploys this portal. The three tracked workflows — `smoke-test.yml`, `verify-renode.yml` and `verify-vhl-target-boot.yml` — are manual-dispatch and cover a Python smoke subset, the Renode virtual prototype and the virtual target boot. None runs the site build, the site verifier or the terminology check, so nothing rebuilds or redeploys the deployed copy after a merge and the deployed copy cannot be assumed to match `main`.
+
+Publishing is therefore a manual act: build and verify from a clean checkout of the exact commit as described above, review the generated pages, then upload the artifact through the Pages mechanism the repository owner has configured. If a workflow is reintroduced, it must be added to `.github/workflows/` and this section updated in the same change.
 
 ## Checks
 
