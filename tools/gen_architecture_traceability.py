@@ -3,6 +3,8 @@
 
 The generator never changes requirement content. It applies reviewed allocation
 rules to every requirement and clause and writes deterministic CSV/report files.
+The controlled tables are written only with an explicit --apply from a clean tracked
+checkout; the default run is a dry run that writes the same artefacts under build/.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import subprocess
 import sys
 from collections import Counter, OrderedDict
 from pathlib import Path
@@ -22,6 +25,7 @@ RULES = BASE / "traceability" / "allocation-rules.csv"
 OUT = BASE / "traceability" / "requirements-traceability.csv"
 CL_OUT = BASE / "traceability" / "clause-traceability.csv"
 REPORT = BASE / "traceability" / "traceability-report.md"
+DRY_RUN_OUT = Path("build") / "architecture-traceability"
 
 TRACE_HEADER = [
     "Requirement_ID", "Scope", "Gate", "Profile", "Capability_ID", "Subsystem",
@@ -196,6 +200,19 @@ def write_csv(path: Path, header: list[str], rows: list[dict]) -> None:
         w.writerows(rows)
 
 
+def write_text(path: Path, text: str) -> None:
+    """Keep generated text LF-only on every host; text mode would emit CRLF on Windows."""
+    path.write_bytes(text.encode("utf-8"))
+
+
+def tracked_checkout_is_clean() -> bool:
+    result = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                            cwd=ROOT, capture_output=True, text=True, check=True)
+    if result.returncode != 0:
+        raise RuntimeError("git status exited " + str(result.returncode))
+    return not result.stdout.strip()
+
+
 def render_report(stats: dict) -> str:
     lines = [
         "# Traceability analysis report",
@@ -284,31 +301,66 @@ def check_generated(expected, report_path: Path, report_text: str) -> list[str]:
     return changed
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="fail if generated files differ")
-    ap.add_argument("--report", action="store_true", help="retained for compatibility; the analysis report is always generated")
-    args = ap.parse_args()
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="fail if generated files differ; writes nothing")
+    ap.add_argument("--report", type=Path, metavar="PATH",
+                    help="render the analysis report to PATH (under build/) instead of the controlled report")
+    ap.add_argument("--out", type=Path, default=DRY_RUN_OUT,
+                    help="dry-run artefact directory, under build/ (default: build/architecture-traceability)")
+    ap.add_argument("--apply", action="store_true",
+                    help="write the controlled traceability tables and report; requires a clean tracked checkout")
+    args = ap.parse_args(argv)
+    if args.check and (args.apply or args.report):
+        ap.error("--check is read-only; it accepts neither --apply nor --report")
+    report_path = (ROOT / args.report).resolve() if args.report else REPORT
+    out_dir = (ROOT / args.out).resolve()
+    build_root = (ROOT / "build").resolve()
+    if args.report and not report_path.is_relative_to(build_root):
+        ap.error("--report must write under build/; the controlled report needs --apply")
+    if not out_dir.is_relative_to(build_root):
+        ap.error("--out must be under build/")
 
     rows, cl_rows, stats = build()
     if stats["errors"]:
         for e in stats["errors"]:
             print("ERROR:", e, file=sys.stderr)
         return 1
+    report_text = render_report(stats)
 
     if args.check:
         expected = [(OUT, TRACE_HEADER, rows), (CL_OUT, CL_HEADER, cl_rows)]
-        changed = check_generated(expected, REPORT, render_report(stats))
+        changed = check_generated(expected, REPORT, report_text)
         if changed:
             print("OUT OF DATE:", ", ".join(changed), file=sys.stderr)
             return 1
         print(f"PASS: {len(rows)} requirements, {len(cl_rows)} clauses allocated; traceability is current.")
         return 0
 
-    write_csv(OUT, TRACE_HEADER, rows)
-    write_csv(CL_OUT, CL_HEADER, cl_rows)
-    REPORT.write_text(render_report(stats), encoding="utf-8")
-    print(f"Wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows.")
+    if args.apply:
+        if not tracked_checkout_is_clean():
+            print("REFUSED: --apply writes controlled documents only from a clean tracked checkout; "
+                  "use the dry-run output under build/", file=sys.stderr)
+            return 2
+        write_csv(OUT, TRACE_HEADER, rows)
+        write_csv(CL_OUT, CL_HEADER, cl_rows)
+        write_text(report_path, report_text)
+        print(f"Applied: wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows to the "
+              f"controlled tables and the report to {report_path.relative_to(ROOT).as_posix()}.")
+        print("Disposition:", dict(sorted(stats["by_disposition"].items())))
+        return 0
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_csv(out_dir / OUT.name, TRACE_HEADER, rows)
+    write_csv(out_dir / CL_OUT.name, CL_HEADER, cl_rows)
+    write_text(report_path if args.report else out_dir / REPORT.name, report_text)
+    stale = check_generated([(OUT, TRACE_HEADER, rows), (CL_OUT, CL_HEADER, cl_rows)], REPORT, report_text)
+    print(f"Dry run: wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows under "
+          f"{out_dir.relative_to(ROOT).as_posix()}; controlled documents not modified.")
+    print("Controlled files differing from this output: "
+          + (", ".join(Path(path).relative_to(ROOT).as_posix() for path in stale) if stale else "none"))
+    if stale:
+        print("Re-run with --apply from a clean tracked checkout to update the controlled tables.")
     print("Disposition:", dict(sorted(stats["by_disposition"].items())))
     return 0
 

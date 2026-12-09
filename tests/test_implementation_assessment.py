@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 from collections import Counter
 from copy import deepcopy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -157,3 +158,47 @@ class ImplementationAssessmentTests(unittest.TestCase):
             self.assertEqual(len(list(out.iterdir())), 6)
             with self.assertRaises(FileExistsError):
                 write_reports(report, out)
+
+    def test_gap_list_follows_dispositions_not_acceptance(self):
+        register, execution, reviews, blobs = fixture()
+        reviews["records"][0]["disposition"] = "IMPLEMENTED"
+        report = assess(register, execution, reviews, blobs)
+        self.assertEqual(report["rows"][0]["disposition"], "IMPLEMENTED")
+        # Acceptance is never run, so it cannot be the discriminator for open work.
+        self.assertTrue(all(row["acceptance"] == "NOT RUN" for row in report["rows"]))
+        self.assertEqual(report["open_rows"], 425)
+        self.assertEqual(len(report["component_worklists"][0]["open_requirement_ids"]), 425)
+        self.assertNotIn("REQ-0", report["component_worklists"][0]["open_requirement_ids"])
+        with tempfile.TemporaryDirectory() as folder:
+            write_reports(report, Path(folder) / "report")
+            gaps = json.loads((Path(folder) / "report" / "implementation-gaps.json").read_text(encoding="utf-8"))
+            self.assertEqual(gaps["open_rows"], 425)
+            self.assertEqual(gaps["total_rows"], 426)
+            self.assertEqual(gaps["acceptance"], "NOT RUN")
+            self.assertIn("NOT RUN", gaps["gap_basis"])
+            self.assertEqual([row["requirement_id"] for row in gaps["rows"] if row["disposition"] == "IMPLEMENTED"], [])
+
+    def test_out_of_scope_rows_are_not_open_work(self):
+        register, execution, reviews, blobs = fixture()
+        reviews["records"][0]["disposition"] = "NOT_APPLICABLE"
+        report = assess(register, execution, reviews, blobs)
+        self.assertEqual(report["rows"][0]["disposition"], "NOT_APPLICABLE")
+        self.assertEqual(report["open_rows"], 425)
+        self.assertNotIn("REQ-0", report["component_worklists"][0]["open_requirement_ids"])
+
+    def test_design_inventory_expectation_is_derived_not_hardcoded(self):
+        register, execution, reviews, blobs = fixture()
+        # A baseline with fewer unallocated worklists is legitimate, not "incomplete".
+        register["component_worklists"] = register["component_worklists"][:-1]
+        register["interface_worklists"] = register["interface_worklists"][:-3]
+        report = assess(register, execution, reviews, blobs)
+        self.assertEqual(report["design_worklist_counts"], {"COMPONENT": 29, "INTERFACE": 25})
+        allocated = deepcopy(register)
+        allocated["component_worklists"] = [entry for entry in allocated["component_worklists"]
+                                            if entry["id"] != "CMP-001"]
+        with self.assertRaisesRegex(ValueError, "omit allocated identities"):
+            assess(allocated, execution, reviews, blobs)
+        duplicated = deepcopy(register)
+        duplicated["component_worklists"].append({"id": "CMP-001", "allocated_ids": []})
+        with self.assertRaisesRegex(ValueError, "duplicate design worklist identity"):
+            assess(duplicated, execution, reviews, blobs)

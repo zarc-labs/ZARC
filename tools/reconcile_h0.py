@@ -102,8 +102,9 @@ def build(root, execution=None):
     report = reconcile(read_rows(root / BASE / "requirements.csv", "ID"),
                        read_rows(root / BASE / "clauses.csv", "Clause_ID"),
                        notes, make_test_trace(make(root)), execution)
-    if report["h0_parents"] != 15 or report["related_clauses"] != 8:
-        raise ValueError("unexpected H0 scope")
+    # No hard-coded scope count: reconcile() already requires the review notes to cover
+    # exactly the H0 parents and related clauses in the controlled register, and the
+    # observed counts are reported instead of compared to a baseline that may change.
     if (subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
             != report["source_commit"] or subprocess.check_output(
                 ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, text=True)):
@@ -116,8 +117,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--execution", type=Path)
     args = parser.parse_args()
-    root = Path.cwd().resolve()
-    out = args.out.resolve()
+    root = Path(__file__).resolve().parents[1]
+    out = (root / args.out).resolve()
     if not out.is_relative_to(root / "build"):
         parser.error("output must be under build/")
     execution = json.loads(args.execution.read_text(encoding="utf-8")) if args.execution else None
@@ -126,7 +127,8 @@ def main():
     with out.open("x", encoding="utf-8") as target:
         json.dump(report, target, indent=2, sort_keys=True)
         target.write("\n")
-    print("H0 review inventory reconciled; acceptance NOT RUN")
+    print(f"H0 review inventory reconciled: {report['h0_parents']} H0 parents and "
+          f"{report['related_clauses']} related clauses from the controlled register; acceptance NOT RUN")
     return 0
 
 
