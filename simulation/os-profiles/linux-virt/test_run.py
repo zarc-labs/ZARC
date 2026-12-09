@@ -14,6 +14,12 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('virtio-blk-pci,drive=scratch', argv)
         self.assertIn('usb-storage,bus=xhci.0,drive=usb-scratch', argv)
         self.assertIn('virtio-gpu-pci', argv)
+        self.assertEqual(argv[argv.index('-accel')+1], 'tcg')
+        kvm=command(Path('/qemu'),Path('/Image'),Path('/initramfs'),Path('/scratch'),Path('/usb'),'kvm')
+        self.assertEqual(kvm[kvm.index('-accel')+1],'kvm')
+        self.assertEqual(kvm[kvm.index('-cpu')+1],'host')
+        with self.assertRaises(ValueError):
+            command(Path('/qemu'),Path('/Image'),Path('/initramfs'),Path('/scratch'),Path('/usb'),'auto')
 
     def test_oracle(self):
         disk = bytearray(initial_disk(0x5a))
