@@ -108,6 +108,22 @@ def inspect(root):
             "development_verdict": verdict, "acceptance": "NOT RUN"}
 
 
+def write_report(path, report):
+    """Publish the report once; re-running the same revision is not a new observation."""
+    payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if path.exists():
+        # Recorded evidence is never replaced. Repeating the identical check on the same
+        # revision returns normally so the documented command can be re-run; a different
+        # result at the same path is refused instead of silently overwriting history.
+        if path.read_text(encoding="utf-8") != payload:
+            raise ValueError(f"{path} already records a different syntax result")
+        return "ALREADY_RECORDED"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as handle:
+        handle.write(payload)
+    return "RECORDED"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("build/syntax-audit.json"))
@@ -116,13 +132,14 @@ def main():
     if not args.output.resolve().is_relative_to((root / "build").resolve()):
         parser.error("output must be under build/")
     report = inspect(root)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    try:
+        recorded = write_report(args.output, report)
+    except ValueError as exc:
+        parser.error(str(exc))
     skipped = report["statuses"].get("SKIP", 0)
     print(f'{report["development_verdict"]}: {report["checked"]} tracked syntax checks'
           + (f", {skipped} skipped for want of a usable parser" if skipped else "")
+          + ("; report already recorded" if recorded == "ALREADY_RECORDED" else "")
           + "; acceptance NOT RUN")
     return int(report["development_verdict"] != "PASS")
 

@@ -1,11 +1,12 @@
 """Regression tests for the pinned source syntax inventory."""
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from engineering.tooling.verification.verify_source_syntax import declared_shell, inspect
+from engineering.tooling.verification.verify_source_syntax import declared_shell, inspect, write_report
 
 
 class SourceSyntaxTests(unittest.TestCase):
@@ -75,6 +76,17 @@ class SourceSyntaxTests(unittest.TestCase):
         report = inspect(self.root)
         self.assertEqual(report["development_verdict"], "FAIL")
         self.assertIn("not a shell", report["files"][0]["error"])
+
+    def test_rerun_records_once_and_never_replaces_different_evidence(self):
+        # The documented command must be repeatable in a working tree, but a repeat
+        # must not overwrite a report that records a different observation.
+        path = self.root / "build" / "syntax-audit.json"
+        report = {"schema": "zarc.source-syntax/2", "source_commit": "a", "checked": 0}
+        self.assertEqual(write_report(path, report), "RECORDED")
+        self.assertEqual(write_report(path, dict(report)), "ALREADY_RECORDED")
+        with self.assertRaisesRegex(ValueError, "already records a different syntax result"):
+            write_report(path, {**report, "source_commit": "b"})
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["source_commit"], "a")
 
     def test_unchecked_extensions_are_disclosed(self):
         self.commit({"valid.py": "value = 1\n", "notes.txt": "prose", "service.c": "int main(void);\n"})
