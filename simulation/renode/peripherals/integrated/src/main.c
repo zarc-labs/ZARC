@@ -27,20 +27,28 @@ int main(void)
     printk("ZARC-TWIN READY\n");
     int previous=-1;
     unsigned int seq=0;
+    uint16_t previous_adc=0;
     k_msleep(200);
     for (;;) {
         int input=gpio_pin_get_dt(&button);
         if (input<0) { printk("ZARC-TWIN FAIL gpio\n"); return 1; }
+        if (adc_read(adc,&sample)) { printk("ZARC-TWIN FAIL adc\n"); return 1; }
+        const unsigned int tick=k_uptime_get_32();
         if (input!=previous) {
             unsigned int duty=input?50:0;
-            if (adc_read(adc,&sample) || gpio_pin_set_dt(&led,input) ||
+            if (gpio_pin_set_dt(&led,input) ||
                 pwm_set_dt(&output,PWM_MSEC(20),input?PWM_MSEC(10):0)) {
                 printk("ZARC-TWIN FAIL io\n"); return 1;
             }
             printk("ZARC-TWIN %u %u %d %d %u %u\n",
-                   seq++,k_uptime_get_32(),input,input,value,duty);
+                   seq++,tick,input,input,value,duty);
             previous=input;
+        } else if (value!=previous_adc) {
+            /* Independent analog observation; do not imply a new output
+             * command or alter the existing digital-transition sequence. */
+            printk("ZARC-TWIN-ADC %u %u\n",tick,(unsigned)value);
         }
+        previous_adc=value;
         k_msleep(10);
     }
 }
