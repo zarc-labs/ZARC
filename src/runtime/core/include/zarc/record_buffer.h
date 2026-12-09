@@ -12,9 +12,18 @@
 #define ZARC_RECORD_CLASSES 4u
 #define ZARC_RECORD_SLOTS 8u
 #define ZARC_RECORD_BYTES 32u
-enum zarc_record_class { ZARC_RECORD_FAULT, ZARC_RECORD_TRACE, ZARC_RECORD_LOG, ZARC_RECORD_TELEMETRY };
-enum zarc_record_status { ZARC_RECORD_OK, ZARC_RECORD_FULL, ZARC_RECORD_SAMPLED,
-    ZARC_RECORD_EMPTY, ZARC_RECORD_INVALID, ZARC_RECORD_EXHAUSTED };
+/* Explicit codes: the class value is wire-visible in the diagnostic journal
+ * kind byte and must stay aligned with zarc/native_records.h. */
+enum zarc_record_class { ZARC_RECORD_FAULT = 0, ZARC_RECORD_LOG = 1,
+    ZARC_RECORD_TELEMETRY = 2, ZARC_RECORD_TRACE = 3 };
+enum zarc_record_status { ZARC_RECORD_OK = 0, ZARC_RECORD_FULL = 1, ZARC_RECORD_SAMPLED = 2,
+    ZARC_RECORD_EMPTY = 3, ZARC_RECORD_INVALID = 4, ZARC_RECORD_EXHAUSTED = 5 };
+_Static_assert(ZARC_RECORD_FAULT == 0 && ZARC_RECORD_LOG == 1 &&
+    ZARC_RECORD_TELEMETRY == 2 && ZARC_RECORD_TRACE == 3,
+    "record class codes are wire-visible and must not shift");
+_Static_assert(ZARC_RECORD_OK == 0 && ZARC_RECORD_FULL == 1 && ZARC_RECORD_SAMPLED == 2 &&
+    ZARC_RECORD_EMPTY == 3 && ZARC_RECORD_INVALID == 4 && ZARC_RECORD_EXHAUSTED == 5,
+    "record status codes are caller-visible and must not shift");
 struct zarc_record_policy { uint8_t capacity; uint32_t sample_ticks, retention_ticks; };
 struct zarc_record_item { uint64_t tick, sequence; uint8_t size; uint8_t data[ZARC_RECORD_BYTES]; };
 struct zarc_record_lane {

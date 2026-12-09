@@ -19,7 +19,7 @@ class RecordBufferTests(unittest.TestCase):
 #include <assert.h>
 int main(void) {
     struct zarc_record_buffer b;
-    const struct zarc_record_policy p[4]={{2,1,100},{2,2,10},{2,1,10},{2,1,10}};
+    const struct zarc_record_policy p[4]={{2,1,100},{2,1,10},{2,1,10},{2,2,10}}; /* by class code */
     uint8_t d=42;
     assert(zarc_record_init(&b,p));
     for(uint64_t t=1;t<=6;t++) {
