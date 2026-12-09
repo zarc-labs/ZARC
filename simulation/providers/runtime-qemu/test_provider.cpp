@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "provider.hpp"
+#include <cstdio>
 #include "../../../src/runtime/core/tests/test_check.h"
 using namespace zarc;
 static void run(const std::vector<std::string>& command) {
