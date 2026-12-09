@@ -30,7 +30,7 @@ No input is changed.
 The test module tests exact capacity, deterministic output, missing inventory,
 sampling gaps, over-budget observations, invalid samples and digest mismatch.
 Run from a full checkout with the documented PYTHONPATH:
-    
+
     python -m unittest tests.simulation.test_runtime_memory -v
 
 ## Remaining RT-012 obligations

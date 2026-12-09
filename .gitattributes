@@ -1,8 +1,19 @@
-docs/requirements/5.0.0/*.csv text eol=lf
-docs/requirements/5.0.0/*.json text eol=lf
-docs/requirements/5.0.0/*.md text eol=lf
-docs/requirements/5.0.0/*.docx binary
-docs/requirements/5.0.0/*.pdf binary
+# Normalise tracked text to LF in the repository and in every checkout, so a
+# Windows-authored file cannot carry CRLF into a gate that reads bytes as committed.
+* text=auto eol=lf
+
+# Formats that must never be line-ending converted.
+*.docx binary
+*.pdf binary
+*.glb binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.woff binary
+*.woff2 binary
 
 # Byte-pinned local engineering fixtures must remain identical on every host.
 tests/fixtures/local-engineering/** -text
