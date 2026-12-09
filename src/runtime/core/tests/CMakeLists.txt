@@ -96,3 +96,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# Typed sensor samples: units, calibration identity, timestamp, quality and
+# the canonical CRC-checked record (ZARC-ADOPT-002).
+add_executable(test_sensor_sample test_sensor_sample.c
+  "${ZARC_NATIVE_BASE}/src/sensor_sample.c")
+target_include_directories(test_sensor_sample PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_sensor_sample PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_sensor_sample PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME sensor_sample COMMAND test_sensor_sample)
+set_tests_properties(sensor_sample PROPERTIES TIMEOUT 15)
