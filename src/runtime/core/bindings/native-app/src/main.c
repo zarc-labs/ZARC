@@ -240,17 +240,22 @@ K_MSGQ_DEFINE(replica_events,sizeof(struct replica_sample),2,_Alignof(struct rep
 K_THREAD_STACK_DEFINE(replica_stack_a,1024);
 K_THREAD_STACK_DEFINE(replica_stack_b,1024);
 static struct k_thread replica_thread_a,replica_thread_b;
+static atomic_t replica_submit_failed;
 static void replica_worker(void *arg,void *unused1,void *unused2)
 {
     (void)unused1; (void)unused2;
     const uint8_t slot=*(const uint8_t *)arg;
     volatile uint32_t input=42;
     const struct replica_sample sample={slot,input*256u};
-    (void)k_msgq_put(&replica_events,&sample,K_NO_WAIT);
+    if (k_msgq_put(&replica_events,&sample,K_NO_WAIT)!=0) {
+        atomic_set(&replica_submit_failed,1);
+        printk("ZARC-NATIVE-APP replica handoff FAIL slot=%u\n",(unsigned)slot);
+    }
 }
 static int native_replica_and_path(void)
 {
     static uint8_t ids[]={0,1};
+    atomic_clear(&replica_submit_failed);
     struct zarc_replica_pair pair={0};
     struct zarc_redundant_receiver receiver={0};
     uint32_t result=0;
@@ -269,6 +274,7 @@ static int native_replica_and_path(void)
     }
     CHECK(k_thread_join(&replica_thread_a,K_SECONDS(1))==0);
     CHECK(k_thread_join(&replica_thread_b,K_SECONDS(1))==0);
+    CHECK(!atomic_get(&replica_submit_failed));
     const uint32_t now=k_uptime_get_32();
     CHECK(zarc_replica_finish(&pair,now,&result)==ZARC_OK && result==10752u);
     CHECK(zarc_redundant_open(&receiver,1,1000,true)==ZARC_OK);

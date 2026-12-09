@@ -30,6 +30,9 @@ static void test_timed_link() {
     ZARC_TEST_CHECK(s.connect({1,0,2},109)==R::conflict);
     ZARC_TEST_CHECK(s.connect({1,0,2},110)==R::ok && s.epoch()!=e); // reconnect exactly at timeout
     ZARC_TEST_CHECK(s.metrics().disconnected_pending==1);
+    ZARC_TEST_CHECK(s.metrics().disconnected_retained==1);
+    ZARC_TEST_CHECK(s.epoch_metrics().disconnected_retained==0);
+    ZARC_TEST_CHECK(!s.metrics().counter_saturated);
     ZARC_TEST_CHECK(s.epoch_metrics().disconnected_pending==0 && s.epoch_metrics().pending_high_water==0);
     ZARC_TEST_CHECK(s.metrics().pending_full==1 && s.metrics().buffered_full==1);
     ZARC_TEST_CHECK(s.heartbeat(e,999)==R::unavailable); // stale epoch cannot expire the new link

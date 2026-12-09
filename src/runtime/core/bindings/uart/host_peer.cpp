@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <chrono>
 #include <poll.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 namespace {
@@ -37,6 +38,11 @@ bool transfer(int fd,std::uint8_t* bytes,std::size_t n,bool writing,Clock::time_
 }
 int main() {
     if(!isatty(STDIN_FILENO)||!isatty(STDOUT_FILENO)) return 1;
+    // Isolated fixture descriptors are owned for this process lifetime.
+    for (int fd : {STDIN_FILENO,STDOUT_FILENO}) {
+        const int flags=fcntl(fd,F_GETFL);
+        if (flags<0 || fcntl(fd,F_SETFL,flags|O_NONBLOCK)<0) return 1;
+    }
     Fixture f;
     zarc::RequestLink link({1,4,1,2000,10000},{1,0,0},&f,clock_ms,policy,handle);
     const zarc::RequestLink::Peer peer{1,11}; // trusted local synthetic allocation

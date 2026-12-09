@@ -34,7 +34,7 @@ struct Provider {
 struct Limits {
     std::size_t providers, messages; std::uint64_t resources;
     bool require_seals{false};
-    std::uint64_t callback_budget_ns{0}; // zero disables elapsed-time refusal
+    std::uint64_t callback_budget_ns{0}; // shared default for all callback kinds; zero disables elapsed-time refusal
 };
 struct Policy {
     std::uint32_t required{cap_all};
@@ -45,6 +45,9 @@ struct ProviderInfo {
     std::uint64_t resources{};
     std::size_t queue_limit{};
     bool available{};
+    std::uint64_t callback_budget_ns{};
+    std::array<std::uint32_t,16> dependencies{};
+    std::size_t dependency_count{};
 };
 struct Health {
     State state{State::stopped};
@@ -270,12 +273,12 @@ public:
         const auto* s=find(id);
         if (!s) return reject(Result::unavailable);
         info={s->id,s->capabilities,1,s->resources,s->max_pending,
-              health_.state==State::ready && !health_.busy}; return Result::ok;
+              health_.state==State::ready && !health_.busy,s->callback_budget_ns,s->dependencies,s->dependency_count}; return Result::ok;
     }
     Result queue_health(std::uint32_t id,ProviderQueueHealth& out) {
         std::lock_guard<std::mutex> lock(mutex_);
         const auto* s=find(id);
-        if (!s) return Result::unavailable;
+        if (!s) return reject(Result::unavailable);
         out={health_.epoch,s->epoch_refused_full,s->stats.pending,s->epoch_queue_high_water,s->max_pending};
         return Result::ok;
     }
@@ -285,11 +288,13 @@ public:
         if (!s) return reject(Result::unavailable);
         out=s->stats; return Result::ok;
     }
+    // Latest completed callback only. Archive it externally before later calls.
     bool last_callback(CallbackSample& out) const {
         std::lock_guard<std::mutex> lock(mutex_);
         if (last_callback_.kind==CallbackKind::none) return false;
         out=last_callback_; return true;
     }
+    // Only the preceding epoch is retained; archive before the next rollover.
     QueueMetrics queue_metrics() const {
         std::lock_guard<std::mutex> lock(mutex_);
         auto snapshot=queue_metrics_;

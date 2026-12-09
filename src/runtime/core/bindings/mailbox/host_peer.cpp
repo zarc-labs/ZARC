@@ -7,6 +7,7 @@
 #include <climits>
 #include <cstring>
 #include <poll.h>
+#include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -91,6 +92,11 @@ int main(int argc,char** argv) {
     struct stat s{},a{},b{};
     if(fstat(fd,&s)||!S_ISREG(s.st_mode)||s.st_size!=static_cast<off_t>(region_size)||
        fstat(request,&a)||!S_ISFIFO(a.st_mode)||fstat(reply,&b)||!S_ISFIFO(b.st_mode)) return 2;
+    // Parent provides private fixture pipes; bound I/O independently of poll.
+    for (int pipe_fd : {request,reply}) {
+        const int flags=fcntl(pipe_fd,F_GETFL);
+        if (flags<0 || fcntl(pipe_fd,F_SETFL,flags|O_NONBLOCK)<0) return 2;
+    }
     void* raw=mmap(nullptr,region_size,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);
     if(raw==MAP_FAILED) return 2;
     const int result=run(static_cast<std::uint8_t*>(raw),request,reply,input[3],input[4]);

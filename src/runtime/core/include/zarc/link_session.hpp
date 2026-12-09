@@ -27,7 +27,8 @@ public:
     struct Metrics {
         std::size_t pending{}, retained{}, buffered{}, pending_high_water{}, retained_high_water{}, buffered_high_water{};
         std::uint64_t saturated{}, expired{}, cancelled{}, disconnected_pending{}, evicted{}, expired_retained{}, lost_events{}, discarded_events{};
-        std::uint64_t pending_full{}, buffered_full{}, clock_regressions{};
+        std::uint64_t pending_full{}, buffered_full{}, clock_regressions{}, disconnected_retained{};
+        bool counter_saturated{};
     };
     static constexpr std::size_t capacity=32;
 private:
@@ -43,15 +44,17 @@ private:
     std::array<Retained,capacity> outcomes_{};
     std::size_t events_n_=0, requests_n_=0, outcomes_n_=0;
     Metrics metrics_{}, epoch_metrics_{};
-    static void count(std::uint64_t& n,std::size_t amount=1) noexcept {
+    static void count(Metrics& m,std::uint64_t Metrics::*field,std::size_t amount) noexcept {
         const auto max=std::numeric_limits<std::uint64_t>::max();
-        n=amount>max-n?max:n+amount;
+        auto& n=m.*field;
+        if (amount>max-n) { n=max; m.counter_saturated=true; }
+        else n+=amount;
     }
     static void high(std::size_t& peak,std::size_t current) noexcept {
         if (current>peak) peak=current;
     }
     void count_both(std::uint64_t Metrics::*field,std::size_t amount=1) noexcept {
-        count(metrics_.*field,amount); count(epoch_metrics_.*field,amount);
+        count(metrics_,field,amount); count(epoch_metrics_,field,amount);
     }
     void high_both(std::size_t Metrics::*field,std::size_t current) noexcept {
         high(metrics_.*field,current); high(epoch_metrics_.*field,current);
@@ -74,6 +77,7 @@ private:
     }
     void disconnect() noexcept {
         count_both(&Metrics::disconnected_pending,requests_n_);
+        count_both(&Metrics::disconnected_retained,outcomes_n_);
         up_=false; invalidate(); requests_n_=outcomes_n_=0;
         last_id_=floor_=conflict_generation_=0; minor_=0; current_={};
     }

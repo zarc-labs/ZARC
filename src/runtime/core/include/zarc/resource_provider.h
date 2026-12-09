@@ -21,6 +21,7 @@ struct zarc_resource_bank {
     struct zarc_resource_provider providers[ZARC_MAX_RESOURCES];
     uint16_t selected,acquired,unavailable;
     bool configured,running,busy;
+    bool acquisition_failed,rollback_failed;
 };
 
 static inline uint16_t zarc_resource_bit(uint8_t resource)
@@ -31,7 +32,9 @@ static inline uint16_t zarc_resource_bit(uint8_t resource)
 /* Zero initialize before first configuration. Exact logical resource mask;
  * duplicate resource or declared physical identity is rejected. Once
  * configured, substitution must preserve the logical semantics and range.
- * It is only allowed after every previous acquisition has been released. */
+ * It is only allowed after every previous acquisition has been released.
+ * A different logical allocation requires a fresh bank after every old
+ * reference is removed and the stopped bank's evidence is retained. */
 static inline enum zarc_result zarc_resource_bank_configure(struct zarc_resource_bank *bank,
     uint16_t selected,const struct zarc_resource_provider *providers,size_t count)
 {
@@ -95,6 +98,7 @@ static inline enum zarc_result zarc_resource_bank_start(struct zarc_resource_ban
     if (bank->busy || bank->running || bank->acquired) return ZARC_CONFLICT;
     bank->busy=true;
     bank->unavailable=0;
+    bank->acquisition_failed=false; bank->rollback_failed=false;
     for (uint8_t id=0;id<ZARC_MAX_RESOURCES;++id) {
         const uint16_t bit=zarc_resource_bit(id);
         if (!(bank->selected&bit)) continue;
@@ -102,7 +106,8 @@ static inline enum zarc_result zarc_resource_bank_start(struct zarc_resource_ban
         bank->acquired|=bit; /* The attempt may acquire resources before failing. */
         if (p->acquire(p->context)!=0) {
             bank->busy=false;
-            (void)zarc_resource_bank_stop(bank);
+            bank->acquisition_failed=true;
+            bank->rollback_failed=zarc_resource_bank_stop(bank)!=ZARC_OK;
             return ZARC_UNAVAILABLE;
         }
     }

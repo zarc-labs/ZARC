@@ -7,6 +7,7 @@
 #include <zephyr/sys/printk.h>
 #include "session_protocol.h"
 #include <string.h>
+#include <errno.h>
 
 #define VHL_SESSION_TIMEOUT_MS 5000u
 
@@ -28,9 +29,15 @@ int vhl_console_session(void)
                    (unsigned int)service.sequence);
         }
         unsigned char byte;
-        if (uart_poll_in(uart, &byte) != 0) {
+        const int poll_result=uart_poll_in(uart,&byte);
+        if (poll_result==-1 || poll_result==-EBUSY) {
             k_sleep(K_MSEC(2));
             continue;
+        }
+        if (poll_result!=0) {
+            service.armed=false;
+            printk("ZARC-VHL UART FAIL role=%s status=%d\n",VHL_ROLE_NAME,poll_result);
+            return 1;
         }
         /* Accept LF or CRLF framing, not embedded carriage returns. */
         if (byte == '\r') {

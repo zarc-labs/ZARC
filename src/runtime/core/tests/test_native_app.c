@@ -33,6 +33,7 @@ struct checked_fixture {
     struct zarc_native_app rt;
     struct zarc_native_transition_report report;
     uint32_t clock, writes[4];
+    unsigned inter_clock_reads;
     unsigned log[64], used;
     bool broker_probe;
 };
@@ -152,18 +153,17 @@ static void test_checked_startup_window(void) {
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
 /* Two individually monotonic callbacks can still straddle a clock regression. */
-static unsigned inter_clock_reads;
 static uint32_t inter_transition_clock(void *p) {
     struct checked_fixture *f=p;
-    ++inter_clock_reads;
-    return inter_clock_reads==3 ? f->clock-1 : f->clock;
+    ++f->inter_clock_reads;
+    return f->inter_clock_reads==3 ? f->clock-1 : f->clock;
 }
 static void test_inter_transition_clock(void) {
     struct checked_fixture f; struct checked_service s[4];
     const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
     const struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
     checked_init(&f,s);
-    inter_clock_reads=0; f.rt.clock_ms=inter_transition_clock;
+    f.inter_clock_reads=0; f.rt.clock_ms=inter_transition_clock;
     ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(f.report.count>=2 && f.report.records[1].result==ZARC_INVALID &&
         !f.report.records[1].timing_valid && f.rt.faulted && !f.rt.running);
