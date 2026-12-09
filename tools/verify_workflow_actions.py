@@ -1,40 +1,19 @@
-"""Require immutable references for external GitHub Actions dependencies."""
 # SPDX-License-Identifier: MIT
+"""Compatibility entry point; implementation lives in engineering.tooling.verification.verify_workflow_actions."""
 from pathlib import Path
-import re
+import sys
 
-WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
-USES = re.compile(r"^\s*(?:-\s+)?uses\s*:\s*(?P<value>[^#]+)")
-COMMIT = re.compile(r"[0-9a-f]{40}")
-DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-
-
-def mutable_references(source):
-    for number, line in enumerate(source.splitlines(), 1):
-        match = USES.match(line)
-        if match is None:
-            continue
-        reference = match["value"].strip().strip("\"'")
-        if reference.startswith("./"):
-            continue
-        pattern = DIGEST if reference.startswith("docker://") else COMMIT
-        if "@" not in reference or not pattern.fullmatch(reference.rsplit("@", 1)[1]):
-            yield number, reference
-
-
-def main():
-    errors = []
-    for path in sorted(WORKFLOWS.iterdir()):
-        if path.suffix not in {".yml", ".yaml"}:
-            continue
-        errors.extend(f"{path.name}:{line}: mutable action reference {reference}"
-                      for line, reference in mutable_references(path.read_text(encoding="utf-8")))
-    for message in errors:
-        print(message)
-    if not errors:
-        print("PASS: external action references use immutable commit or image digests")
-    return int(bool(errors))
-
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from runpy import run_module
+    run_module("engineering.tooling.verification.verify_workflow_actions", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.verification.verify_workflow_actions")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation

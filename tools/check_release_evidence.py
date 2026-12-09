@@ -1,99 +1,19 @@
-"""Check release-candidate evidence bytes; never authorize a release."""
 # SPDX-License-Identifier: MIT
-import argparse
-import hashlib
-import json
-from pathlib import Path, PurePosixPath
-import re
+"""Compatibility entry point; implementation lives in engineering.tooling.verification.check_release_evidence."""
+from pathlib import Path
+import sys
 
-ROLES = (
-    "scope", "requirements_approval", "architecture_approval", "risk_dispositions",
-    "build_provenance", "native_configuration", "artifact_inventory", "dependency_inventory",
-    "notice", "support_policy", "verification", "acceptance", "deployment_recovery",
-    "safety_security", "profile_declaration", "release_decision",
-)
-MAX_BYTES = 128 * 1024 * 1024
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        require(key not in result, "duplicate JSON key")
-        result[key] = value
-    return result
-
-
-def artifact_digest(root, name):
-    require(isinstance(name, str) and name and len(name) <= 512, "invalid path")
-    path = PurePosixPath(name)
-    require(not path.is_absolute() and path.as_posix() == name and
-            not any(part in ("..", ".") for part in path.parts) and
-            not any(c in name for c in ("\\", ":", "\x00")), "invalid path")
-    target = root
-    for part in path.parts:
-        target = target / part
-        require(not target.is_symlink(), "symbolic link refused")
-    require(target.is_file(), "artifact absent or not a regular file")
-    require(target.stat().st_size <= MAX_BYTES, "artifact exceeds size limit")
-    digest = hashlib.sha256()
-    count = 0
-    with target.open("rb") as stream:
-        while chunk := stream.read(1024 * 1024):
-            count += len(chunk)
-            require(count <= MAX_BYTES, "artifact exceeds size limit")
-            digest.update(chunk)
-    return digest.hexdigest(), count
-
-
-def inspect_evidence(root, manifest, revision):
-    require(isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision),
-            "expected full Git revision")
-    require(isinstance(manifest, dict) and set(manifest) == {"schema", "revision", "artifacts"}
-            and type(manifest["schema"]) is int and manifest["schema"] == 1,
-            "invalid manifest schema")
-    require(manifest["revision"] == revision, "revision mismatch")
-    entries = manifest["artifacts"]
-    require(isinstance(entries, dict) and set(entries) <= set(ROLES), "unknown evidence role")
-    root = Path(root).resolve(strict=True)
-    require(root.is_dir(), "evidence root must be a directory")
-    rows = []
-    for role in ROLES:
-        if role not in entries:
-            rows.append(dict(role=role, state="MISSING"))
-            continue
-        entry = entries[role]
-        require(isinstance(entry, dict) and set(entry) == {"path", "sha256"}, "invalid entry")
-        require(isinstance(entry["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]),
-                "invalid artifact digest")
-        try:
-            digest, size = artifact_digest(root, entry["path"])
-            state = "MATCH" if digest == entry["sha256"] and size else "MISMATCH"
-            rows.append(dict(role=role, path=entry["path"], state=state, actual_sha256=digest, bytes=size))
-        except (OSError, ValueError) as error:
-            rows.append(dict(role=role, path=entry["path"], state="UNAVAILABLE", reason=str(error)))
-    return dict(revision=revision, inventory="MATCH" if all(row["state"] == "MATCH" for row in rows)
-                else "HOLD", release="HOLD", authority_verified=False, acceptance_verified=False,
-                limitations=["Manifest revision is caller-supplied; provenance is not authenticated.",
-                             "Artifact contents, completeness, approvals and independent acceptance require review."],
-                artifacts=rows)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--revision", required=True)
-    args = parser.parse_args()
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    result = inspect_evidence(args.root, manifest, args.revision)
-    print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if result["inventory"] == "MATCH" else 1
-
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from runpy import run_module
+    run_module("engineering.tooling.verification.check_release_evidence", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.verification.check_release_evidence")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation

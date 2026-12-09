@@ -10,7 +10,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "tools/gen_allocation_rules.py"
+SCRIPT_PATH = Path("src/engineering/tooling/requirements/gen_allocation_rules.py")
+SCRIPT = ROOT / SCRIPT_PATH
 
 
 class AllocationCandidateGeneratorTests(unittest.TestCase):
@@ -18,8 +19,8 @@ class AllocationCandidateGeneratorTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.script = self.root / "tools/gen_allocation_rules.py"
-        self.script.parent.mkdir()
+        self.script = self.root / SCRIPT_PATH
+        self.script.parent.mkdir(parents=True)
         shutil.copyfile(SCRIPT, self.script)
         self.controlled = self.root / "docs/architecture/5.0.0/traceability/allocation-rules.csv"
         self.controlled.parent.mkdir(parents=True)

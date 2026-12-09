@@ -1,46 +1,19 @@
-"""Require successful execution of exactly the selected virtual lab suites."""
 # SPDX-License-Identifier: MIT
-import argparse
+"""Compatibility entry point; implementation lives in engineering.tooling.verification.virtual_lab_campaign_verdict."""
+from pathlib import Path
+import sys
 
-SUITES = ("smoke", "vehicle", "peripherals", "ecosystem", "synchronized")
-CAMPAIGNS = {
-    "smoke": ("smoke",),
-    "vehicle": ("vehicle",),
-    "peripherals": ("peripherals",),
-    "ecosystem": ("ecosystem", "synchronized"),
-    "full": SUITES,
-}
-
-
-def require_success(campaign, results):
-    """Refuse invalid selections, incomplete results and unexpected execution."""
-    if campaign not in CAMPAIGNS:
-        raise ValueError("unsupported virtual lab campaign")
-    if set(results) != set(SUITES):
-        raise ValueError("incomplete or unexpected suite inventory")
-    selected = CAMPAIGNS[campaign]
-    mismatches = []
-    for suite in SUITES:
-        expected = "success" if suite in selected else "skipped"
-        if results[suite] != expected:
-            mismatches.append(f"{suite}: expected {expected}, got {results[suite]}")
-    if mismatches:
-        raise ValueError("; ".join(mismatches))
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("campaign", choices=tuple(CAMPAIGNS))
-    for suite in SUITES:
-        parser.add_argument(suite)
-    args = parser.parse_args()
-    try:
-        require_success(args.campaign, {suite: getattr(args, suite) for suite in SUITES})
-    except ValueError as exc:
-        parser.error(str(exc))
-    print("Selected SIL development suites passed; acceptance remains NOT RUN.")
-    return 0
-
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from runpy import run_module
+    run_module("engineering.tooling.verification.virtual_lab_campaign_verdict", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.verification.virtual_lab_campaign_verdict")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation

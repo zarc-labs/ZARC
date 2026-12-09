@@ -1,76 +1,19 @@
-"""Validate candidate need reviews without granting stakeholder acceptance."""
 # SPDX-License-Identifier: MIT
-import argparse
-import hashlib
-import json
+"""Compatibility entry point; implementation lives in engineering.tooling.requirements.check_need_review."""
 from pathlib import Path
+import sys
 
-STATUSES = {"ADDRESSED_IN_REQUIREMENTS", "PARTIAL", "GAP"}
-FIELDS = {"need_id", "need", "linked_requirement_ids", "status", "rationale", "remaining_evidence"}
-
-
-def reconcile(validation, review, source_blobs):
-    if not isinstance(review, dict) or set(review) != {"schema_version", "source_blobs", "reviews"}:
-        raise ValueError("invalid review envelope")
-    if type(review["schema_version"]) is not int or review["schema_version"] != 1:
-        raise ValueError("unsupported review schema")
-    if review["source_blobs"] != source_blobs:
-        raise ValueError("stale controlled source blobs")
-    if not isinstance(review["reviews"], list):
-        raise ValueError("reviews must be a list")
-    expected = {row["need_id"]: row for row in validation}
-    if len(expected) != len(validation):
-        raise ValueError("duplicate validation need")
-    reviewed = {}
-    for row in review["reviews"]:
-        if not isinstance(row, dict) or set(row) != FIELDS:
-            raise ValueError("invalid review fields")
-        nid = row["need_id"]
-        if not isinstance(nid, str) or nid not in expected or nid in reviewed:
-            raise ValueError("unknown or duplicate reviewed need")
-        source = expected[nid]
-        links = source["linked_requirement_ids"].split(";") if source["linked_requirement_ids"] else []
-        if row["need"] != source["need"] or row["linked_requirement_ids"] != links:
-            raise ValueError(f"{nid}: stale controlled need or links")
-        if not isinstance(row["status"], str) or row["status"] not in STATUSES:
-            raise ValueError(f"{nid}: invalid candidate status")
-        if not links and row["status"] != "GAP":
-            raise ValueError(f"{nid}: unlinked need cannot be addressed")
-        for field in ("rationale", "remaining_evidence"):
-            if not isinstance(row[field], str) or not row[field].strip():
-                raise ValueError(f"{nid}: missing {field}")
-        reviewed[nid] = row
-    return {
-        "source_blobs": source_blobs,
-        "needs": len(expected),
-        "reviewed": len(reviewed),
-        "unassessed_need_ids": [nid for nid in expected if nid not in reviewed],
-        "reviews": [reviewed[nid] for nid in expected if nid in reviewed],
-        "stakeholder_confirmation": "NOT RECORDED",
-        "validation": "NOT RUN",
-    }
-
-
-def git_blob(path):
-    data = path.read_bytes()
-    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
-
-
-def main():
-    from generate_validation_plan import REQ, ROOT, build
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("review", type=Path)
-    args = parser.parse_args()
-    paths = ("needs.csv", "requirements.csv")
-    pins = {name: git_blob(ROOT / REQ / name) for name in paths}
-    validation, _ = build(ROOT)
-    if pins != {name: git_blob(ROOT / REQ / name) for name in paths}:
-        raise ValueError("controlled inputs changed during review")
-    report = reconcile(validation, json.loads(args.review.read_text(encoding="utf-8")), pins)
-    print(json.dumps(report, indent=2))
-    return 0
-
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from runpy import run_module
+    run_module("engineering.tooling.requirements.check_need_review", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.requirements.check_need_review")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation

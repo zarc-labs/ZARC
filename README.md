@@ -24,14 +24,14 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 Use a full Git checkout with the published tags, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The Python software version (0.1.0) is independent of the requirements revision (5.0.0). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
-python docs/verify_requirements_5.py
-python tools/gen_architecture_traceability.py --check
-python tools/verify_architecture.py
-python tools/check_terminology.py --enforce
-python tools/verify_publications.py
+python -m engineering requirements verify
+python -m engineering architecture trace --check
+python -m engineering architecture verify
+python -m engineering publication check-terminology --enforce
+python -m engineering publication verify-publications
 python -m unittest discover -s tests -t . -v
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site
+python -m engineering publication build --output build/requirements-site
+python -m engineering publication verify build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 ```
 
@@ -54,4 +54,4 @@ Standalone manual campaign launchers and report-generation scripts not required 
 | Developers | [Getting started](docs/guides/getting-started.md) |
 | Quality and verification reviewers | [Source quality verification](docs/design/source-quality-verification.md) |
 
-See [governance](GOVERNANCE.md), [support](SUPPORT.md), [community standards](CODE_OF_CONDUCT.md), [change history](CHANGELOG.md), and [security reporting](SECURITY.md). The source package lives under `src/engineering/`, `src/runtime/` and `src/website/`; verification fixtures live under `simulation/` and `tests/`. Pipeline compatibility entry points remain under `tools/`.
+See [governance](GOVERNANCE.md), [support](SUPPORT.md), [community standards](CODE_OF_CONDUCT.md), [change history](CHANGELOG.md), and [security reporting](SECURITY.md). The source package lives under `src/engineering/`, `src/runtime/` and `src/website/`; verification fixtures live under `simulation/` and `tests/`. The canonical engineering tooling is grouped under `src/engineering/tooling/`, with existing pipeline implementations under `src/engineering/pipeline/`. Legacy compatibility entry points remain under `tools/` during migration. Run `python -m engineering --help` or `python -m engineering list`; see [Python tooling layout](docs/guides/python-tooling.md).

@@ -1,97 +1,19 @@
-"""Measure repeated runs of the existing host execution benchmark."""
 # SPDX-License-Identifier: MIT
-import argparse
-import hashlib
-import json
+"""Compatibility entry point; implementation lives in engineering.tooling.evidence.execution_benchmark_report."""
 from pathlib import Path
-import platform
-import re
-import statistics
-import subprocess
+import sys
 
-FIELDS = {"object_bytes", "grants", "queue_high_water", "elapsed_ns", "ns_per_submit_grant"}
-
-
-def parse_output(raw):
-    if len(raw) > 1024 or len(raw.splitlines()) != 1:
-        raise ValueError("unexpected benchmark output")
-    values = {}
-    for token in raw.split():
-        key, separator, value = token.partition("=")
-        if not separator or key not in FIELDS or key in values:
-            raise ValueError("unexpected benchmark field")
-        if key == "ns_per_submit_grant":
-            if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", value):
-                raise ValueError("invalid reported rate")
-            values[key] = float(value)
-        else:
-            if not re.fullmatch(r"[0-9]{1,19}", value):
-                raise ValueError("invalid counter")
-            values[key] = int(value)
-    if set(values) != FIELDS:
-        raise ValueError("incomplete benchmark output")
-    if (values["grants"] != 100000 or values["object_bytes"] <= 0
-            or values["queue_high_water"] != 1 or values["elapsed_ns"] <= 0):
-        raise ValueError("unexpected benchmark workload")
-    exact = values["elapsed_ns"] / values["grants"]
-    if abs(values["ns_per_submit_grant"] - exact) > max(0.00001, exact * 0.00001):
-        raise ValueError("inconsistent reported rate")
-    values["ns_per_submit_grant"] = exact
-    return values
-
-
-def digest(path):
-    h = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
-def measure(executable, revision, config, repeats=5, timeout=30):
-    if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{64}", config):
-        raise ValueError("exact declared source and configuration identity required")
-    if type(repeats) is not int or not 2 <= repeats <= 20 or not 1 <= timeout <= 120:
-        raise ValueError("invalid repetition or timeout limit")
-    executable = Path(executable).resolve(strict=True)
-    if not executable.is_file():
-        raise ValueError("benchmark executable must be a regular file")
-    sha = digest(executable)
-    samples = []
-    for _ in range(repeats):
-        run = subprocess.run([str(executable)], capture_output=True, timeout=timeout, check=True)
-        if run.stderr:
-            raise ValueError("unexpected benchmark stderr")
-        samples.append(parse_output(run.stdout.decode("ascii")))
-        if digest(executable) != sha:
-            raise ValueError("benchmark binary changed during measurement")
-    if len({s["object_bytes"] for s in samples}) != 1:
-        raise ValueError("object size changed across samples")
-    rates = [s["ns_per_submit_grant"] for s in samples]
-    return {"schema": "zarc.execution-benchmark/1", "source_commit": revision,
-            "configuration_sha256": config, "binary_sha256": sha,
-            "host": {"system": platform.system(), "machine": platform.machine(), "release": platform.release()},
-            "samples": samples, "ns_per_submit_grant": {"min": min(rates), "median": statistics.median(rates),
-                "max": max(rates), "sample_stdev": statistics.stdev(rates)},
-            "scope": "trusted host executable; source/configuration caller-declared; no WCET or firmware RAM claim",
-            "budget_verdict": "NOT ASSESSED", "acceptance": "NOT RUN"}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("executable")
-    parser.add_argument("--source-commit", required=True)
-    parser.add_argument("--configuration-sha256", required=True)
-    parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--timeout", type=int, default=30)
-    args = parser.parse_args()
-    try:
-        report = measure(args.executable, args.source_commit, args.configuration_sha256, args.repeats, args.timeout)
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        parser.exit(2, f"measurement refused: {error}\n")
-    print(json.dumps(report, indent=2, sort_keys=True, allow_nan=False))
-    return 0
-
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from runpy import run_module
+    run_module("engineering.tooling.evidence.execution_benchmark_report", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.evidence.execution_benchmark_report")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation

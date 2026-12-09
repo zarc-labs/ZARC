@@ -1,46 +1,19 @@
-"""Screen installed Python distributions for direct import evidence.
-
-Run from the selected environment against source/test/tool roots. No direct
-import does NOT mean unused: build, CLI, transitive, plugin, dynamic and
-native uses need separate review. Never removes packages.
-"""
 # SPDX-License-Identifier: MIT
-import argparse
-import ast
-import importlib.metadata as md
-import json
+"""Compatibility entry point; implementation lives in engineering.tooling.dependencies.report_python_import_usage."""
 from pathlib import Path
+import sys
 
-def report(roots):
-    owners = md.packages_distributions()
-    observed = {}
-    files = set()
-    for root in roots:
-        files.update(root.rglob("*.py"))
-    if not files:
-        raise ValueError("no Python source discovered")
-    for path in sorted(files):
-        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
-            if isinstance(node, ast.Import):
-                imports = [a.name.split(".")[0] for a in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                imports = [node.module.split(".")[0]]
-            else:
-                continue
-            for name in imports:
-                for owner in owners.get(name, []):
-                    observed.setdefault(owner, set()).add(str(path))
-    all_names = {d.metadata["Name"] for d in md.distributions() if d.metadata.get("Name")}
-    return {"scope": "static direct imports only; absence is not proof of non-use",
-            "observed": {k: sorted(v) for k, v in sorted(observed.items())},
-            "review_candidates": sorted(all_names - observed.keys())}
-
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("roots", nargs="+", type=Path)
-    p.add_argument("--out", type=Path, required=True)
-    a = p.parse_args()
-    a.out.write_text(json.dumps(report(a.roots), indent=2) + "\n", encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
 if __name__ == "__main__":
-    main()
+    from runpy import run_module
+    run_module("engineering.tooling.dependencies.report_python_import_usage", run_name="__main__", alter_sys=True)
+else:
+    from importlib import import_module
+    _implementation = import_module("engineering.tooling.dependencies.report_python_import_usage")
+    globals().update({key: value for key, value in vars(_implementation).items()
+                      if not key.startswith("__")})
+    sys.modules[__name__] = _implementation
