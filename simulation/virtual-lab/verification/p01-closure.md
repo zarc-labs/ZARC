@@ -5,6 +5,13 @@ sample timeout and explicit fresh zero-demand rearm. The maintenance test
 is executable; native timeout injection, persistence, ECU reset epoch
 negotiation, update installation and rollback remain open.
 
+The selected journal implementation now reserves a durable local boot marker
+before application start, including boots without subsequent observations.
+The optional Zephyr flash variant uses a bounded nonblocking record handoff
+and one flash consumer. The optional Linux file variant retains synchronous
+storage semantics. Full native flash allocation, persistence timing, peer
+restart negotiation and qualified anti-rollback storage remain open.
+
 Phase 9 provides a read-only local browser Studio. While the native plant
 campaign writes UART files, run from the repository root:
 
