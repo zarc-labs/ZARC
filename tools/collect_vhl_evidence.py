@@ -1,18 +1,30 @@
-"""Collect and organize virtual hardware lab execution evidence."""
+"""Collect and organize virtual hardware lab execution evidence.
+
+The manifest records identities of files found on disk plus the checkout revision the
+evidence belongs to. It states no verdict: file presence is not admitted evidence.
+"""
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
+from tools.file_digests import sha256_file  # noqa: E402  (path is prepared above)
+
+
+def source_commit(root=ROOT):
+    """Revision the collected evidence is attributed to, as every sibling tool records."""
+    value = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                    text=True).strip()
+    if len(value) != 40 or any(c not in "0123456789abcdef" for c in value):
+        raise ValueError("invalid HEAD revision for evidence attribution")
+    return value
 
 
 def collect_evidence(evidence_dir):
@@ -45,12 +57,19 @@ def main():
                         help="Output evidence manifest JSON")
     args = parser.parse_args()
 
+    if not args.evidence_dir.is_dir():
+        # An absent evidence tree is not an empty but valid manifest: write nothing and
+        # report that no evidence was established.
+        print(f"Evidence manifest NOT ESTABLISHED: no evidence directory {args.evidence_dir}")
+        return 1
+
     timestamp = datetime.now(timezone.utc).isoformat()
     evidence_files = collect_evidence(args.evidence_dir)
 
     manifest = {
         "schema": "zarc.vhl-evidence-manifest/1",
         "timestamp": timestamp,
+        "source_commit": source_commit(),
         "scenario": args.scenario,
         "ecu_id": args.ecu_id,
         "evidence_dir": str(args.evidence_dir),
@@ -61,8 +80,10 @@ def main():
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Evidence manifest: {len(evidence_files)} files collected")
+    print(f"Evidence manifest: {len(evidence_files)} files collected "
+          f"at {manifest['source_commit']}; acceptance NOT RUN")
+    return 0 if evidence_files else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

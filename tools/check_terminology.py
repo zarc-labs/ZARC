@@ -17,6 +17,8 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = "docs/standards/terminology.json"
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+# Console surface for unresolved dispositions; the retained JSON keeps all of them.
+PRINT_UNRESOLVED = 50
 
 
 def tracked_paths(root):
@@ -270,19 +272,28 @@ def scan(root):
             finding.update(disposition="UNRESOLVED", rationale="Context requires accountable semantic review", reviewer=None, review_date=None)
     directory_records = []
     for rel in directories:
-        members = [(name, by_path[name]["sha256"]) for name in paths
-                   if name.startswith(rel + "/") and name in by_path]
+        descendants = [name for name in paths if name.startswith(rel + "/")]
+        members = [(name, by_path[name]["sha256"]) for name in descendants if name in by_path]
+        # A member that failed extraction is absent from the digest. Recording it keeps
+        # member_count and sha256 from reading as a complete inventory.
+        unrecorded = sorted(set(descendants) - set(name for name, _ in members))
         digest = hashlib.sha256(json.dumps(members, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
         directory_records.append({"path": rel, "sha256": digest, "member_count": len(members),
+                                  "unrecorded_members": unrecorded,
                                   "semantic_review": "PENDING", "reviewer": None, "review_date": None,
                                   "review_method": "Automated path and descendant inventory",
-                                  "limitations": "Semantic organization not reviewed"})
+                                  "limitations": "Semantic organization not reviewed; members that "
+                                                 "failed extraction are listed, not digested"})
     counts = {kind: sum(item["action"] == kind for item in findings)
               for kind in ("avoid", "review", "context-review")}
+    unresolved = [item for item in findings if item.get("disposition") == "UNRESOLVED"]
     return {"schema": 1, "commit": subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
         "tracked_files": len(paths), "tracked_directories": directories,
         "directory_records": directory_records,
+        "directories_with_unrecorded_members": sum(1 for row in directory_records
+                                                   if row["unrecorded_members"]),
+        "unresolved_findings": len(unresolved),
         "scanned_files": len(files), "scanned_lines": sum(f["lines_scanned"] for f in files),
         "files": files, "findings": findings, "counts": counts, "errors": errors,
         "context_counts": dict(sorted(Counter(f["term"] for f in findings
@@ -304,11 +315,25 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: report[key] for key in ("commit", "tracked_files",
-                     "scanned_files", "scanned_lines", "counts", "errors")}, indent=2))
+                     "scanned_files", "scanned_lines", "counts", "unresolved_findings",
+                     "directories_with_unrecorded_members", "errors")}, indent=2))
     print("Semantic review is pending; automated scanning is not approval.")
     for finding in report["findings"]:
         if finding["action"] in {"avoid", "review"}:
             print(f"{finding['path']}:{finding['line']}: {finding['term']} -> {finding['preferred']}")
+    # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
+    # withholding them would make the run look settled when it is not. The retained JSON
+    # carries every one, so the console shows the roll-up plus a bounded sample.
+    unresolved = [finding for finding in report["findings"]
+                  if finding.get("disposition") == "UNRESOLVED"]
+    for term, count in sorted(Counter(finding["term"] for finding in unresolved).items()):
+        print(f"UNRESOLVED {term}: {count} dispositions awaiting accountable review")
+    for finding in unresolved[:PRINT_UNRESOLVED]:
+        print(f"UNRESOLVED {finding['path']}:{finding['line']}: {finding['term']} "
+              f"(reviewer: {finding['reviewer'] or 'none recorded'})")
+    if len(unresolved) > PRINT_UNRESOLVED:
+        print(f"UNRESOLVED {len(unresolved) - PRINT_UNRESOLVED} further dispositions are "
+              f"retained in {args.out}")
     return int(bool(report["errors"] or (args.enforce and (report["counts"]["avoid"] or report["counts"]["review"]))))
 
 

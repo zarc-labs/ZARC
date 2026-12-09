@@ -15,7 +15,12 @@ def branch_arcs(value):
 
 
 def evaluate_branches(plan, execution, coverage, *, expected_plan_sha256, expected_source_commit):
-    """Evaluate a pinned statement and branch plan for selected branching files."""
+    """Evaluate a pinned statement and branch plan for selected branching files.
+
+    Rows report 'coverage_verdict' for the measured branch scope of that file only.
+    It is not a requirement verdict and does not clear a report-level hold such as
+    UNIT_EXECUTION_NOT_PASSED recorded in 'holds' and 'development_verdict'.
+    """
     fields(plan, 'schema statement_plan branch_files')
     require(plan['schema'] == 'zarc.branch-coverage-plan/1'
             and pin(expected_plan_sha256) and digest(plan) == expected_plan_sha256,
@@ -47,7 +52,8 @@ def evaluate_branches(plan, execution, coverage, *, expected_plan_sha256, expect
         observed = coverage['files'].get(path)
         if observed is None or 'executed_branches' not in observed or 'missing_branches' not in observed:
             holds.append(path + ':BRANCH_COVERAGE_MISSING')
-            rows.append({'path': path, 'verdict': 'BLOCKED', 'reasons': ['BRANCH_COVERAGE_MISSING']})
+            rows.append({'path': path, 'coverage_verdict': 'BLOCKED',
+                         'reasons': ['BRANCH_COVERAGE_MISSING']})
             continue
         executed = branch_arcs(observed['executed_branches'])
         missing = branch_arcs(observed['missing_branches'])
@@ -73,7 +79,8 @@ def evaluate_branches(plan, execution, coverage, *, expected_plan_sha256, expect
                      'actual_basis_points': len(executed) * 10000 // denominator if denominator else None,
                      'unreviewed_branches': [list(arc) for arc in sorted(unresolved)],
                      'reviewed_exclusions': policy['exclusions'],
-                     'verdict': 'BLOCKED' if reasons else 'PASS', 'reasons': reasons})
+                     'coverage_verdict': 'BLOCKED' if reasons else 'COVERAGE_MET',
+                     'reasons': reasons})
     return {'schema': 'zarc.branch-coverage-review/1', 'requirement_id': 'ZARC-VER-012',
             'source_commit': expected_source_commit, 'plan_sha256': expected_plan_sha256,
             'statement_review': statement, 'branch_rows': rows, 'holds': holds,

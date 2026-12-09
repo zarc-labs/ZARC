@@ -28,6 +28,20 @@ class StructuralCoverageGateTests(unittest.TestCase):
         self.assertEqual(result['acceptance'], 'NOT RUN')
         self.assertEqual(result['review_authenticity'], 'NOT VERIFIED')
 
+    def test_row_verdict_is_coverage_scope_only(self):
+        """A satisfied coverage scope must not read as a requirement verdict."""
+        result = self.check()
+        self.assertEqual(result['rows'][0]['coverage_verdict'], 'COVERAGE_MET')
+        self.assertNotIn('verdict', result['rows'][0])
+        self.execution['development_verdict'] = 'BLOCKED'
+        held = self.check()
+        self.assertIn('UNIT_EXECUTION_NOT_PASSED', held['holds'])
+        self.assertEqual(held['development_verdict'], 'BLOCKED')
+        # The unrelated hold keeps the report blocked even though coverage itself met.
+        self.assertEqual(held['rows'][0]['coverage_verdict'], 'COVERAGE_MET')
+        self.assertNotEqual(held['rows'][0]['coverage_verdict'], 'PASS')
+        self.assertEqual(held['acceptance'], 'NOT RUN')
+
     def test_unreviewed_deficit_and_threshold_hold(self):
         self.plan['files']['src/example.py']['exclusions'].pop()
         result = self.check()

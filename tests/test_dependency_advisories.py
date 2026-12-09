@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: MIT
 import io
 import json
+from pathlib import Path
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
-from tools.check_python_advisories import query
+from tools.check_python_advisories import assess, main, query
 
 class DependencyAdvisoryTests(unittest.TestCase):
     def test_exact_package_query_and_status(self):
@@ -11,7 +14,8 @@ class DependencyAdvisoryTests(unittest.TestCase):
             result = query([("demo", "1.2"), ("other", "2")])
         self.assertEqual(result[0]["advisories"], "none-reported")
         self.assertEqual(result[1]["advisory_ids"], ["OSV-TEST"])
-        self.assertEqual(result[0]["support"], "unknown")
+        # OSV querybatch carries no PyPI support or EOL signal, so none is claimed.
+        self.assertEqual(result[0]["support"], "NOT ESTABLISHED")
         self.assertEqual(json.loads(mocked.call_args.args[0].data)["queries"][0]["version"], "1.2")
 
     def test_incomplete_response_held(self):
@@ -19,3 +23,63 @@ class DependencyAdvisoryTests(unittest.TestCase):
             with patch("tools.check_python_advisories.urlopen", return_value=io.BytesIO(response)):
                 with self.assertRaises(ValueError):
                     query([("demo", "1")])
+
+    def test_assess_names_the_advisory_bearing_components(self):
+        self.assertEqual(assess([]), ("NO_ADVISORIES_REPORTED", []))
+        self.assertEqual(assess([{"name": "clean", "advisory_ids": []}]),
+                         ("NO_ADVISORIES_REPORTED", []))
+        status, flagged = assess([{"name": "pillow", "advisory_ids": ["GHSA-1"]},
+                                  {"name": "clean", "advisory_ids": []},
+                                  {"name": "another", "advisory_ids": ["GHSA-2"]}])
+        self.assertEqual(status, "ADVISORIES_REPORTED")
+        self.assertEqual(flagged, ["another", "pillow"])
+
+    def run_main(self, components, flags=()):
+        with tempfile.TemporaryDirectory() as holder:
+            out = Path(holder) / "report.json"
+            argv = sys.argv
+            sys.argv = ["check_python_advisories", *flags, "--out", str(out)]
+            try:
+                with patch("tools.check_python_advisories.query", return_value=components):
+                    code = main()
+                return code, json.loads(out.read_text(encoding="utf-8"))
+            finally:
+                sys.argv = argv
+
+    def test_strict_discriminates_on_advisories(self):
+        clean = [{"name": "clean", "version": "1", "advisory_ids": [],
+                  "advisories": "none-reported", "support": "NOT ESTABLISHED"}]
+        flagged = [{"name": "pillow", "version": "1", "advisory_ids": ["GHSA-1"],
+                    "advisories": "open", "support": "NOT ESTABLISHED"}]
+        code, report = self.run_main(clean)
+        self.assertEqual((code, report["status"]), (0, "NO_ADVISORIES_REPORTED"))
+        self.assertEqual(report["components_with_advisories"], [])
+        code, report = self.run_main(flagged)
+        # A non-strict run records the finding; it does not decide acceptance.
+        self.assertEqual((code, report["status"]), (0, "ADVISORIES_REPORTED"))
+        self.assertEqual(report["components_with_advisories"], ["pillow"])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.assertEqual(report["support_status"], "NOT ESTABLISHED")
+        # Strict holds on an actual advisory and passes without one, so it discriminates.
+        self.assertEqual(self.run_main(clean, ["--strict"])[0], 0)
+        self.assertEqual(self.run_main(flagged, ["--strict"])[0], 1)
+
+    def test_query_failure_holds_in_both_modes(self):
+        for flags in ([], ["--strict"]):
+            with tempfile.TemporaryDirectory() as holder:
+                out = Path(holder) / "report.json"
+                argv = sys.argv
+                sys.argv = ["check_python_advisories", *flags, "--out", str(out)]
+                try:
+                    with patch("tools.check_python_advisories.inventory",
+                               side_effect=ValueError("empty installed inventory")):
+                        self.assertEqual(main(), 1)
+                finally:
+                    sys.argv = argv
+                report = json.loads(out.read_text(encoding="utf-8"))
+                self.assertEqual(report["status"], "HOLD")
+                self.assertEqual(report["error"], "empty installed inventory")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,25 +7,64 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools.collect_vhl_evidence import main as collect_main
+from tools.file_digests import sha256_file
 from tools.verify_binary_identity import verify_identity
 from tools.validate_vhl_inventory import validate_hardware, validate_ecus, validate_networks
 
+ROOT = Path(__file__).resolve().parents[1]
+HEAD = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
 
 class BinaryIdentityTests(unittest.TestCase):
+    def run_tool(self, manifest, out, module="tools.verify_binary_identity"):
+        result = subprocess.run(
+            [sys.executable, "-m", module, "--manifest", str(manifest), "--out", str(out)],
+            capture_output=True, text=True, check=False, cwd=ROOT)
+        return result
+
     def test_empty_manifest_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "manifest.json"
-            report = root / "report.json"
+            report = Path("build/test-binary-identity-report.json")
             manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, "-m", "tools.verify_binary_identity",
-                 "--manifest", str(manifest), "--out", str(report)],
-                capture_output=True, text=True, check=False)
+            result = self.run_tool(manifest, report)
+            self.addCleanup(report.unlink, missing_ok=True)
             self.assertEqual(result.returncode, 1)
             report_data = json.loads(report.read_text(encoding="utf-8"))
             self.assertEqual(report_data["artifacts_checked"], 0)
             self.assertFalse(report_data["all_pass"])
+
+    def test_revision_is_compared_not_just_pattern_matched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "zephyr.bin"
+            image.write_bytes(b"\x7fELF" + b"payload")
+            digest = sha256_file(image)
+            report = Path("build/test-binary-identity-revision.json")
+            self.addCleanup(report.unlink, missing_ok=True)
+            stale = {"source_commit": "0" * 40, "status": "VERIFIED", "artifacts": [
+                {"id": "A", "build_path": str(image), "virtual_path": str(image),
+                 "physical_path": str(image), "sha256": digest,
+                 "size_bytes": image.stat().st_size}]}
+            manifest = root / "stale.json"
+            manifest.write_text(json.dumps(stale), encoding="utf-8")
+            result = self.run_tool(manifest, report)
+            self.assertEqual(result.returncode, 1)
+            data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(data["results"][0]["status"], "PASS")
+            self.assertFalse(data["all_pass"])
+            self.assertIn("MISMATCH", data["revision_binding"])
+            self.assertEqual(data["checkout_revision"], HEAD)
+
+    def test_output_outside_build_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text(json.dumps({"artifacts": []}), encoding="utf-8")
+            result = self.run_tool(manifest, Path("../outside-identity.json"))
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("must be under build/", result.stderr)
 
     def test_matching_hashes_pass(self):
         passed, message = verify_identity("abc123", "abc123", "abc123")
@@ -41,6 +80,70 @@ class BinaryIdentityTests(unittest.TestCase):
         passed, message = verify_identity("abc123", "abc123", "def456")
         self.assertFalse(passed)
         self.assertIn("physical", message)
+
+
+class EvidenceCollectionTests(unittest.TestCase):
+    def run_main(self, argv):
+        holder = sys.argv
+        sys.argv = ["collect_vhl_evidence", *argv]
+        try:
+            return collect_main()
+        finally:
+            sys.argv = holder
+
+    def test_missing_evidence_directory_is_not_an_empty_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out = root / "manifest.json"
+            code = self.run_main(["--evidence-dir", str(root / "absent"), "--out", str(out)])
+            self.assertEqual(code, 1)
+            self.assertFalse(out.exists(), "an absent evidence tree writes no manifest")
+
+    def test_collected_manifest_records_the_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            (evidence / "run.log").write_text("observation", encoding="utf-8")
+            out = root / "manifest.json"
+            code = self.run_main(["--evidence-dir", str(evidence), "--scenario", "SCN-FUNC-001",
+                                  "--out", str(out)])
+            self.assertEqual(code, 0)
+            manifest = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["source_commit"], HEAD)
+            self.assertEqual(manifest["file_count"], 1)
+            self.assertEqual(manifest["files"][0]["sha256"], sha256_file(evidence / "run.log"))
+            self.assertEqual(manifest["acceptance"], "NOT RUN")
+
+    def test_empty_evidence_directory_reports_nothing_established(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            out = root / "manifest.json"
+            code = self.run_main(["--evidence-dir", str(evidence), "--out", str(out)])
+            self.assertEqual(code, 1, "an empty evidence set is not a successful manifest")
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["file_count"], 0)
+
+    def test_shared_digest_matches_streamed_hashing(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "blob"
+            sample.write_bytes(b"z" * 20000)
+            self.assertEqual(sha256_file(sample),
+                             hashlib.sha256(sample.read_bytes()).hexdigest())
+            self.assertEqual(sha256_file(str(sample)), sha256_file(sample))
+
+    def test_lab_tools_use_one_digest_helper(self):
+        import tools.collect_vhl_evidence as collect
+        import tools.vhl_orchestrator as orchestrator
+        import tools.verify_binary_identity as verify
+        self.assertIs(collect.sha256_file, sha256_file)
+        self.assertIs(verify.sha256_file, sha256_file)
+        with tempfile.TemporaryDirectory() as directory:
+            sample = Path(directory) / "image.bin"
+            sample.write_bytes(b"\x7fELF" + b"payload")
+            self.assertEqual(orchestrator.digest(sample), sha256_file(sample))
 
 
 class InventoryValidationTests(unittest.TestCase):

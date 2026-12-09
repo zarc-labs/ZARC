@@ -41,25 +41,43 @@ def query(rows):
             ids = sorted({entry["id"] for entry in item.get("vulns", [])})
             results.append({"name": name, "version": version, "advisory_ids": ids,
                             "advisories": "open" if ids else "none-reported",
-                            "support": "unknown"})
+                            # OSV querybatch carries no support or EOL signal for PyPI,
+                            # so this tool states no support position at all.
+                            "support": "NOT ESTABLISHED"})
     return results
+
+
+def assess(components):
+    """Derive the report status and the components a strict run must hold on."""
+    flagged = sorted(row["name"] for row in components if row["advisory_ids"])
+    return ("ADVISORIES_REPORTED" if flagged else "NO_ADVISORIES_REPORTED"), flagged
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--strict", action="store_true", help="hold if any advisory or unknown support status")
+    parser.add_argument("--strict", action="store_true",
+                        help="hold (exit 1) when any installed distribution reports a known "
+                             "advisory or the query fails; support status is never assumed")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     report = {"scope": "installed Python versions only; no applicability or EOL approval",
               "source": API, "checked": datetime.now(timezone.utc).isoformat(),
-              "status": "HOLD", "components": []}
+              "status": "HOLD", "components": [], "components_with_advisories": [],
+              "support_status": "NOT ESTABLISHED", "acceptance": "NOT RUN"}
     try:
         report["components"] = query(inventory())
-        report["status"] = "REVIEW_REQUIRED"
+        report["status"], report["components_with_advisories"] = assess(report["components"])
     except (OSError, ValueError, KeyError) as error:
         report["error"] = str(error)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return 1 if args.strict or report["status"] == "HOLD" else 0
+    unresolved = report["status"] == "HOLD"
+    print(f"Python advisories: {report['status']}, "
+          f"{len(report['components_with_advisories'])} components with advisories; "
+          f"support NOT ESTABLISHED; acceptance NOT RUN")
+    if unresolved:
+        return 1
+    return 1 if args.strict and report["components_with_advisories"] else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

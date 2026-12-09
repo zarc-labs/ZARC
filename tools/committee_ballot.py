@@ -57,6 +57,7 @@ def evaluate_ballot(seats, ballots):
     eligible = []
     excluded = []
     conflicts = []
+    silent = []
     votes = {}
     for group, members in sorted(groups.items()):
         submitted = {ballots[s.seat_id] for s in members if s.seat_id in ballots}
@@ -66,6 +67,8 @@ def evaluate_ballot(seats, ballots):
             excluded.append(group)
             continue
         eligible.append(group)
+        if not submitted:
+            silent.append(group)
         if len(submitted) > 1:
             conflicts.append(group)
         elif submitted:
@@ -75,6 +78,12 @@ def evaluate_ballot(seats, ballots):
     minimum = max(3, len(eligible) // 2 + 1)
     approval_threshold = max(2, len(eligible) // 2 + 1)
     yes = sum(v == "YES" for v in votes.values())
+    # Seats in an eligible group that submitted nothing are disclosed, not dropped:
+    # one submitted ballot stands in for the whole group only when the record says so.
+    non_voting_seats = sorted(s.seat_id for s in seats
+                              if s.seat_id not in ballots and s.voting_group in eligible
+                              and not s.recused)
+    non_voting_groups = sorted({roster[seat_id].voting_group for seat_id in non_voting_seats})
     reasons = []
     if len(eligible) < 3:
         reasons.append("INSUFFICIENT_INDEPENDENT_GROUPS")
@@ -82,6 +91,8 @@ def evaluate_ballot(seats, ballots):
         reasons.append("QUORUM_NOT_MET")
     if conflicts:
         reasons.append("CONFLICTING_GROUP_BALLOTS")
+    if silent:
+        reasons.append("ELIGIBLE_GROUP_WITHOUT_BALLOT")
     if yes < approval_threshold:
         reasons.append("APPROVAL_THRESHOLD_NOT_MET")
     return {
@@ -90,6 +101,11 @@ def evaluate_ballot(seats, ballots):
         "eligible_groups": eligible,
         "recused_groups": excluded,
         "conflicting_groups": conflicts,
+        "non_voting_seats": non_voting_seats,
+        "non_voting_groups": non_voting_groups,
+        "groups_without_ballot": silent,
+        "seats_total": len(seats),
+        "seats_submitted": len(ballots),
         "group_votes": votes,
         "quorum_required": minimum,
         "affirmative_required": approval_threshold,

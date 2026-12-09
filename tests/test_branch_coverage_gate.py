@@ -44,6 +44,20 @@ class BranchCoverageTests(unittest.TestCase):
         self.assertEqual(result['acceptance'], 'NOT RUN')
         self.assertEqual(result['review_authenticity'], 'NOT VERIFIED')
 
+    def test_row_verdict_is_branch_scope_only(self):
+        """A met branch scope is not a requirement verdict while a hold remains."""
+        self.file['executed_branches'].append([1, -1])
+        self.file['missing_branches'].clear()
+        self.file['summary'].update(covered_branches=2, missing_branches=0)
+        self.execution['development_verdict'] = 'BLOCKED'
+        result = self.check()
+        self.assertIn('UNIT_EXECUTION_NOT_PASSED', result['holds'])
+        self.assertEqual(result['development_verdict'], 'BLOCKED')
+        self.assertEqual(result['branch_rows'][0]['coverage_verdict'], 'COVERAGE_MET')
+        self.assertNotIn('verdict', result['branch_rows'][0])
+        self.assertEqual(result['statement_review']['rows'][0]['coverage_verdict'], 'COVERAGE_MET')
+        self.assertEqual(result['acceptance'], 'NOT RUN')
+
     def test_reviewed_deficit_and_failed_execution(self):
         self.policy['exclusions'].append(dict(arc=[1, -1], rationale='fixture', reviewer='reviewer',
                                               review_sha256='e' * 64))
