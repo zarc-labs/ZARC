@@ -30,6 +30,28 @@ def workflow_jobs(text):
     return jobs
 
 
+def validate_candidate_workflow(root, link, tracked=None):
+    """Allow an explicit open workflow only with retained historical provenance."""
+    current = link.get("workflow")
+    retired = link.get("retired_workflow")
+    if retired is not None:
+        if (not isinstance(retired, str)
+                or re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml", retired) is None):
+            raise ValueError("invalid retired workflow path")
+    if current is None:
+        if retired is None or link.get("workflow_test_refs"):
+            raise ValueError("unassigned workflow requires historical provenance and no current refs")
+        return
+    if not isinstance(current, str) or not current.strip():
+        raise ValueError("invalid current workflow path")
+    location = Path(current)
+    if (location.anchor or ".." in location.parts or "\\" in current
+            or location.as_posix() != current or not location.parts):
+        raise ValueError("invalid current workflow path")
+    if (tracked is not None and current not in tracked) or not (Path(root) / current).is_file():
+        raise ValueError("candidate workflow not tracked: " + current)
+
+
 def validate_workflow_test_refs(root, link, tracked=None):
     """Require exact job and source anchors; a reference is not a test result."""
     refs = link.get("workflow_test_refs", [])
@@ -45,6 +67,8 @@ def validate_workflow_test_refs(root, link, tracked=None):
                 or any(type(v) is not str or not v.strip() for v in ref.values())):
             raise ValueError("invalid workflow test reference")
         workflow = ref.get("workflow", link["workflow"])
+        if not isinstance(workflow, str) or not workflow.strip():
+            raise ValueError("invalid workflow path")
         location = Path(workflow)
         # A rooted path ("\\x" on Windows) is not absolute there but still escapes
         # the root when joined, so reject any anchor rather than only absolute paths.

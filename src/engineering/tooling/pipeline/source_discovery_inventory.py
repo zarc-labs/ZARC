@@ -138,7 +138,8 @@ def candidate_preflight(candidate, entries, revision):
                     or len(values) != len(set(values))):
                 raise ValueError("invalid candidate path list: " + rid)
         design_ok = inspect(item["design"], "design", rid)
-        workflow_ok = inspect(item["workflow"], "primary_workflow", rid)
+        unassigned_workflow = item["workflow"] is None and bool(item.get("retired_workflow"))
+        workflow_ok = unassigned_workflow or inspect(item["workflow"], "primary_workflow", rid)
         absent_sources = []
         native_sources = []
         for path in item["source_paths"]:
@@ -159,6 +160,9 @@ def candidate_preflight(candidate, entries, revision):
                      "missing_source_paths": sorted(absent_sources),
                      "missing_test_paths": sorted(absent_tests),
                      "missing_primary_workflow": not workflow_ok,
+                     "unassigned_primary_workflow": unassigned_workflow,
+                     "retired_workflow": item.get("retired_workflow"),
+                     "retired_workflow_test_ref_count": len(item.get("retired_workflow_test_refs", [])),
                      "missing_design": not design_ok,
                      "missing_test_workflow_paths": sorted(set(absent_refs)),
                      "semantic_review": "NOT REVIEWED",
@@ -174,6 +178,7 @@ def candidate_preflight(candidate, entries, revision):
             "candidate_records": len(rows), "affected_records": len(affected),
             "missing_primary_workflow_records": sum(row["missing_primary_workflow"] for row in rows),
             "missing_test_workflow_references": missing_test_refs,
+            "unassigned_primary_workflow_records": sum(row["unassigned_primary_workflow"] for row in rows),
             "missing_paths": defects, "rows": sorted(rows, key=lambda row: row["id"]),
             "native_runtime_artifacts": native,
             "semantic_review_complete": False, "acceptance": "NOT RUN",
@@ -212,7 +217,7 @@ def main():
         handle.write("\n")
     if args.candidate_preflight:
         print(f'{report["affected_records"]} candidate records have missing paths; semantic review remains open')
-        return int(bool(report["missing_paths"]))
+        return int(bool(report["missing_paths"] or report["unassigned_primary_workflow_records"]))
     print(f'{report["tracked_files"]} tracked artifacts inventoried; semantic review remains open')
     return 0
 
