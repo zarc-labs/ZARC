@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 STATUSES = {"ADDRESSED_IN_REQUIREMENTS", "PARTIAL", "GAP"}
 FIELDS = {"need_id", "need", "linked_requirement_ids", "status", "rationale", "remaining_evidence"}
@@ -56,11 +57,18 @@ def git_blob(path):
     return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
+def exit_status(report, require_complete):
+    """Withhold success while a controlled need has no candidate review."""
+    return 1 if require_complete and report["unassessed_need_ids"] else 0
+
+
 def main():
     from engineering.tooling.requirements.generate_validation_plan import REQ, ROOT, build
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path)
+    parser.add_argument("--require-complete", action="store_true",
+                        help="fail when any controlled need has no candidate review")
     args = parser.parse_args()
     paths = ("needs.csv", "requirements.csv")
     pins = {name: git_blob(ROOT / REQ / name) for name in paths}
@@ -69,7 +77,10 @@ def main():
         raise ValueError("controlled inputs changed during review")
     report = reconcile(validation, json.loads(args.review.read_text(encoding="utf-8")), pins)
     print(json.dumps(report, indent=2))
-    return 0
+    if report["unassessed_need_ids"] and args.require_complete:
+        print(f"INCOMPLETE: {len(report['unassessed_need_ids'])} controlled needs have no "
+              "candidate review", file=sys.stderr)
+    return exit_status(report, args.require_complete)
 
 
 if __name__ == "__main__":
