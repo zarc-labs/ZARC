@@ -30,20 +30,15 @@ static uint32_t logical_step, grant_front, grant_rear;
 static uint8_t last_grant[P01_GRANT_SIZE];
 static struct zarc_diag_file diagnostic_file={.fd=-1};
 static struct zarc_diag_journal diagnostic_journal;
-static uint32_t diagnostic_epoch=1;
+static uint32_t diagnostic_epoch;
 static uint64_t diagnostic_sequence;
 static int diagnostic_open(const char *path)
 {
     struct zarc_diag_backend backend;
     if (!zarc_diag_file_open(&diagnostic_file,path,&backend)||
-        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK) return -1;
-    if (diagnostic_journal.next) {
-        struct zarc_record last;
-        if (zarc_diag_read(&diagnostic_journal,diagnostic_journal.next-1,&last)!=ZARC_DIAG_OK||
-            last.epoch==UINT32_MAX||last.sequence==UINT64_MAX) return -1;
-        diagnostic_epoch=last.epoch+1;
-        diagnostic_sequence=last.sequence;
-    }
+        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK||
+        zarc_diag_begin_epoch(&diagnostic_journal,&diagnostic_epoch,&diagnostic_sequence)!=ZARC_DIAG_OK)
+        return -1;
     return 0;
 }
 static int diagnostic_record(uint8_t role,uint32_t value,uint32_t tick)

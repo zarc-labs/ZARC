@@ -7127,16 +7127,22 @@
       "requirement_id": "ZARC-HOST-008",
       "design": "docs/design/vhal-read-session.md",
       "source_paths": [
-        "src/engineering/platform/vhal_power.py"
+        "src/engineering/platform/vhal_power.py",
+        "src/engineering/platform/guest_shutdown.py"
       ],
       "test_paths": [
-        "tests/platform/test_vhal_power.py"
+        "tests/platform/test_vhal_power.py",
+        "tests/platform/test_guest_shutdown.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Selected AAOS read-only readiness projection refuses missing, stale, shutdown and waiting observations and requires local controller readiness. Bounded aggregation over multiple guests, authorized fallback and real hypervisor execution remain open.",
+      "scope": "Selected AAOS read-only readiness projection refuses missing, stale, shutdown and waiting observations and requires local controller readiness. Bounded aggregation over multiple guests, authorized fallback and real hypervisor execution remain open. Read-only bounded required-guest aggregation now tracks per-request scope, host and guest epochs, freshness, sequence, deadline, revocation and restart; missing readiness projects the allocated fallback review status. Actual hypervisor integration, authenticated observations, approved fallback allocation and execution remain open.",
       "unit_test_ids": [
         "tests.platform.test_vhal_power.VhalPowerTests.test_selected_ready_requires_local_controller",
-        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting"
+        "tests.platform.test_vhal_power.VhalPowerTests.test_missing_stale_shutdown_and_waiting",
+        "tests.platform.test_guest_shutdown.GuestShutdownTests.test_all_required_and_revocation",
+        "tests.platform.test_guest_shutdown.GuestShutdownTests.test_freshness_and_timeout",
+        "tests.platform.test_guest_shutdown.GuestShutdownTests.test_wrong_scope_replay_and_clock",
+        "tests.platform.test_guest_shutdown.GuestShutdownTests.test_restart_and_policy"
       ]
     },
     {
@@ -7282,17 +7288,21 @@
       "requirement_id": "ZARC-STD-038",
       "design": "docs/design/qualification-review-inputs.md",
       "source_paths": [
-        "src/engineering/services/qualification_review.py"
+        "src/engineering/services/qualification_review.py",
+        "src/engineering/services/conformance_appeals.py"
       ],
       "test_paths": [
-        "tests/engineering_services/test_qualification_review.py"
+        "tests/engineering_services/test_qualification_review.py",
+        "tests/engineering_services/test_conformance_appeals.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Candidate qualification review preserves producer result and deviations, separately signed reviewer disposition and raw artifact pins; disagreement or missing evidence holds. Versioned conformance scheme, qualified assessors, appeal/supersession/withdrawal workflow and actual independent re-evaluation remain open.",
+      "scope": "Candidate qualification review preserves producer result and deviations, separately signed reviewer disposition and raw artifact pins; disagreement or missing evidence holds. Versioned conformance scheme, qualified assessors, appeal/supersession/withdrawal workflow and actual independent re-evaluation remain open. Added immutable conformance observation, appeal, reassessment and withdrawal records scoped to pinned specification, harness, oracle, case and assessor policy; actual assessor qualification, external authorization and independent execution remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_failure_and_deviation_cannot_be_promoted",
         "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_tampering_and_wrong_scope_refused",
-        "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_missing_and_conflicting_review_authority"
+        "tests.engineering_services.test_qualification_review.QualificationReviewTests.test_missing_and_conflicting_review_authority",
+        "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_faulty_oracle_and_reassessment",
+        "tests.engineering_services.test_conformance_appeals.ConformanceAppealsTests.test_reject_unreviewed_reassessment_and_tamper"
       ]
     },
     {
@@ -8819,11 +8829,14 @@
       "source_paths": [
         "src/engineering/services/qualification_review.py",
         "src/engineering/local_exchange/evidence_validity.py",
-        "src/engineering/local_exchange/package_integrity.py"
+        "src/engineering/local_exchange/package_integrity.py",
+        "src/engineering/local_exchange/derivative_lifecycle.py"
       ],
-      "test_paths": [],
-      "workflow": ".github/workflows/verify-signed-records.yml",
-      "scope": "Candidate mapping for ZARC-STD-031 allocated to CMP-013; interfaces INT-008; gate D; scope D; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_derivative_lifecycle.py"
+      ],
+      "workflow": ".github/workflows/verify.yml",
+      "scope": "Candidate mapping for ZARC-STD-031 allocated to CMP-013; interfaces INT-008; gate D; scope D; candidate source exists; integrated execution not demonstrated. Added bounded derivative approval, supersession, expiry and withdrawal projection with actor attribution and externally pinned history head; real package integration, authenticated decisions and independent review remain open.",
       "workflow_test_refs": [],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
@@ -8831,7 +8844,14 @@
         "src/engineering/services/qualification_review.py": "bbdbef14ff15b77da85f525325174ad005a030a6138e0b8b661a8da3a5467b94",
         "src/engineering/local_exchange/evidence_validity.py": "2441d097b1d27366ce060579ca3e4b3c47829181cc8748b95b29f2ac429e8d60",
         "src/engineering/local_exchange/package_integrity.py": "155c88b2cef2244003c571e1e1a7c04233bc286330bf1c70f0835d2045a9fab5"
-      }
+      },
+      "unit_test_ids": [
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_supersession_and_withdrawal",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_expiry",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_tamper_truncation_and_unauthorized",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_no_reapproval",
+        "tests.engineering_services.test_derivative_lifecycle.DerivativeLifecycleTests.test_expiry_at_decision_tick"
+      ]
     },
     {
       "requirement_id": "ZARC-STD-036",

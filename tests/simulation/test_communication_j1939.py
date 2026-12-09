@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 
-from engineering.simulation.communication_j1939 import decode, match
+from engineering.simulation.communication_j1939 import decode, match, validate_datagram
 
 
 class J1939Tests(unittest.TestCase):
@@ -16,6 +16,26 @@ class J1939Tests(unittest.TestCase):
         self.assertFalse(match(a, pgn=0xef00, source=0x2b))
         with self.assertRaises(ValueError):
             match(a, pgn=0xef81, source=0x2a)
+
+    def test_reassembled_metadata_requires_bound_interface(self):
+        data = bytes(range(64))
+        scope = dict(interface='vcan-zarc', pgn=0xef00, source=0x80,
+                     bound_interface='vcan-zarc', interface_unchanged=True)
+        self.assertEqual(validate_datagram(data, ('', 0, 0xef00, 0x80), data, **scope),
+                         'REASSEMBLED_BOUND_INTERFACE')
+        self.assertEqual(validate_datagram(data, ('vcan-zarc', 0, 0xef00, 0x80), data, **scope),
+                         'REPORTED_INTERFACE')
+        for address, expected, kwargs in (
+                (('', 0, 0xef00, 0x80), b'ZARC', scope),
+                (('other', 0, 0xef00, 0x80), data, scope),
+                (('', 0, 0xef00, 0x81), data, scope),
+                (('', 0, 0xf000, 0x80), data, scope),
+                (('', 0, 0xef00, 0x80), data, dict(scope, bound_interface='other')),
+                (('', 0, 0xef00, 0x80), data, dict(scope, interface_unchanged=False))):
+            with self.assertRaises(RuntimeError):
+                validate_datagram(expected, address, expected, **kwargs)
+        with self.assertRaises(RuntimeError):
+            validate_datagram(b'wrong', ('', 0, 0xef00, 0x80), data, **scope)
 
     def test_bounds(self):
         for identifier, data in ((True, b'x'), (0x80000000, b'x'),

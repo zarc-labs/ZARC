@@ -38,6 +38,26 @@ def match(observation, *, pgn, source):
     return observation.pgn == pgn and observation.source == source
 
 
+def validate_datagram(observed, address, expected, *, interface, pgn, source,
+                      bound_interface, interface_unchanged):
+    """Validate receive metadata on the isolated, explicitly bound socket.
+
+    Linux TP reassembly can allocate a new skb without skb_iif; Python then
+    reports an empty interface name. Only a multi-packet observation on the
+    independently verified bound interface may use that representation.
+    """
+    if (type(address) is not tuple or len(address) != 4
+            or bound_interface != interface or interface_unchanged is not True
+            or observed != expected or address[2:] != (pgn, source)
+            or (address[0] != interface
+                and not (address[0] == '' and len(expected) > 8))):
+        raise RuntimeError(f'unexpected J1939 observation: address={address!r}, '
+                           f'expected_interface={interface!r}, expected_pgn={pgn:#x}, '
+                           f'expected_source={source:#x}, observed_size={len(observed)}, '
+                           f'expected_size={len(expected)}, payload_match={observed == expected}')
+    return 'REASSEMBLED_BOUND_INTERFACE' if address[0] == '' else 'REPORTED_INTERFACE'
+
+
 def exchange_virtual():
     """Actual kernel J1939 datagrams, only fixed benign data on dedicated vcan."""
     import socket
@@ -52,19 +72,18 @@ def exchange_virtual():
         for peer, address in ((tx, source), (rx, destination)):
             peer.settimeout(3)
             peer.bind((INTERFACE, 0, pgn, address))
-        sizes = []
+        sizes, interface_evidence = [], []
         for data in (b'ZARC', bytes(range(64))):
             if virtual_interface() != index:
                 raise RuntimeError('virtual interface changed')
             if tx.sendto(data, (INTERFACE, 0, pgn, destination)) != len(data):
                 raise RuntimeError('J1939 send incomplete')
             observed, address = rx.recvfrom(65)
-            if (observed != data or address[0] != INTERFACE
-                    or address[2] != pgn or address[3] != source):
-                raise RuntimeError(f'unexpected J1939 observation: address={address!r}, '
-                                   f'expected_interface={INTERFACE!r}, expected_pgn={pgn:#x}, '
-                                   f'expected_source={source:#x}, observed_size={len(observed)}, '
-                                   f'expected_size={len(data)}, payload_match={observed == data}')
+            interface_evidence.append(validate_datagram(
+                observed, address, data, interface=INTERFACE, pgn=pgn, source=source,
+                bound_interface=rx.getsockname()[0],
+                interface_unchanged=virtual_interface() == index))
             sizes.append(len(observed))
         return {'transport': 'LINUX_J1939_VCAN', 'payload_sizes': sizes,
+                'interface_evidence': interface_evidence,
                 'address_claim': 'NOT RUN', 'acceptance': 'NOT RUN'}

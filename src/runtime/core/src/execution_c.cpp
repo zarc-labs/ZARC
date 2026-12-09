@@ -58,9 +58,10 @@ int zarc_exec_register(zarc_exec *e,uint32_t id,uint64_t r,const zarc_exec_callb
     if (result==zarc::Result::ok) ++e->used;
     return status(result);
 }
-int zarc_exec_set_policy(zarc_exec *e,uint32_t required,int routes,int reserve) {
-    if (!e || (routes!=0 && routes!=1) || (reserve!=0 && reserve!=1)) return ZARC_EXEC_INVALID;
-    return status(e->execution.set_policy({required,routes!=0,reserve!=0}));
+int zarc_exec_set_policy(zarc_exec *e,uint32_t required,int explicit_routes,int reserved_queues) {
+    if (!e || (explicit_routes!=0 && explicit_routes!=1) ||
+        (reserved_queues!=0 && reserved_queues!=1)) return ZARC_EXEC_INVALID;
+    return status(e->execution.set_policy({required,explicit_routes!=0,reserved_queues!=0}));
 }
 int zarc_exec_allow_route(zarc_exec *e,uint32_t s,uint32_t d,uint64_t r) {
     return e?status(e->execution.allow_route(s,d,r)):ZARC_EXEC_INVALID;

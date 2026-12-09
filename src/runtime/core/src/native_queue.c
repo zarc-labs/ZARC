@@ -87,15 +87,15 @@ static enum zarc_result init(struct zarc_native_queue *q,struct zarc_native_app 
         (policy->fault_policy!=ZARC_NATIVE_FAIL_STOP && policy->fault_policy!=ZARC_NATIVE_CONTAIN_DEPENDENTS))
         return ZARC_INVALID;
     for (uint8_t i=0;i<app->count;++i) {
-        unsigned matches=0;
+        unsigned matched_limits=0;
         for (size_t j=0;j<policy->count;++j) {
             const struct zarc_native_transition_limits *l=&policy->limits[j];
             if (l->id==app->app[i].id) {
                 if (!l->start_ms || !l->stop_ms || !l->pause_ms || !l->resume_ms) return ZARC_INVALID;
-                ++matches;
+                ++matched_limits;
             }
         }
-        if (matches!=1) return ZARC_INVALID;
+        if (matched_limits!=1) return ZARC_INVALID;
     }
     /* ABI-1 generations are per producer, not per subscriber. Refuse fan-out
      * rather than let two subscribers silently share one cursor. */

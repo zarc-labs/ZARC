@@ -85,7 +85,7 @@ static inline enum zarc_result zarc_zephyr_buffer_finish(
 {
     if (!zarc_zephyr_buffer_owner(e)) return ZARC_DENIED;
     if (!completion) return ZARC_INVALID;
-    struct zarc_work_buffer_slot *slot=zarc_buffer_lookup(&e->pool,ticket);
+    const struct zarc_work_buffer_slot *slot=zarc_buffer_lookup(&e->pool,ticket);
     if (!slot) return ZARC_UNKNOWN;
     if (slot->state!=ZARC_BUFFER_PENDING &&
         slot->state!=ZARC_BUFFER_CANCEL_PENDING) return ZARC_CONFLICT;
@@ -105,7 +105,7 @@ static inline enum zarc_result zarc_zephyr_buffer_release_reserved(
     struct zarc_zephyr_buffer_executor *e,struct zarc_buffer_ticket ticket)
 {
     if (!zarc_zephyr_buffer_owner(e)) return ZARC_DENIED;
-    struct zarc_work_buffer_slot *slot=zarc_buffer_lookup(&e->pool,ticket);
+    const struct zarc_work_buffer_slot *slot=zarc_buffer_lookup(&e->pool,ticket);
     if (!slot) return ZARC_UNKNOWN;
     if (slot->state!=ZARC_BUFFER_RESERVED) return ZARC_CONFLICT;
     return zarc_buffer_cancel(&e->pool,ticket);

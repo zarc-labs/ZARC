@@ -48,7 +48,7 @@ static inline bool zarc_diag_file_sync(void *ctx)
 static inline bool zarc_diag_file_open_mode(struct zarc_diag_file *f,const char *path,
     struct zarc_diag_backend *backend,bool read_only)
 {
-    if (!f || f->fd>=0 || !path || !backend) return false;
+    if (!f || f->fd!=-1 || !path || !backend) return false;
     int fd=open(path,(read_only?O_RDONLY:O_RDWR)|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
     if (fd<0) return false;
     struct stat s;
