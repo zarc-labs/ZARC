@@ -3,6 +3,8 @@
 #include "zarc/zephyr_periodic.h"
 #include "zarc/zephyr_resource_measurement.h"
 #include "zarc/zephyr_interference_probe.h"
+#include "zarc/rt_campaign.h"
+#include "zarc/numeric.h"
 
 static struct zarc_zephyr_periodic periodic;
 static struct zarc_campaign_capture capture;
@@ -22,21 +24,40 @@ ZTEST(rt010,test_native_capture)
 {
     struct zarc_campaign_sample row;
     struct zarc_campaign_status status;
+    struct zarc_rt_periodic_campaign campaign={0};
+    const uint64_t period_ticks=k_ms_to_ticks_ceil32(100);
     zassert_equal(zarc_zephyr_periodic_attach_capture(&periodic,&capture),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_attach_marker(&periodic,marker_write,&marker),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_start(&periodic,1,k_ms_to_ticks_ceil32(100),
         k_ms_to_ticks_ceil32(40),k_ms_to_ticks_ceil32(80)),ZARC_OK);
     for (uint64_t n=0;n<3;++n) {
         zassert_equal(zarc_zephyr_periodic_begin(&periodic,K_MSEC(300)),ZARC_OK);
-        zassert_equal(zarc_zephyr_periodic_complete(&periodic,true),ZARC_OK);
+        /* Actual benign portable computation within the release/completion
+         * boundaries. This fixture is not the approved 10 ms G1 workload. */
+        int32_t result=0;
+        const bool ok=zarc_q16_multiply((int32_t)(n+1)*65536,32768,&result)==ZARC_OK &&
+            result==(int32_t)(n+1)*32768;
+        zassert_equal(zarc_zephyr_periodic_complete(&periodic,ok),ZARC_OK);
         zassert_equal(zarc_zephyr_periodic_capture_read(&periodic,&row,&status),ZARC_OK);
         zassert_equal(row.sequence,n);
+        if (!n) {
+            /* Fixture-relative anchor only; physical campaigns use an
+             * independently pinned start, duration and analysis. */
+            zassert_equal(zarc_rt_periodic_campaign_init(&campaign,1,1,row.release_tick,
+                row.release_tick+3u*period_ticks,period_ticks,k_ms_to_ticks_ceil32(40),
+                k_ms_to_ticks_ceil32(80),0,1),ZARC_OK);
+        }
+        zassert_equal(zarc_rt_periodic_campaign_record(&campaign,row.sequence+1,
+            row.release_tick,row.completion_tick,row.logical_ok),ZARC_OK);
         zassert_true(row.completion_tick>=row.release_tick);
         zassert_true(row.logical_ok);
         zassert_equal(status.lost,0);
         zassert_false(status.fault);
     }
     zassert_equal(zarc_zephyr_periodic_stop(&periodic),ZARC_OK);
+    zassert_equal(campaign.timing.samples,3);
+    zassert_equal(zarc_rt_periodic_campaign_close(&campaign,campaign.end,3,3,
+        3u*period_ticks,false,true),ZARC_UNAVAILABLE);
     zassert_equal(marker.rising,3);
     zassert_equal(marker.falling,3);
     zassert_false(marker.high);
