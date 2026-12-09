@@ -30,7 +30,9 @@ static inline enum zarc_result zarc_ranked_lock_init(struct zarc_ranked_lock *l,
     if (!l || !rank || !hold_ticks || wait_ticks>=INT32_MAX ||
         hold_ticks>=INT32_MAX || k_is_in_isr()) return ZARC_INVALID;
     if (l->bound) return ZARC_CONFLICT;
-#if defined(CONFIG_PRIORITY_CEILING) && CONFIG_PRIORITY_CEILING != 0
+/* Zephyr uses smaller numeric priorities for higher urgency. A ceiling
+ * at or above the highest supported thread priority does not limit inheritance. */
+#if defined(CONFIG_PRIORITY_CEILING) && CONFIG_PRIORITY_CEILING > K_HIGHEST_THREAD_PRIO
     return ZARC_UNAVAILABLE;
 #else
     if (k_mutex_init(&l->mutex)) return ZARC_UNAVAILABLE;

@@ -22,8 +22,8 @@ static int marker_write(void *context,bool high)
 
 ZTEST(rt010,test_native_capture)
 {
-    struct zarc_campaign_sample row;
-    struct zarc_campaign_status status;
+    struct zarc_campaign_sample row={0};
+    struct zarc_campaign_status status={0};
     struct zarc_rt_periodic_campaign campaign={0};
     const uint64_t period_ticks=k_ms_to_ticks_ceil32(100);
     zassert_equal(zarc_zephyr_periodic_attach_capture(&periodic,&capture),ZARC_OK);
@@ -77,7 +77,7 @@ ZTEST(rt010,test_loss_latches)
     zassert_true(c.fault);
     zassert_equal(c.lost,1);
     zassert_equal(c.high_water,ZARC_CAMPAIGN_CAPACITY);
-    struct zarc_campaign_sample row;
+    struct zarc_campaign_sample row={0};
     for (unsigned n=0;n<ZARC_CAMPAIGN_CAPACITY;++n) {
         zassert_true(zarc_campaign_read(&c,&row));
         zassert_equal(row.sequence,n);
@@ -118,8 +118,8 @@ ZTEST(rt010,test_marker_failure_latches)
     static struct zarc_zephyr_periodic p;
     static struct zarc_campaign_capture c;
     static struct marker_fixture failed={.fail=true};
-    struct zarc_campaign_sample row;
-    struct zarc_campaign_status status;
+    struct zarc_campaign_sample row={0};
+    struct zarc_campaign_status status={0};
     zassert_equal(zarc_zephyr_periodic_attach_capture(&p,&c),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_attach_marker(&p,marker_write,&failed),ZARC_OK);
     zassert_equal(zarc_zephyr_periodic_start(&p,1,k_ms_to_ticks_ceil32(100),

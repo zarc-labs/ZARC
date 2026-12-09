@@ -179,3 +179,18 @@ The existing RT-001 dependency-audit fixture is scheduled in native-review.
 coverage do not establish target enforcement or full acceptance. The actual
 Zephyr builds, driver bindings, physical timing and independent approvals
 remain open; reviewed assessment pins are not rewritten.
+
+
+### Native simulator verification recovery
+
+The native-review workflow restores the existing Zephyr native_sim runtime
+fixture suite using the current shared provisioning scripts and the previously
+selected Zephyr v4.2.0 source identity. The job retains revision, compiler,
+workspace, configuration and Twister artifacts; this is host simulation, not
+physical target qualification. 12 selected native test anchors are bound to
+that job; 56 further explicit definition anchors cover newly merged native
+adapters and selected existing interfaces. Optional zbus, PM, SMP, DMA, trigger,
+watchdog and host-outbox functions with no current target fixture are not
+promoted to executed evidence. 356 of 426 obligations now have current
+workflow assignments and 70 remain open. No acceptance or historical
+assessment pins are changed.
