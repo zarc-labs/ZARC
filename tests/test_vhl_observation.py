@@ -352,17 +352,46 @@ class EvidenceOracleTests(unittest.TestCase):
     def test_lockstep_robot_asserts_whole_marker_lines(self):
         suite = (ROOT / "simulation" / "providers" / "lockstep" / "lockstep.robot")
         lines = [line.strip() for line in suite.read_text(encoding="utf-8").splitlines()]
-        self.assertIn("${grant}=    Get File Lines    ${OUT}/grants.txt", lines)
-        self.assertIn("${uart}=    Get File Lines    ${OUT}/native.uart", lines)
-        self.assertNotIn("${grant}=    Get File    ${OUT}/grants.txt", lines)
-        self.assertNotIn("${uart}=    Get File    ${OUT}/native.uart", lines)
-        for assertion in ("Should Contain    ${grant}    ZARC-LOCKSTEP CLOCK PASS",
-                          "Should Contain    ${uart}    ZARC-SIL BOOT",
-                          "Should Contain    ${uart}    ZARC-SIL CODEC ROUNDTRIP OK",
-                          "Should Contain    ${uart}    ZARC-SIL TRUNCATED REJECTED",
-                          "Should Contain    ${uart}    ZARC-SIL WAKE 3",
-                          "Should Contain    ${uart}    ZARC-SIL SMOKE DONE"):
-            self.assertIn(assertion, lines)
+        self.assertIn("${grant_lines}=    Get File Lines    ${OUT}/grants.txt", lines)
+        self.assertIn("${uart_lines}=    Get File Lines    ${OUT}/native.uart", lines)
+        self.assertNotIn("${grant_lines}=    Get File    ${OUT}/grants.txt", lines)
+        self.assertNotIn("${uart_lines}=    Get File    ${OUT}/native.uart", lines)
+        # A marker must be counted as a whole line exactly once. List membership
+        # would accept the same marker retained twice, and a blob match would
+        # accept one quoted inside another message.
+        self.assertIn(
+            "Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS    1", lines)
+        self.assertIn(
+            "Count Values In List    ${uart_lines}    ${marker}    1", lines)
+        text = "\n".join(lines)
+        for marker in ("ZARC-SIL BOOT",
+                       "ZARC-SIL CODEC ROUNDTRIP OK",
+                       "ZARC-SIL TRUNCATED REJECTED",
+                       "ZARC-SIL WAKE 3",
+                       "ZARC-SIL SMOKE DONE"):
+            self.assertIn(marker, text)
+        # Either retained record carrying a standalone failure token contradicts
+        # the run, which is what the Python capture oracles already require.
+        self.assertIn("Should Not Match Regexp    ${line}    ${FAIL_TOKEN}", lines)
+
+    def test_robot_report_with_a_failure_message_is_refused(self):
+        base = ('<robot><suite><test name="A"><status status="PASS"/></test>'
+                '<status status="PASS"/></suite>')
+        with tempfile.TemporaryDirectory() as directory:
+            # A warning is not a contradiction of the recorded statuses.
+            report = self.report(directory, base
+                                 + '<errors><msg level="WARN">slow</msg></errors></robot>')
+            self.assertEqual(lab.robot_result(report, ["A"]), 1)
+        for fragment in ('<errors><msg level="FAIL">teardown</msg></errors>',
+                         '<errors><msg level="ERROR">teardown</msg></errors>',
+                         '<kw><msg level="FAIL">inside a passing test</msg></kw>'):
+            # A failure outside a test body reaches only <errors>, so no recorded
+            # status contradicts it, and a keyword can log a failure under a
+            # parent status that was written as passing.
+            with self.subTest(message=fragment), tempfile.TemporaryDirectory() as directory:
+                report = self.report(directory, base + fragment + '</robot>')
+                with self.assertRaises(ValueError):
+                    lab.robot_result(report, ["A"])
 
     def robot_step(self, name):
         return {"action": "run", "expected": "recorded",
