@@ -201,6 +201,13 @@ static void test_checked_lifecycle(void) {
     unsigned before=f.used;
     ZARC_TEST_CHECK(checked_send(&f,2,&policy)==ZARC_UNAVAILABLE && f.rt.timing.misses==1);
     ZARC_TEST_CHECK(f.rt.running && !f.rt.faulted && !zarc_ready(&f.rt.logical));
+    struct zarc_timing measured={0};
+    ZARC_TEST_CHECK(zarc_native_service_timing(&f.rt,2,&measured)==ZARC_OK &&
+        measured.samples==2 && measured.misses==1 && measured.max_elapsed_ms==11);
+    ZARC_TEST_CHECK(zarc_native_service_timing(&f.rt,1,&measured)==ZARC_OK &&
+        !measured.samples && !measured.misses);
+    ZARC_TEST_CHECK(zarc_native_service_timing(&f.rt,99,&measured)==ZARC_UNAVAILABLE &&
+        !measured.samples);
     ZARC_TEST_CHECK(f.used==before+2 && f.log[before]==13 && f.log[before+1]==12);
     ZARC_TEST_CHECK(checked_state(&f,1)==ZARC_READY && checked_state(&f,2)==ZARC_FAULT && checked_state(&f,3)==ZARC_FAULT && checked_state(&f,4)==ZARC_READY);
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,2,1,99)==ZARC_DENIED && zarc_native_access(&f.rt,4,3,7)==ZARC_OK && f.writes[3]==7);
