@@ -22,6 +22,8 @@ class P01Plant:
         self.loads={r:model.ThermalLoad() for r in ("front","rear")}
         self.step=0
         self.seq={"front":0,"rear":0}
+        self.observed={}
+        self.valid=True
         self.path=Path(evidence)
         self.path.parent.mkdir(parents=True,exist_ok=True)
         with self.path.open("x",encoding="utf-8"):
@@ -32,6 +34,9 @@ class P01Plant:
 
     def observe_sample(self, role, log, demand, output):
         # Read actual UART backend, not a host-generated expected result.
+        if not self.valid or role not in self.loads:
+            raise ValueError("invalid plant session or role")
+        self.observed.pop(role,None)
         path=Path(log)
         if path.stat().st_size>16*1024*1024:
             raise ValueError("firmware capture exceeds bound")
@@ -45,16 +50,27 @@ class P01Plant:
         _,counts,d,v,seq=rows[-1]
         counts,d,v,seq=map(int,(counts,d,v,seq))
         expected=round(self.loads[role].millivolts*65535/3300)
-        if abs(counts-expected)>2 or d!=int(demand) or v!=int(output) or seq<=self.seq[role]:
+        if abs(counts-expected)>2 or d!=int(demand) or v!=int(output) or not self.seq[role]<seq<=0xffffffff:
             raise ValueError(f"{role}: native sample disagrees with grant input/output")
-        return {"role":role,"adc":counts,"demand":d,"output":v,"seq":seq,
+        sample={"role":role,"adc":counts,"demand":d,"output":v,"seq":seq,
                 "voltage_uv":self.sensor_voltage(role)}
+        self.observed[role]=sample.copy()
+        return sample
 
     def commit_grant(self, front, rear, hpc=False):
-        if front["role"]!="front" or rear["role"]!="rear":
-            raise ValueError("both independent zone observations required")
-        if any(s["seq"]<=self.seq[s["role"]] for s in (front,rear)):
-            raise ValueError("stale plant sample")
+        if not self.valid:
+            raise ValueError("invalid plant session")
+        if type(hpc) is not bool:
+            raise ValueError("explicit HPC participation required")
+        for role,s in (("front",front),("rear",rear)):
+            if (type(s) is not dict or set(s)!=set(self.observed.get(role,{}))
+                or any(type(v) is not type(self.observed[role][k]) or v!=self.observed[role][k]
+                       for k,v in s.items()) or role not in self.observed
+                or s["seq"]<=self.seq[role]):
+                raise ValueError("unobserved, modified or stale zone sample")
+        # A partial external grant is not safely retryable after failure.
+        # Mark invalid until the complete transition and capture succeed.
+        self.valid=False
         target=self.step+1
         bits=front["output"]|(rear["output"]<<1)
         if hpc:
@@ -84,10 +100,12 @@ class P01Plant:
              "samples":[front,rear],"next_voltage_uv":{r:self.sensor_voltage(r) for r in self.loads}}
         with self.path.open("a",encoding="utf-8") as f:
             f.write(json.dumps(row,sort_keys=True)+"\n")
+        self.observed.clear()
+        self.valid=True
         return row
 
     def finish_plant(self, expected_steps):
-        if self.step!=int(expected_steps):
+        if not self.valid or self.step!=int(expected_steps):
             raise ValueError("incomplete plant campaign")
 # Robot can import this library by filename as a module. Reset its owned
 # instance at scenario start; no state is shared between scenario runs.

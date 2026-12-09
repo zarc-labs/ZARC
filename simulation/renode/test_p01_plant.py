@@ -25,5 +25,25 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(ValueError): p.commit_grant(*logs)
             with self.assertRaises(ValueError): p.observe_sample("front",Path(d)/"front",1,1)
 
+    def test_modified_observation_and_partial_grant_refusal(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            p=P01Plant(); p.start_plant(root/"trace")
+            samples=[]
+            for role in ("front","rear"):
+                log=root/role
+                log.write_text(f"ZARC-P01-PLANT {role} adc=0 demand=1 output=1 seq=1\n")
+                samples.append(p.observe_sample(role,log,1,1))
+            forged=dict(samples[0],output=0)
+            with self.assertRaises(ValueError): p.commit_grant(forged,samples[1])
+            with self.assertRaises(ValueError): p.commit_grant(*samples,hpc="false")
+            self.assertEqual(p.step,0)
+            # A failed evidence write must invalidate the campaign, not allow retry.
+            (root/"trace").unlink()
+            (root/"trace").mkdir()
+            with self.assertRaises(OSError): p.commit_grant(*samples)
+            with self.assertRaises(ValueError): p.commit_grant(*samples)
+            with self.assertRaises(ValueError): p.finish_plant(1)
+
 if __name__=="__main__":
     unittest.main()
