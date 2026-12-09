@@ -9,7 +9,9 @@ include(CMakePackageConfigHelpers)
 add_library(zarc_native STATIC
   src/core.c src/cbor_schema.c src/native_app.c src/native_e2e.c
   src/native_observation.c src/native_queue.c src/native_request.c
-  src/redundant_observation.c src/replica_observation.c)
+  src/redundant_observation.c src/replica_observation.c
+  src/cyclic_exchange.c src/packed_signals.c src/isotp.c
+  src/observation_freshness.c)
 add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -31,7 +33,8 @@ set(native_headers
   scheduling.h event_count.h dma_ownership.h work_buffer.h trigger_observation.h
   native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h
   rt_allocation.h rt_measurement.h accelerator_admission.h
-  portfolio_evidence.h portfolio_lifecycle.h)
+  portfolio_evidence.h portfolio_lifecycle.h
+  cyclic_exchange.h packed_signals.h isotp.h observation_freshness.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
