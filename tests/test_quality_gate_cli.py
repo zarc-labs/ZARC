@@ -103,10 +103,11 @@ class QualityGateCliTests(unittest.TestCase):
         self.assertEqual(self.invoke(verify_source_syntax, "--output", output), 1)
         self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["development_verdict"], "FAIL")
 
-    def test_syntax_missing_tool_is_a_failure(self):
+    def test_syntax_missing_tool_is_not_a_pass(self):
         with patch.object(verify_source_syntax.subprocess, "run", side_effect=FileNotFoundError("node unavailable")):
-            self.assertEqual(verify_source_syntax.syntax_error(self.root / "fixture.js", b"", "javascript"),
-                             "node unavailable")
+            status, parser, detail = verify_source_syntax.parse(self.root / "fixture.js", b"", "javascript")
+            self.assertEqual((status, parser), ("SKIP", "node"))
+            self.assertIn("node unavailable", detail)
 
     def test_campaign_cli_exit_status(self):
         self.assertEqual(self.invoke(virtual_lab_campaign_verdict, "smoke", "success", *(["skipped"] * 4)), 0)

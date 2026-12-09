@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from engineering.tooling.evidence.collect_vhl_evidence import main as collect_main, sha256_file
-from engineering.tooling.evidence.verify_binary_identity import verify_identity
+from engineering.tooling.evidence.verify_binary_identity import revision_binding, verify_identity
 from engineering.tooling.simulation.validate_vhl_inventory import validate_hardware, validate_ecus, validate_networks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +79,31 @@ class BinaryIdentityTests(unittest.TestCase):
         passed, message = verify_identity("abc123", "abc123", "def456")
         self.assertFalse(passed)
         self.assertIn("physical", message)
+
+    def test_duplicate_identity_is_not_reported_as_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "zephyr.bin"
+            image.write_bytes(b"\x7fELF" + b"payload")
+            digest = sha256_file(image)
+            record = {"id": "A", "build_path": str(image), "virtual_path": str(image),
+                      "physical_path": str(image), "sha256": digest,
+                      "size_bytes": image.stat().st_size}
+            manifest = root / "duplicate.json"
+            manifest.write_text(json.dumps({"source_commit": HEAD,
+                                            "artifacts": [record, dict(record)]}), encoding="utf-8")
+            report = Path("build/test-binary-identity-duplicate.json")
+            self.addCleanup(report.unlink, missing_ok=True)
+            result = self.run_tool(manifest, report)
+            self.assertEqual(result.returncode, 1)
+            data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual([row["status"] for row in data["results"]], ["PASS", "DUPLICATE"])
+            self.assertFalse(data["all_pass"])
+
+    def test_uncommitted_paths_break_the_revision_binding(self):
+        commit = "a" * 40
+        self.assertEqual(revision_binding(commit, commit), "MATCH")
+        self.assertIn("uncommitted", revision_binding(commit, commit, [" M tools/example.py"]))
 
 
 class EvidenceCollectionTests(unittest.TestCase):

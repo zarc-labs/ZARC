@@ -2,7 +2,8 @@
 
 Hash agreement between three staged copies is an identity observation, not an
 admitted verification. The manifest revision is compared against the checkout this
-tool runs from and the outcome is recorded; it is never assumed from a declaration.
+tool runs from, and against that checkout's cleanliness, so the outcome is
+recorded rather than assumed from a declaration.
 """
 # SPDX-License-Identifier: MIT
 import argparse
@@ -32,15 +33,30 @@ def checkout_commit(root=ROOT):
     return value if COMMIT.fullmatch(value) else None
 
 
-def revision_binding(declared, checkout):
+def checkout_paths(root=ROOT):
+    """Tracked paths that differ from the revision, so a match is not assumed."""
+    try:
+        output = subprocess.check_output(["git", "-C", str(root), "status", "--porcelain",
+                                          "--untracked-files=no"], text=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return [line for line in output.splitlines() if line]
+
+
+def revision_binding(declared, checkout, changed=()):
     """State whether the manifest is bound to the revision this check ran against."""
     if not COMMIT.fullmatch(str(declared or "")):
         return "NOT ESTABLISHED: manifest records no 40-hex source_commit"
     if checkout is None:
         return "NOT ESTABLISHED: checkout revision unavailable"
-    if declared == checkout:
-        return "MATCH"
-    return f"MISMATCH: manifest {declared} != checkout {checkout}"
+    if declared != checkout:
+        return f"MISMATCH: manifest {declared} != checkout {checkout}"
+    if changed is None:
+        return "NOT ESTABLISHED: checkout cleanliness unavailable"
+    if changed:
+        return (f"NOT ESTABLISHED: checkout has {len(changed)} uncommitted tracked path(s), "
+                "so the files verified are not the files of that revision")
+    return "MATCH"
 
 
 def verify_identity(build_hash, virtual_hash, physical_hash):
@@ -57,10 +73,14 @@ def main():
                         help="Binary manifest JSON with artifact records")
     parser.add_argument("--out", type=Path, required=True,
                         help="Output verification report JSON under build/")
+    parser.add_argument("--force", action="store_true",
+                        help="replace an existing report instead of refusing")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     if not args.out.resolve().is_relative_to(root / "build"):
         parser.error("output must be under build/")
+    if args.out.exists() and not args.force:
+        parser.error(f"{args.out} exists; an earlier report is retained evidence, pass --force to replace it")
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     results = []
@@ -68,14 +88,23 @@ def main():
 
     seen = set()
     checkout = checkout_commit()
-    binding = revision_binding(manifest.get("source_commit"), checkout)
+    binding = revision_binding(manifest.get("source_commit"), checkout, checkout_paths())
     if not binding.startswith("MATCH"):
         all_pass = False
     for artifact in manifest.get("artifacts", []):
         artifact_id = artifact["id"]
-        if not isinstance(artifact_id, str) or not artifact_id.strip() or artifact_id in seen:
+        invalid = None
+        if not isinstance(artifact_id, str) or not artifact_id.strip():
+            invalid = ("INVALID", "artifact identity is missing or not a string")
+        elif artifact_id in seen:
+            invalid = ("DUPLICATE", f"artifact identity {artifact_id} is recorded twice")
+        if isinstance(artifact_id, str):
+            seen.add(artifact_id)
+        if invalid is not None:
+            # The aggregate already fails here; the record must say the same thing.
+            results.append({"id": artifact_id, "status": invalid[0], "message": invalid[1]})
             all_pass = False
-        seen.add(artifact_id)
+            continue
         build_path = Path(artifact["build_path"]) if artifact.get("build_path") else None
         virtual_path = Path(artifact["virtual_path"]) if artifact.get("virtual_path") else None
         physical_path = Path(artifact["physical_path"]) if artifact.get("physical_path") else None
@@ -126,7 +155,8 @@ def main():
     }
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    with args.out.open("w" if args.force else "x", encoding="utf-8") as handle:
+        handle.write(json.dumps(report, indent=2) + "\n")
     print(f"Binary identity verification: {len(results)} artifacts, all_pass={all_pass}, "
           f"revision_binding={binding}; acceptance NOT RUN")
     return 0 if all_pass else 1
