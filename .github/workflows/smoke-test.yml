@@ -41,7 +41,7 @@ jobs:
         run: python3 -m compileall -q src tests docs/verify_requirements_5.py
 
       - name: Run selected Python regression tests
-        run: python3 -m unittest -v tests.test_dependency_review tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_orchestrator tests.test_studio_portable
+        run: python3 -m unittest -v tests.test_dependency_review tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory
 
       - name: Check unified CLI discovery
         run: |

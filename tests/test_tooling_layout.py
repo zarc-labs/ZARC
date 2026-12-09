@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Check tool inventory and the unified command routing without running campaigns."""
+import ast
 import importlib
 from pathlib import Path
 import unittest
@@ -35,6 +36,28 @@ class ToolingLayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(importlib.import_module(TOOLS[name].module).__name__,
                                  TOOLS[name].module)
+
+    def test_no_legacy_imports_or_script_references(self):
+        retired_names = set(TOOLS)
+        retired_literals = {f"tools.{name}" for name in retired_names}
+        retired_literals.update(f"tools/{name}.py" for name in retired_names)
+        violations = []
+        for directory in ("src", "tests", "simulation", "docs"):
+            for path in (ROOT / directory).rglob("*.py"):
+                source = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+                for node in ast.walk(source):
+                    modules = []
+                    if isinstance(node, ast.Import):
+                        modules = [alias.name for alias in node.names]
+                    elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                        modules = [node.module or ""]
+                    for module in modules:
+                        if module == "tools" or module.startswith("tools.") or module in retired_names:
+                            violations.append(f"{path.relative_to(ROOT)}:{node.lineno}: {module}")
+                    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                        if node.value in retired_literals:
+                            violations.append(f"{path.relative_to(ROOT)}:{node.lineno}: {node.value}")
+        self.assertEqual(violations, [], "Legacy tool import or executable path found")
 
     def test_command_routes_and_exit_code(self):
         with patch.object(cli, "_execute", return_value=7) as execute:

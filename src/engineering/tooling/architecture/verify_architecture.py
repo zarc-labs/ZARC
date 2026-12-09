@@ -10,10 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-if __package__:
-    from .verify_architecture_views import diagram_errors
-else:
-    from verify_architecture_views import diagram_errors
+from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs" / "architecture" / "5.0.0"
