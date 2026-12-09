@@ -2,7 +2,40 @@
 # SPDX-License-Identifier: MIT
 import unittest
 from pathlib import Path
-from tools.aggregate_verification import EXPECTED, aggregate, unresolved_workflows
+from tools.aggregate_verification import (EXPECTED, GATE_WORKFLOWS, absent_gate_workflows,
+                                          aggregate, manual_only_gate_workflows,
+                                          unresolved_workflows)
+
+# Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
+# deliberate act: remove it from this tuple in the same change that adds the file back.
+DEFERRED_GATES = (
+    "Check repository terminology",
+    "Prepare implementation register",
+    "Prepare independent architecture review inputs",
+    "Verify 5.0.0 requirements",
+    "Verify architecture package",
+    "Verify architecture clause review inventory",
+    "Verify requirement semantic review",
+    "Verify engineering services",
+    "Verify local engineering workflow",
+    "Verify native alpha CAN FD binding",
+    "Verify candidate native core",
+    "Verify virtual Zephyr runtime",
+    "Verify Renode host evidence tooling",
+    "Verify parallel Renode peripherals",
+    "Verify signed records and update validation",
+    "Verify portable simulator checks",
+    "Verify isolated Renode SIL Kit clock bridge",
+    "Verify integrated virtual vehicle demonstrator",
+    "Verify priority host and virtual regressions",
+    "Verify isolated native CANopen",
+    "Verify isolated native CAN XL",
+    "Verify isolated native FlexRay SIL Kit event path",
+    "Verify isolated native ISOBUS gateway",
+    "Verify isolated native ISO-TP",
+    "Verify isolated native J1939",
+    "Verify isolated native TAPRIO",
+)
 
 
 class AggregateVerificationTests(unittest.TestCase):
@@ -67,24 +100,28 @@ class AggregateVerificationTests(unittest.TestCase):
                 self.assertEqual(result["verdict"], verdict)
                 self.assertEqual(result["acceptance"], "NOT RUN")
 
-    def test_new_native_and_priority_workflows_are_mandatory(self):
-        workflows = {
-            "verify-priority-batch.yml": "Verify priority host and virtual regressions",
-            "verify-canopen-virtual.yml": "Verify isolated native CANopen",
-            "verify-canxl-virtual.yml": "Verify isolated native CAN XL",
-            "verify-flexray-silkit.yml": "Verify isolated native FlexRay SIL Kit event path",
-            "verify-isobus-virtual.yml": "Verify isolated native ISOBUS gateway",
-            "verify-isotp-virtual.yml": "Verify isolated native ISO-TP",
-            "verify-j1939-virtual.yml": "Verify isolated native J1939",
-            "verify-tsn-taprio.yml": "Verify isolated native TAPRIO",
-        }
-        directory = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-        for filename, name in workflows.items():
+    def test_every_expected_gate_names_a_workflow_file(self):
+        self.assertEqual(set(GATE_WORKFLOWS), set(EXPECTED))
+
+    def test_gate_inventory_records_the_current_automation_surface(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(absent_gate_workflows(root), sorted(DEFERRED_GATES))
+        self.assertEqual(manual_only_gate_workflows(root), ["Verify Renode virtual prototype"])
+        self.assertEqual(len(EXPECTED), len(DEFERRED_GATES) + 1)
+
+    def test_declared_gate_workflows_use_the_expected_gate_name(self):
+        root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        for name in set(GATE_WORKFLOWS) - set(DEFERRED_GATES):
+            with self.subTest(workflow=name):
+                self.assertIn(f"\nname: {name}\n", (root / GATE_WORKFLOWS[name]).read_text(
+                    encoding="utf-8"))
+
+    def test_deferred_gates_keep_the_verdict_incomplete(self):
+        root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        for name in DEFERRED_GATES:
             with self.subTest(workflow=name):
                 self.assertIn(name, EXPECTED)
-                source = (directory / filename).read_text(encoding="utf-8")
-                self.assertIn(f"name: {name}\n", source)
-                self.assertIn("\n  push:\n    branches: [main]\n", source)
+                self.assertFalse((root / GATE_WORKFLOWS[name]).exists())
                 complete = self.runs()
                 run = next(r for r in complete if r["name"] == name)
                 remaining = [r for r in complete if r["name"] != name]

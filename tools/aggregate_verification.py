@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -38,6 +39,58 @@ EXPECTED = (
     "Verify isolated native J1939",
     "Verify isolated native TAPRIO",
 )
+
+# Each gate is defined by one workflow file in .github/workflows. A gate whose file is
+# absent cannot produce an exact-main push result, so the aggregate can never be PASS.
+GATE_WORKFLOWS = {
+    "Check repository terminology": "terminology-check.yml",
+    "Prepare implementation register": "prepare-implementation-register.yml",
+    "Prepare independent architecture review inputs": "prepare-independent-review.yml",
+    "Verify 5.0.0 requirements": "verify.yml",
+    "Verify architecture package": "verify-architecture.yml",
+    "Verify architecture clause review inventory": "verify-clause-review.yml",
+    "Verify requirement semantic review": "verify-requirement-review.yml",
+    "Verify engineering services": "verify-engineering-services.yml",
+    "Verify local engineering workflow": "verify-local-engineering.yml",
+    "Verify native alpha CAN FD binding": "verify-native-binding.yml",
+    "Verify candidate native core": "verify-native-core.yml",
+    "Verify virtual Zephyr runtime": "verify-zephyr-runtime-virtual.yml",
+    "Verify Renode host evidence tooling": "verify-renode-host.yml",
+    "Verify parallel Renode peripherals": "verify-renode-peripherals.yml",
+    "Verify Renode virtual prototype": "verify-renode.yml",
+    "Verify signed records and update validation": "verify-signed-records.yml",
+    "Verify portable simulator checks": "verify-simulator-readiness.yml",
+    "Verify isolated Renode SIL Kit clock bridge": "verify-synchronized-simulation.yml",
+    "Verify integrated virtual vehicle demonstrator": "verify-vehicle-demonstrator.yml",
+    "Verify priority host and virtual regressions": "verify-priority-batch.yml",
+    "Verify isolated native CANopen": "verify-canopen-virtual.yml",
+    "Verify isolated native CAN XL": "verify-canxl-virtual.yml",
+    "Verify isolated native FlexRay SIL Kit event path": "verify-flexray-silkit.yml",
+    "Verify isolated native ISOBUS gateway": "verify-isobus-virtual.yml",
+    "Verify isolated native ISO-TP": "verify-isotp-virtual.yml",
+    "Verify isolated native J1939": "verify-j1939-virtual.yml",
+    "Verify isolated native TAPRIO": "verify-tsn-taprio.yml",
+}
+
+
+def absent_gate_workflows(root):
+    """Gates whose defining workflow file is not in this revision's tree."""
+    directory = Path(root) / ".github" / "workflows"
+    present = {path.name for path in directory.glob("*.y*ml")}
+    return sorted(name for name, filename in GATE_WORKFLOWS.items() if filename not in present)
+
+
+def manual_only_gate_workflows(root):
+    """Gates with a workflow file that never triggers on a main push."""
+    directory = Path(root) / ".github" / "workflows"
+    result = []
+    for name, filename in GATE_WORKFLOWS.items():
+        path = directory / filename
+        if not path.exists():
+            continue
+        if not re.search(r"^  push:$", path.read_text(encoding="utf-8"), re.MULTILINE):
+            result.append(name)
+    return sorted(result)
 
 
 def aggregate(commit, runs):
@@ -129,6 +182,13 @@ def main():
                                   for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")}, flush=True)
         for detail in unresolved_workflows(result):
             print(detail, flush=True)
+        root = Path(__file__).resolve().parents[1]
+        absent = absent_gate_workflows(root)
+        if absent:
+            print(f"{len(absent)} expected gates have no workflow file in this revision", flush=True)
+        manual = manual_only_gate_workflows(root)
+        if manual:
+            print(f"{len(manual)} gates have a workflow file without a main push trigger", flush=True)
         if result["terminal"] or time.monotonic() >= deadline:
             return 0 if result["verdict"] == "PASS" else 1
         time.sleep(60)
