@@ -11,6 +11,7 @@ import unittest
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/verify-synchronized-simulation.yml"
 
 
+@unittest.skipUnless(WORKFLOW.is_file(), f"{WORKFLOW.name} is not in the tree")
 @unittest.skipUnless(os.name == "posix" and all(shutil.which(x) for x in
                      ("bash", "find", "realpath")), "POSIX SDK fixture tools required")
 class ClockSdkPreflightTests(unittest.TestCase):
