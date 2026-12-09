@@ -38,4 +38,14 @@ ZTEST(rt008,test_counter_wrap)
     zassert_equal(monitor.elapsed,11);
     zassert_equal(monitor.due,20);
 }
+ZTEST(rt008,test_full_width_native_clock_guard)
+{
+    struct zarc_zephyr_periodic p={0};
+    p.full_tick=UINT32_MAX-4u;
+    zassert_equal(zarc_periodic_init(&p.monitor,1,(uint32_t)p.full_tick,10,2,8),ZARC_OK);
+    zassert_equal(zarc_zephyr_periodic_poll_full(&p,p.full_tick+10),ZARC_OK);
+    zassert_equal(p.monitor.elapsed,10);
+    zassert_equal(zarc_zephyr_periodic_poll_full(&p,p.full_tick+UINT64_C(0x100000000)),ZARC_UNAVAILABLE);
+    zassert_true(p.monitor.clock_fault);
+}
 ZTEST_SUITE(rt008,NULL,NULL,NULL,NULL,NULL);
