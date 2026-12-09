@@ -34,3 +34,7 @@ The monitoring layer collects observable behavior from the virtual vehicle durin
 - Virtual hardware timing does not represent physical hardware timing
 - Some monitoring points may require simulator-specific instrumentation
 - Evidence comparison between virtual and physical requires careful interpretation
+
+## Retired standalone tooling
+
+The standalone synthetic host resource and clock-reporting utilities have been retired from the active tree. They were not connected to the active CI or native target campaigns; their historical source remains available in the pre-cleanup revision. This does not close any monitoring or timing qualification gap.

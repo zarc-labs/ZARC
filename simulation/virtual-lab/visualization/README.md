@@ -33,3 +33,7 @@ This directory contains tools and interfaces for visualizing virtual vehicle sta
 - Visualization is for human review, not verification evidence
 - Real-time visualization may affect execution timing
 - Complex vehicle topologies may require specialized visualization tools
+
+## Retired standalone tooling
+
+The standalone synthetic telemetry bridge has been retired from the active tree. Current revision-bound P01 and vehicle observation adapters remain available; the retired bridge was not required by active CI or its tests.
