@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from engineering.tooling.verification.check_release_evidence import ROLES, inspect_evidence, unique_object
 
@@ -38,8 +38,20 @@ class ReleaseEvidenceTests(unittest.TestCase):
         (self.root / "scope.txt").write_bytes(b"changed")
         result = self.report()
         self.assertEqual(result["inventory"], "HOLD")
+        self.assertIn("INVENTORY_INCOMPLETE", result["hold_reasons"])
         self.assertEqual(result["artifacts"][0]["state"], "MISMATCH")
         self.assertEqual(result["artifacts"][1]["state"], "MISSING")
+
+    def test_byte_match_still_requires_the_semantic_role_review(self):
+        for role in ROLES:
+            self.add(role)
+        result = self.report()
+        self.assertEqual(result["semantic_release_evidence_review"]["state"], "NOT PERFORMED")
+        self.assertTrue(result["semantic_release_evidence_review"]["required"])
+        self.assertIn("EVIDENCE_ROLE_SUITABILITY_NOT_ASSESSED", result["hold_reasons"])
+        self.assertNotIn("INVENTORY_INCOMPLETE", result["hold_reasons"])
+        self.assertTrue(all(row["role_suitability"] == "NOT ASSESSED" for row in result["artifacts"]))
+        self.assertEqual(result["release"], "HOLD")
 
     def test_empty_file_not_evidence(self):
         self.add("scope", b"")
@@ -57,7 +69,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
         entry = self.manifest["artifacts"]["scope"]
         entry["path"] = "../scope.txt"
         self.assertEqual(self.report()["artifacts"][0]["state"], "UNAVAILABLE")
-        (self.root / "alias.txt").symlink_to(self.root / "scope.txt")
+        alias = self.root / "alias.txt"
+        try:
+            alias.symlink_to(self.root / "scope.txt")
+        except OSError:
+            self.skipTest("creating a symbolic link needs a privilege this host does not grant")
         entry["path"] = "alias.txt"
         self.assertEqual(self.report()["artifacts"][0]["state"], "UNAVAILABLE")
 
