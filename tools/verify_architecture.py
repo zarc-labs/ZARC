@@ -5,7 +5,6 @@ Checks structure, registers, traceability, views, identifier references,
 document links, defined-ID ranges and status labels. Exit 0 on PASS, 1 on errors.
 """
 import csv
-import glob
 import json
 import re
 import sys

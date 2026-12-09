@@ -4,7 +4,6 @@ import socket
 import unittest
 from engineering.simulation.reference_socket_campaign import LocalRoutes, run_socket_campaign
 from engineering.simulation.reference_topology import fingerprint
-from engineering.simulation.reference_vehicle_demo import run_demo
 from engineering.simulation.cosim_master import GraphMaster
 
 

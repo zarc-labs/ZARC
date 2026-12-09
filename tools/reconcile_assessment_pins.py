@@ -7,7 +7,6 @@ unmapped requirements based on their component allocation.
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MIT
-import copy
 import hashlib
 import unittest
 

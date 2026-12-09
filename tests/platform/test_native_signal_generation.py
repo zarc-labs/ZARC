@@ -9,7 +9,6 @@ import unittest
 
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.native_signal_generation import generate_native_dbc
-from engineering.platform.signal_migration import migrate_dbc
 
 
 class NativeSignalGenerationTests(unittest.TestCase):

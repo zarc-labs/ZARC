@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 from unittest.mock import patch
-from engineering.simulation.transport_contracts import contracts, publish, admit, FAILURES
+from engineering.simulation.transport_contracts import contracts, publish, admit
 from engineering.simulation.protocol_runtime import PROVIDERS
 from engineering.simulation.service_ipc import MAX_FRAME
 

@@ -41,7 +41,9 @@ def exchange():
         sequence: uint32
         value: uint32
 
-    _domain = Domain(93, CONFIG)  # Keep the configured domain alive through exchange.
+    domain = Domain(93, CONFIG)
+    if domain is None:
+        raise RuntimeError('DDS domain unavailable')
     sender, receiver = DomainParticipant(93), DomainParticipant(93)
     topic = 'zarc_fixture_' + uuid4().hex
     source = Topic(sender, topic, Observation)

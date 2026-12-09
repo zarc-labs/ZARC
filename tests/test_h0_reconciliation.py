@@ -4,7 +4,7 @@ import copy
 import unittest
 from pathlib import Path
 
-from tools.reconcile_h0 import build, reconcile
+from tools.reconcile_h0 import reconcile
 
 
 class H0ReconciliationTests(unittest.TestCase):

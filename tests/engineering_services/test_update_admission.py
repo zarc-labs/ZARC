@@ -2,7 +2,6 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from copy import deepcopy
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
 from engineering.services.deployment import State
 from engineering.services.trust import openssl, sign_development

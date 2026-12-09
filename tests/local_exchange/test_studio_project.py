@@ -1,6 +1,5 @@
 """Engineering Studio project and evidence admission regression tests."""
 # SPDX-License-Identifier: MIT
-import copy
 import json
 from pathlib import Path
 import tempfile
