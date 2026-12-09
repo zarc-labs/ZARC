@@ -84,9 +84,7 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *);
 enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 /* Cancel pending work; invalidate those sources until explicit runtime epoch
  * recovery. No snapshot is synthesized from an incremental event. */
-enum zarc_result zarc_native_queue_cancel_checked(struct zarc_native_queue *);
-/* Compatibility wrapper; use checked cancellation for evidence of refusal. */
-void zarc_native_queue_cancel(struct zarc_native_queue *);
+enum zarc_result zarc_native_queue_cancel(struct zarc_native_queue *);
 #ifdef __cplusplus
 }
 #endif

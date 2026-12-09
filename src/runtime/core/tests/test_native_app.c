@@ -302,9 +302,9 @@ static void test_request_clock_regression(void) {
     checked_init(&f,s);
     ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
-    ZARC_TEST_CHECK(zarc_native_request_close_checked(NULL)==ZARC_INVALID);
+    ZARC_TEST_CHECK(zarc_native_request_close(NULL)==ZARC_INVALID);
     f.rt.busy=true;
-    ZARC_TEST_CHECK(zarc_native_request_close_checked(&link)==ZARC_CONFLICT && link.admission.available);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_CONFLICT && link.admission.available);
     f.rt.busy=false;
     struct zarc_request request={1,1,42,0,7,1,200,11};
     uint8_t bytes[ZARC_WIRE_SIZE];
@@ -316,8 +316,8 @@ static void test_request_clock_regression(void) {
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==42);
     ZARC_TEST_CHECK(!link.admission.available && outcome.id==1);
     ZARC_TEST_CHECK(zarc_native_request_outcome_read(&link,11,true,7,1,&outcome)==ZARC_UNAVAILABLE);
-    ZARC_TEST_CHECK(zarc_native_request_close_checked(&link)==ZARC_OK && !link.runtime && link.last_session==7);
-    ZARC_TEST_CHECK(zarc_native_queue_cancel_checked(NULL)==ZARC_INVALID);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK && !link.runtime && link.last_session==7);
+    ZARC_TEST_CHECK(zarc_native_queue_cancel(NULL)==ZARC_INVALID);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,7,11,1,2,0,&s[1],checked_request_handler)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,8,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
     request.session=8; request.id=1;
@@ -330,14 +330,14 @@ static void test_request_clock_regression(void) {
     f.clock=100;
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==17);
     ZARC_TEST_CHECK(!link.admission.available);
-    zarc_native_request_close(&link);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK);
     /* Regressing below the open sample is refused before the first handler. */
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.rt,9,11,1,2,0,&s[1],checked_request_handler)==ZARC_OK);
     request.session=9; request.id=1; request.valid_until_ms=99; f.clock=99;
     ZARC_TEST_CHECK(zarc_encode(&request,bytes,sizeof bytes)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,bytes,sizeof bytes,&outcome)==ZARC_UNAVAILABLE && f.writes[1]==17);
     ZARC_TEST_CHECK(!link.admission.available);
-    zarc_native_request_close(&link);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
 }
 struct provider_fixture {
@@ -443,9 +443,9 @@ static void test_queue_checked_cancellation_and_counters(void) {
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_enqueue(&q,1,2,0,wire,n)==ZARC_OK);
     f.rt.busy=true;
-    ZARC_TEST_CHECK(zarc_native_queue_cancel_checked(&q)==ZARC_CONFLICT && q.count==1);
+    ZARC_TEST_CHECK(zarc_native_queue_cancel(&q)==ZARC_CONFLICT && q.count==1);
     f.rt.busy=false;
-    ZARC_TEST_CHECK(zarc_native_queue_cancel_checked(&q)==ZARC_OK && !q.count && q.cancelled==1);
+    ZARC_TEST_CHECK(zarc_native_queue_cancel(&q)==ZARC_OK && !q.count && q.cancelled==1);
     q.refused=UINT32_MAX;
     ZARC_TEST_CHECK(zarc_native_queue_advance_and_observe(&q,1,2,0,NULL)==ZARC_INVALID);
     struct zarc_native_queue_metrics metrics={0};

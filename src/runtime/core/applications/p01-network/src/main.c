@@ -345,7 +345,7 @@ static void telemetry(uint32_t seq,uint8_t value)
 static int enter_hold(enum p01_hold hold)
 {
     if (held) return 0;
-    zarc_native_queue_cancel(&queue);
+    if (zarc_native_queue_cancel(&queue)!=ZARC_OK) return -1;
     if (zarc_native_pause_checked(&runtime,SINK,&policy,&transitions)!=ZARC_OK ||
         diagnostic(ZARC_RECORD_FAULT,100,(uint32_t)hold)) return -1;
     held=true; current=0;
@@ -535,7 +535,8 @@ int main(void)
 #endif
 fail:
     if (runtime.running || runtime.started) {
-        zarc_native_queue_cancel(&queue);
+        if (zarc_native_queue_cancel(&queue)!=ZARC_OK)
+            printk("ZARC-P01-NET %s CLEANUP-FAIL queue\n",names[P01_ROLE]);
         if (zarc_native_stop_checked(&runtime,&policy,&transitions)!=ZARC_OK)
             printk("ZARC-P01-NET %s CLEANUP-FAIL runtime\n",names[P01_ROLE]);
     }
@@ -543,7 +544,8 @@ fail:
     if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)&&output(0))
         printk("ZARC-P01-NET %s CLEANUP-FAIL output\n",names[P01_ROLE]);
     if (peer_runtime.running || peer_runtime.started) {
-        zarc_native_queue_cancel(&peer_queue);
+        if (zarc_native_queue_cancel(&peer_queue)!=ZARC_OK)
+            printk("ZARC-P01-NET %s CLEANUP-FAIL peer-queue\n",names[P01_ROLE]);
         if (zarc_native_stop_checked(&peer_runtime,&policy,&peer_transitions)!=ZARC_OK)
             printk("ZARC-P01-NET %s CLEANUP-FAIL peer-runtime\n",names[P01_ROLE]);
     }
