@@ -101,3 +101,20 @@ added to existing smoke and SDK test execution respectively. All controlled
 assessments with changed candidate links require explicit re-review; prior
 pins and acceptance are not rewritten. The preflight exits nonzero while
 current workflow assignments remain open.
+
+### Native reconciliation increment after PR 770
+
+The six portfolio outcomes now have scoped native implementation links to
+`portfolio_evidence.h` or `portfolio_lifecycle.h` and invoked portable host
+fixtures. The evidence helpers do not establish supplier measurements,
+physical behavior, actual deployment or independent approval. The existing
+C/C++ host logical execution implementation is linked to ZARC-ENG-013. The
+optional OpenSSL verification provider is linked to the supported subset of
+ZARC-ASR-014; two-provider migration remains open. The native-review workflow
+now executes the optional trust-provider regression separately from the
+default SDK build and runs selected host contract suites. These host suites
+are not production native implementations. Exact current test anchors are
+recorded separately from retired ones. 74 obligations have current workflow
+references at this increment; 352 remain explicitly open.
+Assessment identities are intentionally not promoted. Review changed
+candidate links against the controlled acceptance criteria before any verdict.

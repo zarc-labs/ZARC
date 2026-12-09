@@ -6,6 +6,9 @@ on:
   pull_request:
     paths:
       - 'src/runtime/**'
+      - 'src/engineering/**'
+      - 'tests/**'
+      - 'docs/design/engineering-services/candidate-implementation-links.json'
       - 'simulation/**/*.c'
       - 'simulation/**/*.cpp'
       - 'simulation/**/*.h'
@@ -61,6 +64,28 @@ jobs:
             -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
           cmake --build build/native-review-sdk --parallel 2
           ctest --test-dir build/native-review-sdk --output-on-failure --no-tests=error --timeout 30
+      - name: Build and verify selected optional host trust provider
+        run: |
+          cmake -S src/runtime/core -B build/native-review-trust \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DZARC_NATIVE_OPENSSL_TRUST=ON
+          cmake --build build/native-review-trust --parallel 2
+          ctest --test-dir build/native-review-trust --output-on-failure --no-tests=error -R '^native_trust_selected_provider
+        run: |
+          dir=simulation/virtual-lab/target-boot/firmware
+          mkdir -p build/native-review-vhl
+          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_role_service.c" "$dir/src/role_service.c" -o build/native-review-vhl/role
+          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_session_protocol.c" "$dir/src/session_protocol.c" -o build/native-review-vhl/protocol
+          build/native-review-vhl/role
+          build/native-review-vhl/protocol
+      - name: Record scope
+        if: always()
+        run: |
+          {
+            echo "## Native review scope"
+            echo "Host runtime and portable fixtures only; target execution, hardware qualification and product acceptance NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+ --timeout 30
       - name: Test portable virtual target service and protocol
         run: |
           dir=simulation/virtual-lab/target-boot/firmware
@@ -77,3 +102,30 @@ jobs:
             echo "Host runtime and portable fixtures only; target execution, hardware qualification and product acceptance NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  runtime-contracts:
+    name: Selected host runtime contract fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run selected host contract suites
+        run: |
+          git rev-parse HEAD
+          python3 -m unittest -v tests.platform.test_runnable_allocations \
+            tests.platform.test_state_ownership \
+            tests.platform.test_lock_order \
+            tests.platform.test_runtime_contexts \
+            tests.platform.test_isolation_budget \
+            tests.simulation.test_transport_freshness \
+            tests.simulation.test_transport_contracts \
+            tests.simulation.test_communication_session \
+            tests.simulation.test_diagnostic_session \
+            tests.platform.test_processor_domains \
+            tests.platform.test_intent_arbitration \
+            tests.simulation.test_cosim_master
