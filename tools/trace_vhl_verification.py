@@ -51,6 +51,11 @@ def assess(scenarios_dir, requirements, clauses):
         # independent disposition of the complete acceptance criterion.
         if status == "PASS":
             errors.append(f"{sid}: declared PASS requires independently admitted execution evidence")
+        # A boolean criterion asserts satisfaction. Dispositions come from retained
+        # observations, so a definition may only state the criterion as unresolved.
+        criteria = scenario.get("pass_criteria", {})
+        if not isinstance(criteria, dict) or any(not isinstance(v, str) for v in criteria.values()):
+            errors.append(f"{sid}: pass criteria must state dispositions, not boolean claims")
         rows.append({"id": sid, "name": scenario.get("name"), "requirements": refs,
                      "declared_status": status, "verification_disposition": "NOT RUN"})
     if not rows:

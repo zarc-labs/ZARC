@@ -2,22 +2,65 @@
   "id": "SCN-INTEGRATION-016",
   "name": "P01-S16: Live vehicle visualization",
   "category": "INTEGRATION",
-  "description": "Engineering Studio displays live vehicle state from all ECUs",
-  "requirements": ["ZARC-STUDIO-001", "ZARC-STUDIO-002"],
-  "ecus": ["ECU-HPC-001", "ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-ETH-001"],
-  "preconditions": ["All ECUs operational", "Engineering Studio running"],
+  "description": "Engineering Studio presents vehicle state recorded from the selected nodes",
+  "requirements": [
+    "ZARC-ADOPT-046",
+    "ZARC-ADOPT-019"
+  ],
+  "ecus": [
+    "ECU-HPC-001",
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-ETH-001"
+  ],
+  "preconditions": [
+    "All ECUs operational",
+    "Engineering Studio running"
+  ],
   "steps": [
-    {"action": "ECUs emit telemetry", "expected": "Sensor/actuator data streamed"},
-    {"action": "HPC aggregates data", "expected": "Vehicle state assembled"},
-    {"action": "Studio connects to HPC", "expected": "WebSocket connection established"},
-    {"action": "Live visualization renders", "expected": "3D vehicle model updates"},
-    {"action": "Interactive controls work", "expected": "User inputs propagate to ECUs"}
+    {
+      "action": "ECUs emit telemetry",
+      "expected": "Sensor/actuator data streamed",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/hpc/*.uart",
+        "pattern": "ZARC-P01-METRIC (front|rear|body|power) generation=[0-9]+ elapsed_ms=[0-9]+ pending=0 peak=[1-4] capacity=4 stack_free=[0-9]+ refused=[0-9]+ expired=[0-9]+ dropped=[0-9]+"
+      }
+    },
+    {
+      "action": "HPC aggregates data",
+      "expected": "Vehicle state assembled",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-hpc-evidence/*uart.log",
+        "pattern": "ZARC-P01-HPC (front|rear) STATE [01] seq=[1-9][0-9]* delivered=[1-9][0-9]*"
+      }
+    },
+    {
+      "action": "Studio connects to HPC",
+      "expected": "WebSocket connection established"
+    },
+    {
+      "action": "Live visualization renders",
+      "expected": "3D vehicle model updates"
+    },
+    {
+      "action": "Interactive controls work",
+      "expected": "User inputs propagate to ECUs"
+    }
   ],
   "pass_criteria": {
-    "telemetry_streaming": true,
-    "visualization_rendered": true,
-    "interactive_controls": true
+    "telemetry_streaming": "NOT RUN",
+    "visualization_rendered": "NOT RUN",
+    "interactive_controls": "NOT RUN"
   },
-  "requirement_context": "Real-time vehicle state visualization"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

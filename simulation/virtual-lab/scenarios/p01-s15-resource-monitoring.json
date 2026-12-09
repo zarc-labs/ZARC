@@ -3,22 +3,61 @@
   "name": "P01-S15: Resource and deadline monitoring",
   "category": "RESOURCE",
   "description": "CPU load, memory usage, and task deadlines monitored and reported",
-  "requirements": ["ZARC-NFR-001", "ZARC-NFR-002"],
-  "ecus": ["ECU-BODY-001"],
+  "requirements": [
+    "ZARC-ADOPT-053",
+    "ZARC-ADOPT-048"
+  ],
+  "ecus": [
+    "ECU-BODY-001"
+  ],
   "networks": [],
-  "preconditions": ["All tasks running", "Resource monitoring enabled"],
+  "preconditions": [
+    "All tasks running",
+    "Resource monitoring enabled"
+  ],
   "steps": [
-    {"action": "Monitor CPU load", "expected": "Load percentage reported"},
-    {"action": "Monitor memory usage", "expected": "Heap/stack usage reported"},
-    {"action": "Monitor task deadlines", "expected": "Deadline misses logged"},
-    {"action": "Stress test resources", "expected": "High load applied"},
-    {"action": "Resource alerts generated", "expected": "Threshold violations logged"}
+    {
+      "action": "Monitor CPU load",
+      "expected": "Load percentage reported"
+    },
+    {
+      "action": "Monitor memory usage",
+      "expected": "Heap/stack usage reported",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-METRIC (front|rear|body|power) generation=[0-9]+ elapsed_ms=[0-9]+ pending=0 peak=[1-4] capacity=4 stack_free=[0-9]+ refused=[0-9]+ expired=[0-9]+ dropped=[0-9]+"
+      }
+    },
+    {
+      "action": "Monitor task deadlines",
+      "expected": "Deadline misses logged"
+    },
+    {
+      "action": "Stress test resources",
+      "expected": "High load applied",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Four Native ECUs Close Thermal Feedback Through ADC And PWM"
+      }
+    },
+    {
+      "action": "Resource alerts generated",
+      "expected": "Threshold violations logged"
+    }
   ],
   "pass_criteria": {
-    "cpu_monitored": true,
-    "memory_monitored": true,
-    "deadlines_monitored": true,
-    "alerts_generated": true
+    "cpu_monitored": "NOT RUN",
+    "memory_monitored": "NOT RUN",
+    "deadlines_monitored": "NOT RUN",
+    "alerts_generated": "NOT RUN"
   },
-  "requirement_context": "Runtime resource monitoring and deadline tracking"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

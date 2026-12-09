@@ -3,20 +3,64 @@
   "name": "P01-S06: Temperature controls cooling fan",
   "category": "FUNCTIONAL",
   "description": "Temperature sensor reading drives cooling fan PWM through closed-loop thermal management",
-  "requirements": ["ZARC-FUNC-030", "ZARC-FUNC-031"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Temperature sensor model connected", "Cooling fan actuator connected"],
+  "requirements": [
+    "ZARC-ADOPT-002",
+    "ZARC-ADOPT-007"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Temperature sensor model connected",
+    "Cooling fan actuator connected"
+  ],
   "steps": [
-    {"action": "Set temperature stimulus high", "expected": "Temperature ADC reads high value"},
-    {"action": "Controller processes temperature", "expected": "ZARC thermal logic activates"},
-    {"action": "Fan control message sent", "expected": "CAN FD message with fan duty cycle"},
-    {"action": "Zonal ECU drives fan PWM", "expected": "Fan PWM duty cycle increases"}
+    {
+      "action": "Set temperature stimulus high",
+      "expected": "Temperature ADC reads high value",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-PLANT (front|rear) adc=[0-9]+ demand=[0-9]+ output=[0-9]+ seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Controller processes temperature",
+      "expected": "ZARC thermal logic activates",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Four Native ECUs Close Thermal Feedback Through ADC And PWM"
+      }
+    },
+    {
+      "action": "Fan control message sent",
+      "expected": "CAN FD message with fan duty cycle"
+    },
+    {
+      "action": "Zonal ECU drives fan PWM",
+      "expected": "Fan PWM duty cycle increases",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-results/robot_output.xml",
+        "test": "Native P01 Controller Drives Physical Pin Mapping Through Runtime"
+      }
+    }
   ],
   "pass_criteria": {
-    "temperature_detected": true,
-    "fan_controlled": true,
-    "closed_loop_maintained": true
+    "temperature_detected": "NOT RUN",
+    "fan_controlled": "NOT RUN",
+    "closed_loop_maintained": "NOT RUN"
   },
-  "requirement_context": "Thermal management closed-loop control"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

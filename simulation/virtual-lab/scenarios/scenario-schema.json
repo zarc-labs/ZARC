@@ -82,6 +82,36 @@
           },
           "observation_point": {
             "type": "string"
+          },
+          "observation": {
+            "type": "object",
+            "description": "Retained native artifact that must contain the expected observation for this step to be considered executed",
+            "required": [
+              "kind",
+              "artifact"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "uart_marker",
+                  "robot_test"
+                ]
+              },
+              "artifact": {
+                "type": "string",
+                "description": "Relative glob under the retained evidence root",
+                "pattern": "^[^/].*$"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "Regular expression that a whole firmware UART line must match"
+              },
+              "test": {
+                "type": "string",
+                "description": "Robot test name that must be recorded as PASS"
+              }
+            }
           }
         }
       },
@@ -126,6 +156,18 @@
     "requirement_context": {
       "type": "string",
       "description": "Limits of the scenario-to-obligation relationship"
+    },
+    "pass_criteria": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "NOT RUN",
+          "OBSERVED",
+          "CONTRADICTED"
+        ]
+      },
+      "description": "Acceptance criteria stated as dispositions. A boolean would assert satisfaction; only a retained observation in the recorder report can move a criterion beyond NOT RUN"
     }
   }
 }

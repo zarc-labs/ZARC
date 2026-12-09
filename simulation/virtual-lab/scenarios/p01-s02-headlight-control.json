@@ -3,20 +3,69 @@
   "name": "P01-S02: Headlight switch controls remote lighting",
   "category": "FUNCTIONAL",
   "description": "Driver operates headlight switch on body controller. Signal propagates through zonal controller to lighting actuator.",
-  "requirements": ["ZARC-FUNC-010", "ZARC-FUNC-011"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["All ECUs booted", "Lighting actuator connected to zonal controller"],
+  "requirements": [
+    "ZARC-ADOPT-006",
+    "ZARC-ADOPT-003"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "All ECUs booted",
+    "Lighting actuator connected to zonal controller"
+  ],
   "steps": [
-    {"action": "Set headlight switch to ON", "expected": "Body ECU reads GPIO HIGH"},
-    {"action": "Body ECU processes switch state", "expected": "ZARC generates lighting control message"},
-    {"action": "Message transmitted on CAN FD", "expected": "Zonal ECU receives control message"},
-    {"action": "Zonal ECU drives lighting output", "expected": "Lighting PWM activates"}
+    {
+      "action": "Set headlight switch to ON",
+      "expected": "Body ECU reads GPIO HIGH",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Two Actual Runtime Applications Communicate Over CAN FD"
+      }
+    },
+    {
+      "action": "Body ECU processes switch state",
+      "expected": "ZARC generates lighting control message",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear|body|power) STATE 1 seq=[0-9]+ delivered=[0-9]+"
+      }
+    },
+    {
+      "action": "Message transmitted on CAN FD",
+      "expected": "Zonal ECU receives control message",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear) PEER 1 seq=[0-9]+ delivered=[0-9]+"
+      }
+    },
+    {
+      "action": "Zonal ECU drives lighting output",
+      "expected": "Lighting PWM activates",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-results/robot_output.xml",
+        "test": "Native P01 Controller Drives Physical Pin Mapping Through Runtime"
+      }
+    }
   ],
   "pass_criteria": {
-    "switch_detected": true,
-    "message_transmitted": true,
-    "lighting_activated": true
+    "switch_detected": "NOT RUN",
+    "message_transmitted": "NOT RUN",
+    "lighting_activated": "NOT RUN"
   },
-  "requirement_context": "End-to-end switch-to-actuator control path"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

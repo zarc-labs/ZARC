@@ -3,21 +3,68 @@
   "name": "P01-S05: Simulated window obstruction produces protective response",
   "category": "FUNCTIONAL",
   "description": "Window motor encounters obstruction, current spike detected, motor reverses to protect against pinch",
-  "requirements": ["ZARC-SAFETY-001", "ZARC-SAFETY-002"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Window motor running", "Obstruction stimulus available"],
+  "requirements": [
+    "ZARC-ADOPT-003",
+    "ZARC-ADOPT-050"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Window motor running",
+    "Obstruction stimulus available"
+  ],
   "steps": [
-    {"action": "Command window UP", "expected": "Motor driving normally"},
-    {"action": "Apply obstruction stimulus", "expected": "Motor current spikes"},
-    {"action": "Current sensor detects spike", "expected": "ADC reads overcurrent"},
-    {"action": "Controller detects obstruction", "expected": "Obstruction fault declared"},
-    {"action": "Motor reverses", "expected": "PWM reverses direction"}
+    {
+      "action": "Command window UP",
+      "expected": "Motor driving normally"
+    },
+    {
+      "action": "Apply obstruction stimulus",
+      "expected": "Motor current spikes"
+    },
+    {
+      "action": "Current sensor detects spike",
+      "expected": "ADC reads overcurrent",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-PLANT (front|rear) adc=[0-9]+ demand=1 output=0 seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Controller detects obstruction",
+      "expected": "Obstruction fault declared",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-DIAG (front|rear|body|power) kind=[0-9]+ code=[0-9]+ value=[0-9]+ tick=[0-9]+ epoch=[0-9]+"
+      }
+    },
+    {
+      "action": "Motor reverses",
+      "expected": "PWM reverses direction",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native Maintenance Hold Requires Fresh Zero Demand Before Recovery"
+      }
+    }
   ],
   "pass_criteria": {
-    "obstruction_detected": true,
-    "fault_declared": true,
-    "motor_reversed": true
+    "obstruction_detected": "NOT RUN",
+    "fault_declared": "NOT RUN",
+    "motor_reversed": "NOT RUN"
   },
-  "requirement_context": "Safety-critical anti-pinch protection (not validated for real vehicle use)"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

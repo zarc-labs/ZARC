@@ -3,19 +3,57 @@
   "name": "P01-S03: Indicator lights operate through zonal control",
   "category": "FUNCTIONAL",
   "description": "Hazard/indicator switch activates left and right indicator lights through zonal architecture",
-  "requirements": ["ZARC-FUNC-012", "ZARC-FUNC-013"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001", "ECU-ZONAL-002"],
-  "networks": ["NET-CANFD-001", "NET-CANFD-002"],
-  "preconditions": ["All ECUs booted", "Indicator actuators connected to both zonal controllers"],
+  "requirements": [
+    "ZARC-ADOPT-022",
+    "ZARC-ADOPT-003"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001",
+    "ECU-ZONAL-002"
+  ],
+  "networks": [
+    "NET-CANFD-001",
+    "NET-CANFD-002"
+  ],
+  "preconditions": [
+    "All ECUs booted",
+    "Indicator actuators connected to both zonal controllers"
+  ],
   "steps": [
-    {"action": "Activate hazard switch", "expected": "Body ECU detects hazard request"},
-    {"action": "Body ECU broadcasts to both zones", "expected": "Both zonal ECUs receive indicator command"},
-    {"action": "Zonal ECUs flash indicators", "expected": "Left and right indicators flash in sync"}
+    {
+      "action": "Activate hazard switch",
+      "expected": "Body ECU detects hazard request",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear|body|power) STATE 1 seq=[0-9]+ delivered=[0-9]+"
+      }
+    },
+    {
+      "action": "Body ECU broadcasts to both zones",
+      "expected": "Both zonal ECUs receive indicator command",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Four Actual Runtime Applications On Independent CAN FD Segments"
+      }
+    },
+    {
+      "action": "Zonal ECUs flash indicators",
+      "expected": "Left and right indicators flash in sync"
+    }
   ],
   "pass_criteria": {
-    "hazard_detected": true,
-    "both_zones_commanded": true,
-    "indicators_flashing": true
+    "hazard_detected": "NOT RUN",
+    "both_zones_commanded": "NOT RUN",
+    "indicators_flashing": "NOT RUN"
   },
-  "requirement_context": "Multi-zone coordination for safety-critical lighting"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

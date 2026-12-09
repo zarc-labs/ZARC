@@ -3,20 +3,55 @@
   "name": "P01-S13: Diagnostic event collection",
   "category": "FUNCTIONAL",
   "description": "Diagnostic events generated, collected, and stored in diagnostic journal",
-  "requirements": ["ZARC-DIAG-001", "ZARC-DIAG-002"],
-  "ecus": ["ECU-BODY-001", "ECU-HPC-001"],
-  "networks": ["NET-CANFD-001", "NET-ETH-001"],
-  "preconditions": ["All ECUs operational", "Diagnostic tester connected"],
+  "requirements": [
+    "ZARC-ADOPT-017",
+    "ZARC-ADOPT-018"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-HPC-001"
+  ],
+  "networks": [
+    "NET-CANFD-001",
+    "NET-ETH-001"
+  ],
+  "preconditions": [
+    "All ECUs operational",
+    "Diagnostic tester connected"
+  ],
   "steps": [
-    {"action": "Generate diagnostic event", "expected": "Event triggered in ECU"},
-    {"action": "Event logged to journal", "expected": "Journal entry created with timestamp"},
-    {"action": "Diagnostic tester queries events", "expected": "UDS request sent"},
-    {"action": "ECU responds with events", "expected": "Stored events returned"}
+    {
+      "action": "Generate diagnostic event",
+      "expected": "Event triggered in ECU",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-DIAG (front|rear|body|power) kind=[0-9]+ code=[0-9]+ value=[0-9]+ tick=[0-9]+ epoch=[0-9]+"
+      }
+    },
+    {
+      "action": "Event logged to journal",
+      "expected": "Journal entry created with timestamp"
+    },
+    {
+      "action": "Diagnostic tester queries events",
+      "expected": "UDS request sent"
+    },
+    {
+      "action": "ECU responds with events",
+      "expected": "Stored events returned"
+    }
   ],
   "pass_criteria": {
-    "event_generated": true,
-    "journal_entry_created": true,
-    "events_retrieved": true
+    "event_generated": "NOT RUN",
+    "journal_entry_created": "NOT RUN",
+    "events_retrieved": "NOT RUN"
   },
-  "requirement_context": "Diagnostic event storage and retrieval"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }

@@ -3,22 +3,73 @@
   "name": "P01-S09: CAN communication interruption and recovery",
   "category": "RECOVERY",
   "description": "CAN FD bus fault injected, communication stops, fault cleared, communication recovers",
-  "requirements": ["ZARC-RECOVERY-001", "ZARC-RECOVERY-002"],
-  "ecus": ["ECU-BODY-001", "ECU-ZONAL-001"],
-  "networks": ["NET-CANFD-001"],
-  "preconditions": ["Normal CAN communication established"],
+  "requirements": [
+    "ZARC-ADOPT-011",
+    "ZARC-ADOPT-050"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-ZONAL-001"
+  ],
+  "networks": [
+    "NET-CANFD-001"
+  ],
+  "preconditions": [
+    "Normal CAN communication established"
+  ],
   "steps": [
-    {"action": "Verify normal communication", "expected": "Messages flowing on CAN FD"},
-    {"action": "Inject bus fault", "expected": "CAN controller reports bus error"},
-    {"action": "Communication stops", "expected": "No messages transmitted"},
-    {"action": "Clear bus fault", "expected": "CAN controller error cleared"},
-    {"action": "Communication resumes", "expected": "Messages flow again"}
+    {
+      "action": "Verify normal communication",
+      "expected": "Messages flowing on CAN FD",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-NET (front|rear|body|power) STATE 1 seq=[0-9]+ delivered=[0-9]+"
+      }
+    },
+    {
+      "action": "Inject bus fault",
+      "expected": "CAN controller reports bus error"
+    },
+    {
+      "action": "Communication stops",
+      "expected": "No messages transmitted",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-LIFE (front|rear) HOLD reason=2"
+      }
+    },
+    {
+      "action": "Clear bus fault",
+      "expected": "CAN controller error cleared",
+      "observation": {
+        "kind": "uart_marker",
+        "artifact": "p01-plant-evidence/embedded/*.uart",
+        "pattern": "ZARC-P01-LIFE (front|rear) REARM seq=[0-9]+"
+      }
+    },
+    {
+      "action": "Communication resumes",
+      "expected": "Messages flow again",
+      "observation": {
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native CAN Loss Requires Fresh Zero Demand Before Recovery"
+      }
+    }
   ],
   "pass_criteria": {
-    "fault_detected": true,
-    "communication_stopped": true,
-    "fault_cleared": true,
-    "communication_recovered": true
+    "fault_detected": "NOT RUN",
+    "communication_stopped": "NOT RUN",
+    "fault_cleared": "NOT RUN",
+    "communication_recovered": "NOT RUN"
   },
-  "requirement_context": "Bus fault detection and recovery"
+  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "status": "DEFINED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  }
 }
