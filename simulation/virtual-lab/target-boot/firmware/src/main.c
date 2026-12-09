@@ -5,6 +5,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include "zarc/core.h"
+#include "role-service.h"
 
 static int refuse(void)
 {
@@ -42,6 +43,25 @@ int main(void)
     int64_t before = k_uptime_get();
     k_sleep(K_MSEC(30));
     if (k_uptime_get() - before < 20)
+        return refuse();
+    struct vhl_service role;
+    struct vhl_status status;
+    struct vhl_sample sample = {1, 12000, true, false, false};
+    if (!vhl_init(&role, VHL_ROLE_ID) ||
+        !vhl_step(&role, &sample, &status) || status.mode != VHL_READY)
+        return refuse();
+    sample.sequence++;
+    sample.request = true;
+    if (!vhl_step(&role, &sample, &status) ||
+        status.observed != (VHL_ROLE_ID != VHL_SAFETY_OBSERVER))
+        return refuse();
+    sample.sequence++;
+    sample.valid = false;
+    if (!vhl_step(&role, &sample, &status) || status.observed)
+        return refuse();
+    sample.sequence++;
+    sample.valid = true;
+    if (!vhl_step(&role, &sample, &status) || status.observed)
         return refuse();
     zarc_stop(&runtime);
     if (zarc_ready(&runtime))
