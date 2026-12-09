@@ -12,11 +12,13 @@ from engineering.simulation.reference_target_campaign import build_targets
 class QemuHarnessTests(unittest.TestCase):
     def test_fixed_isolated_commands(self):
         arm = command("arm-m3", "/qemu", "/image.elf")
+        m4 = command("arm-m4", "/qemu", "/image.elf")
         rv = command("riscv32", "/qemu", "/image.elf")
         self.assertIn("lm3s6965evb", arm)
+        self.assertIn("mps2-an386", m4)
         self.assertIn("virt", rv)
         self.assertIn("-bios", rv)
-        for argv in (arm, rv):
+        for argv in (arm, m4, rv):
             self.assertEqual(argv[-2:], ["-kernel", "/image.elf"])
             self.assertEqual(argv[argv.index("-nic")+1], "none")
             self.assertEqual(argv[argv.index("-monitor")+1], "none")
@@ -34,7 +36,7 @@ class QemuHarnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, patch("engineering.simulation.reference_qemu_campaign.shutil.which", return_value=None):
             output=Path(temp)/"run"
             with self.assertRaisesRegex(RuntimeError,"emulator unavailable"):
-                run_qemu_campaign(output,{"arm-m3":"a"*64,"riscv32":"b"*64})
+                run_qemu_campaign(output,{"arm-m3":"a"*64,"arm-m4":"a"*64,"riscv32":"b"*64})
             self.assertFalse(output.exists())
 
     def test_digest_inventory_required(self):
@@ -48,5 +50,5 @@ class QemuHarnessTests(unittest.TestCase):
             record=build_targets(output,qemu=True)["record"]
             self.assertTrue(record["qemu_semihosting"])
             self.assertEqual(record["target_execution"],"NOT RUN")
-            for name in ("arm-m3","riscv32"):
+            for name in ("arm-m3","arm-m4","riscv32"):
                 self.assertIn(b"ZARC TARGET VECTOR MATCH 504",(output/(name+".elf")).read_bytes())

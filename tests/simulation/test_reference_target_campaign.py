@@ -23,7 +23,11 @@ class ReferenceTargetTests(unittest.TestCase):
             record=build_targets(output)["record"]
             self.assertEqual(record["host_vector_execution"],"PASS")
             self.assertEqual(record["targets"]["arm-m3"]["elf_machine"],40)
+            self.assertEqual(record["targets"]["arm-m4"]["elf_machine"],40)
             self.assertEqual(record["targets"]["riscv32"]["elf_machine"],243)
+            self.assertEqual(set(record["targets"]), {"arm-m3", "arm-m4", "riscv32"})
+            self.assertNotEqual(record["targets"]["arm-m3"]["sha256"],
+                                record["targets"]["arm-m4"]["sha256"])
             self.assertEqual(record["target_execution"],"NOT RUN")
             self.assertEqual(record["acceptance"],"NOT RUN")
             with self.assertRaises(ValueError):

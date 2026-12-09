@@ -1,4 +1,4 @@
-"""Run the fixed reference vector fixture on two local QEMU machines.
+"""Run the fixed reference vector fixture on three local QEMU machines.
 
 Only locally built images and caller-pinned, provisioned emulator binaries
 are admitted. No external devices, networks or arbitrary command strings.
@@ -13,6 +13,7 @@ from .reference_target_campaign import build_targets, elf_identity
 from .reference_topology import fingerprint
 
 TARGETS = {"arm-m3": ("qemu-system-arm", "lm3s6965evb", 40),
+           "arm-m4": ("qemu-system-arm", "mps2-an386", 40),
            "riscv32": ("qemu-system-riscv32", "virt", 243)}
 MARKER = b"ZARC TARGET VECTOR MATCH 504\n"
 
@@ -47,7 +48,7 @@ def validate_result(returncode, stdout, stderr):
 
 
 def run_qemu_campaign(output, expected_emulator_sha256, timeout=30):
-    """Compile and execute both fixed fixtures; fail if either tool or proof is missing."""
+    """Compile and execute all fixed fixtures; fail if any tool or proof is missing."""
     if (type(expected_emulator_sha256) is not dict or set(expected_emulator_sha256) != set(TARGETS)
             or any(type(v) is not str or len(v) != 64 or any(c not in "0123456789abcdef" for c in v)
                    for v in expected_emulator_sha256.values())):
@@ -105,4 +106,5 @@ if __name__ == "__main__":
     parser.add_argument("--riscv-sha256", required=True)
     args = parser.parse_args()
     print(json.dumps(run_qemu_campaign(args.output, {"arm-m3": args.arm_sha256,
+                                                    "arm-m4": args.arm_sha256,
                                                     "riscv32": args.riscv_sha256}), indent=2, sort_keys=True))

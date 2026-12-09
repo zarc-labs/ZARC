@@ -94,6 +94,7 @@ def build_targets(output, *, qemu=False):
         subprocess.run([str(root/"host")],check=True,timeout=10)
         result={}
         targets=(("arm-m3",["--target=arm-none-eabi","-mcpu=cortex-m3","-mthumb"],ARM_START,40,0,0x20000000),
+                 ("arm-m4",["--target=arm-none-eabi","-mcpu=cortex-m4","-mthumb"],ARM_START,40,0,0x20000000),
                  ("riscv32",["--target=riscv32-none-elf","-march=rv32im","-mabi=ilp32","-msmall-data-limit=0"],RV_START,243,0x80000000,0x80010000))
         for name,flags,start,machine,text_addr,ram_addr in targets:
             (root/"start.S").write_text(start)
