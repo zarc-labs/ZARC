@@ -8,12 +8,13 @@ here. Native role status is not a production safety or actuator permission.
 import argparse
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-from run import PROFILES, capture, digest, verify_identity
+from run import PROFILES, ZEPHYR, capture, digest, verify_identity
 from aggregate import probe
 from session import NativeSession, command_for, parse_status
 
@@ -149,6 +150,10 @@ def main():
     targets,workspace,sdk,out=(p.resolve() for p in (args.targets,args.workspace,args.sdk,args.out))
     if out.exists():
         raise SystemExit("new evidence directory required")
+    if subprocess.check_output(["git","-C",str(workspace/"zephyr"),"rev-parse","HEAD"],text=True).strip()!=ZEPHYR:
+        raise SystemExit("incorrect Zephyr revision")
+    os.environ["ZEPHYR_SDK_INSTALL_DIR"]=str(sdk)
+    os.environ["ZEPHYR_BASE"]=str(workspace/"zephyr")
     profile=Profile.from_mapping(read_json(Path(__file__).with_name("vehicle-profile.json")))
     try:
         report=campaign(targets,workspace,sdk,out,args.commit,profile)
