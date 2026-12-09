@@ -127,16 +127,24 @@ static inline enum zarc_result zarc_zephyr_periodic_complete(
     return result;
 }
 /* Coherent observation; also checks the time at the observation boundary. */
+static inline enum zarc_result zarc_zephyr_periodic_snapshot_at(
+    struct zarc_zephyr_periodic *p,struct zarc_periodic *out,uint64_t *observed_tick)
+{
+    if (!p || !out || !observed_tick) return ZARC_INVALID;
+    k_spinlock_key_t key=k_spin_lock(&p->lock);
+    const uint64_t tick=(uint64_t)k_uptime_ticks();
+    enum zarc_result result=p->running ?
+        zarc_periodic_poll(&p->monitor,(uint32_t)tick) : ZARC_UNAVAILABLE;
+    *out=p->monitor;
+    *observed_tick=tick;
+    k_spin_unlock(&p->lock,key);
+    return result;
+}
 static inline enum zarc_result zarc_zephyr_periodic_snapshot(
     struct zarc_zephyr_periodic *p,struct zarc_periodic *out)
 {
-    if (!p || !out) return ZARC_INVALID;
-    k_spinlock_key_t key=k_spin_lock(&p->lock);
-    enum zarc_result result=p->running ?
-        zarc_periodic_poll(&p->monitor,zarc_zephyr_periodic_now()) : ZARC_UNAVAILABLE;
-    *out=p->monitor;
-    k_spin_unlock(&p->lock,key);
-    return result;
+    uint64_t observed_tick;
+    return zarc_zephyr_periodic_snapshot_at(p,out,&observed_tick);
 }
 static inline enum zarc_result zarc_zephyr_periodic_stop(struct zarc_zephyr_periodic *p)
 {
