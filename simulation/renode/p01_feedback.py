@@ -11,6 +11,9 @@ model=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=model
 spec.loader.exec_module(model)
 PATTERN=re.compile(r"ZARC-P01-PLANT front adc=(\d+) demand=([01]) output=([01]) seq=([1-9][0-9]*)")
+# Firmware failure markers are hyphen-joined (STORAGE-FAIL) or end the line, so a
+# literal " FAIL " substring is not a reliable oracle. Match the whole token.
+FAIL_TOKEN=re.compile(r"(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])")
 _state=None
 
 def start_feedback(profile, path):
@@ -36,11 +39,19 @@ def commit_feedback(log, expected):
     if not p.is_file() or p.stat().st_size>16*1024*1024:
         raise ValueError("missing or oversized native capture")
     raw=p.read_text(encoding="utf-8")
-    if " FAIL " in raw:
+    if FAIL_TOKEN.search(raw):
         raise ValueError("native failure")
     rows=[m.groups() for line in raw.splitlines() if (m:=PATTERN.fullmatch(line))]
     if not rows:
         raise ValueError("native ADC sample missing")
+    # Every retained row must advance the observation sequence; the newest row is
+    # not the only one the campaign relies on.
+    prior=0
+    for row in rows:
+        candidate=int(row[3])
+        if not 0<candidate<=0xffffffff or candidate<=prior:
+            raise ValueError(f"repeated or out-of-order retained native sequence {candidate}")
+        prior=candidate
     adc,demand,output,seq=map(int,rows[-1])
     i=s["step"]
     if i>=len(model.SEQUENCES[s["profile"]]) or output!=model.SEQUENCES[s["profile"]][i] or output!=int(expected):

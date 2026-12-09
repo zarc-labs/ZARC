@@ -13,6 +13,9 @@ PLATFORMS = {'qemu_cortex_m3': 'qemu_cortex_m3/ti_lm3s6965',
 BOARDS = tuple(PLATFORMS)
 SUITE = 'zarc.runtime.native_application'
 REVISION = re.compile(r'[0-9a-f]{40}')
+# Firmware failure markers place FAIL inside the marker (ZARC-SIL CODEC FAIL), so a
+# line prefix cannot be the only test for one.
+FAIL_TOKEN = re.compile(r'(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])')
 
 
 def require(condition, reason):
@@ -55,7 +58,9 @@ def combined_grants(log):
 
 def uart_markers(log, required, fail_prefix):
     lines = log.splitlines()
-    require(not any(line.startswith(fail_prefix) for line in lines), 'native firmware failure marker')
+    family = fail_prefix.rsplit(' FAIL', 1)[0]
+    require(not any(line.startswith(family) and FAIL_TOKEN.search(line) for line in lines),
+            'native firmware failure marker')
     require(all(lines.count(marker) == 1 for marker in required), 'missing or repeated native firmware marker')
 
 

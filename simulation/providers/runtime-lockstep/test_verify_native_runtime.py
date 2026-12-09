@@ -3,13 +3,25 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from verify_native_runtime import BOARDS, PLATFORMS, QUANTUM, SUITE, clock_grants, combined_grants, twister_report, verify
+from verify_native_runtime import (BOARDS, PLATFORMS, QUANTUM, SUITE, clock_grants, combined_grants,
+                                   twister_report, uart_markers, verify)
 
 
 class NativeRuntimeEvidence(unittest.TestCase):
     def setUp(self):
         self.clock = '\n'.join([f'ZARC-RUNTIME-GRANT {i} {i*QUANTUM} {(i+1)*QUANTUM}' for i in range(10)] + ['ZARC-RUNTIME-LOCKSTEP PASS'])
         self.combined = 'ZARC-COMBINED 25000000 0 100000000 200000000\nZARC-COMBINED PASS\n'
+
+    def test_failure_marker_anywhere_in_the_family_is_a_contradiction(self):
+        passing = 'ZARC-SIL BOOT\nZARC-SIL CODEC ROUNDTRIP OK\n'
+        uart_markers(passing, ('ZARC-SIL BOOT', 'ZARC-SIL CODEC ROUNDTRIP OK'), 'ZARC-SIL FAIL')
+        for failure in ('ZARC-SIL CODEC FAIL', 'ZARC-SIL LENGTH FAIL'):
+            with self.subTest(failure=failure):
+                with self.assertRaises(ValueError):
+                    uart_markers(passing + failure + '\n',
+                                 ('ZARC-SIL BOOT', 'ZARC-SIL CODEC ROUNDTRIP OK'), 'ZARC-SIL FAIL')
+        with self.assertRaises(ValueError):
+            uart_markers('ZARC-SILKIT FAIL timeout\n', ('ZARC-SILKIT ECHO MATCHED',), 'ZARC-SILKIT FAIL')
 
     def report(self, board):
         return {'testsuites': [{'name': SUITE, 'platform': PLATFORMS[board], 'status': 'passed',

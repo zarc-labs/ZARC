@@ -13,6 +13,15 @@ from p01_replay import verify as verify_replay
 from p01_images import verify as verify_images
 
 ROLES=("front","rear","body","power")
+
+
+def suite_results(node):
+    """Suite results only, so the <statistics> block cannot be read as one."""
+    for child in node:
+        if child.tag=="suite":
+            yield child
+            yield from suite_results(child)
+
 EXPECTED={
     "p01-results": {"Native P01 Controller Drives Physical Pin Mapping Through Runtime"},
     "p01-network-results": {
@@ -74,6 +83,13 @@ def verify_robot(folder, expected):
         if "<!DOCTYPE" in raw or "<!ENTITY" in raw: raise ValueError("unexpected XML declaration")
         root=ET.fromstring(raw)
         if root.tag!="robot": raise ValueError("not a Robot result")
+        # A suite-level setup or teardown failure is a contradiction even when
+        # every recorded test status passed. Only suite results count: the
+        # <statistics> block also contains an element named "suite" with no status.
+        for suite in suite_results(root):
+            status=suite.find("status")
+            if status is None or status.get("status")!="PASS":
+                raise ValueError(f"suite-level status is not passing: {suite.get('name') or path}")
         for t in root.iter("test"):
             name=t.get("name")
             status=t.find("status")

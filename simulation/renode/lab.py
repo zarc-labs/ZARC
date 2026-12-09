@@ -88,7 +88,13 @@ def robot_result(path, expected=None):
     """Require a nonempty native report with all tests and suite passing."""
     if path.is_symlink() or not path.is_file():
         raise ValueError("Native Robot report missing")
-    root = ET.parse(path).getroot()
+    raw = path.read_bytes()
+    # ElementTree expands internal DTD entities while parsing, so a report from a
+    # compromised run could exhaust memory before any check runs; defusedxml is not
+    # a dependency, therefore refuse DTD or entity declarations in the raw bytes.
+    if re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.IGNORECASE):
+        raise ValueError("Native Robot report declares a DTD or entity definition")
+    root = ET.fromstring(raw.decode("utf-8"))
     suites = root.findall("./suite")
     tests = root.findall(".//test")
     if root.tag != "robot" or len(suites) != 1 or not tests:

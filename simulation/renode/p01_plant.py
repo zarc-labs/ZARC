@@ -15,6 +15,9 @@ model=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=model
 spec.loader.exec_module(model)
 PATTERN=re.compile(r"ZARC-P01-PLANT (front|rear) adc=([0-9]+) demand=([01]) output=([01]) seq=([1-9][0-9]*)")
+# Firmware failure markers are hyphen-joined (STORAGE-FAIL) or end the line, so a
+# literal " FAIL " substring is not a sound oracle. Match the token instead.
+FAIL_TOKEN=re.compile(r"(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])")
 
 class P01Plant:
     ROBOT_LIBRARY_SCOPE="TEST"
@@ -41,12 +44,20 @@ class P01Plant:
         if path.stat().st_size>16*1024*1024:
             raise ValueError("firmware capture exceeds bound")
         text=path.read_text(encoding="utf-8",errors="strict")
-        if " FAIL " in text:
+        if FAIL_TOKEN.search(text):
             raise ValueError("invalid firmware capture")
         rows=[m.groups() for line in text.splitlines()
               if (m:=PATTERN.fullmatch(line)) and m[1]==role]
         if not rows:
             raise ValueError("missing native ADC observation")
+        # Validate every retained row, not only the newest one: a retained row that
+        # repeats or goes back on the observation sequence contradicts the session.
+        prior=0
+        for row in rows:
+            candidate=int(row[4])
+            if not 0<candidate<=0xffffffff or candidate<=prior:
+                raise ValueError(f"{role}: retained native sequence did not advance: {candidate}")
+            prior=candidate
         _,counts,d,v,seq=rows[-1]
         counts,d,v,seq=map(int,(counts,d,v,seq))
         expected=round(self.loads[role].millivolts*65535/3300)
