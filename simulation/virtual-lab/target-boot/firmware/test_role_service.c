@@ -23,7 +23,10 @@ int main(void)
         assert(vhl_step(&service, &x, &status) && status.mode==VHL_READY);
         x.sequence++; x.request=true; x.maintenance=true;
         assert(vhl_step(&service, &x, &status) && !status.eligible);
+        /* A refused sequence still publishes the observed request rather than
+         * a defaulted zero alongside the hold mode. */
         assert(!vhl_step(&service, &x, &status) && !status.eligible);
+        assert(status.requested == x.request && status.sequence == x.sequence);
     }
     return 0;
 }

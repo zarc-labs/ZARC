@@ -10,6 +10,12 @@
  * Storage is preallocated by the selected native message-queue binding. */
 struct zarc_host_outbox {
     struct k_msgq *queue;
+    /* offered counts accounted offer calls, accepted counts observations handed
+     * to the queue, dropped counts observations the outbox did not hand to the
+     * queue. A queue-full offer and an offer refused at the offered limit are
+     * both drops, so dropped is accounted on each; dropped saturates because
+     * the refused case cannot also raise offered, and after
+     * counter_exhausted is set, accepted + dropped may exceed offered. */
     uint32_t offered, accepted, dropped;
     bool counter_exhausted;
 };
@@ -28,7 +34,13 @@ static inline enum zarc_result zarc_host_outbox_offer(struct zarc_host_outbox *o
 {
     if (!o || !o->queue || !observation || zarc_native_observation_validate(observation)!=ZARC_OK)
         return ZARC_INVALID;
-    if (o->offered==UINT32_MAX) { o->counter_exhausted=true; return ZARC_FULL; }
+    if (o->offered==UINT32_MAX) {
+        /* The observation is not delivered, so it is accounted as a drop even
+         * though the offered counter has no room left for the offer itself. */
+        o->counter_exhausted=true;
+        if (o->dropped!=UINT32_MAX) ++o->dropped;
+        return ZARC_FULL;
+    }
     ++o->offered;
     if (k_msgq_put(o->queue,observation,K_NO_WAIT)!=0) {
         ++o->dropped; return ZARC_FULL;

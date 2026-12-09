@@ -35,10 +35,15 @@ static uint64_t diagnostic_sequence;
 static int diagnostic_open(const char *path)
 {
     struct zarc_diag_backend backend;
-    if (!zarc_diag_file_open(&diagnostic_file,path,&backend)||
-        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK||
-        zarc_diag_begin_epoch(&diagnostic_journal,&diagnostic_epoch,&diagnostic_sequence)!=ZARC_DIAG_OK)
+    /* Own failures release the descriptor and the lock it holds; the caller's
+     * shared cleanup may close again, which is a no-op on a closed handle. */
+    if (!zarc_diag_file_open(&diagnostic_file,path,&backend)) return -1;
+    if (zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK ||
+        zarc_diag_begin_epoch(&diagnostic_journal,&diagnostic_epoch,
+            &diagnostic_sequence)!=ZARC_DIAG_OK) {
+        zarc_diag_file_close(&diagnostic_file);
         return -1;
+    }
     return 0;
 }
 static int diagnostic_record(uint8_t role,uint32_t value,uint32_t tick)
@@ -125,12 +130,14 @@ static int inspect_journal(const char *path)
     struct zarc_diag_file file={.fd=-1};
     struct zarc_diag_backend backend;
     struct zarc_diag_journal journal={0};
+    /* Declared before the first exit jump so the single cleanup below always
+     * sees it; closing an unopened session only clears its admission fields. */
+    struct zarc_local_diag_session session={0};
     int status=1;
     if (!zarc_diag_file_open_readonly(&file,path,&backend)||
         zarc_diag_open(&journal,&backend)!=ZARC_DIAG_OK) goto done;
     uint8_t count[]={0x22,0xf1,0x00}, last[]={0x22,0xf1,0x01};
     uint8_t response[ZARC_P01_DIAG_RESPONSE_MAX];
-    struct zarc_local_diag_session session={0};
     const uint32_t now=clock_ms(NULL);
     size_t n=0;
     if (zarc_local_diag_open(&session,1,1,now,1000,2,true)!=ZARC_OK ||
@@ -146,9 +153,9 @@ static int inspect_journal(const char *path)
         for (size_t i=0;i<n;++i) printf("%02x",(unsigned)response[i]);
         putchar('\n');
     }
-    zarc_local_diag_close(&session);
     status=0;
 done:
+    zarc_local_diag_close(&session);
     zarc_diag_file_close(&file);
     if (status) fputs("ZARC-P01-JOURNAL refused\n",stderr);
     return status;

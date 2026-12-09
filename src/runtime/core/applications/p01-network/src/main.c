@@ -30,6 +30,11 @@ BUILD_ASSERT(CONFIG_ZARC_P01_PWM_PERMILLE==250 || CONFIG_ZARC_P01_PWM_PERMILLE==
 #define LIMIT 100u
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 static const char *const names[]={"invalid","front","rear","body","power"};
+/* Every name is selected by the build-time role: the table must cover each
+ * selectable P01_ROLE, and the role must stay inside the table. */
+BUILD_ASSERT(P01_ROLE>=P01_FRONT && P01_ROLE<=P01_POWER);
+BUILD_ASSERT((size_t)P01_ROLE<sizeof names/sizeof names[0]);
+BUILD_ASSERT(P01_FRONT==1 && P01_POWER==4);
 static const struct device *const bus=DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 #if P01_ROLE <= 2
 static const struct gpio_dt_spec led=GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
@@ -347,11 +352,27 @@ static int enter_hold(enum p01_hold hold)
 }
 static int observe_network(void)
 {
+    /* Last reported non-benign errno: this runs on the main thread only, and a
+     * persistent stall is reported once rather than on every poll. */
+    static int reported;
     for (unsigned i=0;i<4;i++) {
         uint8_t p[P01_SIZE+1],v; uint32_t seq;
         struct sockaddr_in from={0}; socklen_t len=sizeof from;
         int n=zsock_recvfrom(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&from,&len);
-        if (n<0) return 0;
+        if (n<0) {
+            /* Keep the errno distinction instead of collapsing every failure
+             * into one code: EAGAIN/EWOULDBLOCK is the expected empty-queue
+             * result of a nonblocking poll and EINTR an interrupted wait, so
+             * neither is a transport fault. Any other errno is reported once
+             * with its value; the local CAN path stays authoritative, so the
+             * observer does not fail the run over an ethernet stall. */
+            const int err=errno;
+            if (err!=EAGAIN && err!=EWOULDBLOCK && err!=EINTR && err!=reported) {
+                reported=err;
+                printk("ZARC-P01-NET %s RECV-ERR %d\n",names[P01_ROLE],err);
+            }
+            return 0;
+        }
         if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port) continue;
         if (from.sin_addr.s_addr==peer.sin_addr.s_addr) {
             if (!p01_decode(p,(size_t)n,P01_ROLE==1?P01_REAR:P01_FRONT,&seq,&v)||seq<=peer_received) continue;

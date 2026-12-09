@@ -14,11 +14,15 @@ struct zarc_schedule_bound {
     uint32_t id,response;
 };
 #define ZARC_SCHEDULE_MAX_ITERATIONS 128u
+/* out must hold out_capacity entries and out_capacity must cover count;
+ * anything smaller is refused before a single element is written. Results are
+ * published only after every task converges, so a refusal leaves out alone. */
 static inline enum zarc_result zarc_schedule_analyze(
     const struct zarc_schedule_task *tasks,size_t count,
-    struct zarc_schedule_bound *out)
+    struct zarc_schedule_bound *out,size_t out_capacity)
 {
-    if (!tasks || !out || !count || count>ZARC_MAX_SERVICES) return ZARC_INVALID;
+    if (!tasks || !out || !count || count>ZARC_MAX_SERVICES ||
+        out_capacity<count) return ZARC_INVALID;
     struct zarc_schedule_bound bounds[ZARC_MAX_SERVICES];
     for (size_t i=0;i<count;++i) {
         const struct zarc_schedule_task *t=&tasks[i];
@@ -75,8 +79,14 @@ static inline enum zarc_result zarc_schedule_observe(
     e->id=task->id; e->epoch=epoch; ++e->samples;
     if (response>e->maximum_response) e->maximum_response=response;
     if (execution>e->maximum_execution) e->maximum_execution=execution;
-    if (response>task->deadline) ++e->deadline_misses;
-    if (execution>task->execution) ++e->execution_overruns;
-    return (e->deadline_misses || e->execution_overruns)?ZARC_UNAVAILABLE:ZARC_OK;
+    const bool missed=response>task->deadline;
+    const bool overrun=execution>task->execution;
+    if (missed) ++e->deadline_misses;
+    if (overrun) ++e->execution_overruns;
+    /* The counters are the cumulative epoch evidence and clear only when the
+     * caller installs a fresh zero-initialized record for a new epoch. The
+     * return value describes this sample alone, so one recorded miss cannot
+     * latch every later result. */
+    return (missed || overrun)?ZARC_UNAVAILABLE:ZARC_OK;
 }
 #endif
