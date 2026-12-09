@@ -250,7 +250,7 @@ int main(int argc,char **argv)
     struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
     local.sin_addr=local_ip;
     if (bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
-    printf("ZARC-P01-HPC PROFILE interface=%s local=%s front=%s rear=%s master=%s deadline_ms=%u queue=%u\\n",
+    printf("ZARC-P01-HPC PROFILE interface=%s local=%s front=%s rear=%s master=%s deadline_ms=%u queue=%u\n",
         P01_HPC_INTERFACE,P01_HPC_LOCAL_IP,P01_HPC_FRONT_IP,P01_HPC_REAR_IP,P01_HPC_MASTER_IP,
         (unsigned)P01_HPC_DEADLINE_MS,(unsigned)P01_HPC_QUEUE_ITEMS);
     puts("ZARC-P01-HPC READY runtime=1 zones=2");
