@@ -41,6 +41,7 @@ int main(void) {
     CHECK(dma_submit(&f,0,SIZE_MAX,BLOCK,false)==RANGE && dma_tick(&f)==EMPTY);
     CHECK(dma_submit(&f,0,16,BLOCK,false)==OK); reset(&f);
     CHECK(dma_tick(&f)==EMPTY && f.ram[16]==0 && f.irq==0);
+    CHECK(f.reset_aborted_dma==1);
     OUT("PASS dma-interrupt\n");
     uint16_t value=0xffff; f.sensor[0]=321;
     CHECK(assign(&f,0,0x21)==OK && assign(&f,1,0x21)==CONFLICT);
@@ -54,6 +55,9 @@ int main(void) {
     f.drop=true; CHECK(frame_push(&f,a)==FAULT && f.lost==2); f.drop=false;
     CHECK(frame_pop(&f,out)==OK && !memcmp(out,b,BLOCK));
     CHECK(frame_push(&f,a)==OK && frame_pop(&f,out)==OK && !memcmp(out,a,BLOCK));
-    CHECK(frame_pop(&f,out)==EMPTY); reset(&f); CHECK(f.lost==0 && f.count==0);
+    CHECK(frame_pop(&f,out)==EMPTY && frame_push(&f,b)==OK);
+    reset(&f); CHECK(f.lost==0 && f.count==0);
+    CHECK(f.prior_lost==2 && f.reset_discarded_frames==1 && f.reset_aborted_dma==1);
+    CHECK(!f.accounting_saturated);
     OUT("PASS framed-stream\nZARC_IO_FABRIC_PASS\n"); return 0;
 }

@@ -87,7 +87,11 @@ int main(void)
         k_msleep(100);
         int previous = -1;
         unsigned int seq = 0;
+        /* Match the receiver's finite fixture observation window. */
+        uint32_t last_progress=k_uptime_get_32();
         while (seq < 3) {
+            if ((uint32_t)(k_uptime_get_32()-last_progress)>=15000u)
+                return fail("input-timeout");
             int input = gpio_pin_get_dt(&button);
             if (input < 0) { return fail("input"); }
             if (input != previous) {
@@ -97,6 +101,7 @@ int main(void)
                 }
                 record(seq++, (unsigned int)input, 0);
                 previous = input;
+                last_progress=k_uptime_get_32();
             }
             k_msleep(10);
         }
