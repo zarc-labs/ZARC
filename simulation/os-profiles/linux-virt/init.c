@@ -24,13 +24,13 @@ static _Noreturn void finish(int ok)
 static int exercise(int fd, unsigned char seed, unsigned char output)
 {
     unsigned char data[512];
-    if (pread(fd, data, sizeof data, 0) != sizeof data) return 0;
+    if (pread(fd, data, sizeof data, 0) != (ssize_t)sizeof data) return 0;
     for (size_t i = 0; i < sizeof data; ++i)
         if (data[i] != (unsigned char)(i ^ seed)) return 0;
     for (size_t i = 0; i < sizeof data; ++i) data[i] = (unsigned char)(i ^ output);
-    if (pwrite(fd, data, sizeof data, 4096) != sizeof data || fsync(fd)) return 0;
+    if (pwrite(fd, data, sizeof data, 4096) != (ssize_t)sizeof data || fsync(fd)) return 0;
     memset(data, 0, sizeof data);
-    if (pread(fd, data, sizeof data, 4096) != sizeof data) return 0;
+    if (pread(fd, data, sizeof data, 4096) != (ssize_t)sizeof data) return 0;
     for (size_t i = 0; i < sizeof data; ++i)
         if (data[i] != (unsigned char)(i ^ output)) return 0;
     return 1;
