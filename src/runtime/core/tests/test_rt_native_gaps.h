@@ -3,6 +3,9 @@
 #define ZARC_TEST_RT_NATIVE_GAPS_H
 #include "zarc/rt_allocation.h"
 #include "zarc/rt_measurement.h"
+#include "zarc/rt_campaign.h"
+#include "zarc/rt_memory_map.h"
+#include "zarc/native_profile.h"
 #include "zarc/accelerator_admission.h"
 
 static int rt_allocation_test(void)
@@ -105,8 +108,67 @@ static int rt_accelerator_test(void)
     CHECK(zarc_accel_collect(&a,id,&j)==ZARC_OK && j.state==ZARC_ACCEL_COMPLETED);
     return 0;
 }
+static int rt_full_measurement_test(void)
+{
+    struct zarc_rt_periodic_campaign c={0};
+    CHECK(zarc_rt_periodic_campaign_init(&c,1,1,100,130,10,1,10,1,1)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_record(&c,1,100,109,true)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_record(&c,2,110,119,true)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_record(&c,3,121,129,true)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_close(&c,130,3,3,30,false,true)==ZARC_UNAVAILABLE);
+    CHECK(zarc_rt_periodic_campaign_close(&c,130,3,3,30,true,true)==ZARC_OK);
+    struct zarc_rt_periodic_campaign sparse={0};
+    CHECK(zarc_rt_periodic_campaign_init(&sparse,1,1,0,100,10,1,10,0,1)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_record(&sparse,1,0,1,true)==ZARC_OK);
+    CHECK(zarc_rt_periodic_campaign_record(&sparse,2,90,91,true)==ZARC_EXPIRED);
+    CHECK(zarc_rt_periodic_campaign_close(&sparse,100,2,2,100,true,true)==ZARC_UNAVAILABLE);
+    struct zarc_uart_campaign u={0};
+    CHECK(zarc_uart_campaign_init(&u,1,1,1,1,20,100,1,8,ZARC_UART_WIRE_END,2)==ZARC_OK);
+    CHECK(zarc_uart_campaign_record(&u,1,0,10,ZARC_UART_WIRE_END,ZARC_UART_ADMITTED,true,3)==ZARC_OK);
+    CHECK(zarc_uart_campaign_record(&u,2,20,40,ZARC_UART_WIRE_END,ZARC_UART_DUPLICATE,true,4)==ZARC_OK);
+    uint64_t pct=0;
+    CHECK(zarc_uart_campaign_percentile(&u,95,&pct)==ZARC_OK && pct==21);
+    CHECK(zarc_uart_campaign_close(&u,3,true)==ZARC_UNAVAILABLE);
+    struct zarc_uart_campaign lost={0};
+    CHECK(zarc_uart_campaign_init(&lost,1,1,1,1,20,100,1,8,ZARC_UART_INTERNAL_COMMIT,2)==ZARC_OK);
+    CHECK(zarc_uart_campaign_record(&lost,1,0,10,ZARC_UART_INTERNAL_COMMIT,ZARC_UART_REORDERED,false,1)==ZARC_EXPIRED);
+    CHECK(zarc_uart_campaign_close(&lost,1,true)==ZARC_UNAVAILABLE);
+    struct zarc_interference_campaign i={0};
+    struct zarc_interference_budget b[ZARC_IF_COUNT]={{0}};
+    b[ZARC_IF_IRQ]=(struct zarc_interference_budget){2,1};
+    b[ZARC_IF_DMA]=(struct zarc_interference_budget){1,2};
+    CHECK(zarc_interference_init(&i,1,1,3,b,true)==ZARC_OK);
+    const struct zarc_rt_hp_work hp={5,1,0};
+    struct zarc_rt_response response={0};
+    CHECK(zarc_rt_response_bound(2,1,10,&i,&hp,1,&response)==ZARC_OK);
+    CHECK(response.bound==8 && response.interference==3);
+    CHECK(zarc_rt_response_bound(2,1,7,&i,&hp,1,&response)==ZARC_EXPIRED);
+    static struct zarc_rt_memory_plan plan;
+    plan=(struct zarc_rt_memory_plan){.configuration=1,.image=1,.map_evidence=1,
+        .inventory_evidence=2,.budget={100,100},.count=3,
+        .regions={{1,ZARC_RT_FLASH,ZARC_RT_SECTION,0,80},
+                  {2,ZARC_RT_RAM,ZARC_RT_SECTION,0,40},
+                  {3,ZARC_RT_RAM,ZARC_RT_STACK_REGION,40,40}}};
+    const struct zarc_rt_memory_watermark w={3,40,32,1};
+    struct zarc_rt_memory_report mr;
+    CHECK(zarc_rt_memory_reconcile(&plan,NULL,0,true,&mr)==ZARC_UNAVAILABLE);
+    CHECK(zarc_rt_memory_reconcile(&plan,&w,1,true,&mr)==ZARC_OK);
+    CHECK(mr.used[ZARC_RT_RAM]==80 && mr.free_bytes[ZARC_RT_FLASH]==20);
+    plan.regions[2].address=39;
+    CHECK(zarc_rt_memory_reconcile(&plan,&w,1,true,&mr)==ZARC_CONFLICT);
+    struct zarc_native_profile p={0};
+    CHECK(zarc_profile_begin(&p,1,1)==ZARC_OK);
+    CHECK(zarc_profile_end(&p,3)==ZARC_OK);
+    const struct zarc_profile_event *row=zarc_profile_peek(&p);
+    CHECK(row && row->ordinal==1 && row->end-row->begin==2);
+    CHECK(zarc_profile_commit(&p,2,28)==ZARC_INVALID);
+    CHECK(zarc_profile_commit(&p,1,28)==ZARC_OK);
+    CHECK(p.collected==1 && p.bytes==28 && !p.count);
+    return 0;
+}
 static int rt_native_gaps_test(void)
 {
+    CHECK(rt_full_measurement_test()==0);
     CHECK(rt_allocation_test()==0);
     CHECK(rt_measurement_test()==0);
     CHECK(rt_accelerator_test()==0);
