@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -11,6 +12,13 @@ from unittest.mock import patch
 from engineering.simulation import lockstep_native_campaign as campaign
 
 
+# The fixture scripts rely on shebang execution, process groups and an isolated
+# network namespace, so the campaign itself refuses any host but POSIX.
+POSIX_ONLY = unittest.skipUnless(
+    os.name == "posix", "native campaign fixtures are POSIX executables")
+
+
+@POSIX_ONLY
 class CampaignTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -102,18 +110,6 @@ Path("robot_output.xml").write_text('<robot><suite><test name="{campaign.CASE}">
             self.execute()
         self.assertFalse(self.output.exists())
 
-    def test_namespace_refusal(self):
-        extra = json.dumps([{"ifname": "lo", "flags": ["LOOPBACK", "UP"]}, {"ifname": "eth0"}])
-        with patch.object(campaign, "command", return_value=extra):
-            with self.assertRaisesRegex(ValueError, "isolated namespace"):
-                campaign.require_loopback(self.source)
-        loopback = json.dumps([{"ifname": "lo", "flags": ["LOOPBACK", "UP"]}])
-        with patch.object(campaign, "command", side_effect=[loopback, "default via 192.0.2.1"]):
-            with self.assertRaisesRegex(ValueError, "route table"):
-                campaign.require_loopback(self.source)
-        with patch.object(campaign, "command", side_effect=[loopback, "", ""]):
-            campaign.require_loopback(self.source)
-
     def test_invalid_bounds_and_missing_executable(self):
         with self.assertRaisesRegex(ValueError, "two to four"):
             campaign.run(*self.args, repeats=True)
@@ -132,6 +128,29 @@ Path("robot_output.xml").write_text('<robot><suite><test name="{campaign.CASE}">
             with self.assertRaisesRegex(ValueError, "artifact changed"):
                 self.execute()
         self.assertFalse((self.output / "campaign.json").exists())
+
+
+class HostRequirementTests(unittest.TestCase):
+    def test_non_posix_host_is_refused_by_name(self):
+        with patch.object(campaign.os, "name", "nt"):
+            with self.assertRaisesRegex(ValueError, "requires a POSIX host"):
+                campaign.run(Path("."), "a" * 40, Path("."), Path("."), Path("."))
+
+
+class NamespaceAdmissionTests(unittest.TestCase):
+    """Namespace admission reads command output; it is independent of the host."""
+
+    def test_namespace_refusal(self):
+        extra = json.dumps([{"ifname": "lo", "flags": ["LOOPBACK", "UP"]}, {"ifname": "eth0"}])
+        with patch.object(campaign, "command", return_value=extra):
+            with self.assertRaisesRegex(ValueError, "isolated namespace"):
+                campaign.require_loopback(Path("."))
+        loopback = json.dumps([{"ifname": "lo", "flags": ["LOOPBACK", "UP"]}])
+        with patch.object(campaign, "command", side_effect=[loopback, "default via 192.0.2.1"]):
+            with self.assertRaisesRegex(ValueError, "route table"):
+                campaign.require_loopback(Path("."))
+        with patch.object(campaign, "command", side_effect=[loopback, "", ""]):
+            campaign.require_loopback(Path("."))
 
 
 class LockstepSuiteTests(unittest.TestCase):
