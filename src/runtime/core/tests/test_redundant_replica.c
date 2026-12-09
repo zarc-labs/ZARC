@@ -58,6 +58,13 @@ static void replicas(void)
     ZARC_TEST_CHECK(zarc_replica_submit(&p,0,1,1,42,31)==ZARC_DENIED);
     ZARC_TEST_CHECK(zarc_replica_submit(&p,0,2,1,42,31)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_replica_finish(&p,40,&out)==ZARC_EXPIRED && out==42);
+    ZARC_TEST_CHECK(zarc_replica_open(&p,3,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_replica_begin(&p,1,50,60)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_replica_begin(&p,2,60,70)==ZARC_EXPIRED);
+    ZARC_TEST_CHECK(p.fault && !p.pending);
+    ZARC_TEST_CHECK(zarc_replica_open(&p,4,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_replica_begin(&p,1,80,90)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_replica_begin(&p,2,79,90)==ZARC_CONFLICT);
 }
 int main(void)
 {

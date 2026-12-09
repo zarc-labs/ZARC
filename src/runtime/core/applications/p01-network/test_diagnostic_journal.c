@@ -39,6 +39,13 @@ int main(void)
     ZARC_TEST_CHECK(zarc_diag_read(&recovered,0,&out)==ZARC_DIAG_OK);
     ZARC_TEST_CHECK(out.sequence==record.sequence && out.epoch==5 && out.tick==123 &&
         out.service==2 && out.code==100 && out.value==7 && out.kind==ZARC_RECORD_FAULT);
+    /* A corrupt read after admission must block further appends until reopen. */
+    s.slots[0][16]^=1;
+    ZARC_TEST_CHECK(zarc_diag_read(&recovered,0,&out)==ZARC_DIAG_CORRUPT);
+    ZARC_TEST_CHECK(!recovered.ready && recovered.next==1);
+    ZARC_TEST_CHECK(zarc_diag_append(&recovered,&record)==ZARC_DIAG_INVALID);
+    s.slots[0][16]^=1;
+    ZARC_TEST_CHECK(zarc_diag_open(&recovered,&b)==ZARC_DIAG_OK && recovered.next==1);
     record.kind=ZARC_RECORD_LOG; record.sequence++;
     ZARC_TEST_CHECK(zarc_diag_append(&recovered,&record)==ZARC_DIAG_OK);
     record.sequence++;

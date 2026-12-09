@@ -15,14 +15,14 @@ struct zarc_trigger_reading {
     struct zarc_trigger_sample sample;
     uint64_t age_ns, absolute_error_ns;
     uint32_t missed, dropped;
-    bool late, within_error_bound, overrun;
+    bool late, within_error_bound, overrun, loss_saturated;
 };
 struct zarc_trigger_queue {
     struct zarc_trigger_sample items[ZARC_TRIGGER_CAPACITY];
     uint64_t last_actual_ns, last_read_ns, error_bound_ns;
     uint32_t epoch, clock_id, last_sequence, missed, dropped;
     uint8_t head, count;
-    bool configured, clock_fault, read_seen;
+    bool configured, clock_fault, read_seen, loss_saturated;
 };
 static inline uint32_t zarc_trigger_saturating_add(uint32_t a, uint32_t b)
 {
@@ -52,9 +52,12 @@ static inline enum zarc_result zarc_trigger_capture(struct zarc_trigger_queue *q
         q->clock_fault = true;
         return ZARC_UNAVAILABLE;
     }
-    q->missed = zarc_trigger_saturating_add(q->missed, sample->sequence - q->last_sequence - 1u);
+    const uint32_t missed=sample->sequence-q->last_sequence-1u;
+    if (UINT32_MAX-q->missed<missed) q->loss_saturated=true;
+    q->missed=zarc_trigger_saturating_add(q->missed,missed);
     q->last_sequence = sample->sequence; q->last_actual_ns = sample->actual_ns;
     if (q->count == ZARC_TRIGGER_CAPACITY) {
+        if (q->dropped==UINT32_MAX) q->loss_saturated=true;
         q->dropped = zarc_trigger_saturating_add(q->dropped, 1u);
         return ZARC_FULL;
     }
@@ -83,7 +86,9 @@ static inline enum zarc_result zarc_trigger_read(struct zarc_trigger_queue *q,
     /* Compare error plus uncertainty without overflowing. */
     next.within_error_bound = next.absolute_error_ns <= q->error_bound_ns &&
         sample->uncertainty_ns <= q->error_bound_ns - next.absolute_error_ns;
+    /* Cumulative queue accounting at read time, not at capture time. */
     next.missed = q->missed; next.dropped = q->dropped;
+    next.loss_saturated=q->loss_saturated;
     next.overrun = q->missed != 0 || q->dropped != 0;
     q->last_read_ns = now_ns; q->read_seen = true;
     q->head = (uint8_t)((q->head + 1u) % ZARC_TRIGGER_CAPACITY);
@@ -96,6 +101,7 @@ static inline enum zarc_result zarc_trigger_read(struct zarc_trigger_queue *q,
 static inline enum zarc_result zarc_trigger_discard(struct zarc_trigger_queue *q)
 {
     if (!q || !q->configured) return ZARC_INVALID;
+    if (UINT32_MAX-q->dropped<q->count) q->loss_saturated=true;
     q->dropped = zarc_trigger_saturating_add(q->dropped, q->count);
     q->head = 0; q->count = 0;
     return ZARC_OK;

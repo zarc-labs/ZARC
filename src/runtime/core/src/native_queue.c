@@ -72,7 +72,7 @@ static void sync_epoch(struct zarc_native_queue *q)
 {
     if (!q->reserved_routes && q->epoch!=q->app->epoch) {
         while (q->count) { --q->count; count(&q->cancelled); }
-        q->epoch=q->app->epoch; q->invalid_routes=q->reserved_routes?all_routes(q->app):0;
+        q->epoch=q->app->epoch; q->invalid_routes=0;
         memset(q->floor,0,sizeof q->floor); memset(q->generation,0,sizeof q->generation);
         reset_epoch_peaks(q);
     }
@@ -84,7 +84,7 @@ static enum zarc_result reject(struct zarc_native_queue *q,enum zarc_result r)
 }
 static enum zarc_result init(struct zarc_native_queue *q,struct zarc_native_app *app,uint8_t limit,uint8_t per_source,const struct zarc_native_lifecycle_policy *policy,struct zarc_native_transition_report *report,bool reserved)
 {
-    if (!q || !app || !app->logical.admitted || app->running || app->busy || !limit || limit>ZARC_EVENT_CAPACITY || !per_source || per_source>limit)
+    if (!q || !app || !app->logical.admitted || app->running || app->busy || app->started || app->faulted || !limit || limit>ZARC_EVENT_CAPACITY || !per_source || per_source>limit)
         return ZARC_INVALID;
     if (!policy || !report || !policy->limits || policy->count!=app->count ||
         (policy->fault_policy!=ZARC_NATIVE_FAIL_STOP && policy->fault_policy!=ZARC_NATIVE_CONTAIN_DEPENDENTS))
@@ -299,13 +299,13 @@ enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t
     result=q->reserved_routes?
         dispatch_reserved(q,route,wire,size,true):
         zarc_native_dispatch_snapshot_checked(q->app,source,destination,resource,wire,size,q->policy,q->report);
-    if (result!=ZARC_OK) { if (q->reserved_routes && result==ZARC_EXPIRED) count(&q->expired); return reject(q,result); }
+    if (result!=ZARC_OK) { if (result==ZARC_EXPIRED) count(&q->expired); return reject(q,result); }
     q->invalid_routes&=(uint16_t)~(1u<<route); q->floor[route]=0;
     return ZARC_OK;
 }
 enum zarc_result zarc_native_queue_advance_and_observe(struct zarc_native_queue *q,uint32_t source,uint32_t destination,uint8_t resource,struct zarc_native_observation *out)
 {
-    if (!out || !q || !q->reserved_routes) return ZARC_INVALID;
+    if (!out || !q || !q->reserved_routes) return reject(q,ZARC_INVALID);
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     int route=route_index(q->app,source,destination,resource),s=zarc_native_app_find(q->app,source),d=zarc_native_app_find(q->app,destination);
     if (route<0 || s<0 || d<0) return reject(q,ZARC_DENIED);

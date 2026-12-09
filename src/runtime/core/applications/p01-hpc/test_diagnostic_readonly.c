@@ -56,5 +56,7 @@ int main(void)
     ZARC_TEST_CHECK(!memcmp(original,stored,sizeof stored));
     stored[4]^=1;
     ZARC_TEST_CHECK(zarc_diag_readonly_exchange(&j,true,last,3,out,sizeof out)==3&&out[2]==0x22);
+    ZARC_TEST_CHECK(!j.ready);
+    ZARC_TEST_CHECK(zarc_diag_readonly_exchange(&j,true,count,3,out,sizeof out)==3&&out[2]==0x22);
     return 0;
 }

@@ -123,15 +123,21 @@ static inline enum zarc_journal_status zarc_diag_append(struct zarc_diag_journal
     ++j->next;
     return ZARC_DIAG_OK;
 }
-static inline enum zarc_journal_status zarc_diag_read(const struct zarc_diag_journal *j,
+static inline enum zarc_journal_status zarc_diag_read(struct zarc_diag_journal *j,
     uint32_t index, struct zarc_record *record)
 {
     uint8_t data[ZARC_DIAG_SLOT_SIZE];
     if (!j || !j->ready || !record || index>=j->backend.slots) return ZARC_DIAG_INVALID;
     if (index>=j->next) return ZARC_DIAG_EMPTY;
-    if (!j->backend.read(j->backend.context,index,data)) return ZARC_DIAG_IO;
+    if (!j->backend.read(j->backend.context,index,data)) {
+        j->ready=false; return ZARC_DIAG_IO;
+    }
     enum zarc_journal_status status=zarc_diag_decode(data,record);
-    return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
+    if (status!=ZARC_DIAG_OK) {
+        j->ready=false;
+        return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
+    }
+    return ZARC_DIAG_OK;
 }
 
 /* Reserved journal-local identity; not a runtime service or a wire event.

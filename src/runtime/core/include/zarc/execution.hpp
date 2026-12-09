@@ -95,8 +95,9 @@ struct ProviderQueueHealth {
     std::uint64_t epoch{}, refused_full{};
     std::size_t queued{}, high_water{}, capacity{};
 };
+inline constexpr std::size_t execution_max_providers=16, execution_max_messages=64;
 class Execution final {
-    static constexpr std::size_t max_providers = 16, max_messages = 64;
+    static constexpr std::size_t max_providers=execution_max_providers, max_messages=execution_max_messages;
     struct Slot {
         std::uint32_t id{}; std::uint64_t resources{}, sequence{}; Provider* p{};
         std::uint64_t sealed{};
@@ -501,9 +502,11 @@ public:
     }
     // Stop attempted adapters in reverse dependency order; failed cleanup is retryable.
     // A provider must tolerate shutdown after unsuccessful configuration.
+    // Already-stopped shutdown preserves the current epoch and evidence.
     Result shutdown() {
         std::unique_lock<std::mutex> lock(mutex_);
         if (health_.busy) return reject(Result::conflict);
+        if (health_.state==State::stopped) return Result::ok;
         Operation operation(health_.busy);
         cancel_pending();
         const bool ok=cleanup(lock);

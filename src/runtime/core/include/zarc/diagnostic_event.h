@@ -5,7 +5,10 @@
 
 /* Single-owner candidate. The product integrator supplies a reviewed immutable
  * policy, a durable independent evidence sink and a serialized clock. No
- * approval or target persistence is inferred by this header. */
+ * approval or target persistence is inferred by this header. Zero-initialize
+ * an event before first use. Time must increase without wrap for this event
+ * lifetime; a clock restart requires a new owner/event and explicit history
+ * disposition rather than treating a wrapped timestamp as fresh evidence. */
 enum zarc_diag_quality { ZARC_DIAG_UNKNOWN, ZARC_DIAG_PASS, ZARC_DIAG_FAIL };
 enum zarc_diag_status { ZARC_DIAG_UNQUALIFIED, ZARC_DIAG_PENDING, ZARC_DIAG_CONFIRMED, ZARC_DIAG_PASSED };
 struct zarc_diag_policy {

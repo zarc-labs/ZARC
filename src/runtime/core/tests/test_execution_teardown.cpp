@@ -87,6 +87,9 @@ void shutdown_retry() {
     ZARC_TEST_CHECK(f.log.count==10 && f.log.entries[7]==-3 && f.log.entries[8]==-2 && f.log.entries[9]==-1);
     const auto stopped=e.health();
     ZARC_TEST_CHECK(stopped.state==State::stopped && stopped.epoch==2 && stopped.queued==0);
+    const auto stopped_log=f.log.count;
+    ZARC_TEST_CHECK(e.shutdown()==Result::ok);
+    ZARC_TEST_CHECK(e.health().epoch==stopped.epoch && f.log.count==stopped_log);
     ZARC_TEST_CHECK(e.start()==Result::ok);
     ZARC_TEST_CHECK(e.submit(1,1,{1,1,1,3,42,1})==Result::invalid);
     ZARC_TEST_CHECK(e.submit(1,1,{1,1,1,3,42,2})==Result::ok && e.advance(1)==Result::ok);

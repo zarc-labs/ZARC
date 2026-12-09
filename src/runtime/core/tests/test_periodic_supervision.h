@@ -46,6 +46,15 @@ static int scheduling_analysis_test(void)
     CHECK(zarc_schedule_observe(&tasks[0],&a,2,2,1)==ZARC_UNKNOWN && a.samples==3);
     CHECK(zarc_schedule_observe(&tasks[1],&b,1,2,2)==ZARC_OK);
     CHECK(b.samples==1 && !b.deadline_misses && !b.execution_overruns);
+    CHECK(a.priority==1 && a.period==10 && a.deadline==8 &&
+          a.execution_budget==3 && a.blocking==1);
+    struct zarc_schedule_task changed=tasks[0];
+    changed.deadline=9;
+    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_CONFLICT && a.samples==3);
+    changed.period=0;
+    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_INVALID && a.samples==3);
+    changed=tasks[0]; changed.execution=9;
+    CHECK(zarc_schedule_observe(&changed,&a,1,2,1)==ZARC_INVALID && a.samples==3);
     CHECK(zarc_schedule_observe(&tasks[1],&b,1,1,2)==ZARC_INVALID && b.samples==1);
     return 0;
 }

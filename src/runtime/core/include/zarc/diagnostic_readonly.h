@@ -21,8 +21,10 @@ static inline size_t zarc_diag_negative(uint8_t sid,uint8_t reason,uint8_t *out)
     out[0]=0x7f; out[1]=sid; out[2]=reason; return 3;
 }
 /* Zero means invalid local arguments or insufficient capacity; no output
- * is published. Otherwise returns exact response length. */
-static inline size_t zarc_diag_readonly_exchange(const struct zarc_diag_journal *j,
+ * is published. Capacity must cover the maximum response even when the
+ * selected response is shorter. Returns the exact response length. A read
+ * failure may latch journal unavailability but never modifies the medium. */
+static inline size_t zarc_diag_readonly_exchange(struct zarc_diag_journal *j,
     bool authorized,const uint8_t *request,size_t size,uint8_t *out,size_t capacity)
 {
     if (!request||!size||size>65||!out||capacity<ZARC_P01_DIAG_RESPONSE_MAX)
