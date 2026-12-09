@@ -153,3 +153,15 @@ platform/inference dependencies are not fully hash-locked and no
 production dependency admission is claimed. Retired workflow fixtures,
 missing target tools, or missing external verification prerequisites
 must remain explicit nonpassing evidence until reconciled.
+
+### Linked-unit prerequisite reconciliation
+
+The second linked run executed 830 selectors without test errors; six
+were skipped, leaving the strict development evidence gate failing.
+The SDK pair preflight formerly embedded in the withdrawn synchronized
+workflow is now a standalone script, exercised against synthetic filesystem
+fixtures without claiming synchronized target execution. The candidate
+unit job provisions Clang/LLD and Poppler for existing target-image and
+publication tests, retaining installed direct package versions. The
+obsolete workflow trigger test remains conditional on that workflow's
+actual existence. No skipped case is converted into a pass.

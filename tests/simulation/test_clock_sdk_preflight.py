@@ -5,25 +5,16 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-import textwrap
 import unittest
 
+PREFLIGHT = Path(__file__).resolve().parents[2] / "simulation/renode/clock-sdk-preflight.sh"
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/verify-synchronized-simulation.yml"
 
 
-@unittest.skipUnless(WORKFLOW.is_file(), f"{WORKFLOW.name} is not in the tree")
 @unittest.skipUnless(os.name == "posix" and all(shutil.which(x) for x in
                      ("bash", "find", "realpath")), "POSIX SDK fixture tools required")
 class ClockSdkPreflightTests(unittest.TestCase):
     def setUp(self):
-        lines = WORKFLOW.read_text(encoding="utf-8").splitlines()
-        first = next(i for i, line in enumerate(lines)
-                     if line.lstrip().startswith('if [[ ! -x "$ZEPHYR_SDK_INSTALL_DIR/'))
-        last = next(i for i in range(first, len(lines))
-                    if lines[i].strip() == "export QEMU_BINARY QEMU_RISCV32_BINARY")
-        self.script = ("set -euo pipefail\n" +
-                       textwrap.dedent("\n".join(lines[first:last + 1])) +
-                       '\n' + r'printf "%s\n" "$QEMU_BINARY" "$QEMU_RISCV32_BINARY"')
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "sdk"
@@ -41,7 +32,7 @@ class ClockSdkPreflightTests(unittest.TestCase):
                 ("qemu-system-arm", "qemu-system-riscv32")]
 
     def run_preflight(self):
-        return subprocess.run(["bash", "-c", self.script], text=True,
+        return subprocess.run(["bash", str(PREFLIGHT)], text=True,
                               capture_output=True, timeout=10,
                               env={**os.environ, "ZEPHYR_SDK_INSTALL_DIR": str(self.root)})
 

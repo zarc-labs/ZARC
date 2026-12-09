@@ -9,6 +9,8 @@ on:
       - 'src/engineering/**'
       - 'tests/**'
       - 'docs/design/engineering-services/candidate-implementation-links.json'
+      - '.github/dependencies/**'
+      - 'simulation/renode/clock-sdk-preflight.sh'
       - 'simulation/**/*.c'
       - 'simulation/**/*.cpp'
       - 'simulation/**/*.h'
@@ -130,6 +132,14 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - name: Provision host fixture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld poppler-utils
+          mkdir -p build
+          dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' clang lld poppler-utils > build/candidate-host-tools.tsv
+          clang --version
+          pdftotext -v
       - name: Install selected verification runtimes
         run: |
           mkdir -p build
@@ -150,4 +160,5 @@ jobs:
             build/protobuf-install.json
             build/platform-install.json
             build/inference-install.json
+            build/candidate-host-tools.tsv
           if-no-files-found: warn
