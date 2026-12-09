@@ -31,6 +31,7 @@ struct zarc_native_app {
     struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
     /* Lifetime totals since initialization; not reset by stop/epoch change. */
     struct zarc_timing timing;
+    struct zarc_timing service_timing[ZARC_MAX_SERVICES];
     struct zarc_records *records;
     struct zarc_native_diagnostic_gate *diagnostic[ZARC_MAX_SERVICES];
     uint32_t epoch, generation[ZARC_MAX_SERVICES], active, delivered, refused;
@@ -63,7 +64,22 @@ enum zarc_result zarc_native_start(struct zarc_native_app *);
 /* Aggregate caller-supplied startup window; synchronous callbacks must return.
  * No production timing allocation or callback preemption is implied. */
 enum zarc_result zarc_native_start_timed(struct zarc_native_app *,uint32_t startup_window_ms);
+/* Stop retains admitted descriptors, routes and lifetime evidence. Restart
+ * uses that same composition; replacement requires fresh owner-managed storage. */
 enum zarc_result zarc_native_stop(struct zarc_native_app *);
+/* Owner-only lifetime response-time observations for a destination service;
+ * these are release-to-completion samples, not independent execution time.
+ * Refusal leaves out untouched. */
+static inline enum zarc_result zarc_native_service_timing(const struct zarc_native_app *r,
+    uint32_t service,struct zarc_timing *out)
+{
+    if (!r || !out) return ZARC_INVALID;
+    if (r->busy) return ZARC_CONFLICT;
+    const int i=zarc_native_app_find(r,service);
+    if (i<0) return ZARC_UNAVAILABLE;
+    *out=r->service_timing[i];
+    return ZARC_OK;
+}
 enum zarc_result zarc_native_pause(struct zarc_native_app *,uint32_t);
 enum zarc_result zarc_native_resume(struct zarc_native_app *,uint32_t);
 /* Function availability is separate from service lifecycle readiness.
