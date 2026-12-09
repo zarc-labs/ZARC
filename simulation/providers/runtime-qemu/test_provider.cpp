@@ -44,10 +44,27 @@ static void run_pair(const std::vector<std::string>& command) {
     ZARC_TEST_CHECK(e.seal(1,2,10)==Result::ok && e.seal(2,2,10)==Result::ok && e.advance(10)==Result::ok);
     ZARC_TEST_CHECK(e.shutdown()==Result::ok);
 }
+// Independent guest restart must not advance, stop or reset its peer.
+static void run_independent_lifecycle(const std::vector<std::string>& command) {
+    QemuGuest a(command,std::chrono::seconds(10)),b(command,std::chrono::seconds(10));
+    ZARC_TEST_CHECK(a.configure(1,1) && b.configure(2,2));
+    ZARC_TEST_CHECK(a.initialize() && b.initialize());
+    const auto a_epoch=a.link_epoch(),b_epoch=b.link_epoch();
+    ZARC_TEST_CHECK(a.step(10) && b.step(10));
+    const Message retained{10,1,1,2,42,1};
+    ZARC_TEST_CHECK(b.receive(retained));
+    std::uint32_t value=0;
+    ZARC_TEST_CHECK(b.observe_transformed(retained,value) && value==10752u);
+    ZARC_TEST_CHECK(a.reset() && a.link_epoch()!=a_epoch && b.link_epoch()==b_epoch);
+    ZARC_TEST_CHECK(b.observe_transformed(retained,value) && value==10752u);
+    ZARC_TEST_CHECK(a.step(1) && b.step(20));
+    ZARC_TEST_CHECK(a.shutdown() && !a.link_available() && b.link_available());
+    ZARC_TEST_CHECK(b.step(30) && b.shutdown());
+}
 int main(int argc,char** argv) {
-    if (argc==4 && std::string(argv[1])=="--qemu") { const auto command=QemuGuest::cortex_m3(argv[2],argv[3]); run(command); run_pair(command); return 0; }
+    if (argc==4 && std::string(argv[1])=="--qemu") { const auto command=QemuGuest::cortex_m3(argv[2],argv[3]); run(command); run_pair(command); run_independent_lifecycle(command); return 0; }
     if (argc!=2) return 2;
-    run({argv[1]}); run_pair({argv[1]});
+    run({argv[1]}); run_pair({argv[1]}); run_independent_lifecycle({argv[1]});
     QemuGuest bad({argv[1],"bad"}); Execution e({1,2,1});
     ZARC_TEST_CHECK(e.add(1,1,bad)==Result::ok && e.start()==Result::ok);
     ZARC_TEST_CHECK(e.advance(100)==Result::fault && e.health().time==0 && !bad.link_available());
