@@ -140,3 +140,16 @@ and exposed in the forward and reverse trace. These narrow source anchors
 do not establish build inclusion, reachability, semantic completion, or
 acceptance. Native implementation and hardware/independent evidence remain
 separate. No historical assessment pins are silently refreshed.
+
+
+Initial linked-only execution discovered and ran 830 explicit tests:
+813 completed without an error or skip, five errored, and 12 skipped.
+The first run also exposed a tooling-catalog mismatch that has been
+corrected. The standalone verifier fixture now references its current
+source path. CI selects the existing pinned verification Protobuf and
+platform dependency files, plus the exact CPU PyTorch version already
+required by the inference fixture; retain install reports. Transitive
+platform/inference dependencies are not fully hash-locked and no
+production dependency admission is claimed. Retired workflow fixtures,
+missing target tools, or missing external verification prerequisites
+must remain explicit nonpassing evidence until reconciled.

@@ -40,7 +40,7 @@ class EngineeringStudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             script = root / "verify.py"
-            script.write_bytes((ROOT / "tools" / "exchange_recipient_verifier.py").read_bytes())
+            script.write_bytes((ROOT / "src/engineering/tooling/studio/exchange_recipient_verifier.py").read_bytes())
             for key in ("delivery", "profile"):
                 (root / f"{key}.json").write_text(json.dumps(item[key]), encoding="utf-8")
             completed = subprocess.run([sys.executable, "-I", str(script),
