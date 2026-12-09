@@ -68,6 +68,10 @@
         {
           "path": "src/runtime/core/bindings/native-app/src/main.c",
           "selector": "native_replica_and_path"
+        },
+        {
+          "path": "src/runtime/core/tests/test_redundant_loopback.c",
+          "selector": "open_path"
         }
       ],
       "remaining": "Two independent native automotive transport paths; independent peer, delivery/workload guarantees and single-owner authority physical bench.",
