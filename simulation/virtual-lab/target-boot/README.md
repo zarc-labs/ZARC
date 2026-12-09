@@ -56,3 +56,24 @@ the existing P01 evidence gate and checks actual retained bytes and unique
 role/CPU markers. It deliberately does not claim simultaneous six-node
 execution or physical readback. The recovered auxiliary model and its
 shared-battery adapter remain model-level simulations with no native wiring.
+
+## Native session and vehicle model campaign
+
+After building all three target probes once, run the retained ELF sessions
+on the same checkout and pinned workspace:
+
+    python simulation/virtual-lab/target-boot/session.py --targets /tmp/zarc-target-boot --workspace /path/to/west --sdk /path/to/sdk --commit "$(git rev-parse HEAD)" --out /tmp/zarc-target-session
+    python simulation/virtual-lab/target-boot/vehicle_campaign.py --targets /tmp/zarc-target-boot --workspace /path/to/west --sdk /path/to/sdk --commit "$(git rev-parse HEAD)" --out /tmp/zarc-vehicle-session
+
+The first campaign runs all three native firmware sessions concurrently and
+compares their real UART observations against a fixed independent scenario.
+The second feeds prior electrical/network model observations to those same
+native applications, retaining role status and gating only simulated window
+load. It covers initial hold, fresh-zero rearm, maintenance, LIN observation
+loss and recovery. The R5 application is a read-only observer. The existing
+CAN FD, LIN, FlexRay and Ethernet/TSN reference models share the plant logical
+grant; they are not native bus controllers or physical clock synchronization.
+No physical device or network socket is used. Both runs retain raw UART and
+require unchanged original build artifacts. Missing or divergent native
+records fail the selected campaign. These source additions do not qualify
+production hardware or close full-scope acceptance.
