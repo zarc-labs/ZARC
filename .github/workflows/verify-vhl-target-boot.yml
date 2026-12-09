@@ -25,6 +25,8 @@ jobs:
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic simulation/virtual-lab/target-boot/firmware/test_role_service.c simulation/virtual-lab/target-boot/firmware/src/role_service.c -o "$RUNNER_TEMP/vhl-role-test"
           "$RUNNER_TEMP/vhl-role-test"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic simulation/virtual-lab/target-boot/firmware/test_session_protocol.c simulation/virtual-lab/target-boot/firmware/src/session_protocol.c -o "$RUNNER_TEMP/vhl-session-test"
+          "$RUNNER_TEMP/vhl-session-test"
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_auxiliary.py
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_shared_auxiliary.py
       - name: Verify recovered STM32 firmware image parser
