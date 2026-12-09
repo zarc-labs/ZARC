@@ -15,12 +15,13 @@ K_THREAD_STACK_DEFINE(allocated_stack,ZARC_ALLOC_0_STACK_BYTES);
 K_SEM_DEFINE(released,0,ZARC_ALLOC_0_QUEUE_ITEMS);
 K_SEM_DEFINE(finish,0,1);
 static struct zarc_native_thread_inventory inventory;
+static int finish_status;
 static void run(void *a,void *b,void *c)
 {
     (void)a; (void)b; (void)c;
     k_sleep(K_NSEC(ZARC_ALLOC_0_PERIOD_NS));
     k_sem_give(&released);
-    (void)k_sem_take(&finish,K_FOREVER);
+    finish_status=k_sem_take(&finish,K_SECONDS(5));
 }
 ZTEST(rt002,test_generated_descriptor_drives_real_thread)
 {
@@ -45,5 +46,6 @@ ZTEST(rt002,test_generated_descriptor_drives_real_thread)
     zassert_true(selected->usable_stack_bytes<=K_THREAD_STACK_SIZEOF(allocated_stack));
     k_sem_give(&finish);
     zassert_equal(k_thread_join(&allocated_thread,K_SECONDS(1)),0);
+    zassert_equal(finish_status,0);
 }
 ZTEST_SUITE(rt002,NULL,NULL,NULL,NULL,NULL);

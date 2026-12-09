@@ -27,6 +27,11 @@ int main(void)
          * a defaulted zero alongside the hold mode. */
         ZARC_TEST_CHECK(!vhl_step(&service, &x, &status) && !status.eligible);
         ZARC_TEST_CHECK(status.requested == x.request && status.sequence == x.sequence);
+        const enum vhl_mode unavailable = role == VHL_SAFETY_OBSERVER ? VHL_DEGRADED : VHL_HOLD;
+        ZARC_TEST_CHECK(status.mode == unavailable);
+        x.sequence++; x.maintenance=false; x.valid=false;
+        ZARC_TEST_CHECK(vhl_step(&service, &x, &status) && !status.eligible);
+        ZARC_TEST_CHECK(status.mode == unavailable);
     }
     return 0;
 }

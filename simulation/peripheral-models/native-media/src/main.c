@@ -57,7 +57,12 @@ ZTEST(media, test_audio)
     k_sched_unlock();
     zassert_ok(start);
     zassert_ok(drain);
-    k_sleep(K_MSEC(100));
+    /* Observe returned TX block ownership rather than assume completion
+     * after a fixed delay. This is a slab-drain observation, not physical
+     * audio transmission or independent wire-level completion evidence. */
+    const int64_t deadline = k_uptime_get() + 100;
+    while (k_mem_slab_num_used_get(&tx_slab) != 0 && k_uptime_get() < deadline)
+        k_sleep(K_MSEC(1));
     zassert_equal(k_mem_slab_num_used_get(&tx_slab), 0);
     zassert_ok(i2s_trigger(tx, I2S_DIR_TX, I2S_TRIGGER_DROP));
     cfg.mem_slab = &rx_slab;

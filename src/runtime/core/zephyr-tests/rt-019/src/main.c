@@ -14,11 +14,12 @@ K_SEM_DEFINE(worker_release,0,1);
 K_SEM_DEFINE(work_done,0,1);
 static struct k_work_sync work_sync;
 static atomic_t submission_failed;
+static int worker_release_status;
 static void worker(void *a,void *b,void *c)
 {
     (void)a; (void)b; (void)c;
     k_sem_give(&worker_started);
-    (void)k_sem_take(&worker_release,K_FOREVER);
+    worker_release_status=k_sem_take(&worker_release,K_SECONDS(5));
 }
 static void work_handler(struct k_work *work)
 {
@@ -92,5 +93,6 @@ ZTEST(rt019,test_startup_and_steady_native_inventory)
         timer.in_isr,work.in_thread);
     k_sem_give(&worker_release);
     zassert_equal(k_thread_join(&selected_worker,K_SECONDS(1)),0);
+    zassert_equal(worker_release_status,0);
 }
 ZTEST_SUITE(rt019,NULL,NULL,NULL,NULL,NULL);
