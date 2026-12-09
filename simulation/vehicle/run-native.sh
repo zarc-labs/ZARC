@@ -30,7 +30,7 @@ curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://
 curl --fail --max-time 180 --no-buffer --dump-header build/vehicle-evidence/multi-live.headers http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
 multi_stream_pid=$!
 # Both subscriptions must snapshot their capture baselines before the native run.
-for attempt in {1..100}; do
+for _ in {1..100}; do
   if grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/live.headers &&
      grep -q '^HTTP/1\.[01] 200' build/vehicle-evidence/multi-live.headers; then
     break

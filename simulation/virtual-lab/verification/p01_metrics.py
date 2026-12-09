@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Verify selected native owner-loop observations, not physical WCET."""
 import re
-from pathlib import Path
 ROLES=("front","rear","body","power")
 PATTERN=re.compile(r"ZARC-P01-METRIC (front|rear|body|power) generation=(\d+) elapsed_ms=(\d+) pending=(\d+) peak=(\d+) capacity=(\d+) stack_free=(\d+) refused=(\d+) expired=(\d+) dropped=(\d+)")
 def verify(directory):

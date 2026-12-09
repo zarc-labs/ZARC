@@ -6,11 +6,19 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 from engineering.simulation.communication_socketcan import (
-    CLASSIC, FD, FD_LENGTHS, FIXTURE_ID, INTERFACE, decode, encode, exchange, virtual_interface,
+    CAN_EFF_DATA_MASK, CAN_SFF_DATA_MASK, CLASSIC, FD, FD_LENGTHS,
+    FIXTURE_ID, INTERFACE, decode, encode, exchange, virtual_interface,
 )
 
 
 class SocketCANTests(unittest.TestCase):
+    def test_exact_data_filter_masks(self):
+        self.assertEqual(CAN_SFF_DATA_MASK, 0xc00007ff)
+        self.assertEqual(CAN_EFF_DATA_MASK, 0xdfffffff)
+        for mask in (CAN_SFF_DATA_MASK, CAN_EFF_DATA_MASK):
+            self.assertEqual(mask & 0x20000000, 0)
+            self.assertEqual(mask & 0xc0000000, 0xc0000000)
+
     def test_kernel_layout(self):
         self.assertEqual(CLASSIC.size, 16)
         self.assertEqual(FD.size, 72)

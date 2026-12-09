@@ -4,7 +4,6 @@ import asyncio
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib.metadata import version
-import json
 from urllib.parse import quote
 
 from .service_ipc import IncarnationClient, IncarnationEndpoint, MAX_FRAME, decode, encode, integer, name

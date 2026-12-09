@@ -3,7 +3,6 @@
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
-import re
 
 from engineering.local_exchange.serialization import sha256_object
 from .signal_migration import migrate_dbc

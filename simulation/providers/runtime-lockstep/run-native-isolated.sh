@@ -50,7 +50,8 @@ export ZEPHYR_BASE="$WEST_WORKSPACE/zephyr"
 test "$(dirname "$QEMU_BINARY")" = "$(dirname "$QEMU_RISCV32_BINARY")"
 test "$(basename "$QEMU_BINARY")" = qemu-system-arm
 test "$(basename "$QEMU_RISCV32_BINARY")" = qemu-system-riscv32
-export QEMU_BIN_PATH="$(dirname "$QEMU_BINARY")"
+QEMU_BIN_PATH="$(dirname "$QEMU_BINARY")"
+export QEMU_BIN_PATH
 for board in qemu_cortex_m3 qemu_riscv32; do
     (
         cd "$WEST_WORKSPACE"

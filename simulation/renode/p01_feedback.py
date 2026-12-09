@@ -21,8 +21,14 @@ def start_feedback(profile, path):
         pass
     _state={"profile":profile,"plant":model.create(profile),"path":p,"step":0,"seq":0}
 
+def applied_voltage_uv(requested_uv):
+    """Renode's selected ADC input uses whole millivolts."""
+    if type(requested_uv) is not int or not 0<=requested_uv<=3300000:
+        raise ValueError("invalid plant sensor voltage")
+    return requested_uv//1000*1000
+
 def feedback_voltage():
-    return _state["plant"].sensor_uv
+    return applied_voltage_uv(_state["plant"].sensor_uv)
 
 def commit_feedback(log, expected):
     s=_state
@@ -40,11 +46,15 @@ def commit_feedback(log, expected):
     if i>=len(model.SEQUENCES[s["profile"]]) or output!=model.SEQUENCES[s["profile"]][i] or output!=int(expected):
         raise ValueError("unexpected physical output observation")
     uv=feedback_voltage()
-    if abs(adc-round(uv*65535/3300000))>2 or demand!=1 or seq<=s["seq"]:
-        raise ValueError("wrong or stale native feedback")
+    expected_adc=round(uv*65535/3300000)
+    if abs(adc-expected_adc)>2 or demand!=1 or seq<=s["seq"]:
+        raise ValueError(f"wrong or stale native feedback: adc={adc}, expected={expected_adc}, "
+                         f"applied_uv={uv}, demand={demand}, seq={seq}, prior={s['seq']}")
+    requested_uv=s["plant"].sensor_uv
     next_uv=s["plant"].step(output*500)
     row={"profile":s["profile"],"step":i+1,"adc":adc,"demand":demand,
-         "output":output,"seq":seq,"voltage_uv":uv,"next_voltage_uv":next_uv}
+         "output":output,"seq":seq,"voltage_uv":requested_uv,
+         "applied_voltage_uv":uv,"next_voltage_uv":next_uv}
     with s["path"].open("a",encoding="utf-8") as stream:
         stream.write(json.dumps(row,sort_keys=True)+"\n")
     s["seq"]=seq

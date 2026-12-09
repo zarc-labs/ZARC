@@ -61,7 +61,10 @@ def exchange_virtual():
             observed, address = rx.recvfrom(65)
             if (observed != data or address[0] != INTERFACE
                     or address[2] != pgn or address[3] != source):
-                raise RuntimeError('unexpected J1939 observation')
+                raise RuntimeError(f'unexpected J1939 observation: address={address!r}, '
+                                   f'expected_interface={INTERFACE!r}, expected_pgn={pgn:#x}, '
+                                   f'expected_source={source:#x}, observed_size={len(observed)}, '
+                                   f'expected_size={len(data)}, payload_match={observed == data}')
             sizes.append(len(observed))
         return {'transport': 'LINUX_J1939_VCAN', 'payload_sizes': sizes,
                 'address_claim': 'NOT RUN', 'acceptance': 'NOT RUN'}

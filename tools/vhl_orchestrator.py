@@ -16,7 +16,6 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from engineering.simulation.virtual_lab import FunctionalVehicleLab
 from engineering.simulation.closed_loop_scenario import (
     ClosedLoopScenario,
     run_scenario,
@@ -150,12 +149,12 @@ class VirtualHardwareLab:
         """Execute a closed-loop scenario."""
         if not scenario_path.exists():
             return {"status": "SCENARIO_NOT_FOUND"}
-        
+
         scenario_data = json.loads(scenario_path.read_text(encoding="utf-8"))
         validation = validate_scenario(scenario_data)
         if not validation["valid"]:
             return {"status": "SCENARIO_INVALID", "errors": validation["errors"]}
-        
+
         result = run_scenario(scenario_data)
         self.evidence_log.append({
             "event": "scenario_execution",
@@ -169,20 +168,20 @@ class VirtualHardwareLab:
         """Execute a complete VHL campaign."""
         campaign_id = f"VHL-CAMP-{int(time.time())}"
         start_time = time.time()
-        
+
         ecu_results = {}
         for ecu_id, ecu in self.ecus.items():
             ecu_results[ecu_id] = []
             for tick in range(ticks):
                 result = ecu.execute_tick(tick)
                 ecu_results[ecu_id].append(result)
-        
+
         network_evidence = self._simulate_network()
-        
+
         completion_criteria = self._evaluate_completion()
-        
+
         end_time = time.time()
-        
+
         result = VHLExecutionResult(
             campaign_id=campaign_id,
             start_time=start_time,
@@ -195,14 +194,14 @@ class VirtualHardwareLab:
             ),
             completion_criteria=completion_criteria,
         )
-        
+
         self.evidence_log.append({
             "event": "campaign_complete",
             "timestamp": end_time,
             "campaign_id": campaign_id,
             "result": result.to_dict(),
         })
-        
+
         return result
 
     def _simulate_network(self) -> list[dict]:
@@ -226,7 +225,7 @@ class VirtualHardwareLab:
         all_deployed = all(ecu.deployment_status == "DEPLOYED" for ecu in self.ecus.values())
         all_booted = all(ecu.boot_status == "BOOTED" for ecu in self.ecus.values())
         all_have_firmware = all(ecu.firmware_hash is not None for ecu in self.ecus.values())
-        
+
         return {
             "hardware_inventory_loaded": len(self.ecus) > 0,
             "firmware_deployed": all_deployed,
@@ -262,13 +261,13 @@ class VirtualHardwareLab:
 def main():
     """Demonstrate VHL execution."""
     print("=== ZARC Virtual Hardware Lab - Execution Demonstration ===\n")
-    
+
     vhl = VirtualHardwareLab(Path("simulation/virtual-lab/inventory/ecu-instances.json"))
     print(f"Loaded {len(vhl.ecus)} virtual ECUs from inventory")
-    
+
     for ecu_id, ecu in vhl.ecus.items():
         print(f"  - {ecu_id}: {ecu.role} ({ecu.processor})")
-    
+
     print("\n--- Phase 1: Firmware Deployment ---")
     firmware_dir = Path("build/vhl-firmware")
     if firmware_dir.exists():
@@ -277,12 +276,12 @@ def main():
         print(f"Deployed firmware to {deployed}/{len(vhl.ecus)} ECUs")
     else:
         print(f"Firmware directory {firmware_dir} not found, skipping deployment")
-    
+
     print("\n--- Phase 2: ECU Boot ---")
     boot_results = vhl.boot_all_ecus()
     booted = sum(1 for v in boot_results.values() if v)
     print(f"Booted {booted}/{len(vhl.ecus)} ECUs")
-    
+
     print("\n--- Phase 3: Scenario Execution ---")
     scenario_path = Path("simulation/virtual-lab/scenarios/scn-func-001-body-switch-pwm.json")
     if scenario_path.exists():
@@ -291,29 +290,29 @@ def main():
         print("  Scenario execution requires full simulator integration")
     else:
         print(f"Scenario {scenario_path} not found, skipping")
-    
+
     print("\n--- Phase 4: Campaign Execution ---")
     print("Executing campaign (10 ticks)...")
     result = vhl.execute_campaign(ticks=10)
-    
+
     print(f"\nCampaign {result.campaign_id} completed in {result.end_time - result.start_time:.3f}s")
     print(f"Binary identity verified: {result.binary_identity_verified}")
-    
+
     print("\n--- Completion Criteria ---")
     for criterion, met in result.completion_criteria.items():
         status = "[PASS]" if met else "[FAIL]"
         print(f"  {status} {criterion}")
-    
+
     evidence_path = Path("build/vhl-evidence.json")
     evidence_path.parent.mkdir(parents=True, exist_ok=True)
     vhl.export_evidence(evidence_path)
     print(f"\nEvidence exported to {evidence_path}")
-    
+
     print("\n--- Summary ---")
     passed = sum(1 for v in result.completion_criteria.values() if v)
     total = len(result.completion_criteria)
     print(f"Operational completion: {passed}/{total} criteria met")
-    
+
     return result
 
 

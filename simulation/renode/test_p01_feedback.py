@@ -1,8 +1,16 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from p01_feedback import model
+from p01_feedback import applied_voltage_uv, model
 
 class FeedbackTests(unittest.TestCase):
+    def test_renode_millivolt_quantization(self):
+        self.assertEqual(applied_voltage_uv(2480000),2480000)
+        self.assertEqual(applied_voltage_uv(1679800),1679000)
+        self.assertEqual(round(applied_voltage_uv(1679800)*65535/3300000),33343)
+        self.assertEqual(applied_voltage_uv(3300000),3300000)
+        for bad in (-1,3300001,True,1.5):
+            with self.assertRaises(ValueError): applied_voltage_uv(bad)
+
     def test_supply_sag_and_recovery(self):
         p=model.SupplyLoad()
         self.assertEqual(p.sensor_uv,2480000)
