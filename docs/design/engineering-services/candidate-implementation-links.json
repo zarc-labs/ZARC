@@ -820,8 +820,8 @@
         "tests/simulation/test_vehicle_scene.py",
         "tests/simulation/test_vss_mapping.py"
       ],
-      "workflow": null,
-      "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations",
         "tests.simulation.test_vss_mapping.VssMappingTests.test_selected_golden_projection",
@@ -831,7 +831,50 @@
         "tests.simulation.test_vss_mapping.VssMappingTests.test_catalog_type_unit_and_path",
         "tests.simulation.test_vss_mapping.VssMappingTests.test_unit_change_is_incompatible"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_selected_golden_projection(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_compatible_extension_and_unsupported_old_field(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_refuse_removal_and_semantic_reinterpretation(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_units_and_bounds_and_revision_refusals(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_catalog_type_unit_and_path(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_unit_change_is_incompatible(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
       "retired_workflow_test_refs": [
         {
@@ -1522,8 +1565,8 @@
         "docs/verify_requirements_5.py",
         "tests/test_deep_obligation_trace.py"
       ],
-      "workflow": null,
-      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_unassessed_clauses",
         "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
@@ -1533,7 +1576,15 @@
         "tests.test_deep_obligation_trace.DeepTraceTests.test_duplicate_planned_id_refuses",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_execution_is_separate_and_revision_bound"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_implementation_register.py",
+          "selector": "def test_trace_distinguishes_test_case_links_and_unassessed_clauses(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify.yml",
       "retired_workflow_test_refs": [
         {
@@ -2043,8 +2094,8 @@
         "tests/simulation/test_diagnostic_identity.py",
         "tests/simulation/test_diagnostic_collection.py"
       ],
-      "workflow": null,
-      "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open. Bounded collection preserves source, correlation, declared reference epoch and loss/uncertainty; actual synchronized native/physical measurements remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Strict normalized diagnostic record schema and independently pinned correlation allocation. Explicit missing synchronization and same-source epoch/time checks; no protected payload export. Actual native record collection and distributed clock correlation remain open. Bounded collection preserves source, correlation, declared reference epoch and loss/uncertainty; actual synchronized native/physical measurements remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
@@ -2058,7 +2109,22 @@
         "tests.simulation.test_diagnostic_collection.DiagnosticCollectionTests.test_unidentified_reference_is_not_a_calibration"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_event_and_export_provenance(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_role_scope_and_refusals(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-028",
@@ -2074,8 +2140,8 @@
         "tests/engineering_services/test_observation_catalog.py",
         "tests/platform/test_physical_campaign.py"
       ],
-      "workflow": null,
-      "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
@@ -2086,7 +2152,29 @@
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_external_digest_and_allocation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_role_scope_and_refusals(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_empty_event_history_is_not_healthy(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_event_and_export_provenance(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-006",
@@ -2681,8 +2769,8 @@
       "test_paths": [
         "tests/platform/test_intent_arbitration.py"
       ],
-      "workflow": null,
-      "scope": "Bounded policy-owned precedence, deterministic conflict refusal and authorization, epoch and validity checks; approved product policy, authenticated requester identity, durable retention and native broker integration remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded policy-owned precedence, deterministic conflict refusal and authorization, epoch and validity checks; approved product policy, authenticated requester identity, durable retention and native broker integration remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_precedence_is_order_independent",
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_equal_priority_conflict_and_agreement",
@@ -2690,7 +2778,36 @@
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_duplicate_and_ambiguous_requester"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_precedence_is_order_independent(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_equal_priority_conflict_and_agreement(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_unauthorized_expired_and_stale(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_duplicate_and_ambiguous_requester(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-026",
@@ -2701,8 +2818,8 @@
       "test_paths": [
         "tests/platform/test_isolation_budget.py"
       ],
-      "workflow": null,
-      "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
@@ -2711,7 +2828,43 @@
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_stack_watermark_and_scope"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_exact_and_one_over_each_dimension(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_atomic_refusal_and_lease_ownership(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_window_keeps_live_reservations(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_unsupported_and_overallocated_admission(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_stack_watermark_and_scope(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-007",
@@ -3066,8 +3219,8 @@
         "tests/simulation/test_transport_freshness.py",
         "tests/simulation/test_observation_receiver.py"
       ],
-      "workflow": null,
-      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_independent_clocks_drift_and_bounds",
         "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_restart_unknown_sync_and_expiry",
@@ -3076,7 +3229,22 @@
         "tests.simulation.test_observation_receiver.ObservationReceiverTests.test_pre_anchor_observation_and_invalid_drift_policy"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_freshness.py",
+          "selector": "def test_independent_clocks_drift_and_bounds(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_freshness.py",
+          "selector": "def test_restart_unknown_sync_and_expiry(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-018",
@@ -3087,14 +3255,29 @@
       "test_paths": [
         "tests/simulation/test_transport_contracts.py"
       ],
-      "workflow": null,
-      "scope": "Selected host transport contract publication and version, operation and size admission; independent transport and standard-edition conformance remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected host transport contract publication and version, operation and size admission; independent transport and standard-edition conformance remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_transport_contracts.TransportContractsTests.test_every_registered_host_provider_has_explicit_contract",
         "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_every_registered_host_provider_has_explicit_contract(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_unallocated_or_undeclared_provider_refusal(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-038",
@@ -3123,14 +3306,29 @@
       "test_paths": [
         "tests/platform/test_processor_domains.py"
       ],
-      "workflow": null,
-      "scope": "Selected logical processor-domain ownership, initialization dependencies and restart compatibility; physical initialization, arbitration and independent review remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected logical processor-domain ownership, initialization dependencies and restart compatibility; physical initialization, arbitration and independent review remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
         "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_independent_restart_and_compatibility(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_unresolved_ownership_and_dependencies(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-NET-004",
@@ -3177,8 +3375,8 @@
       "test_paths": [
         "tests/platform/test_runnable_allocations.py"
       ],
-      "workflow": null,
-      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_signed_native_priority_and_inventory",
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_event_and_approved_shared_stack",
@@ -3188,7 +3386,50 @@
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_build_and_inapplicability"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_signed_native_priority_and_inventory(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_event_and_approved_shared_stack(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_absent_or_invalid_allocation_refused(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_missing_resource_and_duplicate_refused(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_timing_and_stack_bounds(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runnable_allocations.py",
+          "selector": "def test_build_and_inapplicability(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-006",
@@ -3199,8 +3440,8 @@
       "test_paths": [
         "tests/platform/test_state_ownership.py"
       ],
-      "workflow": null,
-      "scope": "Declared device and shared-state writer allocation validation; actual runtime synchronization, writer admission and snapshot consistency remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Declared device and shared-state writer allocation validation; actual runtime synchronization, writer admission and snapshot consistency remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_state_ownership.StateOwnershipTests.test_valid_and_scope",
         "tests.platform.test_state_ownership.StateOwnershipTests.test_device_multiple_writer_refused",
@@ -3209,7 +3450,43 @@
         "tests.platform.test_state_ownership.StateOwnershipTests.test_duplicate_writer_and_build_mismatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_state_ownership.py",
+          "selector": "def test_valid_and_scope(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_state_ownership.py",
+          "selector": "def test_device_multiple_writer_refused(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_state_ownership.py",
+          "selector": "def test_shared_requires_synchronization(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_state_ownership.py",
+          "selector": "def test_unknown_principal_and_missing_state(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_state_ownership.py",
+          "selector": "def test_duplicate_writer_and_build_mismatch(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-007",
@@ -3220,8 +3497,8 @@
       "test_paths": [
         "tests/platform/test_lock_order.py"
       ],
-      "workflow": null,
-      "scope": "Declared lock order and bounded normalized trace checking; native collector completeness, priority protocol enforcement and calibrated timing remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Declared lock order and bounded normalized trace checking; native collector completeness, priority protocol enforcement and calibrated timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_lock_order.LockOrderTests.test_valid_nested_trace",
         "tests.platform.test_lock_order.LockOrderTests.test_order_and_external_wait",
@@ -3230,7 +3507,43 @@
         "tests.platform.test_lock_order.LockOrderTests.test_invalid_inputs"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_lock_order.py",
+          "selector": "def test_valid_nested_trace(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_lock_order.py",
+          "selector": "def test_order_and_external_wait(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_lock_order.py",
+          "selector": "def test_timing_and_incomplete(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_lock_order.py",
+          "selector": "def test_competing_and_cancel(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_lock_order.py",
+          "selector": "def test_invalid_inputs(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-019",
@@ -3241,8 +3554,8 @@
       "test_paths": [
         "tests/platform/test_runtime_contexts.py"
       ],
-      "workflow": null,
-      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_exact_reconciliation",
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_missing_unexpected_and_mismatch",
@@ -3252,7 +3565,50 @@
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_total_overflow_and_empty_allocation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_exact_reconciliation(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_missing_unexpected_and_mismatch(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_stack_reconciliation_refuses_mismatch(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_build_mismatch_and_duplicate_rejected(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_bad_types_and_bounds(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_runtime_contexts.py",
+          "selector": "def test_total_overflow_and_empty_allocation(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-RT-033",
@@ -4226,13 +4582,18 @@
       "requirement_id": "ZARC-ENG-013",
       "design": "simulation/vehicle/cosim-master.md",
       "source_paths": [
-        "src/engineering/simulation/cosim_master.py"
+        "src/engineering/simulation/cosim_master.py",
+        "src/runtime/core/include/zarc/execution.hpp",
+        "src/runtime/core/include/zarc/execution_c.h",
+        "src/runtime/core/include/zarc/execution_wire.hpp",
+        "src/runtime/core/src/execution_c.cpp"
       ],
       "test_paths": [
-        "tests/simulation/test_cosim_master.py"
+        "tests/simulation/test_cosim_master.py",
+        "src/runtime/core/tests/test_execution_c.c"
       ],
-      "workflow": null,
-      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
         "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
@@ -4240,7 +4601,50 @@
         "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_execution_c.c",
+          "selector": "ZARC_TEST_CHECK(zarc_exec_step(e,10)==ZARC_EXEC_UNAVAILABLE);",
+          "scope": "Grant held until required participant seal"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_execution_c.c",
+          "selector": "ZARC_TEST_CHECK(zarc_exec_step(e,10)==ZARC_EXEC_OK && b.value==42);",
+          "scope": "Sealed grant advances logical time and delivers selected value"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_cosim_master.py",
+          "selector": "def test_feedback_and_replay(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_cosim_master.py",
+          "selector": "def test_unit_and_multiple_driver_refusal(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_cosim_master.py",
+          "selector": "def test_failed_grant_invalidates(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_cosim_master.py",
+          "selector": "def test_external_input_and_admission(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-010",
@@ -4642,8 +5046,8 @@
       "test_paths": [
         "tests/test_architecture_views.py"
       ],
-      "workflow": null,
-      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_architecture_views.ArchitectureViewTests.test_missing_and_stale_labels",
         "tests.test_architecture_views.ArchitectureViewTests.test_changed_flowchart_topology",
@@ -4651,7 +5055,36 @@
         "tests.test_architecture_views.ArchitectureViewTests.test_all_committed_views"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_missing_and_stale_labels(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_changed_flowchart_topology(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_broken_svg_fragment_reference(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_all_committed_views(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-004",
@@ -5889,8 +6322,8 @@
         "tests/test_dependency_review.py",
         "tests/test_supplier_responsibility_gate.py"
       ],
-      "workflow": null,
-      "scope": "Direct partial clause contribution: dependency version/license/support/owner reconciliation and maintenance responsibility inventory. Actual indispensable and sole-source classification, compatible replacement demonstration and approved supplier decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Direct partial clause contribution: dependency version/license/support/owner reconciliation and maintenance responsibility inventory. Actual indispensable and sole-source classification, compatible replacement demonstration and approved supplier decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -5900,7 +6333,29 @@
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_owner_scope_and_approval_hold"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-012.1",
@@ -5953,8 +6408,8 @@
       "test_paths": [
         "tests/test_publication_consistency.py"
       ],
-      "workflow": null,
-      "scope": "Direct clause contribution: compare controlled normative records and authority with active PDF, reject changed, missing, duplicated or reordered content. Stable artifact index, all published editions, reproducible generation and approved deviations remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Direct clause contribution: compare controlled normative records and authority with active PDF, reject changed, missing, duplicated or reordered content. Stable artifact index, all published editions, reproducible generation and approved deviations remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_publication_consistency.PublicationTests.test_changed_bound_is_rejected",
         "tests.test_publication_consistency.PublicationTests.test_changed_clause_is_rejected",
@@ -5965,7 +6420,57 @@
         "tests.test_publication_consistency.PublicationTests.test_committed_pdf_authority_tables_and_mutations"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_changed_bound_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_changed_clause_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_missing_heading_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_duplicate_clause_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_reordered_fields_are_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_committed_pdf_and_altered_extracted_records(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_committed_pdf_authority_tables_and_mutations(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-001.1",
@@ -6098,8 +6603,8 @@
         "tests/platform/test_dependency_inventory.py",
         "tests/test_compare_release_artifacts.py"
       ],
-      "workflow": null,
-      "scope": "Partial reconstruction support: selected dependency version/license/source/owner review, installed metadata pins and retained artifact byte comparison. Complete legally accessible versioned archive, maintenance horizon, toolchain inputs, actual earlier release rebuild and fallback ownership remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Partial reconstruction support: selected dependency version/license/source/owner review, installed metadata pins and retained artifact byte comparison. Complete legally accessible versioned archive, maintenance horizon, toolchain inputs, actual earlier release rebuild and fallback ownership remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -6111,7 +6616,29 @@
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-013",
@@ -6499,15 +7026,37 @@
       "test_paths": [
         "tests/test_dependency_review.py"
       ],
-      "workflow": null,
-      "scope": "Candidate dependency review holds changed, unknown, missing or expired inventory records and separates inventory presence from release approval. Actual approved upgrade policy, complete dependency scope and authorized release review remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Candidate dependency review holds changed, unknown, missing or expired inventory records and separates inventory presence from release approval. Actual approved upgrade policy, complete dependency scope and authorized release review remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-014",
@@ -6781,8 +7330,8 @@
       "test_paths": [
         "tests/platform/test_intent_arbitration.py"
       ],
-      "workflow": null,
-      "scope": "Selected benign intent arbitration refuses unauthorized, expired, stale and malformed intents and ambiguous precedence; output is desired state, not actual effect. Product-approved authenticated principal, end-to-end admission and independent native state-mutation evidence remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected benign intent arbitration refuses unauthorized, expired, stale and malformed intents and ambiguous precedence; output is desired state, not actual effect. Product-approved authenticated principal, end-to-end admission and independent native state-mutation evidence remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_unauthorized_expired_and_stale",
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_equal_priority_conflict_and_agreement",
@@ -6790,7 +7339,36 @@
         "tests.platform.test_intent_arbitration.IntentArbitrationTests.test_malformed_and_empty"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_unauthorized_expired_and_stale(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_equal_priority_conflict_and_agreement(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_duplicate_and_ambiguous_requester(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_intent_arbitration.py",
+          "selector": "def test_malformed_and_empty(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-022",
@@ -6859,15 +7437,37 @@
       "test_paths": [
         "tests/test_studio_portable.py"
       ],
-      "workflow": null,
-      "scope": "Partial local offline exact-commit source archive and restoration without configured remote; rejects wrong digest or invalid checkout. Independent clean creation/build/test/evidence workflow, lawful offline dependencies and supported host qualification remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Partial local offline exact-commit source archive and restoration without configured remote; rejects wrong digest or invalid checkout. Independent clean creation/build/test/evidence workflow, lawful offline dependencies and supported host qualification remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_studio_portable.StudioPortableTests.test_exact_revision_offline_roundtrip",
         "tests.test_studio_portable.StudioPortableTests.test_wrong_pin_and_extra_entry_refused",
         "tests.test_studio_portable.StudioPortableTests.test_dirty_and_inside_source_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_exact_revision_offline_roundtrip(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_wrong_pin_and_extra_entry_refused(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_dirty_and_inside_source_refused(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-013",
@@ -6878,14 +7478,29 @@
       "test_paths": [
         "tests/platform/test_processor_domains.py"
       ],
-      "workflow": null,
-      "scope": "Partial logical processor-domain inventory enforces firmware compatibility, acyclic initialization, exclusive resource ownership, dependency epoch invalidation and recovery order while unrelated domain remains available. Actual integrated host/guest startup, maintenance, communications and physical reset evidence remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Partial logical processor-domain inventory enforces firmware compatibility, acyclic initialization, exclusive resource ownership, dependency epoch invalidation and recovery order while unrelated domain remains available. Actual integrated host/guest startup, maintenance, communications and physical reset evidence remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_processor_domains.ProcessorDomainTests.test_independent_restart_and_compatibility",
         "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_independent_restart_and_compatibility(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_unresolved_ownership_and_dependencies(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-061",
@@ -7034,8 +7649,8 @@
       "test_paths": [
         "tests/platform/test_isolation_budget.py"
       ],
-      "workflow": null,
-      "scope": "Partial cooperative reservation model enforces bounded per-domain allocations and refuses over-budget demand atomically while reserved capacity remains available to other domain. Actual broker integration, concurrent execution and selected host resource measurements remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Partial cooperative reservation model enforces bounded per-domain allocations and refuses over-budget demand atomically while reserved capacity remains available to other domain. Actual broker integration, concurrent execution and selected host resource measurements remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
@@ -7043,7 +7658,36 @@
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_unsupported_and_overallocated_admission"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_exact_and_one_over_each_dimension(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_atomic_refusal_and_lease_ownership(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_window_keeps_live_reservations(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_unsupported_and_overallocated_admission(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-03",
@@ -7156,8 +7800,8 @@
         "tests/platform/test_local_build_identity.py",
         "tests/platform/test_processor_domains.py"
       ],
-      "workflow": null,
-      "scope": "Selected pinned build-artifact identities and immutable-by-copy processor-domain firmware/dependency/resource inventory. Full target ISA, core revision, memory map, board, execution mode, approved toolchain, capabilities and component configuration correlation remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected pinned build-artifact identities and immutable-by-copy processor-domain firmware/dependency/resource inventory. Full target ISA, core revision, memory map, board, execution mode, approved toolchain, capabilities and component configuration correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_hash_actual_artifact_bytes",
         "tests.platform.test_local_build_identity.LocalBuildIdentityTests.test_inaccessible_and_extra_components",
@@ -7167,7 +7811,22 @@
         "tests.platform.test_processor_domains.ProcessorDomainTests.test_unresolved_ownership_and_dependencies"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_independent_restart_and_compatibility(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_processor_domains.py",
+          "selector": "def test_unresolved_ownership_and_dependencies(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-001.1",
@@ -7220,8 +7879,8 @@
         "tests/simulation/test_clock_sdk_preflight.py",
         "tests/simulation/test_virtual_lab.py"
       ],
-      "workflow": null,
-      "scope": "Selected Zephyr SDK downloads have pinned version and hashes; resolved west manifest and checkout identities retained; lab verifies SDK version and collects exact native artifacts and Robot inventory. Full upstream input closure, independent clean reproduction and exact-current execution remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected Zephyr SDK downloads have pinned version and hashes; resolved west manifest and checkout identities retained; lab verifies SDK version and collects exact native artifacts and Robot inventory. Full upstream input closure, independent clean reproduction and exact-current execution remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_pair_refusal_and_recovery",
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing",
@@ -7231,7 +7890,50 @@
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_cover_declared_tests"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_aliases_are_rejected_as_multiple_pairs(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-011",
@@ -7245,8 +7947,8 @@
         "tests/simulation/test_clock_sdk_preflight.py",
         "tests/simulation/test_virtual_lab.py"
       ],
-      "workflow": null,
-      "scope": "Selected native SDK provisioning, west checkout records, lab CLI and result manifests; preflight and native result refusal fixtures. Authorized offline cache and licenses, complete toolchain manifest, independent clean build and reproduction remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected native SDK provisioning, west checkout records, lab CLI and result manifests; preflight and native result refusal fixtures. Authorized offline cache and licenses, complete toolchain manifest, independent clean build and reproduction remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_pair_refusal_and_recovery",
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing",
@@ -7256,7 +7958,50 @@
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_cover_declared_tests"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_aliases_are_rejected_as_multiple_pairs(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-035",
@@ -7271,8 +8016,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/local_exchange/test_cli.py"
       ],
-      "workflow": null,
-      "scope": "Selected virtual lab and H0 CLI build/test/evidence workflows with pinned native SDK inputs and report gates. Per-profile SDK completeness, clean independent reproduction, permitted offline caches and license inventory remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected virtual lab and H0 CLI build/test/evidence workflows with pinned native SDK inputs and report gates. Per-profile SDK completeness, clean independent reproduction, permitted offline caches and license inventory remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -7282,7 +8027,29 @@
         "tests.local_exchange.test_cli.CliTests.test_package_and_verify_round_trip"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-DX-001",
@@ -7295,8 +8062,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/local_exchange/test_cli.py"
       ],
-      "workflow": null,
-      "scope": "Selected documented lab and local engineering CLI workflows with examples and authored verification fixtures. Complete IDE onboarding, supported clean environment and timed first verified build within 30 minutes remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected documented lab and local engineering CLI workflows with examples and authored verification fixtures. Complete IDE onboarding, supported clean environment and timed first verified build within 30 minutes remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -7306,7 +8073,29 @@
         "tests.local_exchange.test_cli.CliTests.test_package_and_verify_round_trip"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-007",
@@ -7338,8 +8127,8 @@
         "tests/simulation/test_protocol_admission.py",
         "tests/simulation/test_transport_contracts.py"
       ],
-      "workflow": null,
-      "scope": "Selected host adapter version/placement, role, operation and size admission with explicit delivery, failure and backpressure declarations. Independent selected sector peers, actual normal/unavailable/version mismatch execution and proof of no mandatory core growth remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected host adapter version/placement, role, operation and size admission with explicit delivery, failure and backpressure declarations. Independent selected sector peers, actual normal/unavailable/version mismatch execution and proof of no mandatory core growth remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_protocol_admission.BindingAdmissionTests.test_exact_admission_and_json_inventory",
         "tests.simulation.test_protocol_admission.BindingAdmissionTests.test_identity_role_version_and_budget_refusal",
@@ -7348,7 +8137,22 @@
         "tests.simulation.test_transport_contracts.TransportContractsTests.test_unallocated_or_undeclared_provider_refusal"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_every_registered_host_provider_has_explicit_contract(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_contracts.py",
+          "selector": "def test_unallocated_or_undeclared_provider_refusal(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-INT-001.1",
@@ -7424,8 +8228,8 @@
       "test_paths": [
         "tests/platform/test_isolation_budget.py"
       ],
-      "workflow": null,
-      "scope": "Synthetic resource-domain allocation, exact and over-budget reservations, ticket ownership, unsupported capabilities and stack observations; no native enforcement assessed. Approved mixed-criticality allocation and actual timing, memory, DMA, accelerator, shared power/reset independence and independent safety analysis remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Synthetic resource-domain allocation, exact and over-budget reservations, ticket ownership, unsupported capabilities and stack observations; no native enforcement assessed. Approved mixed-criticality allocation and actual timing, memory, DMA, accelerator, shared power/reset independence and independent safety analysis remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
@@ -7433,7 +8237,36 @@
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_stack_watermark_and_scope"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_exact_and_one_over_each_dimension(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_atomic_refusal_and_lease_ownership(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_unsupported_and_overallocated_admission(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/platform/test_isolation_budget.py",
+          "selector": "def test_stack_watermark_and_scope(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-057",
@@ -7680,8 +8513,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/simulation/test_clock_sdk_preflight.py"
       ],
-      "workflow": null,
-      "scope": "Selected native Zephyr SDK hashes, workspace checkout records, exact native artifact inventory and required Robot cases; missing compiler and invalid emulator pairs refused. Complete admitted target/port ownership/license/ISA inventory, representative reproducible builds, measured support state and physical boot remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected native Zephyr SDK hashes, workspace checkout records, exact native artifact inventory and required Robot cases; missing compiler and invalid emulator pairs refused. Complete admitted target/port ownership/license/ISA inventory, representative reproducible builds, measured support state and physical boot remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -7690,7 +8523,43 @@
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-004",
@@ -7864,8 +8733,8 @@
         "tests/simulation/test_transport_freshness.py",
         "tests/simulation/test_cyclic_signal.py"
       ],
-      "workflow": null,
-      "scope": "Selected host single-owner, single-clock signed integer cyclic signal gate; configured transmit admission and receive deadline, conservative uncertainty, no catch-up, stale and duplicate rejection, skipped-slot accounting; logical link expiry and correlated-clock assessment remain separately scoped. Native scheduler/transport integration, terminal loss accounting and independently measured network timing remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected host single-owner, single-clock signed integer cyclic signal gate; configured transmit admission and receive deadline, conservative uncertainty, no catch-up, stale and duplicate rejection, skipped-slot accounting; logical link expiry and correlated-clock assessment remain separately scoped. Native scheduler/transport integration, terminal loss accounting and independently measured network timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_expiry",
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_link_loss_is_local",
@@ -7879,7 +8748,36 @@
         "tests.simulation.test_cyclic_signal.CyclicSignalTests.test_invalid_profile"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_expiry(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_link_loss_is_local(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_freshness.py",
+          "selector": "def test_independent_clocks_drift_and_bounds(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_transport_freshness.py",
+          "selector": "def test_restart_unknown_sync_and_expiry(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-014",
@@ -8010,8 +8908,8 @@
         "tests/simulation/test_communication_session.py",
         "tests/simulation/test_reference_topology.py"
       ],
-      "workflow": null,
-      "scope": "Selected functional CAN/CAN FD/LIN/Ethernet link bounds, explicit membership, link-local loss and logical expiry plus heterogeneous virtual topology route validation. No real legacy gateway translation, approved authority/update/timing boundaries, mixed independent peers or physical graceful-degradation evidence established.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected functional CAN/CAN FD/LIN/Ethernet link bounds, explicit membership, link-local loss and logical expiry plus heterogeneous virtual topology route validation. No real legacy gateway translation, approved authority/update/timing boundaries, mixed independent peers or physical graceful-degradation evidence established. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_profile_bounds",
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_order_and_backpressure",
@@ -8024,7 +8922,50 @@
         "tests.simulation.test_reference_topology.ReferenceTopologyTests.test_missing_gateway_attachment"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_profile_bounds(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_order_and_backpressure(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_link_loss_is_local(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_expiry(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_invalid_configuration_and_authority(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_stop_and_snapshot_isolation(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-INT-003.1",
@@ -8037,8 +8978,8 @@
         "tests/platform/test_interoperability.py",
         "tests/simulation/test_communication_session.py"
       ],
-      "workflow": null,
-      "scope": "Selected local mapping explicitly reports unmapped fields, matches version/configuration/authority, supports disconnect/reconnect; separate functional link model enforces bounded queue and stop/restart. Native legacy peer usable across authorized substitution, selected resource allocation, exact adapter contract and independent exit demonstration remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected local mapping explicitly reports unmapped fields, matches version/configuration/authority, supports disconnect/reconnect; separate functional link model enforces bounded queue and stop/restart. Native legacy peer usable across authorized substitution, selected resource allocation, exact adapter contract and independent exit demonstration remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.platform.test_interoperability.InteroperabilityTests.test_link_loss_recovery_and_version_refusal",
         "tests.platform.test_interoperability.InteroperabilityTests.test_authority_and_timestamp_refusal",
@@ -8047,7 +8988,22 @@
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_order_and_backpressure"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_stop_and_snapshot_isolation(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_communication_session.py",
+          "selector": "def test_order_and_backpressure(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-077",
@@ -8060,8 +9016,8 @@
         "tests/simulation/test_diagnostic_session.py",
         "tests/simulation/test_diagnostic_workflow.py"
       ],
-      "workflow": null,
-      "scope": "Selected local read-only diagnostic sessions and offline capture export enforce role scope, preserve synthetic event/identity provenance and unavailable/unknown health. Actual authenticated client, approved maintenance transitions, pre/post-service records and independent repair/bodybuilder conformance remain open.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected local read-only diagnostic sessions and offline capture export enforce role scope, preserve synthetic event/identity provenance and unavailable/unknown health. Actual authenticated client, approved maintenance transitions, pre/post-service records and independent repair/bodybuilder conformance remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_event_and_export_provenance",
@@ -8071,7 +9027,29 @@
         "tests.simulation.test_diagnostic_workflow.WorkflowTests.test_read_only_service_example"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_role_scope_and_refusals(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_event_and_export_provenance(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_empty_event_history_is_not_healthy(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-029.1",
@@ -8661,8 +9639,8 @@
       "test_paths": [
         "tests/simulation/test_diagnostic_session.py"
       ],
-      "workflow": null,
-      "scope": "Selected local read-only diagnostic session enforces caller principal/role scope, expiration and bounded audit/export. No independent repair/bodybuilder authentication, product-allocated third-party rights, state-changing maintenance, legal authorization or physical service fixture.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected local read-only diagnostic session enforces caller principal/role scope, expiration and bounded audit/export. No independent repair/bodybuilder authentication, product-allocated third-party rights, state-changing maintenance, legal authorization or physical service fixture. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_expiration_and_concurrency",
@@ -8670,7 +9648,36 @@
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_audit_limit"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_role_scope_and_refusals(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_expiration_and_concurrency(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_event_and_export_provenance(",
+          "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "tests/simulation/test_diagnostic_session.py",
+          "selector": "def test_audit_limit(",
+          "scope": "Selected host contract fixture; not native target execution"
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-026",
@@ -8704,8 +9711,8 @@
         "tests/test_dependency_review.py",
         "tests/engineering_services/test_signed_evidence.py"
       ],
-      "workflow": null,
-      "scope": "Selected dependency advisory/support/owner review inputs and signature-pinned update/refusal/recovery fixtures. Full release SBOM, component CVE response drill and service level, credential rotation/revocation, actual incident handling and independent residual-risk decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected dependency advisory/support/owner review inputs and signature-pinned update/refusal/recovery fixtures. Full release SBOM, component CVE response drill and service level, credential rotation/revocation, actual incident handling and independent residual-risk decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held",
@@ -8714,7 +9721,29 @@
         "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-031",
@@ -8725,15 +9754,37 @@
       "test_paths": [
         "tests/test_dependency_review.py"
       ],
-      "workflow": null,
-      "scope": "Published private reporting guidance plus candidate component dependency inventory records version, owner, advisory and support status; missing/changed/unknown review inputs hold. Actual advisory intake, affected release determination, notification/remediation drill, response timing and authorized incident decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Published private reporting guidance plus candidate component dependency inventory records version, owner, advisory and support status; missing/changed/unknown review inputs hold. Actual advisory intake, affected release determination, notification/remediation drill, response timing and authorized incident decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-016",
@@ -8747,8 +9798,8 @@
         "tests/test_dependency_review.py",
         "tests/platform/test_dependency_inventory.py"
       ],
-      "workflow": null,
-      "scope": "Tracked project MIT license and selected dependency inventory/license/support/distribution review with missing and mismatched input holds. Complete third-party obligations, reproducible independent clean source build, full toolchain and restricted SDK replacement/availability evidence remain open; no blanket royalty-free claim.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Tracked project MIT license and selected dependency inventory/license/support/distribution review with missing and mismatched input holds. Complete third-party obligations, reproducible independent clean source build, full toolchain and restricted SDK replacement/availability evidence remain open; no blanket royalty-free claim. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -8758,7 +9809,29 @@
         "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_ambiguous_distribution"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_non_distributed_excluded(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-015",
@@ -9356,11 +10429,24 @@
     {
       "requirement_id": "ZARC-ADOPT-081",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-081 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_evidence.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded first-build measurement, failed-attempt accounting and proposed 30-minute threshold exercised by portable host fixture. Actual independent supplier pilot and exact measurement remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_pilot_first_build(&candidate)==ZARC_PORT_MET);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
@@ -9870,12 +10956,24 @@
         "src/engineering/services/policy.py",
         "src/engineering/services/profile_ownership.py",
         "src/engineering/simulation/tls_protection.py",
-        "src/engineering/platform/local_tls.py"
+        "src/engineering/platform/local_tls.py",
+        "src/runtime/core/include/zarc/native_trust.h",
+        "src/runtime/core/src/native_trust_openssl.c"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_native_trust.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected host-only verification provider supports a fixed Ed25519 raw key format and rejects unsupported algorithms. No migration between two providers or approved long-lived target profile is demonstrated.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_native_trust.c",
+          "selector": "CHECK(zarc_openssl_verify(&policy,key,sizeof key,&message,1,signature,sizeof signature)==ZARC_TRUST_UNSUPPORTED);",
+          "scope": "Selected provider refuses unsupported algorithm"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -9960,11 +11058,24 @@
     {
       "requirement_id": "ZARC-TEC-009",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-TEC-009 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_evidence.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded person-time and manual-step accounting with approved-equivalence gating. Actual matched supplier pilot and baseline remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_pilot_compare_port(&candidate,&baseline,false).verdict==ZARC_PORT_OPEN);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
@@ -10212,11 +11323,24 @@
     {
       "requirement_id": "ZARC-OUT-001",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-OUT-001 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_evidence.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate independent-review evidence reconciliation refuses owned-gap recommendation when a suitable upstream alternative exists. Actual independent ownership review and admitted evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_ownership_justified(&r,true)==ZARC_PORT_MISSED);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
@@ -10226,11 +11350,24 @@
     {
       "requirement_id": "ZARC-OUT-004",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-OUT-004 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_evidence.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Per-mode observation and budget reconciliation; virtual-only observations cannot close physical evidence. Actual calibrated target measurements and autonomy evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_mode_observe(&c,&s)==ZARC_OK && zarc_mode_result(&c)==ZARC_PORT_MISSED);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
@@ -10240,11 +11377,24 @@
     {
       "requirement_id": "ZARC-OUT-010",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-OUT-010 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_lifecycle.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded deployment-unit identity and interrupted-activation/recovery evidence ledger. Actual deployment, authority and lifecycle acceptance remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_port_record(&l,&e)==ZARC_OK && l.units[0].phase==ZARC_PORT_UNIT_RECOVERY_REQUIRED);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
@@ -10273,11 +11423,24 @@
     {
       "requirement_id": "ZARC-OUT-013",
       "design": "docs/architecture/5.0.0/06-software-design.md",
-      "source_paths": [],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-OUT-013 allocated to -; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "source_paths": [
+        "src/runtime/core/include/zarc/portfolio_lifecycle.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected provisioning/replacement evidence ledger with scope checks and audit retention. Independent factory/service pilot and physical workflow remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_port_record(&l,&e)==ZARC_DENIED && l.count==1);",
+          "scope": "Selected host-only portfolio evidence fixture"
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
