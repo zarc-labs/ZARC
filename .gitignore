@@ -25,3 +25,4 @@ Thumbs.db
 
 # Local assets
 /website/local-assets/
+/simulation/build/
