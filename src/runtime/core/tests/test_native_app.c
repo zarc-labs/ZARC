@@ -614,12 +614,15 @@ struct gate_history_fixture {
     struct zarc_diag_history history;
     unsigned reads,writes;
     bool available,write_ok;
+    struct checked_fixture *clock_owner;
+    uint32_t read_delay,write_delay;
 };
 static bool gate_history_read(void *ctx,uint32_t service,uint16_t code,struct zarc_diag_history *out)
 {
     struct gate_history_fixture *f=ctx;
     ZARC_TEST_CHECK(service==4 && code==41);
     ++f->reads;
+    if (f->clock_owner) f->clock_owner->clock+=f->read_delay;
     if (!f->available) return false;
     *out=f->history; return true;
 }
@@ -628,6 +631,7 @@ static bool gate_history_write(void *ctx,uint32_t service,uint16_t code,const st
     struct gate_history_fixture *f=ctx;
     ZARC_TEST_CHECK(service==4 && code==41);
     ++f->writes;
+    if (f->clock_owner) f->clock_owner->clock+=f->write_delay;
     if (!f->write_ok) return false;
     f->history=*history; return true;
 }
@@ -717,6 +721,35 @@ static void test_diagnostic_storage_provider(void)
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
     ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
 }
+static void test_timed_diagnostic_storage(void)
+{
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_native_diagnostic_gate gate={0};
+    const struct zarc_diag_policy policy={41,1,1,2,100,true};
+    struct gate_history_fixture disk={
+        .history={.version=ZARC_DIAG_HISTORY_VERSION,.policy=policy},
+        .available=true,.write_ok=true,.clock_owner=&f,.read_delay=2,.write_delay=3
+    };
+    const struct zarc_native_diagnostic_storage provider={&disk,gate_history_read,gate_history_write};
+    const struct zarc_native_diagnostic_storage_budget budget={2,2};
+    struct zarc_native_diagnostic_storage_budget retained={0};
+    struct zarc_native_diagnostic_io_sample read={0},write={0};
+    unsigned evidence=0;
+    checked_init(&f,services);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_attach_storage_timed(&f.rt,4,&provider,budget)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_io_status(&f.rt,4,41,&retained,&read,&write)==ZARC_OK &&
+        retained.read_ms==2 && retained.write_ms==2 && read.attempted && read.callback_succeeded &&
+        read.timing_valid && read.deadline_met && !write.attempted);
+    ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,15,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_io_status(&f.rt,4,41,&retained,&read,&write)==ZARC_OK &&
+        write.attempted && write.callback_succeeded && write.timing_valid && !write.deadline_met);
+    ZARC_TEST_CHECK(disk.history.frame_epoch==f.rt.epoch && gate.frame_epoch[0]==f.rt.epoch &&
+        !gate.history_admitted[0] && gate.events[0].evidence_failed);
+    ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_attach_storage_timed(&f.rt,4,&provider,budget)==ZARC_CONFLICT);
+}
 static void test_baseline_lifecycle(void) {
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};
     struct zarc_native_descriptor one=descriptor(&a,"source",1,true),two=descriptor(&b,"sink",2,true),three=descriptor(&c,"optional",4,false);
@@ -798,6 +831,7 @@ int main(int argc,char **argv)
         {"test_checked_lifecycle",test_checked_lifecycle},
         {"test_independent_routed_service",test_independent_routed_service},
         {"test_checked_failed_cleanup",test_checked_failed_cleanup},
+        {"test_timed_diagnostic_storage",test_timed_diagnostic_storage},
         {"test_baseline_lifecycle",test_baseline_lifecycle},
         {"run_queue",run_queue},
     };
