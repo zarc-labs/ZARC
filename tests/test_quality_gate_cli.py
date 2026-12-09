@@ -27,7 +27,7 @@ class QualityGateCliTests(unittest.TestCase):
         return subprocess.check_output(["git", *args], cwd=self.root)
 
     def commit(self, source):
-        (self.root / "example.py").write_text(source, encoding="utf-8")
+        (self.root / "example.py").write_bytes(source.encode("utf-8"))
         self.git("add", "example.py")
         self.git("commit", "-qm", "fixture")
 
