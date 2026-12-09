@@ -22,7 +22,7 @@ def syntax_error(path, source, language):
             return str(exc)
         return None
     command = (["node", "--check", str(path)] if language == "javascript"
-               else ["bash", "-n", "--", str(path)])
+               else ["sh", "-n", "--", str(path)])
     try:
         result = subprocess.run(command, capture_output=True, timeout=30, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:

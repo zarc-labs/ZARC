@@ -17,7 +17,28 @@ class StudioInstallTests(unittest.TestCase):
         for path in REQUIRED:
             file = root / path
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text('print("fixture launcher invoked")\n', encoding="utf-8")
+            if path == "simulation/renode/lab.py":
+                file.write_text('CASES = ("smoke",)\ndef case_plan(c): return ([], "", [], [], "")\ndef digest(): return "test"\ndef robot_case_names(): return []\ndef robot_result(): return None\n', encoding="utf-8")
+            elif path.endswith(".py"):
+                file.write_text('print("fixture launcher invoked")\n', encoding="utf-8")
+            else:
+                file.write_text('{}\n', encoding="utf-8")
+        for pkg in ["src", "src/engineering", "src/engineering/local_exchange",
+                    "src/engineering/simulation", "simulation", "simulation/renode",
+                    "simulation/vehicle"]:
+            init = root / pkg / "__init__.py"
+            if not init.exists():
+                init.parent.mkdir(parents=True, exist_ok=True)
+                init.write_text('', encoding="utf-8")
+        stubs = {
+            "src/engineering/simulation/vehicle_presentation.py": "presentation = None\ndef render(*a, **k): pass\n",
+            "src/engineering/simulation/verification_package.py": "def verify(*a, **k): return {}\n",
+            "simulation/vehicle/verify_stream.py": "def verify_stream(*a, **k): return iter([])\n",
+        }
+        for path, content in stubs.items():
+            file = root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(content, encoding="utf-8")
         subprocess.run(["git", "add", "."], cwd=root, check=True)
         subprocess.run(["git", "-c", "user.name=Studio Test", "-c", "user.email=test@example.invalid",
                         "commit", "-qm", "fixture"], cwd=root, check=True)
