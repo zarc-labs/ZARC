@@ -54,6 +54,11 @@ jobs:
           python3 -m engineering --help
           python3 -m engineering dependencies audit --help
 
+      - name: Build and verify public portal
+        run: |
+          python3 -m engineering publication build --output build/smoke-site
+          python3 -m engineering publication verify build/smoke-site
+
       - name: Configure and build native host runtime
         run: |
           cmake -S src/runtime/core/tests -B build/smoke -DCMAKE_BUILD_TYPE=Release -DZARC_NATIVE_PROTOBUF_PEER=OFF
