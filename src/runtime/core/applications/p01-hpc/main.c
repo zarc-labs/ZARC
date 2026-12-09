@@ -17,6 +17,51 @@
 #include "zarc/native_queue.h"
 #include "zarc/diagnostic_file.h"
 #include "zarc/diagnostic_session.h"
+/* Build-selected isolated fixture profile. Defaults preserve the reference
+ * campaign. These values are not product allocations or network authority. */
+#ifndef P01_HPC_DEADLINE_MS
+#define P01_HPC_DEADLINE_MS 1000u
+#endif
+#ifndef P01_HPC_QUEUE_ITEMS
+#define P01_HPC_QUEUE_ITEMS 4u
+#endif
+#ifndef P01_HPC_INTERFACE
+#define P01_HPC_INTERFACE "eth0"
+#endif
+#ifndef P01_HPC_LOCAL_IP
+#define P01_HPC_LOCAL_IP "192.0.2.10"
+#endif
+#ifndef P01_HPC_NETMASK
+#define P01_HPC_NETMASK "255.255.255.0"
+#endif
+#ifndef P01_HPC_FRONT_IP
+#define P01_HPC_FRONT_IP "192.0.2.11"
+#endif
+#ifndef P01_HPC_REAR_IP
+#define P01_HPC_REAR_IP "192.0.2.12"
+#endif
+#ifndef P01_HPC_MASTER_IP
+#define P01_HPC_MASTER_IP "192.0.2.9"
+#endif
+_Static_assert(P01_HPC_DEADLINE_MS>0 && P01_HPC_DEADLINE_MS<=UINT32_MAX,"fixture deadline");
+_Static_assert(P01_HPC_QUEUE_ITEMS>0 && P01_HPC_QUEUE_ITEMS<=ZARC_EVENT_CAPACITY,"fixture queue");
+_Static_assert(sizeof(P01_HPC_INTERFACE)>1 && sizeof(P01_HPC_INTERFACE)<=IFNAMSIZ,"fixture interface");
+static struct in_addr local_ip,front_ip,rear_ip,master_ip;
+static bool network_profile(void)
+{
+    struct in_addr mask;
+    if (inet_pton(AF_INET,P01_HPC_LOCAL_IP,&local_ip)!=1 ||
+        inet_pton(AF_INET,P01_HPC_NETMASK,&mask)!=1 ||
+        inet_pton(AF_INET,P01_HPC_FRONT_IP,&front_ip)!=1 ||
+        inet_pton(AF_INET,P01_HPC_REAR_IP,&rear_ip)!=1 ||
+        inet_pton(AF_INET,P01_HPC_MASTER_IP,&master_ip)!=1) return false;
+    const uint32_t ips[]={local_ip.s_addr,front_ip.s_addr,rear_ip.s_addr,master_ip.s_addr};
+    for (size_t i=0;i<sizeof ips/sizeof ips[0];++i) {
+        if (!ips[i] || (ips[i]&mask.s_addr)!=(ips[0]&mask.s_addr)) return false;
+        for (size_t j=0;j<i;++j) if (ips[i]==ips[j]) return false;
+    }
+    return true;
+}
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 struct zone {
     struct zarc_native_app runtime;
@@ -57,7 +102,7 @@ static int diagnostic_record(uint8_t role,uint32_t value,uint32_t tick)
     ++diagnostic_sequence;
     return 0;
 }
-static const struct zarc_native_transition_limits limits[]={{SOURCE,1000,1000,1000,1000},{SINK,1000,1000,1000,1000}};
+static const struct zarc_native_transition_limits limits[]={{SOURCE,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS},{SINK,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS,P01_HPC_DEADLINE_MS}};
 static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
 /* The runtime uses non-wrapping 32-bit milliseconds. Use a process-relative
  * origin and refuse operation before exhaustion, rather than silently wrap.
@@ -101,15 +146,15 @@ static int event(void *p,const struct zarc_native_observation *o)
 static int setup(struct zone *z,uint8_t role)
 {
     z->role=role; z->value=-1;
-    const struct zarc_native_descriptor s={.id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=1000,
+    const struct zarc_native_descriptor s={.id=SOURCE,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=P01_HPC_DEADLINE_MS,
         .producer="zone",.resources=1u<<INPUT,.mandatory=true,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=no_event};
-    const struct zarc_native_descriptor d={.id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=1000,
+    const struct zarc_native_descriptor d={.id=SINK,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=P01_HPC_DEADLINE_MS,
         .producer="telemetry",.resources=1u<<OUTPUT,.mandatory=true,.dependency_count=1,.dependencies={SOURCE},
         .context=z,.start=idle,.stop=idle,.pause=idle,.resume=idle,.event=event};
     return zarc_native_init(&z->runtime,2,3,z,clock_ms,observe)==ZARC_OK&&
         zarc_native_register(&z->runtime,&d)==ZARC_OK&&zarc_native_register(&z->runtime,&s)==ZARC_OK&&
         zarc_native_route_add(&z->runtime,SOURCE,SINK,INPUT)==ZARC_OK&&zarc_native_compose(&z->runtime)==ZARC_OK&&
-        zarc_native_queue_init(&z->queue,&z->runtime,4,4,&policy,&z->transitions)==ZARC_OK&&
+        zarc_native_queue_init(&z->queue,&z->runtime,P01_HPC_QUEUE_ITEMS,P01_HPC_QUEUE_ITEMS,&policy,&z->transitions)==ZARC_OK&&
         zarc_native_start_checked(&z->runtime,&policy,&z->transitions)==ZARC_OK&&zarc_native_ready(&z->runtime)?0:-1;
 }
 static int publish(struct zone *z,uint8_t value)
@@ -125,7 +170,7 @@ static int publish(struct zone *z,uint8_t value)
 }
 static int set_address(int fd,unsigned long request,const char *address)
 {
-    struct ifreq r={0}; strcpy(r.ifr_name,"eth0");
+    struct ifreq r={0}; memcpy(r.ifr_name,P01_HPC_INTERFACE,sizeof(P01_HPC_INTERFACE));
     struct sockaddr_in a={.sin_family=AF_INET};
     if (inet_pton(AF_INET,address,&a.sin_addr)!=1) return -1;
     memcpy(&r.ifr_addr,&a,sizeof a);
@@ -133,14 +178,14 @@ static int set_address(int fd,unsigned long request,const char *address)
 }
 static int configure(int fd)
 {
-    struct ifreq r={0}; strcpy(r.ifr_name,"eth0");
+    struct ifreq r={0}; memcpy(r.ifr_name,P01_HPC_INTERFACE,sizeof(P01_HPC_INTERFACE));
     for (unsigned i=0;i<100;i++) {
         if (ioctl(fd,SIOCGIFFLAGS,&r)==0) break;
         if (i==99) return -1;
         usleep(100000);
     }
-    if (set_address(fd,SIOCSIFADDR,"192.0.2.10")||
-        set_address(fd,SIOCSIFNETMASK,"255.255.255.0")) return -1;
+    if (set_address(fd,SIOCSIFADDR,P01_HPC_LOCAL_IP)||
+        set_address(fd,SIOCSIFNETMASK,P01_HPC_NETMASK)) return -1;
     r.ifr_flags|=IFF_UP;
     return ioctl(fd,SIOCSIFFLAGS,&r);
 }
@@ -198,13 +243,16 @@ int main(int argc,char **argv)
     const struct timeval receive_window={.tv_sec=1};
     if (fd<0 || setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&receive_window,sizeof receive_window)) goto fail;
     reason="fixture-interface";
-    if (configure(fd)) goto fail;
+    if (!network_profile() || configure(fd)) goto fail;
     reason="runtime-start";
     if (setup(&zones[0],P01_FRONT)||setup(&zones[1],P01_REAR)||clock_failed) goto fail;
     reason="bind";
     struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
-    if (inet_pton(AF_INET,"192.0.2.10",&local.sin_addr)!=1||
-        bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
+    local.sin_addr=local_ip;
+    if (bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
+    printf("ZARC-P01-HPC PROFILE interface=%s local=%s front=%s rear=%s master=%s deadline_ms=%u queue=%u\\n",
+        P01_HPC_INTERFACE,P01_HPC_LOCAL_IP,P01_HPC_FRONT_IP,P01_HPC_REAR_IP,P01_HPC_MASTER_IP,
+        (unsigned)P01_HPC_DEADLINE_MS,(unsigned)P01_HPC_QUEUE_ITEMS);
     puts("ZARC-P01-HPC READY runtime=1 zones=2");
     for (;;) {
         uint8_t packet[P01_GRANT_SIZE+1],v; uint32_t seq;
@@ -219,9 +267,9 @@ int main(int argc,char **argv)
             if (receive_errno==EINTR||receive_errno==EAGAIN||receive_errno==EWOULDBLOCK) continue;
             goto fail;
         }
-        uint32_t ip=ntohl(peer.sin_addr.s_addr);
+        uint32_t ip=peer.sin_addr.s_addr;
         if (npeer!=sizeof peer||peer.sin_family!=AF_INET||peer.sin_port!=htons(P01_PORT)) continue;
-        if (ip==0xc0000209u) {
+        if (ip==master_ip.s_addr) {
             /* The isolated lab master may advance observation time only.
              * No actuator operations are exposed here. Retry exact ACKs. */
             if (n==P01_GRANT_SIZE&&logical_step&&
@@ -242,8 +290,8 @@ int main(int argc,char **argv)
                 logical_step,logical_step*P01_GRANT_MS,grant_front,grant_rear,packet[3]);
             continue;
         }
-        if (ip!=0xc000020bu&&ip!=0xc000020cu) continue;
-        struct zone *z=&zones[ip==0xc000020bu?0:1];
+        if (ip!=front_ip.s_addr&&ip!=rear_ip.s_addr) continue;
+        struct zone *z=&zones[ip==front_ip.s_addr?0:1];
         if (!p01_decode(packet,(size_t)n,z->role,&seq,&v)||seq<=z->received) continue;
         int old=z->value;
         reason="dispatch";
