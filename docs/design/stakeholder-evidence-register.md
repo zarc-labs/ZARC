@@ -20,7 +20,7 @@ specific stakeholder and a PARTNER_RECORD source type; the tool reports only
 declared, unverified confirmation. It does not authenticate any record.
 
 ```sh
-python tools/stakeholder_evidence_register.py --register register.json --needs docs/requirements/5.0.0/needs.csv --as-of YYYY-MM-DD --output report.json
+python -m engineering.tooling.requirements.stakeholder_evidence_register --register register.json --needs docs/requirements/5.0.0/needs.csv --as-of YYYY-MM-DD --output report.json
 python -m unittest tests.test_stakeholder_evidence_register -v
 ```
 

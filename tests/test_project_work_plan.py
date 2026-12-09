@@ -2,7 +2,7 @@
 import hashlib
 import json
 import unittest
-from tools.project_work_plan import day, parse_register, report, unique_object
+from engineering.tooling.governance.project_work_plan import day, parse_register, report, unique_object
 
 RAW = ''.join(f'| {i:02} | Package {i} | Evidence |\n' for i in range(1, 19)).encode()
 REV = 'a' * 40

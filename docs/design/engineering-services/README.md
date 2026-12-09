@@ -4,7 +4,7 @@ Architecture 5.0.0-draft.1 remains a draft. The active 5.0.0 requirements revisi
 Run the independent review generator first, then:
 
 ```sh
-python tools/generate_implementation_register.py --out build/alpha-register
+python -m engineering.pipeline.generate_implementation_register --out build/alpha-register
 ```
 
 The generated JSON and CSV include all 380 requirements and 46 clauses,

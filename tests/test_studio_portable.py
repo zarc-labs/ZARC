@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import zipfile
 
-from tools.studio_portable import REQUIRED, build, digest, git, output, restore
+from engineering.tooling.studio.studio_portable import REQUIRED, build, digest, git, output, restore
 
 
 class StudioPortableTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
-from tools.deep_obligation_trace import audit
+from engineering.tooling.pipeline.deep_obligation_trace import audit
 
 
 class DeepTraceTests(unittest.TestCase):

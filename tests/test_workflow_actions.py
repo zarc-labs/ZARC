@@ -1,7 +1,7 @@
 """Regression tests for workflow action pins."""
 import unittest
 
-from tools.verify_workflow_actions import mutable_references
+from engineering.tooling.verification.verify_workflow_actions import mutable_references
 
 
 class WorkflowActionTests(unittest.TestCase):

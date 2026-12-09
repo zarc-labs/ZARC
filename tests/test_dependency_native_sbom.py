@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.export_native_workspace_sbom import components
+from engineering.tooling.dependencies.export_native_workspace_sbom import components
 
 class DependencyNativeSbomTests(unittest.TestCase):
     def test_checkout_and_installed_package(self):

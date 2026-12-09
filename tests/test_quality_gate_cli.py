@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from engineering.simulation import _utilities
-from tools import source_quality, verify_source_syntax, virtual_lab_campaign_verdict
+from engineering.tooling.verification import source_quality, verify_source_syntax, virtual_lab_campaign_verdict
 
 
 class QualityGateCliTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class QualityGateCliTests(unittest.TestCase):
         self.git("commit", "-qm", "fixture")
 
     def invoke(self, module, *args):
-        with patch.object(module, "__file__", str(self.root / "tools" / "gate.py")), \
+        with patch.object(module, "__file__", str(self.root / "src/engineering/tooling/verification/gate.py")), \
                 patch("sys.argv", ["gate", *map(str, args)]), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return module.main()

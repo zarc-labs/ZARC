@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
+from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
                                   coding_findings, identical_blob_groups, inventory)
 
 
@@ -106,7 +106,7 @@ class SourceQualityTests(unittest.TestCase):
         self.assertEqual(commands["misra_c_screening"][1], ["./b.c"])
         out = self.root / "evidence"
         out.mkdir()
-        with patch("tools.source_quality.subprocess.run", side_effect=FileNotFoundError("missing")):
+        with patch("engineering.tooling.verification.source_quality.subprocess.run", side_effect=FileNotFoundError("missing")):
             report = analyze(self.root, out, self.files)
         self.assertEqual(report["native_c"]["status"], "ERROR")
         self.assertEqual(report["javascript"]["status"], "NOT APPLICABLE")
@@ -138,7 +138,7 @@ class SourceQualityTests(unittest.TestCase):
             kwargs["stdout"].write(command[0].encode("utf-8"))
             return subprocess.CompletedProcess(command, 0)
 
-        with patch("tools.source_quality.subprocess.run", side_effect=run):
+        with patch("engineering.tooling.verification.source_quality.subprocess.run", side_effect=run):
             report = analyze(self.root, out, self.files, jobs=3)
         self.assertEqual(list(report), list(analysis_commands(self.files)))
         self.assertEqual(sum(row["status"] == "PASS" for row in report.values()), 3)

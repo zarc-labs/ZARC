@@ -21,7 +21,7 @@ review association. Missing triggers on a changed baseline, missing reviews and
 reviews predating their source are holds; malformed inputs are rejected.
 
 ```sh
-python tools/technology_change_review.py --proposal proposal.json --reviews reviews.json --as-of YYYY-MM-DD --output assessment.json
+python -m engineering.tooling.governance.technology_change_review --proposal proposal.json --reviews reviews.json --as-of YYYY-MM-DD --output assessment.json
 python -m unittest tests.test_technology_change_review -v
 ```
 
@@ -43,7 +43,7 @@ through the existing governance process. No physical device is required.
 Acceptance remains NOT RUN.
 
 Trace: ZARC-ENG-030 / V-ZARC-ENG-030, candidate software
-`tools/technology_change_review.py`, synthetic regression
+`src/engineering/tooling/governance/technology_change_review.py`, synthetic regression
 `tests/test_technology_change_review.py`. The predefined three trigger
 examples and all three dispositions are exercised, with missing, stale,
 future, malformed and duplicate review cases. Full integration into the

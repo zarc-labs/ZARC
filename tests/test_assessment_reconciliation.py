@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 
-import tools.reconcile_assessment_pins as tool
+import engineering.tooling.pipeline.reconcile_assessment_pins as tool
 
 HEAD = "f" * 40
 REVIEWED = "a" * 40
@@ -226,8 +226,8 @@ class AssessmentReconciliationTests(unittest.TestCase):
             tool.tracked_checkout_is_clean(self.root)
 
     def test_committed_identity_matches_the_consumer(self):
-        from tools.assess_implementation import tracked_blobs
-        root = Path(tool.__file__).resolve().parents[1]
+        from engineering.tooling.pipeline.assess_implementation import tracked_blobs
+        root = Path(tool.__file__).resolve().parents[4]
         self.assertEqual(tool.committed_blob_identities(root), tracked_blobs(root))
 
 

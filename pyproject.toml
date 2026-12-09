@@ -8,6 +8,9 @@ version = "0.1.0"
 requires-python = ">=3.10"
 description = "Automotive software engineering reference implementation"
 
+[project.scripts]
+zarc = "engineering.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["engineering*", "website*"]

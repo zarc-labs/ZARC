@@ -8,7 +8,7 @@ import tempfile
 from unittest.mock import patch
 import unittest
 
-from tools.technology_change_review import assess_changes, main, TRIGGERS, DECISIONS, ARTIFACT_FIELDS
+from engineering.tooling.governance.technology_change_review import assess_changes, main, TRIGGERS, DECISIONS, ARTIFACT_FIELDS
 
 TODAY = dt.date(2026, 12, 7)
 

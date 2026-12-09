@@ -6,11 +6,11 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from tools.check_python_advisories import assess, main, query
+from engineering.tooling.dependencies.check_python_advisories import assess, main, query
 
 class DependencyAdvisoryTests(unittest.TestCase):
     def test_exact_package_query_and_status(self):
-        with patch("tools.check_python_advisories.urlopen", return_value=io.BytesIO(b'{"results":[{},{"vulns":[{"id":"OSV-TEST"}]}]}')) as mocked:
+        with patch("engineering.tooling.dependencies.check_python_advisories.urlopen", return_value=io.BytesIO(b'{"results":[{},{"vulns":[{"id":"OSV-TEST"}]}]}')) as mocked:
             result = query([("demo", "1.2"), ("other", "2")])
         self.assertEqual(result[0]["advisories"], "none-reported")
         self.assertEqual(result[1]["advisory_ids"], ["OSV-TEST"])
@@ -20,7 +20,7 @@ class DependencyAdvisoryTests(unittest.TestCase):
 
     def test_incomplete_response_held(self):
         for response in (b'{"results":[]}', b'{"results":[{"next_page_token":"next"}]}'):
-            with patch("tools.check_python_advisories.urlopen", return_value=io.BytesIO(response)):
+            with patch("engineering.tooling.dependencies.check_python_advisories.urlopen", return_value=io.BytesIO(response)):
                 with self.assertRaises(ValueError):
                     query([("demo", "1")])
 
@@ -40,7 +40,7 @@ class DependencyAdvisoryTests(unittest.TestCase):
             argv = sys.argv
             sys.argv = ["check_python_advisories", *flags, "--out", str(out)]
             try:
-                with patch("tools.check_python_advisories.query", return_value=components):
+                with patch("engineering.tooling.dependencies.check_python_advisories.query", return_value=components):
                     code = main()
                 return code, json.loads(out.read_text(encoding="utf-8"))
             finally:
@@ -71,7 +71,7 @@ class DependencyAdvisoryTests(unittest.TestCase):
                 argv = sys.argv
                 sys.argv = ["check_python_advisories", *flags, "--out", str(out)]
                 try:
-                    with patch("tools.check_python_advisories.inventory",
+                    with patch("engineering.tooling.dependencies.check_python_advisories.inventory",
                                side_effect=ValueError("empty installed inventory")):
                         self.assertEqual(main(), 1)
                 finally:

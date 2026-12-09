@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 
-from tools.verify_site import Page, publication_claim_errors
+from engineering.tooling.publication.verify_site import Page, publication_claim_errors
 
 
 class PortalClaimTests(unittest.TestCase):

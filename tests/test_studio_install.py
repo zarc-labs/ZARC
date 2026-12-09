@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.install_studio import REQUIRED, install
+from engineering.tooling.studio.install_studio import REQUIRED, install
 
 
 class StudioInstallTests(unittest.TestCase):

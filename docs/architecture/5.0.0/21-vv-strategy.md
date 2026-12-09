@@ -53,7 +53,7 @@ The accountable reviewer and required independence are identified per acceptance
 | --- | --- | --- |
 | Requirements baseline integrity | PASS (recorded) | baseline.json verifier output |
 | Traceability structure | PASS (generated) | traceability-report.md |
-| Architecture package consistency | Executed in CI | tools/verify_architecture.py; structural verification only |
+| Architecture package consistency | Executed in CI | src/engineering/tooling/architecture/verify_architecture.py; structural verification only |
 | Candidate software development verification | Executed in scoped workflows | Exact revision CI and implementation register; qualification and acceptance NOT RUN |
 | Acceptance of any profile | NOT RUN | none |
 

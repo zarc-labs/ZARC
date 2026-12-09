@@ -2,7 +2,7 @@
 import unittest
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from tools.lock_python_report import lock, materialize_missing
+from engineering.tooling.dependencies.lock_python_report import lock, materialize_missing
 
 class DependencyPythonLockTests(unittest.TestCase):
     def report(self):
@@ -40,6 +40,6 @@ class DependencyPythonLockTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
                 materialize_missing(report["install"][0], directory)
-            with patch("tools.lock_python_report.materialize_missing", return_value="b" * 64):
+            with patch("engineering.tooling.dependencies.lock_python_report.materialize_missing", return_value="b" * 64):
                 self.assertIn("demo-pkg==1.2 --hash=sha256:" + "b" * 64,
                               lock(report, materialize_dir=directory))

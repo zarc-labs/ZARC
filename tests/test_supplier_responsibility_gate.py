@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.supplier_responsibility_gate import digest, reconcile
+from engineering.tooling.governance.supplier_responsibility_gate import digest, reconcile
 
 
 class SupplierResponsibilityGateTests(unittest.TestCase):

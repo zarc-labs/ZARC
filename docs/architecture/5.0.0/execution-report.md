@@ -79,7 +79,7 @@ Evidence: `14-simulation-twin.md`, `15-ai.md`; AI gate requirements ZARC-ADOPT-0
 ## 15. Machine-readable bidirectional traceability
 
 380/380 requirements and 46/46 clauses allocated; dispositions 313 COMPONENT, 38 PROCESS, 11 DOCUMENT, 18 OUTCOME; no unallocated, orphan, duplicate or unknown-reference entries. Bidirectional checks derive from the same register.
-Evidence: `traceability-report.md`; `python tools/gen_architecture_traceability.py --check` → PASS.
+Evidence: `traceability-report.md`; `python -m engineering.tooling.architecture.gen_architecture_traceability --check` → PASS.
 
 ## 16. Risk and change-request registers
 

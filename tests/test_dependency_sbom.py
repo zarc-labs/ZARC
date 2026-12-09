@@ -2,7 +2,7 @@
 import importlib.metadata as md
 import unittest
 from unittest.mock import patch
-from tools.export_python_sbom import export
+from engineering.tooling.dependencies.export_python_sbom import export
 
 class Distribution:
     def __init__(self, name, version, requirements=()):

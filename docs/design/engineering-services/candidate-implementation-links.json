@@ -768,7 +768,7 @@
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h",
-        "tools/audit_provider_pair.py"
+        "src/engineering/tooling/dependencies/audit_provider_pair.py"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c",
@@ -971,7 +971,7 @@
       "source_paths": [
         "src/engineering/local_exchange/one_to_many.py",
         "src/engineering/local_exchange/recipient_review.py",
-        "tools/exchange_recipient_verifier.py",
+        "src/engineering/tooling/studio/exchange_recipient_verifier.py",
         "src/engineering/local_exchange/engineering_studio.py"
       ],
       "test_paths": [
@@ -1009,7 +1009,7 @@
       "requirement_id": "ZARC-R3-CO-01",
       "design": "docs/design/local-engineering/candidate-exchange-contract.md",
       "source_paths": [
-        "tools/exchange_recipient_verifier.py",
+        "src/engineering/tooling/studio/exchange_recipient_verifier.py",
         "interfaces/schemas/engineering-exchange/delivery.json",
         "src/engineering/local_exchange/engineering_studio.py"
       ],
@@ -1027,7 +1027,7 @@
       "requirement_id": "ZARC-R3-CO-02",
       "design": "docs/design/local-engineering/candidate-exchange-contract.md",
       "source_paths": [
-        "tools/exchange_recipient_verifier.py",
+        "src/engineering/tooling/studio/exchange_recipient_verifier.py",
         "interfaces/schemas/engineering-exchange/delivery.json"
       ],
       "test_paths": [
@@ -1233,7 +1233,7 @@
         "src/engineering/local_exchange/trace.py",
         "src/engineering/local_exchange/validate.py",
         "src/engineering/local_exchange/trace_integrity.py",
-        "tools/bidirectional_trace.py"
+        "src/engineering/tooling/pipeline/bidirectional_trace.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_impact_trace_permissions.py",
@@ -1301,7 +1301,7 @@
         "docs/verify_requirements_5.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
-        "tools/deep_obligation_trace.py"
+        "src/engineering/tooling/pipeline/deep_obligation_trace.py"
       ],
       "test_paths": [
         "tests/test_implementation_register.py",
@@ -2464,7 +2464,7 @@
       "requirement_id": "ZARC-ENG-030",
       "design": "docs/design/technology-change-review.md",
       "source_paths": [
-        "tools/technology_change_review.py"
+        "src/engineering/tooling/governance/technology_change_review.py"
       ],
       "test_paths": [
         "tests/test_technology_change_review.py"
@@ -2503,7 +2503,7 @@
       "requirement_id": "ZARC-VER-011",
       "design": "docs/design/engineering-services/ver-011-test-category-gate.md",
       "source_paths": [
-        "tools/test_category_gate.py"
+        "src/engineering/tooling/verification/test_category_gate.py"
       ],
       "test_paths": [
         "tests/test_test_category_gate.py"
@@ -2823,7 +2823,7 @@
       "requirement_id": "ZARC-STD-002",
       "design": "docs/design/std-002-committee-ballot.md",
       "source_paths": [
-        "tools/committee_ballot.py"
+        "src/engineering/tooling/governance/committee_ballot.py"
       ],
       "test_paths": [
         "tests/test_committee_ballot.py"
@@ -2845,7 +2845,7 @@
       "requirement_id": "ZARC-STD-003",
       "design": "docs/design/std-003-public-comment-review.md",
       "source_paths": [
-        "tools/public_comment_review.py"
+        "src/engineering/tooling/governance/public_comment_review.py"
       ],
       "test_paths": [
         "tests/test_public_comment_review.py"
@@ -2866,7 +2866,7 @@
       "requirement_id": "ZARC-VER-022",
       "design": "docs/design/ver-022-acceptance-verdict.md",
       "source_paths": [
-        "tools/acceptance_verdict.py"
+        "src/engineering/tooling/verification/acceptance_verdict.py"
       ],
       "test_paths": [
         "tests/test_acceptance_verdict.py"
@@ -3361,7 +3361,7 @@
       "requirement_id": "ZARC-ENG-029",
       "design": "docs/design/stakeholder-evidence-register.md",
       "source_paths": [
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/test_stakeholder_evidence_register.py"
@@ -3385,7 +3385,7 @@
       "requirement_id": "ZARC-ENG-029.1",
       "design": "docs/design/stakeholder-evidence-register.md",
       "source_paths": [
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/test_stakeholder_evidence_register.py"
@@ -3403,7 +3403,7 @@
       "requirement_id": "ZARC-ENG-030.1",
       "design": "docs/design/technology-change-review.md",
       "source_paths": [
-        "tools/technology_change_review.py"
+        "src/engineering/tooling/governance/technology_change_review.py"
       ],
       "test_paths": [
         "tests/test_technology_change_review.py"
@@ -3838,7 +3838,7 @@
       "requirement_id": "ZARC-VER-006",
       "design": "docs/design/release-evidence-readiness.md",
       "source_paths": [
-        "tools/check_release_evidence.py"
+        "src/engineering/tooling/verification/check_release_evidence.py"
       ],
       "test_paths": [
         "tests/test_check_release_evidence.py"
@@ -3873,7 +3873,7 @@
       "requirement_id": "ZARC-VER-009",
       "design": "docs/architecture/5.0.0/21-vv-strategy.md",
       "source_paths": [
-        "tools/execution_benchmark_report.py"
+        "src/engineering/tooling/evidence/execution_benchmark_report.py"
       ],
       "test_paths": [
         "tests/test_execution_benchmark_report.py"
@@ -3892,7 +3892,7 @@
       "requirement_id": "ZARC-VER-016",
       "design": "docs/architecture/5.0.0/21-vv-strategy.md",
       "source_paths": [
-        "tools/aggregate_verification.py"
+        "src/engineering/tooling/verification/aggregate_verification.py"
       ],
       "test_paths": [
         "tests/test_aggregate_verification.py"
@@ -3912,7 +3912,7 @@
       "requirement_id": "ZARC-VER-024",
       "design": "docs/architecture/5.0.0/views/README.md",
       "source_paths": [
-        "tools/verify_architecture_views.py"
+        "src/engineering/tooling/architecture/verify_architecture_views.py"
       ],
       "test_paths": [
         "tests/test_architecture_views.py"
@@ -4329,7 +4329,7 @@
       "requirement_id": "ZARC-VER-022.1",
       "design": "docs/design/ver-022-acceptance-verdict.md",
       "source_paths": [
-        "tools/acceptance_verdict.py"
+        "src/engineering/tooling/verification/acceptance_verdict.py"
       ],
       "test_paths": [
         "tests/test_acceptance_verdict.py"
@@ -4469,9 +4469,9 @@
       "requirement_id": "ZARC-ENG-024",
       "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
       "source_paths": [
-        "tools/ai_assessment_review.py",
-        "tools/acceptance_verdict.py",
-        "tools/test_category_gate.py"
+        "src/engineering/tooling/verification/ai_assessment_review.py",
+        "src/engineering/tooling/verification/acceptance_verdict.py",
+        "src/engineering/tooling/verification/test_category_gate.py"
       ],
       "test_paths": [
         "tests/test_ai_assessment_review.py"
@@ -4491,7 +4491,7 @@
       "requirement_id": "ZARC-VER-012",
       "design": "docs/design/engineering-services/ver-012-structural-coverage-gate.md",
       "source_paths": [
-        "tools/structural_coverage_gate.py"
+        "src/engineering/tooling/verification/structural_coverage_gate.py"
       ],
       "test_paths": [
         "tests/test_structural_coverage_gate.py"
@@ -4511,7 +4511,7 @@
       "requirement_id": "ZARC-SUP-004",
       "design": "docs/design/engineering-services/sup-004-supplier-responsibility-gate.md",
       "source_paths": [
-        "tools/supplier_responsibility_gate.py"
+        "src/engineering/tooling/governance/supplier_responsibility_gate.py"
       ],
       "test_paths": [
         "tests/test_supplier_responsibility_gate.py"
@@ -4551,7 +4551,7 @@
       "requirement_id": "ZARC-R3-CH-03",
       "design": "docs/design/engineering-services/r3-ch-03-change-history-migration.md",
       "source_paths": [
-        "tools/change_history_migration.py"
+        "src/engineering/tooling/governance/change_history_migration.py"
       ],
       "test_paths": [
         "tests/test_change_history_migration.py"
@@ -4571,7 +4571,7 @@
       "requirement_id": "ZARC-ENG-019",
       "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
       "source_paths": [
-        "tools/declaration_conformance_fixtures.py",
+        "src/engineering/tooling/verification/declaration_conformance_fixtures.py",
         "interfaces/schemas/local-engineering/conformance.schema.json"
       ],
       "test_paths": [
@@ -4593,7 +4593,7 @@
       "requirement_id": "ZARC-EVD-001",
       "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
       "source_paths": [
-        "tools/declaration_conformance_fixtures.py",
+        "src/engineering/tooling/verification/declaration_conformance_fixtures.py",
         "interfaces/schemas/local-engineering/conformance.schema.json"
       ],
       "test_paths": [
@@ -4615,7 +4615,7 @@
       "requirement_id": "ZARC-R3-SU-02",
       "design": "docs/design/engineering-services/r3-su-02-substitution-comparison.md",
       "source_paths": [
-        "tools/substitution_comparison.py"
+        "src/engineering/tooling/governance/substitution_comparison.py"
       ],
       "test_paths": [
         "tests/test_substitution_comparison.py"
@@ -4844,7 +4844,7 @@
       "source_paths": [
         "src/engineering/platform/supply_chain_statement.py",
         "src/engineering/platform/dependency_inventory.py",
-        "tools/compare_release_artifacts.py"
+        "src/engineering/tooling/verification/compare_release_artifacts.py"
       ],
       "test_paths": [
         "tests/platform/test_supply_chain_statement.py",
@@ -4871,7 +4871,7 @@
       "requirement_id": "ZARC-R3-AD-01.1",
       "design": "docs/design/local-engineering/candidate-exchange-contract.md",
       "source_paths": [
-        "tools/exchange_recipient_verifier.py",
+        "src/engineering/tooling/studio/exchange_recipient_verifier.py",
         "src/engineering/local_exchange/recipient_review.py"
       ],
       "test_paths": [
@@ -4913,7 +4913,7 @@
       "requirement_id": "ZARC-R3-CO-02.1",
       "design": "docs/design/local-engineering/candidate-exchange-contract.md",
       "source_paths": [
-        "tools/exchange_recipient_verifier.py"
+        "src/engineering/tooling/studio/exchange_recipient_verifier.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_engineering_studio.py"
@@ -4949,8 +4949,8 @@
       "requirement_id": "ZARC-SUP-004.1",
       "design": "docs/design/dependency-review.md",
       "source_paths": [
-        "tools/dependency_review.py",
-        "tools/supplier_responsibility_gate.py"
+        "src/engineering/tooling/dependencies/dependency_review.py",
+        "src/engineering/tooling/governance/supplier_responsibility_gate.py"
       ],
       "test_paths": [
         "tests/test_dependency_review.py",
@@ -4971,8 +4971,8 @@
       "requirement_id": "ZARC-VER-012.1",
       "design": "docs/design/engineering-services/implementation-assessment.md",
       "source_paths": [
-        "tools/deep_obligation_trace.py",
-        "tools/bidirectional_trace.py"
+        "src/engineering/tooling/pipeline/deep_obligation_trace.py",
+        "src/engineering/tooling/pipeline/bidirectional_trace.py"
       ],
       "test_paths": [
         "tests/test_deep_obligation_trace.py",
@@ -5009,7 +5009,7 @@
       "requirement_id": "ZARC-ADOPT-043.1",
       "design": "docs/requirements/5.0.0/README.md",
       "source_paths": [
-        "tools/verify_publications.py"
+        "src/engineering/tooling/publication/verify_publications.py"
       ],
       "test_paths": [
         "tests/test_publication_consistency.py"
@@ -5030,7 +5030,7 @@
       "requirement_id": "ZARC-EVD-001.1",
       "design": "docs/design/engineering-services/eng-019-declaration-fixtures.md",
       "source_paths": [
-        "tools/declaration_conformance_fixtures.py",
+        "src/engineering/tooling/verification/declaration_conformance_fixtures.py",
         "interfaces/schemas/local-engineering/conformance.schema.json"
       ],
       "test_paths": [
@@ -5138,9 +5138,9 @@
       "requirement_id": "ZARC-ENG-021",
       "design": "docs/design/dependency-review.md",
       "source_paths": [
-        "tools/dependency_review.py",
+        "src/engineering/tooling/dependencies/dependency_review.py",
         "src/engineering/platform/dependency_inventory.py",
-        "tools/compare_release_artifacts.py"
+        "src/engineering/tooling/verification/compare_release_artifacts.py"
       ],
       "test_paths": [
         "tests/test_dependency_review.py",
@@ -5209,7 +5209,7 @@
       "source_paths": [
         "src/engineering/platform/vhal_power.py",
         "src/engineering/platform/vhal_backend.py",
-        "tools/verify_vhal_release.py"
+        "src/engineering/tooling/simulation/verify_vhal_release.py"
       ],
       "test_paths": [
         "tests/platform/test_vhal_power.py",
@@ -5249,7 +5249,7 @@
       "requirement_id": "ZARC-VER-019",
       "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
       "source_paths": [
-        "tools/ai_assessment_review.py"
+        "src/engineering/tooling/verification/ai_assessment_review.py"
       ],
       "test_paths": [
         "tests/test_ai_assessment_review.py"
@@ -5357,7 +5357,7 @@
       "requirement_id": "ZARC-R3-GV-07.1",
       "design": "docs/design/configuration-snapshot.md",
       "source_paths": [
-        "tools/configuration_snapshot.py"
+        "src/engineering/tooling/evidence/configuration_snapshot.py"
       ],
       "test_paths": [
         "tests/test_configuration_snapshot.py"
@@ -5375,7 +5375,7 @@
       "requirement_id": "ZARC-GOV-001.1",
       "design": "docs/design/std-002-committee-ballot.md",
       "source_paths": [
-        "tools/committee_ballot.py"
+        "src/engineering/tooling/governance/committee_ballot.py"
       ],
       "test_paths": [
         "tests/test_committee_ballot.py"
@@ -5393,7 +5393,7 @@
       "requirement_id": "ZARC-GOV-001",
       "design": "docs/design/std-002-committee-ballot.md",
       "source_paths": [
-        "tools/committee_ballot.py"
+        "src/engineering/tooling/governance/committee_ballot.py"
       ],
       "test_paths": [
         "tests/test_committee_ballot.py"
@@ -5505,7 +5505,7 @@
       "requirement_id": "ZARC-ADOPT-034",
       "design": "docs/design/dependency-review.md",
       "source_paths": [
-        "tools/dependency_review.py"
+        "src/engineering/tooling/dependencies/dependency_review.py"
       ],
       "test_paths": [
         "tests/test_dependency_review.py"
@@ -5673,7 +5673,7 @@
       "requirement_id": "ZARC-TEC-002",
       "design": "docs/design/technology-change-review.md",
       "source_paths": [
-        "tools/technology_change_review.py"
+        "src/engineering/tooling/governance/technology_change_review.py"
       ],
       "test_paths": [
         "tests/test_technology_change_review.py"
@@ -5691,7 +5691,7 @@
       "requirement_id": "ZARC-TEC-002.1",
       "design": "docs/design/technology-change-review.md",
       "source_paths": [
-        "tools/technology_change_review.py"
+        "src/engineering/tooling/governance/technology_change_review.py"
       ],
       "test_paths": [
         "tests/test_technology_change_review.py"
@@ -5796,7 +5796,7 @@
       "requirement_id": "ZARC-OUT-002",
       "design": "src/runtime/core/README.md",
       "source_paths": [
-        "tools/audit_provider_pair.py"
+        "src/engineering/tooling/dependencies/audit_provider_pair.py"
       ],
       "test_paths": [
         "tests/test_provider_pair_audit.py"
@@ -5829,7 +5829,7 @@
       "requirement_id": "ZARC-ENG-017",
       "design": "docs/design/local-engineering/studio-portable.md",
       "source_paths": [
-        "tools/studio_portable.py"
+        "src/engineering/tooling/studio/studio_portable.py"
       ],
       "test_paths": [
         "tests/test_studio_portable.py"
@@ -6073,7 +6073,7 @@
       "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
       "source_paths": [
         "src/engineering/local_exchange/supplier_contract.py",
-        "tools/supplier_responsibility_gate.py"
+        "src/engineering/tooling/governance/supplier_responsibility_gate.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_supplier_contract.py",
@@ -6432,7 +6432,7 @@
       "design": "docs/design/engineering-services/sys-011-component-contract.md",
       "source_paths": [
         "src/engineering/services/component_contract.py",
-        "tools/supplier_responsibility_gate.py",
+        "src/engineering/tooling/governance/supplier_responsibility_gate.py",
         "src/engineering/services/component_outcomes.py"
       ],
       "test_paths": [
@@ -6492,7 +6492,7 @@
       "requirement_id": "ZARC-R3-GV-04",
       "design": "docs/design/stakeholder-evidence-register.md",
       "source_paths": [
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/test_stakeholder_evidence_register.py"
@@ -7006,7 +7006,7 @@
       "requirement_id": "ZARC-VER-010",
       "design": "docs/design/source-quality-verification.md",
       "source_paths": [
-        "tools/source_quality.py"
+        "src/engineering/tooling/verification/source_quality.py"
       ],
       "test_paths": [
         "tests/test_source_quality.py"
@@ -7156,7 +7156,7 @@
       "requirement_id": "ZARC-ADOPT-039",
       "design": "docs/design/std-002-committee-ballot.md",
       "source_paths": [
-        "tools/committee_ballot.py"
+        "src/engineering/tooling/governance/committee_ballot.py"
       ],
       "test_paths": [
         "tests/test_committee_ballot.py"
@@ -7178,7 +7178,7 @@
       "requirement_id": "ZARC-ADOPT-082",
       "design": "docs/design/stakeholder-evidence-register.md",
       "source_paths": [
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/test_stakeholder_evidence_register.py"
@@ -7197,7 +7197,7 @@
       "requirement_id": "ZARC-OUT-016",
       "design": "docs/design/stakeholder-evidence-register.md",
       "source_paths": [
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/test_stakeholder_evidence_register.py"
@@ -7217,7 +7217,7 @@
       "design": "docs/design/engineering-services/sup-011-supplier-ip-customer-variants.md",
       "source_paths": [
         "src/engineering/local_exchange/supplier_contract.py",
-        "tools/stakeholder_evidence_register.py"
+        "src/engineering/tooling/requirements/stakeholder_evidence_register.py"
       ],
       "test_paths": [
         "tests/local_exchange/test_supplier_contract.py",
@@ -7276,7 +7276,7 @@
       "requirement_id": "ZARC-SUP-015",
       "design": "docs/design/technology-change-review.md",
       "source_paths": [
-        "tools/technology_change_review.py"
+        "src/engineering/tooling/governance/technology_change_review.py"
       ],
       "test_paths": [
         "tests/test_technology_change_review.py"
@@ -7447,7 +7447,7 @@
       "requirement_id": "ZARC-STD-048",
       "design": "docs/design/engineering-services/eng-024-ai-assessment-review.md",
       "source_paths": [
-        "tools/ai_assessment_review.py"
+        "src/engineering/tooling/verification/ai_assessment_review.py"
       ],
       "test_paths": [
         "tests/test_ai_assessment_review.py"
@@ -7501,7 +7501,7 @@
       "requirement_id": "ZARC-SEC-001",
       "design": "docs/design/dependency-review.md",
       "source_paths": [
-        "tools/dependency_review.py",
+        "src/engineering/tooling/dependencies/dependency_review.py",
         "src/engineering/services/trust.py",
         "src/engineering/services/signed_update.py"
       ],
@@ -7523,7 +7523,7 @@
       "requirement_id": "ZARC-ADOPT-031",
       "design": "SECURITY.md",
       "source_paths": [
-        "tools/dependency_review.py"
+        "src/engineering/tooling/dependencies/dependency_review.py"
       ],
       "test_paths": [
         "tests/test_dependency_review.py"
@@ -7541,7 +7541,7 @@
       "design": "docs/design/dependency-review.md",
       "source_paths": [
         "LICENSE",
-        "tools/dependency_review.py",
+        "src/engineering/tooling/dependencies/dependency_review.py",
         "src/engineering/platform/dependency_inventory.py"
       ],
       "test_paths": [

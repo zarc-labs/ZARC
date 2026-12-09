@@ -21,7 +21,7 @@ not that the input package is compatible or the declaration is true.
 Run from a source checkout with jsonschema installed:
 
 ```sh
-python tools/declaration_conformance_fixtures.py \
+python -m engineering.tooling.verification.declaration_conformance_fixtures \
   --schema interfaces/schemas/local-engineering/conformance.schema.json \
   --schema-sha256 EXPECTED_SCHEMA_SHA256 \
   --suite tests/fixtures/conformance/declaration-structure-v1.json \

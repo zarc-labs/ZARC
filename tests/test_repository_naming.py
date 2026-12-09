@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.check_terminology import (
+from engineering.tooling.publication.check_terminology import (
     glb_text, webp_text, python_identifier_issues, schema_property_issues, valid_directory, valid_filename,
 )
 

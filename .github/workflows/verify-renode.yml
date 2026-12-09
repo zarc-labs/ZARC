@@ -53,7 +53,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_vhl_observation.py -v
           python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
           python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
-          python3 tools/trace_vhl_verification.py --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
+          python3 -m engineering.tooling.simulation.trace_vhl_verification --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
       - name: Preserve scenario context trace
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -76,7 +76,7 @@ jobs:
           python-version: '3.12'
       - name: Install build tools
         run: |
-          bash tools/install-native-host-tools.sh
+          bash .github/scripts/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
           pip install cmake==3.27.7
@@ -88,7 +88,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
@@ -279,7 +279,7 @@ jobs:
           "$RUNNER_TEMP/p01-venv/bin/pip" install -r renode/tests/requirements.txt
           echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
           git clone --depth 1 --branch 2025.11.3 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
-          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" ffbffaea9f3fa08a5bdbad772441ee8e0e506401
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" ffbffaea9f3fa08a5bdbad772441ee8e0e506401
       - name: Build actual ARM64 Linux HPC application
         run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
       - name: Execute connected five node virtual prototype

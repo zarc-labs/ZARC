@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from tools.assess_stakeholder_needs import SCHEMA, assess_needs
+from engineering.tooling.requirements.assess_stakeholder_needs import SCHEMA, assess_needs
 
 
 class StakeholderNeedAssessmentTests(unittest.TestCase):

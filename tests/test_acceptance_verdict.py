@@ -1,7 +1,7 @@
 """Hardware-free reviewer metadata and gate matching tests."""
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.acceptance_verdict import validate_verdict
+from engineering.tooling.verification.acceptance_verdict import validate_verdict
 
 
 POLICY = {

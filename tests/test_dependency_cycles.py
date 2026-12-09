@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from tools.report_python_dependency_cycles import graph, components
+from engineering.tooling.dependencies.report_python_dependency_cycles import graph, components
 
 class DependencyCycleTests(unittest.TestCase):
     def test_two_module_cycle_and_acyclic_edge(self):

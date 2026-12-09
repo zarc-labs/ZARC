@@ -5,7 +5,7 @@ Candidate development controls; frozen requirements and acceptance states are un
 Run from a clean Git checkout on Linux:
 
 - `python3 -m unittest discover -s tests -p test_source_quality.py -v`
-- `python3 -m tools.source_quality --out build/source-quality --analyze`
+- `python3 -m engineering.tooling.verification.source_quality --out build/source-quality --analyze`
 
 The existing requirements workflow installs the analysis tools, records versions and runs these checks. Preserve the report and logs even on failure. Package resolution is recorded, not fully locked or qualified; use a controlled toolchain for formal evidence. The report binds every tracked regular file to its Git blob and records text line counts (binary artifacts use null). No generated inventory is a manual review.
 
@@ -36,7 +36,7 @@ Every tracked C/C++ translation unit and header is in the MISRA review scope. MI
 After review closure, run on the exact revision with approved attestations:
 
 ```sh
-python3 -m tools.source_quality --out build/source-quality-release --analyze --attestations /path/to/controlled-attestations.json --require-attestations
+python3 -m engineering.tooling.verification.source_quality --out build/source-quality-release --analyze --attestations /path/to/controlled-attestations.json --require-attestations
 ```
 
 This completion gate fails on missing/open attestations, coding findings or failed automated screening. Passing verifies declared evidence completeness only. Independent review, guideline enforcement coverage, build-context analysis and release approval remain necessary. Acceptance remains NOT RUN.

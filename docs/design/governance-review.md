@@ -5,7 +5,7 @@ Candidate implementation for #369 (MAN.5) and #367 (SUP.10). ARC-023 and ARC-024
 Run at architecture gates, on a risk trigger or proposed change, and at a proposed 30-day cadence. Supply the actual revision, date and separately retained review records; use an empty JSON list when records are unavailable.
 
 ```sh
-python tools/governance_review.py --risks docs/architecture/5.0.0/23-risks.md --changes docs/architecture/5.0.0/24-change-requests.md --reviews reviews.json --revision ACTUAL_40_HEX_COMMIT --as-of YYYY-MM-DD --output governance-review.json
+python -m engineering.tooling.governance.governance_review --risks docs/architecture/5.0.0/23-risks.md --changes docs/architecture/5.0.0/24-change-requests.md --reviews reviews.json --revision ACTUAL_40_HEX_COMMIT --as-of YYYY-MM-DD --output governance-review.json
 ```
 
 Each review record must have string fields `id`, `revision`, `register_sha256`, `date`, `owner_role`, `evidence_sha256`, and `finding`. The digest refers to the actual retained review evidence. The tool validates metadata and input consistency, not authenticity or the existence of external evidence. Missing, stale, changed or unmapped records are held. Exit 0 means review inputs are present, never risk acceptance or a CR decision. Exit 1 means at least one hold. Malformed input is refused. Outputs must be distinct from inputs.

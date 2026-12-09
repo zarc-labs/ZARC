@@ -1,6 +1,6 @@
 # Modelling conventions
 
-This file fixes the identifier and traceability conventions used by every artefact in `docs/architecture/5.0.0/` and enforced by `tools/verify_architecture.py`.
+This file fixes the identifier and traceability conventions used by every artefact in `docs/architecture/5.0.0/` and enforced by `src/engineering/tooling/architecture/verify_architecture.py`.
 
 ## Identifier namespaces
 

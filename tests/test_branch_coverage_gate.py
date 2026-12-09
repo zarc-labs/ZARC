@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.branch_coverage_gate import digest, evaluate_branches
+from engineering.tooling.verification.branch_coverage_gate import digest, evaluate_branches
 
 
 class BranchCoverageTests(unittest.TestCase):

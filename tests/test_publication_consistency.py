@@ -6,7 +6,7 @@ import unittest
 import subprocess
 import shutil
 
-from tools.verify_publications import REQ, pdf_authority_errors, pdf_record_errors, read_rows
+from engineering.tooling.publication.verify_publications import REQ, pdf_authority_errors, pdf_record_errors, read_rows
 
 
 class PublicationTests(unittest.TestCase):

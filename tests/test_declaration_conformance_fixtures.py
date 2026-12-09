@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from jsonschema import Draft202012Validator
-from tools.declaration_conformance_fixtures import run_suite
+from engineering.tooling.verification.declaration_conformance_fixtures import run_suite
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "interfaces/schemas/local-engineering/conformance.schema.json"

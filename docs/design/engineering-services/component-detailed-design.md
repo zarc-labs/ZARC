@@ -670,7 +670,7 @@ Allocated entries (16): ZARC-PRF-003, ZARC-R3-CO-01, ZARC-R3-CO-02, ZARC-R3-CO-0
 
 **Authority:** Publication tooling renders; governance owns changes and approval.
 
-**Source inputs:** `src/engineering/local_exchange/registry.py`; `src/engineering/local_exchange/trace.py`; `tools/build_requirements_site.py`
+**Source inputs:** `src/engineering/local_exchange/registry.py`; `src/engineering/local_exchange/trace.py`; `src/engineering/tooling/publication/build_requirements_site.py`
 
 **Verification oracle:** Stable IDs, broken links, reproducible publication and claim-boundary checks.
 
@@ -696,7 +696,7 @@ Allocated entries (6): ZARC-EVD-001, ZARC-STD-038, ZARC-ENG-019, ZARC-ENG-020, Z
 
 **Authority:** Test harness executes; independent implementer and reviewer decide acceptance.
 
-**Source inputs:** `src/engineering/simulation/simulation_campaign.py`; `tools/record_unit_execution.py`
+**Source inputs:** `src/engineering/simulation/simulation_campaign.py`; `src/engineering/pipeline/record_unit_execution.py`
 
 **Verification oracle:** Negative/unsupported fixtures, exact-revision joins, source outcome retention.
 
@@ -722,7 +722,7 @@ Allocated entries (42): ZARC-VER-001, ZARC-VER-021, ZARC-R3-GV-05, ZARC-R3-GV-06
 
 **Authority:** Accountable governance owner controls normative changes; independent reviewer separate.
 
-**Source inputs:** `src/engineering/local_exchange/change_impact.py`; `src/engineering/local_exchange/trace_integrity.py`; `tools/assess_implementation.py`
+**Source inputs:** `src/engineering/local_exchange/change_impact.py`; `src/engineering/local_exchange/trace_integrity.py`; `src/engineering/tooling/pipeline/assess_implementation.py`
 
 **Verification oracle:** Missing/orphan references, stale allocation, changed scope and unauthorized disposition checks.
 

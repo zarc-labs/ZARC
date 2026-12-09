@@ -4,7 +4,7 @@ import unittest
 
 from engineering.simulation.vss import (
     AUTHORITY, SIGNAL, VSS_5_MAPPING, SignalMapping, admit_schema,
-    compare_schema, project, project_signal, verify_catalog_mapping,
+    compare_schema, project_signal, verify_catalog_mapping,
 )
 
 
@@ -19,7 +19,10 @@ class VssMappingTests(unittest.TestCase):
 
     def test_selected_golden_projection(self):
         for value in (False, True):
-            result = project({"role": "body", "button": value, "device_uptime_ms": 1})
+            result = project_signal({"role": "body", "button": value, "device_uptime_ms": 1},
+                                    (self.old,), self.old.stable_id,
+                                    catalog_version=self.old.catalog_version,
+                                    mapping_version=self.old.mapping_version)
             self.assertIs(result["value"], value)
             self.assertEqual(result["identifier"], SIGNAL)
             self.assertEqual(result["stable_id"], self.old.stable_id)

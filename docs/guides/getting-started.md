@@ -56,17 +56,17 @@ export PYTHONPATH="$PWD/src:$PWD"  # Linux/macOS
 python docs/verify_requirements_5.py
 
 # Verify architecture consistency
-python tools/verify_architecture.py
+python -m engineering.tooling.architecture.verify_architecture
 
 # Check terminology compliance
-python tools/check_terminology.py --enforce
+python -m engineering.tooling.publication.check_terminology --enforce
 
 # Run full test suite
 python -m unittest discover -s tests -t .
 
 # Build engineering portal
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site
+python -m engineering.tooling.publication.build_requirements_site --output build/requirements-site
+python -m engineering.tooling.publication.verify_site build/requirements-site
 
 # View portal locally
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
@@ -167,7 +167,7 @@ git checkout -b my-improvement
 # ...
 
 # Run verification
-python tools/check_terminology.py --enforce
+python -m engineering.tooling.publication.check_terminology --enforce
 python -m unittest discover -s tests -t .
 
 # Commit with clear message
@@ -214,7 +214,7 @@ python -m unittest tests.simulation.test_twin
 
 ```bash
 # Install coverage
-python -m pip install --require-hashes --only-binary=:all: --no-deps -r tools/verification-requirements.txt
+python -m pip install --require-hashes --only-binary=:all: --no-deps -r .github/dependencies/verification-requirements.txt
 
 # Run with coverage
 python -m coverage run -m unittest discover -s tests -t .

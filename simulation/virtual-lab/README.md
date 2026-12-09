@@ -47,8 +47,8 @@ The virtual laboratory target pipeline (section 8 of the review):
 
 ## Completion Checklist
 
-**Accepted VHL criteria: 0 of 12** as reported by `tools/vhl_completion_dashboard.py` from the lab
-inventory. `tools/vhl_orchestrator.py` exercises host workflow stages only — it starts no emulator,
+**Accepted VHL criteria: 0 of 12** as reported by `src/engineering/tooling/simulation/vhl_completion_dashboard.py` from the lab
+inventory. `src/engineering/tooling/simulation/vhl_orchestrator.py` exercises host workflow stages only — it starts no emulator,
 so it establishes nothing about firmware execution. The authoritative gate is
 `verification/p01_gate.py`, which needs retained Renode/QEMU evidence and always reports
 `full_virtual_acceptance: BLOCKED` for the selected P01 scope.
@@ -76,7 +76,7 @@ clauses). 420 records name candidate source paths; the six scope-`PORT` obligati
 obligation has a verification disposition. Mapping makes automated verification possible once execution
 evidence exists; it verifies nothing by itself.
 
-**Infrastructure status**: `tools/vhl_orchestrator.py` is a labelled host workflow demonstration. It
+**Infrastructure status**: `src/engineering/tooling/simulation/vhl_orchestrator.py` is a labelled host workflow demonstration. It
 loads the inventory, rejects staged files that are not loadable images, starts no emulator, and
 writes `build/vhl-evidence.json` with `native_binaries_executed: 0`, `virtual_execution: NOT RUN`
 and `acceptance: NOT RUN`. Scenario steps in `scenarios/p01-s*.json` carry `observation` bindings to

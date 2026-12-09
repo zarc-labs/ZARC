@@ -4,8 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_need_review import reconcile
+from engineering.tooling.requirements.check_need_review import reconcile
 
 
 class NeedReviewTests(unittest.TestCase):

@@ -7,7 +7,7 @@ import unittest
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
 from engineering.services.qualification_review import review_inputs
 from engineering.services.trust import openssl, sign_development
-from tools.generate_validation_plan import ROOT, build
+from engineering.tooling.requirements.generate_validation_plan import ROOT, build
 
 
 class QualificationReviewTests(unittest.TestCase):

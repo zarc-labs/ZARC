@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.assess_implementation import allocation_identity, assess, check_interface_anchors, reviewed_rows, write_reports
+from engineering.tooling.pipeline.assess_implementation import allocation_identity, assess, check_interface_anchors, reviewed_rows, write_reports
 from engineering.pipeline.generate_implementation_register import make_test_trace
 from engineering.pipeline.record_unit_execution import join_outcomes
 

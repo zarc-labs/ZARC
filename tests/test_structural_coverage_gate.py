@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
-from tools.structural_coverage_gate import digest, evaluate
+from engineering.tooling.verification.structural_coverage_gate import digest, evaluate
 
 
 class StructuralCoverageGateTests(unittest.TestCase):

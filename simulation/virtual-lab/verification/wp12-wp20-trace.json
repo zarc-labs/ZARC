@@ -171,7 +171,7 @@
       ],
       "tests": [
         {
-          "path": "tools/source_quality.py",
+          "path": "src/engineering/tooling/verification/source_quality.py",
           "selector": "coding_findings"
         },
         {
@@ -194,7 +194,7 @@
       ],
       "tests": [
         {
-          "path": "tools/trace_vhl_verification.py",
+          "path": "src/engineering/tooling/simulation/trace_vhl_verification.py",
           "selector": "assess"
         },
         {

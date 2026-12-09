@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 
-from tools.architecture_relationships import relationship_errors
+from engineering.tooling.architecture.architecture_relationships import relationship_errors
 
 
 class ArchitectureRelationshipTests(unittest.TestCase):

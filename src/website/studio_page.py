@@ -87,7 +87,7 @@ def studio(site):
     body += section("Local Studio and evidence",
                     '<p>The desktop runs functional ECU stimuli, native fixtures and synthetic supplier exchange, '
                     'and inspects scoped recorded diagnostic and digital twin evidence. The browser does not run firmware.</p>'
-                    '<p>Install a source-checkout launcher: <code>python tools/install_studio.py PATH_OUTSIDE_CHECKOUT</code>. '
+                    '<p>Install a source-checkout launcher: <code>python src/engineering/tooling/studio/install_studio.py PATH_OUTSIDE_CHECKOUT</code>. '
                     'Check the interpreter with <code>python PATH_OUTSIDE_CHECKOUT/launch.py --check</code>; '
                     'then execute <code>python PATH_OUTSIDE_CHECKOUT/launch.py</code>.</p>'
                     f'<p><a href="{REPO}/blob/{e(site.checkout)}/docs/design/local-engineering/studio-desktop.md">Desktop instructions</a> · '

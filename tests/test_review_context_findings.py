@@ -4,7 +4,7 @@ import copy
 import hashlib
 import unittest
 
-from tools.review_context_findings import IDENTITY, reconcile
+from engineering.tooling.pipeline.review_context_findings import IDENTITY, reconcile
 
 
 class ContextReviewTests(unittest.TestCase):

@@ -45,7 +45,7 @@ All 380 parent requirements and 46 independently scoped clauses should be accoun
   `src/engineering/pipeline/generate_implementation_register.py`, `src/engineering/platform/inference_provider.py`,
   `src/engineering/platform/inference_runtime.py`, `src/engineering/services/evidence.py` — no longer
   hash to the recorded digest, affecting 22 records. Those pins describe the reviewed revision, not the
-  current tree; `tools/reconcile_assessment_pins.py` is the reconciliation path and no CI gate checks it.
+  current tree; `src/engineering/tooling/pipeline/reconcile_assessment_pins.py` is the reconciliation path and no CI gate checks it.
 - Requirements that genuinely require physical testing must remain open
 - Virtual lab verification does not replace physical qualification
 

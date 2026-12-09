@@ -1,7 +1,7 @@
 """Hardware-free anti-capture ballot regression tests."""
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.committee_ballot import Seat, evaluate_ballot
+from engineering.tooling.governance.committee_ballot import Seat, evaluate_ballot
 
 
 def seat(identity, org, group=None, affiliations=None, recused=False):

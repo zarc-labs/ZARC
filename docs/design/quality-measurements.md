@@ -2,7 +2,7 @@
 
 Candidate MAN.6 (#370) and SUP.1 (#364) increment. Proposed weekly review and review at each integration gate: verification lead collects unit/workflow records; requirements owner checks trace scope; quality lead reviews changes and escalates deterioration. Actual owners and cadence need confirmation.
 
-Use the existing exact-checkout unit execution and aggregate verification reports. Run `python tools/quality_measurements.py --unit unit.json --aggregate aggregate.json --output metrics.json`. Optionally supply `--previous-unit` and `--previous-aggregate` together for a trend. The command records supplied input hashes and refuses mismatched revisions, inconsistent trace results and duplicated identifiers. It does not retrieve or authenticate records.
+Use the existing exact-checkout unit execution and aggregate verification reports. Run `python -m engineering.tooling.evidence.quality_measurements --unit unit.json --aggregate aggregate.json --output metrics.json`. Optionally supply `--previous-unit` and `--previous-aggregate` together for a trend. The command records supplied input hashes and refuses mismatched revisions, inconsistent trace results and duplicated identifiers. It does not retrieve or authenticate records.
 
 | Metric | Numerator | Denominator |
 | --- | --- | --- |

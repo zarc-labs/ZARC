@@ -3,7 +3,7 @@
 import unittest
 from copy import deepcopy
 
-from tools.check_detailed_design_trace import sections, ids, index, check, check_icd_dispositions
+from engineering.tooling.architecture.check_detailed_design_trace import sections, ids, index, check, check_icd_dispositions
 
 
 class DetailedDesignTraceTests(unittest.TestCase):

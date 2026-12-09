@@ -11,7 +11,7 @@ Remote source inspection verified 380 requirement and 46 clause allocation rows,
 After C incorporates the existing two candidate design documents, run from a clean checkout:
 ```sh
 python -m unittest tests.test_detailed_design_trace
-python -m tools.check_detailed_design_trace
+python -m engineering.tooling.architecture.check_detailed_design_trace
 ```
 The checker refuses missing/duplicate IDs, changed primary allocations, invalid clause parent, ICD/endpoint mismatch, catalog-to-design field drift and untracked design references. It emits exact revision and structural-only verdict. Actual local Python 3.13.5 regression: 5/5 PASS, including a synthetic full-size 380+46 allocation fixture and negative metadata, missing-path, allocation and parent tests. Remote code and test blob SHA identities match the tested local bytes. The exact remote inventory cross-check was performed independently via GitHub connector. GitHub DNS prevented a complete local checkout, so the exact integrated command and CI were NOT RUN. The checker does not replace assess_implementation, individual review, execution reconciliation, secondary anchor review, or independent approval. No workflow edits; C to decide when to add the command to the single campaign.
 

@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from tools.report_native_dependency_cycles import graph
+from engineering.tooling.dependencies.report_native_dependency_cycles import graph
 
 class DependencyNativeCycleTests(unittest.TestCase):
     def test_local_cycle_and_unresolved_system_include(self):

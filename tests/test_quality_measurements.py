@@ -1,6 +1,6 @@
 import copy
 import unittest
-from tools.quality_measurements import compare, snapshot
+from engineering.tooling.evidence.quality_measurements import compare, snapshot
 
 
 def inputs(rev="a" * 40):

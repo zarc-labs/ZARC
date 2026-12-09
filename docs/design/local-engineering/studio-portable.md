@@ -9,9 +9,9 @@ files or a configured remote. The commit itself retains its normal Git metadata.
 After integrating the Studio source and launcher, from a clean checkout:
 
 ```sh
-python tools/studio_portable.py build /tmp/studio-source.zip
-python tools/studio_portable.py restore /tmp/studio-source.zip --expected-sha256 EXPECTED_ARCHIVE_SHA256 --destination /tmp/studio-checkout
-python /tmp/studio-checkout/tools/install_studio.py /tmp/studio-launcher
+python -m engineering.tooling.studio.studio_portable build /tmp/studio-source.zip
+python -m engineering.tooling.studio.studio_portable restore /tmp/studio-source.zip --expected-sha256 EXPECTED_ARCHIVE_SHA256 --destination /tmp/studio-checkout
+python /tmp/studio-checkout/src/engineering/tooling/studio/install_studio.py /tmp/studio-launcher
 python /tmp/studio-launcher/launch.py
 ```
 
