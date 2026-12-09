@@ -93,8 +93,8 @@ class AuxiliaryPlant:
         for key in WINDOWS: currents[key]=self.windows[key].advance(actuators[key],obstructions[key])
         for key in FANS: currents[key]=self.fans[key].advance(actuators[key],ambient_dc)
         for key in LIGHTS: currents[key]=actuators[key]*600//1000
-        front=sum(currents[k] for k in ("window_fl","window_fr","fan_front",*LIGHTS[:4]))+ (50 if powered else 0)
-        rear=sum(currents[k] for k in ("window_rl","window_rr","fan_rear",*LIGHTS[4:]))+50
+        front=sum(currents[k] for k in ("window_fl","window_fr","fan_front",*LIGHTS[:4]))+(50 if powered else 0)
+        rear=sum(currents[k] for k in ("window_rl","window_rr","fan_rear",*LIGHTS[4:]))+(50 if powered else 0)
         self.step_count+=1
         return {"logical_ms":self.step_count*STEP_MS,
                 "switches":dict(switches),
