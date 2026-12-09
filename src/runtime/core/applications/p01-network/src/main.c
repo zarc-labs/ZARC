@@ -134,7 +134,7 @@ static int diagnostic_close(void)
     return atomic_get(&diagnostic_failed)?-1:0;
 }
 #endif
-static const struct zarc_record_policy record_policy[]={
+static const struct zarc_native_record_policy record_policy[]={
     {8,1,false},{8,1,false},{8,1,true},{8,1,true}
 };
 static uint32_t generation;

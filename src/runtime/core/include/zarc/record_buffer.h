@@ -1,21 +1,13 @@
 /* SPDX-License-Identifier: MIT */
 #ifndef ZARC_RECORD_BUFFER_H
 #define ZARC_RECORD_BUFFER_H
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+#include "zarc/core.h"
 #include <string.h>
 
 /* Single serialized owner; no allocation, lock, callback, or I/O on offer.
  * Distinct fault/trace/log/telemetry partitions. Consumer owns returned copy.
  * Platform must allocate producer execution and any synchronization. */
-#define ZARC_RECORD_CLASSES 4u
-#define ZARC_RECORD_SLOTS 8u
 #define ZARC_RECORD_BYTES 32u
-/* Explicit codes: the class value is wire-visible in the diagnostic journal
- * kind byte and must stay aligned with zarc/native_records.h. */
-enum zarc_record_class { ZARC_RECORD_FAULT = 0, ZARC_RECORD_LOG = 1,
-    ZARC_RECORD_TELEMETRY = 2, ZARC_RECORD_TRACE = 3 };
 enum zarc_record_status { ZARC_RECORD_OK = 0, ZARC_RECORD_FULL = 1, ZARC_RECORD_SAMPLED = 2,
     ZARC_RECORD_EMPTY = 3, ZARC_RECORD_INVALID = 4, ZARC_RECORD_EXHAUSTED = 5 };
 _Static_assert(ZARC_RECORD_FAULT == 0 && ZARC_RECORD_LOG == 1 &&
@@ -38,6 +30,8 @@ struct zarc_record_buffer {
     uint64_t tick, sequence;
     bool initialized;
 };
+/* Destructive initialization: caller must stop producers, drain or
+ * disposition pending records, and retain prior accounting before reuse. */
 static inline bool zarc_record_init(struct zarc_record_buffer *b,
     const struct zarc_record_policy p[ZARC_RECORD_CLASSES])
 {
@@ -90,6 +84,8 @@ static inline enum zarc_record_status zarc_record_offer(struct zarc_record_buffe
     if(l->count>l->peak) l->peak=l->count;
     return ZARC_RECORD_OK;
 }
+/* Strict priority may starve lower classes. Product owner allocates a
+ * sufficient drain budget; expiration is independent of draining. */
 static inline enum zarc_record_status zarc_record_take(struct zarc_record_buffer *b,
     struct zarc_record_item *out,enum zarc_record_class *type,uint64_t tick)
 {

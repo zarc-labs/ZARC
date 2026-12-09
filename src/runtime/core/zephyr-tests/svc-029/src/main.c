@@ -31,6 +31,11 @@ ZTEST(svc029,test_slots_and_unavailable)
     zassert_equal(r.value,0);
     zassert_equal(zarc_indicator_poll(&s,129),ZARC_UNAVAILABLE);
     zassert_true(s.fault);
+    const uint64_t offered=s.offered;
+    v.tick=140;
+    zassert_equal(zarc_indicator_poll(&s,140),ZARC_UNAVAILABLE);
+    zassert_equal(s.offered,offered);
+    zassert_equal(s.pending,0);
 }
 ZTEST(svc029,test_bounded_retention)
 {
@@ -51,6 +56,32 @@ ZTEST(svc029,test_bounded_retention)
         zassert_equal(r.sequence,n);
     }
     zassert_equal(s.retained,s.consumed+s.pending);
+}
+ZTEST(svc029,test_multiple_intervals)
+{
+    static struct zarc_indicator_sampler s;
+    struct zarc_indicator_value v[2]={{8,100,ZARC_METRIC_VALID},{9,100,ZARC_METRIC_VALID}};
+    const struct zarc_indicator_allocation a[]={
+        {1,2,3,4,ZARC_METRIC_POWER,10,fixture_read,&v[0]},
+        {2,2,3,5,ZARC_METRIC_IO,20,fixture_read,&v[1]}
+    };
+    struct zarc_indicator_record r;
+    zassert_equal(zarc_indicator_init(&s,a,2,1,100),ZARC_OK);
+    zassert_equal(zarc_indicator_poll(&s,100),ZARC_OK);
+    v[0].tick=110;
+    zassert_equal(zarc_indicator_poll(&s,110),ZARC_OK);
+    v[0].tick=v[1].tick=120;
+    zassert_equal(zarc_indicator_poll(&s,120),ZARC_OK);
+    zassert_equal(s.offered,5);
+    const uint32_t ids[]={1,2,1,1,2};
+    const uint64_t seq[]={0,0,1,2,1};
+    for (unsigned i=0;i<5;++i) {
+        zassert_equal(zarc_indicator_take(&s,&r),ZARC_OK);
+        zassert_equal(r.id,ids[i]);
+        zassert_equal(r.sequence,seq[i]);
+    }
+    zassert_equal(s.pending,0);
+    zassert_equal(s.retained,s.consumed);
 }
 ZTEST(svc029,test_native_stack)
 {

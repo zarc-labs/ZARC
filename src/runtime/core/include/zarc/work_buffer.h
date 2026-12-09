@@ -33,9 +33,12 @@ static inline enum zarc_result zarc_buffer_acquire(
     struct zarc_work_buffer_pool *p, struct zarc_buffer_ticket *out, uint8_t **bytes)
 {
     if (!p || !out || !bytes) return ZARC_INVALID;
+    bool reusable=false;
     for (uint8_t i = 0; i < ZARC_WORK_BUFFER_COUNT; ++i) {
         struct zarc_work_buffer_slot *s = &p->slots[i];
-        if (s->state != ZARC_BUFFER_FREE || s->generation == UINT32_MAX) continue;
+        if (s->generation==UINT32_MAX) continue;
+        reusable=true;
+        if (s->state != ZARC_BUFFER_FREE) continue;
         ++s->generation;
         s->state = ZARC_BUFFER_RESERVED;
         for (size_t j = 0; j < ZARC_WORK_BUFFER_SIZE; ++j) s->bytes[j] = 0;
@@ -43,7 +46,9 @@ static inline enum zarc_result zarc_buffer_acquire(
         *bytes = s->bytes;
         return ZARC_OK;
     }
-    return ZARC_FULL;
+    /* A temporarily occupied reusable slot is FULL; an entirely exhausted
+     * generation space cannot recover by waiting for an existing ticket. */
+    return reusable?ZARC_FULL:ZARC_UNAVAILABLE;
 }
 static inline enum zarc_result zarc_buffer_submit(
     struct zarc_work_buffer_pool *p, struct zarc_buffer_ticket t)

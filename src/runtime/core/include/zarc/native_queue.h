@@ -3,7 +3,8 @@
 #define ZARC_NATIVE_QUEUE_H
 #include "zarc/native_app.h"
 /* Owner-thread queue for the existing native observation contract. Limits are
- * selected by the caller; storage ceiling reuses ZARC_EVENT_CAPACITY. */
+ * selected by the caller; storage ceiling reuses ZARC_EVENT_CAPACITY.
+ * Allocate time for bounded array insertion/removal and route invalidation. */
 struct zarc_native_route_limit { uint32_t source,destination; uint8_t resource,capacity; };
 struct zarc_native_pending {
     uint32_t source,destination,epoch,generation,tick;
@@ -32,8 +33,10 @@ struct zarc_native_queue {
     uint8_t core_burst_limit, core_burst_used;
     uint32_t dropped,last_clock;
     struct zarc_native_observation latest[ZARC_NATIVE_ROUTES];
+    /* Latest attempted callback, not the verdict of a later refused dispatch.
+     * Compare its epoch, generation and route identity before using it. */
     struct zarc_native_dispatch_sample last_sample;
-    bool clock_seen,clock_fault,sample_valid;
+    bool clock_seen,clock_fault,sample_valid,counter_saturated;
 };
 /* Exact occupancy numerators and denominators; lifetime peaks cover the
  * entire initialization lifetime, including saturation tests. Epoch peaks
@@ -47,6 +50,7 @@ struct zarc_native_queue_metrics {
     uint32_t epoch,refused,expired,cancelled,dropped;
     uint8_t capacity,pending,lifetime_peak,epoch_peak,route_count;
     struct zarc_native_route_occupancy routes[ZARC_NATIVE_ROUTES];
+    bool counter_saturated; /* At least one lifetime count could not advance. */
 };
 /* Policy, limits and report storage must outlive the queue; owner serializes
  * access and does not mutate the selected policy after initialization. */
@@ -80,6 +84,8 @@ enum zarc_result zarc_native_run_next(struct zarc_native_queue *);
 enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 /* Cancel pending work; invalidate those sources until explicit runtime epoch
  * recovery. No snapshot is synthesized from an incremental event. */
+enum zarc_result zarc_native_queue_cancel_checked(struct zarc_native_queue *);
+/* Compatibility wrapper; use checked cancellation for evidence of refusal. */
 void zarc_native_queue_cancel(struct zarc_native_queue *);
 #ifdef __cplusplus
 }

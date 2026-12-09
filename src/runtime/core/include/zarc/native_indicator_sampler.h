@@ -69,6 +69,9 @@ static inline void zarc_indicator_add(struct zarc_indicator_sampler *s,uint64_t 
 static inline enum zarc_result zarc_indicator_poll(struct zarc_indicator_sampler *s,uint64_t now)
 {
     if (!s || !s->count) return ZARC_INVALID;
+    /* A latched evidence fault terminates sampling for this allocation.
+     * Retained pre-fault records may still be drained and dispositioned. */
+    if (s->fault) return ZARC_UNAVAILABLE;
     if (now<s->last_tick || now<s->start) { s->fault=true; return ZARC_UNAVAILABLE; }
     s->last_tick=now;
     for (unsigned i=0;i<s->count;++i) {

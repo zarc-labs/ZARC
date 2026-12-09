@@ -143,15 +143,20 @@ static inline enum zarc_result zarc_zephyr_periodic_stop(struct zarc_zephyr_peri
     if (!p || k_is_in_isr() || p->owner!=k_current_get()) return ZARC_DENIED;
     k_spinlock_key_t key=k_spin_lock(&p->lock);
     p->running=false;
+    bool marker_ok=true;
     if (p->capture && (p->capture->active || p->marker_high)) {
         zarc_campaign_loss(p->capture);
         /* Cleanup transition is not a valid completion. */
-        if (p->marker_high && p->marker_write &&
-            !p->marker_write(p->marker_context,false)) p->marker_high=false;
+        p->capture->active=false;
+        if (p->marker_high && p->marker_write) {
+            marker_ok=p->marker_write(p->marker_context,false)==0;
+            if (marker_ok) p->marker_high=false;
+        }
     }
     k_spin_unlock(&p->lock,key);
     k_timer_stop(&p->timer);
-    /* Terminal stop: the object stays allocated; no restart/reinit. */
-    return ZARC_OK;
+    /* Terminal stop: the object stays allocated; no restart/reinit.
+     * Explicit stop retry can finish an unsuccessful marker cleanup. */
+    return marker_ok?ZARC_OK:ZARC_UNAVAILABLE;
 }
 #endif

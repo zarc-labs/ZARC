@@ -33,6 +33,9 @@ static int work_buffer_test(void)
     CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_OK && again.slot == 1);
     CHECK(zarc_buffer_acquire(&p,&again,&ptr) == ZARC_FULL);
     CHECK(zarc_buffer_acquire(NULL,&again,&ptr) == ZARC_INVALID);
+    struct zarc_work_buffer_pool exhausted={0};
+    for (size_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) exhausted.slots[i].generation=UINT32_MAX;
+    CHECK(zarc_buffer_acquire(&exhausted,&again,&ptr)==ZARC_UNAVAILABLE);
 
     /* A request to cancel is not a terminal result or measured feedback. */
     struct zarc_work_buffer_pool q = {0};
