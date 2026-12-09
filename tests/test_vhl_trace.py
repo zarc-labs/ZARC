@@ -25,6 +25,12 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(report["controlled_obligations"], 3)
             self.assertEqual(report["requirements_referenced"], 2)
             self.assertEqual(report["requirements_covered"], 0)
+            # An obligation named by a scenario still has no executed disposition,
+            # while "uncovered" must mean "no scenario context" and agree with it.
+            self.assertEqual(report["requirements_uncovered"],
+                             report["without_scenario_context"])
+            self.assertEqual(report["requirements_uncovered"], ["R2"])
+            self.assertEqual(report["without_admitted_coverage"], ["C1", "R1", "R2"])
             case["status"] = "PASS"
             p.write_text(json.dumps(case))
             self.assertFalse(assess(scenarios, req, clause)["valid"])
@@ -60,6 +66,9 @@ class TraceTests(unittest.TestCase):
         self.assertTrue(report["valid"], report["errors"])
         self.assertEqual(report["scenarios_passed"], 0)
         self.assertEqual(report["requirements_covered"], 0)
+        self.assertEqual(report["requirements_uncovered"], report["without_scenario_context"])
+        self.assertEqual(len(report["without_admitted_coverage"]),
+                         report["controlled_obligations"])
         self.assertEqual(report["acceptance"], "NOT RUN")
         self.assertTrue(all(row["verification_disposition"] == "NOT RUN"
                             for row in report["scenarios"]))

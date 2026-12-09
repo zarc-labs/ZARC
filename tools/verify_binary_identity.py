@@ -1,18 +1,45 @@
-"""Binary identity verification across build, virtual, and physical deployments."""
+"""Binary identity verification across build, virtual, and physical deployments.
+
+Hash agreement between three staged copies is an identity observation, not an
+admitted verification. The manifest revision is compared against the checkout this
+tool runs from and the outcome is recorded; it is never assumed from a declaration.
+"""
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
+from tools.file_digests import sha256_file  # noqa: E402  (path is prepared above)
+
+COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def checkout_commit(root=ROOT):
+    """Revision of the checkout performing the check, or None when it is not a Git tree."""
+    try:
+        value = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                        text=True).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return value if COMMIT.fullmatch(value) else None
+
+
+def revision_binding(declared, checkout):
+    """State whether the manifest is bound to the revision this check ran against."""
+    if not COMMIT.fullmatch(str(declared or "")):
+        return "NOT ESTABLISHED: manifest records no 40-hex source_commit"
+    if checkout is None:
+        return "NOT ESTABLISHED: checkout revision unavailable"
+    if declared == checkout:
+        return "MATCH"
+    return f"MISMATCH: manifest {declared} != checkout {checkout}"
 
 
 def verify_identity(build_hash, virtual_hash, physical_hash):
@@ -28,15 +55,20 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Binary manifest JSON with artifact records")
     parser.add_argument("--out", type=Path, required=True,
-                        help="Output verification report JSON")
+                        help="Output verification report JSON under build/")
     args = parser.parse_args()
+    root = Path.cwd().resolve()
+    if not args.out.resolve().is_relative_to(root / "build"):
+        parser.error("output must be under build/")
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     results = []
     all_pass = bool(manifest.get("artifacts"))
 
     seen = set()
-    if not re.fullmatch(r"[0-9a-f]{40}", str(manifest.get("source_commit", ""))):
+    checkout = checkout_commit()
+    binding = revision_binding(manifest.get("source_commit"), checkout)
+    if not binding.startswith("MATCH"):
         all_pass = False
     for artifact in manifest.get("artifacts", []):
         artifact_id = artifact["id"]
@@ -83,6 +115,9 @@ def main():
     report = {
         "schema": "zarc.vhl-binary-identity-verification/1",
         "manifest": str(args.manifest),
+        "manifest_source_commit": manifest.get("source_commit"),
+        "checkout_revision": checkout,
+        "revision_binding": binding,
         "artifacts_checked": len(results),
         "all_pass": all_pass,
         "results": results,
@@ -91,7 +126,8 @@ def main():
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Binary identity verification: {len(results)} artifacts, all_pass={all_pass}")
+    print(f"Binary identity verification: {len(results)} artifacts, all_pass={all_pass}, "
+          f"revision_binding={binding}; acceptance NOT RUN")
     return 0 if all_pass else 1
 
 

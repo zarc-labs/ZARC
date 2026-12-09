@@ -102,8 +102,20 @@ def check_categories(register, execution, plan, expected_plan_sha256):
                         result = {"verdict": "PASS" if all(t["outcome"] == "PASS" for t in tests)
                                   else "BLOCKED", "tests": tests}
                 results_row["categories"][category] = result
-            if all(c["verdict"] in ("PASS", "NOT APPLICABLE") for c in results_row["categories"].values()):
+            # A waiver records a scope disposition; it never executes a test. At least
+            # one category must be backed by a passing recorded test outcome, otherwise
+            # the requirement carries no executed evidence and stays blocked.
+            verified = sorted(name for name, case in results_row["categories"].items()
+                              if case["verdict"] == "PASS" and case.get("tests"))
+            unverified = sorted(name for name, case in results_row["categories"].items()
+                                if case["verdict"] not in ("PASS", "NOT APPLICABLE"))
+            results_row["executed_pass_categories"] = verified
+            results_row["unverified_categories"] = unverified
+            if verified and not unverified:
                 results_row["verdict"] = "PASS"
+            else:
+                results_row["reason"] = ("NO_EXECUTED_PASSING_TEST" if not verified
+                                         else "UNVERIFIED_CATEGORY_DISPOSITION")
         results.append(results_row)
     blocked = [r["requirement_id"] for r in results if r["verdict"] == "BLOCKED"]
     return {"schema": "zarc.test-category-review/1", **identity, "plan_sha256": expected_plan_sha256,

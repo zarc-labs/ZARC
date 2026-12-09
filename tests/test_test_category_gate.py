@@ -50,6 +50,37 @@ class TestCategoryGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.review()
 
+    def test_all_waivers_report_no_executed_test(self):
+        """Three waivers satisfy no test, so the requirement cannot read as PASS."""
+        waiver = {"reviewer": "reviewer", "basis": "fixture rationale", "approval_sha256": "f"*64}
+        for category in ("positive", "negative", "boundary"):
+            self.plan["rows"][0]["categories"][category] = {"test_ids": [], "waiver": waiver}
+        result = self.review()
+        row = result["rows"][0]
+        self.assertEqual(row["verdict"], "BLOCKED")
+        self.assertEqual(row["reason"], "NO_EXECUTED_PASSING_TEST")
+        self.assertEqual(row["executed_pass_categories"], [])
+        self.assertEqual(result["blocked_ids"], ["R1"])
+        self.assertEqual(result["development_verdict"], "BLOCKED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_unrecorded_outcome_cannot_grant_pass(self):
+        """A selected test the execution record never ran is not executed evidence."""
+        self.execution["test_outcomes"] = {}
+        result = self.review()
+        self.assertEqual(result["rows"][0]["verdict"], "BLOCKED")
+        self.assertEqual(result["rows"][0]["reason"], "NO_EXECUTED_PASSING_TEST")
+        self.assertEqual(result["blocked_ids"], ["R1"])
+        self.assertEqual(result["development_verdict"], "BLOCKED")
+
+    def test_applicable_row_without_categories_stays_blocked(self):
+        self.plan["rows"][0]["categories"] = {}
+        row = self.review()["rows"][0]
+        self.assertEqual(row["verdict"], "BLOCKED")
+        self.assertEqual(row["reason"], "NO_EXECUTED_PASSING_TEST")
+        self.assertEqual(row["executed_pass_categories"], [])
+        self.assertEqual(row["unverified_categories"], ["boundary", "negative", "positive"])
+
     def test_wrong_identity_and_unlinked_selector_refused(self):
         with self.assertRaises(ValueError):
             self.review("0"*64)

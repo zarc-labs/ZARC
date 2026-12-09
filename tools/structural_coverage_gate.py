@@ -38,6 +38,9 @@ def evaluate(plan, execution, coverage, *, expected_plan_sha256, expected_source
     """Check a pinned plan and coverage/execution pair for the selected scope.
 
     This is statement coverage only. Review references are not authenticated.
+    Per-file rows carry 'coverage_verdict', which describes the measured coverage
+    scope for that file only; it is never a requirement verdict and does not clear
+    a 'development_verdict' hold recorded for the report as a whole.
     Caller must independently establish build and artifact provenance.
     """
     fields(plan, 'schema source_commit requirements_manifest_sha256 configuration_sha256 build_sha256 assurance_level execution_sha256 coverage_sha256 files')
@@ -79,7 +82,8 @@ def evaluate(plan, execution, coverage, *, expected_plan_sha256, expected_source
         observed = coverage['files'].get(path)
         if observed is None:
             holds.append(path + ':COVERAGE_MISSING')
-            rows.append({'path': path, 'verdict': 'BLOCKED', 'reason': 'COVERAGE_MISSING'})
+            rows.append({'path': path, 'coverage_verdict': 'BLOCKED',
+                         'reason': 'COVERAGE_MISSING'})
             continue
         require(type(observed) is dict, 'invalid coverage file')
         executed, missing, excluded = (lines(observed[k]) for k in ('executed_lines', 'missing_lines', 'excluded_lines'))
@@ -101,7 +105,9 @@ def evaluate(plan, execution, coverage, *, expected_plan_sha256, expected_source
         rows.append({'path': path, 'covered_lines': covered, 'measurable_lines': denominator,
                      'minimum_basis_points': threshold, 'actual_basis_points': covered * 10000 // denominator if denominator else None,
                      'unreviewed_lines': sorted(unresolved), 'reviewed_exclusions': policy['exclusions'],
-                     'verdict': 'BLOCKED' if reasons else 'PASS', 'reasons': reasons})
+                     # Coverage-scope observation only: it is not a requirement verdict and
+                     # does not clear holds recorded elsewhere in this report.
+                     'coverage_verdict': 'BLOCKED' if reasons else 'COVERAGE_MET', 'reasons': reasons})
     return {'schema': 'zarc.statement-coverage-review/1', 'requirement_id': 'ZARC-VER-012',
             'source_commit': expected_source_commit, 'plan_sha256': expected_plan_sha256,
             'build_sha256': plan['build_sha256'], 'configuration_sha256': plan['configuration_sha256'],

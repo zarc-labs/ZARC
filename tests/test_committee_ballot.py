@@ -19,6 +19,35 @@ class CommitteeBallotTests(unittest.TestCase):
         self.assertEqual(result["result"], "HOLD")
         self.assertIn("QUORUM_NOT_MET", result["reasons"])
 
+    def test_non_voting_seats_are_disclosed(self):
+        """A seat that never submitted must be visible, not silently dropped."""
+        result = evaluate_ballot(self.roster, {"a1": "YES", "b1": "YES", "c1": "YES"})
+        self.assertEqual(result["non_voting_seats"], ["a2"])
+        self.assertEqual(result["non_voting_groups"], ["sponsor"])
+        self.assertEqual(result["groups_without_ballot"], [])
+        self.assertEqual(result["seats_total"], 4)
+        self.assertEqual(result["seats_submitted"], 3)
+        # One ballot carried the whole sponsor group; the record says so.
+        self.assertEqual(result["group_votes"]["sponsor"], "YES")
+
+    def test_eligible_group_without_any_ballot_is_held(self):
+        roster = [seat("a1", "sponsor"), seat("b1", "supplier"),
+                  seat("c1", "recipient"), seat("d1", "developer"),
+                  seat("e1", "partner")]
+        result = evaluate_ballot(roster, {"a1": "YES", "b1": "YES", "c1": "YES",
+                                          "d1": "ABSTAIN"})
+        self.assertEqual(result["groups_without_ballot"], ["partner"])
+        self.assertEqual(result["non_voting_seats"], ["e1"])
+        self.assertIn("ELIGIBLE_GROUP_WITHOUT_BALLOT", result["reasons"])
+        self.assertEqual(result["result"], "HOLD")
+
+    def test_recused_group_seats_are_not_non_voting(self):
+        roster = self.roster + [seat("z1", "auditor", recused=True)]
+        result = evaluate_ballot(roster, {"a1": "YES", "b1": "YES", "c1": "YES"})
+        self.assertEqual(result["recused_groups"], ["auditor"])
+        self.assertNotIn("z1", result["non_voting_seats"])
+        self.assertEqual(result["non_voting_seats"], ["a2"])
+
     def test_independent_majority_and_quorum(self):
         result = evaluate_ballot(self.roster, {"a1": "YES", "a2": "YES",
                                                "b1": "YES", "c1": "NO"})

@@ -66,7 +66,12 @@ def assess(scenarios_dir, requirements, clauses):
             "controlled_requirements": len(known), "controlled_clauses": len(clause_ids),
             "controlled_obligations": len(obligations),
             "requirements_referenced": len(referenced), "requirements_covered": 0,
-            "requirements_uncovered": sorted(obligations),
+            # Scenario context is a declaration, not an executed disposition, so nothing
+            # is covered. 'requirements_uncovered' therefore counts the obligations no
+            # scenario names, matching 'without_scenario_context'. Obligations that are
+            # named but unexecuted remain in 'without_admitted_coverage'.
+            "requirements_uncovered": sorted(obligations - referenced),
+            "without_admitted_coverage": sorted(obligations),
             "without_scenario_context": sorted(obligations - referenced),
             "scenarios": rows, "acceptance": "NOT RUN"}
 

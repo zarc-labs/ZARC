@@ -56,11 +56,25 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(report["ecus"]["ECU-X-001"]["boot_status"], "NOT_RUN")
             self.assertFalse(lab.criteria()["verdict_emitted"])
 
+    def test_unsupported_stage_extension_is_refused(self):
+        holder, tools, inventory, staged = lab_with_firmware(b"\x7fELF" + b"\x00" * 64)
+        with holder:
+            lab = tools.VirtualHardwareLab(inventory)
+            ecu = lab.ecus["ECU-X-001"]
+            unknown = staged / "ecu-x-001.oxf"
+            unknown.write_bytes(b"\x7fELF" + b"\x00" * 64)
+            with self.assertRaisesRegex(ValueError, "no image signature defined"):
+                ecu.stage(unknown)
+            self.assertEqual(ecu.staging_status, "NOT_STAGED")
+            self.assertEqual(lab.stage_firmware(staged), {"ECU-X-001": True})
+
     def test_shipped_run_produces_no_acceptance(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / "tools/vhl_orchestrator.py")],
             capture_output=True, text=True, check=False, cwd=ROOT)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        # Nothing executed on a target, so the run may not exit as a success.
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("ECUs booted: 0/6 (6 reported NOT_RUN", result.stdout)
         report = json.loads((ROOT / "build/vhl-evidence.json").read_text(encoding="utf-8"))
         self.assertEqual(report["schema"], "zarc.vhl-evidence/2")
         self.assertEqual(report["native_binaries_executed"], 0)

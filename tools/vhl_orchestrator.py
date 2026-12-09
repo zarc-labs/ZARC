@@ -7,7 +7,6 @@ acceptance field stays NOT RUN. Use simulation/virtual-lab/verification/
 p01_gate.py for the authoritative native evidence gate.
 """
 # SPDX-License-Identifier: MIT
-import hashlib
 import json
 import subprocess
 import sys
@@ -18,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from tools.file_digests import sha256_file  # noqa: E402  (path is prepared above)
+
 WORKFLOW = "VHL-HOST-WORKFLOW"
 LIMITATION = ("Host model workflow only. No emulator was started, no target instruction "
               "executed, and no guest observation was collected.")
@@ -25,6 +26,7 @@ STAGE_MAGIC = {".elf": b"\x7fELF", ".bin": b"\x7fELF", ".hex": b":"}
 MAX_STAGE = 256 * 1024 * 1024
 CRITERIA = ("inventory_loaded", "firmware_staged", "firmware_identity_recorded",
             "topology_defined", "evidence_collected", "verdict_emitted")
+STAGED_SUFFIX = ".bin"
 
 
 def fail(condition, reason):
@@ -33,8 +35,8 @@ def fail(condition, reason):
 
 
 def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+    """Shared file identity helper; hashing staged bytes proves nothing about execution."""
+    return sha256_file(path)
 
 
 def head_commit():
@@ -61,12 +63,15 @@ class VirtualECU:
         fail(path.is_file() and not path.is_symlink(), f"not a regular file: {path}")
         size = path.stat().st_size
         fail(0 < size <= MAX_STAGE, f"staged image empty or oversized: {path}")
-        magic = STAGE_MAGIC.get(path.suffix.lower())
+        suffix = path.suffix.lower()
+        # Only image types with a defined signature can be staged; an unlisted
+        # extension is refused rather than silently accepted.
+        fail(suffix in STAGE_MAGIC, f"no image signature defined for {path.name}: {path}")
         with path.open("rb") as stream:
             head = stream.read(8)
-        if magic is not None and not head.startswith(magic):
+        if not head.startswith(STAGE_MAGIC[suffix]):
             # A placeholder blob is a text stub, not a loadable image.
-            raise ValueError(f"staged file is not a {path.suffix} image: {path}")
+            raise ValueError(f"staged file is not a {suffix} image: {path}")
         self.staged_path = path
         self.staged_sha256 = digest(path)
         self.staging_status = "STAGED"
@@ -105,7 +110,7 @@ class VirtualHardwareLab:
     def stage_firmware(self, firmware_dir):
         results = {}
         for ecu_id, ecu in self.ecus.items():
-            path = firmware_dir / f"{ecu_id.lower()}.bin"
+            path = firmware_dir / f"{ecu_id.lower()}{STAGED_SUFFIX}"
             try:
                 ecu.stage(path)
                 results[ecu_id] = True
@@ -182,7 +187,10 @@ def main():
         print(f"  {'[STAGED]' if ok else '[NOT STAGED]'} {ecu_id}")
     vhl.load_topology(ROOT / "simulation/virtual-lab/topology")
     booted = vhl.boot_all()
-    print(f"ECUs booted: {sum(1 for v in booted.values() if v == 'PASS')}/{len(vhl.ecus)}")
+    # No state other than NOT_RUN is reachable without an emulator, so nothing is
+    # counted as booted; the NOT_RUN tally is what this run actually establishes.
+    not_run = sum(1 for state in booted.values() if state == "NOT_RUN")
+    print(f"ECUs booted: 0/{len(vhl.ecus)} ({not_run} reported NOT_RUN; no emulator attached)")
     campaign = vhl.execute_campaign(ticks=10)
     print(f"Campaign: {campaign['workflow_ticks']} host workflow ticks, "
           f"{campaign['native_executions']} native executions, verdict {campaign['verdict']}")
@@ -193,11 +201,13 @@ def main():
         print(f"  {'[EXERCISED]' if criteria[name] else '[NOT ESTABLISHED]'} {name}")
     out = ROOT / "build/vhl-evidence.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(vhl.report(), indent=2) + "\n", encoding="utf-8")
+    report = vhl.report()
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"\nWorkflow record: {out}")
     print("Virtual execution NOT RUN; full virtual acceptance BLOCKED; "
           "physical acceptance NOT RUN.")
-    return 0
+    # A run that executed no target software cannot exit as success.
+    return 1 if report["virtual_execution"] == "NOT RUN" else 0
 
 
 if __name__ == "__main__":
