@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: MIT
+"""Transactional artifact installation for an isolated local virtual unit.
+
+Uses the existing signed admission and deployment journal state machine.
+The selected image is data exposed to a separately admitted virtual loader;
+this module never executes files, flashes devices or grants boot authority.
+SQLite FULL durability assumes a trusted local filesystem and owner.
+"""
+from contextlib import contextmanager
+from dataclasses import asdict
+
+from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes
+from .deployment import State, activate, health
+from .deployment_journal import DeploymentJournal, _transition, _validate
+from .update_admission import admit_update
+
+MAX_BYTES = 32 * 1024 * 1024
+
+
+class VirtualArtifactDeployment:
+    """One explicitly allocated unit; at most two immutable image payloads."""
+
+    def __init__(self, path, *, unit, configuration_sha256):
+        self._journal = DeploymentJournal(
+            path, unit=unit, configuration_sha256=configuration_sha256)
+
+    @contextmanager
+    def _transaction(self):
+        db = self._journal._connect()
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS image (digest TEXT PRIMARY KEY, payload BLOB NOT NULL)")
+            yield db
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+    @staticmethod
+    def _digest(payload):
+        if type(payload) is not bytes or not 1 <= len(payload) <= MAX_BYTES:
+            raise ValueError("invalid bounded artifact")
+        return sha256_bytes(payload)
+
+    def _image(self, db, digest):
+        row = db.execute("SELECT length(payload) FROM image WHERE digest=?", (digest,)).fetchone()
+        if row is None or not 1 <= row[0] <= MAX_BYTES:
+            raise ValueError("missing or oversized installed artifact")
+        payload, = db.execute("SELECT payload FROM image WHERE digest=?", (digest,)).fetchone()
+        if self._digest(payload) != digest:
+            raise ValueError("installed artifact identity mismatch")
+        return payload
+
+    def _read(self, db):
+        sequence, state = self._journal._read(db)
+        expected = {state.active_digest}
+        if state.pending_digest is not None:
+            expected.add(state.pending_digest)
+        count, = db.execute("SELECT count(*) FROM image").fetchone()
+        if count != len(expected):
+            raise ValueError("unexpected installed artifact inventory")
+        for digest in expected:
+            self._image(db, digest)
+        return sequence, state
+
+    def _checkpoint(self, db, sequence, old, new):
+        from .composition import is_bounded_integer
+        if not is_bounded_integer(sequence + 1) or not _transition(old, new):
+            raise ValueError("invalid deployment transition")
+        raw = canonical_bytes(asdict(new))
+        db.execute("UPDATE checkpoint SET sequence=?, state=?, digest=? WHERE id=1",
+                   (sequence + 1, raw, sha256_bytes(raw)))
+        return sequence + 1
+
+    def initialize(self, artifact, *, counter):
+        state = State(self._digest(artifact), counter)
+        _validate(state)
+        raw = canonical_bytes(asdict(state))
+        with self._transaction() as db:
+            if db.execute("SELECT 1 FROM checkpoint").fetchone() or db.execute("SELECT 1 FROM image").fetchone():
+                raise ValueError("deployment already initialized or contains residual media")
+            db.execute("INSERT INTO image VALUES (?,?)", (state.active_digest, artifact))
+            db.execute("INSERT INTO checkpoint VALUES (1,?,?,?,?,?)",
+                       (self._journal.unit, self._journal.configuration, 0, raw, sha256_bytes(raw)))
+        return 0
+
+    def stage_signed(self, expected_sequence, *, metadata, signature, public_key,
+                     artifact, policy, expected_policy_sha256, observed_units,
+                     observed_hardware):
+        digest = self._digest(artifact)
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if type(expected_sequence) is not int or expected_sequence != sequence:
+                raise ValueError("stale deployment checkpoint")
+            if digest == state.active_digest or policy.get("target") != self._journal.unit:
+                raise ValueError("unchanged artifact or wrong deployment unit")
+            staged, proof = admit_update(
+                state, metadata, signature, public_key, artifact, policy,
+                expected_policy_sha256=expected_policy_sha256,
+                observed_units=observed_units, observed_hardware=observed_hardware,
+                configuration=self._journal.configuration)
+            db.execute("INSERT INTO image VALUES (?,?)", (digest, artifact))
+            self._image(db, digest)
+            next_sequence = self._checkpoint(db, sequence, state, staged)
+        return next_sequence, proof
+
+    def select_trial(self, expected_sequence, *, maintenance_authorized):
+        if maintenance_authorized is not True:
+            raise ValueError("trial selection requires local maintenance authorization")
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if type(expected_sequence) is not int or sequence != expected_sequence:
+                raise ValueError("stale deployment checkpoint")
+            pending = activate(state, state.pending_digest)
+            return self._checkpoint(db, sequence, state, pending)
+
+    def selected_artifact(self):
+        """Read actual selected bytes. Selection is not proof of guest execution."""
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if state.phase == "RECOVERY_BLOCKED":
+                raise ValueError("deployment held pending recovery disposition")
+            digest = state.pending_digest if state.phase == "HEALTH_PENDING" else state.active_digest
+            payload = self._image(db, digest)
+            return sequence, state.phase, digest, payload
+
+    def complete_trial(self, expected_sequence, *, observed_artifact, healthy,
+                       maintenance_authorized):
+        """Accept or roll back a trial using independently supplied observations.
+
+        On failure, select only the verified prior payload; no arbitrary image
+        or counter rollback is available. The caller must reload the returned
+        selection and independently observe it before declaring guest readiness.
+        """
+        if maintenance_authorized is not True or type(healthy) is not bool:
+            raise ValueError("invalid trial disposition authority")
+        observed_digest = self._digest(observed_artifact)
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            if (type(expected_sequence) is not int or sequence != expected_sequence
+                    or state.phase != "HEALTH_PENDING"
+                    or observed_digest != state.pending_digest):
+                raise ValueError("stale or inapplicable trial observation")
+            recovery_digest = None
+            if not healthy:
+                self._image(db, state.previous_digest)
+                recovery_digest = state.previous_digest
+            result = health(state, healthy=healthy, observed_digest=observed_digest,
+                            recovery_digest=recovery_digest)
+            next_sequence = self._checkpoint(db, sequence, state, result)
+            if result.phase == "READY":
+                db.execute("DELETE FROM image WHERE digest<>?", (result.active_digest,))
+            return next_sequence
+
+    def inspect(self):
+        with self._transaction() as db:
+            sequence, state = self._read(db)
+            return {"unit": self._journal.unit, "sequence": sequence,
+                    "phase": state.phase, "accepted_digest": state.active_digest,
+                    "pending_digest": state.pending_digest,
+                    "artifact_integrity": "PASS",
+                    "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
