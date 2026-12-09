@@ -36,6 +36,23 @@ jobs:
           done
           gcc -std=c11 -Wall -Wextra -Werror -pedantic -fanalyzer -I "$include_dir" -c "$source_file" -o build/core-analyzer.o 2>&1 | tee build/core-evidence/gcc-analyzer.txt
           clang --analyze -Xanalyzer -analyzer-werror -std=c11 -Wall -Wextra -Werror -pedantic -I "$include_dir" "$source_file" -o build/core-evidence/clang-analyzer.plist 2>&1 | tee build/core-evidence/clang-analyzer.txt
+      - name: Verify C and C++ test checks remain active in release builds
+        run: |
+          set -euxo pipefail
+          mkdir -p build/core-evidence
+          ulimit -c 0
+          cc -std=c11 -DNDEBUG -Wall -Wextra -Werror -pedantic src/runtime/core/tests/test_check.c -o build/check-release-c
+          c++ -std=c++17 -x c++ -DNDEBUG -Wall -Wextra -Werror -pedantic src/runtime/core/tests/test_check.c -o build/check-release-cpp
+          python3 - <<'PY' | tee build/core-evidence/test-check-release.txt
+          import signal
+          import subprocess
+          for name in ('check-release-c', 'check-release-cpp'):
+              subprocess.run(['build/' + name], check=True)
+              failed = subprocess.run(['build/' + name, 'fail'], capture_output=True)
+              if failed.returncode != -signal.SIGABRT or b'test check failed: 0' not in failed.stderr:
+                  raise SystemExit('release-mode negative test did not fail')
+              print(name, 'PASS: exactly-once evaluation and negative refusal')
+          PY
       - name: Test RT-001 dependency gate
         run: python3 -m unittest discover -s src/runtime/core/zephyr -p test_verify_execution_dependencies.py -v
       - run: |
