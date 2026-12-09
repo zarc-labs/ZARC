@@ -102,7 +102,6 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
             "status": status,
             "reasons": sorted(set(reasons)),
             "design_ids": design_ids,
-            "design_status": "AFFECTED" if status == "AFFECTED" else status,
             "verification_ids": requirement.get("verification_ids", []),
         }
 
@@ -141,7 +140,6 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
             "state": state,
             "reason": reason,
             "source_verdict": record.get("source_verdict") if record else None,
-            "source_verdict_unchanged": True,
             "artifact_sha256": record.get("artifact_sha256") if record else None,
             "identity_preserved": record is not None,
         })
@@ -228,7 +226,6 @@ def assess_impact(workspace: LoadedWorkspace, case: dict | None = None) -> dict:
             {
                 "evidence_id": item["evidence_id"],
                 "recipient_decision": "NOT_RECORDED",
-                "source_verdict_unchanged": True,
                 "scope": item["artifact_sha256"],
             }
             for item in sorted(evidence_status, key=lambda item: item["evidence_id"])

@@ -98,7 +98,7 @@ def assess_dependency_change(baseline, active, checks):
                      "source_result": row["source_result"],
                      "source_evidence_sha256": row["source_evidence_sha256"],
                      "mandatory": row["mandatory"], "reuse_authorized": False,
-                     "source_result_unchanged": True, "recipient_decision": "NOT_RECORDED"})
+                     "recipient_decision": "NOT_RECORDED"})
     rows.sort(key=lambda row: row["check_id"])
     return {"schema": "synthetic.dependency-impact/1",
             "baseline_sha256": sha256_object(baseline), "active_sha256": sha256_object(active),

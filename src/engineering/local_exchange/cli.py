@@ -162,16 +162,21 @@ def cmd_package(args) -> int:
         Path(args.out),
         args.created or _now(),
     )
+    verification = verify_package(Path(args.out))
     _emit(
         {
-            "verdict": "PASS",
+            "verdict": verification["verdict"],
             "package_id": manifest["package_id"],
             "artifact_count": len(manifest["artifacts"]),
+            "integrity": verification["integrity"],
+            "claims": verification["claims"],
+            "findings": verification["findings"],
             "output": str(Path(args.out).resolve()),
         },
         args.json_out,
     )
-    return 0
+    return 0 if verification["verdict"] == "PASS" else 1
+
 
 
 def cmd_verify_package(args) -> int:

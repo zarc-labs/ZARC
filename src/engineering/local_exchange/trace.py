@@ -123,7 +123,8 @@ def build_trace(workspace: LoadedWorkspace) -> dict:
         "evidence": sorted(set(evidence) - referenced_evidence),
     }
     return {
-        "verdict": "PASS",
+        # The structural join has an outcome; a verdict would read as a verification
+        # result on a record that carries none, and this artifact ships in the package.
         "closure": "BLOCKED" if unresolved or integrity else "STRUCTURALLY_COMPLETE",
         "integrity_findings": integrity,
         "acceptance_state": "NOT RUN",

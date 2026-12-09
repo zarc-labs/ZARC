@@ -72,7 +72,7 @@ telemetry or background process.
 | B1 native workspace | authored fixture files | ZARC process | read-only copy, digest pinning, path safety |
 | B2 network | none | everything | Application guard is a feasibility instrument only; externally enforced network isolation is required for H0-01 qualification |
 | B3 disclosure | field classification | recipient view | default deny; denial audit at `internal-audit` visibility |
-| B4 evidence claim | source records | recipient decision | `source_verdict_unchanged`; decisions `NOT_RECORDED` |
+| B4 evidence claim | source records | recipient decision | carried `source_verdict` and `identity_preserved`; decisions `NOT_RECORDED` |
 | B5 package | manifest and artifacts | recipient | SHA-256 binding; undeclared files refused |
 
 ### 4.2 Design decisions

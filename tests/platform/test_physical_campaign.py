@@ -88,6 +88,18 @@ class PhysicalCampaignTests(unittest.TestCase):
         for key in ("RT-010", "RT-012", "RT-013", "SVC-029"):
             self.assertEqual(result[key]["result"], "HOLD")
 
+    def test_queue_boundary_is_strict_and_memory_boundary_inclusive(self):
+        # ZARC-RT-013 requires each ratio "strictly below 0.80" while ZARC-RT-012
+        # requires "at least 20 percent headroom", so 80 percent of budget passes
+        # for memory and holds for a queue. Do not unify the two comparisons.
+        self.evidence["memory"]["flash"]["allocated_bytes"]["image"] = 80
+        self.evidence["queues"]["local"] = 8
+        result = self.run_assessment()["results"]
+        self.assertEqual(result["RT-012"]["result"], "PASS")
+        self.assertEqual(result["RT-013"]["result"], "HOLD")
+        self.evidence["queues"]["local"] = 7
+        self.assertEqual(self.run_assessment()["results"]["RT-013"]["result"], "PASS")
+
     def test_missing_release_and_simulation(self):
         self.rows.pop()
         with self.assertRaises(ValueError):
