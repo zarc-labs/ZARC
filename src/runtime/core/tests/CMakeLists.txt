@@ -96,3 +96,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# Power sequencing: ordered rails, feedback, settle intervals, reverse
+# shutdown and explicit fallback (ZARC-SVC-023).
+add_executable(test_power_sequence test_power_sequence.c
+  "${ZARC_NATIVE_BASE}/src/power_sequence.c")
+target_include_directories(test_power_sequence PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_power_sequence PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_power_sequence PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME power_sequence COMMAND test_power_sequence)
+set_tests_properties(power_sequence PROPERTIES TIMEOUT 15)
