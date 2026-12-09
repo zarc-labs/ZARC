@@ -148,4 +148,51 @@ ZTEST(rt010,test_native_stack_reservation)
     zassert_equal(watermark.reserved,stack.usable);
     zassert_true(watermark.peak<=watermark.reserved);
 }
+#if defined(CONFIG_ZBUS)
+#include "zarc/zephyr_zbus_observation.h"
+struct rt010_zbus_message { uint32_t sequence,value; };
+static struct zarc_zbus_binding bus_binding;
+static struct zarc_zbus_observer_probe listener_probe,subscriber_probe;
+static enum zarc_result listener_result;
+static struct rt010_zbus_message listener_message;
+static void rt010_listener(const struct zbus_channel *channel)
+{
+    listener_result=zarc_zbus_observer_begin(&listener_probe);
+    if (listener_result!=ZARC_OK) return;
+    listener_message=*(const struct rt010_zbus_message *)zbus_chan_const_msg(channel);
+    listener_result=zarc_zbus_observer_end(&listener_probe);
+}
+ZBUS_LISTENER_DEFINE(rt010_sync_listener,rt010_listener);
+ZBUS_SUBSCRIBER_DEFINE(rt010_subscriber,2);
+ZBUS_CHAN_DEFINE(rt010_channel,struct rt010_zbus_message,NULL,NULL,
+    ZBUS_OBSERVERS(rt010_sync_listener,rt010_subscriber),ZBUS_MSG_INIT(0));
+ZTEST(rt010,test_actual_zbus_notification_paths)
+{
+    const uint64_t budget=k_ms_to_ticks_ceil32(100);
+    listener_probe.budget=budget;
+    listener_probe.expected_thread=k_current_get();
+    subscriber_probe.budget=budget;
+    subscriber_probe.expected_thread=k_current_get();
+    zassert_equal(zarc_zbus_bind(&bus_binding,&rt010_channel,sizeof(struct rt010_zbus_message),
+        k_ms_to_ticks_ceil32(20),budget,true),ZARC_OK);
+    const struct rt010_zbus_message sent={1,42};
+    zassert_equal(zarc_zbus_publish(&bus_binding,&sent,sizeof sent),ZARC_OK);
+    zassert_equal(listener_result,ZARC_OK);
+    zassert_equal(listener_message.sequence,sent.sequence);
+    zassert_equal(listener_message.value,sent.value);
+    zassert_equal(listener_probe.completed,1);
+    const struct zbus_channel *notified=NULL;
+    zassert_equal(zbus_sub_wait(&rt010_subscriber,&notified,K_MSEC(100)),0);
+    zassert_equal_ptr(notified,&rt010_channel);
+    struct rt010_zbus_message observed={0};
+    zassert_equal(zarc_zbus_observer_begin(&subscriber_probe),ZARC_OK);
+    const int read_result=zbus_chan_read(notified,&observed,K_MSEC(20));
+    const enum zarc_result end_result=zarc_zbus_observer_end(&subscriber_probe);
+    zassert_equal(read_result,0);
+    zassert_equal(end_result,ZARC_OK);
+    zassert_equal(observed.sequence,sent.sequence);
+    zassert_equal(observed.value,sent.value);
+    zassert_equal(subscriber_probe.completed,1);
+}
+#endif
 ZTEST_SUITE(rt010,NULL,NULL,NULL,NULL,NULL);
