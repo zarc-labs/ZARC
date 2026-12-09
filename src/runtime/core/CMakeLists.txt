@@ -29,7 +29,9 @@ set(native_headers
   native_signal_conversion.h numeric.h resource_provider.h resource_feedback.h
   periodic_supervision.h power_loss_response.h grouped_signals.h
   scheduling.h event_count.h dma_ownership.h work_buffer.h trigger_observation.h
-  native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h)
+  native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h
+  rt_allocation.h rt_measurement.h accelerator_admission.h
+  portfolio_evidence.h portfolio_lifecycle.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()

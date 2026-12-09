@@ -165,3 +165,17 @@ unit job provisions Clang/LLD and Poppler for existing target-image and
 publication tests, retaining installed direct package versions. The
 obsolete workflow trigger test remains conditional on that workflow's
 actual existence. No skipped case is converted into a pass.
+
+### Post-PR 773 native reconciliation
+
+The merged portable real-time allocation, measurement and accelerator helpers
+now have requirement-scoped definition anchors and exact host test selectors.
+The portfolio helpers and optional trust implementation also have definition
+anchors. The portable headers are included in the existing selected C SDK
+install list; Zephyr-specific adapters are not advertised by that SDK.
+The existing RT-001 dependency-audit fixture is scheduled in native-review.
+4 additional obligations now have scoped workflow assignments (355/426).
+40 additional function anchors were recorded. Host fixture and source
+coverage do not establish target enforcement or full acceptance. The actual
+Zephyr builds, driver bindings, physical timing and independent approvals
+remain open; reviewed assessment pins are not rewritten.

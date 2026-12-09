@@ -418,23 +418,32 @@
         "src/engineering/platform/response_time_analysis.py",
         "src/runtime/core/include/zarc/campaign_capture.h",
         "src/runtime/core/include/zarc/zephyr_periodic.h",
-        "src/runtime/core/include/zarc/zephyr_timing_marker.h"
+        "src/runtime/core/include/zarc/zephyr_timing_marker.h",
+        "src/runtime/core/include/zarc/rt_measurement.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c",
         "tests/platform/test_independent_timing_capture.py",
         "tests/platform/test_physical_campaign.py",
         "tests/platform/test_response_time_analysis.py",
-        "src/runtime/core/zephyr-tests/rt-010/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-010/src/main.c",
+        "src/runtime/core/tests/test_rt_native_gaps.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open.",
+      "scope": "Native timing marker/capture and independent edge reconciliation with deadline and response-time assessment; fixture tests only. Approved pin, physical workload, calibration, 24-hour execution and independent acceptance remain open. Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
           "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (host)"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_rt_timing_observe(&t,4,20,30,true)==ZARC_EXPIRED && t.misses==1);",
+          "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
         }
       ],
       "unit_test_ids": [
@@ -464,6 +473,26 @@
           "selector": "CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11)",
           "scope": "Logical timestamp counter detects a fixture deadline miss; no physical workload measurement (SIL)"
         }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_rt_timing_init",
+          "anchor": "static inline enum zarc_result zarc_rt_timing_init(struct zarc_rt_timing *t,",
+          "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_rt_timing_observe",
+          "anchor": "static inline enum zarc_result zarc_rt_timing_observe(struct zarc_rt_timing *t,",
+          "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_rt_timing_result",
+          "anchor": "static inline enum zarc_result zarc_rt_timing_result(const struct zarc_rt_timing *t,",
+          "scope": "Portable independent timestamp reconciliation flags a deadline miss; approved 24-hour physical campaign remains open."
+        }
       ]
     },
     {
@@ -475,22 +504,31 @@
         "src/engineering/platform/physical_campaign.py",
         "src/engineering/platform/resource_high_water.py",
         "src/runtime/core/include/zarc/native_queue.h",
-        "src/runtime/core/include/zarc/zephyr_measured_ingress.h"
+        "src/runtime/core/include/zarc/zephyr_measured_ingress.h",
+        "src/runtime/core/include/zarc/rt_measurement.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c",
         "tests/platform/test_physical_campaign.py",
         "tests/platform/test_resource_high_water.py",
-        "src/runtime/core/zephyr-tests/rt-013/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-013/src/main.c",
+        "src/runtime/core/tests/test_rt_native_gaps.h"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Native bounded queue metrics and measured ingress plus strict nominal peak/capacity reconciliation; all allocated physical queues, approved workload and separate saturation disposition remain open.",
+      "scope": "Native bounded queue metrics and measured ingress plus strict nominal peak/capacity reconciliation; all allocated physical queues, approved workload and separate saturation disposition remain open. Portable strict nominal occupancy arithmetic; measured queue workload remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
           "scope": "Intentional queue saturation and high-water count; not nominal occupancy (host)"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_rt_nominal_queue(5,4)==ZARC_UNAVAILABLE);",
+          "scope": "Portable strict nominal occupancy arithmetic; measured queue workload remains open."
         }
       ],
       "unit_test_ids": [
@@ -511,6 +549,14 @@
           "test_path": "src/runtime/core/tests/test_core.c",
           "selector": "CHECK(zarc_push(&q,&e)==ZARC_FULL && q.dropped==1 && q.high_water==ZARC_EVENT_CAPACITY)",
           "scope": "Intentional queue saturation and high-water count; not nominal occupancy (SIL)"
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_rt_nominal_queue",
+          "anchor": "static inline enum zarc_result zarc_rt_nominal_queue(uint64_t capacity,uint64_t peak)",
+          "scope": "Portable strict nominal occupancy arithmetic; measured queue workload remains open."
         }
       ]
     },
@@ -1387,16 +1433,19 @@
         "src/engineering/simulation/runtime_memory.py",
         "src/engineering/platform/physical_campaign.py",
         "src/engineering/platform/resource_high_water.py",
-        "src/runtime/core/include/zarc/zephyr_resource_measurement.h"
+        "src/runtime/core/include/zarc/zephyr_resource_measurement.h",
+        "src/runtime/core/include/zarc/rt_measurement.h"
       ],
       "test_paths": [
         "tests/simulation/test_ecu_resources.py",
         "tests/simulation/test_runtime_memory.py",
         "tests/platform/test_physical_campaign.py",
-        "tests/platform/test_resource_high_water.py"
+        "tests/platform/test_resource_high_water.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Static ELF and supplied runtime memory evidence, native stack/slab probes, headroom and full-window peak reconciliation; actual approved physical allocations and measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Static ELF and supplied runtime memory evidence, native stack/slab probes, headroom and full-window peak reconciliation; actual approved physical allocations and measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable headroom arithmetic checks the selected 20 percent threshold; target linker and runtime high-water evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_exact_load_ranges_and_nonadditive_metrics",
         "tests.simulation.test_ecu_resources.EcuResourceTests.test_zero_file_bytes_and_union",
@@ -1415,7 +1464,23 @@
         "tests.platform.test_resource_high_water.ResourceHighWaterTests.test_reset"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_rt_headroom(100,81)==ZARC_UNAVAILABLE);",
+          "scope": "Portable headroom arithmetic checks the selected 20 percent threshold; target linker and runtime high-water evidence remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_rt_headroom",
+          "anchor": "static inline enum zarc_result zarc_rt_headroom(uint64_t budget,uint64_t used)",
+          "scope": "Portable headroom arithmetic checks the selected 20 percent threshold; target linker and runtime high-water evidence remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-001",
@@ -2881,13 +2946,16 @@
       "requirement_id": "ZARC-RT-026",
       "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
       "source_paths": [
-        "src/engineering/platform/isolation_budget.py"
+        "src/engineering/platform/isolation_budget.py",
+        "src/runtime/core/include/zarc/rt_allocation.h"
       ],
       "test_paths": [
-        "tests/platform/test_isolation_budget.py"
+        "tests/platform/test_isolation_budget.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Cooperative six-dimension admission and accounting, atomic live-lease refusal, CPU/I/O windows and stack observation; actual scheduler, stack guard, memory and I/O enforcement, map and deadline evidence remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable quota accounting across six resource categories; hardware or OS enforcement and interference remain open.",
       "unit_test_ids": [
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
@@ -2931,6 +2999,27 @@
           "test_path": "tests/platform/test_isolation_budget.py",
           "selector": "def test_stack_watermark_and_scope(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(q.peak[i]==limits[i] && q.refused[i]==1);",
+          "scope": "Portable quota accounting across six resource categories; hardware or OS enforcement and interference remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_reserve",
+          "anchor": "static inline enum zarc_result zarc_rt_reserve(struct zarc_rt_quota *q,uint32_t owner,",
+          "scope": "Portable quota accounting across six resource categories; hardware or OS enforcement and interference remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_release",
+          "anchor": "static inline enum zarc_result zarc_rt_release(struct zarc_rt_quota *q,uint32_t owner,",
+          "scope": "Portable quota accounting across six resource categories; hardware or OS enforcement and interference remain open."
         }
       ]
     },
@@ -3438,13 +3527,16 @@
       "requirement_id": "ZARC-RT-002",
       "design": "docs/design/engineering-services/rt-002-runnable-allocations.md",
       "source_paths": [
-        "src/engineering/platform/runnable_allocations.py"
+        "src/engineering/platform/runnable_allocations.py",
+        "src/runtime/core/include/zarc/rt_allocation.h"
       ],
       "test_paths": [
-        "tests/platform/test_runnable_allocations.py"
+        "tests/platform/test_runnable_allocations.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Build-bound runnable allocation descriptor validation including priorities, timing and explicit budgets; native completeness, authorized allocation and release admission remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open.",
       "unit_test_ids": [
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_signed_native_priority_and_inventory",
         "tests.platform.test_runnable_allocations.RunnableAllocationsTests.test_event_and_approved_shared_stack",
@@ -3496,6 +3588,21 @@
           "test_path": "tests/platform/test_runnable_allocations.py",
           "selector": "def test_build_and_inapplicability(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_rt_reconcile(a,2,o,1)==ZARC_UNAVAILABLE);",
+          "scope": "Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_reconcile",
+          "anchor": "static inline enum zarc_result zarc_rt_reconcile(const struct zarc_rt_context *allocated,",
+          "scope": "Portable complete-set context reconciliation for supplied allocations and observations; actual build/interrupt/vendor inventory remains open."
         }
       ]
     },
@@ -3617,13 +3724,16 @@
       "requirement_id": "ZARC-RT-019",
       "design": "docs/design/engineering-services/rt-019-context-reconciliation.md",
       "source_paths": [
-        "src/engineering/platform/runtime_contexts.py"
+        "src/engineering/platform/runtime_contexts.py",
+        "src/runtime/core/include/zarc/rt_allocation.h"
       ],
       "test_paths": [
-        "tests/platform/test_runtime_contexts.py"
+        "tests/platform/test_runtime_contexts.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Build-bound runnable and stack inventory reconciliation; actual complete native observations and approval authenticity remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open.",
       "unit_test_ids": [
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_exact_reconciliation",
         "tests.platform.test_runtime_contexts.RuntimeContextsTests.test_missing_unexpected_and_mismatch",
@@ -3675,6 +3785,21 @@
           "test_path": "tests/platform/test_runtime_contexts.py",
           "selector": "def test_total_overflow_and_empty_allocation(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "o[1].id=3;",
+          "scope": "Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_reconcile",
+          "anchor": "static inline enum zarc_result zarc_rt_reconcile(const struct zarc_rt_context *allocated,",
+          "scope": "Portable context reconciliation refuses an unexpected identity; actual selected target inventory and memory reconciliation remain open."
         }
       ]
     },
@@ -3682,13 +3807,16 @@
       "requirement_id": "ZARC-RT-033",
       "design": "docs/design/engineering-services/rt-033-profiling-comparison.md",
       "source_paths": [
-        "src/engineering/platform/profiling_comparison.py"
+        "src/engineering/platform/profiling_comparison.py",
+        "src/runtime/core/include/zarc/rt_measurement.h"
       ],
       "test_paths": [
-        "tests/platform/test_profiling_comparison.py"
+        "tests/platform/test_profiling_comparison.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Matched profiling-on/off observation comparison; actual native instrumentation, independent build-diff review and measured uncertainty remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Matched profiling-on/off observation comparison; actual native instrumentation, independent build-diff review and measured uncertainty remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable profiling comparison rejects incompatible samples; measured matched build evidence remains open.",
       "unit_test_ids": [
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_matched_deltas_and_bandwidth",
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_incompatible_images_and_configuration",
@@ -3697,7 +3825,23 @@
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_invalid_values_and_no_mutation"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_profile_compare(&off,&on,false,&out)==ZARC_UNAVAILABLE);",
+          "scope": "Portable profiling comparison rejects incompatible samples; measured matched build evidence remains open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_profile_compare",
+          "anchor": "static inline enum zarc_result zarc_profile_compare(const struct zarc_profile_sample *off,",
+          "scope": "Portable profiling comparison rejects incompatible samples; measured matched build evidence remains open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-001",
@@ -5289,9 +5433,24 @@
       "test_paths": [
         "src/runtime/core/zephyr/test_verify_execution_dependencies.py"
       ],
-      "workflow": null,
-      "scope": "Native Zephyr core dependency audit and refusal of unapproved or parallel execution modules; repository-wide need/benefit and independent release assessment remain open.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Native Zephyr core dependency audit and refusal of unapproved or parallel execution modules; repository-wide need/benefit and independent release assessment remain open. Selected build-source dependency audit fixtures run in the current native-review job; actual native target build and independent ownership review remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "src/runtime/core/zephyr/test_verify_execution_dependencies.py",
+          "selector": "def test_native_build(self):",
+          "scope": "Selected host dependency-audit regression; not a target build"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "runtime-contracts",
+          "test_path": "src/runtime/core/zephyr/test_verify_execution_dependencies.py",
+          "selector": "def test_parallel_os_within_approved_module(self):",
+          "scope": "Selected host dependency-audit regression; not a target build"
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-native-core.yml",
       "retired_workflow_test_refs": [
         {
@@ -5313,14 +5472,25 @@
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
         "src/runtime/core/include/zarc/zephyr_bounded_ingress.h",
-        "src/runtime/core/zephyr-tests/rt-005/audit_allocations.py"
+        "src/runtime/core/zephyr-tests/rt-005/audit_allocations.py",
+        "src/runtime/core/include/zarc/rt_allocation.h"
       ],
       "test_paths": [
-        "src/runtime/core/zephyr-tests/rt-005/src/main.c"
+        "src/runtime/core/zephyr-tests/rt-005/src/main.c",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
-      "workflow": null,
-      "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected native static slab and message-queue boundary checks plus allocation audit; whole critical-path allocation inventory and approved target evidence remain open. Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_rt_reserve(&q,1,1,(enum zarc_rt_resource)i,1)==ZARC_FULL);",
+          "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-zephyr-runtime-virtual.yml",
       "retired_workflow_test_refs": [
         {
@@ -5328,6 +5498,26 @@
           "test_path": "src/runtime/core/zephyr-tests/rt-005/src/main.c",
           "selector": "zassert_equal(zarc_zephyr_ingress_submit(&critical,3,payload,sizeof payload),ZARC_FULL);",
           "scope": "One-over-limit queue refusal."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_quota_init",
+          "anchor": "static inline enum zarc_result zarc_rt_quota_init(struct zarc_rt_quota *q,uint32_t owner,",
+          "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_reserve",
+          "anchor": "static inline enum zarc_result zarc_rt_reserve(struct zarc_rt_quota *q,uint32_t owner,",
+          "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_rt_release",
+          "anchor": "static inline enum zarc_result zarc_rt_release(struct zarc_rt_quota *q,uint32_t owner,",
+          "scope": "Owner-side finite resource accounting exercises exact limit and one over; native allocation-site enforcement remains open."
         }
       ]
     },
@@ -7680,20 +7870,63 @@
       "requirement_id": "ZARC-RT-029",
       "design": "docs/design/advisory-inference-admission.md",
       "source_paths": [
-        "src/engineering/platform/inference_provider.py"
+        "src/engineering/platform/inference_provider.py",
+        "src/runtime/core/include/zarc/accelerator_admission.h"
       ],
       "test_paths": [
-        "tests/platform/test_inference_provider.py"
+        "tests/platform/test_inference_provider.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Partial isolated linear CPU worker has busy, timeout, provider unavailable and restart outcomes, clears previous results and refuses expired output. Accelerator-specific job/buffer/queue budgets, native reset and independent deterministic-task measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Partial isolated linear CPU worker has busy, timeout, provider unavailable and restart outcomes, clears previous results and refuses expired output. Accelerator-specific job/buffer/queue budgets, native reset and independent deterministic-task measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open.",
       "unit_test_ids": [
         "tests.platform.test_inference_provider.InferenceProviderTests.test_real_reference_worker_and_restart",
         "tests.platform.test_inference_provider.InferenceProviderTests.test_refusal_clears_previous_result",
         "tests.platform.test_inference_provider.InferenceProviderTests.test_expired_output_withdrawn_and_busy_refusal"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_accel_submit(&a,3,1,0,10,&id)==ZARC_FULL);",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_bind",
+          "anchor": "static inline enum zarc_result zarc_accel_bind(struct zarc_accel *a,",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_submit",
+          "anchor": "static inline enum zarc_result zarc_accel_submit(struct zarc_accel *a,",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_poll",
+          "anchor": "static inline enum zarc_result zarc_accel_poll(struct zarc_accel *a,uint64_t now)",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_reset",
+          "anchor": "static inline enum zarc_result zarc_accel_reset(struct zarc_accel *a,",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_collect",
+          "anchor": "static inline enum zarc_result zarc_accel_collect(struct zarc_accel *a,uint64_t id,",
+          "scope": "Portable bounded job and buffer admission, timeout and synchronized reset reconciliation; actual accelerator provider and timing remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-014",
@@ -7948,20 +8181,51 @@
       "requirement_id": "ZARC-RT-009",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
-        "src/engineering/platform/response_time_analysis.py"
+        "src/engineering/platform/response_time_analysis.py",
+        "src/runtime/core/include/zarc/rt_allocation.h"
       ],
       "test_paths": [
-        "tests/platform/test_response_time_analysis.py"
+        "tests/platform/test_response_time_analysis.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Single-core fixed-priority analysis includes caller-supplied execution, blocking and release jitter bounds including declared overhead. Approved per-mode interference measurements and justified interrupt, DMA, cache, bus, flash, memory and clock/frequency bounds remain open; no WCET proof. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Single-core fixed-priority analysis includes caller-supplied execution, blocking and release jitter bounds including declared overhead. Approved per-mode interference measurements and justified interrupt, DMA, cache, bus, flash, memory and clock/frequency bounds remain open; no WCET proof. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Bounded interference evidence reconciliation refuses missing and exceeded allocations; physical campaign remains open.",
       "unit_test_ids": [
         "tests.platform.test_response_time_analysis.ResponseTimeTests.test_interference",
         "tests.platform.test_response_time_analysis.ResponseTimeTests.test_blocking_and_jitter",
         "tests.platform.test_response_time_analysis.ResponseTimeTests.test_invalid_priorities"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_interference_result(&c)==ZARC_EXPIRED);",
+          "scope": "Bounded interference evidence reconciliation refuses missing and exceeded allocations; physical campaign remains open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_interference_init",
+          "anchor": "static inline enum zarc_result zarc_interference_init(struct zarc_interference_campaign *c,",
+          "scope": "Bounded interference evidence reconciliation refuses missing and exceeded allocations; physical campaign remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_interference_observe",
+          "anchor": "static inline enum zarc_result zarc_interference_observe(struct zarc_interference_campaign *c,",
+          "scope": "Bounded interference evidence reconciliation refuses missing and exceeded allocations; physical campaign remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_allocation.h",
+          "symbol": "zarc_interference_result",
+          "anchor": "static inline enum zarc_result zarc_interference_result(const struct zarc_interference_campaign *c)",
+          "scope": "Bounded interference evidence reconciliation refuses missing and exceeded allocations; physical campaign remains open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-002",
@@ -8681,20 +8945,45 @@
       "design": "simulation/vehicle/communication-uart.md",
       "source_paths": [
         "src/engineering/simulation/communication_uart.py",
-        "src/runtime/core/src/core.c"
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/rt_measurement.h"
       ],
       "test_paths": [
-        "tests/simulation/test_communication_uart.py"
+        "tests/simulation/test_communication_uart.py",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected private PTY serial request/response and bounded read/write deadline, including compiled host core request admission/refusal fixtures. The two-second host exchange timeout is not the 100 ms receiver-start-bit deadline. Instrumented physical boundaries, offered-request classifications, ring high-water, uncertainty and latency distribution remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected private PTY serial request/response and bounded read/write deadline, including compiled host core request admission/refusal fixtures. The two-second host exchange timeout is not the 100 ms receiver-start-bit deadline. Instrumented physical boundaries, offered-request classifications, ring high-water, uncertainty and latency distribution remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable UART boundary and disposition accounting refuses the wrong stop boundary; actual wire timestamps and approved workload remain open.",
       "unit_test_ids": [
         "tests.simulation.test_communication_uart.UARTTests.test_exchange",
         "tests.simulation.test_communication_uart.UARTTests.test_bounds_and_deadline",
         "tests.simulation.test_communication_uart.UARTTests.test_native_request_link_over_private_pty"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_uart_timing_record(&u,1,0,98,ZARC_UART_INTERNAL_COMMIT,ZARC_UART_ADMITTED,8)==ZARC_INVALID);",
+          "scope": "Portable UART boundary and disposition accounting refuses the wrong stop boundary; actual wire timestamps and approved workload remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_uart_timing_init",
+          "anchor": "static inline enum zarc_result zarc_uart_timing_init(struct zarc_uart_timing *u,",
+          "scope": "Portable UART boundary and disposition accounting refuses the wrong stop boundary; actual wire timestamps and approved workload remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/rt_measurement.h",
+          "symbol": "zarc_uart_timing_record",
+          "anchor": "static inline enum zarc_result zarc_uart_timing_record(struct zarc_uart_timing *u,",
+          "scope": "Portable UART boundary and disposition accounting refuses the wrong stop boundary; actual wire timestamps and approved workload remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-R3-AD-02",
@@ -10520,14 +10809,25 @@
         "src/engineering/simulation/diagnostic_campaign.py",
         "src/engineering/simulation/diagnostic_workflow.py",
         "src/runtime/core/include/zarc/diagnostic_event.h",
-        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+        "src/runtime/core/include/zarc/diagnostic_history_codec.h",
+        "src/runtime/core/include/zarc/portfolio_lifecycle.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_diagnostic_event.h"
+        "src/runtime/core/tests/test_diagnostic_event.h",
+        "src/runtime/core/tests/test_portfolio_outcomes.h",
+        "src/runtime/core/tests/test_core.c"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-009 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ADOPT-009 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated. Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_portfolio_outcomes.h",
+          "selector": "CHECK(zarc_port_provision(&l,&e,11,3,100)==ZARC_CONFLICT);",
+          "scope": "Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -10540,7 +10840,21 @@
         "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
         "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
       },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "retired_workflow": ".github/workflows/verify-native-core.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_identity_valid",
+          "anchor": "static inline bool zarc_port_identity_valid(const struct zarc_port_identity *id)",
+          "scope": "Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_provision",
+          "anchor": "static inline enum zarc_result zarc_port_provision(struct zarc_port_ledger *l,",
+          "scope": "Selected portable unit provisioning ledger refuses missing tests and duplicate serials; actual factory record retention, product discrepancy and independent acceptance remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-081",
@@ -10553,7 +10867,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded first-build measurement, failed-attempt accounting and proposed 30-minute threshold exercised by portable host fixture. Actual independent supplier pilot and exact measurement remain open.",
+      "scope": "Bounded first-build measurement, failed-attempt accounting and proposed 30-minute threshold exercised by portable host fixture. Actual independent supplier pilot and exact measurement remain open. Portable pilot accounting and threshold calculation; independent supplier measurement remains open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -10567,7 +10881,21 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_pilot_attempt",
+          "anchor": "static inline enum zarc_result zarc_pilot_attempt(struct zarc_pilot *p,",
+          "scope": "Portable pilot accounting and threshold calculation; independent supplier measurement remains open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_pilot_first_build",
+          "anchor": "static inline enum zarc_portfolio_verdict zarc_pilot_first_build(const struct zarc_pilot *p)",
+          "scope": "Portable pilot accounting and threshold calculation; independent supplier measurement remains open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-041.1",
@@ -10695,14 +11023,25 @@
         "src/engineering/platform/state_ownership.py",
         "src/runtime/core/include/zarc/dma_ownership.h",
         "src/runtime/core/include/zarc/resource_provider.h",
-        "src/runtime/core/include/zarc/resource_feedback.h"
+        "src/runtime/core/include/zarc/resource_feedback.h",
+        "src/runtime/core/include/zarc/accelerator_admission.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_dma_ownership.h"
+        "src/runtime/core/tests/test_dma_ownership.h",
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-SYS-009 allocated to CMP-006; interfaces INT-027; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-SYS-009 allocated to CMP-006; interfaces INT-027; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(zarc_accel_reset(&a,11,false,true)==ZARC_DENIED);",
+          "scope": "Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -10712,7 +11051,27 @@
         "src/runtime/core/include/zarc/resource_feedback.h": "5df23004ae62e795a38d2e4826ad57371e0f34e96e101007281406eb6d504122",
         "src/runtime/core/tests/test_dma_ownership.h": "472df039b1f55b0f965a051552bc855f140b0cb85c1696b6be014103d32d698a"
       },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "retired_workflow": ".github/workflows/verify-native-core.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_bind",
+          "anchor": "static inline enum zarc_result zarc_accel_bind(struct zarc_accel *a,",
+          "scope": "Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_submit",
+          "anchor": "static inline enum zarc_result zarc_accel_submit(struct zarc_accel *a,",
+          "scope": "Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/accelerator_admission.h",
+          "symbol": "zarc_accel_reset",
+          "anchor": "static inline enum zarc_result zarc_accel_reset(struct zarc_accel *a,",
+          "scope": "Selected owner-side bounded accelerator admission and unavailable-state handling; actual provider authority, isolation and local independence remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-018",
@@ -11100,7 +11459,7 @@
         "src/runtime/core/tests/test_native_trust.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected host-only verification provider supports a fixed Ed25519 raw key format and rejects unsupported algorithms. No migration between two providers or approved long-lived target profile is demonstrated.",
+      "scope": "Candidate mapping for ZARC-ASR-014 allocated to CMP-016; interfaces INT-012; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Selected host-only verification provider supports a fixed Ed25519 raw key format and rejects unsupported algorithms. No migration between two providers or approved long-lived target profile is demonstrated. Selected optional host verification implementation; approved migration and key-provider lifecycle remain open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11119,7 +11478,15 @@
         "src/engineering/simulation/tls_protection.py": "9918059e4ecd326e07a00a43e69435debfe95f13731cfd49eb5873a3223cdf72",
         "src/engineering/platform/local_tls.py": "33293fa97d7c844c6f2647d5908aed7a329dceba574886a12869264c9071a328"
       },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/native_trust_openssl.c",
+          "symbol": "zarc_openssl_verify",
+          "anchor": "enum zarc_trust_result zarc_openssl_verify(const struct zarc_trust_policy *policy,",
+          "scope": "Selected optional host verification implementation; approved migration and key-provider lifecycle remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-028",
@@ -11202,7 +11569,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded person-time and manual-step accounting with approved-equivalence gating. Actual matched supplier pilot and baseline remain open.",
+      "scope": "Bounded person-time and manual-step accounting with approved-equivalence gating. Actual matched supplier pilot and baseline remain open. Portable matched port-effort comparison; independently approved equivalence and actual supplier evidence remain open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11216,7 +11583,15 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_pilot_compare_port",
+          "anchor": "static inline struct zarc_pilot_comparison zarc_pilot_compare_port(",
+          "scope": "Portable matched port-effort comparison; independently approved equivalence and actual supplier evidence remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-001.1",
@@ -11467,7 +11842,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate independent-review evidence reconciliation refuses owned-gap recommendation when a suitable upstream alternative exists. Actual independent ownership review and admitted evidence remain open.",
+      "scope": "Candidate independent-review evidence reconciliation refuses owned-gap recommendation when a suitable upstream alternative exists. Actual independent ownership review and admitted evidence remain open. Portable owned-capability evidence reconciliation; independent review remains open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11481,7 +11856,15 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_ownership_justified",
+          "anchor": "static inline enum zarc_portfolio_verdict zarc_ownership_justified(",
+          "scope": "Portable owned-capability evidence reconciliation; independent review remains open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-004",
@@ -11494,7 +11877,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Per-mode observation and budget reconciliation; virtual-only observations cannot close physical evidence. Actual calibrated target measurements and autonomy evidence remain open.",
+      "scope": "Per-mode observation and budget reconciliation; virtual-only observations cannot close physical evidence. Actual calibrated target measurements and autonomy evidence remain open. Portable mode evidence reconciliation only; actual physical measurements and allocated autonomy remain open.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11508,7 +11891,21 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_mode_observe",
+          "anchor": "static inline enum zarc_result zarc_mode_observe(struct zarc_mode_campaign *c,",
+          "scope": "Portable mode evidence reconciliation only; actual physical measurements and allocated autonomy remain open."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_evidence.h",
+          "symbol": "zarc_mode_result",
+          "anchor": "static inline enum zarc_portfolio_verdict zarc_mode_result(const struct zarc_mode_campaign *c)",
+          "scope": "Portable mode evidence reconciliation only; actual physical measurements and allocated autonomy remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-010",
@@ -11521,7 +11918,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded deployment-unit identity and interrupted-activation/recovery evidence ledger. Actual deployment, authority and lifecycle acceptance remain open.",
+      "scope": "Bounded deployment-unit identity and interrupted-activation/recovery evidence ledger. Actual deployment, authority and lifecycle acceptance remain open. Portable exact identity and lifecycle evidence ledger, not deployment authority.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11535,7 +11932,27 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_identity_equal",
+          "anchor": "static inline bool zarc_port_identity_equal(const struct zarc_port_identity *a,",
+          "scope": "Portable exact identity and lifecycle evidence ledger, not deployment authority."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_transition",
+          "anchor": "static inline enum zarc_result zarc_port_transition(struct zarc_port_unit *u,",
+          "scope": "Portable exact identity and lifecycle evidence ledger, not deployment authority."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_record",
+          "anchor": "static inline enum zarc_result zarc_port_record(struct zarc_port_ledger *l,",
+          "scope": "Portable exact identity and lifecycle evidence ledger, not deployment authority."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-OUT-011",
@@ -11567,7 +11984,7 @@
         "src/runtime/core/tests/test_core.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected provisioning/replacement evidence ledger with scope checks and audit retention. Independent factory/service pilot and physical workflow remain open.",
+      "scope": "Selected provisioning/replacement evidence ledger with scope checks and audit retention. Independent factory/service pilot and physical workflow remain open. Portable provisioning and replacement ledger, not factory pilot or physical action.",
       "workflow_test_refs": [
         {
           "workflow": ".github/workflows/native-review.yml",
@@ -11581,7 +11998,21 @@
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_provision",
+          "anchor": "static inline enum zarc_result zarc_port_provision(struct zarc_port_ledger *l,",
+          "scope": "Portable provisioning and replacement ledger, not factory pilot or physical action."
+        },
+        {
+          "path": "src/runtime/core/include/zarc/portfolio_lifecycle.h",
+          "symbol": "zarc_port_record",
+          "anchor": "static inline enum zarc_result zarc_port_record(struct zarc_port_ledger *l,",
+          "scope": "Portable provisioning and replacement ledger, not factory pilot or physical action."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-GOV-003",
