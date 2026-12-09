@@ -14,7 +14,8 @@ enum zarc_result zarc_native_observation_validate(const struct zarc_native_obser
 {
     if (!o) return ZARC_INVALID;
     if (o->version!=1) return ZARC_INCOMPATIBLE;
-    return name_length(o->producer) && o->epoch && o->quality<=2 ? ZARC_OK:ZARC_INVALID;
+    return name_length(o->producer) && o->epoch
+        && o->quality<=ZARC_OBSERVATION_INVALID ? ZARC_OK:ZARC_INVALID;
 }
 static void put(uint8_t *p,size_t *n,uint32_t value)
 {

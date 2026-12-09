@@ -91,7 +91,7 @@ static int publish(uint32_t generation, int value)
 {
     struct zarc_native_observation o = {
         .version = 1, .epoch = runtime.epoch, .generation = generation,
-        .tick = clock_ms(NULL), .value = value, .quality = 1, .producer = "switch"
+        .tick = clock_ms(NULL), .value = value, .quality = ZARC_OBSERVATION_GOOD, .producer = "switch"
     };
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
     size_t size = 0;

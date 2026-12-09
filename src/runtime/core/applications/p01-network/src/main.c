@@ -251,7 +251,7 @@ static int publish(int value)
     if (generation==UINT32_MAX) return -1;
     struct zarc_native_observation o={.version=1,.epoch=runtime.epoch,
         .generation=++generation,.tick=clock_ms(NULL),.value=value,
-        .quality=1,.producer="input"};
+        .quality=ZARC_OBSERVATION_GOOD,.producer="input"};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX];
     size_t n=0;
     if (zarc_native_observation_encode(&o,wire,sizeof wire,&n)!=ZARC_OK ||
@@ -309,7 +309,7 @@ static int peer_publish(uint8_t value)
 {
     if (peer_generation==UINT32_MAX) return -1;
     struct zarc_native_observation o={.version=1,.epoch=peer_runtime.epoch,
-        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,.quality=1,.producer="remote"};
+        .generation=++peer_generation,.tick=clock_ms(NULL),.value=value,.quality=ZARC_OBSERVATION_GOOD,.producer="remote"};
     uint8_t wire[ZARC_NATIVE_OBSERVATION_MAX]; size_t n=0;
     return zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK&&
         zarc_native_enqueue(&peer_queue,SOURCE,SINK,INPUT,wire,n)==ZARC_OK&&

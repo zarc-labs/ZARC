@@ -2,11 +2,6 @@
 #include "zarc/native_app.h"
 #include "zarc/native_diagnostic_gate.h"
 #include <string.h>
-static int find(const struct zarc_native_app *r,uint32_t id)
-{
-    if (r) for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return i;
-    return -1;
-}
 static enum zarc_result reject(struct zarc_native_app *r,enum zarc_result result)
 {
     if (r && r->refused!=UINT32_MAX) ++r->refused;
@@ -58,8 +53,8 @@ enum zarc_result zarc_native_route_add(struct zarc_native_app *r,uint32_t source
 {
     if (!r || resource>=ZARC_MAX_RESOURCES) return ZARC_INVALID;
     if (r->logical.admitted || r->busy) return ZARC_CONFLICT;
-    const int s=find(r,source);
-    if (s<0 || find(r,destination)<0 || !(r->app[s].resources&(1u<<resource))) return ZARC_DENIED;
+    const int s=zarc_native_app_find(r,source);
+    if (s<0 || zarc_native_app_find(r,destination)<0 || !(r->app[s].resources&(1u<<resource))) return ZARC_DENIED;
     for (uint8_t i=0;i<r->route_count;++i)
         if (r->routes[i].source==source && r->routes[i].destination==destination && r->routes[i].resource==resource) return ZARC_CONFLICT;
     if (r->route_count==ZARC_NATIVE_ROUTES) return ZARC_FULL;
@@ -73,7 +68,7 @@ enum zarc_result zarc_native_compose(struct zarc_native_app *r)
     for (uint8_t i=0;i<r->count;++i) {
         services[i].resources=r->app[i].resources; services[i].mandatory=r->app[i].mandatory;
         for (uint8_t j=0;j<r->app[i].dependency_count;++j) {
-            int dep=find(r,r->app[i].dependencies[j]); if (dep<0) return ZARC_INVALID;
+            int dep=zarc_native_app_find(r,r->app[i].dependencies[j]); if (dep<0) return ZARC_INVALID;
             services[i].dependencies|=(uint16_t)(1u<<dep);
         }
     }
@@ -92,7 +87,7 @@ enum zarc_result zarc_native_compose(struct zarc_native_app *r)
 }
 enum zarc_result zarc_native_discover(const struct zarc_native_app *r,uint32_t id,uint32_t abi,enum zarc_state *state)
 {
-    int i=find(r,id); if (i<0 || !state) return ZARC_UNAVAILABLE;
+    int i=zarc_native_app_find(r,id); if (i<0 || !state) return ZARC_UNAVAILABLE;
     if (r->app[i].abi!=abi) return ZARC_INCOMPATIBLE;
     *state=r->faulted?ZARC_FAULT:r->logical.admitted?r->logical.services[i].state:ZARC_STOPPED; return ZARC_OK;
 }
@@ -274,7 +269,7 @@ static enum zarc_result change(struct zarc_native_app *r,uint32_t id,bool pause,
 {
     if (!active(r)) return ZARC_UNAVAILABLE;
     if (r->busy) return ZARC_CONFLICT;
-    int i=find(r,id); if (i<0) return ZARC_INVALID;
+    int i=zarc_native_app_find(r,id); if (i<0) return ZARC_INVALID;
     /* A single owner serializes transitions. Validate the logical change,
      * but retain the preceding state until the callback has completed. */
     const enum zarc_state previous=r->logical.services[i].state;
@@ -331,7 +326,7 @@ enum zarc_result zarc_native_recover_checked(struct zarc_native_app *r,uint32_t 
     struct lifecycle c={p,report,0,false}; enum zarc_result result=prepare(r,&c);
     if (result!=ZARC_OK) return result;
     if (!active(r)) return ZARC_UNAVAILABLE;
-    int i=find(r,id); if (i<0) return ZARC_INVALID;
+    int i=zarc_native_app_find(r,id); if (i<0) return ZARC_INVALID;
     uint16_t bit=(uint16_t)(1u<<i);
     struct zarc_service *s=&r->logical.services[i];
     if (s->state!=ZARC_FAULT || (r->started&bit)) return ZARC_CONFLICT;
@@ -354,7 +349,7 @@ enum zarc_result zarc_native_diagnostic_bind(
     if (!r || !gate || !policies || !count || count>ZARC_NATIVE_DIAG_EVENTS)
         return ZARC_INVALID;
     if (!composition_admitted) return ZARC_DENIED;
-    int i=find(r,service);
+    int i=zarc_native_app_find(r,service);
     if (i<0) return ZARC_INVALID;
     if (!r->logical.admitted || r->busy || r->running || r->started ||
         r->epoch!=1 || r->faulted || r->diagnostic[i] || gate->bound)
@@ -388,7 +383,7 @@ enum zarc_result zarc_native_diagnostic_attach_storage(
     struct zarc_native_app *r,uint32_t service,const struct zarc_native_diagnostic_storage *provider)
 {
     if (!r || !provider || !provider->read || !provider->write) return ZARC_INVALID;
-    int i=find(r,service);
+    int i=zarc_native_app_find(r,service);
     if (i<0) return ZARC_INVALID;
     struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
     if (!g || !g->bound || !g->count || g->count>ZARC_NATIVE_DIAG_EVENTS) return ZARC_DENIED;
@@ -414,7 +409,7 @@ enum zarc_result zarc_native_function_available(const struct zarc_native_app *r,
                                                  uint32_t service,uint32_t now)
 {
     if (!active(r)) return ZARC_UNAVAILABLE;
-    int i=find(r,service);
+    int i=zarc_native_app_find(r,service);
     if (i<0) return ZARC_INVALID;
     if (r->logical.services[i].state!=ZARC_READY) return ZARC_UNAVAILABLE;
     const struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
@@ -432,7 +427,7 @@ enum zarc_result zarc_native_diagnostic_sample(
 {
     if (!active(r)) return ZARC_UNAVAILABLE;
     if (r->busy) return ZARC_CONFLICT;
-    int i=find(r,service);
+    int i=zarc_native_app_find(r,service);
     if (i<0 || !sink || (quality!=ZARC_DIAG_UNKNOWN && quality!=ZARC_DIAG_PASS &&
         quality!=ZARC_DIAG_FAIL)) return ZARC_INVALID;
     if (r->logical.services[i].state!=ZARC_READY) return ZARC_UNAVAILABLE;
@@ -482,7 +477,7 @@ enum zarc_result zarc_native_diagnostic_sample(
 enum zarc_result zarc_native_access(struct zarc_native_app *r,uint32_t id,uint8_t resource,uint32_t value)
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
-    const int i=find(r,id);
+    const int i=zarc_native_app_find(r,id);
     if (i<0 || (r->busy && r->active!=id) || !zarc_owns(&r->logical,(uint8_t)i,resource)) return reject(r,ZARC_DENIED);
     if (r->diagnostic[i]) {
         const bool was_busy=r->busy; const uint32_t previous=r->active;
@@ -503,7 +498,7 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
 {
     if (!active(r)) return reject(r,ZARC_UNAVAILABLE);
     if (r->busy) return reject(r,ZARC_CONFLICT);
-    const int s=find(r,source),d=find(r,destination);
+    const int s=zarc_native_app_find(r,source),d=zarc_native_app_find(r,destination);
     if (s<0 || d<0 || !zarc_owns(&r->logical,(uint8_t)s,resource)) return reject(r,ZARC_DENIED);
     if (r->logical.services[d].state!=ZARC_READY) return reject(r,ZARC_UNAVAILABLE);
     bool allowed=false;
@@ -517,10 +512,10 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     if (o.epoch!=r->epoch || !o.generation ||
         (snapshot ? o.generation<*generation :
          (*generation==UINT32_MAX || o.generation!=*generation+1))) return reject(r,ZARC_UNKNOWN);
-    /* The selected typed-observation contract assigns 0=unknown,
-     * 1=available, 2=invalid. Only an available measurement may invoke
-     * an operational callback or acquire its mediated resource authority. */
-    if (o.quality!=1) return reject(r,ZARC_UNAVAILABLE);
+    /* Only a measurement the producer marks good may invoke an operational
+     * callback or acquire its mediated resource authority; see the quality
+     * codes in zarc/native_observation.h. */
+    if (o.quality!=ZARC_OBSERVATION_GOOD) return reject(r,ZARC_UNAVAILABLE);
     uint32_t now=r->clock_ms(r->platform);
     if (now<minimum) {
         if (sample) sample->clock_regressed=true;

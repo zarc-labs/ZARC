@@ -2,13 +2,6 @@
 #include "zarc/native_queue.h"
 #include <string.h>
 static void count(uint32_t *p) { if (*p!=UINT32_MAX) ++*p; }
-/* Service slot lookup; same contract as the runtime helper in native_app.c:
- * the registered index, or -1 when the identifier is unknown. */
-static int find(const struct zarc_native_app *r,uint32_t id)
-{
-    if (r) for (uint8_t i=0;i<r->count;++i) if (r->app[i].id==id) return i;
-    return -1;
-}
 static int route_index(const struct zarc_native_app *r,uint32_t s,uint32_t d,uint8_t resource)
 {
     for (uint8_t i=0;i<r->route_count;++i)
@@ -22,8 +15,8 @@ static bool matches(const struct zarc_native_pending *p,const struct zarc_native
 static uint32_t producer_generation(const struct zarc_native_app *r,uint32_t id)
 {
     /* A source that is not a registered service has no recorded generation.
-     * Indexing find()'s -1 result would read outside the generation array. */
-    const int s=find(r,id);
+     * Indexing the lookup's -1 result would read outside the generation array. */
+    const int s=zarc_native_app_find(r,id);
     return s<0?0u:r->generation[s];
 }
 static uint32_t previous(const struct zarc_native_queue *q,int route)
@@ -164,7 +157,7 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     sync_epoch(q);
     struct zarc_native_app *r=q->app;
-    const int s=find(r,source),d=find(r,destination);
+    const int s=zarc_native_app_find(r,source),d=zarc_native_app_find(r,destination);
     if (s<0 || d<0 || !zarc_owns(&r->logical,(uint8_t)s,resource)) return reject(q,ZARC_DENIED);
     if (r->logical.services[d].state!=ZARC_READY) return reject(q,ZARC_UNAVAILABLE);
     const int route=route_index(r,source,destination,resource);
@@ -191,7 +184,7 @@ enum zarc_result zarc_native_enqueue(struct zarc_native_queue *q,uint32_t source
     if (prev==UINT32_MAX || o.generation!=prev+1 || ((pending || q->reserved_routes) && o.tick<last_tick)) {
         invalidate(q,route,o.generation); return reject(q,ZARC_UNKNOWN);
     }
-    if (o.quality!=1) {
+    if (o.quality!=ZARC_OBSERVATION_GOOD) {
         invalidate(q,route,o.generation); return reject(q,ZARC_UNAVAILABLE);
     }
     if (o.tick>now) return reject(q,ZARC_INVALID);
@@ -229,7 +222,7 @@ static enum zarc_result dispatch_reserved(struct zarc_native_queue *q,int route,
     if (!clock_read(q,&now)) return ZARC_UNAVAILABLE;
     result=zarc_native_dispatch_route_checked(q->app,binding->source,binding->destination,binding->resource,wire,size,q->policy,q->report,&q->generation[route],snapshot,now,&sample);
     if (sample.attempted) {
-        int d=find(q->app,binding->destination);
+        int d=zarc_native_app_find(q->app,binding->destination);
         /* An unregistered destination has no declared deadline to report. */
         uint32_t deadline=d<0?0u:q->app->app[d].deadline_ms;
         q->last_sample=(struct zarc_native_dispatch_sample){binding->source,binding->destination,o.epoch,o.generation,o.tick,sample.begin_ms,sample.end_ms,deadline,binding->resource,q->count,result};
@@ -293,7 +286,7 @@ enum zarc_result zarc_native_queue_snapshot(struct zarc_native_queue *q,uint32_t
 {
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
     sync_epoch(q);
-    const int s=find(q->app,source), d=find(q->app,destination), route=route_index(q->app,source,destination,resource);
+    const int s=zarc_native_app_find(q->app,source), d=zarc_native_app_find(q->app,destination), route=route_index(q->app,source,destination,resource);
     /* Quiescence denies new snapshot work before reading the clock or
      * changing recovery floors. A snapshot is not a maintenance exception. */
     if (s<0 || d<0 || route<0 || !zarc_owns(&q->app->logical,(uint8_t)s,resource)) return reject(q,ZARC_DENIED);
@@ -314,7 +307,7 @@ enum zarc_result zarc_native_queue_advance_and_observe(struct zarc_native_queue 
 {
     if (!out || !q || !q->reserved_routes) return ZARC_INVALID;
     if (!usable(q)) return reject(q,ZARC_UNAVAILABLE);
-    int route=route_index(q->app,source,destination,resource),s=find(q->app,source),d=find(q->app,destination);
+    int route=route_index(q->app,source,destination,resource),s=zarc_native_app_find(q->app,source),d=zarc_native_app_find(q->app,destination);
     if (route<0 || s<0 || d<0) return reject(q,ZARC_DENIED);
     uint32_t now;
     if (!clock_read(q,&now) || (q->invalid_routes&(1u<<route))) return reject(q,ZARC_UNAVAILABLE);
