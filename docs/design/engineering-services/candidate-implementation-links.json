@@ -1,6 +1,21 @@
 {
   "schema": 1,
   "scope": "Manually identified partial implementation links. Each describes a specific candidate behavior and remaining obligation; no acceptance or independent review.",
+  "withdrawn_workflows": {
+    ".github/workflows/prepare-implementation-register.yml": "ef59a7b5",
+    ".github/workflows/verify-architecture.yml": "ef59a7b5",
+    ".github/workflows/verify-engineering-services.yml": "ef59a7b5",
+    ".github/workflows/verify-local-engineering.yml": "ef59a7b5",
+    ".github/workflows/verify-native-binding.yml": "ef59a7b5",
+    ".github/workflows/verify-native-core.yml": "ef59a7b5",
+    ".github/workflows/verify-renode-host.yml": "ef59a7b5",
+    ".github/workflows/verify-signed-records.yml": "ef59a7b5",
+    ".github/workflows/verify-simulator-readiness.yml": "ef59a7b5",
+    ".github/workflows/verify-synchronized-simulation.yml": "ef59a7b5",
+    ".github/workflows/verify-vehicle-demonstrator.yml": "ef59a7b5",
+    ".github/workflows/verify-zephyr-runtime-virtual.yml": "ef59a7b5",
+    ".github/workflows/verify.yml": "ef59a7b5"
+  },
   "links": [
     {
       "requirement_id": "ZARC-CON-023",
@@ -135,14 +150,16 @@
       "source_paths": [
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h",
-        "src/engineering/services/controller_placement.py"
+        "src/engineering/services/controller_placement.py",
+        "src/runtime/core/include/zarc/native_arbitration.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_core.c",
-        "tests/engineering_services/test_controller_placement.py"
+        "tests/engineering_services/test_controller_placement.py",
+        "src/runtime/core/tests/test_native_queue.c"
       ],
       "workflow": ".github/workflows/verify-native-core.yml",
-      "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open. Additional declared controller resource allocation and broker/participant checks; physical authority and approval remain open.",
+      "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open. Additional declared controller resource allocation and broker/participant checks; physical authority and approval remain open. src/runtime/core/include/zarc/native_arbitration.h admits one designated broker principal per resource claim, refuses an unapproved requester and requires an explicit policy identity, exercised by src/runtime/core/tests/test_native_queue.c. Physical resource ownership remains open.",
       "workflow_test_refs": [
         {
           "job": "host",
@@ -452,14 +469,16 @@
       "design": "docs/design/engineering-services/engineering-control.md",
       "source_paths": [
         "src/engineering/services/composition.py",
-        "src/engineering/services/native_configuration.py"
+        "src/engineering/services/native_configuration.py",
+        "src/runtime/core/include/zarc/native_selection.h"
       ],
       "test_paths": [
         "tests/engineering_services/test_services.py",
-        "tests/engineering_services/test_native_configuration.py"
+        "tests/engineering_services/test_native_configuration.py",
+        "src/runtime/core/tests/test_native_teardown.c"
       ],
       "workflow": ".github/workflows/verify-engineering-services.yml",
-      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open. Selected native generator rejects unresolved/cyclic and missing mandatory dependencies including disabled inventory; full target/configuration qualification remains open.",
+      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open. Selected native generator rejects unresolved/cyclic and missing mandatory dependencies including disabled inventory; full target/configuration qualification remains open. Candidate native selection in src/runtime/core/include/zarc/native_selection.h rejects malformed descriptor fields, cyclic or unresolved dependency sets, missing mandatory selections, undeclared zero allocation and budget overflow before composition, and src/runtime/core/tests/test_native_teardown.c exercises the rejected-selection fixtures. Actual native admission and execution remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_services.CompositionTests.test_exact_budget_and_order",
         "tests.engineering_services.test_services.CompositionTests.test_invalid_fixtures",
@@ -1312,7 +1331,7 @@
       "workflow": ".github/workflows/verify.yml",
       "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
       "unit_test_ids": [
-        "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_unassessed_clauses",
+        "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_clause_linkage",
         "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_independent_clause_and_reverse",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_missing_blob_refuses",
@@ -1549,13 +1568,17 @@
         "tests/simulation/test_diagnostic_events.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Synthetic host event manager covers configured fixture codes, debounce, aging, saturated failure counter, freeze-frame capture, volatile reset and explicitly digest-pinned history restore. Full occurrence-counter saturation, admitted product policy, durable persistence and complete qualification remain open.",
+      "scope": "Synthetic host event manager covers configured fixture codes, debounce, aging, saturated failure counter, one occurrence per qualified episode with an explicit saturation flag independent of retention, freeze-frame capture, volatile reset, digest-pinned history restore and reporting of a failed directory synchronisation after replacement. The listed fixtures exist in this revision; their execution result is recorded by the verification run, not by this mapping. Admitted product policy, durable persistence and complete qualification remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_debounce_freeze_and_aging",
         "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_bounded_counters",
         "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_retention_and_tamper",
         "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_refusals_and_copy",
-        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_stale_gap_restarts_qualification"
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_stale_gap_restarts_qualification",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_occurrence_counter_saturates_across_episodes",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_file_history_restart_and_refusal",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_failed_replace_preserves_previous_history",
+        "tests.simulation.test_diagnostic_events.DiagnosticEventsTests.test_directory_sync_failure_after_replacement"
       ]
     },
     {
@@ -1765,15 +1788,17 @@
         "src/engineering/simulation/diagnostic_session.py",
         "src/engineering/services/observation_catalog.py",
         "src/engineering/platform/physical_campaign.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/platform/physical_approval.py",
+        "src/runtime/core/include/zarc/native_diagnostic_gate.h"
       ],
       "test_paths": [
         "tests/simulation/test_diagnostic_session.py",
         "tests/engineering_services/test_observation_catalog.py",
-        "tests/platform/test_physical_campaign.py"
+        "tests/platform/test_physical_campaign.py",
+        "src/runtime/core/tests/test_native_app.c"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open.",
+      "scope": "Default-denied offline catalog and signed-plan inventory binding; actual complete product inventory, observation authority and independent inspection remain open. src/runtime/core/include/zarc/native_diagnostic_gate.h bounds the per-service diagnostic policies, evidence and freeze-frame storage that a selected service must satisfy before function availability, exercised by src/runtime/core/tests/test_native_app.c. Actual diagnostic qualification remains open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_role_scope_and_refusals",
         "tests.simulation.test_diagnostic_session.DiagnosticSessionTests.test_empty_event_history_is_not_healthy",
@@ -2299,24 +2324,26 @@
       "source_paths": [
         "src/runtime/core/src/native_queue.c",
         "src/runtime/core/src/native_request.c",
-        "src/runtime/core/src/native_app.c"
+        "src/runtime/core/src/native_app.c",
+        "src/runtime/core/include/zarc/native_app.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_native_queue.c"
+        "src/runtime/core/tests/test_native_queue.c",
+        "src/runtime/core/tests/test_native_app.c"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Native fixture rejects new snapshot, ordinary queue and request work during selected endpoint quiescence, preserves unrelated admitted work and resumes explicitly; approved maintenance exceptions and physical runtime acceptance remain open.",
+      "scope": "Native fixture rejects new snapshot, ordinary queue and request work during selected endpoint quiescence, preserves unrelated admitted work and resumes explicitly; approved maintenance exceptions and physical runtime acceptance remain open. The native application gate in src/runtime/core/include/zarc/native_app.h and src/runtime/core/src/native_app.c defines the checked pause, resume and stop admission path, including retained transition evidence, exercised by src/runtime/core/tests/test_native_app.c. Actual native execution and independent review remain open.",
       "workflow_test_refs": [
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_queue.c",
-          "selector": "assert(send(&f,1,2,1,9,11,true)==ZARC_UNAVAILABLE);",
+          "selector": "ZARC_TEST_CHECK(send(&f,1,2,1,9,11,true)==ZARC_UNAVAILABLE);",
           "scope": "Host native_app CTest fixture; snapshot admission refusal before clock mutation."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_queue.c",
-          "selector": "assert(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);",
+          "selector": "ZARC_TEST_CHECK(f.q.invalid_routes==invalid && f.q.count==1 && !f.q.clock_fault && f.n==n);",
           "scope": "Host native_app CTest fixture; unrelated route and queued work preserved."
         }
       ]
@@ -2738,13 +2765,17 @@
       "requirement_id": "ZARC-SVC-011",
       "design": "docs/design/engineering-services/svc-011-software-implementation.md",
       "source_paths": [
-        "src/engineering/services/transition_contract.py"
+        "src/engineering/services/transition_contract.py",
+        "src/runtime/core/include/zarc/native_app.h",
+        "src/runtime/core/src/native_app.c"
       ],
       "test_paths": [
-        "tests/engineering_services/test_transition_contract.py"
+        "tests/engineering_services/test_transition_contract.py",
+        "src/runtime/core/tests/test_native_app.c",
+        "src/runtime/core/tests/test_native_teardown.c"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Logical lifecycle transition preconditions, deadlines and failure dispositions; complete product transition tables and executor integration remain open.",
+      "scope": "Logical lifecycle transition preconditions, deadlines and failure dispositions; complete product transition tables and executor integration remain open. The native checked-lifecycle contract in src/runtime/core/include/zarc/native_app.h and src/runtime/core/src/native_app.c declares per-service transition limits, deadline expiry, contained-versus-failing fault disposition and retained transition evidence, exercised by src/runtime/core/tests/test_native_app.c and src/runtime/core/tests/test_native_teardown.c. Native execution and independent review remain open.",
       "unit_test_ids": [
         "tests.engineering_services.test_transition_contract.TransitionContractTests.test_valid_preconditions_authority_and_completion",
         "tests.engineering_services.test_transition_contract.TransitionContractTests.test_deadline_and_stale_observation"
@@ -2958,13 +2989,13 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_queue.c",
-          "selector": "assert(send(&f,4,5,2,10,42,false)==ZARC_OK && f.q.count==4);",
+          "selector": "ZARC_TEST_CHECK(send(&f,4,5,2,10,42,false)==ZARC_OK && f.q.count==4);",
           "scope": "Host CTest candidate preserves core capacity under bulk saturation."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_queue.c",
-          "selector": "assert(zarc_native_run_next(&f.q)==ZARC_OK && f.events[4]==12);",
+          "selector": "ZARC_TEST_CHECK(zarc_native_run_next(&f.q)==ZARC_OK && f.events[4]==12);",
           "scope": "Host CTest candidate bounded bulk grant."
         }
       ]
@@ -2975,25 +3006,26 @@
       "source_paths": [
         "src/runtime/core/include/zarc/native_records.h",
         "src/runtime/core/src/native_app.c",
-        "src/runtime/core/include/zarc/record_buffer.h"
+        "src/runtime/core/include/zarc/record_buffer.h",
+        "src/runtime/core/include/zarc/native_app.h"
       ],
       "test_paths": [
         "src/runtime/core/tests/test_native_app.c",
         "tests/platform/test_record_buffer.py"
       ],
       "workflow": ".github/workflows/verify.yml",
-      "scope": "Two separately scoped native record fixtures: runtime dispatch record lanes and static retention buffer. Actual combined retention/scheduler allocation, producer catalog, concurrency and physical timing remain open.",
+      "scope": "Two separately scoped native record fixtures: runtime dispatch record lanes and static retention buffer. Actual combined retention/scheduler allocation, producer catalog, concurrency and physical timing remain open. The bounded record attachment, lane counters and fault reserve consumed by this implementation are declared in src/runtime/core/include/zarc/native_app.h. Actual retention under a product profile remains open.",
       "workflow_test_refs": [
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_app.c",
-          "selector": "assert(records.lanes[ZARC_RECORD_FAULT].count==1 && f.rt.timing.misses==1);",
+          "selector": "ZARC_TEST_CHECK(records.lanes[ZARC_RECORD_FAULT].count==1 && f.rt.timing.misses==1);",
           "scope": "Host CTest candidate fault reserve."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_native_app.c",
-          "selector": "assert(lane->admitted==lane->evicted+lane->drained+lane->count);",
+          "selector": "ZARC_TEST_CHECK(lane->admitted==lane->evicted+lane->drained+lane->count);",
           "scope": "Host CTest candidate record reconciliation."
         }
       ],
@@ -4129,13 +4161,13 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_link_session.cpp",
-          "selector": "assert(independent.tick(19)==R::ok && independent.observe(v) && v.value==77);",
+          "selector": "ZARC_TEST_CHECK(independent.tick(19)==R::ok && independent.observe(v) && v.value==77);",
           "scope": "Independent link remains available."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_link_session.cpp",
-          "selector": "assert(s.event(e,{2,2})==R::unavailable && !s.observe(v));",
+          "selector": "ZARC_TEST_CHECK(s.event(e,{2,2})==R::unavailable && !s.observe(v));",
           "scope": "Old session event refused."
         }
       ]
@@ -4155,7 +4187,7 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(link.connect(peer,{2,0,0},7)==ZARC_INCOMPATIBLE);",
+          "selector": "ZARC_TEST_CHECK(link.connect(peer,{2,0,0},7)==ZARC_INCOMPATIBLE);",
           "scope": "Incompatible major contract refused."
         }
       ]
@@ -4241,13 +4273,13 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+          "selector": "ZARC_TEST_CHECK(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
           "scope": "Accepted request has unknown completion."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(link.observe(observed) && observed.value==50);",
+          "selector": "ZARC_TEST_CHECK(link.observe(observed) && observed.value==50);",
           "scope": "Independent snapshot value."
         }
       ]
@@ -4269,13 +4301,13 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_link_session.cpp",
-          "selector": "assert(s.complete_at(e,104,{1,10})==R::unknown);",
+          "selector": "ZARC_TEST_CHECK(s.complete_at(e,104,{1,10})==R::unknown);",
           "scope": "Late completion stays unknown."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(link.tick()==ZARC_UNAVAILABLE && !link.observe(observed));",
+          "selector": "ZARC_TEST_CHECK(link.tick()==ZARC_UNAVAILABLE && !link.observe(observed));",
           "scope": "Link loss withdraws observation."
         }
       ]
@@ -4373,25 +4405,25 @@
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(send(link,other,epoch,r).admission==ZARC_DENIED && f.calls==0);",
+          "selector": "ZARC_TEST_CHECK(send(link,other,epoch,r).admission==ZARC_DENIED && f.calls==0);",
           "scope": "Native request-link candidate assertion."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
+          "selector": "ZARC_TEST_CHECK(receipt.admission==ZARC_OK && !receipt.completion_known && receipt.handler_result==ZARC_UNKNOWN && f.calls==4);",
           "scope": "Native request-link candidate assertion."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(link.observe(observed) && observed.value==50);",
+          "selector": "ZARC_TEST_CHECK(link.observe(observed) && observed.value==50);",
           "scope": "Native request-link candidate assertion."
         },
         {
           "job": "verify",
           "test_path": "src/runtime/core/tests/test_request_link.cpp",
-          "selector": "assert(receipt.admission==ZARC_OK && receipt.repeat && receipt.handler_result==ZARC_OK && f.calls==1);",
+          "selector": "ZARC_TEST_CHECK(receipt.admission==ZARC_OK && receipt.repeat && receipt.handler_result==ZARC_OK && f.calls==1);",
           "scope": "Native request-link candidate assertion."
         }
       ]
