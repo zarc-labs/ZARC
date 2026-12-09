@@ -8,6 +8,8 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
+import xml.etree.ElementTree as ET
 from run import PROFILES, ARTIFACTS, capture, digest, marker
 
 
@@ -104,7 +106,7 @@ def main():
     try:
         report = reconcile(args.root.resolve(), args.targets.resolve(), args.commit)
         code = 0
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as error:
         report = {"result": "FAIL", "error": str(error), "full_virtual_acceptance": "BLOCKED"}
         code = 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
