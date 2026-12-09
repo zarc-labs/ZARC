@@ -42,3 +42,41 @@ of native workflow anchors. The normal verification workflow joins exact-revisio
 existing completion reconciler. Native workflow execution is still separate.
 The register-only workflow explicitly reports execution not joined. Neither
 authorizes acceptance. Open points remain visible until actually resolved.
+
+
+### Candidate link preflight
+
+If retired or missing tracked paths prevent strict implementation-register
+generation, use the existing source-discovery module's raw preflight mode:
+
+```sh
+python -m engineering.tooling.pipeline.source_discovery_inventory --candidate-preflight --out build/coverage/candidate-preflight.json
+```
+
+The report is pinned to the clean checkout's Git revision. It lists missing
+design, source, test and workflow paths by obligation, counts missing workflow
+test references, and reverses the explicit source links for tracked native
+runtime files. The command writes the report and exits nonzero when any path
+is missing. It does not repair or replace the controlled register, validate
+workflow jobs or selectors, claim execution, or determine semantic coverage.
+Use a new output path on each run. Historical workflow references must be
+reconciled individually with actual current job and test anchors; do not
+substitute a generic smoke workflow or infer acceptance.
+
+Initial scoped review at `6520250c502c29108e3da129ab7cd31c01b787a6`:
+all 426 candidate records name absent primary workflow paths; 140 workflow
+test references also name absent workflows. The source and test reference to
+`simulation/providers/verify_vss.py` in ZARC-ADOPT-019 is absent.
+The following candidate native links require review and current execution
+anchors before updating the canonical records:
+
+| Obligation | Existing native behavior | Remaining work |
+| --- | --- | --- |
+| ZARC-NET-010 | `redundant_observation.c` and `test_redundant_loopback.c`: two local paths, duplicate suppression, loss and restoration | Approved path contract and physical peer evidence |
+| ZARC-SYS-015 | `replica_observation.c` and `test_redundant_replica.c`: grant, deadline and agreement | Actual single-owner failover and synchronization |
+| ZARC-CON-029 | `native_e2e.c`: bounded framing, checksum, epoch and sequence | Approved profile, native test mapping, residual-error analysis |
+| ZARC-SVC-015, ZARC-SVC-025, ZARC-SVC-026 | `diagnostic_event.h`: qualification, storage conditions, history and availability | Admitted policies, actual caller and persistence verification |
+| ZARC-SVC-016 | `diagnostic_session.h`: selected bounded local read-only session | Complete applicable protocol integration and independent peer |
+
+The C++ execution interface and optional native trust provider also require
+reverse trace review. None of these observations changes controlled acceptance.
