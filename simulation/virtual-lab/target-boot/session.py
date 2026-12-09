@@ -33,6 +33,11 @@ SCENARIO = (
     (8, 12000, 1, 1, 1, 0, 0, 1),
     (8, 12000, 1, 1, 0, 0, 0, 0),
     (9, 12000, 1, 1, 0, 0, 0, 1),
+    (10, 12000, 1, 0, 0, 1, 0, 1),
+    (11, 12000, 1, 1, 0, 1, 1, 1),
+    (12, 12000, 1, 1, 0, 0, 0, 1),
+    (13, 12000, 1, 0, 0, 1, 0, 1),
+    (14, 12000, 1, 1, 0, 1, 1, 1),
 )
 
 
@@ -178,7 +183,18 @@ def campaign(targets, workspace, sdk, out, commit):
                     raise ValueError(f"{role}: unexpected observation at logical grant {tick}: {actual}")
                 observations[role] = list(actual)
                 metrics[role] = session.read_metric(role,actual[1])
-            records.append({"logical_grant":tick, "stimulus":line, "observations":observations,"metrics":metrics})
+            record={"logical_grant":tick,"stimulus":line,"observations":observations,"metrics":metrics}
+            if row[0]==11:
+                # Do not supply an invalid synthetic sample: await actual
+                # expiry in each running target's own kernel clock.
+                timeouts={}
+                for role,session in sessions.items():
+                    event=session.read_record(timeout=30)
+                    if event!=f"ZARC-VHL TIMEOUT role={role} seq=11":
+                        raise ValueError(f"{role}: native timeout not observed")
+                    timeouts[role]=event
+                record["native_timeouts"]=timeouts
+            records.append(record)
         for session in sessions.values():
             session.send("VHL STOP")
         for role, session in sessions.items():
