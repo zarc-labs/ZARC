@@ -8,8 +8,8 @@ It does not replace existing tests, reduce coverage or alter branch protection.
 Use the existing Zephyr v4.2.0 workspace (exact commit
 `413b789deb391d3a37d06b463288a5fe765ee57e`), SDK 0.17.2, Renode v1.17.1
 external-control client (`e91f8232b77f0b73d8f0804da6d2b231be4af046`), and
-checksum-verified SIL Kit 5.0.8 archive as in
-`.github/workflows/verify-synchronized-simulation.yml`. Provision the actual
+checksum-verified SIL Kit 5.0.8 archive. The former combined gate workflow was
+withdrawn from the tree, so provision them by hand. Provision the actual
 Renode executable, `renode-test`, the registry and Zephyr-compatible ARM and
 RV32 QEMU binaries before isolating the network. The script does not download
 software or change the workflow. Use a disposable clean checkout and keep

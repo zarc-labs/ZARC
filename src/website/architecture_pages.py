@@ -330,7 +330,7 @@ def transparency(site: Site) -> str:
         status = row["status"].replace("**", "")
         kind = "notrun" if "Not met" in status else "approved" if status.startswith("Met") else "draft"
         freeze_rows.append([e(row["id"]), e(row["criterion"]), badge(status, kind)])
-    ci_commands = """python docs/verify_requirements_5.py
+    local_commands = """python docs/verify_requirements_5.py
 python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
 python src/engineering/tooling/architecture/verify_architecture.py
 python src/engineering/tooling/publication/check_terminology.py --enforce
@@ -392,16 +392,16 @@ python src/engineering/tooling/publication/verify_site.py build/requirements-sit
         kicker="ARC-015",
     )
     body += section(
-        "Continuous integration",
+        "Automation and manual checks",
         f"""
 <div class="grid cols-2">
-  <div><p>The repository runs the requirements verifier, the traceability check, the architecture validator, the site build and the site verifier. The portal is deployed only from <span class="mono">main</span> after the deployment ref check.</p>
-  <pre><code>{e(ci_commands)}</code></pre>
-  <p class="tiny muted">CI verifies documents, allocation and site structure; other workflows execute scoped candidate software and simulation tests. None establishes product acceptance.</p></div>
-  <div class="card"><h3>Workflow links</h3>
-    <p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify requirements</a></p>
-    <p><a href="{REPO}/actions/workflows/verify-architecture.yml" rel="external noopener">Verify architecture</a></p>
-    <p><a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish portal</a></p>
+  <div><p>No tracked workflow runs these commands, builds this portal or deploys it. They are maintainer commands against a clean checkout of the exact commit. The tracked workflows include smoke and native C/C++ PR checks, the Renode virtual prototype and the virtual target boot.</p>
+  <pre><code>{e(local_commands)}</code></pre>
+  <p class="tiny muted">A manual run is evidence only for the commit it ran against, and only where its output was retained. Nothing here establishes product acceptance.</p></div>
+  <div class="card"><h3>Tracked workflows</h3>
+    <p><a href="{REPO}/actions/workflows/smoke-test.yml" rel="external noopener">Smoke test</a></p>
+    <p><a href="{REPO}/actions/workflows/verify-renode.yml" rel="external noopener">Verify Renode virtual prototype</a></p>
+    <p><a href="{REPO}/actions/workflows/verify-vhl-target-boot.yml" rel="external noopener">Verify virtual target boot</a></p>
     <p class="tiny muted">Build commit <span class="mono">{e(site.checkout[:12])}</span> · requirements tag <span class="mono">{e(site.tag_commit[:12])}</span></p>
   </div>
 </div>""",

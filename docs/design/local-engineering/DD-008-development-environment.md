@@ -72,12 +72,7 @@ python -m engineering.local_exchange verify-package --package build/h0/package
 
 ## 4. Continuous integration
 
-The integrated workflow `.github/workflows/verify-local-engineering.yml` runs on pull requests that touch
-`src/engineering/**`, `interfaces/schemas/**`, `tests/fixtures/**`, `tests/**`, `docs/design/**`,
-`simulation/**`, `docs/verification/**` or the workflow itself. It also runs on every push to `main`
-and on manual dispatch.
-
-Steps:
+The gate defined by `.github/workflows/verify-local-engineering.yml` was withdrawn from the tree with the other gate workflows. No tracked workflow runs it now, so it is a manual exact-revision procedure on a clean checkout; retain its output together with the revision it ran against. The intended steps are:
 
 1. check out the repository;
 2. set up Python 3.12;
@@ -88,10 +83,10 @@ Steps:
 7. execute H0-01 in an externally enforced read-only mount and isolated network namespace;
 8. reproduce the fixed-timestamp package and compare its contents;
 9. upload the report, execution record, package manifest and isolated-inspection summary
-   as workflow artifacts, when available.
+   as run artifacts, when available.
 
-The workflow uses `permissions: contents: read`, a pinned action commit, and no
-credentials persist on checkout.
+A restored workflow must use `permissions: contents: read`, a pinned action commit, and no
+credentials persisted on checkout.
 
 ## 5. Quality gates
 
@@ -122,9 +117,9 @@ account or network service."` in its exit record.
 - Tests create temporary directories and remove them in teardown.
 - The demo never modifies `tests/fixtures/local-engineering/`; negative stimuli run on copies.
 
-## 8. Failure handling in CI
+## 8. Failure handling in the verification run
 
-- A failing test fails the job.
+- A failing test fails the run.
 - A demo failure uploads the partial report before failing so the cause is visible.
 - A package verification failure fails the job even if the demo printed PASS, because
   verification runs again as a separate step.

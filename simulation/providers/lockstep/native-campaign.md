@@ -2,7 +2,7 @@
 
 IDC-06/08/15/16; WP03/05/06/17/49 partial. Reuse the pinned existing native
 `data-exchange.robot` suite and its built Zephyr H743ZI firmware and C++ bridge.
-Build the dependencies and fixture as in `.github/workflows/verify-synchronized-simulation.yml`.
+Build the dependencies and fixture at the exact selected commit, provisioning the Zephyr SDK with `simulation/renode/install-sdk.sh`. The former `.github/workflows/verify-synchronized-simulation.yml` gate was withdrawn from the tree, so this is a manual procedure; retain its output with the revision it ran against.
 Use a trusted Linux checkout at the exact selected commit, with a portable Renode
 installation and provisioned SIL Kit registry; preserve the required library path.
 Run inside the existing isolated network namespace with only active loopback and

@@ -136,6 +136,10 @@ def write_new(path, raw):
 
 
 def run(source, commit, renode, registry, output, repeats=2, timeout=180):
+    # Shebang executables, process groups and the isolated namespace are POSIX
+    # facilities. Name the host requirement instead of letting subprocess fail
+    # later with an opaque loader error.
+    require(os.name == "posix", "native campaign requires a POSIX host")
     require(identity(commit, 40), "invalid source revision")
     require(type(repeats) is int and 2 <= repeats <= 4, "require two to four native runs")
     require(type(timeout) is int and 30 <= timeout <= 600, "invalid run timeout")

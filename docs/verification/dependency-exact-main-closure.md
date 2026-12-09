@@ -2,7 +2,7 @@
 
 Status: HOLD until the exact selected commit completes verification.
 
-The existing aggregate-verification.yml and src/engineering/tooling/verification/aggregate_verification.py are the authority for exact-main workflow verdicts. Do not equate a queued job, earlier green commit, PR run or manual run with a successful push verification for the selected main SHA.
+`src/engineering/tooling/verification/aggregate_verification.py` is the authority for exact-main workflow verdicts. Its former workflow `aggregate-verification.yml` was withdrawn from the tree, so no tracked automation produces that verdict today; assemble it from the Actions runs and the tool, and record the commands used. Do not equate a queued job, earlier green commit, PR run or manual run with a successful push verification for the selected main SHA.
 
 1. Record the selected SHA and run IDs from the Actions page.
 2. Retrieve the exact-main-verification artifact and confirm commit, verdict PASS, terminal true, and every expected workflow row PASS. Missing, running, cancelled and failed results do not qualify.

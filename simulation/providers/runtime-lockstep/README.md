@@ -16,8 +16,9 @@ run-to-completion capture provider has no absolute-time step capability and
 is not admitted to this lockstep profile. No unsupported capability is
 reported as successful. A fresh emulator instance is required for a rerun.
 
-Provision the exact firmware, SDK, Renode client, SIL Kit package and registry
-as in `.github/workflows/verify-synchronized-simulation.yml`. Build Debug:
+Provision the exact firmware, SDK, Renode client, SIL Kit package and registry  
+by hand; the former `.github/workflows/verify-synchronized-simulation.yml` gate  
+was withdrawn from the tree. Build Debug:
 
     cmake -S simulation/providers/runtime-lockstep -B build/runtime-lockstep -DCMAKE_BUILD_TYPE=Debug -DRENODE_CLIENT="$RENODE_CLIENT" -DCMAKE_PREFIX_PATH="$SILKIT_PREFIX"
     cmake --build build/runtime-lockstep --parallel 2

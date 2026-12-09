@@ -46,7 +46,9 @@ def validate_workflow_test_refs(root, link, tracked=None):
             raise ValueError("invalid workflow test reference")
         workflow = ref.get("workflow", link["workflow"])
         location = Path(workflow)
-        if (location.is_absolute() or ".." in location.parts or "\\" in workflow
+        # A rooted path ("\\x" on Windows) is not absolute there but still escapes
+        # the root when joined, so reject any anchor rather than only absolute paths.
+        if (location.anchor or ".." in location.parts or "\\" in workflow
                 or location.as_posix() != workflow or not location.parts):
             raise ValueError("invalid workflow path")
         if tracked is not None and workflow not in tracked:
