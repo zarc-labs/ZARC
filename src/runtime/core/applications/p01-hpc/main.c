@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 #include "protocol.h"
@@ -21,7 +22,7 @@ struct zone {
     struct zarc_native_app runtime;
     struct zarc_native_queue queue;
     struct zarc_native_transition_report transitions;
-    uint32_t received, generation;
+    uint32_t received, generation, persisted, acknowledged;
     int value;
     uint8_t role;
 };
@@ -58,11 +59,31 @@ static int diagnostic_record(uint8_t role,uint32_t value,uint32_t tick)
 }
 static const struct zarc_native_transition_limits limits[]={{SOURCE,1000,1000,1000,1000},{SINK,1000,1000,1000,1000}};
 static const struct zarc_native_lifecycle_policy policy={limits,2,ZARC_NATIVE_FAIL_STOP};
+/* The runtime uses non-wrapping 32-bit milliseconds. Use a process-relative
+ * origin and refuse operation before exhaustion, rather than silently wrap.
+ * The legacy callback cannot return an error; its owner checks this latch
+ * before accepting any externally visible result. */
+static bool clock_started,clock_failed;
+static uint64_t clock_origin;
+static uint32_t clock_last;
 static uint32_t clock_ms(void *p)
 {
     (void)p; struct timespec t;
-    if (clock_gettime(CLOCK_MONOTONIC,&t)) return 0;
-    return (uint32_t)((uint64_t)t.tv_sec*1000u+(uint64_t)t.tv_nsec/1000000u);
+    if (clock_failed) return clock_last;
+    if (clock_gettime(CLOCK_MONOTONIC,&t) || t.tv_sec<0 || t.tv_nsec<0 ||
+        t.tv_nsec>=1000000000L || (uint64_t)t.tv_sec>(UINT64_MAX-999u)/1000u) {
+        clock_failed=true;
+        return clock_last;
+    }
+    const uint64_t now=(uint64_t)t.tv_sec*1000u+(uint64_t)t.tv_nsec/1000000u;
+    if (!clock_started) { clock_origin=now; clock_started=true; }
+    if (now<clock_origin || now-clock_origin>UINT32_MAX ||
+        now-clock_origin<clock_last) {
+        clock_failed=true;
+        return clock_last;
+    }
+    clock_last=(uint32_t)(now-clock_origin);
+    return clock_last;
 }
 static int idle(void *p) { (void)p; return 0; }
 static int no_event(void *p,const struct zarc_native_observation *o) { (void)p;(void)o;return -1; }
@@ -140,15 +161,15 @@ static int inspect_journal(const char *path)
     uint8_t response[ZARC_P01_DIAG_RESPONSE_MAX];
     const uint32_t now=clock_ms(NULL);
     size_t n=0;
-    if (zarc_local_diag_open(&session,1,1,now,1000,2,true)!=ZARC_OK ||
+    if (clock_failed || zarc_local_diag_open(&session,1,1,now,1000,2,true)!=ZARC_OK ||
         zarc_local_diag_exchange(&session,&journal,1,1,clock_ms(NULL),true,
             count,sizeof count,response,sizeof response,&n)!=ZARC_OK ||
-        n!=8||response[0]!=0x62) goto done;
+        clock_failed||n!=8||response[0]!=0x62) goto done;
     printf("ZARC-P01-JOURNAL count=%u\n",(unsigned)journal.next);
     if (journal.next) {
         if (zarc_local_diag_exchange(&session,&journal,1,1,clock_ms(NULL),true,
             last,sizeof last,response,sizeof response,&n)!=ZARC_OK ||
-            n!=33||response[0]!=0x62) goto done;
+            clock_failed||n!=33||response[0]!=0x62) goto done;
         printf("ZARC-P01-JOURNAL last=");
         for (size_t i=0;i<n;++i) printf("%02x",(unsigned)response[i]);
         putchar('\n');
@@ -166,9 +187,21 @@ int main(int argc,char **argv)
     if (argc==3&&!strcmp(argv[1],"--inspect-journal")) return inspect_journal(argv[2]);
     /* Optional isolated-lab persistent capture; default network campaign is
      * unchanged. Synchronous storage latency is not a real-time claim. */
+    const char *reason="arguments-or-journal";
+    int fd=-1;
     if (argc!=1 && (argc!=3||strcmp(argv[1],"--journal")||diagnostic_open(argv[2]))) goto fail;
-    int fd=socket(AF_INET,SOCK_DGRAM,0);
-    if (fd<0||configure(fd)||setup(&zones[0],P01_FRONT)||setup(&zones[1],P01_REAR)) goto fail;
+    reason="clock";
+    (void)clock_ms(NULL);
+    if (clock_failed) goto fail;
+    reason="socket";
+    fd=socket(AF_INET,SOCK_DGRAM,0);
+    const struct timeval receive_window={.tv_sec=1};
+    if (fd<0 || setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&receive_window,sizeof receive_window)) goto fail;
+    reason="fixture-interface";
+    if (configure(fd)) goto fail;
+    reason="runtime-start";
+    if (setup(&zones[0],P01_FRONT)||setup(&zones[1],P01_REAR)||clock_failed) goto fail;
+    reason="bind";
     struct sockaddr_in local={.sin_family=AF_INET,.sin_port=htons(P01_PORT)};
     if (inet_pton(AF_INET,"192.0.2.10",&local.sin_addr)!=1||
         bind(fd,(struct sockaddr *)&local,sizeof local)) goto fail;
@@ -176,8 +209,16 @@ int main(int argc,char **argv)
     for (;;) {
         uint8_t packet[P01_GRANT_SIZE+1],v; uint32_t seq;
         struct sockaddr_in peer={0}; socklen_t npeer=sizeof peer;
+        reason="receive";
         ssize_t n=recvfrom(fd,packet,sizeof packet,0,(struct sockaddr *)&peer,&npeer);
-        if (n<0) { if (errno==EINTR) continue; goto fail; }
+        const int receive_errno=errno;
+        (void)clock_ms(NULL);
+        if (clock_failed) { reason="clock"; goto fail; }
+        /* Idle is legal; periodically return to the owner to check clock health. */
+        if (n<0) {
+            if (receive_errno==EINTR||receive_errno==EAGAIN||receive_errno==EWOULDBLOCK) continue;
+            goto fail;
+        }
         uint32_t ip=ntohl(peer.sin_addr.s_addr);
         if (npeer!=sizeof peer||peer.sin_family!=AF_INET||peer.sin_port!=htons(P01_PORT)) continue;
         if (ip==0xc0000209u) {
@@ -186,7 +227,7 @@ int main(int argc,char **argv)
             if (n==P01_GRANT_SIZE&&logical_step&&
                 memcmp(packet,last_grant,P01_GRANT_SIZE)==0) {
                 packet[2]=P01_GRANT_ACK;
-                if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) goto fail;
+                if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) { reason="grant-ack-send"; goto fail; }
                 continue;
             }
             if (!p01_grant_valid(packet,(size_t)n,logical_step,zones[0].received,zones[1].received,
@@ -196,7 +237,7 @@ int main(int argc,char **argv)
             grant_front=p01_u32(packet+8); grant_rear=p01_u32(packet+12);
             memcpy(last_grant,packet,P01_GRANT_SIZE);
             packet[2]=P01_GRANT_ACK;
-            if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) goto fail;
+            if (sendto(fd,packet,P01_GRANT_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_GRANT_SIZE) { reason="grant-ack-send"; goto fail; }
             printf("ZARC-P01-GRANT step=%u logical_ms=%u front=%u rear=%u bits=%u\n",
                 logical_step,logical_step*P01_GRANT_MS,grant_front,grant_rear,packet[3]);
             continue;
@@ -205,15 +246,37 @@ int main(int argc,char **argv)
         struct zone *z=&zones[ip==0xc000020bu?0:1];
         if (!p01_decode(packet,(size_t)n,z->role,&seq,&v)||seq<=z->received) continue;
         int old=z->value;
-        if (publish(z,v)) goto fail;
-        if (old!=v && diagnostic_record(z->role,v,clock_ms(NULL))) goto fail;
+        reason="dispatch";
+        if (publish(z,v)||clock_failed) goto fail;
+        if (old!=v && diagnostic_file.fd>=0) {
+            reason="diagnostic-storage";
+            const uint32_t tick=clock_ms(NULL);
+            if (clock_failed||diagnostic_record(z->role,v,tick)) goto fail;
+            ++z->persisted; /* At most one persisted change per generation. */
+        }
         z->received=seq;
+        reason="ack-send";
         if (sendto(fd,packet,P01_SIZE,0,(struct sockaddr *)&peer,npeer)!=P01_SIZE) goto fail;
+        ++z->acknowledged;
         if (old!=v) printf("ZARC-P01-HPC %s STATE %u seq=%u delivered=%u\n",
             z->role==P01_FRONT?"front":"rear",v,seq,z->runtime.delivered);
     }
 fail:
+    for (size_t i=0;i<2;++i) {
+        struct zone *z=&zones[i];
+        if (z->runtime.running||z->runtime.started) {
+            if (zarc_native_queue_cancel(&z->queue)!=ZARC_OK)
+                fprintf(stderr,"ZARC-P01-HPC CLEANUP-FAIL queue zone=%u\n",(unsigned)i);
+            if (zarc_native_stop_checked(&z->runtime,&policy,&z->transitions)!=ZARC_OK)
+                fprintf(stderr,"ZARC-P01-HPC CLEANUP-FAIL runtime zone=%u\n",(unsigned)i);
+        }
+        printf("ZARC-P01-HPC OUTCOME zone=%u attempted=%u delivered=%u persisted_changes=%u ack_sent=%u\n",
+            (unsigned)i,(unsigned)z->generation,(unsigned)z->runtime.delivered,
+            (unsigned)z->persisted,(unsigned)z->acknowledged);
+    }
+    if (fd>=0 && close(fd))
+        fputs("ZARC-P01-HPC CLEANUP-FAIL socket\n",stderr);
     zarc_diag_file_close(&diagnostic_file);
-    puts("ZARC-P01-HPC FAIL");
+    printf("ZARC-P01-HPC FAIL %s clock_fault=%u\n",reason,(unsigned)clock_failed);
     return 1;
 }
