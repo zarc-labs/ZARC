@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: MIT
 import copy
-import sys
 import unittest
 from pathlib import Path
 
-from engineering.tooling.requirements.check_need_review import reconcile
+from engineering.tooling.requirements.check_need_review import exit_status, reconcile
 
 
 class NeedReviewTests(unittest.TestCase):
@@ -61,6 +60,12 @@ class NeedReviewTests(unittest.TestCase):
                        {"schema_version": 1, "source_blobs": self.pins, "reviews": [dict(self.row, remaining_evidence=" ")]}]:
             with self.assertRaises(ValueError):
                 self.reconcile(self.validation, review)
+
+    def test_complete_review_gate(self):
+        # An unassessed need must not be reported as a closed review.
+        self.assertEqual(exit_status({"unassessed_need_ids": ["N02"]}, True), 1)
+        self.assertEqual(exit_status({"unassessed_need_ids": ["N02"]}, False), 0)
+        self.assertEqual(exit_status({"unassessed_need_ids": []}, True), 0)
 
 
 if __name__ == "__main__":
