@@ -96,3 +96,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# SOME/IP service discovery state: versioned instances, availability windows
+# and independent subscription lifetimes (ZARC-CON-021).
+add_executable(test_someip_service test_someip_service.c
+  "${ZARC_NATIVE_BASE}/src/someip_service.c")
+target_include_directories(test_someip_service PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_someip_service PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_someip_service PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME someip_service COMMAND test_someip_service)
+set_tests_properties(someip_service PROPERTIES TIMEOUT 15)
