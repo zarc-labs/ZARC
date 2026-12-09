@@ -374,10 +374,15 @@ class EvidenceOracleTests(unittest.TestCase):
         # A marker must be counted as a whole line exactly once. List membership
         # would accept the same marker retained twice, and a blob match would
         # accept one quoted inside another message.
-        self.assertIn(
-            "Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS    1", lines)
-        self.assertIn(
-            "Count Values In List    ${uart_lines}    ${marker}    1", lines)
+        # Robot's third argument is a start index, not an expected count.
+        # Require the returned count to be asserted immediately for both lists.
+        for count_line in (
+            "${count}=    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
+            "${count}=    Count Values In List    ${uart_lines}    ${marker}",
+        ):
+            self.assertEqual(lines.count(count_line), 1)
+            index = lines.index(count_line)
+            self.assertEqual(lines[index + 1], "Should Be Equal As Integers    ${count}    1")
         text = "\n".join(lines)
         for marker in ("ZARC-SIL BOOT",
                        "ZARC-SIL CODEC ROUNDTRIP OK",
