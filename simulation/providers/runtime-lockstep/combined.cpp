@@ -7,6 +7,8 @@
 #include "silkit/experimental/participant/ParticipantExtensions.hpp"
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
@@ -173,7 +175,16 @@ int main(int argc,char** argv) {
             } catch (...) { violation=true; }
         },50ms);
         sys->SetWorkflowConfiguration({{"ZarcCombinedBridge","ZarcCombinedPeer"}});
-        auto a=bl->StartLifecycle(); auto b=pl->StartLifecycle(); const auto as=a.get(),bs=b.get();
+        auto a=bl->StartLifecycle(); auto b=pl->StartLifecycle();
+        // One fixture wall-clock deadline for both lifecycle futures.
+        // External campaign supervision remains necessary if SDK teardown stalls.
+        const auto lifecycle_deadline=std::chrono::steady_clock::now()+60s;
+        if (a.wait_until(lifecycle_deadline)!=std::future_status::ready ||
+            b.wait_until(lifecycle_deadline)!=std::future_status::ready) {
+            std::cerr<<"ZARC lifecycle completion timeout\n";
+            return 1;
+        }
+        const auto as=a.get(),bs=b.get();
         const auto h=runtime.health();
         const bool valid=as==ParticipantState::Shutdown && bs==ParticipantState::Shutdown && !violation &&
             completed.load()==grants && peer_count==grants && h.grants==grants && h.time==grants*quantum &&

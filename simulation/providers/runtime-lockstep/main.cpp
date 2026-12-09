@@ -7,6 +7,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <cstdio>
 #include <iostream>
 using namespace std::chrono_literals;
@@ -98,6 +99,14 @@ int main() {
         },50ms);
         sys->SetWorkflowConfiguration({{"ZarcRuntimeBridge","ZarcRuntimePeer"}});
         auto a=bl->StartLifecycle(); auto b=pl->StartLifecycle();
+        // One fixture wall-clock deadline for both lifecycle futures.
+        // External campaign supervision remains necessary if SDK teardown stalls.
+        const auto lifecycle_deadline=std::chrono::steady_clock::now()+60s;
+        if (a.wait_until(lifecycle_deadline)!=std::future_status::ready ||
+            b.wait_until(lifecycle_deadline)!=std::future_status::ready) {
+            std::cerr<<"ZARC lifecycle completion timeout\n";
+            return 1;
+        }
         const auto as=a.get(),bs=b.get();
         std::uint64_t final_clock=0;
         const auto h=runtime.health();

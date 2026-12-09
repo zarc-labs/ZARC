@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
@@ -256,6 +257,14 @@ int main()
         sys->SetWorkflowConfiguration({{"ZarcDataRenode","ZarcDataPeer"}});
         auto a=bl->StartLifecycle();
         auto b=pl->StartLifecycle();
+        // One fixture wall-clock deadline for both lifecycle futures.
+        // External campaign supervision remains necessary if SDK teardown stalls.
+        const auto lifecycle_deadline=std::chrono::steady_clock::now()+60s;
+        if (a.wait_until(lifecycle_deadline)!=std::future_status::ready ||
+            b.wait_until(lifecycle_deadline)!=std::future_status::ready) {
+            std::cerr<<"ZARC lifecycle completion timeout\n";
+            return 1;
+        }
         auto as=a.get(), bs=b.get();
         if (as != ParticipantState::Shutdown || bs != ParticipantState::Shutdown ||
             invalid || native.invalid || grants.size()!=count || peer_grants.size()!=count ||

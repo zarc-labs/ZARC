@@ -101,6 +101,7 @@ static int test_independent_supervision(void)
 static struct zarc_zephyr_buffer_executor buffer_executor;
 static struct k_work buffer_blocker;
 static struct k_work_sync buffer_blocker_sync;
+static bool buffer_blocker_submitted;
 K_SEM_DEFINE(buffer_blocker_started,0,1);
 K_SEM_DEFINE(buffer_blocker_release,0,1);
 static bool buffer_callback_ok;
@@ -135,12 +136,14 @@ static int native_buffer_test(void)
     CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
     k_work_init(&buffer_blocker,block_buffer_queue);
     CHECK(k_work_submit(&buffer_blocker)>=0);
+    buffer_blocker_submitted=true;
     CHECK(k_sem_take(&buffer_blocker_started,K_SECONDS(1))==0);
     CHECK(zarc_zephyr_buffer_submit(&buffer_executor,tickets[0],buffer_callback,&buffer_executor)==ZARC_OK);
     CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&extra,&bytes)==ZARC_FULL);
     enum zarc_result result=zarc_zephyr_buffer_finish(&buffer_executor,tickets[0],true,&completion);
     k_sem_give(&buffer_blocker_release);
     (void)k_work_flush(&buffer_blocker,&buffer_blocker_sync);
+    buffer_blocker_submitted=false;
     CHECK(result==ZARC_OK && completion.outcome==ZARC_WORK_CANCELLED &&
         completion.cancellation_requested && buffer_callbacks==0);
     CHECK(zarc_zephyr_buffer_acquire(&buffer_executor,&reused,&bytes)==ZARC_OK &&
@@ -158,6 +161,7 @@ static int native_buffer_test(void)
 }
 K_THREAD_STACK_DEFINE(host_stack,2048);
 static struct k_thread host_thread;
+static bool host_thread_created;
 K_SEM_DEFINE(host_waiting,0,1);
 K_SEM_DEFINE(host_available,0,1);
 static struct zarc_native_observation host_received[4];
@@ -184,6 +188,7 @@ static int local_during_host_outage(struct zarc_native_observation observation)
     host_export_enabled=true;
     k_thread_create(&host_thread,host_stack,K_THREAD_STACK_SIZEOF(host_stack),
         host_transport_worker,NULL,NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    host_thread_created=true;
     const uint32_t baseline=runtime.delivered;
     const uint32_t prior_misses=runtime.timing.misses;
     uint32_t max_elapsed=0;
@@ -225,6 +230,7 @@ static int local_during_host_outage(struct zarc_native_observation observation)
     /* Only after all local work has completed does the host become available. */
     k_sem_give(&host_available);
     CHECK(k_thread_join(&host_thread,K_SECONDS(2))==0);
+    host_thread_created=false;
     CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));
     for (uint32_t i=0;i<4;++i)
         CHECK(host_received[i].generation==9+i && host_received[i].epoch==runtime.epoch);
@@ -240,6 +246,7 @@ K_MSGQ_DEFINE(replica_events,sizeof(struct replica_sample),2,_Alignof(struct rep
 K_THREAD_STACK_DEFINE(replica_stack_a,1024);
 K_THREAD_STACK_DEFINE(replica_stack_b,1024);
 static struct k_thread replica_thread_a,replica_thread_b;
+static bool replica_a_created,replica_b_created;
 static atomic_t replica_submit_failed;
 static void replica_worker(void *arg,void *unused1,void *unused2)
 {
@@ -265,15 +272,19 @@ static int native_replica_and_path(void)
     CHECK(zarc_replica_begin(&pair,1,started,started+2000u)==ZARC_OK);
     k_thread_create(&replica_thread_a,replica_stack_a,K_THREAD_STACK_SIZEOF(replica_stack_a),
         replica_worker,&ids[0],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    replica_a_created=true;
     k_thread_create(&replica_thread_b,replica_stack_b,K_THREAD_STACK_SIZEOF(replica_stack_b),
         replica_worker,&ids[1],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+    replica_b_created=true;
     for (unsigned i=0;i<2;++i) {
         struct replica_sample sample;
         CHECK(k_msgq_get(&replica_events,&sample,K_SECONDS(1))==0);
         CHECK(zarc_replica_submit(&pair,sample.slot,1,1,sample.value,k_uptime_get_32())==ZARC_OK);
     }
     CHECK(k_thread_join(&replica_thread_a,K_SECONDS(1))==0);
+    replica_a_created=false;
     CHECK(k_thread_join(&replica_thread_b,K_SECONDS(1))==0);
+    replica_b_created=false;
     CHECK(!atomic_get(&replica_submit_failed));
     const uint32_t now=k_uptime_get_32();
     CHECK(zarc_replica_finish(&pair,now,&result)==ZARC_OK && result==10752u);
@@ -291,9 +302,48 @@ static int native_replica_and_path(void)
     printk("ZARC-NATIVE-APP replica and path observation PASS\n");
     return 0;
 }
+/* All resources belong to this isolated fixture. Retain static storage if a
+ * cleanup operation refuses; never claim an unsuccessful stop as complete. */
+static void fixture_cleanup(const struct zarc_native_lifecycle_policy *policy)
+{
+    k_timer_stop(&release_timer);
+    k_timer_stop(&supervision_timer);
+    host_export_enabled=false;
+    k_sem_give(&host_available);
+    k_sem_give(&buffer_blocker_release);
+    if (host_thread_created && k_thread_join(&host_thread,K_SECONDS(6)))
+        printk("ZARC-NATIVE-APP CLEANUP-FAIL host\n");
+    if (replica_a_created && k_thread_join(&replica_thread_a,K_SECONDS(1)))
+        printk("ZARC-NATIVE-APP CLEANUP-FAIL replica-a\n");
+    if (replica_b_created && k_thread_join(&replica_thread_b,K_SECONDS(1)))
+        printk("ZARC-NATIVE-APP CLEANUP-FAIL replica-b\n");
+    if (buffer_blocker_submitted) {
+        (void)k_work_flush(&buffer_blocker,&buffer_blocker_sync);
+        buffer_blocker_submitted=false;
+    }
+    if (buffer_executor.queue) {
+        for (uint8_t i=0;i<ZARC_WORK_BUFFER_COUNT;++i) {
+            const struct zarc_work_buffer_slot *slot=&buffer_executor.pool.slots[i];
+            if (slot->state==ZARC_BUFFER_FREE) continue;
+            const struct zarc_buffer_ticket ticket={slot->generation,i};
+            struct zarc_buffer_completion completion;
+            const enum zarc_result result=slot->state==ZARC_BUFFER_RESERVED ?
+                zarc_zephyr_buffer_release_reserved(&buffer_executor,ticket) :
+                zarc_zephyr_buffer_finish(&buffer_executor,ticket,true,&completion);
+            if (result!=ZARC_OK)
+                printk("ZARC-NATIVE-APP CLEANUP-FAIL buffer %u\n",(unsigned)i);
+        }
+    }
+    if (runtime.running || runtime.started) {
+        if (zarc_native_queue_cancel(&dispatch_queue)!=ZARC_OK)
+            printk("ZARC-NATIVE-APP CLEANUP-FAIL dispatch\n");
+        if (zarc_native_stop_checked(&runtime,policy,&transitions)!=ZARC_OK)
+            printk("ZARC-NATIVE-APP CLEANUP-FAIL runtime\n");
+    }
+}
+#undef CHECK
+#define CHECK(x) do { if (!(x)) { printk("ZARC-NATIVE-APP FAIL %u\n",(unsigned)__LINE__); goto fail; } } while (0)
 int main(void) {
-    CHECK(native_replica_and_path()==0);
-    CHECK(test_independent_supervision()==0);
     const struct zarc_native_descriptor source={ZARC_GENERATED_SOURCE_DESCRIPTOR,
         .context=&source_id,.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
     const struct zarc_native_descriptor sink={ZARC_GENERATED_SINK_DESCRIPTOR,
@@ -307,6 +357,8 @@ int main(void) {
         {.descriptor=sink,ZARC_GENERATED_SINK_SELECTION},
         {.descriptor=source,ZARC_GENERATED_SOURCE_SELECTION}};
     struct zarc_native_allocation totals={0};
+    CHECK(native_replica_and_path()==0);
+    CHECK(test_independent_supervision()==0);
     /* This fixture's test oracle is tied to these two logical identities. */
     CHECK(source.id==source_id && sink.id==sink_id && source.resources==1 && sink.resources==2);
     CHECK(ZARC_GENERATED_COUNT==2 && ZARC_GENERATED_ALLOWED==3 && ZARC_GENERATED_ROUTE_COUNT==1);
@@ -392,4 +444,7 @@ int main(void) {
     if (k_thread_stack_space_get(k_current_get(),&unused)==0) printk("ZARC-NATIVE-APP stack_unused=%u\n",(unsigned)unused);
     CHECK(native_buffer_test()==0);
     printk("ZARC-NATIVE-APP PASS\n"); return 0;
+fail:
+    fixture_cleanup(&policy);
+    return 1;
 }
