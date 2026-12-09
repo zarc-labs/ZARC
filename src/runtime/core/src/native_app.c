@@ -567,13 +567,15 @@ static enum zarc_result dispatch(struct zarc_native_app *r,uint32_t source,uint3
     r->busy=true; r->active=destination; *generation=o.generation;
     int callback=r->app[d].event(r->app[d].context,&o);
     r->active=0;
-    uint32_t end=r->clock_ms(r->platform); uint32_t misses=r->timing.misses;
+    uint32_t end=r->clock_ms(r->platform);
     if (sample) *sample=(struct zarc_native_callback_sample){now,end,true,end<now};
-    if (end<now || zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) {
+    if (end<now || r->service_timing[d].samples==UINT32_MAX ||
+        zarc_measure(&r->timing,o.tick,end,r->app[d].deadline_ms)!=ZARC_OK ||
+        zarc_measure(&r->service_timing[d],o.tick,end,r->app[d].deadline_ms)!=ZARC_OK) {
         record_runtime(r,ZARC_RECORD_FAULT,end,destination,4u,ZARC_INVALID);
         return fail(r,c);
     }
-    if (callback || r->timing.misses!=misses) {
+    if (callback || end-o.tick>r->app[d].deadline_ms) {
         record_runtime(r,ZARC_RECORD_FAULT,end,destination,4u,callback?ZARC_UNAVAILABLE:ZARC_EXPIRED);
         return contain(r,(uint8_t)d,c);
     }
