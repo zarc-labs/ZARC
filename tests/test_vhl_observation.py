@@ -160,6 +160,34 @@ class ObservationTests(unittest.TestCase):
                 self.assertEqual(result["steps_bound"], 0, path.name)
                 self.assertNotEqual(result["declared_status"], "PASS", path.name)
 
+    # The embedded plant captures hold the Zephyr application lines and the HPC logs hold the
+    # Linux application lines. ZARC-P01-LIFE is matched by Renode UART testers inside
+    # simulation/renode/p01-network.robot but is never written to a retained capture, so binding
+    # it as a marker can only ever report a contradiction of behaviour the native run did observe.
+    MARKER_CARRIERS = {
+        "ZARC-P01-NET": ("p01-plant-evidence/",),
+        "ZARC-P01-PLANT": ("p01-plant-evidence/",),
+        "ZARC-P01-DIAG": ("p01-plant-evidence/",),
+        "ZARC-P01-METRIC": ("p01-plant-evidence/",),
+        "ZARC-P01-HPC": ("p01-hpc-evidence/",),
+        "ZARC-P01-GRANT": ("p01-hpc-evidence/",),
+        "ZARC-P01-JOURNAL": ("p01-hpc-evidence/",),
+        "ZARC-P01-LIFE": (),
+    }
+
+    def test_shipped_marker_bindings_name_a_carrier(self):
+        scenarios = ROOT / "simulation/virtual-lab/scenarios"
+        for path in sorted(scenarios.glob("p01-*.json")):
+            for step in json.loads(path.read_text(encoding="utf-8")).get("steps", []):
+                binding = step.get("observation")
+                if not binding or binding["kind"] != "uart_marker":
+                    continue
+                marker = binding["pattern"].split()[0]
+                self.assertIn(marker, self.MARKER_CARRIERS, f"{path.name}: {marker}")
+                self.assertTrue(any(binding["artifact"].startswith(carrier)
+                                    for carrier in self.MARKER_CARRIERS[marker]),
+                                f"{path.name}: {marker} is not retained under {binding['artifact']}")
+
     def test_untraced_evidence_tree_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             evidence = Path(directory)
