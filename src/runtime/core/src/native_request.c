@@ -17,11 +17,13 @@ static uint32_t sample_clock(struct zarc_native_app *r)
     const uint32_t now=r->clock_ms(r->platform);
     r->busy=false; return now;
 }
-void zarc_native_request_close(struct zarc_native_request_link *l)
+enum zarc_result zarc_native_request_close(struct zarc_native_request_link *l)
 {
-    if (!l || (l->runtime && l->runtime->busy)) return;
+    if (!l) return ZARC_INVALID;
+    if (l->runtime && l->runtime->busy) return ZARC_CONFLICT;
     const uint32_t last=l->last_session;
     memset(l,0,sizeof *l); l->last_session=last;
+    return ZARC_OK;
 }
 enum zarc_result zarc_native_request_open(struct zarc_native_request_link *l,struct zarc_native_app *r,uint32_t session,uint32_t principal,uint32_t source,uint32_t destination,uint8_t resource,void *context,enum zarc_result (*handler)(void *,const struct zarc_request *))
 {

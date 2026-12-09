@@ -10,6 +10,9 @@
  * A nonwaiting mutex serializes native operations and snapshots without
  * holding an application spinlock across kernel scheduling operations.
  * Contention invalidates the campaign rather than hiding a lost sample.
+ * Submit/take return the native queue outcome even if subsequent evidence
+ * reconciliation fails. Never retry a successful native operation solely
+ * because the independently read occupancy evidence is invalid.
  * Storage and mutex overhead require explicit target allocation. */
 struct zarc_measured_ingress {
     const struct zarc_zephyr_ingress *ingress;

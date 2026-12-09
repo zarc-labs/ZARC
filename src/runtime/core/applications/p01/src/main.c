@@ -142,7 +142,8 @@ int main(void)
 fault:
     /* Best effort benign output deassertion; not a qualified safe state. */
     if (runtime.running || runtime.started) {
-        zarc_native_queue_cancel(&queue);
+        if (zarc_native_queue_cancel(&queue)!=ZARC_OK)
+            printk("ZARC-P01 CLEANUP FAIL queue\n");
         if (zarc_native_stop_checked(&runtime, &policy, &transitions) != ZARC_OK)
             printk("ZARC-P01 CLEANUP FAIL runtime\n");
     }

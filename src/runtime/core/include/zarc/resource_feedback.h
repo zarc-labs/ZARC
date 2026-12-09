@@ -101,7 +101,9 @@ static inline int zarc_verified_write(void *context,uint32_t value)
 
 /* Build a provider with the same logical semantics and identity. Storage
  * must remain valid while the bank is configured. The wrapper must not be
- * nested; zero initialize once and replace only after verified release. */
+ * nested; zero initialize once. A replacement or restarted generation
+ * provider requires fresh wrapper storage after verified release and removal
+ * of all bank references; never reset generation history in a live wrapper. */
 static inline enum zarc_result zarc_verified_provider_init(
     struct zarc_verified_resource *r,const struct zarc_resource_provider *p,
     int (*sample)(void *,struct zarc_resource_measurement *),

@@ -375,7 +375,7 @@ int main(void) {
     CHECK(local_during_host_outage(observation)==0);
     CHECK(zarc_native_pause_checked(&runtime,1,&policy,&transitions)==ZARC_CONFLICT && zarc_native_pause_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
     CHECK(zarc_native_resume_checked(&runtime,2,&policy,&transitions)==ZARC_OK);
-    zarc_native_queue_cancel(&dispatch_queue);
+    CHECK(zarc_native_queue_cancel(&dispatch_queue)==ZARC_OK);
     CHECK(zarc_native_stop_checked(&runtime,&policy,&transitions)==ZARC_OK && stops==21 && runtime.epoch==2);
     CHECK(transitions.count==2 && !transitions.omitted && transitions.records[0].service==2 && transitions.records[1].service==1);
     printk("ZARC-NATIVE-APP transition_report_bytes=%u\n",(unsigned)sizeof transitions);

@@ -158,7 +158,7 @@ static void test_reserved_fanout(void) {
     ZARC_TEST_CHECK(zarc_native_queue_advance_and_observe(&f.q,1,2,0,&out)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(zarc_native_queue_advance_and_observe(&f.q,1,3,0,&out)==ZARC_OK);
     ZARC_TEST_CHECK(send(&f,1,2,8,10,18,true)==ZARC_OK);
-    zarc_native_queue_cancel(&f.q);
+    ZARC_TEST_CHECK(zarc_native_queue_cancel(&f.q)==ZARC_OK);
     ZARC_TEST_CHECK(send(&f,1,3,5,10,35,false)==ZARC_UNKNOWN);
     ZARC_TEST_CHECK(send(&f,1,3,6,10,36,true)==ZARC_OK);
     f.clock=21;
@@ -249,7 +249,7 @@ static void test_quiescent_admission(void) {
     ZARC_TEST_CHECK(zarc_native_resume(&f.app,3)==ZARC_OK);
     ZARC_TEST_CHECK(send(&f,1,2,1,10,11,true)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&outcome)==ZARC_OK);
-    zarc_native_request_close(&link);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
 }
 static bool approve_arbitration(void *context,const struct zarc_arbitration_policy *p)
@@ -358,7 +358,7 @@ int zarc_native_queue_test(void) {
     ZARC_TEST_CHECK(zarc_native_access(&f.app,2,1,0)==ZARC_DENIED);
     ZARC_TEST_CHECK(send(&f,4,5,2,21,42,false)==ZARC_OK && zarc_native_run_next(&f.q)==ZARC_OK);
     ZARC_TEST_CHECK(f.events[f.n-1]==42);
-    ZARC_TEST_CHECK(send(&f,4,5,3,21,43,false)==ZARC_OK); zarc_native_queue_cancel(&f.q);
+    ZARC_TEST_CHECK(send(&f,4,5,3,21,43,false)==ZARC_OK); ZARC_TEST_CHECK(zarc_native_queue_cancel(&f.q)==ZARC_OK);
     ZARC_TEST_CHECK(!f.q.count && f.q.cancelled==1 && send(&f,4,5,4,21,44,false)==ZARC_UNKNOWN);
     ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK && f.app.epoch==2); f.bad=0;
     ZARC_TEST_CHECK(zarc_native_start(&f.app)==ZARC_OK && send(&f,1,2,1,21,11,false)==ZARC_OK);
@@ -406,10 +406,10 @@ int zarc_native_queue_test(void) {
     ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK && zarc_native_start(&f.app)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_outcome_read(&link,11,true,7,2,&result)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(zarc_native_request_invoke(&link,11,true,wire,sizeof wire,&result)==ZARC_UNAVAILABLE);
-    zarc_native_request_close(&link);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.app,7,11,1,2,0,&a[1],request_handler)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_native_request_open(&link,&f.app,8,11,1,2,0,&a[1],request_handler)==ZARC_OK);
-    zarc_native_request_close(&link); ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_request_close(&link)==ZARC_OK); ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
     printf("native queue: bounded ordering, saturation/retry, gap/snapshot, expiry, scoped failure, cancellation, epoch recovery, teardown retry PASS; storage=%zu\n",sizeof f.q);
     return 0;
 }
