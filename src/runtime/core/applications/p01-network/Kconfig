@@ -25,5 +25,7 @@ config ZARC_P01_DIAG_FLASH
     help
       Requires an explicitly allocated zarc_diag_partition fixed partition
       on an admitted synchronous flash provider with erased value 0xff.
-      No automatic erase or rollover. Bench candidate, not qualified
-      persistence or timing; storage failure stops the selected application.
+      No automatic erase or rollover. A durable boot marker precedes runtime
+      start. A bounded nonblocking handoff feeds a single flash consumer.
+      Bench candidate, not qualified persistence or timing; storage failure
+      or queue exhaustion stops the selected application.

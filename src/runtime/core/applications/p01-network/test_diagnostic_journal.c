@@ -62,5 +62,25 @@ int main(void)
     assert(zarc_diag_append(&j,&record)==ZARC_DIAG_INVALID);
     memcpy(s.slots[2],s.slots[0],ZARC_DIAG_SLOT_SIZE);
     assert(zarc_diag_open(&j,&b)==ZARC_DIAG_CORRUPT);
+
+    erase_fixture(&s);
+    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    uint32_t epoch=0;
+    uint64_t sequence=0;
+    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
+    assert(epoch==1 && sequence==1);
+    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
+    assert(epoch==2 && sequence==2);
+    assert(zarc_diag_read(&j,1,&out)==ZARC_DIAG_OK);
+    assert(out.service==ZARC_DIAG_BOOT_SERVICE && out.code==ZARC_DIAG_BOOT_CODE);
+    s.fail_sync=true;
+    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_IO);
+    assert(epoch==2 && sequence==2 && !j.ready);
+    s.fail_sync=false;
+    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==3);
+    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_FULL);
+    assert(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
+    assert(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
     return 0;
 }

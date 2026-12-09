@@ -14,6 +14,7 @@
 #include "zarc/native_queue.h"
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
 #include "zarc/zephyr_diagnostic_flash.h"
+#include <zephyr/sys/atomic.h>
 #endif
 #if P01_ROLE <= 2
 #include <zephyr/net/socket.h>
@@ -59,21 +60,67 @@ static struct zarc_records records;
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
 static struct zarc_diag_flash diagnostic_flash;
 static struct zarc_diag_journal diagnostic_journal;
-static uint32_t diagnostic_epoch=1;
+static uint32_t diagnostic_epoch;
+static uint64_t diagnostic_sequence;
+static atomic_t diagnostic_failed,diagnostic_stopping;
+static bool diagnostic_started;
+K_MSGQ_DEFINE(diagnostic_pending,sizeof(struct zarc_record),16,4);
+K_THREAD_STACK_DEFINE(diagnostic_stack,2048);
+static struct k_thread diagnostic_thread;
+static void diagnostic_consumer(void *a,void *b,void *c)
+{
+    (void)a; (void)b; (void)c;
+    for (;;) {
+        struct zarc_record record;
+        if (k_msgq_get(&diagnostic_pending,&record,K_MSEC(20))) {
+            if (atomic_get(&diagnostic_stopping)) break;
+            continue;
+        }
+        if (diagnostic_sequence==UINT64_MAX) {
+            atomic_set(&diagnostic_failed,1);
+            break;
+        }
+        record.epoch=diagnostic_epoch;
+        record.sequence=diagnostic_sequence+1u;
+        if (zarc_diag_append(&diagnostic_journal,&record)!=ZARC_DIAG_OK) {
+            atomic_set(&diagnostic_failed,1);
+            break;
+        }
+        ++diagnostic_sequence;
+    }
+}
 static int diagnostic_open(void)
 {
     struct zarc_diag_backend backend;
-    /* A board-specific overlay must allocate this dedicated fixed partition.
-     * An absent label is a build error, not a guessed flash address. */
+    /* Explicit dedicated partition, never an inferred address. */
     if (!zarc_diag_flash_open(&diagnostic_flash,FIXED_PARTITION_ID(zarc_diag_partition),&backend)||
-        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK) return -1;
-    if (diagnostic_journal.next) {
-        struct zarc_record last;
-        if (zarc_diag_read(&diagnostic_journal,diagnostic_journal.next-1,&last)!=ZARC_DIAG_OK||
-            last.epoch==UINT32_MAX) return -1;
-        diagnostic_epoch=last.epoch+1;
+        zarc_diag_open(&diagnostic_journal,&backend)!=ZARC_DIAG_OK||
+        zarc_diag_begin_epoch(&diagnostic_journal,&diagnostic_epoch,&diagnostic_sequence)!=ZARC_DIAG_OK)
+        return -1;
+    k_thread_create(&diagnostic_thread,diagnostic_stack,K_THREAD_STACK_SIZEOF(diagnostic_stack),
+        diagnostic_consumer,NULL,NULL,NULL,K_LOWEST_APPLICATION_THREAD_PRIO,0,K_NO_WAIT);
+    diagnostic_started=true;
+    return 0;
+}
+static int diagnostic_submit(const struct zarc_record *record)
+{
+    if (!diagnostic_started || atomic_get(&diagnostic_failed) ||
+        k_msgq_put(&diagnostic_pending,record,K_NO_WAIT)) {
+        atomic_set(&diagnostic_failed,1);
+        return -1;
     }
     return 0;
+}
+static int diagnostic_close(void)
+{
+    if (diagnostic_started) {
+        atomic_set(&diagnostic_stopping,1);
+        /* Never release flash ownership while a driver call is in progress. */
+        if (k_thread_join(&diagnostic_thread,K_SECONDS(2))) return -1;
+        diagnostic_started=false;
+    }
+    zarc_diag_flash_close(&diagnostic_flash);
+    return atomic_get(&diagnostic_failed)?-1:0;
 }
 #endif
 static const struct zarc_record_policy record_policy[]={
@@ -168,14 +215,14 @@ static int diagnostic(enum zarc_record_class kind,uint32_t code,uint32_t value)
 }
 static int drain_records(void)
 {
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+    if (atomic_get(&diagnostic_failed)) return -1;
+#endif
     struct zarc_record r;
     for (unsigned i=0;i<32 && zarc_records_take(&records,&r)==ZARC_OK;++i) {
         if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG) {
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
-            struct zarc_record retained=r;
-            retained.epoch=diagnostic_epoch;
-            retained.sequence=(uint64_t)diagnostic_journal.next+1;
-            if (zarc_diag_append(&diagnostic_journal,&retained)!=ZARC_DIAG_OK) {
+            if (diagnostic_submit(&r)) {
                 printk("ZARC-P01-DIAG %s STORAGE-FAIL\n",names[P01_ROLE]);
                 return -1;
             }
@@ -397,6 +444,10 @@ int main(void)
     /* Allow the selected receiving node to start before the first CAN send. */
     k_msleep(1000);
     for (;;) {
+#if defined(CONFIG_ZARC_P01_DIAG_FLASH)
+        reason="diagnostic-storage";
+        if (atomic_get(&diagnostic_failed)) goto fail;
+#endif
         int value=gpio_pin_get_dt(&button);
         reason="input";
         if (value<0||value>1) goto fail;
@@ -428,7 +479,7 @@ fail:
 #endif
     (void)drain_records();
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
-    zarc_diag_flash_close(&diagnostic_flash);
+    if (diagnostic_close()) printk("ZARC-P01-DIAG %s STORAGE-CLOSE-FAIL\n",names[P01_ROLE]);
 #endif
     printk("ZARC-P01-NET %s FAIL %s\n",names[P01_ROLE],reason);
     return 1;

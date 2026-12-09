@@ -86,9 +86,11 @@ static inline enum zarc_journal_status zarc_diag_decode(const uint8_t *p, struct
 static inline enum zarc_journal_status zarc_diag_open(struct zarc_diag_journal *j,
     const struct zarc_diag_backend *backend)
 {
-    if (!j || !backend || !backend->read || !backend->write || !backend->sync ||
+    if (!j) return ZARC_DIAG_INVALID;
+    j->ready=false;
+    if (!backend || !backend->read || !backend->write || !backend->sync ||
         !backend->slots || backend->slots>ZARC_DIAG_MAX_SLOTS) return ZARC_DIAG_INVALID;
-    j->ready=false; j->backend=*backend; j->next=backend->slots;
+    j->backend=*backend; j->next=backend->slots;
     bool found_empty=false;
     for (uint32_t i=0;i<backend->slots;i++) {
         uint8_t data[ZARC_DIAG_SLOT_SIZE]; struct zarc_record record;
@@ -130,5 +132,36 @@ static inline enum zarc_journal_status zarc_diag_read(const struct zarc_diag_jou
     if (!j->backend.read(j->backend.context,index,data)) return ZARC_DIAG_IO;
     enum zarc_journal_status status=zarc_diag_decode(data,record);
     return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
+}
+
+/* Reserved journal-local identity; not a runtime service or a wire event.
+ * Persist a boot boundary before accepting traffic, including empty boots.
+ * This is local media continuity, not an authenticated anti-rollback epoch. */
+#define ZARC_DIAG_BOOT_SERVICE UINT32_MAX
+#define ZARC_DIAG_BOOT_CODE UINT32_C(0x424f4f54)
+static inline enum zarc_journal_status zarc_diag_begin_epoch(
+    struct zarc_diag_journal *j,uint32_t *epoch,uint64_t *sequence)
+{
+    if (!j || !j->ready || !epoch || !sequence) return ZARC_DIAG_INVALID;
+    uint32_t previous_epoch=0;
+    uint64_t previous_sequence=0;
+    if (j->next) {
+        struct zarc_record last;
+        enum zarc_journal_status status=zarc_diag_read(j,j->next-1,&last);
+        if (status!=ZARC_DIAG_OK) return status;
+        previous_epoch=last.epoch;
+        previous_sequence=last.sequence;
+    }
+    if (previous_epoch==UINT32_MAX || previous_sequence==UINT64_MAX)
+        return ZARC_DIAG_FULL;
+    const struct zarc_record boot={.epoch=previous_epoch+1u,.tick=0,
+        .service=ZARC_DIAG_BOOT_SERVICE,.code=ZARC_DIAG_BOOT_CODE,.value=0,
+        .sequence=previous_sequence+1u,.kind=ZARC_RECORD_LOG};
+    enum zarc_journal_status status=zarc_diag_append(j,&boot);
+    if (status==ZARC_DIAG_OK) {
+        *epoch=boot.epoch;
+        *sequence=boot.sequence;
+    }
+    return status;
 }
 #endif

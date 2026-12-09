@@ -20,6 +20,7 @@ int main(void)
         .sequence=1,.kind=ZARC_RECORD_LOG}, out;
     assert(zarc_diag_file_open(&file,path,&backend));
     assert(!zarc_diag_file_open(&other,path,&ignored));
+    assert(!zarc_diag_file_open(&file,path,&ignored));
     assert(zarc_diag_open(&journal,&backend)==ZARC_DIAG_OK);
     assert(zarc_diag_append(&journal,&record)==ZARC_DIAG_OK);
     zarc_diag_file_close(&file);
