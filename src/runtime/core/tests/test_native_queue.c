@@ -5,9 +5,16 @@
 #include "test_check.h"
 #include <string.h>
 #include <stdio.h>
-struct fixture { struct zarc_native_app app; struct zarc_native_queue q; struct zarc_native_transition_report report; uint32_t clock; unsigned log[64],used,events[32],n; unsigned bad,stop_bad,slow_start; };
+struct fixture { struct zarc_native_app app; struct zarc_native_queue q; struct zarc_native_transition_report report; uint32_t clock; unsigned log[64],used,events[32],n; unsigned bad,stop_bad,slow_start; bool check_clock_context; unsigned clock_checks; };
 struct actor { struct fixture *f; unsigned id; };
-static uint32_t clock_ms(void *p) { return ((struct fixture*)p)->clock; }
+static uint32_t clock_ms(void *p) {
+    struct fixture *f=p;
+    if (f->check_clock_context) {
+        ZARC_TEST_CHECK(f->app.busy && f->app.active==0);
+        ++f->clock_checks;
+    }
+    return f->clock;
+}
 static int broker(void *p,uint8_t r,uint32_t value) { struct fixture *f=p; f->events[f->n++]=value; return r>4; }
 static int start(void *p) { struct actor *a=p; a->f->log[a->f->used++]=a->id; if (a->f->slow_start==a->id) a->f->clock+=11; return 0; }
 static int stop(void *p) { struct actor *a=p; a->f->log[a->f->used++]=10+a->id; return a->f->stop_bad==a->id; }
@@ -300,7 +307,21 @@ static void test_approved_arbitration(void)
     ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_request_invoke(&one,11,true,wire,sizeof wire,&outcome)==ZARC_UNAVAILABLE);
 }
+static void test_platform_clock_context(void) {
+    struct fixture f; struct actor a[5];
+    for (unsigned reserved=0; reserved<2; ++reserved) {
+        setup_mode(&f,a,reserved!=0);
+        f.check_clock_context=true;
+        if (reserved) ZARC_TEST_CHECK(send(&f,1,2,1,10,11,true)==ZARC_OK);
+        ZARC_TEST_CHECK(send(&f,1,2,reserved?2:1,10,12,false)==ZARC_OK);
+        ZARC_TEST_CHECK(zarc_native_run_next(&f.q)==ZARC_OK);
+        ZARC_TEST_CHECK(f.clock_checks>=3 && !f.app.busy && !f.app.active);
+        f.check_clock_context=false;
+        ZARC_TEST_CHECK(zarc_native_stop(&f.app)==ZARC_OK);
+    }
+}
 int zarc_native_queue_test(void) {
+    test_platform_clock_context();
     test_approved_arbitration();
     test_quiescent_admission();
     test_core_capacity_under_bulk();

@@ -109,18 +109,21 @@ enum zarc_result zarc_invoke(struct zarc_invocation *v,const struct zarc_request
 {
     if (!v || !out) return ZARC_INVALID;
     if (v->busy) return ZARC_CONFLICT;
-    enum zarc_result result=fields(r);
+    if (!r) return ZARC_INVALID;
+    /* Keep one stable value across validation, policy and platform callbacks. */
+    const struct zarc_request request=*r;
+    enum zarc_result result=fields(&request);
     if (result!=ZARC_OK) return result;
-    if (!v->link.available || r->session!=v->link.session) return ZARC_UNAVAILABLE;
-    if (r->principal!=v->principal) return ZARC_DENIED;
+    if (!v->link.available || request.session!=v->link.session) return ZARC_UNAVAILABLE;
+    if (request.principal!=v->principal) return ZARC_DENIED;
     v->busy=true;
-    bool allowed=v->authorize(v->context,v->principal,r), repeat=false;
+    bool allowed=v->authorize(v->context,v->principal,&request), repeat=false;
     uint32_t now=v->clock_ms(v->context);
     if (now<v->last_clock) {
         v->busy=false; zarc_invocation_close(v); return ZARC_UNAVAILABLE;
     }
     v->last_clock=now;
-    result=zarc_admit(&v->link,r,v->principal,allowed,now,&repeat);
+    result=zarc_admit(&v->link,&request,v->principal,allowed,now,&repeat);
     if (result!=ZARC_OK) { v->busy=false; return result; }
     if (repeat) { *out=v->retained; out->repeat=true; v->busy=false; return ZARC_OK; }
     /* Invoke the admitted copy, not mutable caller storage. */
