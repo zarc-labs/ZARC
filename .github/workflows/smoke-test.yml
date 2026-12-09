@@ -2,6 +2,8 @@
 name: ZARC Smoke Test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   pull_request:
     paths:
@@ -20,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zarc-smoke-test
+  group: zarc-smoke-test-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

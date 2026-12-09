@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 name: Verify VHL target boot probes
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'simulation/virtual-lab/target-boot/**'
