@@ -85,3 +85,13 @@ withholds input after a valid nonzero sample and requires each target to
 emit a local kernel-clock timeout before testing fresh-zero recovery. The
 five-second timeout is a selected bench liveness assumption, not an approved
 vehicle deadline.
+
+## Read-only vehicle observation Studio
+
+    python simulation/virtual-lab/visualization/vehicle_studio.py --trace /tmp/zarc-vehicle-session/vehicle.jsonl
+
+Open http://127.0.0.1:8767 to view native role status, local guest timing and
+stack observations, model battery/load state and the reference network
+observations. The viewer distinguishes native and model provenance; no
+actuation or remote command interface is provided. Use --snapshot PATH for
+an offline JSON export. Missing/incomplete captures are not success evidence.
