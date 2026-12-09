@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import csv
+import html
 import json
 from pathlib import Path
 import re
@@ -176,6 +177,7 @@ class Site:
     components: list[dict]
     interfaces: list[dict]
     allocations: list[dict]
+    mappings: list[dict]
     views: list[View]
     adrs: list[Adr]
     risks: list[Risk]
@@ -198,6 +200,7 @@ class Site:
     disposition_counts: Counter = field(init=False)
     merge_commit: str = ""
     merge_pr: str = ""
+    source_state: str = "CLEAN"
 
     def __post_init__(self) -> None:
         self.requirement_by_id = {row["ID"]: row for row in self.requirements}
@@ -238,6 +241,7 @@ class Site:
             "zarc-independent-acceptance": decision["acceptance_evidence"],
             "zarc-maintainer-decision": self.maintainer_status,
             "zarc-maintainer-reviewed-revision": self.architecture_baseline.get("maintainer_approval", {}).get("reviewed_commit", "NOT RECORDED"),
+            "zarc-source-working-tree": self.source_state,
         }
 
     @property
@@ -257,6 +261,8 @@ class Site:
             "scopes": len(self.scope_counts),
             "evidence_run": sum(1 for row in self.requirements if row["Evidence"] != "NOT RUN"),
             "allocated": sum(1 for row in self.requirements if row["ID"] in self.allocation_by_id),
+            "trace": len(self.trace),
+            "mappings": len(self.mappings),
         }
 
 
@@ -278,6 +284,23 @@ def _git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
+def _cells(line: str) -> list[str]:
+    """Split a pipe-table row; `\\|` is content and a trailing pipe is not a cell."""
+    text = line.strip()
+    if text.startswith("|"):
+        text = text[1:]
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    return [cell.replace("\\|", "|").strip() for cell in re.split(r"(?<!\\)\|", text)]
+
+
+def _row(header: list[str], cells: list[str], source: str) -> dict:
+    """A table row; a row whose width differs from its header is a defect, not padding."""
+    if len(cells) != len(header):
+        raise ValueError(f"{source}: row has {len(cells)} cells, header has {len(header)}")
+    return dict(zip(header, cells))
+
+
 def _parse_table_after(lines: list[str], heading: str) -> list[dict]:
     """Read the first pipe table after an exact '##' heading."""
     start = None
@@ -297,13 +320,13 @@ def _parse_table_after(lines: list[str], heading: str) -> list[dict]:
             if header is not None:
                 break
             continue
-        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        cells = _cells(stripped)
         if header is None:
             header = cells
         elif set("".join(cells)) <= set("-: "):
             continue
         else:
-            rows.append(dict(zip(header, cells)))
+            rows.append(_row(header, cells, heading))
     return rows
 
 
@@ -318,13 +341,13 @@ def _parse_all_tables(lines: list[str], first_header: str) -> list[tuple[str, li
             group = line[3:].strip()
             group = re.sub(r"^\d+\.\s*", "", group)
         if line.startswith(first_header):
-            header = [cell.strip() for cell in line.strip("|").split("|")]
+            header = _cells(line)
             rows = []
             index += 1
             while index < len(lines) and lines[index].strip().startswith("|"):
-                cells = [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
+                cells = _cells(lines[index].strip())
                 if not set("".join(cells)) <= set("-: "):
-                    rows.append(dict(zip(header, cells)))
+                    rows.append(_row(header, cells, group or first_header))
                 index += 1
             tables.append((group, rows))
             continue
@@ -338,9 +361,9 @@ def _load_views(site: Site) -> list[View]:
     for line in text:
         if not line.startswith("| VIEW-"):
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        cells = _cells(line)
         if len(cells) < 5:
-            continue
+            raise ValueError(f"views/README.md: view row has {len(cells)} cells")
         view_id, source, _rendered, stakeholders, concerns = cells[:5]
         slug = source.removesuffix(".mmd")
         name = slug[len(view_id) + 1:].replace("-", " ")
@@ -356,12 +379,15 @@ def _load_adrs(site: Site) -> tuple[list[Adr], dict]:
     for line in readme:
         if not line.startswith("| [ADR-"):
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        cells = _cells(line)
         if len(cells) < 4:
-            continue
+            raise ValueError(f"adr/README.md: decision row has {len(cells)} cells")
         match = re.search(r"ADR-\d{4}", cells[0])
-        if match:
-            meta[match.group(0)] = {"decision": cells[1], "requirements": cells[2], "rejected": cells[3]}
+        if not match:
+            continue
+        if match.group(0) in meta:
+            raise ValueError(f"adr/README.md: duplicate decision {match.group(0)}")
+        meta[match.group(0)] = {"decision": cells[1], "requirements": cells[2], "rejected": cells[3]}
     adrs = []
     for path in sorted((ARCH / "adr").glob("ADR-*.md")):
         heading = path.read_text(encoding="utf-8").splitlines()[0]
@@ -369,8 +395,10 @@ def _load_adrs(site: Site) -> tuple[list[Adr], dict]:
         if not match:
             raise ValueError(f"ADR heading malformed: {path.name}")
         adr_id, title = match.groups()
-        data = meta.get(adr_id, {"decision": title, "requirements": "", "rejected": ""})
-        adrs.append(Adr(adr_id, title, data["decision"], data["requirements"], data["rejected"], path.name))
+        if adr_id not in meta:
+            raise ValueError(f"{path.name} has no indexed decision record in adr/README.md")
+        adrs.append(Adr(adr_id, title, meta[adr_id]["decision"], meta[adr_id]["requirements"],
+                        meta[adr_id]["rejected"], path.name))
     return adrs, meta
 
 
@@ -380,9 +408,10 @@ def _load_risks() -> list[Risk]:
     for line in text:
         if not line.startswith("| RISK-"):
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) == 8:
-            risks.append(Risk(*cells))
+        cells = _cells(line)
+        if len(cells) != 8:
+            raise ValueError(f"23-risks.md: risk row has {len(cells)} cells: {cells[0]}")
+        risks.append(Risk(*cells))
     return risks
 
 
@@ -420,9 +449,10 @@ def _load_readiness() -> tuple[list[dict], list[dict]]:
     for line in lines:
         if not re.match(r"\|\s*F\d+\s*\|", line):
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) == 4:
-            freeze.append({"id": cells[0], "criterion": cells[1], "evidence": cells[2], "status": cells[3]})
+        cells = _cells(line)
+        if len(cells) != 4:
+            raise ValueError(f"27-readiness.md: freeze row has {len(cells)} cells: {cells[0]}")
+        freeze.append({"id": cells[0], "criterion": cells[1], "evidence": cells[2], "status": cells[3]})
     return summary, freeze
 
 
@@ -433,6 +463,28 @@ def _merge_facts() -> tuple[str, str]:
     return (commit.group(1) if commit else ""), (pr.group(1) if pr else "")
 
 
+MERMAID_LABEL = re.compile(r'"([^"]*)"')
+
+
+def _label_fragments(source: str) -> list[str]:
+    """Quoted Mermaid labels, split where the source declares a line break."""
+    fragments = []
+    for line in source.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("%%"):
+            continue
+        for match in MERMAID_LABEL.finditer(stripped):
+            fragments.extend(part.strip() for part in re.split(r"<br\s*/?>", match.group(1))
+                            if part.strip())
+    return fragments
+
+
+def _rendered_text(svg: str) -> str:
+    """The visible text of an SVG, with styles, tags and entities resolved."""
+    visible = re.sub(r"<style\b.*?</style\s*>", " ", svg, flags=re.S | re.I)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", visible)).split())
+
+
 def load() -> Site:
     approval = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))
     manifest = json.loads((BASELINE / "manifest.json").read_text(encoding="utf-8"))
@@ -440,6 +492,16 @@ def load() -> Site:
     architecture_baseline = json.loads((ARCH / "baseline.json").read_text(encoding="utf-8"))
     candidate_register = ROOT / "docs/design/engineering-services/candidate-implementation-links.json"
     candidate_links = json.loads(candidate_register.read_text(encoding="utf-8"))
+    repeated_links = sorted(
+        identifier for identifier, count in Counter(link["requirement_id"] for link in candidate_links["links"]).items()
+        if count > 1
+    )
+    if repeated_links:
+        raise ValueError(f"candidate implementation links repeat {repeated_links[:5]}")
+    # The published revision is only meaningful if the content that was read is
+    # the content of that revision, so the loaded roots are compared with HEAD.
+    changed = _git("status", "--porcelain", "--", "docs/requirements/5.0.0", "docs/architecture/5.0.0",
+                   "docs/design/engineering-services", "website")
     site = Site(
         checkout=_git("rev-parse", "HEAD"),
         commit_date=_git("show", "-s", "--format=%cs", "HEAD"),
@@ -458,6 +520,7 @@ def load() -> Site:
         components=_read_csv(ARCH / "components.csv"),
         interfaces=_read_csv(ARCH / "interfaces.csv"),
         allocations=_read_csv(ARCH / "traceability/requirements-traceability.csv"),
+        mappings=_read_csv(BASELINE / "mapping-1.0.0-to-5.0.0.csv"),
         views=[],
         adrs=[],
         risks=[],
@@ -472,6 +535,7 @@ def load() -> Site:
     site.technologies = _load_technology()
     site.readiness, site.freeze = _load_readiness()
     site.merge_commit, site.merge_pr = _merge_facts()
+    site.source_state = "MODIFIED" if changed else "CLEAN"
     _check(site)
     return site
 
@@ -483,7 +547,8 @@ def _check(site: Site) -> None:
     if decision.get("acceptance_evidence") != "NOT RUN":
         raise ValueError("acceptance evidence state changed; review the portal claims")
     manifest_counts = {"requirements": "requirements", "clauses": "clauses", "needs": "needs",
-                       "activation_conditions": "activation", "scope_qualifiers": "qualifiers"}
+                       "activation_conditions": "activation", "scope_qualifiers": "qualifiers",
+                       "trace_rows": "trace", "historical_mapping_rows": "mappings"}
     counts = site.counts
     if any(site.manifest["counts"][key] != counts[count] for key, count in manifest_counts.items()):
         raise ValueError("the active catalog differs from the controlled manifest")
@@ -516,9 +581,25 @@ def _check(site: Site) -> None:
     for kind, identities in inventories.items():
         if not identities or len(set(identities)) != len(identities):
             raise ValueError(f"{kind} register is empty or contains duplicate identities")
+    # Each inventory must equal the population the repository declares for it,
+    # not merely be unique and nonempty.
+    sources = {path.name for path in (ARCH / "views").glob("*.mmd")}
+    if sources != {view.mmd for view in site.views}:
+        raise ValueError(f"views/README.md and views/*.mmd list different views: "
+                         f"{sorted(sources ^ {view.mmd for view in site.views})}")
+    unindexed = set(site.adr_meta) - set(inventories["decision"])
+    if unindexed:
+        raise ValueError(f"adr/README.md indexes decisions without a record: {sorted(unindexed)}")
     for view in site.views:
-        if not (ARCH / "views" / view.svg).exists():
-            raise ValueError(f"rendered view missing: {view.svg}")
+        source = ARCH / "views" / view.mmd
+        rendered = ARCH / "views" / view.svg
+        if not source.is_file() or not rendered.is_file():
+            raise ValueError(f"view source or render missing: {view.svg}")
+        visible = _rendered_text(rendered.read_text(encoding="utf-8"))
+        unrendered = [fragment for fragment in _label_fragments(source.read_text(encoding="utf-8"))
+                      if " ".join(fragment.split()) not in visible]
+        if unrendered:
+            raise ValueError(f"{view.svg} does not carry the labels of {view.mmd}: {unrendered[:3]}")
     for clause in site.clauses:
         if clause["Parent_ID"] not in site.requirement_by_id:
             raise ValueError(f"clause parent missing: {clause['Clause_ID']}")

@@ -25,10 +25,14 @@ SIL Kit Grants Advance Exact Native Renode Clock
     # Each marker is one complete line of its own in simulation/renode/firmware/src/main.c
     # and simulation/providers/lockstep/main.cpp, so it is counted as a whole line
     # exactly once. A marker quoted inside another message cannot satisfy the run.
-    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS    1
+    # Count Values In List returns a count; a third argument is the start index, so
+    # the result must be bound and compared for the check to assert anything.
+    ${count}=    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS
+    Should Be Equal As Integers    ${count}    1
     FOR    ${marker}    IN    ZARC-SIL BOOT    ZARC-SIL CODEC ROUNDTRIP OK
     ...    ZARC-SIL TRUNCATED REJECTED    ZARC-SIL WAKE 3    ZARC-SIL SMOKE DONE
-        Count Values In List    ${uart_lines}    ${marker}    1
+        ${count}=    Count Values In List    ${uart_lines}    ${marker}
+        Should Be Equal As Integers    ${count}    1
     END
     # A standalone FAIL token in either retained record contradicts the passing
     # run, which is what the Python capture oracles already require.

@@ -1,35 +1,67 @@
-"""Check tracked Python, JavaScript and shell syntax for one Git revision."""
+"""Check tracked Python, JavaScript and shell syntax for one Git revision.
+
+A shell file is parsed by the interpreter it declares, because a Bash script
+using arrays is not POSIX shell and `sh -n` would reject it. When that
+interpreter cannot be used on this host the file is reported as skipped, not as
+passing: an unchecked file must not read as a checked one.
+"""
 # SPDX-License-Identifier: MIT
 import argparse
+from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
+SHELLS = {"sh": "sh", "dash": "sh", "bash": "bash", "zsh": "zsh", "ksh": "ksh"}
 
 
 def git(root, *args):
     return subprocess.check_output(["git", *args], cwd=root)
 
 
-def syntax_error(path, source, language):
-    """Parse source without importing it or executing its commands."""
+def declared_shell(source):
+    """Shell named by the shebang line, or None when the shebang names something else."""
+    first = source.split(b"\n", 1)[0].decode("utf-8", errors="replace").strip()
+    if not first.startswith("#!"):
+        return "sh"
+    words = first[2:].split()
+    if words and os.path.basename(words[0]) == "env":
+        words = [word for word in words[1:] if not word.startswith("-")]
+    name = os.path.basename(words[0]) if words else ""
+    return SHELLS.get(name)
+
+
+def parse(path, source, language):
+    """(status, parser, detail): PASS, FAIL or SKIP, without importing or executing."""
     if language == "python":
         try:
             compile(source, str(path), "exec", dont_inherit=True)
         except (SyntaxError, ValueError) as exc:
-            return str(exc)
-        return None
-    command = (["node", "--check", str(path)] if language == "javascript"
-               else ["sh", "-n", "--", str(path)])
+            return "FAIL", "python", str(exc)
+        return "PASS", "python", None
+    if language == "javascript":
+        command, parser = ["node", "--check", str(path)], "node"
+    else:
+        parser = declared_shell(source)
+        if parser is None:
+            return "FAIL", "shell", "declared interpreter is not a shell that can be parsed here"
+        command = [parser, "-n", "--", str(path)]
     try:
         result = subprocess.run(command, capture_output=True, timeout=30, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return str(exc)
-    if result.returncode:
-        return result.stderr.decode("utf-8", errors="replace").strip() or f"exit {result.returncode}"
-    return None
+        return "SKIP", parser, f"{parser} could not be run on this host: {exc}"
+    if not result.returncode:
+        return "PASS", parser, None
+    message = result.stderr.decode("utf-8", errors="replace").strip()
+    # A parser that fails without naming the file is reporting its own environment,
+    # so the file is unverified rather than invalid.
+    if str(path) not in message and Path(path).name not in message:
+        first = message.splitlines()[0] if message else "no diagnostic"
+        return "SKIP", parser, f"{parser} is not usable on this host: {first}"
+    return "FAIL", parser, message or f"exit {result.returncode}"
 
 
 def inspect(root):
@@ -38,6 +70,7 @@ def inspect(root):
     if git(root, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("tracked checkout is not clean")
     files = []
+    tracked = Counter()
     for entry in git(root, "ls-tree", "-r", "-z", "--full-tree", revision).split(b"\0"):
         if not entry:
             continue
@@ -45,6 +78,7 @@ def inspect(root):
         mode, kind, object_id = metadata.decode("ascii").split()
         name = raw_path.decode("utf-8")
         path = root / name
+        tracked[path.suffix] += 1
         language = LANGUAGES.get(path.suffix)
         if language is None:
             continue
@@ -55,31 +89,41 @@ def inspect(root):
                               usedforsecurity=False).hexdigest()
         if digest != object_id:
             raise ValueError(f"tracked source differs from Git object: {name}")
-        error = syntax_error(path, source, language)
+        status, parser, detail = parse(path, source, language)
         files.append({"path": name, "git_object": object_id, "language": language,
-                      "status": "FAIL" if error is not None else "PASS", "error": error})
+                      "parser": parser, "status": status, "error": detail})
     if not files:
         raise ValueError("empty syntax inventory")
     if (git(root, "rev-parse", "HEAD").decode("ascii").strip() != revision
             or git(root, "status", "--porcelain", "--untracked-files=no")):
         raise ValueError("tracked checkout changed during syntax inspection")
-    return {"schema": "zarc.source-syntax/1", "source_commit": revision,
-            "files": files, "checked": len(files),
-            "development_verdict": "FAIL" if any(row["status"] == "FAIL" for row in files) else "PASS",
-            "acceptance": "NOT RUN"}
+    statuses = Counter(row["status"] for row in files)
+    verdict = ("FAIL" if statuses["FAIL"] else
+               "INCOMPLETE" if statuses["SKIP"] else "PASS")
+    return {"schema": "zarc.source-syntax/2", "source_commit": revision,
+            "files": files, "checked": len(files), "statuses": dict(statuses),
+            "checked_extensions": sorted(LANGUAGES),
+            "unchecked_extensions": {suffix: count for suffix, count in sorted(tracked.items())
+                                     if suffix and suffix not in LANGUAGES},
+            "development_verdict": verdict, "acceptance": "NOT RUN"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=Path("build/syntax-audit.json"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    if not args.output.resolve().is_relative_to((root / "build").resolve()):
+        parser.error("output must be under build/")
     report = inspect(root)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, sort_keys=True)
         handle.write("\n")
-    print(f'{report["development_verdict"]}: {report["checked"]} tracked syntax checks; acceptance NOT RUN')
+    skipped = report["statuses"].get("SKIP", 0)
+    print(f'{report["development_verdict"]}: {report["checked"]} tracked syntax checks'
+          + (f", {skipped} skipped for want of a usable parser" if skipped else "")
+          + "; acceptance NOT RUN")
     return int(report["development_verdict"] != "PASS")
 
 

@@ -10,12 +10,66 @@ import unicodedata
 ROOT = Path(__file__).resolve().parents[1]
 REQ = ROOT / "docs/requirements/5.0.0"
 REQ_ID = r"ZARC-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]+"
+EXTRACT_TIMEOUT_SECONDS = 120
+COVER_LIMIT = (
+    "the cover check covers the pending terminology revision only; a future "
+    "approval or acceptance record requires regenerating the cover and this check"
+)
 
 
-def compact(value):
-    # PDF layout inserts whitespace at line and page breaks. Retain all other
-    # characters (including punctuation, numeric bounds, and hyphens).
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value).replace("\u00ad", ""))
+def text_model(value):
+    """The text without layout whitespace, and where its words are separated.
+
+    PDF layout inserts whitespace at line and page breaks and can break a word
+    at a line end. The solid text carries the content; the boundary sets carry
+    word separation. A line break is recorded separately because the extractor,
+    not the document, decides where it falls. A hyphen at a line end is a
+    broken word, so it is rejoined.
+    """
+    text = re.sub(r"-[ \t]*\n\s*", "-", unicodedata.normalize("NFKC", value).replace("\u00ad", ""))
+    solid = []
+    spaces = set()
+    breaks = set()
+    gap = ""
+    for char in text:
+        if char.isspace():
+            gap += char
+            continue
+        if gap:
+            (breaks if any(mark in gap for mark in "\n\r\f\v") else spaces).add(len(solid))
+            gap = ""
+        solid.append(char)
+    return "".join(solid), spaces, breaks
+
+
+def same_text(actual, expected):
+    """Whether two texts say the same words with the same separations.
+
+    A separation the PDF adds is always a difference: removing all whitespace
+    would equate "a b" with "ab". A separation the expected text has and the
+    PDF lacks is a difference too, unless the extractor's own line break falls
+    there, where a word break and a broken word are indistinguishable.
+    """
+    actual_solid, actual_spaces, actual_breaks = text_model(actual)
+    expected_solid, expected_spaces, _ = text_model(expected)
+    return (actual_solid == expected_solid
+            and not (actual_spaces - expected_spaces)
+            and not ((expected_spaces - actual_spaces) - actual_breaks))
+
+
+def extract(mode):
+    """PDF text from pdftotext; a stalled extractor is an error, not a wait without end."""
+    try:
+        return subprocess.check_output(
+            ["pdftotext", mode, "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
+            text=True,
+            encoding="utf-8",
+            timeout=EXTRACT_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise RuntimeError(
+            f"pdftotext {mode} did not finish within {EXTRACT_TIMEOUT_SECONDS} seconds"
+        ) from error
 
 
 def pdf_record_errors(text, requirements, clauses):
@@ -47,8 +101,9 @@ def pdf_record_errors(text, requirements, clauses):
             if boundary:
                 record = record[:boundary.start()]
         fields = [rid, "Allocation", row["Scope"], "·", row["Gate"], "·", row["Owner"],
-                  "·", row["Profile"], "Applicability", row["Applicability"], ". Claim scope: ",
-                  row["Claim_scope"], ".", "Requirement", row["Requirement"],
+                  "·", row["Profile"], "Applicability",
+                  f"{row['Applicability']}. Claim scope: {row['Claim_scope']}.",
+                  "Requirement", row["Requirement"],
                   "Acceptance", row["Acceptance"]]
         for clause in clauses:
             if clause["Parent_ID"] == rid:
@@ -56,7 +111,7 @@ def pdf_record_errors(text, requirements, clauses):
                                "Clause acceptance", clause["Acceptance"]))
         fields.extend(("Verification", row["Verification_method"], "Stakeholder need",
                        row["Stakeholder_needs"].replace(";", " · ")))
-        if compact(record) != compact(" ".join(fields)):
+        if not same_text(record, " ".join(fields)):
             errors.append(f"{rid}: PDF complete requirement record, allocation, acceptance or clause text differs")
     return errors
 
@@ -92,11 +147,11 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
     expected_vocabulary = " ".join(
         f"{row['Condition']} {row['Meaning']}" for row in vocabulary
     )
-    if not actual_vocabulary or compact(actual_vocabulary) != compact(expected_vocabulary):
+    if not actual_vocabulary or not same_text(actual_vocabulary, expected_vocabulary):
         errors.append("PDF applicability vocabulary differs from the controlled vocabulary")
     actual_needs = table_records("7.3 Stakeholder needs", "7.4 External obligations", "Need Engineering problem to address")
     expected_needs = " ".join(f"{row['ID']} {row['Need']}" for row in needs)
-    if not actual_needs or compact(actual_needs) != compact(expected_needs):
+    if not actual_needs or not same_text(actual_needs, expected_needs):
         errors.append("PDF stakeholder needs differ from the controlled needs register")
 
     cover = text.split("\f", 1)[0]
@@ -107,7 +162,7 @@ def pdf_authority_errors(text, needs, vocabulary, decision):
     if (decision["status"], decision["acceptance_evidence"]) != ("PENDING", "NOT RUN"):
         errors.append("PDF cover must be updated for the changed approval or acceptance state")
     elif (not re.search(r"^Terminology revision\s*\u00b7\s*pending approval\s*$", cover, re.M)
-          or not review_status or compact(review_status.group(1)) != compact(pending_text)):
+          or not review_status or not same_text(review_status.group(1), pending_text)):
         errors.append("PDF review status differs from the pending approval record")
     if not re.search(r"^Document identity\s+ZARC-SRS-5\.0\.0\s*$", cover, re.M):
         errors.append("PDF cover has an unexpected document identity")
@@ -120,18 +175,15 @@ def read_rows(name):
 
 
 def main():
-    def extract(mode):
-        return subprocess.check_output(
-            ["pdftotext", mode, "-enc", "UTF-8", str(REQ / "software-requirements.pdf"), "-"],
-            text=True,
-            encoding="utf-8",
-        )
-
     requirements, clauses = read_rows("requirements.csv"), read_rows("clauses.csv")
     needs, vocabulary = read_rows("needs.csv"), read_rows("vocabulary.csv")
     decision = json.loads((REQ / "approval.json").read_text(encoding="utf-8"))["decision"]
-    errors = pdf_record_errors(extract("-layout"), requirements, clauses)
-    errors.extend(pdf_authority_errors(extract("-raw"), needs, vocabulary, decision))
+    try:
+        errors = pdf_record_errors(extract("-layout"), requirements, clauses)
+        errors.extend(pdf_authority_errors(extract("-raw"), needs, vocabulary, decision))
+    except RuntimeError as error:
+        print(error)
+        return 1
     for error in errors:
         print(error)
     if errors:
@@ -140,7 +192,7 @@ def main():
         f"PASS: PDF records for {len(requirements)} requirements, {len(clauses)} clauses, "
         f"{len(needs)} needs, {len(vocabulary)} vocabulary entries and the approval label"
     )
-    print("Limits: typography, diagrams and other tables require separate inspection.")
+    print(f"Limits: typography, diagrams and other tables require separate inspection; {COVER_LIMIT}.")
     return 0
 
 

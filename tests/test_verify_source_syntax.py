@@ -5,7 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.verify_source_syntax import inspect
+from tools.verify_source_syntax import declared_shell, inspect
 
 
 class SourceSyntaxTests(unittest.TestCase):
@@ -54,3 +54,30 @@ class SourceSyntaxTests(unittest.TestCase):
         self.commit({"notes.txt": "not source"})
         with self.assertRaisesRegex(ValueError, "empty syntax inventory"):
             inspect(self.root)
+
+    def test_declared_interpreter_selects_the_parser(self):
+        self.assertEqual(declared_shell(b"#!/usr/bin/env bash\n"), "bash")
+        self.assertEqual(declared_shell(b"#!/bin/bash\n"), "bash")
+        self.assertEqual(declared_shell(b"#!/bin/sh\n"), "sh")
+        self.assertEqual(declared_shell(b"#!/usr/bin/env -S bash -e\n"), "bash")
+        self.assertIsNone(declared_shell(b"#!/usr/bin/env python\n"))
+        self.assertEqual(declared_shell(b"printf '%s' hello\n"), "sh")
+
+    def test_bash_file_is_parsed_by_bash_not_posix_sh(self):
+        # Bash arrays are not POSIX shell; the row must show which parser ran.
+        self.commit({"array.sh": "#!/usr/bin/env bash\nitems=(one two)\nprintf '%s' \"${items[1]}\"\n"})
+        row = inspect(self.root)["files"][0]
+        self.assertEqual(row["parser"], "bash")
+        self.assertNotEqual(row["status"], "FAIL", row["error"])
+
+    def test_non_shell_interpreter_is_a_failure(self):
+        self.commit({"wrong.sh": "#!/usr/bin/env python\nprint(1)\n"})
+        report = inspect(self.root)
+        self.assertEqual(report["development_verdict"], "FAIL")
+        self.assertIn("not a shell", report["files"][0]["error"])
+
+    def test_unchecked_extensions_are_disclosed(self):
+        self.commit({"valid.py": "value = 1\n", "notes.txt": "prose", "service.c": "int main(void);\n"})
+        report = inspect(self.root)
+        self.assertEqual(report["unchecked_extensions"], {".c": 1, ".txt": 1})
+        self.assertEqual(report["checked_extensions"], [".js", ".py", ".sh"])

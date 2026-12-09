@@ -1,334 +1,515 @@
 #!/usr/bin/env python3
 """Generate the ZARC 5.0.0 requirements realization gap analysis FROM DATA.
 
-Every figure is computed from the controlled registers and the real
-linkage/assessment registers. Cross-references are validated and reported.
-The controlled register is read-only; nothing here promotes any NOT RUN verdict.
+Every figure is read from the controlled register, the linkage and assessment
+registers and the tracked traceability allocation. Cross-references are validated
+and reported, and a failed check makes the run exit non-zero. The controlled
+register is read-only; nothing here promotes a NOT RUN verdict, and nothing is
+claimed that was not read from a record.
 
-Run:  python tools/gen_requirements_gap_analysis.py
-Out:  REQUIREMENTS_GAP_ANALYSIS.md
+Run:   python tools/gen_requirements_gap_analysis.py            (write the report)
+Check: python tools/gen_requirements_gap_analysis.py --check     (prove it is current)
+Out:   REQUIREMENTS_GAP_ANALYSIS.md
 """
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
-import csv, json, subprocess
+import argparse
+import importlib.util
+import json
 from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-import importlib.util
 _spec = importlib.util.spec_from_file_location(
     "realization_harness", Path(__file__).with_name("realization_harness.py"))
-_h = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_h)
-DOMAIN, fam, scenario_req_ids = _h.DOMAIN, _h.fam, _h.scenario_req_ids
+_h = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_h)
 
-ROOT = Path(__file__).resolve().parents[1]
-REG = ROOT / "docs/requirements/5.0.0"
+ROOT = _h.ROOT
+REG = _h.REG
 OUT_MD = ROOT / "REQUIREMENTS_GAP_ANALYSIS.md"
+DOMAIN, DOMAINS, DISPOSITIONS = _h.DOMAIN, _h.DOMAINS, _h.DISPOSITIONS
+fam, pct, cell = _h.fam, _h.pct, _h.cell
+read_csv, read_records = _h.read_csv, _h.read_records
+scenario_inventory = _h.scenario_inventory
 NETWORK_FAMILIES = {"NET", "INT"}
 HOSTSIM_SCOPES = {"LAB", "H0"}
+VOLATILE = ("**Generated:**", "**Commit:**")
+
 
 def load():
-    reqs = list(csv.DictReader(open(REG / "requirements.csv", encoding="utf-8")))
-    clauses = list(csv.DictReader(open(REG / "clauses.csv", encoding="utf-8")))
-    trace = list(csv.DictReader(open(REG / "trace.csv", encoding="utf-8")))
-    needs = list(csv.DictReader(open(REG / "needs.csv", encoding="utf-8")))
-    links = json.load(open(ROOT / "docs/design/engineering-services/candidate-implementation-links.json", encoding="utf-8"))["links"]
-    assess = json.load(open(ROOT / "docs/design/engineering-services/implementation-assessments.json", encoding="utf-8"))["records"]
+    reqs = read_csv(REG / "requirements.csv", "ID")
+    clauses = read_csv(REG / "clauses.csv", "Clause_ID")
+    trace = read_csv(REG / "trace.csv", "Requirement_ID")
+    needs = read_csv(REG / "needs.csv", "ID")
+    links, _ = read_records(_h.LINKS, "links", "requirement_id")
+    assess, _ = read_records(_h.ASSESS, "records", "requirement_id")
     return reqs, clauses, trace, needs, links, assess
 
-def pct(n, d):
-    return f"{100.0*n/d:.1f}%" if d else "n/a"
 
-def main():
+def clause_allocation():
+    """Tracked clause-to-architecture rows; allocation means the row names both."""
+    if not _h.CLAUSE_TRACE.is_file():
+        return [], "clause-traceability.csv is not in the tree"
+    rows = read_csv(_h.CLAUSE_TRACE, "Clause_ID")
+    allocated = [r for r in rows if r.get("Capability_ID") and r.get("Component_ID")]
+    return allocated, None
+
+
+def baseline():
+    """Authoritative states, read from their own records rather than asserted here."""
+    states, notes = {}, []
+    approval = REG / "approval.json"
+    try:
+        states["requirements_approval"] = json.loads(
+            approval.read_text(encoding="utf-8"))["decision"]["status"]
+    except (OSError, ValueError, KeyError) as exc:
+        states["requirements_approval"] = f"unavailable ({exc.__class__.__name__})"
+        notes.append(f"requirements approval unavailable: {exc}")
+    architecture = _h.BASELINE
+    try:
+        states.update(json.loads(architecture.read_text(encoding="utf-8"))["maintainer_approval"])
+    except (OSError, ValueError, KeyError) as exc:
+        notes.append(f"architecture baseline unavailable: {exc}")
+    return states, notes
+
+
+def scenario_definitions():
+    """Files in the scenario register that are definitions rather than the schema."""
+    total = 0
+    for path in sorted(_h.SCN_DIR.glob("*.json")):
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        total += "id" in document
+    return total
+
+
+def render():
     reqs, clauses, trace, needs, links, assess = load()
     req_ids = {r["ID"] for r in reqs}
     clause_ids = {c["Clause_ID"] for c in clauses}
     link_by = {l["requirement_id"]: l for l in links}
     assess_by = {a["requirement_id"]: a for a in assess}
-    trace_by = {t["Requirement_ID"]: t for t in trace}
-    scn_ids = scenario_req_ids()
+    traced = {t["Requirement_ID"] for t in trace}
+    obligations = req_ids | clause_ids
+    scn_ids, scn_errors = scenario_inventory(obligations)
+    missing = _h.missing_linked_paths(links)
+    allocated_clauses, clause_note = clause_allocation()
+    states, state_notes = baseline()
+    commit = _h.revision()
+
+    # ---- link coverage (obligation level); a path only counts when it exists ----
+    lk = {"design": 0, "source": 0, "test": 0, "all3": 0}
+    for rid in obligations:
+        link = link_by.get(rid, {})
+        design = bool(link.get("design"))
+        source = bool(link.get("source_paths"))
+        test = bool(link.get("test_paths"))
+        lk["design"] += design
+        lk["source"] += source
+        lk["test"] += test
+        lk["all3"] += design and source and test
+    N = len(obligations)
+
+    def dist(column):
+        return Counter(r[column] for r in reqs)
+
+    scope, gate, method, owner = dist("Scope"), dist("Gate"), dist("Verification_method"), dist("Owner")
+    status = dist("Status")
+    evidence = Counter(t["Evidence"] for t in trace)
 
     # ---- cross-reference validation ----
-    val = {}
-    val["requirements in trace"] = len(req_ids & set(trace_by)), len(req_ids)
-    val["trace Evidence all NOT RUN"] = sum(1 for t in trace if t["Evidence"] == "NOT RUN"), len(trace)
-    val["obligations in links"] = len((req_ids | clause_ids) & set(link_by)), len(req_ids | clause_ids)
-    val["obligations assessed"] = len((req_ids | clause_ids) & set(assess_by)), len(req_ids | clause_ids)
-    val["clause parents exist"] = sum(1 for c in clauses if c["Parent_ID"] in req_ids), len(clauses)
-    val["no orphan link ids"] = len(set(link_by) - req_ids - clause_ids), 0
+    used_needs = {n.strip() for r in reqs
+                  for n in r["Stakeholder_needs"].replace(";", ",").split(",") if n.strip()}
     need_ids = {n["ID"] for n in needs}
-    used_needs = set()
+    expected_scenarios = len(scn_ids) + len(scn_errors)
+    checks = [
+        ("requirements with a traceability row", len(req_ids & traced), len(req_ids)),
+        ("trace rows recording an evidence verdict", len(trace) - evidence.get("NOT RUN", 0), 0),
+        ("clauses with an architecture allocation row", len(allocated_clauses), len(clauses)),
+        ("obligations with a linkage record", len(obligations & set(link_by)), N),
+        ("obligations with an assessment record", len(obligations & set(assess_by)), N),
+        ("clause parents present in the register", sum(1 for c in clauses
+                                                       if c["Parent_ID"] in req_ids), len(clauses)),
+        ("linkage records without an obligation", len(set(link_by) - obligations), 0),
+        ("assessment records without an obligation", len(set(assess_by) - obligations), 0),
+        ("linked design/source/test paths that exist", N - len({m[0] for m in missing}), N),
+        ("scenario requirement references that resolve", len(scn_ids), expected_scenarios),
+        ("stakeholder needs referenced but not declared", len(used_needs - need_ids), 0),
+        ("stakeholder needs covered", len(used_needs & need_ids), len(need_ids)),
+        ("requirements whose family maps to a review domain",
+         sum(1 for r in reqs if fam(r["ID"]) in DOMAIN), len(req_ids)),
+    ]
+    failed = [name for name, value, want in checks if value != want]
+
+    # ---- per-domain / per-family computation (requirement level) ----
+    dom = defaultdict(Counter)
+    famt = defaultdict(Counter)
     for r in reqs:
-        for t in r["Stakeholder_needs"].replace(";", ",").split(","):
-            t = t.strip()
-            if t: used_needs.add(t)
-    val["needs referenced <= declared"] = len(used_needs - need_ids), 0
-    needs_covered = len(used_needs & need_ids)
-    val["needs covered"] = needs_covered, len(need_ids)
-
-    # ---- distributions (requirement level) ----
-    def dist(col): return Counter(r[col] for r in reqs)
-    scope, gate, method, owner = dist("Scope"), dist("Gate"), dist("Verification_method"), dist("Owner")
-
-    # ---- link coverage (obligation level) ----
-    ids = req_ids | clause_ids
-    lk = {"design": 0, "source": 0, "test": 0, "workflow": 0, "all3": 0}
-    for i in ids:
-        l = link_by.get(i, {})
-        d, s, t, w = bool(l.get("design")), bool(l.get("source_paths")), bool(l.get("test_paths")), bool(l.get("workflow"))
-        lk["design"] += d; lk["source"] += s; lk["test"] += t; lk["workflow"] += w; lk["all3"] += (d and s and t)
-    N = len(ids)
-
-    # ---- dispositions ----
-    disp = Counter(assess_by[i]["disposition"] for i in ids if i in assess_by)
-
-    # ---- independent / execution honesty from review_method ----
-    indep_neg = sum(1 for a in assess if ("independent" in a.get("review_method","").lower()
-                    and ("not recorded" in a.get("review_method","").lower()
-                         or "no " in a.get("review_method","").lower())))
-    exec_neg = sum(1 for a in assess if ("execution" in a.get("review_method","").lower()
-                   and ("not " in a.get("review_method","").lower() or "no " in a.get("review_method","").lower())))
-
-    # ---- per-domain / per-family computation (requirement level, 380) ----
-    dom = defaultdict(Counter); famt = defaultdict(Counter)
-    for r in reqs:
-        rid = r["ID"]; f = fam(rid); d = DOMAIN.get(f, "Other")
-        l = link_by.get(rid, {})
-        all3 = bool(l.get("design")) and bool(l.get("source_paths")) and bool(l.get("test_paths"))
-        dp = assess_by.get(rid, {}).get("disposition", "NONE")
-        hostsim = r["Scope"] in HOSTSIM_SCOPES
-        phys = r["Scope"] in ("P", "R")
-        ind_m = "Independent" in r["Verification_method"]
-        hil_m = "HIL" in r["Verification_method"]
-        for tgt in (dom[d], famt[f]):
-            tgt["total"] += 1
-            tgt["all3"] += all3
-            tgt["disp_" + dp] += 1
-            tgt["hostsim"] += hostsim
-            tgt["phys"] += phys
-            tgt["indep_m"] += ind_m
-            tgt["hil_m"] += hil_m
-            if rid in scn_ids: tgt["scn"] += 1
-
-    # clause families for the record
+        rid, family = r["ID"], fam(r["ID"])
+        domain = DOMAIN.get(family, "Other")
+        link = link_by.get(rid, {})
+        all3 = all(bool(link.get(k)) for k in ("design", "source_paths", "test_paths"))
+        disposition = assess_by.get(rid, {}).get("disposition", "NONE")
+        physical = r["Scope"] in ("P", "R")
+        for target in (dom[domain], famt[family]):
+            target["total"] += 1
+            target["all3"] += all3
+            target["disp_" + disposition] += 1
+            target["hostsim"] += r["Scope"] in HOSTSIM_SCOPES
+            target["phys"] += physical
+            target["indep_m"] += "Independent" in r["Verification_method"]
+            target["hil_m"] += "HIL" in r["Verification_method"]
+            target["scn"] += rid in scn_ids
     clause_fam = Counter(fam(c["Clause_ID"]) for c in clauses)
+    other_families = sorted(f for f in famt if f not in DOMAIN)
+    other_domain = dom["Other"]["total"]
 
-    # scope bucket (requirement level)
     buckets = {
-        "Host/sim executable now (LAB, H0)": scope.get("LAB",0)+scope.get("H0",0),
-        "Design/review now (D)": scope.get("D",0),
-        "Portability, multi-host (PORT)": scope.get("PORT",0),
-        "Independent recipient required (H1)": scope.get("H1",0),
-        "Physical / release gated (P, R)": scope.get("P",0)+scope.get("R",0),
+        "Host/sim executable now (LAB, H0)": scope.get("LAB", 0) + scope.get("H0", 0),
+        "Design/review now (D)": scope.get("D", 0),
+        "Portability, multi-host (PORT)": scope.get("PORT", 0),
+        "Independent recipient required (H1)": scope.get("H1", 0),
+        "Physical / release gated (P, R)": scope.get("P", 0) + scope.get("R", 0),
     }
-    # L4 executed-now population
-    l4_exec = len([r for r in reqs if r["ID"] in scn_ids])
-    l4_model = sum(famt[f]["hostsim"] for f in NETWORK_FAMILIES)  # network reqs with host/sim scope
-    dom_reach = scope.get("LAB",0)+scope.get("H0",0)
-
-    commit = subprocess.run(["git","rev-parse","HEAD"],cwd=str(ROOT),capture_output=True,text=True).stdout.strip()
+    l4_referenced = len(req_ids & scn_ids)
+    l4_model = sum(famt[f]["hostsim"] for f in NETWORK_FAMILIES)
+    dom_reach = buckets["Host/sim executable now (LAB, H0)"]
+    physical = sum(1 for r in reqs if _h.is_physical_scope(r))
+    hil_methods = sum(v for k, v in method.items() if "HIL" in k)
+    without_review_base = sum(1 for a in assess if not a.get("reviewed_base"))
+    verified = len(trace) - evidence.get("NOT RUN", 0)
+    review_record = ROOT / "docs/architecture/5.0.0/review-record.md"
+    direction = review_record.is_file() and "## 11. User acceptance direction" in review_record.read_text(
+        encoding="utf-8")
+    declaration = ROOT / "docs/architecture/5.0.0/review/independence-declaration.md"
+    campaign = ROOT / "docs/verification/physical-hil-conformance-campaign.md"
+    scenario_count = scenario_definitions()
 
     # ================= compose markdown =================
-    L=[]
-    def w(s=""): L.append(s)
+    L = []
+
+    def w(line=""):
+        L.append(line)
+
     w("# ZARC 5.0.0 - Requirements Realization Gap Analysis")
     w()
     w(f"**Generated:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}  ")
     w(f"**Baseline:** ZARC 5.0.0 - {len(reqs)} requirements + {len(clauses)} clauses = {N} controlled obligations  ")
-    w(f"**Commit:** `{commit}`  ")
+    w(f"**Commit:** `{commit}` - the revision the registers below were read at; the commit "
+      "that adds this report is its child.  ")
     w("**Sources (read-only):** `requirements.csv`, `clauses.csv`, `trace.csv`, `needs.csv`, "
-      "`candidate-implementation-links.json`, `implementation-assessments.json`, "
-      "architecture traceability `--check`.  ")
-    w("**Regenerate:** `python tools/gen_requirements_gap_analysis.py`  ")
-    w("**Method:** every count below is computed from the registers; cross-references are validated in "
-      "section 1. Realization is reported in explicit layers (section 3); the controlled verification "
-      "state (`Evidence = NOT RUN`, `Status = DRAFT`, conformance C0) is preserved and is NOT promoted here.")
+      "`approval.json`, `candidate-implementation-links.json`, `implementation-assessments.json`, "
+      "`traceability/clause-traceability.csv`, `architecture/5.0.0/baseline.json`.  ")
+    w("**Regenerate:** `python tools/gen_requirements_gap_analysis.py`; "
+      "`--check` proves this report still matches those registers.  ")
+    w("**Method:** every figure below is computed from those records, and section 1 validates the "
+      "cross-references; a failed check makes this run exit non-zero. This report records no "
+      "execution of its own: development execution is recorded by `tools/realization_harness.py`, "
+      "where each check carries its own exit status and retained output.")
+    for note in (*state_notes, clause_note):
+        if note:
+            w(f"**Input note:** {note}.  ")
     w()
     w("## Executive summary")
     w()
-    w(f"- **Structural realization (L1 allocate/trace):** **{pct(len(req_ids & set(trace_by)),len(req_ids))}** of requirements allocated and bidirectionally traceable; "
-      f"{len(clauses)} clauses allocated; 0 unallocated (validated by `gen_architecture_traceability.py --check`).")
-    w(f"- **Implementation linkage (L2):** design {pct(lk['design'],N)}, source {pct(lk['source'],N)}, test {pct(lk['test'],N)}, "
-      f"full tri-artifact (design+source+test) **{pct(lk['all3'],N)}**.")
-    w(f"- **Engineering assessment (L3):** **{pct(sum(1 for i in ids if i in assess_by),N)}** of obligations carry a disposition.")
-    w(f"- **Assessment maturity:** {disp['PARTIAL']} PARTIAL, {disp['NOT_VERIFIED']} NOT_VERIFIED, "
-      f"{disp['NOT_DEMONSTRATED']} NOT_DEMONSTRATED, {disp['PHYSICAL_GATE']} PHYSICAL_GATE, {disp['EXTERNAL_GATE']} EXTERNAL_GATE.")
-    w(f"- **Verification / acceptance (L5-L7):** **0 of {len(reqs)} requirements verified.** All `trace.csv` Evidence rows are "
-      f"`NOT RUN`; conformance is C0; requirements approval is PENDING. {indep_neg}/{N} assessment records explicitly state "
-      f"independent review is not recorded; {exec_neg}/{N} state exact-revision execution is not verified.")
-    w(f"- **Executable-now population:** {dom_reach}/{len(reqs)} requirements ({pct(dom_reach,len(reqs))}) are in host/sim scope "
-      f"(LAB/H0). The remaining {len(reqs)-dom_reach} require design review, multi-host portability, an independent recipient, or physical hardware.")
+    w(f"- **Structural realization (L1 allocate/trace):** **{pct(len(req_ids & traced), len(req_ids))}** of "
+      f"requirements carry a traceability row; {len(allocated_clauses)}/{len(clauses)} clauses carry an "
+      "architecture allocation row in the tracked traceability register.")
+    w(f"- **Implementation linkage (L2):** design {pct(lk['design'], N)}, source {pct(lk['source'], N)}, "
+      f"test {pct(lk['test'], N)}, full tri-artifact (design+source+test) **{pct(lk['all3'], N)}** "
+      f"of {N} obligations; {len({m[0] for m in missing})} obligations name a path that does not exist.")
+    w(f"- **Engineering assessment (L3):** **{pct(len(obligations & set(assess_by)), N)}** of obligations "
+      "carry a disposition.")
+    w("- **Assessment maturity:** " + ", ".join(
+        f"{Counter(a['disposition'] for a in assess if a['requirement_id'] in req_ids)[d]} {d} (requirements), "
+        f"{Counter(a['disposition'] for a in assess if a['requirement_id'] in clause_ids)[d]} {d} (clauses)"
+        for d in DISPOSITIONS) + ".")
+    w(f"- **Verification / acceptance (L5-L7):** **{verified} of {len(req_ids)} requirements verified.** "
+      f"`trace.csv` records {evidence.get('NOT RUN', 0)}/{len(trace)} rows `NOT RUN`; requirements `Status` is "
+      f"{', '.join(f'{k} {v}' for k, v in sorted(status.items()))}; requirements approval is "
+      f"{states.get('requirements_approval', 'unavailable')}; conformance is "
+      f"{states.get('conformance', 'unavailable')}. {without_review_base}/{len(assess)} assessment records "
+      "name no reviewed base revision.")
+    w(f"- **Executable-now population:** {dom_reach}/{len(reqs)} requirements ({pct(dom_reach, len(reqs))}) are "
+      f"in host/sim scope (LAB/H0). The remaining {len(reqs) - dom_reach} require design review, multi-host "
+      "portability, an independent recipient, or physical hardware.")
     w()
     w("## 1. Cross-reference integrity")
     w()
     w("| Check | Value | Expected | Result |")
     w("|---|---|---|---|")
-    for k,(a,b) in val.items():
-        ok = "PASS" if a==b else "CHECK"
-        w(f"| {k} | {a} | {b} | {ok} |")
+    for name, value, want in checks:
+        w(f"| {cell(name)} | {value} | {want} | {'PASS' if value == want else 'REVIEW'} |")
     w()
-    w(f"Family->domain mapping covers all {len(famt)} requirement families; no obligations fall outside the ten review domains.")
+    if other_families:
+        w(f"Family->domain mapping covers {len(famt) - len(other_families)} of {len(famt)} requirement "
+          f"families; {other_domain} requirements fall outside the ten review domains "
+          f"(families: {', '.join(other_families)}).")
+    else:
+        w(f"Family->domain mapping covers all {len(famt)} requirement families; no obligation falls "
+          "outside the ten review domains.")
     w()
-    w("## 2. Register distributions")
+    if missing:
+        w(f"{len(missing)} linked path(s) do not exist in this revision; the first five are:")
+        w()
+        for rid, kind, path in missing[:5]:
+            w(f"- `{rid}` {kind}: `{path}`")
+        w()
+    w("## 2. Register distributions (requirement level)")
     w()
-    w("### 2.1 Scope (requirement level)")
+    w("### 2.1 Scope")
     w()
     w("| Scope | Count | Share | Realization meaning |")
     w("|---|---|---|---|")
-    scope_mean = {"LAB":"virtual lab - executable in host/sim now","H0":"host/synthetic - executable now",
-                  "D":"design review - reviewable now","PORT":"portability - needs multiple hosts",
-                  "H1":"independent recipient - needs a person","P":"physical - needs hardware","R":"release - needs physical + acceptance"}
-    for k,v in scope.most_common():
-        w(f"| {k} | {v} | {pct(v,len(reqs))} | {scope_mean.get(k,'')} |")
+    scope_mean = {"LAB": "virtual lab - executable in host/sim now", "H0": "host/synthetic - executable now",
+                  "D": "design review - reviewable now", "PORT": "portability - needs multiple hosts",
+                  "H1": "independent recipient - needs a person", "P": "physical - needs hardware",
+                  "R": "release - needs physical + acceptance"}
+    for k, v in scope.most_common():
+        w(f"| {cell(k)} | {v} | {pct(v, len(reqs))} | {scope_mean.get(k, '')} |")
     w()
     w("### 2.2 Verification method")
     w()
     w("| Method | Count | Executable in host/sim? |")
     w("|---|---|---|")
-    for k,v in method.most_common():
-        feas = "No - hardware in loop" if "HIL" in k else ("No - needs independent signer" if "Independent" in k else
-               ("Partial - simulation" if "Simulat" in k else "Yes - review/test/analysis"))
-        w(f"| {k[:64]} | {v} | {feas} |")
+    for k, v in method.most_common():
+        feasibility = ("No - hardware in loop" if "HIL" in k
+                       else "No - needs independent signer" if "Independent" in k
+                       else "Partial - simulation" if "Simulat" in k
+                       else "Yes - review/test/analysis")
+        w(f"| {cell(k)} | {v} | {feasibility} |")
     w()
     w("### 2.3 Owner")
     w()
     w("| Owner | Requirements |")
     w("|---|---|")
-    for k,v in owner.most_common():
-        w(f"| {k} | {v} |")
+    for k, v in owner.most_common():
+        w(f"| {cell(k)} | {v} |")
+    w()
+    w("### 2.4 Gate")
+    w()
+    w("| Gate | Requirements |")
+    w("|---|---|")
+    for k, v in gate.most_common():
+        w(f"| {cell(k)} | {v} |")
     w()
     w("## 3. Realization layers (honest ceiling)")
     w()
     w("| Layer | Definition | Status |")
     w("|---|---|---|")
-    w(f"| L1 Allocated/traceable | req/clause -> capability/component/subsystem | **{pct(len(req_ids & set(trace_by)),len(req_ids))}** (validated) |")
-    w(f"| L2 Implementation-linked | design+source+test present | **{pct(lk['all3'],N)}** tri-artifact |")
-    w(f"| L3 Assessed | engineering disposition recorded | **{pct(sum(1 for i in ids if i in assess_by),N)}** |")
-    w(f"| L4 Dev-executed host/sim | a real suite ran and passed | scenario-referenced reqs: **{l4_exec}**; network model scope: **{l4_model}**; repo integrity validators: PASS (scoped, not per-req acceptance) |")
-    w(f"| L5 Independent review | named human verdict (ZARC-VER-022) | **0 / {len(reqs)}** - gated on a person + independence declaration |")
-    w(f"| L6 Physical / HIL | real board or hardware-in-loop | **0 / {len(reqs)}** - gated on hardware + CI native builds ({scope.get('P',0)+scope.get('R',0)} reqs physically scoped; {sum(v for k,v in method.items() if 'HIL' in k)} HIL) |")
-    w(f"| L7 Certification/acceptance | profile acceptance, conformance | **0 / {len(reqs)}** - conformance C0, approval PENDING |")
+    w(f"| L1 Allocated/traceable | req/clause -> capability/component/subsystem | "
+      f"**{pct(len(req_ids & traced), len(req_ids))}** of requirements; "
+      f"{len(allocated_clauses)}/{len(clauses)} clauses |")
+    w(f"| L2 Implementation-linked | design+source+test present and resolvable | "
+      f"**{pct(lk['all3'], N)}** tri-artifact of {N} obligations |")
+    w(f"| L3 Assessed | engineering disposition recorded | "
+      f"**{pct(len(obligations & set(assess_by)), N)}** |")
+    w(f"| L4 Dev-exercised reference | a requirement referenced by a scenario or model suite | "
+      f"scenario-referenced requirements: **{l4_referenced}**; network model-scope requirements: "
+      f"**{l4_model}**; {scenario_count} scenario definitions. This is a reference count, "
+      "not an execution result; `tools/realization_harness.py` records whether a suite ran and passed |")
+    w(f"| L5 Independent review | named human verdict (ZARC-VER-022) | **0 / {len(reqs)}** - "
+      f"baseline records independent_review = {states.get('independent_review', 'unavailable')} |")
+    w(f"| L6 Physical / HIL | real board or hardware-in-loop | **0 / {len(reqs)}** - {physical} requirements "
+      f"are physically scoped and {hil_methods} select a HIL method; baseline records physical_acceptance = "
+      f"{states.get('physical_acceptance', 'unavailable')} |")
+    w(f"| L7 Certification/acceptance | profile acceptance, conformance | **0 / {len(reqs)}** - conformance "
+      f"{states.get('conformance', 'unavailable')}, product_acceptance "
+      f"{states.get('product_acceptance', 'unavailable')} |")
     w()
     w("> A green host/sim capability demonstration is **not** per-requirement verification. The controlled "
-      "`trace.csv` remains authoritative for acceptance state, where every row is `NOT RUN`.")
+      "`trace.csv` remains authoritative for acceptance state.")
     w()
     w("## 4. Executable-now vs externally-gated (the crux)")
     w()
     w("| Bucket | Requirements | Can close to L4 without new hardware/person? |")
     w("|---|---|---|")
-    reach = {"Host/sim executable now (LAB, H0)":"Yes",
-             "Design/review now (D)":"Review yes; independent no",
-             "Portability, multi-host (PORT)":"Partly - needs second/third host",
-             "Independent recipient required (H1)":"No - needs a named person",
-             "Physical / release gated (P, R)":"No - needs hardware + CI native builds"}
-    for k,v in buckets.items():
+    reach = {"Host/sim executable now (LAB, H0)": "Yes",
+             "Design/review now (D)": "Review yes; independent no",
+             "Portability, multi-host (PORT)": "Partly - needs second/third host",
+             "Independent recipient required (H1)": "No - needs a named person",
+             "Physical / release gated (P, R)": "No - needs hardware + CI native builds"}
+    for k, v in buckets.items():
         w(f"| {k} | {v} | {reach[k]} |")
     w(f"| **Total** | **{len(reqs)}** | |")
     w()
     w("## 5. Per-domain realization")
     w()
-    w("> Basis note: sections 5-6 are **requirement-level** (380 reqs); sections 1-4 and 3 are")
-    w("> **obligation-level** (426 = 380 reqs + 46 clauses). Hence PARTIAL totals 163 here vs")
-    w("> 176 across all obligations, and linked is 83.7% (req) vs 83.3% (obligation) - the same")
-    w("> data at different scopes, not a discrepancy.")
+    requirement_partials = sum(famt[f]["disp_PARTIAL"] for f in famt)
+    obligation_partials = sum(1 for a in assess if a["disposition"] == "PARTIAL")
+    w("> Basis note: this section is **requirement-level** "
+      f"({len(reqs)} requirements); sections 1 and 3 count **obligations** ({N} = {len(reqs)} requirements + "
+      f"{len(clauses)} clauses). PARTIAL therefore totals {requirement_partials} here and "
+      f"{obligation_partials} across all obligations, and tri-artifact linkage is "
+      f"{pct(sum(famt[f]['all3'] for f in famt), len(reqs))} (requirement) vs {pct(lk['all3'], N)} "
+      "(obligation) - the same data at two scopes, not a discrepancy.")
     w()
-    w("| Domain | Reqs | Linked (L2) | PARTIAL | NOT_DEMONSTRATED | NOT_VERIFIED | Host/SIM scope | Physical gated | Needs independent | Needs HIL |")
+    w("| Domain | Reqs | Linked (L2) | PARTIAL | NOT_DEMONSTRATED | NOT_VERIFIED | Host/SIM scope | "
+      "Physical gated | Needs independent | Needs HIL |")
     w("|---|---|---|---|---|---|---|---|---|---|")
-    order = ["Virtual Hardware Lab","Runtime Core","Network/Communication","Platform/Host",
-             "Engineering Services","Verification/Validation","Architecture/Design",
-             "Standards Compliance","Assurance/Safety","Support/Maintenance"]
+    order = list(DOMAINS) + [d for d in dom if d not in DOMAINS]
     for d in order:
-        c=dom[d]; tot=c["total"] or 1
-        w(f"| {d} | {c['total']} | {pct(c['all3'],c['total'])} | {c['disp_PARTIAL']} | "
+        c = dom[d]
+        if not c["total"]:
+            continue
+        w(f"| {cell(d)} | {c['total']} | {pct(c['all3'], c['total'])} | {c['disp_PARTIAL']} | "
           f"{c['disp_NOT_DEMONSTRATED']} | {c['disp_NOT_VERIFIED']} | {c['hostsim']} | "
           f"{c['phys']} | {c['indep_m']} | {c['hil_m']} |")
-    tc=Counter(); 
+    total = Counter()
     for d in dom:
-        for k in ("total","all3","disp_PARTIAL","disp_NOT_DEMONSTRATED","disp_NOT_VERIFIED","hostsim","phys","indep_m","hil_m"):
-            tc[k]+=dom[d][k]
-    w(f"| **TOTAL** | **{tc['total']}** | **{pct(tc['all3'],tc['total'])}** | {tc['disp_PARTIAL']} | "
-      f"{tc['disp_NOT_DEMONSTRATED']} | {tc['disp_NOT_VERIFIED']} | {tc['hostsim']} | {tc['phys']} | "
-      f"{tc['indep_m']} | {tc['hil_m']} |")
+        for k in ("total", "all3", "disp_PARTIAL", "disp_NOT_DEMONSTRATED", "disp_NOT_VERIFIED",
+                  "hostsim", "phys", "indep_m", "hil_m"):
+            total[k] += dom[d][k]
+    w(f"| **TOTAL** | **{total['total']}** | **{pct(total['all3'], total['total'])}** | "
+      f"{total['disp_PARTIAL']} | {total['disp_NOT_DEMONSTRATED']} | {total['disp_NOT_VERIFIED']} | "
+      f"{total['hostsim']} | {total['phys']} | {total['indep_m']} | {total['hil_m']} |")
     w()
     w("## 6. Per-family breakdown")
     w()
     w("| Family | Reqs | Clauses | Domain | Linked% | PARTIAL | Host/SIM scope | Phys | Indep | HIL |")
     w("|---|---|---|---|---|---|---|---|---|---|")
-    for f in sorted(famt, key=lambda x:-famt[x]["total"]):
-        c=famt[f]
-        w(f"| {f} | {c['total']} | {clause_fam.get(f,0)} | {DOMAIN.get(f,'?')} | {pct(c['all3'],c['total'])} | "
-          f"{c['disp_PARTIAL']} | {c['hostsim']} | {c['phys']} | {c['indep_m']} | {c['hil_m']} |")
+    for f in sorted(famt, key=lambda x: -famt[x]["total"]):
+        c = famt[f]
+        w(f"| {cell(f)} | {c['total']} | {clause_fam.get(f, 0)} | {cell(DOMAIN.get(f, 'unmapped'))} | "
+          f"{pct(c['all3'], c['total'])} | {c['disp_PARTIAL']} | {c['hostsim']} | {c['phys']} | "
+          f"{c['indep_m']} | {c['hil_m']} |")
     w()
-    w("## 7. Critical missing items per domain")
+    w("## 7. Outstanding work per domain")
     w()
-    missing = {
-      "Virtual Hardware Lab": f"{dom['Virtual Hardware Lab']['phys']} physically-scoped ADOPT reqs need real ECUs + CI native-build evidence (`build/p01*`); "
-              f"`p01_gate.py` returns BLOCKED/NOT RUN until retained native artifacts + physical correlation exist.",
-      "Runtime Core": "Approved physical workload timing + full-system footprint (RISK-001/002); CR-002 config identities not pinned.",
-      "Network/Communication": "Protocol validation is model-only; per-protocol physical/HIL conformance + independent-peer interop (CR-012) not run.",
-      "Platform/Host": "Cross-platform + performance characterization on target hosts not executed.",
-      "Engineering Services": "Independent supplier H1 handoff + formal configuration audit not performed.",
-      "Verification/Validation": f"0/{len(reqs)} requirement verification executed; H0 batch then H1/H2 campaigns outstanding; ZARC-VER-022 independent review not assigned.",
-      "Architecture/Design": "ARC-027 F1/F14 (freeze + independent human review) not met; 28 ICDs are DRAFT_CANDIDATE; CR-001..017 proposed, not dispositioned.",
-      "Standards Compliance": "Standards identified/aligned (ARC-029/030) only; conformance/profile testing by an accredited body not run (C0).",
-      "Assurance/Safety": "Safety/security concepts exist (ARC-012..015) but no assessment, qualification or certification; CR-001/007/016/017 open.",
-      "Support/Maintenance": "Service framework structured; support/maintenance procedures + diagnostic coverage not executed.",
+    w("The counts in each line are computed from the registers above; the sentence that follows them is "
+      "editorial and names the engineering work, which no register records as complete.")
+    w()
+    outstanding = {
+        "Virtual Hardware Lab": "physical ECU evidence and retained native builds for the "
+                                "physically-scoped requirements",
+        "Runtime Core": "approved physical workload timing and full-system footprint (RISK-001/002); "
+                        "CR-002 configuration identities are not pinned",
+        "Network/Communication": "per-protocol physical/HIL conformance and independent-peer interop "
+                                 "(CR-012) are not run",
+        "Platform/Host": "cross-platform and performance characterization on target hosts is not executed",
+        "Engineering Services": "independent supplier H1 handoff and a formal configuration audit are not "
+                                "performed",
+        "Verification/Validation": "no requirement verification is executed; H0/H1/H2 campaigns and the "
+                                   "ZARC-VER-022 independent review are outstanding",
+        "Architecture/Design": "ARC-027 F1/F14 (freeze and independent human review) are not met; 28 ICDs "
+                               "remain DRAFT_CANDIDATE; CR-001..017 are proposed, not dispositioned",
+        "Standards Compliance": "standards are identified and aligned (ARC-029/030) only; conformance and "
+                                "profile testing by an accredited body are not run",
+        "Assurance/Safety": "safety and security concepts exist (ARC-012..015) but no assessment, "
+                            "qualification or certification has been performed",
+        "Support/Maintenance": "support, maintenance and diagnostic-coverage procedures are structured but "
+                               "not executed",
+        "Other": "requirements whose family is outside the ten review domains; classify them before "
+                 "reporting a domain total",
     }
     for d in order:
-        w(f"- **{d}:** {missing[d]}")
+        c = dom[d]
+        if not c["total"]:
+            continue
+        w(f"- **{cell(d)}:** {c['total']} requirements, {c['all3']} tri-artifact linked, "
+          f"{c['disp_PARTIAL']} PARTIAL, {c['disp_NOT_DEMONSTRATED']} NOT_DEMONSTRATED, "
+          f"{c['disp_NOT_VERIFIED']} NOT_VERIFIED, {c['phys']} physically scoped - "
+          f"{outstanding.get(d, 'no recorded gap statement')}.")
     w()
     w("## 8. What closes each remaining layer (owners from register)")
     w()
     w("| Layer | Action | Owner (register) | Prerequisite |")
     w("|---|---|---|---|")
-    w("| L4 | Run CI native-build jobs to emit `build/p01*` evidence; regenerate `p01_gate.py` | Platform Owner / CI | hardware toolchain runners |")
-    w("| L4 | Execute H0 host/synthetic requirement batch; record results in `trace.csv` via approved process | Verification Owner | test authoring per req |")
-    w("| L5 | Assign named independent reviewer + independence declaration (ZARC-VER-022) | Quality Owner | a person |")
-    w("| L6 | Physical/HIL campaign for P+R-scoped + HIL-method requirements | Safety/Platform Owners | hardware procurement |")
-    w("| L7 | Profile acceptance + conformance decision by accredited body; requirements board disposes CR-001..017 | Program Owner / boards | L5+L6 evidence |")
+    w("| L4 | Run the native-build jobs to emit `build/p01*` evidence; regenerate the gate report | "
+      "Platform Owner / CI | hardware toolchain runners |")
+    w("| L4 | Execute the H0 host/synthetic batch; record results in `trace.csv` through the approved process | "
+      "Verification Owner | test authoring per requirement |")
+    w("| L5 | Assign a named independent reviewer and record the independence declaration (ZARC-VER-022) | "
+      "Quality Owner | a person |")
+    w("| L6 | Physical/HIL campaign for P+R-scoped and HIL-method requirements | Safety/Platform Owners | "
+      "hardware procurement |")
+    w("| L7 | Profile acceptance, conformance decision by an accredited body, and disposal of CR-001..017 | "
+      "Program Owner / boards | L5+L6 evidence |")
     w()
-    # ---- L5-L7 readiness (prepared vs accepted), computed from disk + baseline.json ----
-    try:
-        bl = json.load(open(ROOT / "docs/architecture/5.0.0/baseline.json", encoding="utf-8")).get("maintainer_approval", {})
-    except Exception:
-        bl = {}
-    art = {
-        "review/independence-declaration.md": (ROOT / "docs/architecture/5.0.0/review/independence-declaration.md").exists(),
-        "physical-hil-conformance-campaign.md": (ROOT / "docs/verification/physical-hil-conformance-campaign.md").exists(),
-        "review-record.md §11 direction": ("## 11. User acceptance direction" in (ROOT / "docs/architecture/5.0.0/review-record.md").read_text(encoding="utf-8")) if (ROOT / "docs/architecture/5.0.0/review-record.md").exists() else False,
-    }
     w("## 9. L5-L7 readiness (prepared vs accepted)")
     w()
-    w("Owner acceptance direction recorded 2026-12-09 (review-record §11). Readiness instruments")
-    w("below make the layers executable; they do NOT by themselves close them.")
+    w("Readiness instruments make the layers executable; they do not by themselves close them. Each "
+      "`Prepared?` value is the presence of a tracked file, and each authoritative value is read from its "
+      "record.")
     w()
     w("| Layer | Readiness artifact | Prepared? | Authoritative state |")
     w("|---|---|---|---|")
-    w(f"| L5 independent review | independence-declaration.md (signable verdict instrument) | {'YES' if art['review/independence-declaration.md'] else 'NO'} | {bl.get('independent_review','NOT RECORDED')} (needs a named independent human) |")
-    w(f"| L6 physical/HIL | physical-hil-conformance-campaign.md (evidence contract + procedures) | {'YES' if art['physical-hil-conformance-campaign.md'] else 'NO'} | gate FAIL locally (build/p01* absent; needs hardware + CI) |")
-    w(f"| L7 certification/acceptance | campaign §5 acceptance/conformance case | {'YES' if art['physical-hil-conformance-campaign.md'] else 'NO'} | product_acceptance {bl.get('product_acceptance','NOT RUN')}; conformance {bl.get('conformance','C0')} |")
+    w(f"| L5 independent review | independence-declaration.md (signable verdict instrument) | "
+      f"{'YES' if declaration.is_file() else 'NO'} | {cell(states.get('independent_review', 'unavailable'))} "
+      "(needs a named independent human) |")
+    w(f"| L6 physical/HIL | physical-hil-conformance-campaign.md (evidence contract + procedures) | "
+      f"{'YES' if campaign.is_file() else 'NO'} | physical_acceptance "
+      f"{cell(states.get('physical_acceptance', 'unavailable'))} (needs hardware and retained builds) |")
+    w(f"| L7 certification/acceptance | campaign section 5 acceptance/conformance case | "
+      f"{'YES' if campaign.is_file() else 'NO'} | product_acceptance "
+      f"{cell(states.get('product_acceptance', 'unavailable'))}; conformance "
+      f"{cell(states.get('conformance', 'unavailable'))} |")
     w()
-    w(f"- Requirements formal signature: **{bl.get('formal_requirements_signature','NOT RECORDED')}**; approval PENDING; architecture identity `5.0.0-draft.1`.")
-    w(f"- The acceptance direction is recorded as a **user decision**, not a fabricated reviewer verdict, physical measurement, or certification. See review-record §11.")
+    w(f"- Requirements formal signature: **{cell(states.get('formal_requirements_signature', 'NOT RECORDED'))}**; "
+      f"approval {cell(states.get('requirements_approval', 'unavailable'))}; architecture identity "
+      "`5.0.0-draft.1`.")
+    w(f"- Owner acceptance direction section 11 is {'present' if direction else 'absent'} in "
+      "`docs/architecture/5.0.0/review-record.md`; it is a recorded owner decision, not a reviewer verdict, "
+      "physical measurement or certification.")
     w()
     w("## 10. Conclusion")
     w()
-    w(f"ZARC 5.0.0 is **structurally complete**: {pct(len(req_ids & set(trace_by)),len(reqs))} allocated/traceable, "
-      f"{pct(lk['all3'],N)} implementation-linked, {pct(sum(1 for i in ids if i in assess_by),N)} assessed. A reproducible "
-      f"host/sim capability layer exists (VHL 18/18 scenarios, network model tests, integrity validators).")
+    w(f"ZARC 5.0.0 is **structurally complete in the register**: {pct(len(req_ids & traced), len(req_ids))} of "
+      f"requirements allocated and traceable, {len(allocated_clauses)}/{len(clauses)} clauses allocated, "
+      f"{pct(lk['all3'], N)} of obligations tri-artifact linked, {pct(len(obligations & set(assess_by)), N)} "
+      "assessed. A reproducible host/sim capability layer exists, and its own execution record is "
+      "`tools/realization_harness.py`.")
     w()
-    w(f"**Verification and acceptance remain genuinely unstarted by design:** 0/{len(reqs)} requirements verified, conformance C0, "
-      f"approval PENDING. {dom_reach}/{len(reqs)} requirements ({pct(dom_reach,len(reqs))}) can progress to L4 with the existing "
-      f"host/sim harness + CI; the remaining {len(reqs)-dom_reach} are gated on physical hardware, an independent human reviewer, "
-      f"and a certification/acceptance decision. Those are not achievable - and must not be claimed - by self-execution alone.")
+    w(f"**Verification and acceptance remain genuinely unstarted by design:** "
+      f"{evidence.get('NOT RUN', 0)}/{len(trace)} trace rows are `NOT RUN`, conformance is "
+      f"{states.get('conformance', 'unavailable')}, approval is "
+      f"{states.get('requirements_approval', 'unavailable')}. {dom_reach}/{len(reqs)} requirements "
+      f"({pct(dom_reach, len(reqs))}) can progress to L4 with the existing host/sim harness; the remaining "
+      f"{len(reqs) - dom_reach} are gated on physical hardware, an independent human reviewer, and a "
+      "certification/acceptance decision. Those are not achievable - and must not be claimed - by "
+      "self-execution alone.")
     w()
-    w("Reproduce with `python tools/gen_requirements_gap_analysis.py`; see `build/realization/REALIZATION_DASHBOARD.md` for the run-time verifier evidence.")
-    w()
-    OUT_MD.write_text("\n".join(L), encoding="utf-8")
-    print(f"Wrote {OUT_MD}")
-    print(f"  obligations={N}  L1=100%  L2(all3)={pct(lk['all3'],N)}  L3=100%  PARTIAL={disp['PARTIAL']}  hostsim_scope={dom_reach}/{len(reqs)}")
-    bad=[k for k,(a,b) in val.items() if a!=b]
-    print("  cross-ref:", "ALL PASS" if not bad else f"CHECK: {bad}")
+    w("Reproduce with `python tools/gen_requirements_gap_analysis.py`; `--check` reports whether this file "
+      "still matches the registers.")
+    return L, failed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true",
+                        help="compare the tracked report with the registers; write nothing")
+    parser.add_argument("--out", type=Path, default=OUT_MD)
+    args = parser.parse_args()
+    try:
+        lines, failed = render()
+    except _h.InputError as error:
+        print(f"REJECTED: {error}")
+        return 2
+    text = "\n".join(lines) + "\n"
+    if not args.check:
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}")
+        print(f"  report={len(lines)} lines  cross-ref: "
+              f"{'ALL PASS' if not failed else 'REVIEW: ' + ', '.join(failed)}")
+        return int(bool(failed))
+
+    current = args.out.read_text(encoding="utf-8").splitlines()
+    rendered = text.splitlines()
+    stale = [n for n, (a, b) in enumerate(zip(current, rendered), 1)
+             if a != b and not (a.startswith(VOLATILE) and b.startswith(VOLATILE))]
+    if len(current) != len(rendered):
+        stale.append(min(len(current), len(rendered)) + 1)
+    if stale or failed:
+        print(f"STALE: {args.out.name} does not match the registers "
+              f"(first difference at line {stale[0] if stale else 'n/a'}"
+              f"{'; failing checks: ' + ', '.join(failed) if failed else ''})")
+        return 1
+    print(f"PASS: {args.out.name} matches the registers and every cross-reference check")
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

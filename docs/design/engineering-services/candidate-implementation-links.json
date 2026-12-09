@@ -1340,7 +1340,6 @@
       "test_paths": [
         "tests/local_exchange/test_inspect.py",
         "tests/local_exchange/test_workspace_validation.py",
-        ".github/workflows/verify-local-engineering.yml",
         "tests/local_exchange/test_inspection_integrity.py"
       ],
       "workflow": ".github/workflows/verify-local-engineering.yml",

@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+TIMEOUT = 300
 
 
 def main():
@@ -15,8 +16,14 @@ def main():
     env["PYTHONPATH"] = os.pathsep.join((str(ROOT / "src"), str(ROOT)))
 
     def run(*args, expected=0):
-        result = subprocess.run([sys.executable, "-m", "engineering.local_exchange", *args],
-                                cwd=ROOT, env=env, text=True, capture_output=True)
+        try:
+            result = subprocess.run([sys.executable, "-m", "engineering.local_exchange", *args],
+                                    cwd=ROOT, env=env, text=True, capture_output=True,
+                                    timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            # Without a bound, a stalled command would hang the verifier instead of
+            # failing it, and no exit status would ever be produced.
+            raise RuntimeError(f"{' '.join(args)}: exceeded {TIMEOUT}s") from None
         if result.returncode != expected:
             raise RuntimeError(f"{args}: expected {expected}, got {result.returncode}\n{result.stderr}\n{result.stdout}")
         print(f"PASS: {' '.join(args)} (exit {expected})")

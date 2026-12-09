@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 import json
+import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -11,6 +13,8 @@ from unittest.mock import patch
 from engineering.simulation import lockstep_native_campaign as campaign
 
 
+@unittest.skipUnless(os.name == "posix",
+                     "the campaign launches shebang executables in a network namespace")
 class CampaignTests(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -149,16 +153,43 @@ class LockstepSuiteTests(unittest.TestCase):
 
     def test_expectations_are_counted_per_retained_line(self):
         body = self.SUITE.read_text(encoding="utf-8")
+        lines = [line.strip() for line in body.splitlines()]
         for line in ("${grant_lines}=    Get File Lines    ${OUT}/grants.txt",
                      "${uart_lines}=    Get File Lines    ${OUT}/native.uart",
-                     "Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
-                     "Count Values In List    ${uart_lines}    ${marker}"):
-            self.assertIn(line, body)
+                     "${count}=    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
+                     "${count}=    Count Values In List    ${uart_lines}    ${marker}"):
+            self.assertIn(line, lines)
         for library in ("Collections", "OperatingSystem", "Process"):
             self.assertIn(f"Library    {library}", body)
         # Any FAIL token contradicts the run, matching the Python capture oracles.
         self.assertIn("(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])", body)
         self.assertIn("Should Not Match Regexp    ${line}    ${FAIL_TOKEN}", body)
+
+    def test_every_count_is_bound_and_compared_against_one(self):
+        # Count Values In List returns a count and its third argument is the start
+        # index, so an unbound call, or a trailing number, asserts nothing.
+        lines = [line.strip() for line in self.SUITE.read_text(encoding="utf-8").splitlines()]
+        for marker in ("${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
+                       "${uart_lines}    ${marker}"):
+            # The keyword returns a count, so the call has to be bound to assert.
+            with self.subTest(marker=marker):
+                self.assertIn(f"${{count}}=    Count Values In List    {marker}", lines)
+        self.assertEqual(lines.count("Should Be Equal As Integers    ${count}    1"), 2)
+        calls = [line for line in lines
+                 if "Count Values In List" in line and not line.startswith("#")]
+        self.assertEqual(len(calls), 2)
+        for line in calls:
+            self.assertTrue(line.startswith("${count}="), f"unbound marker count: {line}")
+            self.assertIsNone(re.search(r"\s\d+$", line),
+                              f"a numeric argument is a start index, not a count: {line}")
+
+    def test_marker_rule_counts_whole_lines_only(self):
+        # The suite retains lines, so a marker quoted inside a longer message is a
+        # different line and does not satisfy the one-occurrence expectation.
+        captured = ["boot ok", "ZARC-SIL BOOT", "echo ZARC-SIL BOOT within a message"]
+        self.assertEqual(captured.count("ZARC-SIL BOOT"), 1)
+        duplicated = ["ZARC-SIL BOOT", "ZARC-SIL BOOT"]
+        self.assertNotEqual(duplicated.count("ZARC-SIL BOOT"), 1)
 
 
 if __name__ == "__main__":

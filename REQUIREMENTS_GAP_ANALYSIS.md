@@ -1,39 +1,44 @@
 # ZARC 5.0.0 - Requirements Realization Gap Analysis
 
-**Generated:** 2026-12-09 12:31 UTC  
+**Generated:** 2026-12-09 18:25 UTC  
 **Baseline:** ZARC 5.0.0 - 380 requirements + 46 clauses = 426 controlled obligations  
-**Commit:** `1ae01da926cf06b2e57e05837ef557edaaed5379`  
-**Sources (read-only):** `requirements.csv`, `clauses.csv`, `trace.csv`, `needs.csv`, `candidate-implementation-links.json`, `implementation-assessments.json`, architecture traceability `--check`.  
-**Regenerate:** `python tools/gen_requirements_gap_analysis.py`  
-**Method:** every count below is computed from the registers; cross-references are validated in section 1. Realization is reported in explicit layers (section 3); the controlled verification state (`Evidence = NOT RUN`, `Status = DRAFT`, conformance C0) is preserved and is NOT promoted here.
+**Commit:** `69bcacce7b4f9faa0a9d655793781e1e10d76ee9` - the revision the registers below were read at; the commit that adds this report is its child.  
+**Sources (read-only):** `requirements.csv`, `clauses.csv`, `trace.csv`, `needs.csv`, `approval.json`, `candidate-implementation-links.json`, `implementation-assessments.json`, `traceability/clause-traceability.csv`, `architecture/5.0.0/baseline.json`.  
+**Regenerate:** `python tools/gen_requirements_gap_analysis.py`; `--check` proves this report still matches those registers.  
+**Method:** every figure below is computed from those records, and section 1 validates the cross-references; a failed check makes this run exit non-zero. This report records no execution of its own: development execution is recorded by `tools/realization_harness.py`, where each check carries its own exit status and retained output.
 
 ## Executive summary
 
-- **Structural realization (L1 allocate/trace):** **100.0%** of requirements allocated and bidirectionally traceable; 46 clauses allocated; 0 unallocated (validated by `gen_architecture_traceability.py --check`).
-- **Implementation linkage (L2):** design 100.0%, source 98.6%, test 83.3%, full tri-artifact (design+source+test) **83.3%**.
+- **Structural realization (L1 allocate/trace):** **100.0%** of requirements carry a traceability row; 46/46 clauses carry an architecture allocation row in the tracked traceability register.
+- **Implementation linkage (L2):** design 100.0%, source 98.6%, test 83.3%, full tri-artifact (design+source+test) **83.3%** of 426 obligations; 0 obligations name a path that does not exist.
 - **Engineering assessment (L3):** **100.0%** of obligations carry a disposition.
-- **Assessment maturity:** 176 PARTIAL, 134 NOT_VERIFIED, 114 NOT_DEMONSTRATED, 1 PHYSICAL_GATE, 1 EXTERNAL_GATE.
-- **Verification / acceptance (L5-L7):** **0 of 380 requirements verified.** All `trace.csv` Evidence rows are `NOT RUN`; conformance is C0; requirements approval is PENDING. 387/426 assessment records explicitly state independent review is not recorded; 421/426 state exact-revision execution is not verified.
+- **Assessment maturity:** 163 PARTIAL (requirements), 13 PARTIAL (clauses), 117 NOT_VERIFIED (requirements), 17 NOT_VERIFIED (clauses), 98 NOT_DEMONSTRATED (requirements), 16 NOT_DEMONSTRATED (clauses), 1 PHYSICAL_GATE (requirements), 0 PHYSICAL_GATE (clauses), 1 EXTERNAL_GATE (requirements), 0 EXTERNAL_GATE (clauses).
+- **Verification / acceptance (L5-L7):** **0 of 380 requirements verified.** `trace.csv` records 380/380 rows `NOT RUN`; requirements `Status` is DRAFT 380; requirements approval is PENDING; conformance is C0. 0/426 assessment records name no reviewed base revision.
 - **Executable-now population:** 136/380 requirements (35.8%) are in host/sim scope (LAB/H0). The remaining 244 require design review, multi-host portability, an independent recipient, or physical hardware.
 
 ## 1. Cross-reference integrity
 
 | Check | Value | Expected | Result |
 |---|---|---|---|
-| requirements in trace | 380 | 380 | PASS |
-| trace Evidence all NOT RUN | 380 | 380 | PASS |
-| obligations in links | 426 | 426 | PASS |
-| obligations assessed | 426 | 426 | PASS |
-| clause parents exist | 46 | 46 | PASS |
-| no orphan link ids | 0 | 0 | PASS |
-| needs referenced <= declared | 0 | 0 | PASS |
-| needs covered | 54 | 54 | PASS |
+| requirements with a traceability row | 380 | 380 | PASS |
+| trace rows recording an evidence verdict | 0 | 0 | PASS |
+| clauses with an architecture allocation row | 46 | 46 | PASS |
+| obligations with a linkage record | 426 | 426 | PASS |
+| obligations with an assessment record | 426 | 426 | PASS |
+| clause parents present in the register | 46 | 46 | PASS |
+| linkage records without an obligation | 0 | 0 | PASS |
+| assessment records without an obligation | 0 | 0 | PASS |
+| linked design/source/test paths that exist | 426 | 426 | PASS |
+| scenario requirement references that resolve | 31 | 31 | PASS |
+| stakeholder needs referenced but not declared | 0 | 0 | PASS |
+| stakeholder needs covered | 54 | 54 | PASS |
+| requirements whose family maps to a review domain | 380 | 380 | PASS |
 
-Family->domain mapping covers all 24 requirement families; no obligations fall outside the ten review domains.
+Family->domain mapping covers all 24 requirement families; no obligation falls outside the ten review domains.
 
-## 2. Register distributions
+## 2. Register distributions (requirement level)
 
-### 2.1 Scope (requirement level)
+### 2.1 Scope
 
 | Scope | Count | Share | Realization meaning |
 |---|---|---|---|
@@ -54,7 +59,7 @@ Family->domain mapping covers all 24 requirement families; no obligations fall o
 | Analysis and Test | 28 | Yes - review/test/analysis |
 | Test and Analysis | 27 | Yes - review/test/analysis |
 | Review and Test | 22 | Yes - review/test/analysis |
-| Independent review and test when the acceptance criterion specif | 18 | No - needs independent signer |
+| Independent review and test when the acceptance criterion specifies a fixture | 18 | No - needs independent signer |
 | Test and Simulation | 18 | Partial - simulation |
 | Analysis, Test and HIL | 16 | No - hardware in loop |
 | Test and Review | 11 | Yes - review/test/analysis |
@@ -79,19 +84,35 @@ Family->domain mapping covers all 24 requirement families; no obligations fall o
 | Safety and Security Owner | 2 |
 | Tooling Owner | 1 |
 
+### 2.4 Gate
+
+| Gate | Requirements |
+|---|---|
+| G3 | 109 |
+| G2 | 76 |
+| G1 | 43 |
+| G5 | 35 |
+| G4 | 33 |
+| D | 29 |
+| H1 | 17 |
+| H0 | 15 |
+| G0 | 15 |
+| R | 5 |
+| P | 3 |
+
 ## 3. Realization layers (honest ceiling)
 
 | Layer | Definition | Status |
 |---|---|---|
-| L1 Allocated/traceable | req/clause -> capability/component/subsystem | **100.0%** (validated) |
-| L2 Implementation-linked | design+source+test present | **83.3%** tri-artifact |
+| L1 Allocated/traceable | req/clause -> capability/component/subsystem | **100.0%** of requirements; 46/46 clauses |
+| L2 Implementation-linked | design+source+test present and resolvable | **83.3%** tri-artifact of 426 obligations |
 | L3 Assessed | engineering disposition recorded | **100.0%** |
-| L4 Dev-executed host/sim | a real suite ran and passed | scenario-referenced reqs: **8**; network model scope: **6**; repo integrity validators: PASS (scoped, not per-req acceptance) |
-| L5 Independent review | named human verdict (ZARC-VER-022) | **0 / 380** - gated on a person + independence declaration |
-| L6 Physical / HIL | real board or hardware-in-loop | **0 / 380** - gated on hardware + CI native builds (158 reqs physically scoped; 17 HIL) |
-| L7 Certification/acceptance | profile acceptance, conformance | **0 / 380** - conformance C0, approval PENDING |
+| L4 Dev-exercised reference | a requirement referenced by a scenario or model suite | scenario-referenced requirements: **31**; network model-scope requirements: **6**; 21 scenario definitions. This is a reference count, not an execution result; `tools/realization_harness.py` records whether a suite ran and passed |
+| L5 Independent review | named human verdict (ZARC-VER-022) | **0 / 380** - baseline records independent_review = NOT RECORDED |
+| L6 Physical / HIL | real board or hardware-in-loop | **0 / 380** - 158 requirements are physically scoped and 17 select a HIL method; baseline records physical_acceptance = unavailable |
+| L7 Certification/acceptance | profile acceptance, conformance | **0 / 380** - conformance C0, product_acceptance NOT RUN |
 
-> A green host/sim capability demonstration is **not** per-requirement verification. The controlled `trace.csv` remains authoritative for acceptance state, where every row is `NOT RUN`.
+> A green host/sim capability demonstration is **not** per-requirement verification. The controlled `trace.csv` remains authoritative for acceptance state.
 
 ## 4. Executable-now vs externally-gated (the crux)
 
@@ -106,10 +127,7 @@ Family->domain mapping covers all 24 requirement families; no obligations fall o
 
 ## 5. Per-domain realization
 
-> Basis note: sections 5-6 are **requirement-level** (380 reqs); sections 1-4 and 3 are
-> **obligation-level** (426 = 380 reqs + 46 clauses). Hence PARTIAL totals 163 here vs
-> 176 across all obligations, and linked is 83.7% (req) vs 83.3% (obligation) - the same
-> data at different scopes, not a discrepancy.
+> Basis note: this section is **requirement-level** (380 requirements); sections 1 and 3 count **obligations** (426 = 380 requirements + 46 clauses). PARTIAL therefore totals 163 here and 176 across all obligations, and tri-artifact linkage is 83.7% (requirement) vs 83.3% (obligation) - the same data at two scopes, not a discrepancy.
 
 | Domain | Reqs | Linked (L2) | PARTIAL | NOT_DEMONSTRATED | NOT_VERIFIED | Host/SIM scope | Physical gated | Needs independent | Needs HIL |
 |---|---|---|---|---|---|---|---|---|---|
@@ -154,47 +172,48 @@ Family->domain mapping covers all 24 requirement families; no obligations fall o
 | SEC | 1 | 1 | Assurance/Safety | 100.0% | 1 | 0 | 1 | 0 | 0 |
 | ADP | 1 | 0 | Engineering Services | 0.0% | 0 | 0 | 0 | 0 | 0 |
 
-## 7. Critical missing items per domain
+## 7. Outstanding work per domain
 
-- **Virtual Hardware Lab:** 58 physically-scoped ADOPT reqs need real ECUs + CI native-build evidence (`build/p01*`); `p01_gate.py` returns BLOCKED/NOT RUN until retained native artifacts + physical correlation exist.
-- **Runtime Core:** Approved physical workload timing + full-system footprint (RISK-001/002); CR-002 config identities not pinned.
-- **Network/Communication:** Protocol validation is model-only; per-protocol physical/HIL conformance + independent-peer interop (CR-012) not run.
-- **Platform/Host:** Cross-platform + performance characterization on target hosts not executed.
-- **Engineering Services:** Independent supplier H1 handoff + formal configuration audit not performed.
-- **Verification/Validation:** 0/380 requirement verification executed; H0 batch then H1/H2 campaigns outstanding; ZARC-VER-022 independent review not assigned.
-- **Architecture/Design:** ARC-027 F1/F14 (freeze + independent human review) not met; 28 ICDs are DRAFT_CANDIDATE; CR-001..017 proposed, not dispositioned.
-- **Standards Compliance:** Standards identified/aligned (ARC-029/030) only; conformance/profile testing by an accredited body not run (C0).
-- **Assurance/Safety:** Safety/security concepts exist (ARC-012..015) but no assessment, qualification or certification; CR-001/007/016/017 open.
-- **Support/Maintenance:** Service framework structured; support/maintenance procedures + diagnostic coverage not executed.
+The counts in each line are computed from the registers above; the sentence that follows them is editorial and names the engineering work, which no register records as complete.
+
+- **Virtual Hardware Lab:** 72 requirements, 54 tri-artifact linked, 30 PARTIAL, 28 NOT_DEMONSTRATED, 13 NOT_VERIFIED, 58 physically scoped - physical ECU evidence and retained native builds for the physically-scoped requirements.
+- **Runtime Core:** 29 requirements, 28 tri-artifact linked, 12 PARTIAL, 4 NOT_DEMONSTRATED, 13 NOT_VERIFIED, 6 physically scoped - approved physical workload timing and full-system footprint (RISK-001/002); CR-002 configuration identities are not pinned.
+- **Network/Communication:** 12 requirements, 11 tri-artifact linked, 3 PARTIAL, 2 NOT_DEMONSTRATED, 7 NOT_VERIFIED, 5 physically scoped - per-protocol physical/HIL conformance and independent-peer interop (CR-012) are not run.
+- **Platform/Host:** 34 requirements, 26 tri-artifact linked, 13 PARTIAL, 11 NOT_DEMONSTRATED, 10 NOT_VERIFIED, 18 physically scoped - cross-platform and performance characterization on target hosts is not executed.
+- **Engineering Services:** 102 requirements, 90 tri-artifact linked, 50 PARTIAL, 20 NOT_DEMONSTRATED, 32 NOT_VERIFIED, 24 physically scoped - independent supplier H1 handoff and a formal configuration audit are not performed.
+- **Verification/Validation:** 22 requirements, 22 tri-artifact linked, 12 PARTIAL, 2 NOT_DEMONSTRATED, 8 NOT_VERIFIED, 3 physically scoped - no requirement verification is executed; H0/H1/H2 campaigns and the ZARC-VER-022 independent review are outstanding.
+- **Architecture/Design:** 33 requirements, 33 tri-artifact linked, 8 PARTIAL, 5 NOT_DEMONSTRATED, 20 NOT_VERIFIED, 3 physically scoped - ARC-027 F1/F14 (freeze and independent human review) are not met; 28 ICDs remain DRAFT_CANDIDATE; CR-001..017 are proposed, not dispositioned.
+- **Standards Compliance:** 18 requirements, 8 tri-artifact linked, 3 PARTIAL, 10 NOT_DEMONSTRATED, 4 NOT_VERIFIED, 8 physically scoped - standards are identified and aligned (ARC-029/030) only; conformance and profile testing by an accredited body are not run.
+- **Assurance/Safety:** 23 requirements, 11 tri-artifact linked, 6 PARTIAL, 14 NOT_DEMONSTRATED, 3 NOT_VERIFIED, 23 physically scoped - safety and security concepts exist (ARC-012..015) but no assessment, qualification or certification has been performed.
+- **Support/Maintenance:** 35 requirements, 35 tri-artifact linked, 26 PARTIAL, 2 NOT_DEMONSTRATED, 7 NOT_VERIFIED, 10 physically scoped - support, maintenance and diagnostic-coverage procedures are structured but not executed.
 
 ## 8. What closes each remaining layer (owners from register)
 
 | Layer | Action | Owner (register) | Prerequisite |
 |---|---|---|---|
-| L4 | Run CI native-build jobs to emit `build/p01*` evidence; regenerate `p01_gate.py` | Platform Owner / CI | hardware toolchain runners |
-| L4 | Execute H0 host/synthetic requirement batch; record results in `trace.csv` via approved process | Verification Owner | test authoring per req |
-| L5 | Assign named independent reviewer + independence declaration (ZARC-VER-022) | Quality Owner | a person |
-| L6 | Physical/HIL campaign for P+R-scoped + HIL-method requirements | Safety/Platform Owners | hardware procurement |
-| L7 | Profile acceptance + conformance decision by accredited body; requirements board disposes CR-001..017 | Program Owner / boards | L5+L6 evidence |
+| L4 | Run the native-build jobs to emit `build/p01*` evidence; regenerate the gate report | Platform Owner / CI | hardware toolchain runners |
+| L4 | Execute the H0 host/synthetic batch; record results in `trace.csv` through the approved process | Verification Owner | test authoring per requirement |
+| L5 | Assign a named independent reviewer and record the independence declaration (ZARC-VER-022) | Quality Owner | a person |
+| L6 | Physical/HIL campaign for P+R-scoped and HIL-method requirements | Safety/Platform Owners | hardware procurement |
+| L7 | Profile acceptance, conformance decision by an accredited body, and disposal of CR-001..017 | Program Owner / boards | L5+L6 evidence |
 
 ## 9. L5-L7 readiness (prepared vs accepted)
 
-Owner acceptance direction recorded 2026-12-09 (review-record §11). Readiness instruments
-below make the layers executable; they do NOT by themselves close them.
+Readiness instruments make the layers executable; they do not by themselves close them. Each `Prepared?` value is the presence of a tracked file, and each authoritative value is read from its record.
 
 | Layer | Readiness artifact | Prepared? | Authoritative state |
 |---|---|---|---|
 | L5 independent review | independence-declaration.md (signable verdict instrument) | YES | NOT RECORDED (needs a named independent human) |
-| L6 physical/HIL | physical-hil-conformance-campaign.md (evidence contract + procedures) | YES | gate FAIL locally (build/p01* absent; needs hardware + CI) |
-| L7 certification/acceptance | campaign §5 acceptance/conformance case | YES | product_acceptance NOT RUN; conformance C0 |
+| L6 physical/HIL | physical-hil-conformance-campaign.md (evidence contract + procedures) | YES | physical_acceptance unavailable (needs hardware and retained builds) |
+| L7 certification/acceptance | campaign section 5 acceptance/conformance case | YES | product_acceptance NOT RUN; conformance C0 |
 
 - Requirements formal signature: **NOT RECORDED**; approval PENDING; architecture identity `5.0.0-draft.1`.
-- The acceptance direction is recorded as a **user decision**, not a fabricated reviewer verdict, physical measurement, or certification. See review-record §11.
+- Owner acceptance direction section 11 is present in `docs/architecture/5.0.0/review-record.md`; it is a recorded owner decision, not a reviewer verdict, physical measurement or certification.
 
 ## 10. Conclusion
 
-ZARC 5.0.0 is **structurally complete**: 100.0% allocated/traceable, 83.3% implementation-linked, 100.0% assessed. A reproducible host/sim capability layer exists (VHL 18/18 scenarios, network model tests, integrity validators).
+ZARC 5.0.0 is **structurally complete in the register**: 100.0% of requirements allocated and traceable, 46/46 clauses allocated, 83.3% of obligations tri-artifact linked, 100.0% assessed. A reproducible host/sim capability layer exists, and its own execution record is `tools/realization_harness.py`.
 
-**Verification and acceptance remain genuinely unstarted by design:** 0/380 requirements verified, conformance C0, approval PENDING. 136/380 requirements (35.8%) can progress to L4 with the existing host/sim harness + CI; the remaining 244 are gated on physical hardware, an independent human reviewer, and a certification/acceptance decision. Those are not achievable - and must not be claimed - by self-execution alone.
+**Verification and acceptance remain genuinely unstarted by design:** 380/380 trace rows are `NOT RUN`, conformance is C0, approval is PENDING. 136/380 requirements (35.8%) can progress to L4 with the existing host/sim harness; the remaining 244 are gated on physical hardware, an independent human reviewer, and a certification/acceptance decision. Those are not achievable - and must not be claimed - by self-execution alone.
 
-Reproduce with `python tools/gen_requirements_gap_analysis.py`; see `build/realization/REALIZATION_DASHBOARD.md` for the run-time verifier evidence.
+Reproduce with `python tools/gen_requirements_gap_analysis.py`; `--check` reports whether this file still matches the registers.
