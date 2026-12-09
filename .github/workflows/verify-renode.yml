@@ -50,7 +50,18 @@ jobs:
           python3 simulation/virtual-lab/visualization/test_p01_studio.py
           python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
           python3 -m unittest discover -s tests -p test_vhl_trace.py -v
+          python3 -m unittest discover -s tests -p test_vhl_observation.py -v
+          python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
+          python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
           python3 tools/trace_vhl_verification.py --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
+      - name: Preserve scenario context trace
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vhl-trace
+          path: |
+            build/vhl-trace.json
+          if-no-files-found: error
   sil:
     needs: p01-host
     runs-on: ubuntu-latest
@@ -284,6 +295,23 @@ jobs:
           else
             python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
           fi
+      - name: Bind P01 scenario steps to retained evidence
+        if: always()
+        run: |
+          set +e
+          if [ ! -d build ]; then
+            echo "No retained evidence tree exists; scenario observations NOT RUN"
+            exit 0
+          fi
+          python3 simulation/virtual-lab/scenarios/p01_scenario_runner.py --evidence build --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/scenario-observations.json
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "Every P01 scenario step observed from revision-stamped evidence; acceptance NOT RUN" ;;
+            1) echo "Scenario definitions are invalid"; exit 1 ;;
+            2) echo "Scenario observations recorded with unobserved steps; acceptance NOT RUN" ;;
+            *) echo "Scenario observation recorder exited $code"; exit "$code" ;;
+          esac
       - name: Retain HPC artifacts and execution evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
