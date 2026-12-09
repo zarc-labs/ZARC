@@ -78,7 +78,7 @@ K_TIMER_DEFINE(irq_fixture_timer,irq_fixture_handler,NULL);
 ZTEST(rt013,test_native_isr_ingress)
 {
     struct zarc_isr_item item;
-    struct zarc_isr_report report;
+    struct zarc_isr_report report={0};
     zassert_equal(zarc_isr_bind(&irq_ingress,&irq_items,k_current_get(),
         2,k_ms_to_ticks_ceil32(100)),ZARC_OK);
     zassert_equal(zarc_isr_begin(&irq_ingress),ZARC_DENIED);
