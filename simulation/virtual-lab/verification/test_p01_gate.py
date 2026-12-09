@@ -64,4 +64,25 @@ class GateTests(unittest.TestCase):
                 '</robot>')
             self.assertEqual(verify_robot(folder,{"native"}),["native"])
 
+    def test_recorded_failure_message_is_refused(self):
+        # Robot reports a failure raised outside a test body only in <errors>, and
+        # a keyword failure can be logged while its parent status reads PASS. Either
+        # way the message contradicts the report. A warning is not a contradiction.
+        passing = ('<robot><suite id="s1" name="P01"><test name="native">'
+                   '<status status="PASS"/></test><status status="PASS"/></suite>')
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d); path=folder/"robot_output.xml"
+            for report in ('<errors><msg level="WARN">slow</msg></errors>',
+                           '<kw><msg level="INFO">checked</msg></kw>'):
+                with self.subTest(allowed=report):
+                    path.write_text(passing+report+'</robot>')
+                    self.assertEqual(verify_robot(folder,{"native"}),["native"])
+            for report in ('<errors><msg level="FAIL">teardown</msg></errors>',
+                           '<errors><msg level="ERROR">teardown</msg></errors>',
+                           '<kw><msg level="FAIL">inside a passing test</msg></kw>'):
+                with self.subTest(refused=report):
+                    path.write_text(passing+report+'</robot>')
+                    with self.assertRaisesRegex(ValueError,"recorded failure message"):
+                        verify_robot(folder,{"native"})
+
 if __name__=="__main__": unittest.main()

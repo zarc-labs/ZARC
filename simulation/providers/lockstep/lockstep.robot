@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MIT
 *** Settings ***
+Library    Collections
 Library    Process
 Library    OperatingSystem
 
 *** Variables ***
 ${ROOT}    ${CURDIR}/../../..
 ${OUT}    ${ROOT}/build/lockstep-evidence
+${FAIL_TOKEN}    (?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])
 
 *** Test Cases ***
 SIL Kit Grants Advance Exact Native Renode Clock
@@ -18,13 +20,18 @@ SIL Kit Grants Advance Exact Native Renode Clock
     ${result}=    Run Process    ${ROOT}/build/lockstep/zarc-lockstep    timeout=90s    on_timeout=kill    stdout=${OUT}/grants.txt    stderr=${OUT}/bridge-errors.txt
     Should Be Equal As Integers    ${result.rc}    0
     Execute Command    sysbus.usart3 CloseFileBackend @${OUT}/native.uart
-    ${grant}=    Get File Lines    ${OUT}/grants.txt
-    Should Contain    ${grant}    ZARC-LOCKSTEP CLOCK PASS
-    ${uart}=    Get File Lines    ${OUT}/native.uart
-    Should Contain    ${uart}    ZARC-SIL BOOT
-    Should Contain    ${uart}    ZARC-SIL CODEC ROUNDTRIP OK
-    Should Contain    ${uart}    ZARC-SIL TRUNCATED REJECTED
-    Should Contain    ${uart}    ZARC-SIL WAKE 3
-    Should Contain    ${uart}    ZARC-SIL SMOKE DONE
-    Should Not Contain    ${uart}    ZARC-SIL CODEC FAIL
-    Should Not Contain    ${uart}    ZARC-SIL LENGTH FAIL
+    ${grant_lines}=    Get File Lines    ${OUT}/grants.txt
+    ${uart_lines}=    Get File Lines    ${OUT}/native.uart
+    # Each marker is one complete line of its own in simulation/renode/firmware/src/main.c
+    # and simulation/providers/lockstep/main.cpp, so it is counted as a whole line
+    # exactly once. A marker quoted inside another message cannot satisfy the run.
+    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS    1
+    FOR    ${marker}    IN    ZARC-SIL BOOT    ZARC-SIL CODEC ROUNDTRIP OK
+    ...    ZARC-SIL TRUNCATED REJECTED    ZARC-SIL WAKE 3    ZARC-SIL SMOKE DONE
+        Count Values In List    ${uart_lines}    ${marker}    1
+    END
+    # A standalone FAIL token in either retained record contradicts the passing
+    # run, which is what the Python capture oracles already require.
+    FOR    ${line}    IN    @{grant_lines}    @{uart_lines}
+        Should Not Match Regexp    ${line}    ${FAIL_TOKEN}
+    END

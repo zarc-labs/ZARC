@@ -90,6 +90,13 @@ def verify_robot(folder, expected):
             status=suite.find("status")
             if status is None or status.get("status")!="PASS":
                 raise ValueError(f"suite-level status is not passing: {suite.get('name') or path}")
+        # A failure raised outside any <test> body, such as a suite teardown
+        # error, is recorded only in the Robot <errors> block. Any FAIL or ERROR
+        # message contradicts the retained report, including one inside a
+        # keyword tree whose own status was recorded as passing.
+        for message in root.iter("msg"):
+            if (message.get("level") or "").upper() in ("FAIL","ERROR"):
+                raise ValueError(f"{folder}: recorded failure message")
         for t in root.iter("test"):
             name=t.get("name")
             status=t.find("status")

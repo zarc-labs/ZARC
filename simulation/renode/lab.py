@@ -102,6 +102,11 @@ def robot_result(path, expected=None):
     states = [node.find("./status") for node in [suites[0], *tests]]
     if any(state is None or state.get("status") != "PASS" for state in states):
         raise ValueError("Native Robot report contains a non-passing test or suite")
+    # Robot records a failure raised outside a test body, such as a teardown
+    # error, only in <errors>, where no test or suite status contradicts it.
+    for message in root.iter("msg"):
+        if (message.get("level") or "").upper() in ("FAIL", "ERROR"):
+            raise ValueError("Native Robot report records a setup or teardown failure")
     if expected is not None and [test.get("name") for test in tests] != expected:
         raise ValueError("Native Robot report does not match the declared test inventory")
     return len(tests)
