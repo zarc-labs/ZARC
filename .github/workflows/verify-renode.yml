@@ -267,8 +267,8 @@ jobs:
           tar xf renode.tar.gz -C renode --strip-components=1
           "$RUNNER_TEMP/p01-venv/bin/pip" install -r renode/tests/requirements.txt
           echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
-          git clone --depth 1 --branch 2025.02.1 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
-          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" 3815d578c5759fa824322ea3d95ad51b55ab888e
+          git clone --depth 1 --branch 2025.11.3 https://github.com/buildroot/buildroot.git "$RUNNER_TEMP/buildroot"
+          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" "$RUNNER_TEMP/buildroot" ffbffaea9f3fa08a5bdbad772441ee8e0e506401
       - name: Build actual ARM64 Linux HPC application
         run: bash simulation/renode/build-p01-hpc.sh "$RUNNER_TEMP/buildroot"
       - name: Execute connected five node virtual prototype
