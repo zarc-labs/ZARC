@@ -12,17 +12,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
 SHELLS = {"sh": "sh", "dash": "sh", "bash": "bash", "zsh": "zsh", "ksh": "ksh"}
-
-# A host that relays a missing interpreter through a helper names a per-invocation
-# handle in its stderr. That number is process chatter rather than an observation,
-# and recording it makes two runs of the same revision disagree byte for byte.
-RELAY_HANDLE = re.compile(r"\(\d+\s*-\s*Relay\)")
-
 
 def git(root, *args):
     return subprocess.check_output(["git", *args], cwd=root)
@@ -40,13 +33,30 @@ def declared_shell(source):
     return SHELLS.get(name)
 
 
-def stable_detail(parser, message):
-    """Environment diagnostic with per-process handles removed."""
-    first = message.splitlines()[0] if message else "no diagnostic"
-    return f"{parser} is not usable on this host: {RELAY_HANDLE.sub('(Relay)', first)}"
+def decode_output(raw):
+    """Parser stderr as text; a Windows launcher relays its own messages as UTF-16LE."""
+    if raw.count(b"\0") > len(raw) // 4:
+        return raw.decode("utf-16-le", errors="replace").lstrip("\ufeff")
+    return raw.decode("utf-8", errors="replace")
 
 
-def parse(path, source, language):
+def environment_detail(parser):
+    """Stable reason for a file left unparsed.
+
+    The host's account of why it refused to start a parser varies between runs: a
+    relay names a per-process handle in one run and reports a different mount
+    failure in the next. Recording that prose made two runs of the same revision
+    disagree, so the evidence states the fact and leaves the host's narration out.
+    """
+    return f"{parser} is not usable on this host"
+
+
+def normalize_paths(message, root):
+    """Parser message with the checkout prefix removed, so evidence is location-free."""
+    return message.replace(str(root) + os.sep, "").replace(str(root), "")
+
+
+def parse(path, source, language, root):
     """(status, parser, detail): PASS, FAIL or SKIP, without importing or executing."""
     if language == "python":
         try:
@@ -63,15 +73,17 @@ def parse(path, source, language):
         command = [parser, "-n", "--", str(path)]
     try:
         result = subprocess.run(command, capture_output=True, timeout=30, check=False)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return "SKIP", parser, f"{parser} could not be run on this host: {exc}"
+    except subprocess.TimeoutExpired:
+        return "SKIP", parser, f"{parser} did not finish within 30 seconds"
+    except OSError:
+        return "SKIP", parser, f"{parser} could not be started on this host"
     if not result.returncode:
         return "PASS", parser, None
-    message = result.stderr.decode("utf-8", errors="replace").strip()
+    message = normalize_paths(decode_output(result.stderr).strip(), root)
     # A parser that fails without naming the file is reporting its own environment,
     # so the file is unverified rather than invalid.
     if str(path) not in message and Path(path).name not in message:
-        return "SKIP", parser, stable_detail(parser, message)
+        return "SKIP", parser, environment_detail(parser)
     return "FAIL", parser, message or f"exit {result.returncode}"
 
 
@@ -100,7 +112,7 @@ def inspect(root):
                               usedforsecurity=False).hexdigest()
         if digest != object_id:
             raise ValueError(f"tracked source differs from Git object: {name}")
-        status, parser, detail = parse(path, source, language)
+        status, parser, detail = parse(path, source, language, root)
         files.append({"path": name, "git_object": object_id, "language": language,
                       "parser": parser, "status": status, "error": detail})
     if not files:

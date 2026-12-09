@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.tooling.verification.verify_source_syntax import (
-    declared_shell, inspect, stable_detail, write_report)
+    decode_output, environment_detail, declared_shell, inspect, write_report)
 
 
 class SourceSyntaxTests(unittest.TestCase):
@@ -78,13 +78,22 @@ class SourceSyntaxTests(unittest.TestCase):
         self.assertEqual(report["development_verdict"], "FAIL")
         self.assertIn("not a shell", report["files"][0]["error"])
 
-    def test_environment_diagnostics_do_not_record_process_handles(self):
-        # The same missing interpreter must produce identical evidence on every run.
-        first = "<3>WSL (112 - Relay) ERROR: execvpe(/bin/bash) failed: No such file or directory"
-        second = "<3>WSL (127 - Relay) ERROR: execvpe(/bin/bash) failed: No such file or directory"
-        self.assertEqual(stable_detail("bash", first), stable_detail("bash", second))
-        self.assertNotIn("112", stable_detail("bash", first))
-        self.assertIn("No such file or directory", stable_detail("bash", first))
+    def test_repeated_inspection_records_identical_evidence(self):
+        # Two runs of the same revision must agree, otherwise the documented audit
+        # command cannot be re-run and the report cannot be compared over time.
+        self.commit({"ok.py": "value = 1\n", "ok.sh": "printf '%s' hello\n"})
+        self.assertEqual(inspect(self.root), inspect(self.root))
+
+    def test_environment_diagnostics_record_no_host_narration(self):
+        # A relay reports a different failure and a different per-process handle on
+        # each run, so the host's account of an unusable parser is not evidence.
+        self.assertEqual(environment_detail("bash"), "bash is not usable on this host")
+
+    def test_utf16_launcher_output_is_decoded_before_the_file_name_is_checked(self):
+        # A Windows launcher writes UTF-16; read as UTF-8 the file name disappears and
+        # an invalid script would be reported as an unavailable parser instead of a fault.
+        raw = "bash: broken.sh: line 1: syntax error near unexpected token\n".encode("utf-16-le")
+        self.assertIn("broken.sh: line 1", decode_output(raw))
 
     def test_rerun_records_once_and_never_replaces_different_evidence(self):
         # The documented command must be repeatable in a working tree, but a repeat
