@@ -69,23 +69,7 @@ jobs:
           cmake -S src/runtime/core -B build/native-review-trust \
             -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DZARC_NATIVE_OPENSSL_TRUST=ON
           cmake --build build/native-review-trust --parallel 2
-          ctest --test-dir build/native-review-trust --output-on-failure --no-tests=error -R '^native_trust_selected_provider
-        run: |
-          dir=simulation/virtual-lab/target-boot/firmware
-          mkdir -p build/native-review-vhl
-          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_role_service.c" "$dir/src/role_service.c" -o build/native-review-vhl/role
-          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_session_protocol.c" "$dir/src/session_protocol.c" -o build/native-review-vhl/protocol
-          build/native-review-vhl/role
-          build/native-review-vhl/protocol
-      - name: Record scope
-        if: always()
-        run: |
-          {
-            echo "## Native review scope"
-            echo "Host runtime and portable fixtures only; target execution, hardware qualification and product acceptance NOT RUN."
-            echo "Job status: ${{ job.status }}"
-          } >> "$GITHUB_STEP_SUMMARY"
- --timeout 30
+          ctest --test-dir build/native-review-trust --output-on-failure --no-tests=error -R '^native_trust_selected_provider$' --timeout 30
       - name: Test portable virtual target service and protocol
         run: |
           dir=simulation/virtual-lab/target-boot/firmware
