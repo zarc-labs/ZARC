@@ -12,10 +12,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
 SHELLS = {"sh": "sh", "dash": "sh", "bash": "bash", "zsh": "zsh", "ksh": "ksh"}
+
+# A host that relays a missing interpreter through a helper names a per-invocation
+# handle in its stderr. That number is process chatter rather than an observation,
+# and recording it makes two runs of the same revision disagree byte for byte.
+RELAY_HANDLE = re.compile(r"\(\d+\s*-\s*Relay\)")
 
 
 def git(root, *args):
@@ -32,6 +38,12 @@ def declared_shell(source):
         words = [word for word in words[1:] if not word.startswith("-")]
     name = os.path.basename(words[0]) if words else ""
     return SHELLS.get(name)
+
+
+def stable_detail(parser, message):
+    """Environment diagnostic with per-process handles removed."""
+    first = message.splitlines()[0] if message else "no diagnostic"
+    return f"{parser} is not usable on this host: {RELAY_HANDLE.sub('(Relay)', first)}"
 
 
 def parse(path, source, language):
@@ -59,8 +71,7 @@ def parse(path, source, language):
     # A parser that fails without naming the file is reporting its own environment,
     # so the file is unverified rather than invalid.
     if str(path) not in message and Path(path).name not in message:
-        first = message.splitlines()[0] if message else "no diagnostic"
-        return "SKIP", parser, f"{parser} is not usable on this host: {first}"
+        return "SKIP", parser, stable_detail(parser, message)
     return "FAIL", parser, message or f"exit {result.returncode}"
 
 

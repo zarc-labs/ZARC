@@ -6,7 +6,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from engineering.tooling.verification.verify_source_syntax import declared_shell, inspect, write_report
+from engineering.tooling.verification.verify_source_syntax import (
+    declared_shell, inspect, stable_detail, write_report)
 
 
 class SourceSyntaxTests(unittest.TestCase):
@@ -76,6 +77,14 @@ class SourceSyntaxTests(unittest.TestCase):
         report = inspect(self.root)
         self.assertEqual(report["development_verdict"], "FAIL")
         self.assertIn("not a shell", report["files"][0]["error"])
+
+    def test_environment_diagnostics_do_not_record_process_handles(self):
+        # The same missing interpreter must produce identical evidence on every run.
+        first = "<3>WSL (112 - Relay) ERROR: execvpe(/bin/bash) failed: No such file or directory"
+        second = "<3>WSL (127 - Relay) ERROR: execvpe(/bin/bash) failed: No such file or directory"
+        self.assertEqual(stable_detail("bash", first), stable_detail("bash", second))
+        self.assertNotIn("112", stable_detail("bash", first))
+        self.assertIn("No such file or directory", stable_detail("bash", first))
 
     def test_rerun_records_once_and_never_replaces_different_evidence(self):
         # The documented command must be repeatable in a working tree, but a repeat
