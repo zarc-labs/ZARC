@@ -9,7 +9,10 @@ gate. The CAN FD bench binding v2 carries a sender boot epoch and sequence;
 old epochs and replays are refused, a higher epoch forces a local hold, and a
 subsequent fresh zero is required before rearm. Local UDP observations use
 their own increasing sequence, including zero-output hold notifications.
-Without a journal-backed sender epoch, an ECU restart remains fail-closed.
+Without a journal-backed sender epoch, a reused epoch cannot distinguish a
+reboot from a continuing sender after its sequence exceeds the prior floor.
+Such a sender is not qualified for restart reconciliation; the loss hold
+still requires a fresh zero before rearm.
 Receiver restart floor persistence, authenticated peer identity and native
 restart negotiation evidence are still open.
 
