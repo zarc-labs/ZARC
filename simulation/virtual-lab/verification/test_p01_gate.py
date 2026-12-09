@@ -41,10 +41,27 @@ class GateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             folder=Path(d); path=folder/"robot_output.xml"
             with self.assertRaises(ValueError): verify_robot(folder,{"native"})
-            path.write_text('<robot><suite><test name="native"><status status="PASS"/></test></suite></robot>')
+            path.write_text('<robot><suite><test name="native"><status status="PASS"/></test><status status="PASS"/></suite></robot>')
             self.assertEqual(verify_robot(folder,{"native"}),["native"])
             with self.assertRaises(ValueError): verify_robot(folder,{"native","another"})
-            path.write_text(path.read_text().replace("PASS","FAIL"))
+            # A suite-level failure contradicts the run even with passing tests.
+            path.write_text('<robot><suite><test name="native"><status status="PASS"/></test><status status="FAIL"/></suite></robot>')
             with self.assertRaises(ValueError): verify_robot(folder,{"native"})
+            path.write_text('<robot><suite><test name="native"><status status="PASS"/></test></suite></robot>')
+            with self.assertRaises(ValueError): verify_robot(folder,{"native"})
+            path.write_text('<robot><suite><test name="native"><status status="FAIL"/></test><status status="PASS"/></suite></robot>')
+            with self.assertRaises(ValueError): verify_robot(folder,{"native"})
+
+    def test_statistics_block_is_not_a_suite_result(self):
+        # Real output.xml carries a <suite> element inside <statistics> that has no
+        # status of its own; reading it as a suite result would contradict every run.
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            (folder/"robot_output.xml").write_text(
+                '<robot><suite id="s1" name="P01"><test name="native">'
+                '<status status="PASS"/></test><status status="PASS"/></suite>'
+                '<statistics><suite><stat id="s1" name="P01">4</stat></suite></statistics>'
+                '</robot>')
+            self.assertEqual(verify_robot(folder,{"native"}),["native"])
 
 if __name__=="__main__": unittest.main()

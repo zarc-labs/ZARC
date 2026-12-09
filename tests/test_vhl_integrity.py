@@ -37,7 +37,7 @@ CLAIMS = (
 
 
 def tracked_text():
-    here = Path(__file__)  # the guard necessarily names the strings it forbids
+    here = Path(__file__).resolve()  # the guard necessarily names the strings it forbids
     for root in SCAN_ROOTS:
         for path in sorted(root.rglob("*")):
             if path == here or path.is_dir() or path.suffix not in SUFFIXES \

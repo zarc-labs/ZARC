@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,30 +10,48 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load(name, relative):
-    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def load(name, relative, path=None):
+    """Import a lab module by file, optionally with its own directory importable."""
+    if path is not None and str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+    try:
+        spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        if path is not None and sys.path and sys.path[0] == str(path):
+            sys.path.pop(0)
 
 
+VERIFICATION = ROOT / "simulation" / "virtual-lab" / "verification"
 runner = load("p01_scenario_runner", "simulation/virtual-lab/scenarios/p01_scenario_runner.py")
+gate = load("p01_gate", "simulation/virtual-lab/verification/p01_gate.py", VERIFICATION)
+metrics = load("p01_metrics", "simulation/virtual-lab/verification/p01_metrics.py", VERIFICATION)
+plant = load("p01_plant", "simulation/renode/p01_plant.py")
+feedback = load("p01_feedback", "simulation/renode/p01_feedback.py")
+lab = load("zarc_renode_lab", "simulation/renode/lab.py")
+
+
+def scenario_file(root, steps, requirements=("ZARC-SVC-003",), status="DEFINED"):
+    path = root / "case.json"
+    path.write_text(json.dumps({"id": "SCN-FUNC-900", "name": "case", "status": status,
+                                "requirements": list(requirements), "steps": steps}),
+                    encoding="utf-8", newline="\n")
+    return path
+
+
+def evaluate(evidence, steps, requirements=("ZARC-SVC-003",), status="DEFINED"):
+    """Run one scenario against a real evidence tree with a discovered file list."""
+    with tempfile.TemporaryDirectory() as directory:
+        scenario = scenario_file(Path(directory), steps, requirements, status)
+        return runner.run(scenario, runner.discover(evidence), evidence,
+                          runner.controlled_ids(), "0" * 40)
 
 
 class ObservationTests(unittest.TestCase):
-    def scenario(self, root, steps, requirements=("ZARC-SVC-003",), status="DEFINED"):
-        path = root / "case.json"
-        path.write_text(json.dumps({"id": "SCN-FUNC-900", "name": "case", "status": status,
-                                   "requirements": list(requirements), "steps": steps}),
-                        encoding="utf-8")
-        return path
-
     def evaluate(self, evidence, steps, requirements=("ZARC-SVC-003",), status="DEFINED"):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            scenario = self.scenario(root, steps, requirements, status)
-            files = runner.discover(evidence)
-            return runner.run(scenario, files, evidence, runner.controlled_ids(), "0" * 40)
+        return evaluate(evidence, steps, requirements, status)
 
     def test_unbound_step_is_not_run(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -155,7 +174,7 @@ class ObservationTests(unittest.TestCase):
             evidence = Path(directory)
             known = runner.controlled_ids()
             for path in sorted(scenarios.glob("p01-*.json")):
-                result = runner.run(path, [], evidence, known, "0" * 40)
+                result = runner.run(path, runner.discover(evidence), evidence, known, "0" * 40)
                 self.assertEqual(result["observation_verdict"], "NOT_RUN", path.name)
                 self.assertEqual(result["steps_bound"], 0, path.name)
                 self.assertNotEqual(result["declared_status"], "PASS", path.name)
@@ -202,6 +221,184 @@ class ObservationTests(unittest.TestCase):
             for pattern in ("/etc/passwd", "../*", "C:/Windows/*"):
                 with self.assertRaises(ValueError):
                     runner.matching(files, evidence, pattern)
+
+
+class EvidenceOracleTests(unittest.TestCase):
+    """The observation layer must treat a contradiction as a contradiction."""
+
+    METRIC_LINE = ("ZARC-P01-METRIC {role} generation=1 elapsed_ms=2 pending=0 peak=1 "
+                   "capacity=4 stack_free=500 refused=0 expired=0 dropped=0\n")
+
+    def report(self, directory, body):
+        path = Path(directory) / "robot_output.xml"
+        path.write_text(body, encoding="utf-8", newline="\n")
+        return path
+
+    def write_metrics(self, root, overrides=None):
+        for role in metrics.ROLES:
+            (root / (role + ".uart")).write_text((overrides or {}).get(
+                role, self.METRIC_LINE.format(role=role)), encoding="utf-8", newline="\n")
+
+    def test_suite_level_status_must_pass(self):
+        passing = '<test name="Example"><status status="PASS"/></test>'
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self.report(directory, f"<robot><suite>{passing}</suite></robot>").parent
+            with self.assertRaises(ValueError):
+                gate.verify_robot(folder, {"Example"})
+            self.report(folder, f"<robot><suite>{passing}<status status=\"FAIL\"/></suite></robot>")
+            with self.assertRaises(ValueError):
+                gate.verify_robot(folder, {"Example"})
+            not_run = f'<robot><suite>{passing}<status status="NOT RUN"/></suite></robot>'
+            self.report(folder, not_run)
+            with self.assertRaises(ValueError):
+                gate.verify_robot(folder, {"Example"})
+            self.report(folder, f"<robot><suite>{passing}<status status=\"PASS\"/></suite></robot>")
+            self.assertEqual(gate.verify_robot(folder, {"Example"}), ["Example"])
+
+    def test_hyphenated_and_line_end_failure_markers_reject_capture(self):
+        good = "ZARC-P01-PLANT front adc=0 demand=1 output=0 seq=1\n"
+        with tempfile.TemporaryDirectory() as directory:
+            capture = Path(directory) / "front.uart"
+            session = plant.P01Plant()
+            session.start_plant(capture.with_name("grants.jsonl"))
+            capture.write_text(good, encoding="utf-8", newline="\n")
+            self.assertEqual(session.observe_sample("front", capture, "1", "0")["seq"], 1)
+            for marker in ("ZARC-P01-DIAG front STORAGE-FAIL\n",
+                           "ZARC-P01-DIAG front STORAGE-CLOSE-FAIL\n",
+                           "ZARC-P01-NET front FAIL\n"):
+                with self.subTest(marker=marker):
+                    capture.write_text(good + marker, encoding="utf-8", newline="\n")
+                    with self.assertRaises(ValueError):
+                        session.observe_sample("front", capture, "1", "0")
+                    capture.write_text(marker, encoding="utf-8", newline="\n")
+                    with self.assertRaises(ValueError):
+                        session.observe_sample("front", capture, "1", "0")
+
+    def test_every_retained_plant_row_must_advance_the_sequence(self):
+        line = "ZARC-P01-PLANT front adc=0 demand=1 output=0 seq=%d\n"
+        with tempfile.TemporaryDirectory() as directory:
+            capture = Path(directory) / "front.uart"
+            session = plant.P01Plant()
+            session.start_plant(capture.with_name("grants.jsonl"))
+            capture.write_text("".join(line % n for n in (1, 2, 3)),
+                               encoding="utf-8", newline="\n")
+            self.assertEqual(session.observe_sample("front", capture, "1", "0")["seq"], 3)
+            for broken in ((1, 2, 2), (3, 1), (2, 1)):
+                with self.subTest(rows=broken):
+                    capture.write_text("".join(line % n for n in broken),
+                                       encoding="utf-8", newline="\n")
+                    with self.assertRaises(ValueError):
+                        session.observe_sample("front", capture, "1", "0")
+
+    def test_every_retained_feedback_row_must_advance_the_sequence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feedback.start_feedback("supply", str(root / "feedback.jsonl"))
+            adc = round(feedback.feedback_voltage() * 65535 / 3300000)
+            line = "ZARC-P01-PLANT front adc=%d demand=1 output=1 seq=%%d\n" % adc
+            capture = root / "front.uart"
+            capture.write_text(line % 1, encoding="utf-8", newline="\n")
+            feedback.commit_feedback(capture, 1)
+            for broken in ((2, 1), (1, 1)):
+                with self.subTest(rows=broken):
+                    capture.write_text("".join(line % n for n in broken),
+                                       encoding="utf-8", newline="\n")
+                    with self.assertRaises(ValueError):
+                        feedback.commit_feedback(capture, 1)
+            for marker_only in ("ZARC-P01-DIAG front STORAGE-FAIL\n",
+                                "ZARC-P01-DIAG front STORAGE-CLOSE-FAIL\n"):
+                with self.subTest(marker=marker_only):
+                    capture.write_text(marker_only, encoding="utf-8", newline="\n")
+                    with self.assertRaises(ValueError):
+                        feedback.commit_feedback(capture, 1)
+            capture.write_text(line % 2 + "ZARC-P01-DIAG front STORAGE-FAIL\n",
+                               encoding="utf-8", newline="\n")
+            with self.assertRaises(ValueError):
+                feedback.commit_feedback(capture, 1)
+
+    def test_metric_capture_with_failure_marker_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_metrics(root)
+            self.assertEqual(len(metrics.verify(root)), len(metrics.ROLES))
+            self.write_metrics(root, {"front": self.METRIC_LINE.format(role="front") +
+                                      "ZARC-P01-DIAG front STORAGE-FAIL\n"})
+            with self.assertRaises(ValueError):
+                metrics.verify(root)
+
+    def test_metric_like_line_is_not_silently_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_metrics(root)
+            self.write_metrics(root, {"front": "ZARC-P01-METRICX front budget=none\n" +
+                                       self.METRIC_LINE.format(role="front")})
+            with self.assertRaises(ValueError):
+                metrics.verify(root)
+
+    def test_robot_report_declaring_a_dtd_is_refused(self):
+        clean = ('<robot><suite><test name="A"><status status="PASS"/></test>'
+                 '<status status="PASS"/></suite></robot>')
+        with tempfile.TemporaryDirectory() as directory:
+            report = self.report(directory, clean)
+            self.assertEqual(lab.robot_result(report, ["A"]), 1)
+            for declaration in ('<!DOCTYPE robot [<!ENTITY x "y">]>',
+                                '<!doctype robot [<!entity x "y"]>',
+                                '<!ENTITY x "y">'):
+                with self.subTest(declaration=declaration):
+                    self.report(directory, f"{declaration}{clean}")
+                    with self.assertRaises(ValueError):
+                        lab.robot_result(report, ["A"])
+
+    def test_lockstep_robot_asserts_whole_marker_lines(self):
+        suite = (ROOT / "simulation" / "providers" / "lockstep" / "lockstep.robot")
+        lines = [line.strip() for line in suite.read_text(encoding="utf-8").splitlines()]
+        self.assertIn("${grant}=    Get File Lines    ${OUT}/grants.txt", lines)
+        self.assertIn("${uart}=    Get File Lines    ${OUT}/native.uart", lines)
+        self.assertNotIn("${grant}=    Get File    ${OUT}/grants.txt", lines)
+        self.assertNotIn("${uart}=    Get File    ${OUT}/native.uart", lines)
+        for assertion in ("Should Contain    ${grant}    ZARC-LOCKSTEP CLOCK PASS",
+                          "Should Contain    ${uart}    ZARC-SIL BOOT",
+                          "Should Contain    ${uart}    ZARC-SIL CODEC ROUNDTRIP OK",
+                          "Should Contain    ${uart}    ZARC-SIL TRUNCATED REJECTED",
+                          "Should Contain    ${uart}    ZARC-SIL WAKE 3",
+                          "Should Contain    ${uart}    ZARC-SIL SMOKE DONE"):
+            self.assertIn(assertion, lines)
+
+    def robot_step(self, name):
+        return {"action": "run", "expected": "recorded",
+                "observation": {"kind": "robot_test", "artifact": "p01-results/*", "test": name}}
+
+    def test_skipped_robot_test_is_not_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            results = evidence / "p01-results"
+            results.mkdir(parents=True)
+            (results / "robot_output.xml").write_text(
+                '<robot><test name="Example"><status status="SKIP"/></test></robot>',
+                encoding="utf-8", newline="\n")
+            result = evaluate(evidence, [self.robot_step("Example")])
+            self.assertEqual(result["observation_verdict"], "NOT_RUN")
+            self.assertEqual(result["steps_bound"], 0)
+            self.assertIn("skipped", result["steps"][0]["reason"])
+
+    def test_skipped_sibling_does_not_hide_a_failure_or_a_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            results = evidence / "p01-results"
+            results.mkdir(parents=True)
+            (results / "robot_output.xml").write_text(
+                '<robot><test name="Other"><status status="SKIP"/></test>'
+                '<test name="Example"><status status="FAIL"/></test></robot>',
+                encoding="utf-8", newline="\n")
+            self.assertEqual(evaluate(evidence, [self.robot_step("Example")])
+                             ["observation_verdict"], "FAIL")
+            (results / "robot_output.xml").write_text(
+                '<robot><test name="Other"><status status="SKIP"/></test>'
+                '<test name="Example"><status status="PASS"/></test></robot>',
+                encoding="utf-8", newline="\n")
+            result = evaluate(evidence, [self.robot_step("Example")])
+            self.assertEqual(result["observation_verdict"], "PASS")
+            self.assertEqual(result["steps"][0]["evidence"]["skipped_tests"], 1)
 
 
 if __name__ == "__main__":

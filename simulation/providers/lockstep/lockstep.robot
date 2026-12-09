@@ -18,11 +18,13 @@ SIL Kit Grants Advance Exact Native Renode Clock
     ${result}=    Run Process    ${ROOT}/build/lockstep/zarc-lockstep    timeout=90s    on_timeout=kill    stdout=${OUT}/grants.txt    stderr=${OUT}/bridge-errors.txt
     Should Be Equal As Integers    ${result.rc}    0
     Execute Command    sysbus.usart3 CloseFileBackend @${OUT}/native.uart
-    ${grant}=    Get File    ${OUT}/grants.txt
+    ${grant}=    Get File Lines    ${OUT}/grants.txt
     Should Contain    ${grant}    ZARC-LOCKSTEP CLOCK PASS
-    ${uart}=    Get File    ${OUT}/native.uart
+    ${uart}=    Get File Lines    ${OUT}/native.uart
     Should Contain    ${uart}    ZARC-SIL BOOT
     Should Contain    ${uart}    ZARC-SIL CODEC ROUNDTRIP OK
     Should Contain    ${uart}    ZARC-SIL TRUNCATED REJECTED
     Should Contain    ${uart}    ZARC-SIL WAKE 3
     Should Contain    ${uart}    ZARC-SIL SMOKE DONE
+    Should Not Contain    ${uart}    ZARC-SIL CODEC FAIL
+    Should Not Contain    ${uart}    ZARC-SIL LENGTH FAIL

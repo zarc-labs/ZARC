@@ -3,9 +3,9 @@
 Each step may declare an `observation` binding: a relative artifact glob under
 --evidence plus either a firmware UART marker or a Robot test name. A step is
 PASS only when a retained artifact actually records it, FAIL when retained
-evidence contradicts it, and NOT_RUN when the artifact or record is absent or
-the step is unbound. This tool cannot execute firmware, promote acceptance, or
-close a requirement.
+evidence contradicts it, and NOT_RUN when the artifact or record is absent, the
+recorded Robot test was skipped, or the step is unbound. This tool cannot execute
+firmware, promote acceptance, or close a requirement.
 """
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
@@ -104,12 +104,22 @@ def robot_tests(path):
     fail("<!DOCTYPE" not in raw and "<!ENTITY" not in raw, "unexpected XML declaration")
     root = ET.fromstring(raw)
     fail(root.tag == "robot", f"not a Robot result: {path}")
-    passed, failed = set(), set()
+    passed, skipped, failed = set(), set(), set()
     for case in root.iter("test"):
         status = case.find("status")
-        if status is not None:
-            (passed if status.get("status") == "PASS" else failed).add(case.get("name"))
-    return passed, failed
+        if status is None:
+            continue
+        name = case.get("name")
+        verdict = status.get("status")
+        if verdict == "PASS":
+            passed.add(name)
+        elif verdict == "SKIP":
+            # A skipped test observed nothing, so it is neither a pass nor a
+            # contradiction of the retained evidence.
+            skipped.add(name)
+        else:
+            failed.add(name)
+    return passed, skipped, failed
 
 
 def observe_robot(files, evidence, binding):
@@ -119,14 +129,19 @@ def observe_robot(files, evidence, binding):
     if not reports:
         raise AbsentEvidence(f"no retained Robot report matches {binding['artifact']}")
     name = binding["test"]
+    skipped = False
     for path in reports:
-        passed, failed = robot_tests(path)
+        passed, skipped_tests, failed = robot_tests(path)
         if name in passed:
             return {"kind": "ROBOT_TEST", "test": name,
                     "artifact": relative(path, evidence), "sha256": sha256(path),
-                    "passing_tests": len(passed), "failing_tests": len(failed)}
+                    "passing_tests": len(passed), "skipped_tests": len(skipped_tests),
+                    "failing_tests": len(failed)}
         if name in failed:
             raise ValueError(f"retained Robot test did not pass: {name}")
+        skipped = skipped or name in skipped_tests
+    if skipped:
+        raise AbsentEvidence(f"retained Robot test was skipped, so it records nothing: {name}")
     raise AbsentEvidence(f"no retained report records the test {name}")
 
 
