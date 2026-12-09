@@ -110,7 +110,8 @@ add_test(NAME vehicle_mode COMMAND test_vehicle_mode)
 set_tests_properties(vehicle_mode PROPERTIES TIMEOUT 15)
 
 # Integrated portable candidate module regression tests.
-foreach(module doip someip_service power_sequence broker_lease sensor_sample)
+foreach(module doip someip_service power_sequence broker_lease sensor_sample
+    model_identity model_budget advisory_inference model_deploy)
   add_executable(test_${module} test_${module}.c "${ZARC_NATIVE_BASE}/src/${module}.c")
   target_include_directories(test_${module} PRIVATE "${ZARC_NATIVE_BASE}/include")
   target_compile_features(test_${module} PRIVATE c_std_11)
