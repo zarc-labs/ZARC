@@ -11,6 +11,7 @@ on:
       - 'simulation/**/*.h'
       - 'simulation/**/*.hpp'
       - 'simulation/**/CMakeLists.txt'
+      - 'simulation/virtual-lab/target-boot/firmware/**'
       - '.github/workflows/native-review.yml'
 
 permissions:
