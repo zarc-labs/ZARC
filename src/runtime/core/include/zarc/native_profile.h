@@ -45,7 +45,8 @@ static inline enum zarc_result zarc_profile_end(struct zarc_native_profile *p,ui
         ++p->dropped; p->fault=true; return ZARC_FULL;
     }
     unsigned index=(p->head+p->count)%ZARC_PROFILE_CAPACITY;
-    p->rows[index]=(struct zarc_profile_event){p->offered,p->begin,tick,p->tag};
+    const struct zarc_profile_event row={p->offered,p->begin,tick,p->tag};
+    p->rows[index]=row;
     ++p->recorded;
     if (++p->count>p->high_water) p->high_water=p->count;
     return ZARC_OK;
