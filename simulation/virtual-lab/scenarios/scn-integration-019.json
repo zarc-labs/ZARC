@@ -1,0 +1,52 @@
+{
+  "id": "SCN-INTEGRATION-019",
+  "name": "Native role observations coupled to shared vehicle reference",
+  "category": "INTEGRATION",
+  "description": "Run actual body, power and read-only observer target applications using prior reference plant/network observations. Gate only the simulated window load from their returned status under common logical boundaries.",
+  "requirements": [
+    "ZARC-ADOPT-047",
+    "ZARC-ADOPT-052",
+    "ZARC-NET-007",
+    "ZARC-ADOPT-014",
+    "ZARC-ADOPT-015",
+    "ZARC-NET-005"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-PWR-001",
+    "ECU-SAF-001",
+    "ECU-ZONAL-001",
+    "ECU-ZONAL-002",
+    "ECU-HPC-001"
+  ],
+  "networks": [
+    "NET-CANFD-001",
+    "NET-CANFD-002",
+    "NET-ETH-001",
+    "NET-FR-001",
+    "NET-LIN-001"
+  ],
+  "preconditions": [
+    "Three retained native target images",
+    "Explicit candidate model profile and network allocations"
+  ],
+  "steps": [
+    {
+      "action": "Execute the native observation and shared plant scenario",
+      "expected": "Only expected logical grants permit the synthetic window load",
+      "observation_point": "simulation/virtual-lab/target-boot/vehicle_campaign.py"
+    },
+    {
+      "action": "Remove LIN observations and restore them",
+      "expected": "Model load remains inhibited until a valid fresh zero observation",
+      "observation_point": "Native UART and model trace"
+    }
+  ],
+  "status": "IMPLEMENTED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  },
+  "requirement_context": "Three roles are native; zonal/HPC observations and all vehicle buses are model-level in this campaign. No physical timing, real TSN switch, independent peer or complete synchronized vehicle acceptance."
+}
