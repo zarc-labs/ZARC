@@ -15,8 +15,7 @@ Start with the [README](README.md) and [Engineering Portal](https://zarc-labs.gi
 
 For general questions, usage help, or design discussions:
 
-- **GitHub Discussions**: Use [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions) for questions, if enabled
-- **GitHub Discussions**: Use [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions) for feature requests, if enabled
+- **GitHub Discussions**: Use [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions), if enabled, for questions, usage help, design discussions and feature requests
 
 ## Bug Reports
 

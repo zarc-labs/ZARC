@@ -1,10 +1,16 @@
-"""Require immutable references for external GitHub Actions dependencies."""
+"""Require immutable references for external GitHub Actions dependencies.
+
+The check reads workflow files line by line and inspects every `uses` key it can
+see, in block and flow mapping form. It states what it inspected, and an empty
+inventory is a rejection rather than a pass: a scan of nothing proves nothing.
+"""
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import re
 
-WORKFLOWS = Path(__file__).resolve().parents[4] / ".github/workflows"
-USES = re.compile(r"^\s*(?:-\s+)?uses\s*:\s*(?P<value>[^#]+)")
+ROOT = Path(__file__).resolve().parents[4]
+WORKFLOWS = ROOT / ".github/workflows"
+USES = re.compile(r"^\s*(?:-\s+)?(?:\{\s*)?uses\s*:\s*(?P<value>[^#}]+)")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
@@ -22,18 +28,32 @@ def mutable_references(source):
             yield number, reference
 
 
+def inspect(directory=WORKFLOWS):
+    """Workflow files examined and the mutable references among them."""
+    directory = Path(directory)
+    workflows = sorted(path for path in directory.iterdir()
+                       if path.suffix in {".yml", ".yaml"}) if directory.is_dir() else []
+    if not workflows:
+        raise ValueError(f"empty workflow inventory: {directory}")
+    findings = []
+    for path in workflows:
+        findings.extend(f"{path.name}:{line}: mutable action reference {reference}"
+                        for line, reference in mutable_references(path.read_text(encoding="utf-8")))
+    return workflows, findings
+
+
 def main():
-    errors = []
-    for path in sorted(WORKFLOWS.iterdir()):
-        if path.suffix not in {".yml", ".yaml"}:
-            continue
-        errors.extend(f"{path.name}:{line}: mutable action reference {reference}"
-                      for line, reference in mutable_references(path.read_text(encoding="utf-8")))
-    for message in errors:
+    try:
+        workflows, findings = inspect()
+    except ValueError as error:
+        print(f"REJECTED: {error}")
+        return 2
+    for message in findings:
         print(message)
-    if not errors:
-        print("PASS: external action references use immutable commit or image digests")
-    return int(bool(errors))
+    if not findings:
+        print(f"PASS: {len(workflows)} workflow(s) inspected; external action references use "
+              "immutable commit or image digests")
+    return int(bool(findings))
 
 
 if __name__ == "__main__":

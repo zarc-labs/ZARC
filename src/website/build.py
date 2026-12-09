@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence, studio_page
@@ -79,6 +82,29 @@ DOWNLOADS = [
 ]
 
 
+def verify_baseline() -> None:
+    """The controlled-baseline gate; both published entry points go through it."""
+    subprocess.run([sys.executable, str(ROOT / "docs/verify_requirements_5.py")],
+                   cwd=ROOT, check=True)
+    decision = json.loads((BASELINE / "approval.json").read_text(encoding="utf-8"))["decision"]
+    if decision["status"] == "APPROVED":
+        tag = subprocess.check_output(["git", "rev-parse", f"{decision['baseline']}^{{commit}}"],
+                                      cwd=ROOT, text=True).strip()
+        subprocess.run(["git", "diff", "--quiet", tag, "--", str(BASELINE.relative_to(ROOT))],
+                       cwd=ROOT, check=True)
+
+
+def routes(site) -> list[str]:
+    """Every page the build must publish; a repeated route is a conflict, not a page."""
+    paths = [path for path, _renderer in MAIN_PAGES]
+    paths.extend(["engineering-evidence.html", "qa.html"])
+    paths.extend(f"requirements/{row['ID']}.html" for row in site.requirements)
+    repeated = sorted(name for name, count in Counter(paths).items() if count > 1)
+    if repeated:
+        raise SystemExit(f"duplicate page routes: {', '.join(repeated)}")
+    return paths
+
+
 def _write(out: Path, relative: str, text: str) -> None:
     path = out / relative
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -91,15 +117,9 @@ def _copy(source: Path, destination: Path) -> None:
 
 
 def _sitemap(site) -> str:
-    urls = [path for path, _renderer in MAIN_PAGES if path != "404.html"]
-    urls.extend(["qa.html", "engineering-evidence.html"])
-    urls.extend(f"requirements/{row['ID']}.html" for row in site.requirements)
-    seen = []
-    for url in urls:
-        if url not in seen:
-            seen.append(url)
+    urls = [path for path in routes(site) if path != "404.html"]
     rows = []
-    for url in seen:
+    for url in urls:
         alternates = ""
         if url == "index.html":
             location = f"{SITE}/"
@@ -130,8 +150,31 @@ def build(output: Path) -> dict:
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"output directory is not empty: {output}")
     site = load()
-    output.mkdir(parents=True, exist_ok=True)
+    paths = routes(site)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # A failed build must not leave a half-written site behind, and a previous
+    # tree must not be mixed with a new one, so the site is assembled aside and
+    # moved into place only after every page and asset exists.
+    staging = Path(tempfile.mkdtemp(dir=output.parent, prefix=f".{output.name}.build-"))
+    try:
+        counts = _populate(staging, site, paths)
+        if output.exists():
+            output.rmdir()
+        staging.rename(output)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
 
+    return {
+        "output": output,
+        "pages": counts["pages"],
+        "detail_pages": counts["detail_pages"],
+        "views": len(site.views),
+        "site": site,
+    }
+
+
+def _populate(out: Path, site, paths: list[str]) -> dict:
     main = {path: renderer(site) for path, renderer in MAIN_PAGES}
     detail = {
         f"requirements/{row['ID']}.html": overview_pages.requirement_detail(site, row, index)
@@ -139,43 +182,42 @@ def build(output: Path) -> dict:
     }
     projection = engineering_evidence.project(site)
     main["engineering-evidence.html"] = engineering_evidence.evidence(site, projection)
-    _write(output, "downloads/engineering-evidence.json", json.dumps(projection, sort_keys=True, indent=2) + "\n")
-    page_count = len(main) + 1 + len(detail)
+    _write(out, "downloads/engineering-evidence.json", json.dumps(projection, sort_keys=True, indent=2) + "\n")
+    page_count = len(paths)
     main["qa.html"] = project_pages.qa(site, page_count)
 
     for path, html in main.items():
-        _write(output, path, html)
+        _write(out, path, html)
     for path, html in detail.items():
-        _write(output, path, html)
+        _write(out, path, html)
 
     for source, relative in DOWNLOADS:
         if not source.exists():
             raise SystemExit(f"missing source asset: {source}")
-        _copy(source, output / relative)
+        _copy(source, out / relative)
 
     if (assets := overview.r35_assets()) is not None:
         for name in overview.R35_FILES:
-            _copy(assets / name, output / "assets" / "r35" / name)
+            _copy(assets / name, out / "assets" / "r35" / name)
 
     for view in site.views:
-        _copy(ARCH / "views" / view.svg, output / "architecture" / "views" / view.svg)
-        _copy(ARCH / "views" / view.mmd, output / "architecture" / "views" / view.mmd)
+        _copy(ARCH / "views" / view.svg, out / "architecture" / "views" / view.svg)
+        _copy(ARCH / "views" / view.mmd, out / "architecture" / "views" / view.mmd)
 
-    _write(output, "favicon.svg", FAVICON)
-    _write(output, "sitemap.xml", _sitemap(site))
-    _write(output, "robots.txt", ROBOTS)
-    _write(output, ".nojekyll", "")
+    _write(out, "favicon.svg", FAVICON)
+    _write(out, "sitemap.xml", _sitemap(site))
+    _write(out, "robots.txt", ROBOTS)
+    _write(out, ".nojekyll", "")
 
     if len(detail) != site.counts["requirements"]:
         raise SystemExit("requirement page count differs from the register")
-
-    return {
-        "output": output,
-        "pages": page_count,
-        "detail_pages": len(detail),
-        "views": len(site.views),
-        "site": site,
-    }
+    produced = set(main) | set(detail)
+    if produced != set(paths):
+        raise SystemExit(
+            "published pages differ from the declared routes: "
+            f"missing {sorted(set(paths) - produced)}, unexpected {sorted(produced - set(paths))}"
+        )
+    return {"pages": page_count, "detail_pages": len(detail)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -184,7 +226,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="build/requirements-site", help="empty output directory")
     args = parser.parse_args(argv)
-    result = build(Path(args.output))
+    try:
+        # Direct use must not publish a portal that skipped the controlled-baseline
+        # verification, so this entry point runs the same gate as the tool.
+        verify_baseline()
+        result = build(Path(args.output))
+    except (OSError, ValueError, SystemExit, subprocess.CalledProcessError) as error:
+        print(f"portal: {error}", file=sys.stderr)
+        return 1
     site = result["site"]
     c = site.counts
     print(f"Portal built at {result['output']}")

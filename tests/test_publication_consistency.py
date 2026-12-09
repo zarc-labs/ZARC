@@ -5,7 +5,9 @@ import re
 import unittest
 import subprocess
 import shutil
+from unittest import mock
 
+from engineering.tooling.publication import verify_publications
 from engineering.tooling.publication.verify_publications import REQ, pdf_authority_errors, pdf_record_errors, read_rows
 
 
@@ -38,6 +40,28 @@ Stakeholder need N01 · N02
     def test_changed_bound_is_rejected(self):
         text, rows, clauses = self.records()
         self.assertTrue(pdf_record_errors(text.replace("101", "100"), rows, clauses))
+
+    def test_word_separation_is_compared(self):
+        # Removing all whitespace would equate "1 01" with "101" and "shall be"
+        # with "shallbe", so a changed separation would go unnoticed.
+        text, rows, clauses = self.records()
+        self.assertTrue(pdf_record_errors(text.replace("Reject 101.", "Reject 1 01."), rows, clauses))
+        self.assertTrue(pdf_record_errors(text.replace("shall be\nbounded", "shallbe\nbounded"), rows, clauses))
+        rows[0]["Requirement"] = "The input shallbe bounded."
+        self.assertTrue(pdf_record_errors(text, rows, clauses))
+
+    def test_a_line_break_is_not_a_word_separation(self):
+        # Where the extractor broke the line, a word break and a broken word
+        # cannot be told apart, so the boundary is not judged.
+        text, rows, clauses = self.records()
+        self.assertEqual(pdf_record_errors(text.replace("shall be\nbounded", "shall\nbe bounded"), rows, clauses), [])
+
+    def test_a_hyphenated_line_break_is_not_a_word_change(self):
+        text, rows, clauses = self.records()
+        rows[0]["Requirement"] = "The input shall be read-only."
+        wrapped = text.replace("shall be\nbounded", "shall be read-\nonly")
+        self.assertNotEqual(wrapped, text)
+        self.assertEqual(pdf_record_errors(wrapped, rows, clauses), [])
 
     def test_changed_clause_is_rejected(self):
         text, rows, clauses = self.records()
@@ -119,3 +143,28 @@ Stakeholder need N01 · N02
                 self.assertTrue(any(expected in error for error in errors), errors)
         changed = dict(decision, status="APPROVED")
         self.assertTrue(any("changed approval" in error for error in pdf_authority_errors(text, needs, vocabulary, changed)))
+
+
+class ExtractionTests(unittest.TestCase):
+    def test_extraction_is_time_bounded(self):
+        calls = {}
+
+        def fake(command, **kwargs):
+            calls.update(kwargs, command=command)
+            return "text"
+
+        with mock.patch.object(verify_publications.subprocess, "check_output", side_effect=fake):
+            self.assertEqual(verify_publications.extract("-raw"), "text")
+        self.assertGreater(calls["timeout"], 0)
+
+    def test_a_stalled_extraction_is_a_named_error(self):
+        with mock.patch.object(verify_publications.subprocess, "check_output",
+                               side_effect=subprocess.TimeoutExpired("pdftotext", 120)):
+            with self.assertRaisesRegex(RuntimeError, "pdftotext -layout did not finish"):
+                verify_publications.extract("-layout")
+
+    def test_main_reports_a_stalled_extraction(self):
+        with mock.patch.object(verify_publications, "read_rows", return_value=[]), \
+                mock.patch.object(verify_publications, "extract",
+                                  side_effect=RuntimeError("pdftotext -layout did not finish")):
+            self.assertEqual(verify_publications.main(), 1)

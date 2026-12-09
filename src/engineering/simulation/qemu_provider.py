@@ -14,6 +14,11 @@ import sys
 BOARD = "qemu_cortex_m3"
 BOARDS = (BOARD, "qemu_riscv32")
 FIXTURE = "simulation/providers/qemu"
+# The Zephyr revision every other consumer pins (tools/verify-dependency-source.sh,
+# simulation/hardware-validation/run.py, simulation/virtual-lab/target-boot/run.py).
+# Resolving the local v4.2.0 tag instead would accept whatever the tag points at
+# on this host, so the tag is only checked against this constant.
+ZEPHYR_COMMIT = "413b789deb391d3a37d06b463288a5fe765ee57e"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 from ._utilities import require
@@ -63,8 +68,10 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
     zephyr = workspace / "zephyr"
     require(zephyr.is_dir(), "Zephyr source missing")
     zephyr_commit = query(["git", "rev-parse", "HEAD"], zephyr)
-    require(COMMIT.fullmatch(zephyr_commit) and zephyr_commit == query(
-        ["git", "rev-parse", "v4.2.0^{commit}"], zephyr), "Zephyr v4.2.0 required")
+    tag_commit = query(["git", "rev-parse", "v4.2.0^{commit}"], zephyr)
+    require(COMMIT.fullmatch(zephyr_commit) and zephyr_commit == ZEPHYR_COMMIT,
+            f"Zephyr v4.2.0 at {ZEPHYR_COMMIT} required")
+    require(tag_commit == ZEPHYR_COMMIT, "Zephyr v4.2.0 tag does not name the pinned commit")
     require(not query(["git", "status", "--porcelain"], zephyr), "Zephyr source is not clean")
     binary_hash = digest(binary)
     version = query([str(binary), "--version"], source_root)
