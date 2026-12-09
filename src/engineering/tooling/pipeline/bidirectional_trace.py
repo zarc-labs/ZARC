@@ -16,7 +16,7 @@ def build_trace(register, needs, requirements, clauses, verification):
         raise ValueError("duplicate or empty verification identity")
     reverse = {key: defaultdict(set) for key in (
         "needs", "components", "interfaces", "design_paths", "source_paths",
-        "test_paths", "unit_tests", "verification_ids")}
+        "test_paths", "unit_tests", "verification_ids", "native_symbols")}
     workflow_reverse = defaultdict(set)
     forward = []
     without_selectors = []
@@ -66,6 +66,7 @@ def build_trace(register, needs, requirements, clauses, verification):
             "design_paths": design_paths, "source_paths": candidate.get("paths", []),
             "test_paths": link.get("test_paths", []), "unit_tests": unit_tests,
             "workflow": link.get("workflow"), "workflow_test_refs": workflow_refs,
+            "native_source_anchors": link.get("native_source_anchors", []),
             "candidate_scope": link.get("scope", candidate.get("scope")),
             "candidate_reference": candidate.get("test_reference"),
             "test_link_state": "SELECTOR LINKED" if unit_tests or workflow_refs else "NOT LINKED",
@@ -79,6 +80,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         for key in ("interfaces", "design_paths", "source_paths", "test_paths", "unit_tests"):
             for value in row[key]:
                 reverse[key][value].add(rid)
+        for anchor in row["native_source_anchors"]:
+            reverse["native_symbols"][anchor["path"] + "::" + anchor["symbol"]].add(rid)
         if row["component"] != "-":
             reverse["components"][row["component"]].add(rid)
         for value in direct_needs:

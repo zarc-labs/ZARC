@@ -125,3 +125,18 @@ A further 16 obligations link to tests in modules already scheduled by
 the smoke job, with 62 exact current source selectors. No new test execution
 is inferred; the linked job is a candidate verification path. Total current
 workflow references: 90 of 426; 336 remain open.
+
+
+### Exact unit selector execution and initial function-level trace
+
+The candidate-units job executes deduplicated explicitly linked Python
+unit selectors and retains exact-checkout outcomes using the existing
+record_unit_execution report schema. 261 formerly open obligations now
+have a scheduled workflow, not an execution verdict. 351 of 426
+obligations have current workflow assignments; 75 remain open.
+The first 20 explicit native definition anchors cover 8
+obligations. They are validated against the tracked candidate source paths
+and exposed in the forward and reverse trace. These narrow source anchors
+do not establish build inclusion, reachability, semantic completion, or
+acceptance. Native implementation and hardware/independent evidence remain
+separate. No historical assessment pins are silently refreshed.

@@ -113,3 +113,27 @@ jobs:
             tests.platform.test_processor_domains \
             tests.platform.test_intent_arbitration \
             tests.simulation.test_cosim_master
+
+  candidate-units:
+    name: Exact candidate unit selectors
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test trace validators
+        run: python3 -m unittest -v tests.test_native_source_anchors tests.test_unit_execution_record tests.test_bidirectional_trace
+      - name: Record linked unit outcomes
+        run: python3 -m engineering.pipeline.record_unit_execution --linked-only --output build/candidate-units.json
+      - name: Retain exact-revision unit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-unit-execution
+          path: build/candidate-units.json
+          if-no-files-found: warn

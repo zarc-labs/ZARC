@@ -3,7 +3,7 @@
 import io
 import unittest
 
-from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes
+from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes, linked_suite
 
 
 class UnitExecutionRecordTests(unittest.TestCase):
@@ -63,6 +63,13 @@ class UnitExecutionRecordTests(unittest.TestCase):
         self.assertTrue(all(r["acceptance"] == "NOT RUN" for r in report["rows"]))
         with self.assertRaisesRegex(ValueError, "revision"):
             join_outcomes(trace, {"a": "PASS"}, "c" * 40)
+
+    def test_linked_suite_deduplicates_shared_selectors(self):
+        name = self.id()
+        trace = {"rows": [{"unit_test_ids": [name]}, {"unit_test_ids": [name]}]}
+        self.assertEqual(discovered_test_ids(linked_suite(trace)), [name])
+        with self.assertRaisesRegex(ValueError, "discovery differs"):
+            linked_suite({"rows": [{"unit_test_ids": ["tests.no_such_module.Case.test_missing"]}]})
 
     def test_unknown_execution_state_is_refused(self):
         trace = {"source_commit": "a", "requirements_manifest_sha256": "b", "rows": []}

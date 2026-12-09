@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 from .generate_independent_review_pack import ARC, ROOT, pack, read
 from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
+from .native_source_anchors import validate_native_source_anchors
 from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
 def split(value):
@@ -144,6 +145,7 @@ def make(root):
             if rel not in tracked or not (root / rel).is_file():
                 raise ValueError("candidate path not tracked: " + rel)
         validated_unit_test_ids(root, link)
+        validate_native_source_anchors(root, link)
         validate_workflow_test_refs(root, link, tracked=tracked)
         if not link["source_paths"] or not link["test_paths"]:
             # Retain discovery candidates explicitly; never count a source-only

@@ -139,12 +139,26 @@ def join_outcomes(trace, outcomes, revision):
                             "Unit test pass is not requirement acceptance, independent review or native execution."]}
 
 
-def run(root, output):
+def linked_suite(trace):
+    """Load every explicitly linked unit selector exactly once."""
+    names = sorted({case for row in trace["rows"] for case in row["unit_test_ids"]})
+    if not names:
+        raise ValueError("no explicit unit selectors")
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromNames(names)
+    discovered = discovered_test_ids(suite)
+    if loader.errors or set(discovered) != set(names):
+        raise ValueError("linked selector discovery differs from the declared inventory")
+    return suite
+
+
+def run(root, output, linked_only=False):
     root, output = Path(root).resolve(), Path(output).resolve()
     revision = checkout_identity(root)
     register = make(root)
     trace = make_test_trace(register)
-    suite = unittest.defaultTestLoader.discover(str(root / "tests"), top_level_dir=str(root))
+    suite = (linked_suite(trace) if linked_only else
+             unittest.defaultTestLoader.discover(str(root / "tests"), top_level_dir=str(root)))
     discovered = discovered_test_ids(suite)
     result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
     if checkout_identity(root) != revision:
@@ -176,8 +190,9 @@ def run(root, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--linked-only", action="store_true", help="run exact explicit unit selectors only")
     args = parser.parse_args()
-    return 0 if run(Path.cwd(), args.output) else 1
+    return 0 if run(Path.cwd(), args.output, args.linked_only) else 1
 
 
 if __name__ == "__main__":
