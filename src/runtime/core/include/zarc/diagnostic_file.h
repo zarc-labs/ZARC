@@ -44,7 +44,8 @@ static inline bool zarc_diag_file_sync(void *ctx)
     do { status=fdatasync(f->fd); } while (status<0&&errno==EINTR);
     return status==0;
 }
-/* Do not create, truncate, follow symlinks, or silently repair existing media. */
+/* Initialize the file descriptor to -1 before first open. Do not create,
+ * truncate, follow symlinks, or silently repair existing media. */
 static inline bool zarc_diag_file_open_mode(struct zarc_diag_file *f,const char *path,
     struct zarc_diag_backend *backend,bool read_only)
 {
@@ -72,8 +73,18 @@ static inline bool zarc_diag_file_open_readonly(struct zarc_diag_file *f,const c
 {
     return zarc_diag_file_open_mode(f,path,backend,true);
 }
+/* Close releases the owned descriptor. Report failure without retrying a
+ * potentially already released descriptor; the owner retains the error. */
+static inline bool zarc_diag_file_close_checked(struct zarc_diag_file *f)
+{
+    if (!f) return false;
+    if (f->fd<0) return true;
+    const int fd=f->fd;
+    f->fd=-1; f->slots=0; f->read_only=false;
+    return close(fd)==0;
+}
 static inline void zarc_diag_file_close(struct zarc_diag_file *f)
 {
-    if (f && f->fd>=0) { close(f->fd); f->fd=-1; f->slots=0; f->read_only=false; }
+    (void)zarc_diag_file_close_checked(f);
 }
 #endif

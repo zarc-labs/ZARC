@@ -34,9 +34,10 @@ static inline void zarc_local_diag_close(struct zarc_local_diag_session *s)
 
 /* No output on lifecycle refusal; a protocol negative response is an
  * admitted exchange, consumes the same bounded budget, and never mutates
- * the journal. Calls are serialized by the existing journal owner. */
+ * the journal medium. Failed reads may latch journal unavailability.
+ * Calls are serialized by the existing journal owner. */
 static inline enum zarc_result zarc_local_diag_exchange(struct zarc_local_diag_session *s,
-    const struct zarc_diag_journal *j,uint32_t epoch,uint32_t principal,uint32_t now,
+    struct zarc_diag_journal *j,uint32_t epoch,uint32_t principal,uint32_t now,
     bool authorized,const uint8_t *request,size_t size,uint8_t *out,size_t capacity,
     size_t *written)
 {

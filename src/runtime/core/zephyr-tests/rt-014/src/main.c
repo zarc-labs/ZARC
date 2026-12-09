@@ -66,6 +66,11 @@ ZTEST(rt014,test_core_service_with_bulk_backpressure)
     bulk.egress=&core_out;
     zassert_equal(zarc_reserved_admit(&dispatch,&core,&bulk),ZARC_CONFLICT);
     bulk.egress=&bulk_out;
+    const struct zarc_reserved_packet preexisting={.sequence=1,.length=1};
+    zassert_equal(k_msgq_put(&core_in,&preexisting,K_NO_WAIT),0);
+    zassert_equal(zarc_reserved_admit(&dispatch,&core,&bulk),ZARC_CONFLICT);
+    zassert_false(dispatch.admitted);
+    k_msgq_purge(&core_in);
     zassert_equal(zarc_reserved_admit(&dispatch,&core,&bulk),ZARC_OK);
     k_thread_start(&bulk_producer);
     zassert_equal(k_sem_take(&bulk_ready,K_SECONDS(1)),0);

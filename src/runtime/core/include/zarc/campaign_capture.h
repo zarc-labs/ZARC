@@ -30,26 +30,25 @@ static inline void zarc_campaign_loss(struct zarc_campaign_capture *c)
 static inline bool zarc_campaign_clock(struct zarc_campaign_capture *c,uint64_t tick)
 {
     if (c->seen && tick<c->last_tick) {
-        zarc_campaign_loss(c); return false;
+        c->fault=true; return false;
     }
     c->seen=true; c->last_tick=tick; return true;
 }
 static inline void zarc_campaign_release(struct zarc_campaign_capture *c,uint64_t tick)
 {
-    if (c->released==UINT64_MAX || !zarc_campaign_clock(c,tick)) {
-        c->fault=true; return;
-    }
+    if (c->released==UINT64_MAX) { zarc_campaign_loss(c); return; }
     ++c->released;
-    if (c->active) {
-        /* Do not associate a late completion with the next release. */
+    if (!zarc_campaign_clock(c,tick) || c->active || c->fault) {
+        /* Every refused release has one loss record; an older active
+         * release retains its identity until completion is disposed of. */
         zarc_campaign_loss(c); return;
     }
-    if (c->fault) return;
     c->release_tick=tick; c->active=true;
 }
 static inline void zarc_campaign_complete(struct zarc_campaign_capture *c,uint64_t tick,bool ok)
 {
     if (!zarc_campaign_clock(c,tick) || !c->active) {
+        c->active=false;
         zarc_campaign_loss(c); return;
     }
     c->active=false;

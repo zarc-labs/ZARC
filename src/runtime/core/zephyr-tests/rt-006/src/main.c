@@ -9,7 +9,7 @@ static struct k_thread intruder;
 K_THREAD_STACK_DEFINE(intruder_stack,2048);
 static uint32_t simulated_register;
 static unsigned writes;
-static enum zarc_result denied_write,denied_publish,denied_shared,reader_result;
+static enum zarc_result denied_write,denied_publish,denied_shared,reader_result,shared_reader_result;
 static struct zarc_zephyr_device_snapshot reader_snapshot;
 static uint32_t reader_value;
 static uint64_t reader_version;
@@ -28,7 +28,7 @@ static void conflicting_thread(void *a,void *b,void *c)
     denied_publish=zarc_zephyr_device_observe_publish(&device,1,7);
     denied_shared=zarc_zephyr_shared_write(&shared,7);
     reader_result=zarc_zephyr_device_read(&device,&reader_snapshot);
-    (void)zarc_zephyr_shared_read(&shared,&reader_value,&reader_version);
+    shared_reader_result=zarc_zephyr_shared_read(&shared,&reader_value,&reader_version);
 }
 ZTEST(rt006,test_native_writer_and_snapshot)
 {
@@ -60,10 +60,20 @@ ZTEST(rt006,test_native_writer_and_snapshot)
     zassert_equal(reader_result,ZARC_OK);
     zassert_equal(reader_snapshot.version,1);
     zassert_equal(reader_snapshot.value,42);
+    zassert_equal(shared_reader_result,ZARC_OK);
     zassert_equal(reader_version,1);
     zassert_equal(reader_value,123);
     zassert_equal(zarc_zephyr_device_write(&device,43),ZARC_OK);
     zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_UNAVAILABLE);
+    zassert_equal(zarc_zephyr_device_observe_begin(&device,&epoch),ZARC_OK);
+    /* Seed the boundary under the test's exclusive ownership. */
+    device.snapshot.version=UINT64_MAX-1u;
+    zassert_equal(zarc_zephyr_device_observe_publish(&device,epoch,43),ZARC_OK);
+    zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_OK);
+    zassert_equal(snapshot.version,UINT64_MAX);
+    zassert_equal(zarc_zephyr_device_observe_publish(&device,epoch,44),ZARC_UNAVAILABLE);
+    zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_UNAVAILABLE);
+    zassert_equal(snapshot.version,UINT64_MAX);
     zassert_equal(zarc_resource_bank_stop(&bank),ZARC_OK);
 }
 ZTEST_SUITE(rt006,NULL,NULL,NULL,NULL,NULL);

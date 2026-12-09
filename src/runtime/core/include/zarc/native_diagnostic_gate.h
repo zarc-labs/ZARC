@@ -28,6 +28,9 @@ struct zarc_native_diagnostic_gate {
     bool bound, storage_bound;
     bool history_admitted[ZARC_NATIVE_DIAG_EVENTS];
 };
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* Bind once before first start. Policy and mapping are copied. The selected
  * service remains unavailable until its own current-epoch evidence qualifies. */
 enum zarc_result zarc_native_diagnostic_bind(
@@ -46,4 +49,7 @@ enum zarc_result zarc_native_diagnostic_sample(
     struct zarc_native_app *, uint32_t service, uint16_t code,
     enum zarc_diag_quality, bool enabled, bool storage, int32_t measurement,
     zarc_diag_evidence, void *ctx);
+#ifdef __cplusplus
+}
+#endif
 #endif

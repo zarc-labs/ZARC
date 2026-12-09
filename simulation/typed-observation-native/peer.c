@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include "observation.h"
-#include <assert.h>
+#include "../../src/runtime/core/tests/test_check.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -17,22 +17,22 @@ static int selftest(zarc_obs_binding binding) {
     uint8_t dest_before[sizeof dest];
     size_t written = 999;
     memset(bytes, 0x55, sizeof bytes); memcpy(before, bytes, sizeof bytes);
-    assert(zarc_obs_encode(binding, &o, bytes, 1, &written) == ZARC_OBS_LIMIT);
-    assert(written == 999 && memcmp(bytes, before, sizeof bytes) == 0);
+    ZARC_TEST_CHECK(zarc_obs_encode(binding, &o, bytes, 1, &written) == ZARC_OBS_LIMIT);
+    ZARC_TEST_CHECK(written == 999 && memcmp(bytes, before, sizeof bytes) == 0);
     o.quality = 3;
-    assert(zarc_obs_encode(binding, &o, bytes, sizeof bytes, &written) == ZARC_OBS_INVALID);
-    assert(written == 999 && memcmp(bytes, before, sizeof bytes) == 0);
+    ZARC_TEST_CHECK(zarc_obs_encode(binding, &o, bytes, sizeof bytes, &written) == ZARC_OBS_INVALID);
+    ZARC_TEST_CHECK(written == 999 && memcmp(bytes, before, sizeof bytes) == 0);
     o = fixture();
-    assert(zarc_obs_encode(binding, &o, bytes, sizeof bytes, &written) == ZARC_OBS_OK);
+    ZARC_TEST_CHECK(zarc_obs_encode(binding, &o, bytes, sizeof bytes, &written) == ZARC_OBS_OK);
     memset(&dest, 0xa5, sizeof dest); memcpy(dest_before, &dest, sizeof dest);
-    assert(zarc_obs_decode(binding, bytes, written - 1, &dest) == ZARC_OBS_INVALID);
-    assert(memcmp(&dest, dest_before, sizeof dest) == 0);
-    assert(zarc_obs_decode(binding, bytes, ZARC_OBS_WIRE_MAX + 1u, &dest) == ZARC_OBS_LIMIT);
-    assert(memcmp(&dest, dest_before, sizeof dest) == 0);
-    assert(zarc_obs_decode(binding, bytes, written, &dest) == ZARC_OBS_OK);
-    assert(dest.version == 1 && dest.epoch == 1 && dest.generation == 0 && dest.tick == 0);
-    assert(dest.value == -1 && dest.quality == 2 && dest.producer_length == 5);
-    assert(memcmp(dest.producer, "ECU_A", 5) == 0);
+    ZARC_TEST_CHECK(zarc_obs_decode(binding, bytes, written - 1, &dest) == ZARC_OBS_INVALID);
+    ZARC_TEST_CHECK(memcmp(&dest, dest_before, sizeof dest) == 0);
+    ZARC_TEST_CHECK(zarc_obs_decode(binding, bytes, ZARC_OBS_WIRE_MAX + 1u, &dest) == ZARC_OBS_LIMIT);
+    ZARC_TEST_CHECK(memcmp(&dest, dest_before, sizeof dest) == 0);
+    ZARC_TEST_CHECK(zarc_obs_decode(binding, bytes, written, &dest) == ZARC_OBS_OK);
+    ZARC_TEST_CHECK(dest.version == 1 && dest.epoch == 1 && dest.generation == 0 && dest.tick == 0);
+    ZARC_TEST_CHECK(dest.value == -1 && dest.quality == 2 && dest.producer_length == 5);
+    ZARC_TEST_CHECK(memcmp(dest.producer, "ECU_A", 5) == 0);
     return 0;
 }
 /* Host-only stream fixture; the receiver owns lifecycle and admission. */

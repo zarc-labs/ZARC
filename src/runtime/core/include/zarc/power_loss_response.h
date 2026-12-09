@@ -25,6 +25,8 @@ struct zarc_power_loss_response {
     bool (*perform)(void *,enum zarc_power_loss_action);
     bool bound, consumed;
 };
+/* Zero-initialize before binding. One immutable policy per object; create
+ * fresh owner storage only after recovery and disposition of prior evidence. */
 static inline enum zarc_result zarc_power_loss_bind(
     struct zarc_power_loss_response *r,const struct zarc_power_loss_policy *p,
     bool admitted,void *context,uint32_t (*clock_ms)(void *),

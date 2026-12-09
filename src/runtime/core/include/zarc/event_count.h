@@ -12,6 +12,15 @@ struct zarc_event_count {
     bool overflow;
 };
 
+/* Explicit recovery only after the owner has stopped occurrence production
+ * and retained or disposed of the old accounting. Never reset a live count. */
+static inline enum zarc_result zarc_event_count_reinitialize(struct zarc_event_count *c)
+{
+    if (!c) return ZARC_INVALID;
+    c->pending=0; c->overflow=false;
+    return ZARC_OK;
+}
+
 static inline enum zarc_result zarc_event_count_record(struct zarc_event_count *c,
                                                      uint32_t occurrences)
 {

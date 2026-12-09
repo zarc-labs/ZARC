@@ -15,6 +15,7 @@ struct zarc_replica_pair {
     uint8_t received;
     bool configured, pending, fault;
 };
+/* Zero-initialize before first open; later opens require a newer epoch. */
 enum zarc_result zarc_replica_open(struct zarc_replica_pair *,uint32_t,bool);
 enum zarc_result zarc_replica_begin(struct zarc_replica_pair *,uint32_t,uint32_t,uint32_t);
 enum zarc_result zarc_replica_submit(struct zarc_replica_pair *,uint8_t,uint32_t,uint32_t,uint32_t,uint32_t);

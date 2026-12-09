@@ -5,7 +5,24 @@
 namespace {
 using namespace zarc;
 int status(Result r) noexcept { return static_cast<int>(r); }
+static_assert(static_cast<int>(Result::ok)==ZARC_EXEC_OK);
+static_assert(static_cast<int>(Result::invalid)==ZARC_EXEC_INVALID);
+static_assert(static_cast<int>(Result::conflict)==ZARC_EXEC_CONFLICT);
+static_assert(static_cast<int>(Result::denied)==ZARC_EXEC_DENIED);
+static_assert(static_cast<int>(Result::full)==ZARC_EXEC_FULL);
+static_assert(static_cast<int>(Result::unavailable)==ZARC_EXEC_UNAVAILABLE);
 static_assert(static_cast<int>(Result::fault)==ZARC_EXEC_FAULT);
+static_assert(static_cast<int>(CallbackKind::none)==ZARC_EXEC_CALLBACK_NONE);
+static_assert(static_cast<int>(CallbackKind::configure)==ZARC_EXEC_CALLBACK_CONFIGURE);
+static_assert(static_cast<int>(CallbackKind::initialize)==ZARC_EXEC_CALLBACK_INITIALIZE);
+static_assert(static_cast<int>(CallbackKind::receive)==ZARC_EXEC_CALLBACK_RECEIVE);
+static_assert(static_cast<int>(CallbackKind::step)==ZARC_EXEC_CALLBACK_STEP);
+static_assert(static_cast<int>(CallbackKind::reset)==ZARC_EXEC_CALLBACK_RESET);
+static_assert(static_cast<int>(CallbackKind::shutdown)==ZARC_EXEC_CALLBACK_SHUTDOWN);
+static_assert(static_cast<int>(State::stopped)==0);
+static_assert(static_cast<int>(State::ready)==1);
+static_assert(static_cast<int>(State::fault)==2);
+static_assert(cap_step==ZARC_EXEC_CAP_ABSOLUTE_STEP && cap_reset==ZARC_EXEC_CAP_RESET && cap_message==ZARC_EXEC_CAP_MESSAGE);
 Message native(const zarc_exec_message& m) noexcept {
     return {m.time,m.sequence,m.source,m.destination,m.value,m.epoch};
 }
@@ -24,7 +41,7 @@ struct Adapter final : Provider {
 };
 }
 struct zarc_exec {
-    std::array<Adapter,16> adapters{};
+    std::array<Adapter,zarc::execution_max_providers> adapters{};
     std::size_t used{};
     std::mutex registration;
     zarc::Execution execution;
@@ -36,7 +53,8 @@ size_t zarc_exec_size(void) { return sizeof(zarc_exec); }
 size_t zarc_exec_alignment(void) { return alignof(zarc_exec); }
 zarc_exec *zarc_exec_create(void *p,size_t n,const zarc_exec_limits *l) {
     if (!p || !l || n<sizeof(zarc_exec) || reinterpret_cast<std::uintptr_t>(p)%alignof(zarc_exec) ||
-        !l->providers || l->providers>16 || !l->messages || l->messages>64 ||
+        !l->providers || l->providers>zarc::execution_max_providers ||
+        !l->messages || l->messages>zarc::execution_max_messages ||
         (l->require_seals!=0 && l->require_seals!=1)) return nullptr;
     return new(p) zarc_exec(*l);
 }

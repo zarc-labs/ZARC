@@ -115,7 +115,9 @@ static inline enum zarc_result zarc_periodic_watchdog(
     return ZARC_OK;
 }
 /* Independent owner invokes this even if the monitored task never runs.
- * Notification is once per epoch. Callback must be bounded and must not
+ * A zero-initialized supervisor is dedicated to one monitor for its lifetime.
+ * Notification is once per epoch; subsequent classifications remain in
+ * zarc_periodic_faults() and must be polled by the reaction owner. Callback must be bounded and must not
  * reenter the monitor; actual reaction policy remains with the caller. */
 enum zarc_periodic_fault {
     ZARC_PERIODIC_LIVENESS=1u, ZARC_PERIODIC_DEADLINE=2u,

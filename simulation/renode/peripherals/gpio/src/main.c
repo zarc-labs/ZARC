@@ -149,10 +149,17 @@ static bool start_and_replace(void)
         after.generation<=before.generation || after.value!=0 || before.value!=0) return false;
     return zarc_native_access(&runtime,1,1,1)==ZARC_DENIED;
 }
+static void cleanup(void)
+{
+    if (runtime.running || runtime.started) {
+        if (zarc_native_stop_checked(&runtime,&policy,&transitions)!=ZARC_OK)
+            printk("ZARC-GPIO CLEANUP FAIL runtime\n");
+    }
+}
 int main(void)
 {
     if (!start_and_replace()) {
-        (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+        cleanup();
         printk("ZARC-GPIO FAIL init\n");
         return 1;
     }
@@ -162,14 +169,14 @@ int main(void)
     while (1) {
         int value=gpio_pin_get_dt(&button);
         if (value<0 || (value!=previous && !dispatch_value(value,seq+1u))) {
-            (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+            cleanup();
             printk("ZARC-GPIO FAIL io\n");
             return 1;
         }
         if (value!=previous) {
             struct zarc_resource_measurement actual;
             if (zarc_verified_read(&verified_output,1000,&actual)!=ZARC_OK || actual.value!=(uint32_t)value) {
-                (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+                cleanup();
                 printk("ZARC-GPIO FAIL feedback\n");
                 return 1;
             }

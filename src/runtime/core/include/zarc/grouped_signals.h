@@ -5,7 +5,8 @@
 
 #define ZARC_GROUP_MAX_MEMBERS 16u
 /* Fixed-size, single-owner staging area. Producers/consumers must serialize
- * calls using the selected native execution boundary. No mixed generations
+ * calls using the selected native execution boundary. Zero-initialize the
+ * staging area before first initialization. No mixed generations
  * are published, even if a newer generation interrupts an incomplete one. */
 struct zarc_signal_group {
     uint32_t epoch, generation;
@@ -54,7 +55,9 @@ static inline enum zarc_result zarc_group_put(struct zarc_signal_group *g,
     return ZARC_OK;
 }
 /* Publishing an incomplete generation is explicit and seals it. Missing
- * values remain zero but are never valid; check complete and received. */
+ * values remain zero but are never valid; check complete and received.
+ * Publication is a repeatable snapshot read, not a delivery event. A sealed
+ * generation cannot be modified; a newer generation or epoch replaces it. */
 static inline enum zarc_result zarc_group_publish(struct zarc_signal_group *g,
                                                   struct zarc_group_snapshot *out)
 {

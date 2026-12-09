@@ -28,7 +28,11 @@ static int grouped_signals_test(void)
     CHECK(zarc_group_publish(&g, &out) == ZARC_OK);
     CHECK(out.complete && out.generation == 3 && out.received == 0x8003u);
     CHECK(out.values[0] == -8 && out.values[1] == 12 && out.values[15] == INT32_MAX);
+    CHECK(zarc_group_publish(&g, &out) == ZARC_OK);
+    CHECK(out.complete && out.generation == 3 && out.values[15] == INT32_MAX);
+    CHECK(zarc_group_begin(&g, 1, UINT32_MAX) == ZARC_OK);
     CHECK(zarc_group_begin(&g, 1, 3) == ZARC_CONFLICT);
+    CHECK(zarc_group_begin(&g, 1, UINT32_MAX) == ZARC_CONFLICT);
     CHECK(zarc_group_init(&g, 1, 3) == ZARC_CONFLICT);
     CHECK(zarc_group_init(&g, 2, 3) == ZARC_OK);
     CHECK(zarc_group_begin(&g, 1, 4) == ZARC_UNAVAILABLE);

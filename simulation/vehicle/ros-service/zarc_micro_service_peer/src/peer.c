@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Host micro-ROS candidate: isolated XRCE Agent, generated bounded service. */
 #include <stdbool.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,10 +35,13 @@ static bool exchange(rcl_client_t *client, rclc_executor_t *executor,
 int main(int argc, char **argv) {
     if (argc != 4) return 2;
     char *end = NULL;
+    errno = 0;
     unsigned long port = strtoul(argv[1], &end, 10);
-    if (*end || port < 1 || port > 65535) return 2;
+    if (errno || end == argv[1] || *end || port < 1 || port > 65535) return 2;
+    errno = 0;
     unsigned long domain = strtoul(argv[2], &end, 10);
-    if (*end || domain > 100 || strncmp(argv[3], "/zarc_fixture_", 14)) return 2;
+    if (errno || end == argv[2] || *end || domain > 100 ||
+        strncmp(argv[3], "/zarc_fixture_", 14)) return 2;
     rcl_allocator_t allocator = rcl_get_default_allocator();
     rcl_init_options_t options = rcl_get_zero_initialized_init_options();
     CHECK(rcl_init_options_init(&options, allocator));
