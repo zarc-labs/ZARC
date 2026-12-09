@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from session import SCENARIO, expected, parse_status
+from session import SCENARIO, expected, parse_status, parse_metric
 
 
 class SessionTests(unittest.TestCase):
@@ -11,6 +11,16 @@ class SessionTests(unittest.TestCase):
                      "ZARC-VHL STATUS role=body seq=3 mode=1 request=1 eligible=1 accepted=1 extra"):
             with self.assertRaises(ValueError):
                 parse_status(line)
+
+    def test_native_metrics(self):
+        record="ZARC-VHL METRIC role=body seq=3 uptime_ms=20 elapsed_cycles=5 stack_free=100"
+        self.assertEqual(parse_metric(record,"body",3,19)["stack_free_bytes"],100)
+        with self.assertRaises(ValueError):
+            parse_metric(record,"body",4,19)
+        with self.assertRaises(ValueError):
+            parse_metric(record,"body",3,21)
+        with self.assertRaises(ValueError):
+            parse_metric(record.replace("stack_free=100","stack_free=0"),"body",3,19)
 
     def test_safety_observer_and_stale_status(self):
         for row in SCENARIO:
