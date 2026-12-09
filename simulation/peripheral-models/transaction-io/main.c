@@ -11,7 +11,8 @@
 int main(void)
 {
     static struct nor f; nor_init(&f);
-    uint8_t a[2]={0x5a,0xa5}, b[2]={0}, sr=0;
+    const uint8_t a[2]={0x5a,0xa5};
+    uint8_t b[2]={0}, sr=0;
     CHECK(nor_cmd(&f,2,0,1,0,a,0,2)==DISABLED);
     CHECK(nor_cmd(&f,6,0,1,0,0,0,0)==OK);
     CHECK(nor_cmd(&f,0x32,0,4,0,a,0,2)==MODE); f.quad=true;

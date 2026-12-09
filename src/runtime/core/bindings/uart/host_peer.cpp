@@ -10,7 +10,7 @@ namespace {
 using Clock = std::chrono::steady_clock;
 struct Fixture { Clock::time_point start=Clock::now(); std::uint8_t value=0; };
 std::uint32_t clock_ms(void* context) noexcept {
-    auto& f=*static_cast<Fixture*>(context);
+    const auto& f=*static_cast<Fixture*>(context);
     return static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-f.start).count());
 }
 bool policy(void*,const zarc_request& r) noexcept { return r.method==1 && r.value<=100; }

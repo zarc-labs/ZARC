@@ -10,7 +10,8 @@
 #define CHECK(x) do { if (!(x)) { OUT("FAIL line %d\n", __LINE__); return 1; } } while (0)
 int main(void) {
     struct fabric f; init(&f);
-    uint8_t a[BLOCK]={1,2,3,4,5,6,7,8}, b[BLOCK]={8,7,6,5,4,3,2,1}, out[BLOCK];
+    const uint8_t a[BLOCK]={1,2,3,4,5,6,7,8}, b[BLOCK]={8,7,6,5,4,3,2,1};
+    uint8_t out[BLOCK];
     CHECK(dac_write(&f,4095)==OK && f.dac==4095);
     CHECK(dac_write(&f,4096)==RANGE && f.dac==4095);
     CHECK(set_power(&f,SLEEP)==OK && dac_write(&f,0)==OFF);
