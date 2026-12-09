@@ -29,6 +29,7 @@ struct zarc_native_app {
     struct zarc_runtime logical;
     struct zarc_native_descriptor app[ZARC_MAX_SERVICES];
     struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
+    /* Lifetime totals since initialization; not reset by stop/epoch change. */
     struct zarc_timing timing;
     struct zarc_records *records;
     struct zarc_native_diagnostic_gate *diagnostic[ZARC_MAX_SERVICES];
@@ -72,7 +73,10 @@ enum zarc_result zarc_native_access(struct zarc_native_app *,uint32_t,uint8_t,ui
 enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t,uint8_t,const uint8_t *,size_t);
 /* Additive checked lifecycle API. Limits are caller-selected, per service;
  * no default or product timing allocation is implied. Callbacks are synchronous
- * and must return; observed elapsed time is not a preemption guarantee. */
+ * and must return; observed elapsed time is not a preemption guarantee.
+ * The caller supplies policy independently for each operation. The report
+ * retains the effective allocation and entry epoch; clock continuity is
+ * checked within the transaction, not across unrelated owner operations. */
 enum zarc_native_transition_kind { ZARC_NATIVE_START, ZARC_NATIVE_STOP,
     ZARC_NATIVE_PAUSE, ZARC_NATIVE_RESUME };
 enum zarc_native_fault_policy { ZARC_NATIVE_FAIL_STOP, ZARC_NATIVE_CONTAIN_DEPENDENTS };
@@ -91,12 +95,25 @@ struct zarc_native_transition_record {
     bool callback_succeeded, timing_valid;
 };
 /* Each operation attempts cleanup at most once per service; failed cleanup
- * is retried only by an explicit later stop. Retain the report capacity. */
+ * is retried only by an explicit later stop. Retain the report capacity.
+ * Once policy and owner admission succeeds, the report replaces the preceding
+ * one even if the operation is subsequently refused. Blocked cleanups are
+ * listed separately from callbacks actually attempted. Archive each report
+ * before reuse. Record-lane loss counts remain separate from this report. */
 #define ZARC_NATIVE_TRANSITION_RECORDS (3u * ZARC_MAX_SERVICES)
 struct zarc_native_transition_report {
     struct zarc_native_transition_record records[ZARC_NATIVE_TRANSITION_RECORDS];
     size_t count;
     uint32_t omitted;
+    uint32_t epoch;
+    enum zarc_native_fault_policy fault_policy;
+    struct zarc_native_transition_limits limits[ZARC_MAX_SERVICES];
+    size_t policy_count;
+    uint32_t blocked_cleanup[ZARC_MAX_SERVICES];
+    size_t blocked_count;
+    uint32_t startup_window_ms,startup_elapsed_ms;
+    enum zarc_result startup_window_result;
+    bool startup_window_sampled;
 };
 enum zarc_result zarc_native_start_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 /* Combine per-transition limits and a nonzero aggregate startup window. */

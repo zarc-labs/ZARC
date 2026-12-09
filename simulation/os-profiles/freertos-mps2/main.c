@@ -9,15 +9,22 @@
 #define UART_DIV (*(volatile uint32_t *)0x40004010UL)
 static QueueHandle_t q;
 
-static void line(const char *s)
+/* Bounded virtual UART polling, not a physical elapsed-time allocation. */
+static int uart_ready(void)
+{
+    for (uint32_t attempts=0;attempts<1000000u;++attempts)
+        if (!(UART_STATE&1U)) return 1;
+    return 0;
+}
+static int line(const char *s)
 {
     while (*s) {
-        while (UART_STATE & 1U) {}
-        UART_DATA = (uint32_t)*s++;
+        if (!uart_ready()) return 0;
+        UART_DATA=(uint32_t)*s++;
     }
-    while (UART_STATE & 1U) {}
-    UART_DATA = '\n';
-    while (UART_STATE & 1U) {}
+    if (!uart_ready()) return 0;
+    UART_DATA='\n';
+    return uart_ready();
 }
 
 _Noreturn void zarc_fail(void)
@@ -25,7 +32,7 @@ _Noreturn void zarc_fail(void)
     __asm volatile("cpsid i" ::: "memory");
     UART_DIV = 217U;
     UART_CTRL = 1U;
-    line("ZARC-FREERTOS FAIL");
+    (void)line("ZARC-FREERTOS FAIL");
     for (;;) { __asm volatile("wfi"); }
 }
 
@@ -59,7 +66,7 @@ static void consumer(void *arg)
     const TickType_t elapsed = xTaskGetTickCount() - start;
     (void) elapsed;
     configASSERT(elapsed >= pdMS_TO_TICKS(20));
-    line("ZARC-FREERTOS SCHEDULED FIFO");
+    if (!line("ZARC-FREERTOS SCHEDULED FIFO")) zarc_fail();
     start = xTaskGetTickCount();
     const BaseType_t drained = xQueueReceive(q, &value, pdMS_TO_TICKS(3));
     (void) drained;
@@ -67,8 +74,8 @@ static void consumer(void *arg)
     const TickType_t waited = xTaskGetTickCount() - start;
     (void) waited;
     configASSERT(waited >= pdMS_TO_TICKS(3));
-    line("ZARC-FREERTOS TIMEOUT");
-    line("ZARC-FREERTOS PASS");
+    if (!line("ZARC-FREERTOS TIMEOUT")) zarc_fail();
+    if (!line("ZARC-FREERTOS PASS")) zarc_fail();
     vTaskSuspend(NULL);
     zarc_fail();
 }
@@ -95,7 +102,7 @@ int main(void)
     const BaseType_t read_empty = xQueueReceive(q, &v, 0);
     (void) read_empty;
     configASSERT(read_empty != pdPASS);
-    line("ZARC-FREERTOS BOUNDED FIFO");
+    if (!line("ZARC-FREERTOS BOUNDED FIFO")) zarc_fail();
     const BaseType_t started_producer =
         xTaskCreate(producer, "producer", 256, NULL, 1, NULL);
     const BaseType_t started_consumer =

@@ -167,7 +167,12 @@ static bool stop_mask(struct zarc_native_app *r,uint16_t mask,struct lifecycle *
             bool blocked=false;
             for (uint8_t j=0;j<r->count;++j)
                 if ((r->started&(1u<<j)) && (r->logical.services[j].dependencies&bit)) blocked=true;
-            if (blocked) { ok=false; r->logical.services[i].hardware_ready=false; continue; }
+            if (blocked) {
+                ok=false; r->logical.services[i].hardware_ready=false;
+                if (c && c->report->blocked_count<ZARC_MAX_SERVICES)
+                    c->report->blocked_cleanup[c->report->blocked_count++]=r->app[i].id;
+                continue;
+            }
             bool completed=false;
             if (transition(r,i,ZARC_NATIVE_STOP,c,&completed)!=ZARC_OK) ok=false;
             /* Late successful cleanup is not a timely transition, but must not
@@ -214,11 +219,17 @@ static enum zarc_result contain(struct zarc_native_app *r,uint8_t failed,struct 
     if (!stop_mask(r,mask,c)) return fail_remaining(r,c,mask);
     r->busy=false; return reject(r,ZARC_UNAVAILABLE);
 }
-static bool startup_in_time(struct zarc_native_app *r,uint32_t begin,uint32_t *previous,uint32_t budget)
+static bool startup_in_time(struct zarc_native_app *r,uint32_t begin,uint32_t *previous,uint32_t budget,struct lifecycle *c)
 {
     if (!budget) return true;
     const uint32_t now=r->clock_ms(r->platform);
-    if (now<*previous || now-begin>budget) return false;
+    enum zarc_result result=now<*previous?ZARC_INVALID:now-begin>budget?ZARC_EXPIRED:ZARC_OK;
+    if (c) {
+        c->report->startup_window_sampled=true;
+        c->report->startup_window_result=result;
+        if (now>=begin) c->report->startup_elapsed_ms=now-begin;
+    }
+    if (result!=ZARC_OK) return false;
     *previous=now; return true;
 }
 static enum zarc_result start_internal(struct zarc_native_app *r,struct lifecycle *c,uint32_t window)
@@ -226,17 +237,18 @@ static enum zarc_result start_internal(struct zarc_native_app *r,struct lifecycl
     if (!r || !r->logical.admitted) return ZARC_INVALID;
     if (r->busy || r->running || r->faulted || r->started || r->epoch==UINT32_MAX) return ZARC_CONFLICT;
     r->busy=true;
+    if (c) c->report->startup_window_ms=window;
     const uint32_t begin=window?r->clock_ms(r->platform):0;
     uint32_t previous=begin;
     for (uint8_t n=0;n<r->count;++n) {
         uint8_t i=r->order[n]; uint16_t bit=(uint16_t)(1u<<i);
         struct zarc_service *s=&r->logical.services[i]; s->hardware_ready=false;
         if (s->dependencies&~r->started) continue;
-        if (!startup_in_time(r,begin,&previous,window)) return fail(r,c);
+        if (!startup_in_time(r,begin,&previous,window,c)) return fail(r,c);
         r->started|=bit;
         bool completed=false;
         enum zarc_result started=transition(r,i,ZARC_NATIVE_START,c,&completed);
-        if (!startup_in_time(r,begin,&previous,window)) return fail(r,c);
+        if (!startup_in_time(r,begin,&previous,window,c)) return fail(r,c);
         if (started!=ZARC_OK) {
             /* Mandatory or invalid-clock startup failure is rolled back once,
              * in dependency order. A failed cleanup stays owned for retry. */
@@ -244,10 +256,10 @@ static enum zarc_result start_internal(struct zarc_native_app *r,struct lifecycl
             enum zarc_result cleanup=transition(r,i,ZARC_NATIVE_STOP,c,&completed);
             if (completed) r->started&=(uint16_t)~bit;
             if (cleanup!=ZARC_OK) return fail_remaining(r,c,bit);
-            if (!startup_in_time(r,begin,&previous,window)) return fail(r,c);
+            if (!startup_in_time(r,begin,&previous,window,c)) return fail(r,c);
         } else s->hardware_ready=true;
     }
-    if (zarc_start(&r->logical)!=ZARC_OK || !startup_in_time(r,begin,&previous,window)) return fail(r,c);
+    if (zarc_start(&r->logical)!=ZARC_OK || !startup_in_time(r,begin,&previous,window,c)) return fail(r,c);
     r->running=true; r->busy=false; return ZARC_OK;
 }
 enum zarc_result zarc_native_start(struct zarc_native_app *r) { return start_internal(r,NULL,0); }
@@ -293,6 +305,10 @@ static enum zarc_result prepare(struct zarc_native_app *r,struct lifecycle *c)
     if (!valid_policy(r,c)) return ZARC_INVALID;
     if (r->busy) return ZARC_CONFLICT;
     memset(c->report,0,sizeof *c->report);
+    c->report->epoch=r->epoch;
+    c->report->fault_policy=c->policy->fault_policy;
+    c->report->policy_count=c->policy->count;
+    for (size_t i=0;i<c->policy->count;++i) c->report->limits[i]=c->policy->limits[i];
     return ZARC_OK;
 }
 enum zarc_result zarc_native_start_checked(struct zarc_native_app *r,const struct zarc_native_lifecycle_policy *p,struct zarc_native_transition_report *report)

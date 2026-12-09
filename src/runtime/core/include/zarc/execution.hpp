@@ -40,13 +40,14 @@ struct Policy {
     std::uint32_t required{cap_all};
     bool explicit_routes{}, reserved_queues{};
 };
+inline constexpr std::size_t execution_max_providers=16, execution_max_messages=64;
 struct ProviderInfo {
     std::uint32_t id{}, capabilities{}, abi{1};
     std::uint64_t resources{};
     std::size_t queue_limit{};
     bool available{};
     std::uint64_t callback_budget_ns{};
-    std::array<std::uint32_t,16> dependencies{};
+    std::array<std::uint32_t,execution_max_providers> dependencies{};
     std::size_t dependency_count{};
 };
 struct Health {
@@ -98,7 +99,6 @@ struct ProviderQueueHealth {
     std::uint64_t epoch{}, refused_full{};
     std::size_t queued{}, high_water{}, capacity{};
 };
-inline constexpr std::size_t execution_max_providers=16, execution_max_messages=64;
 class Execution final {
     static constexpr std::size_t max_providers=execution_max_providers, max_messages=execution_max_messages;
     struct Slot {

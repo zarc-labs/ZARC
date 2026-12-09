@@ -114,6 +114,8 @@ int zarc_exec_reset(zarc_exec *);
 int zarc_exec_shutdown(zarc_exec *);
 int zarc_exec_health_read(zarc_exec *, struct zarc_exec_health *);
 int zarc_exec_progress_read(zarc_exec *, struct zarc_exec_progress *);
+/* Combined observation from one locked engine snapshot. */
+int zarc_exec_snapshot_read(zarc_exec *,struct zarc_exec_health *,struct zarc_exec_progress *);
 #ifdef __cplusplus
 }
 #endif

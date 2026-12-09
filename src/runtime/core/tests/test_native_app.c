@@ -137,6 +137,8 @@ static void test_checked_startup_window(void) {
     s[0].start_delay=4; s[1].start_delay=6;
     ZARC_TEST_CHECK(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_ready(&f.rt) && f.report.count==4 && f.clock==110);
+    ZARC_TEST_CHECK(f.report.epoch==f.rt.epoch && f.report.policy_count==4 && f.report.limits[0].start_ms==10);
+    ZARC_TEST_CHECK(f.report.startup_window_ms==10 && f.report.startup_window_sampled && f.report.startup_window_result==ZARC_OK && f.report.startup_elapsed_ms==10);
     ZARC_TEST_CHECK(zarc_native_pause_checked(&f.rt,3,&policy,&f.report)==ZARC_OK);
     ZARC_TEST_CHECK(!zarc_native_ready(&f.rt));
     ZARC_TEST_CHECK(zarc_native_resume_checked(&f.rt,3,&policy,&f.report)==ZARC_OK && zarc_native_ready(&f.rt));
@@ -145,6 +147,7 @@ static void test_checked_startup_window(void) {
     ZARC_TEST_CHECK(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(!zarc_native_ready(&f.rt) && f.rt.faulted && !f.rt.started);
     ZARC_TEST_CHECK(f.report.count==4 && f.report.records[0].result==ZARC_OK && f.report.records[1].result==ZARC_OK);
+    ZARC_TEST_CHECK(f.report.startup_window_ms==10 && f.report.startup_window_sampled && f.report.startup_window_result==ZARC_EXPIRED && f.report.startup_elapsed_ms==11);
     ZARC_TEST_CHECK(f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
     checked_init(&f,s); s[0].start_delay=11;
@@ -252,6 +255,7 @@ static void test_checked_failed_cleanup(void) {
     ZARC_TEST_CHECK(f.used==before+2 && f.log[before]==13 && f.log[before+1]==14);
     ZARC_TEST_CHECK(f.report.count==2 && f.report.records[0].service==3 && !f.report.records[0].callback_succeeded);
     ZARC_TEST_CHECK(f.report.records[1].service==4 && f.report.records[1].callback_succeeded);
+    ZARC_TEST_CHECK(f.report.blocked_count==2 && f.report.blocked_cleanup[0]==2 && f.report.blocked_cleanup[1]==1);
     /* Neither the failed leaf nor its retained prerequisites are retried implicitly. */
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,1)==ZARC_UNAVAILABLE);
     s[2].stop_fail=false;
@@ -394,6 +398,7 @@ static void test_provider_substitution(void) {
     b.fail_acquire=true; b.fail_release=true;
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_UNAVAILABLE && !f.bank.running && f.bank.acquired==3);
     ZARC_TEST_CHECK(f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==12);
+    ZARC_TEST_CHECK(f.bank.acquisition_failed && f.bank.rollback_failed);
     ZARC_TEST_CHECK(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_resource_bank_write(&f.bank,0,1)==ZARC_UNAVAILABLE);
@@ -402,6 +407,7 @@ static void test_provider_substitution(void) {
     ZARC_TEST_CHECK(f.used==5 && f.log[3]==12 && f.log[4]==11);
     b.fail_acquire=false;
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_OK);
+    ZARC_TEST_CHECK(!f.bank.acquisition_failed && !f.bank.rollback_failed);
     ZARC_TEST_CHECK(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_native_init(&f.rt,2,3,&f,provider_clock,provider_broker)==ZARC_OK);
     struct zarc_native_descriptor one={.id=1,.abi=1,.deadline_ms=10,.resources=1,.mandatory=true,

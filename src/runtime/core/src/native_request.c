@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/native_request.h"
 #include <string.h>
+static void count_outcome(struct zarc_native_request_link *l,uint64_t *value)
+{
+    if (*value==UINT64_MAX) l->counter_saturated=true;
+    else ++*value;
+}
 static bool ready(const struct zarc_native_app *r,uint32_t source,uint32_t destination,uint8_t resource)
 {
     if (!r || !r->running || r->faulted || r->busy) return false;
@@ -33,6 +38,8 @@ enum zarc_result zarc_native_request_open(struct zarc_native_request_link *l,str
     l->runtime=r; l->last_session=session; l->epoch=r->epoch; l->principal=principal;
     l->source=source; l->destination=destination; l->resource=resource; l->context=context; l->handler=handler;
     l->last_clock=sample_clock(r);
+    l->attempted=l->ambiguous=l->late=l->clock_regressions=0;
+    l->counter_saturated=false;
     memset(&l->result,0,sizeof l->result); zarc_link_open(&l->admission,session); return ZARC_OK;
 }
 enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,uint32_t principal,bool authorized,const uint8_t *wire,size_t n,struct zarc_native_request_outcome *out)
@@ -47,6 +54,7 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
     if (status!=ZARC_OK) return status;
     const uint32_t begin=sample_clock(r);
     if (begin<l->last_clock) {
+        count_outcome(l,&l->clock_regressions);
         zarc_link_close(&l->admission); return ZARC_UNAVAILABLE;
     }
     l->last_clock=begin;
@@ -60,6 +68,7 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
         *out=l->result; return l->result.verdict;
     }
     r->busy=true; r->active=l->destination;
+    count_outcome(l,&l->attempted);
     const enum zarc_result actual=l->handler(l->context,&request);
     r->active=0;
     const uint32_t end=r->clock_ms(r->platform);
@@ -69,6 +78,9 @@ enum zarc_result zarc_native_request_invoke(struct zarc_native_request_link *l,u
     const bool known=actual>=ZARC_OK && actual<=ZARC_UNKNOWN;
     const enum zarc_result verdict=known && end>=begin && end<=request.valid_until_ms?actual:ZARC_UNKNOWN;
     l->result=(struct zarc_native_request_outcome){known?actual:ZARC_UNKNOWN,verdict,l->epoch,request.id,begin,end,true};
+    if (verdict==ZARC_UNKNOWN) count_outcome(l,&l->ambiguous);
+    if (end>=begin && end>request.valid_until_ms) count_outcome(l,&l->late);
+    if (end<begin) count_outcome(l,&l->clock_regressions);
     *out=l->result;
     if (end<begin) { zarc_link_close(&l->admission); }
     else l->last_clock=end;
