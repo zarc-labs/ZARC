@@ -16,6 +16,7 @@ struct zarc_zephyr_periodic {
     struct zarc_periodic monitor;
     k_tid_t owner;
     bool running;
+    uint64_t full_tick;
     struct zarc_campaign_capture *capture;
     int (*marker_write)(void *, bool);
     void *marker_context;
@@ -24,6 +25,17 @@ struct zarc_zephyr_periodic {
 static inline uint32_t zarc_zephyr_periodic_now(void)
 {
     return (uint32_t)k_uptime_ticks();
+}
+/* Check the native 64-bit time base before narrowing for the portable
+ * wrap-aware monitor. A complete lost wrap cannot look like fresh time. */
+static inline enum zarc_result zarc_zephyr_periodic_poll_full(
+    struct zarc_zephyr_periodic *p,uint64_t tick)
+{
+    if (tick<p->full_tick || tick-p->full_tick>=UINT64_C(0x80000000)) {
+        p->monitor.clock_fault=true; return ZARC_UNAVAILABLE;
+    }
+    p->full_tick=tick;
+    return zarc_periodic_poll(&p->monitor,(uint32_t)tick);
 }
 static inline void zarc_zephyr_periodic_expiry(struct k_timer *timer)
 {
@@ -39,7 +51,7 @@ static inline void zarc_zephyr_periodic_expiry(struct k_timer *timer)
             }
             zarc_campaign_release(p->capture, (uint64_t)k_uptime_ticks());
         }
-        (void)zarc_periodic_poll(&p->monitor,zarc_zephyr_periodic_now());
+        (void)zarc_zephyr_periodic_poll_full(p,(uint64_t)k_uptime_ticks());
     }
     k_spin_unlock(&p->lock,key);
     if (running) k_sem_give(&p->release);
@@ -85,8 +97,9 @@ static inline enum zarc_result zarc_zephyr_periodic_start(
     uint32_t slack,uint32_t deadline)
 {
     if (!p || k_is_in_isr() || p->monitor.configured) return ZARC_INVALID;
+    p->full_tick=(uint64_t)k_uptime_ticks();
     enum zarc_result result=zarc_periodic_init(&p->monitor,epoch,
-        zarc_zephyr_periodic_now(),period,slack,deadline);
+        (uint32_t)p->full_tick,period,slack,deadline);
     if (result!=ZARC_OK) return result;
     p->owner=k_current_get();
     k_sem_init(&p->release,0,1);
@@ -101,9 +114,9 @@ static inline enum zarc_result zarc_zephyr_periodic_begin(
     if (!p || k_is_in_isr() || p->owner!=k_current_get()) return ZARC_DENIED;
     if (k_sem_take(&p->release,timeout)!=0) return ZARC_UNAVAILABLE;
     k_spinlock_key_t key=k_spin_lock(&p->lock);
-    enum zarc_result result=p->running ?
-        zarc_periodic_begin(&p->monitor,p->monitor.epoch,zarc_zephyr_periodic_now()) :
-        ZARC_UNAVAILABLE;
+    const uint64_t tick=(uint64_t)k_uptime_ticks();
+    enum zarc_result result=p->running ? zarc_zephyr_periodic_poll_full(p,tick) : ZARC_UNAVAILABLE;
+    if (result==ZARC_OK) result=zarc_periodic_begin(&p->monitor,p->monitor.epoch,(uint32_t)tick);
     k_spin_unlock(&p->lock,key);
     return result;
 }
@@ -112,9 +125,12 @@ static inline enum zarc_result zarc_zephyr_periodic_complete(
 {
     if (!p || k_is_in_isr() || p->owner!=k_current_get()) return ZARC_DENIED;
     k_spinlock_key_t key=k_spin_lock(&p->lock);
-    enum zarc_result result=p->running ?
-        zarc_periodic_complete(&p->monitor,p->monitor.epoch,zarc_zephyr_periodic_now(),logical_ok) :
-        ZARC_UNAVAILABLE;
+    const uint64_t tick=(uint64_t)k_uptime_ticks();
+    enum zarc_result result=ZARC_UNAVAILABLE;
+    if (p->running) {
+        (void)zarc_zephyr_periodic_poll_full(p,tick);
+        result=zarc_periodic_complete(&p->monitor,p->monitor.epoch,(uint32_t)tick,logical_ok);
+    }
     if (p->capture && p->running) {
         if (p->marker_write && p->marker_high) {
             if (p->marker_write(p->marker_context,false))
@@ -134,7 +150,7 @@ static inline enum zarc_result zarc_zephyr_periodic_snapshot_at(
     k_spinlock_key_t key=k_spin_lock(&p->lock);
     const uint64_t tick=(uint64_t)k_uptime_ticks();
     enum zarc_result result=p->running ?
-        zarc_periodic_poll(&p->monitor,(uint32_t)tick) : ZARC_UNAVAILABLE;
+        zarc_zephyr_periodic_poll_full(p,tick) : ZARC_UNAVAILABLE;
     *out=p->monitor;
     *observed_tick=tick;
     k_spin_unlock(&p->lock,key);

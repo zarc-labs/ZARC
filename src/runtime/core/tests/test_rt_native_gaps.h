@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef ZARC_TEST_RT_NATIVE_GAPS_H
+#define ZARC_TEST_RT_NATIVE_GAPS_H
+#include "zarc/rt_allocation.h"
+#include "zarc/rt_measurement.h"
+#include "zarc/accelerator_admission.h"
+
+static int rt_allocation_test(void)
+{
+    struct zarc_rt_context a[]={
+        {.id=1,.owner=1,.trigger=1,.core=0,.priority=2,.kind=ZARC_RT_THREAD,
+         .period_ticks=20,.deadline_ticks=10,.cpu_ticks=5,.blocking_ticks=2,
+         .stack_bytes=512,.reaction=1,.critical=true,.independent_supervision=true},
+        {.id=2,.owner=1,.trigger=2,.core=0,.priority=0,.kind=ZARC_RT_ISR,
+         .deadline_ticks=3,.cpu_ticks=2,.blocking_not_applicable=true,
+         .stack_not_applicable=true}
+    };
+    struct zarc_rt_observed o[]={{1,0,2,ZARC_RT_THREAD,512},{2,0,0,ZARC_RT_ISR,0}};
+    CHECK(zarc_rt_reconcile(a,2,o,2)==ZARC_OK);
+    CHECK(zarc_rt_reconcile(a,2,o,1)==ZARC_UNAVAILABLE);
+    o[1].id=3;
+    CHECK(zarc_rt_reconcile(a,2,o,2)==ZARC_UNAVAILABLE);
+    o[1].id=2; a[1].blocking_ticks=1;
+    CHECK(zarc_rt_reconcile(a,2,o,2)==ZARC_INVALID);
+    struct zarc_interference_campaign c={0};
+    struct zarc_interference_budget b[ZARC_IF_COUNT]={{0}};
+    b[ZARC_IF_IRQ]=(struct zarc_interference_budget){10,1};
+    b[ZARC_IF_DMA]=(struct zarc_interference_budget){20,2};
+    const uint32_t mask=(1u<<ZARC_IF_IRQ)|(1u<<ZARC_IF_DMA);
+    CHECK(zarc_interference_init(&c,1,1,mask,b,false)==ZARC_DENIED);
+    CHECK(zarc_interference_init(&c,1,1,mask,b,true)==ZARC_OK);
+    CHECK(zarc_interference_observe(&c,1,1,ZARC_IF_IRQ,9,1,3,true)==ZARC_OK);
+    CHECK(zarc_interference_result(&c)==ZARC_UNAVAILABLE);
+    CHECK(zarc_interference_observe(&c,1,1,ZARC_IF_DMA,20,1,4,true)==ZARC_EXPIRED);
+    CHECK(zarc_interference_result(&c)==ZARC_EXPIRED);
+    struct zarc_rt_quota q={0};
+    const uint64_t limits[ZARC_RT_RESOURCE_COUNT]={10,20,30,40,5,6};
+    CHECK(zarc_rt_quota_init(&q,1,1,limits,true)==ZARC_OK);
+    for (unsigned i=0;i<ZARC_RT_RESOURCE_COUNT;++i) {
+        CHECK(zarc_rt_reserve(&q,1,1,(enum zarc_rt_resource)i,limits[i])==ZARC_OK);
+        CHECK(zarc_rt_reserve(&q,1,1,(enum zarc_rt_resource)i,1)==ZARC_FULL);
+        CHECK(q.peak[i]==limits[i] && q.refused[i]==1);
+    }
+    CHECK(zarc_rt_release(&q,1,1,ZARC_RT_CPU,1)==ZARC_DENIED);
+    CHECK(zarc_rt_release(&q,2,1,ZARC_RT_QUEUE,1)==ZARC_DENIED);
+    CHECK(zarc_rt_release(&q,1,1,ZARC_RT_QUEUE,5)==ZARC_OK);
+    CHECK(zarc_rt_reserve(&q,1,1,ZARC_RT_QUEUE,5)==ZARC_OK);
+    return 0;
+}
+static int rt_measurement_test(void)
+{
+    struct zarc_rt_timing t={0};
+    CHECK(zarc_rt_timing_init(&t,1,2,10,1)==ZARC_OK);
+    CHECK(zarc_rt_timing_observe(&t,1,0,9,true)==ZARC_OK);
+    CHECK(zarc_rt_timing_result(&t,9,false)==ZARC_UNKNOWN);
+    CHECK(zarc_rt_timing_result(&t,9,true)==ZARC_OK);
+    CHECK(zarc_rt_timing_observe(&t,3,10,19,true)==ZARC_UNKNOWN);
+    CHECK(t.missing==1 && t.samples==2);
+    CHECK(zarc_rt_timing_observe(&t,4,20,30,true)==ZARC_EXPIRED && t.misses==1);
+    CHECK(zarc_rt_timing_result(&t,30,true)==ZARC_UNAVAILABLE);
+    struct zarc_uart_timing u={0};
+    CHECK(zarc_uart_timing_init(&u,1,2,100,2,10,ZARC_UART_WIRE_END)==ZARC_OK);
+    CHECK(zarc_uart_timing_record(&u,1,0,98,ZARC_UART_INTERNAL_COMMIT,ZARC_UART_ADMITTED,8)==ZARC_INVALID);
+    CHECK(zarc_uart_timing_record(&u,1,0,98,ZARC_UART_WIRE_END,ZARC_UART_ADMITTED,8)==ZARC_OK);
+    CHECK(zarc_uart_timing_record(&u,2,100,199,ZARC_UART_WIRE_END,ZARC_UART_REFUSED,9)==ZARC_EXPIRED);
+    CHECK(zarc_uart_timing_record(&u,3,200,220,ZARC_UART_WIRE_END,ZARC_UART_LOST,9)==ZARC_EXPIRED);
+    CHECK(u.outcomes[ZARC_UART_ADMITTED]==1 && u.outcomes[ZARC_UART_REFUSED]==1 &&
+        u.outcomes[ZARC_UART_LOST]==1 && u.max_ring==9 && u.timing.misses==2);
+    CHECK(zarc_rt_headroom(100,80)==ZARC_OK);
+    CHECK(zarc_rt_headroom(100,81)==ZARC_UNAVAILABLE);
+    CHECK(zarc_rt_headroom(6,5)==ZARC_UNAVAILABLE);
+    CHECK(zarc_rt_nominal_queue(5,4)==ZARC_UNAVAILABLE);
+    CHECK(zarc_rt_nominal_queue(6,4)==ZARC_OK);
+    struct zarc_profile_sample off={1,2,3,100,10,10,100,100,0,false,true};
+    struct zarc_profile_sample on={1,2,4,100,12,9,120,110,30,true,true};
+    struct zarc_profile_overhead out={0};
+    CHECK(zarc_profile_compare(&off,&on,false,&out)==ZARC_UNAVAILABLE);
+    CHECK(zarc_profile_compare(&off,&on,true,&out)==ZARC_OK);
+    CHECK(out.elapsed==2 && out.cpu==1 && out.ram==20 && out.flash==10 &&
+        out.collection_bytes==30 && out.decreases==2);
+    return 0;
+}
+static int rt_accelerator_test(void)
+{
+    struct zarc_accel a={0};
+    struct zarc_accel_job j={0};
+    uint64_t first=0,second=0,id=0;
+    CHECK(zarc_accel_bind(&a,2,1,64,10,false)==ZARC_DENIED);
+    CHECK(zarc_accel_bind(&a,2,1,64,10,true)==ZARC_OK);
+    CHECK(zarc_accel_submit(&a,1,64,0,10,&first)==ZARC_OK);
+    CHECK(zarc_accel_submit(&a,1,1,0,10,&id)==ZARC_CONFLICT);
+    CHECK(zarc_accel_submit(&a,2,64,0,10,&second)==ZARC_OK);
+    CHECK(zarc_accel_submit(&a,3,1,0,10,&id)==ZARC_FULL);
+    CHECK(zarc_accel_take(&a,1,&j)==ZARC_OK && j.id==first);
+    CHECK(zarc_accel_take(&a,1,&j)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_poll(&a,10)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_collect(&a,first,&j)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_reset(&a,11,false,true)==ZARC_DENIED);
+    CHECK(zarc_accel_reset(&a,11,true,true)==ZARC_OK);
+    CHECK(zarc_accel_collect(&a,first,&j)==ZARC_OK && j.state==ZARC_ACCEL_FAILED);
+    CHECK(zarc_accel_collect(&a,second,&j)==ZARC_OK && j.state==ZARC_ACCEL_FAILED);
+    CHECK(zarc_accel_submit(&a,1,1,12,10,&id)==ZARC_OK && id>second);
+    CHECK(zarc_accel_take(&a,12,&j)==ZARC_OK);
+    CHECK(zarc_accel_complete(&a,id,13,true,true)==ZARC_OK);
+    CHECK(zarc_accel_collect(&a,id,&j)==ZARC_OK && j.state==ZARC_ACCEL_COMPLETED);
+    return 0;
+}
+static int rt_native_gaps_test(void)
+{
+    CHECK(rt_allocation_test()==0);
+    CHECK(rt_measurement_test()==0);
+    CHECK(rt_accelerator_test()==0);
+    return 0;
+}
+#endif

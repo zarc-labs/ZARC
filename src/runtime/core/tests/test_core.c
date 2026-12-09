@@ -9,6 +9,7 @@
 #include "test_power_loss_response.h"
 #ifndef __ZEPHYR__
 #include "test_portfolio_outcomes.h"
+#include "test_rt_native_gaps.h"
 #endif
 struct invoke_fixture { uint32_t now, elapsed, calls; bool allow; enum zarc_result result; };
 static uint32_t invoke_clock(void *p) { return ((struct invoke_fixture*)p)->now; }
@@ -327,6 +328,7 @@ int zarc_core_test(void)
     CHECK(verified_initial_state_test()==0);
 #ifndef __ZEPHYR__
     CHECK(portfolio_outcomes_test()==0);
+    CHECK(rt_native_gaps_test()==0);
 #endif
     printf("ZARC-CORE PASS\n");return 0;
 }

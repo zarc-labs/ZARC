@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <zephyr/ztest.h>
 #include "zarc/zephyr_device_ownership.h"
+#include "zarc/zephyr_ranked_lock.h"
 
 static struct zarc_resource_bank bank;
 static struct zarc_zephyr_owned_device device;
@@ -75,5 +76,29 @@ ZTEST(rt006,test_native_writer_and_snapshot)
     zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_UNAVAILABLE);
     zassert_equal(snapshot.version,UINT64_MAX);
     zassert_equal(zarc_resource_bank_stop(&bank),ZARC_OK);
+}
+/* Native mutex ordering and owner restrictions. Timing limits are selected
+ * fixture allocations; no physical contention/WCET claim. */
+static struct zarc_ranked_lock lower_lock,higher_lock;
+ZTEST(rt006,test_ranked_native_mutex)
+{
+    struct zarc_lock_scope scope={0};
+    const uint32_t wait=k_ms_to_ticks_ceil32(100),hold=k_ms_to_ticks_ceil32(100);
+    zassert_equal(zarc_lock_scope_init(&scope),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_init(&lower_lock,1,wait,hold),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_init(&higher_lock,2,wait,hold),ZARC_OK);
+    zassert_true(zarc_ranked_external_wait_allowed(&scope));
+    zassert_equal(zarc_ranked_lock_take(&scope,&higher_lock),ZARC_OK);
+    zassert_false(zarc_ranked_external_wait_allowed(&scope));
+    zassert_equal(zarc_ranked_lock_take(&scope,&lower_lock),ZARC_CONFLICT);
+    zassert_equal(zarc_ranked_lock_release(&scope,&higher_lock),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_take(&scope,&lower_lock),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_take(&scope,&higher_lock),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_release(&scope,&lower_lock),ZARC_CONFLICT);
+    zassert_equal(zarc_ranked_lock_release(&scope,&higher_lock),ZARC_OK);
+    zassert_equal(zarc_ranked_lock_release(&scope,&lower_lock),ZARC_OK);
+    zassert_true(zarc_ranked_external_wait_allowed(&scope));
+    zassert_equal(lower_lock.acquisitions,1);
+    zassert_equal(higher_lock.acquisitions,2);
 }
 ZTEST_SUITE(rt006,NULL,NULL,NULL,NULL,NULL);
