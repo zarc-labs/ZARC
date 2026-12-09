@@ -15,11 +15,12 @@ import signal
 import subprocess
 import time
 
-from run import PROFILES, capture, digest, verify_identity
+from run import PROFILES, ZEPHYR, capture, digest, verify_identity
 from aggregate import probe
 
 LIMIT = 16 * 1024 * 1024
 STATUS = re.compile(r"ZARC-VHL STATUS role=(body|power|safety) seq=(\d+) mode=([012]) request=([01]) eligible=([01]) accepted=([01])")
+METRIC = re.compile(r"ZARC-VHL METRIC role=(body|power|safety) seq=(\d+) uptime_ms=(\d+) elapsed_cycles=(\d+) stack_free=(\d+)")
 # Explicit independent expected outcomes, not calculated by the target service.
 SCENARIO = (
     (1, 12000, 1, 1, 0, 0, 0, 1),
@@ -54,11 +55,26 @@ def parse_status(line):
     return (match[1], *(int(x) for x in match.groups()[1:]))
 
 
+def parse_metric(line,role,sequence,previous_uptime):
+    match=METRIC.fullmatch(line)
+    if not match or match[1]!=role or int(match[2])!=sequence:
+        raise ValueError("invalid native resource observation")
+    uptime,cycles,stack=map(int,match.groups()[2:])
+    if not 0<=uptime<=2**32-1 or not 0<=cycles<=2**32-1 or not 0<stack<=2**32-1:
+        raise ValueError("resource observation outside retained range")
+    if previous_uptime is not None and uptime<previous_uptime:
+        raise ValueError("guest uptime regressed")
+    return {"role":role,"sequence":sequence,"uptime_ms":uptime,
+            "elapsed_cycles":cycles,"stack_free_bytes":stack,
+            "scope":"GUEST_OBSERVATION_ONLY"}
+
+
 class NativeSession:
     def __init__(self, command, cwd, log):
         self.log = log
         self.buffer = b""
         self.total = 0
+        self.last_uptime = None
         self.process = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         start_new_session=True, bufsize=0)
@@ -75,6 +91,11 @@ class NativeSession:
             self.process.wait()
         self.process.stdin.close()
         self.process.stdout.close()
+
+    def read_metric(self, role, sequence):
+        record = parse_metric(self.read_record(),role,sequence,self.last_uptime)
+        self.last_uptime = record["uptime_ms"]
+        return record
 
     def send(self, line):
         self.process.stdin.write(line.encode("ascii") + b"\n")
@@ -150,12 +171,14 @@ def campaign(targets, workspace, sdk, out, commit):
             for session in sessions.values():
                 session.send(line)
             observations = {}
+            metrics = {}
             for role, session in sessions.items():
                 actual = parse_status(session.read_record())
                 if actual != expected(role, row):
                     raise ValueError(f"{role}: unexpected observation at logical grant {tick}: {actual}")
                 observations[role] = list(actual)
-            records.append({"logical_grant":tick, "stimulus":line, "observations":observations})
+                metrics[role] = session.read_metric(role,actual[1])
+            records.append({"logical_grant":tick, "stimulus":line, "observations":observations,"metrics":metrics})
         for session in sessions.values():
             session.send("VHL STOP")
         for role, session in sessions.items():
@@ -186,6 +209,8 @@ def main():
     targets, workspace, sdk, out = (p.resolve() for p in (args.targets,args.workspace,args.sdk,args.out))
     if out.exists():
         raise SystemExit("new evidence directory required")
+    if subprocess.check_output(["git","-C",str(workspace/"zephyr"),"rev-parse","HEAD"],text=True).strip()!=ZEPHYR:
+        raise SystemExit("incorrect Zephyr revision")
     os.environ["ZEPHYR_SDK_INSTALL_DIR"] = str(sdk)
     os.environ["ZEPHYR_BASE"] = str(workspace / "zephyr")
     try:
