@@ -25,6 +25,41 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(ValueError): p.commit_grant(*logs)
             with self.assertRaises(ValueError): p.observe_sample("front",Path(d)/"front",1,1)
 
+    def test_native_failure_token_rejects_capture(self):
+        # The firmware writes STORAGE-FAIL and STORAGE-CLOSE-FAIL at the end of
+        # the ZARC-P01-DIAG line, so a " FAIL " scan with a trailing space
+        # accepts both. Each capture below carries the failure token only there.
+        for marker in ("ZARC-P01-DIAG front STORAGE-FAIL",
+                       "ZARC-P01-DIAG front STORAGE-CLOSE-FAIL",
+                       "ZARC-P01-NET front FAIL init"):
+            with self.subTest(marker=marker), tempfile.TemporaryDirectory() as d:
+                root=Path(d); p=P01Plant(); p.start_plant(root/"trace")
+                log=root/"front.uart"
+                log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n"
+                               +marker+"\n",encoding="utf-8")
+                with self.assertRaises(ValueError): p.observe_sample("front",log,1,1)
+
+    def test_every_retained_row_is_ordered(self):
+        # The newest row matches the plant state, so checking rows[-1] alone
+        # accepted a capture whose older retained row reissued a sequence.
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); p=P01Plant(); p.start_plant(root/"trace")
+            log=root/"front.uart"
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=2\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n",encoding="utf-8")
+            with self.assertRaises(ValueError): p.observe_sample("front",log,1,1)
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=2\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=2\n",encoding="utf-8")
+            with self.assertRaises(ValueError): p.observe_sample("front",log,1,1)
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=4294967296\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=4294967297\n",
+                           encoding="utf-8")
+            with self.assertRaises(ValueError): p.observe_sample("front",log,1,1)
+            log.write_text("ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=1\n"
+                           "ZARC-P01-PLANT front adc=0 demand=1 output=1 seq=2\n",encoding="utf-8")
+            self.assertEqual(p.observe_sample("front",log,1,1)["seq"],2)
+
     def test_modified_observation_and_partial_grant_refusal(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
