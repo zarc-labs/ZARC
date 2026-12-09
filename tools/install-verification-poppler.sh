@@ -3,7 +3,7 @@
 set -euo pipefail
 
 lock_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-snapshot=https://snapshot.ubuntu.com/ubuntu/20261205T180000Z/pool/main
+archive=https://archive.ubuntu.com/ubuntu/pool/main
 downloads=$(mktemp -d)
 trap 'rm -rf -- "$downloads"' EXIT
 cd "$downloads"
@@ -11,7 +11,7 @@ cd "$downloads"
 while read -r checksum package; do
     name=${package##*/}
     curl --fail --silent --show-error --location --proto '=https' \
-        --retry 3 --max-time 60 --output "$name" "$snapshot/$package"
+        --retry 3 --max-time 60 --output "$name" "$archive/$package"
     printf '%s  %s\n' "$checksum" "$name" | sha256sum --check --strict
 done < "$lock_dir/verification-poppler-lock.txt"
 
