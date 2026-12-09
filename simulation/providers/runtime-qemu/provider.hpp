@@ -28,10 +28,18 @@ struct ProcessBudget {
             cpu_seconds<RLIM_INFINITY && open_files<RLIM_INFINITY);
     }
 };
+enum class ProcessExit { unavailable, clean_exit, nonzero_exit, signaled, other };
 struct ProcessUsage {
     std::uint64_t max_rss_kib{}, user_us{}, system_us{};
     int wait_status{};
     bool valid{};
+    ProcessExit exit_class() const noexcept {
+        if (!valid) return ProcessExit::unavailable;
+        if (WIFEXITED(wait_status)) return WEXITSTATUS(wait_status)==0 ?
+            ProcessExit::clean_exit : ProcessExit::nonzero_exit;
+        if (WIFSIGNALED(wait_status)) return ProcessExit::signaled;
+        return ProcessExit::other;
+    }
 };
 class QemuGuest final : public Provider {
     using Clock=std::chrono::steady_clock;
@@ -263,6 +271,9 @@ public:
             acknowledged=transfer(request.data(),request.size(),true,end) &&
                 transfer(reply.data(),reply.size(),false,end) && reply==request;
         }
+        // Protocol acknowledgement and OS exit classification are distinct.
+        // An emulator may require host termination after the guest stops;
+        // a product-specific exit admission policy is not implied here.
         const bool stopped=terminate(); return acknowledged && stopped;
     }
 };
