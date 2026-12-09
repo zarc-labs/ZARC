@@ -96,3 +96,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# Host broker ownership: single owner, fencing token, lease renewal ceiling
+# and per-access validation (ZARC-HOST-001).
+add_executable(test_broker_lease test_broker_lease.c
+  "${ZARC_NATIVE_BASE}/src/broker_lease.c")
+target_include_directories(test_broker_lease PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_broker_lease PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_broker_lease PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME broker_lease COMMAND test_broker_lease)
+set_tests_properties(broker_lease PROPERTIES TIMEOUT 15)
