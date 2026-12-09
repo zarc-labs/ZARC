@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+name: Native C and C++ review
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/runtime/**'
+      - 'simulation/**/*.c'
+      - 'simulation/**/*.cpp'
+      - 'simulation/**/*.h'
+      - 'simulation/**/*.hpp'
+      - 'simulation/**/CMakeLists.txt'
+      - '.github/workflows/native-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Host native tests (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc
+            cxx: g++
+          - compiler: clang
+            cc: clang
+            cxx: clang++
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record compiler and revision
+        run: |
+          git rev-parse HEAD
+          "$CC" --version
+          "$CXX" --version
+      - name: Build and test host runtime with undefined behavior sanitizer
+        run: |
+          cmake -S src/runtime/core/tests -B build/native-review-host \
+            -DCMAKE_BUILD_TYPE=Debug -DZARC_NATIVE_PROTOBUF_PEER=OFF \
+            -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all" \
+            -DCMAKE_CXX_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
+          cmake --build build/native-review-host --parallel 2
+          ctest --test-dir build/native-review-host --output-on-failure --no-tests=error --timeout 30
+      - name: Build and test portable C SDK
+        run: |
+          cmake -S src/runtime/core -B build/native-review-sdk \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
+            -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
+          cmake --build build/native-review-sdk --parallel 2
+          ctest --test-dir build/native-review-sdk --output-on-failure --no-tests=error --timeout 30
+      - name: Test portable virtual target service and protocol
+        run: |
+          dir=simulation/virtual-lab/target-boot/firmware
+          mkdir -p build/native-review-vhl
+          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_role_service.c" "$dir/src/role_service.c" -o build/native-review-vhl/role
+          "$CC" -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -fno-sanitize-recover=all "$dir/test_session_protocol.c" "$dir/src/session_protocol.c" -o build/native-review-vhl/protocol
+          build/native-review-vhl/role
+          build/native-review-vhl/protocol
+      - name: Record scope
+        if: always()
+        run: |
+          {
+            echo "## Native review scope"
+            echo "Host runtime and portable fixtures only; target execution, hardware qualification and product acceptance NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"

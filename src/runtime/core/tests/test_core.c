@@ -183,7 +183,13 @@ struct copy_fixture {
 };
 static uint32_t copy_clock(void *p) { (void)p; return 100; }
 static bool copy_policy(void *p,uint32_t principal,const struct zarc_request *r)
-{ (void)p; return principal==11 && r->method==1; }
+{
+    struct copy_fixture *f=p;
+    const bool allowed=principal==11 && r->method==1 && r->value==f->expected;
+    /* The platform may update its own caller-side storage during a callback. */
+    f->caller->value=99;
+    return allowed;
+}
 static enum zarc_result copy_handler(void *p,const struct zarc_request *r)
 {
     struct copy_fixture *f=p;

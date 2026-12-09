@@ -6,6 +6,12 @@ on:
   pull_request:
     paths:
       - 'src/**/*.py'
+      - 'src/runtime/**'
+      - 'simulation/**/*.c'
+      - 'simulation/**/*.cpp'
+      - 'simulation/**/*.h'
+      - 'simulation/**/*.hpp'
+      - 'simulation/**/CMakeLists.txt'
       - 'tests/**/*.py'
       - 'docs/verify_requirements_5.py'
       - 'pyproject.toml'

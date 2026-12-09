@@ -70,3 +70,13 @@ foreach(target test_request_link test_canfd_link)
   add_test(NAME ${target} COMMAND ${target})
   set_tests_properties(${target} PROPERTIES TIMEOUT 15)
 endforeach()
+
+# The portable core regressions also run on the host; no target SDK required.
+add_executable(test_core test_core.c "${ZARC_NATIVE_BASE}/src/core.c")
+target_include_directories(test_core PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_core PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_core PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME portable_core COMMAND test_core)
+set_tests_properties(portable_core PROPERTIES TIMEOUT 15)
