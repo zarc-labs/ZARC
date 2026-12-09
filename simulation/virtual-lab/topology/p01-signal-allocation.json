@@ -1,0 +1,101 @@
+{
+  "schema": "zarc.p01-signal-allocation/1",
+  "scope": "candidate reference model, not full hardware admission",
+  "acceptance": "NOT RUN",
+  "native_connections": [
+    {
+      "signal": "switch_1",
+      "role": "body",
+      "interface": "GPIO",
+      "alias": "sw0",
+      "renode": "sysbus.gpioPortC.button"
+    },
+    {
+      "signal": "switch_2",
+      "role": "power",
+      "interface": "GPIO",
+      "alias": "sw0",
+      "renode": "sysbus.gpioPortC.button"
+    },
+    {
+      "signal": "front_thermal",
+      "role": "front",
+      "interface": "ADC",
+      "channel": 15,
+      "renode": "sysbus.adcM1S2"
+    },
+    {
+      "signal": "rear_thermal",
+      "role": "rear",
+      "interface": "ADC",
+      "channel": 15,
+      "renode": "sysbus.adcM1S2"
+    },
+    {
+      "signal": "light_1",
+      "role": "front",
+      "interface": "GPIO",
+      "alias": "led0",
+      "renode": "sysbus.gpioPortB.green"
+    },
+    {
+      "signal": "light_5",
+      "role": "rear",
+      "interface": "GPIO",
+      "alias": "led0",
+      "renode": "sysbus.gpioPortB.green"
+    },
+    {
+      "signal": "front_thermal_load",
+      "role": "front",
+      "interface": "PWM",
+      "alias": "pwm_led0",
+      "renode": "sysbus.gpioPortB.red"
+    },
+    {
+      "signal": "rear_thermal_load",
+      "role": "rear",
+      "interface": "PWM",
+      "alias": "pwm_led0",
+      "renode": "sysbus.gpioPortB.red"
+    }
+  ],
+  "model_only": {
+    "switches": [
+      "switch_3",
+      "switch_4",
+      "switch_5",
+      "switch_6",
+      "switch_7",
+      "switch_8"
+    ],
+    "windows": [
+      "window_fl",
+      "window_fr",
+      "window_rl",
+      "window_rr"
+    ],
+    "fans": [
+      "fan_front",
+      "fan_rear"
+    ],
+    "lights": [
+      "light_2",
+      "light_3",
+      "light_4",
+      "light_6",
+      "light_7",
+      "light_8"
+    ],
+    "position_sensors": 4,
+    "current_sensors": 2,
+    "voltage_sensors": 2,
+    "temperature_sensors": 4,
+    "battery": 1
+  },
+  "limitations": [
+    "Model-only signals lack admitted simultaneous physical pin allocation and native driver integration.",
+    "The existing thermal-load plant remains the native closed-loop scenario.",
+    "No physical or full-scope completion is inferred."
+  ]
+}

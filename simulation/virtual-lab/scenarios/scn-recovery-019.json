@@ -1,0 +1,40 @@
+{
+  "id": "SCN-RECOVERY-019",
+  "name": "Native target role hold and recovery",
+  "category": "RECOVERY",
+  "description": "Three native target applications receive bounded isolated UART observations under explicit logical grants. Verify fresh zero rearm, maintenance hold, invalid supply, stale sequence refusal and read-only safety observation.",
+  "requirements": [
+    "ZARC-ADOPT-006",
+    "ZARC-ADOPT-047",
+    "ZARC-ADOPT-052"
+  ],
+  "ecus": [
+    "ECU-BODY-001",
+    "ECU-PWR-001",
+    "ECU-SAF-001"
+  ],
+  "networks": [],
+  "preconditions": [
+    "Exact source and target firmware identities",
+    "Pinned Zephyr SDK and admitted candidate emulator executables"
+  ],
+  "steps": [
+    {
+      "action": "Execute native boot and bounded UART role session",
+      "expected": "All exact target markers and status records match the independent logical scenario",
+      "observation_point": "simulation/virtual-lab/target-boot/session.py"
+    },
+    {
+      "action": "Inject maintenance, invalid supply and stale sequence",
+      "expected": "No eligible bench request during hold; fresh zero required for rearm",
+      "observation_point": "Raw native UART"
+    }
+  ],
+  "status": "IMPLEMENTED",
+  "evidence": {
+    "execution_log": null,
+    "observations": [],
+    "artifacts": []
+  },
+  "requirement_context": "Selected native UART and logical recovery contribution only. No physical peripheral conformance, independent orchestration or full criterion acceptance."
+}
