@@ -16,6 +16,7 @@ K_THREAD_STACK_DEFINE(bulk_stack,2048);
 K_THREAD_STACK_DEFINE(producer_stack,2048);
 static struct zarc_reserved_dispatch dispatch;
 static enum zarc_result bulk_denied,bulk_full,bulk_send,bulk_backpressure,core_send;
+static int producer_release_status,worker_release_status;
 static void produce_bulk(void *a,void *b,void *c)
 {
     (void)a; (void)b; (void)c;
@@ -28,7 +29,7 @@ static void produce_bulk(void *a,void *b,void *c)
     ++packet.sequence;
     bulk_full=zarc_reserved_submit(&dispatch,ZARC_RESERVED_BULK,&packet);
     k_sem_give(&bulk_ready);
-    (void)k_sem_take(&bulk_finish,K_FOREVER);
+    producer_release_status=k_sem_take(&bulk_finish,K_SECONDS(10));
 }
 static void run_bulk(void *a,void *b,void *c)
 {
@@ -41,7 +42,7 @@ static void run_bulk(void *a,void *b,void *c)
     else bulk_backpressure=ZARC_UNKNOWN;
     k_sem_give(&bulk_active);
     /* Leave the saturated bulk transport pending while core executes. */
-    (void)k_sem_take(&bulk_continue,K_FOREVER);
+    worker_release_status=k_sem_take(&bulk_continue,K_SECONDS(5));
 }
 static void run_core(void *a,void *b,void *c)
 {
@@ -100,5 +101,7 @@ ZTEST(rt014,test_core_service_with_bulk_backpressure)
     k_sem_give(&bulk_finish);
     zassert_equal(k_thread_join(&bulk_worker,K_SECONDS(1)),0);
     zassert_equal(k_thread_join(&bulk_producer,K_SECONDS(1)),0);
+    zassert_equal(producer_release_status,0);
+    zassert_equal(worker_release_status,0);
 }
 ZTEST_SUITE(rt014,NULL,NULL,NULL,NULL,NULL);
