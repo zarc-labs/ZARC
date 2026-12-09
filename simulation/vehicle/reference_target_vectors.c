@@ -72,12 +72,23 @@ static void semihost(unsigned op, const void *arg) {
 #endif
 }
 #endif
+/* Decimal output follows the generated inventory, not a duplicated count. */
+#ifdef ZARC_QEMU
+static void print_vector_count(unsigned count) {
+    char digits[sizeof(unsigned)*3u+2u];
+    unsigned i=sizeof digits;
+    digits[--i]='\0'; digits[--i]='\n';
+    do { digits[--i]=(char)('0'+count%10u); count/=10u; } while(count);
+    semihost(4,&digits[i]);
+}
+#endif
 void target_main(void) {
     int result = zarc_verify_vectors();
 #ifdef ZARC_QEMU
     unsigned status[2] = {0x20026, 1};
-    if (!result && zarc_vector_result == 1 && zarc_vectors_checked == 504) {
-        semihost(4, "ZARC TARGET VECTOR MATCH 504\n");
+    if (!result && zarc_vector_result == 1 && zarc_vectors_checked == ZARC_VECTOR_COUNT) {
+        semihost(4, "ZARC TARGET VECTOR MATCH ");
+        print_vector_count(zarc_vectors_checked);
         status[1] = 0;
     } else {
         semihost(4, "ZARC TARGET VECTOR MISMATCH\n");

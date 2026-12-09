@@ -22,6 +22,9 @@ struct zarc_native_request_link {
     void *context;
     enum zarc_result (*handler)(void *,const struct zarc_request *);
     struct zarc_native_request_outcome result;
+    /* Per-session, counts new handler attempts only (not retained retries). */
+    uint64_t attempted,ambiguous,late,clock_regressions;
+    bool counter_saturated;
 };
 #ifdef __cplusplus
 extern "C" {

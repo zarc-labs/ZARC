@@ -9,7 +9,9 @@
  * executor. The executor must not retain the pointer beyond its callback.
  * Only the owner may acquire, submit, reap or cancel; the worker never
  * mutates pool ownership. All storage remains reserved until native
- * completion or synchronous cancellation has returned. */
+ * completion or synchronous cancellation has returned. These operations
+ * wait for the worker and have no timeout; admit only bounded callbacks
+ * with a separately established execution and owner-wait budget. */
 struct zarc_zephyr_buffer_job {
     struct k_work work;
     struct k_work_sync sync;

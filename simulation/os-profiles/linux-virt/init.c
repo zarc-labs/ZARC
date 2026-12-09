@@ -70,7 +70,9 @@ static void *cpu_worker(void *arg)
     CPU_SET((size_t)probe->cpu,&mask);
     if (pthread_setaffinity_np(pthread_self(),sizeof mask,&mask)!=0) return NULL;
     if (sched_getcpu()!=probe->cpu) return NULL;
-    uint32_t result=0;
+    /* Exercise the scheduled worker, not a compile-time constant sum.
+     * This is still an affinity probe, not a measured throughput claim. */
+    volatile uint32_t result=0;
     for (uint32_t i=0;i<4096u;++i) result+=i;
     if (sched_getcpu()!=probe->cpu) return NULL;
     probe->result=result;

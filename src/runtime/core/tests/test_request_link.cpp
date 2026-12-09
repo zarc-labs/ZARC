@@ -49,7 +49,7 @@ int main() {
     f.allowed=false; ZARC_TEST_CHECK(send(link,peer,epoch,r).admission==ZARC_DENIED && f.calls==0); f.allowed=true;
     std::uint8_t short_wire[1]={1}; ZARC_TEST_CHECK(link.request(peer,epoch,short_wire,sizeof short_wire).admission==ZARC_INVALID);
     auto receipt=send(link,peer,epoch,r);
-    ZARC_TEST_CHECK(receipt.admission==ZARC_OK && !receipt.repeat && receipt.completion_known && receipt.handler_result==ZARC_OK && f.value==42 && f.calls==1);
+    ZARC_TEST_CHECK(receipt.admission==ZARC_OK && !receipt.repeat && receipt.completion_known && receipt.completion==zarc::RequestLink::Completion::known && receipt.handler_result==ZARC_OK && f.value==42 && f.calls==1);
     receipt=send(link,peer,epoch,r); ZARC_TEST_CHECK(receipt.admission==ZARC_OK && receipt.repeat && receipt.handler_result==ZARC_OK && f.calls==1);
     r.value=23; ZARC_TEST_CHECK(send(link,peer,epoch,r).admission==ZARC_CONFLICT && f.calls==1);
     r.id=2; f.refuse=true; receipt=send(link,peer,epoch,r);

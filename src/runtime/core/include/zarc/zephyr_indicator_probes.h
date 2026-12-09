@@ -35,9 +35,10 @@ static inline struct zarc_indicator_value zarc_probe_slab_peak(void *context)
 static inline struct zarc_indicator_value zarc_probe_task_completed(void *context)
 {
     struct zarc_periodic m;
-    if (!context || zarc_zephyr_periodic_snapshot(context,&m)!=ZARC_OK)
+    uint64_t observed_tick;
+    if (!context || zarc_zephyr_periodic_snapshot_at(context,&m,&observed_tick)!=ZARC_OK)
         return zarc_indicator_unavailable();
-    return (struct zarc_indicator_value){m.completed,(uint64_t)k_uptime_ticks(),ZARC_METRIC_VALID};
+    return (struct zarc_indicator_value){m.completed,observed_tick,ZARC_METRIC_VALID};
 }
 static inline struct zarc_indicator_value zarc_probe_task_faults(void *context)
 {
@@ -47,7 +48,7 @@ static inline struct zarc_indicator_value zarc_probe_task_faults(void *context)
         (report.entries[0].faults&ZARC_HEALTH_UNAVAILABLE))
         return zarc_indicator_unavailable();
     return (struct zarc_indicator_value){report.entries[0].faults,
-        (uint64_t)k_uptime_ticks(),ZARC_METRIC_VALID};
+        report.entries[0].observed_tick,ZARC_METRIC_VALID};
 }
 static inline enum zarc_result zarc_zephyr_indicator_poll(struct zarc_indicator_sampler *s)
 {

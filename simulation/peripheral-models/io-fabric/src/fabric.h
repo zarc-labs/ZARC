@@ -21,9 +21,20 @@ struct fabric {
     size_t head, count;
     bool drop;
     unsigned lost;
+    /* Lifetime model evidence across reset/power-down; not persistent storage. */
+    uint32_t prior_lost,reset_discarded_frames,reset_aborted_dma;
+    bool accounting_saturated;
 };
 static inline bool span(size_t at, size_t n) { return n != 0 && at < CAP && n <= CAP - at; }
+static inline void account(struct fabric *f,uint32_t *counter,uint32_t amount) {
+    if (UINT32_MAX-*counter<amount) {
+        *counter=UINT32_MAX; f->accounting_saturated=true;
+    } else *counter+=amount;
+}
 static inline void reset(struct fabric *f) {
+    account(f,&f->prior_lost,f->lost);
+    account(f,&f->reset_discarded_frames,(uint32_t)f->count);
+    account(f,&f->reset_aborted_dma,f->busy?1u:0u);
     memset(f->ram, 0, CAP); memset(f->staged, 0, CAP);
     f->power = ACTIVE; f->dst = f->len = 0;
     f->busy = f->dma_fault = false; f->irq = f->mask = f->dac = 0;
@@ -96,7 +107,7 @@ static inline enum result sensor_read(const struct fabric *f, uint8_t addr, uint
 static inline enum result frame_push(struct fabric *f, const uint8_t *data) {
     if (f->power != ACTIVE) return OFF;
     if (!data) return RANGE;
-    if (f->drop || f->count == 2) { if (f->lost != UINT32_MAX) ++f->lost; return f->drop ? FAULT : FULL; }
+    if (f->drop || f->count == 2) { if (f->lost != UINT32_MAX) ++f->lost; else f->accounting_saturated=true; return f->drop ? FAULT : FULL; }
     memcpy(f->frames[(f->head+f->count)%2], data, BLOCK); ++f->count; return OK;
 }
 static inline enum result frame_pop(struct fabric *f, uint8_t *data) {

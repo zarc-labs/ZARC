@@ -8,6 +8,9 @@
  * for its medium. No erasure, rollover, blocking producer, or flash layout
  * assumption. A torn or corrupt slot blocks further writes until disposition.
  * CRC detects accidental corruption only; this is not authenticated storage.
+ * Opening verifies contiguous individually valid slots, not the global
+ * identity/order of records from different producers. The owner must
+ * reconcile those identities and archive or retire full media explicitly.
  */
 #define ZARC_DIAG_SLOT_SIZE 40u
 #define ZARC_DIAG_MAX_SLOTS 1024u

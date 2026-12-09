@@ -73,6 +73,23 @@ static inline enum zarc_result zarc_zephyr_event_record(
     return submitted != ZARC_OK ? submitted : result;
 }
 
+/* Retain the accounting even when a failed notification prevents delivery.
+ * This is a read-only coherent snapshot; pending is exact only when overflow
+ * is false. A submission fault prevents consumption, not occurrence counting.
+ * The owner must disable producers and drain the queue before disposing of
+ * retained occurrences and retiring the object. No live reset is supported. */
+static inline enum zarc_result zarc_zephyr_event_snapshot(
+    struct zarc_zephyr_event_work *event, struct zarc_event_count *out,
+    bool *submission_fault)
+{
+    if (!event || !out || !submission_fault) return ZARC_INVALID;
+    k_spinlock_key_t key = k_spin_lock(&event->lock);
+    *out = event->count;
+    *submission_fault = event->submission_fault;
+    k_spin_unlock(&event->lock, key);
+    return ZARC_OK;
+}
+
 /* Query faults independently of successful work notification. */
 static inline bool zarc_zephyr_event_fault(struct zarc_zephyr_event_work *event)
 {

@@ -30,7 +30,7 @@ class Network final : public net::ISimulatedNetwork {
     std::mutex mutex_;
     Controller controller_;
     std::vector<net::ControllerDescriptor> targets_;
-    std::unique_ptr<net::IEventProducer> producer_;
+    std::shared_ptr<net::IEventProducer> producer_;
 public:
     auto ProvideSimulatedController(net::ControllerDescriptor id) -> net::ISimulatedController* override {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -48,14 +48,15 @@ public:
     }
     template<class Event> void emit(const Event& event) {
         std::vector<net::ControllerDescriptor> targets;
-        nf::IFlexRayEventProducer* producer=nullptr;
+        std::shared_ptr<net::IEventProducer> producer;
         {
             std::lock_guard<std::mutex> lock(mutex_);
             targets=targets_;
-            producer=static_cast<nf::IFlexRayEventProducer*>(producer_.get());
+            producer=producer_;
         }
         if(!producer||targets.size()!=1) throw std::runtime_error("FlexRay fixture not connected");
-        producer->Produce(event,SilKit::Util::ToSpan(targets));
+        // Retain producer ownership across the unlocked callback boundary.
+        static_cast<nf::IFlexRayEventProducer*>(producer.get())->Produce(event,SilKit::Util::ToSpan(targets));
     }
 };
 

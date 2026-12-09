@@ -131,6 +131,20 @@ static int diagnostic_transition_matrix_test(void)
                         CHECK(e.frame==((after&1)?17:99));
                     } else CHECK(e.occurrences==1 && e.frame==99);
                 }
+    /* Direct qualified-to-qualified transitions without an UNKNOWN reset. */
+    const struct zarc_diag_policy direct={1,1,1,3,10,true};
+    for (unsigned before=ZARC_DIAG_PASS;before<=ZARC_DIAG_FAIL;++before)
+        for (unsigned after=ZARC_DIAG_PASS;after<=ZARC_DIAG_FAIL;++after) {
+            struct zarc_diag_event e={0};
+            struct diag_fixture f={0,0,true};
+            CHECK(zarc_diag_sample(&e,&direct,1,(enum zarc_diag_quality)before,true,true,11,diag_sink,&f)==ZARC_OK);
+            CHECK(zarc_diag_sample(&e,&direct,2,(enum zarc_diag_quality)after,true,true,22,diag_sink,&f)==ZARC_OK);
+            CHECK(e.status==(after==ZARC_DIAG_PASS?ZARC_DIAG_PASSED:ZARC_DIAG_CONFIRMED));
+            CHECK(e.occurrences==(before==ZARC_DIAG_FAIL || after==ZARC_DIAG_FAIL?1:0));
+            CHECK(e.stored==(before==ZARC_DIAG_FAIL || after==ZARC_DIAG_FAIL));
+            if (e.stored) CHECK(e.frame==(before==ZARC_DIAG_FAIL?11:22));
+            CHECK(f.evidence==2);
+        }
     return 0;
 }
 

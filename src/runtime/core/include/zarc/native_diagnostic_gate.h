@@ -27,6 +27,12 @@ struct zarc_native_diagnostic_gate {
     uint8_t count;
     bool bound, storage_bound;
     bool history_admitted[ZARC_NATIVE_DIAG_EVENTS];
+    enum zarc_result restore_status[ZARC_NATIVE_DIAG_EVENTS];
+};
+struct zarc_native_diagnostic_history_status {
+    enum zarc_result restore_result; /* Initial attach outcome, not a live verdict. */
+    uint32_t frame_epoch;
+    bool history_admitted,evidence_failed;
 };
 #ifdef __cplusplus
 extern "C" {
@@ -43,6 +49,11 @@ enum zarc_result zarc_native_diagnostic_bind(
 enum zarc_result zarc_native_diagnostic_attach_storage(
     struct zarc_native_app *,uint32_t service,
     const struct zarc_native_diagnostic_storage *);
+/* Owner-only observation; valid even when stopped after a partial restore.
+ * Refusal leaves out untouched. No I/O or authorization is performed. */
+enum zarc_result zarc_native_diagnostic_storage_status(
+    const struct zarc_native_app *,uint32_t service,uint16_t code,
+    struct zarc_native_diagnostic_history_status *out);
 /* Only the trusted serialized owner may supply measured quality and the
  * independently retained evidence callback. No diagnostic wire input. */
 enum zarc_result zarc_native_diagnostic_sample(

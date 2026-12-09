@@ -33,6 +33,7 @@ struct checked_fixture {
     struct zarc_native_app rt;
     struct zarc_native_transition_report report;
     uint32_t clock, writes[4];
+    unsigned inter_clock_reads;
     unsigned log[64], used;
     bool broker_probe;
 };
@@ -136,6 +137,8 @@ static void test_checked_startup_window(void) {
     s[0].start_delay=4; s[1].start_delay=6;
     ZARC_TEST_CHECK(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_ready(&f.rt) && f.report.count==4 && f.clock==110);
+    ZARC_TEST_CHECK(f.report.epoch==f.rt.epoch && f.report.policy_count==4 && f.report.limits[0].start_ms==10);
+    ZARC_TEST_CHECK(f.report.startup_window_ms==10 && f.report.startup_window_sampled && f.report.startup_window_result==ZARC_OK && f.report.startup_elapsed_ms==10);
     ZARC_TEST_CHECK(zarc_native_pause_checked(&f.rt,3,&policy,&f.report)==ZARC_OK);
     ZARC_TEST_CHECK(!zarc_native_ready(&f.rt));
     ZARC_TEST_CHECK(zarc_native_resume_checked(&f.rt,3,&policy,&f.report)==ZARC_OK && zarc_native_ready(&f.rt));
@@ -144,6 +147,7 @@ static void test_checked_startup_window(void) {
     ZARC_TEST_CHECK(zarc_native_start_checked_timed(&f.rt,&policy,&f.report,10)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(!zarc_native_ready(&f.rt) && f.rt.faulted && !f.rt.started);
     ZARC_TEST_CHECK(f.report.count==4 && f.report.records[0].result==ZARC_OK && f.report.records[1].result==ZARC_OK);
+    ZARC_TEST_CHECK(f.report.startup_window_ms==10 && f.report.startup_window_sampled && f.report.startup_window_result==ZARC_EXPIRED && f.report.startup_elapsed_ms==11);
     ZARC_TEST_CHECK(f.log[0]==1 && f.log[1]==2 && f.log[2]==12 && f.log[3]==11);
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
     checked_init(&f,s); s[0].start_delay=11;
@@ -152,18 +156,17 @@ static void test_checked_startup_window(void) {
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
 /* Two individually monotonic callbacks can still straddle a clock regression. */
-static unsigned inter_clock_reads;
 static uint32_t inter_transition_clock(void *p) {
     struct checked_fixture *f=p;
-    ++inter_clock_reads;
-    return inter_clock_reads==3 ? f->clock-1 : f->clock;
+    ++f->inter_clock_reads;
+    return f->inter_clock_reads==3 ? f->clock-1 : f->clock;
 }
 static void test_inter_transition_clock(void) {
     struct checked_fixture f; struct checked_service s[4];
     const struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},{3,10,10,10,10},{4,10,10,10,10}};
     const struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
     checked_init(&f,s);
-    inter_clock_reads=0; f.rt.clock_ms=inter_transition_clock;
+    f.inter_clock_reads=0; f.rt.clock_ms=inter_transition_clock;
     ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(f.report.count>=2 && f.report.records[1].result==ZARC_INVALID &&
         !f.report.records[1].timing_valid && f.rt.faulted && !f.rt.running);
@@ -252,6 +255,7 @@ static void test_checked_failed_cleanup(void) {
     ZARC_TEST_CHECK(f.used==before+2 && f.log[before]==13 && f.log[before+1]==14);
     ZARC_TEST_CHECK(f.report.count==2 && f.report.records[0].service==3 && !f.report.records[0].callback_succeeded);
     ZARC_TEST_CHECK(f.report.records[1].service==4 && f.report.records[1].callback_succeeded);
+    ZARC_TEST_CHECK(f.report.blocked_count==2 && f.report.blocked_cleanup[0]==2 && f.report.blocked_cleanup[1]==1);
     /* Neither the failed leaf nor its retained prerequisites are retried implicitly. */
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,1)==ZARC_UNAVAILABLE);
     s[2].stop_fail=false;
@@ -394,6 +398,7 @@ static void test_provider_substitution(void) {
     b.fail_acquire=true; b.fail_release=true;
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_UNAVAILABLE && !f.bank.running && f.bank.acquired==3);
     ZARC_TEST_CHECK(f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==12);
+    ZARC_TEST_CHECK(f.bank.acquisition_failed && f.bank.rollback_failed);
     ZARC_TEST_CHECK(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_resource_bank_write(&f.bank,0,1)==ZARC_UNAVAILABLE);
@@ -402,6 +407,7 @@ static void test_provider_substitution(void) {
     ZARC_TEST_CHECK(f.used==5 && f.log[3]==12 && f.log[4]==11);
     b.fail_acquire=false;
     ZARC_TEST_CHECK(zarc_resource_bank_start(&f.bank)==ZARC_OK);
+    ZARC_TEST_CHECK(!f.bank.acquisition_failed && !f.bank.rollback_failed);
     ZARC_TEST_CHECK(zarc_resource_bank_configure(&f.bank,3,choices,2)==ZARC_CONFLICT);
     ZARC_TEST_CHECK(zarc_native_init(&f.rt,2,3,&f,provider_clock,provider_broker)==ZARC_OK);
     struct zarc_native_descriptor one={.id=1,.abi=1,.deadline_ms=10,.resources=1,.mandatory=true,
@@ -442,6 +448,10 @@ static void test_queue_checked_cancellation_and_counters(void) {
     uint8_t wire[72]; size_t n=0;
     ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_enqueue(&q,1,2,0,wire,n)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_run_next(&q)==ZARC_OK);
+    o.generation=2;
+    ZARC_TEST_CHECK(zarc_native_observation_encode(&o,wire,sizeof wire,&n)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_enqueue(&q,1,2,0,wire,n)==ZARC_OK);
     f.rt.busy=true;
     ZARC_TEST_CHECK(zarc_native_queue_cancel(&q)==ZARC_CONFLICT && q.count==1);
     f.rt.busy=false;
@@ -450,6 +460,7 @@ static void test_queue_checked_cancellation_and_counters(void) {
     ZARC_TEST_CHECK(zarc_native_queue_advance_and_observe(&q,1,2,0,NULL)==ZARC_INVALID);
     struct zarc_native_queue_metrics metrics={0};
     ZARC_TEST_CHECK(zarc_native_queue_metrics_read(&q,&metrics)==ZARC_OK && metrics.refused==UINT32_MAX && metrics.counter_saturated);
+    ZARC_TEST_CHECK(metrics.admitted==2 && metrics.completed==1 && metrics.cancelled==1 && !metrics.failed_dispatch && !metrics.pending);
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
 static void test_bounded_runtime_records(void) {
@@ -612,6 +623,35 @@ static bool gate_history_write(void *ctx,uint32_t service,uint16_t code,const st
     if (!f->write_ok) return false;
     f->history=*history; return true;
 }
+static bool partial_history_read(void *ctx,uint32_t service,uint16_t code,struct zarc_diag_history *out)
+{
+    const struct zarc_diag_policy *policy=ctx;
+    ZARC_TEST_CHECK(service==4);
+    if (code!=policy->code) return false;
+    *out=(struct zarc_diag_history){.version=ZARC_DIAG_HISTORY_VERSION,.policy=*policy};
+    return true;
+}
+static bool partial_history_write(void *ctx,uint32_t service,uint16_t code,const struct zarc_diag_history *history)
+{
+    (void)ctx; (void)service; (void)code; (void)history;
+    return false;
+}
+static void test_partial_diagnostic_restore(void)
+{
+    struct checked_fixture f; struct checked_service services[4];
+    struct zarc_native_diagnostic_gate gate={0};
+    struct zarc_diag_policy policies[]={{41,1,1,2,100,true},{42,1,1,2,100,true}};
+    struct zarc_native_diagnostic_storage provider={policies,partial_history_read,partial_history_write};
+    struct zarc_native_diagnostic_history_status status={0};
+    checked_init(&f,services);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_bind(&f.rt,4,&gate,policies,2,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_UNAVAILABLE);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_storage_status(&f.rt,4,41,&status)==ZARC_OK);
+    ZARC_TEST_CHECK(status.restore_result==ZARC_OK && status.history_admitted && !status.evidence_failed);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_storage_status(&f.rt,4,42,&status)==ZARC_OK);
+    ZARC_TEST_CHECK(status.restore_result!=ZARC_OK && !status.history_admitted && status.evidence_failed);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_storage_status(&f.rt,4,43,&status)==ZARC_INVALID && status.evidence_failed);
+}
 static void test_diagnostic_storage_provider(void)
 {
     struct checked_fixture f; struct checked_service services[4];
@@ -670,6 +710,7 @@ static void test_diagnostic_storage_provider(void)
     ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
 }
 int main(void) {
+    test_partial_diagnostic_restore();
     test_diagnostic_storage_provider();
     test_diagnostic_lifecycle_requalification();
     test_diagnostic_execution_gate();

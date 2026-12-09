@@ -94,7 +94,10 @@ int main()
         auto as=a.get(),bs=b.get();
         if(as!=ParticipantState::Shutdown || bs!=ParticipantState::Shutdown ||
            violation || grants.size()!=count || observations.size()!=count ||
-           peer_grants.size()<count || emulator.time_ns()!=count*step_ns) return 1;
+           peer_grants.size()<count || peer_grants.size()>count+1 ||
+           emulator.time_ns()!=count*step_ns) return 1;
+        // Shutdown may deliver one terminal grant without advancing Renode.
+        if(peer_grants.size()==count+1 && peer_grants.back()!=count*step_ns) return 1;
         for(int i=0;i<count;i++) {
             if(grants[i]!=i*step_ns || peer_grants[i]!=grants[i] ||
                observations[i]!=(i+1)*step_ns) return 1;

@@ -25,6 +25,8 @@ static inline enum zarc_result zarc_measure_stack(k_tid_t thread,struct zarc_sta
     return ZARC_UNAVAILABLE;
 #endif
 }
+/* Separate native reads; require a quiescent slab for a coherent snapshot.
+ * On a live slab the fields are sequential observations, not atomic. */
 struct zarc_slab_measurement {
     uint64_t tick;
     uint32_t used,peak,capacity;

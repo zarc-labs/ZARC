@@ -52,7 +52,10 @@ static inline void zarc_diag_unqualify(struct zarc_diag_event *e)
     e->counted = e->episode_stored = false;
 }
 /* Evidence is independent of event-memory storage. A failed sink is latched;
- * measured quality is preserved even if qualification or storage is disabled. */
+ * measured quality is preserved even if qualification or storage is disabled.
+ * After a sink failure, in-memory history is incomplete evidence even if
+ * later samples succeed; evidence_failed remains latched. Preserve it for
+ * disposition and create a fresh event only under an approved owner reset. */
 static inline enum zarc_result zarc_diag_sample(
     struct zarc_diag_event *e, const struct zarc_diag_policy *p,
     uint32_t now, enum zarc_diag_quality quality, bool enabled, bool storage,

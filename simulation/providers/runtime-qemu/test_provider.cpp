@@ -116,6 +116,7 @@ int main(int argc,char** argv) {
     ZARC_TEST_CHECK(allocated.add(1,1,limited)==Result::ok && allocated.start()==Result::ok);
     ZARC_TEST_CHECK(allocated.advance(1)==Result::ok && allocated.shutdown()==Result::ok);
     const auto usage=limited.usage(); ZARC_TEST_CHECK(usage.valid && usage.max_rss_kib>0);
+    ZARC_TEST_CHECK(usage.exit_class()==ProcessExit::clean_exit);
     budget.cpu_seconds=1;
     QemuGuest cpu({argv[1],"cpu"},std::chrono::seconds(3),budget);
     Execution bounded({1,2,1});
@@ -123,6 +124,8 @@ int main(int argc,char** argv) {
     ZARC_TEST_CHECK(bounded.advance(1)==Result::fault && bounded.health().time==0);
     ZARC_TEST_CHECK(bounded.shutdown()==Result::fault && bounded.shutdown()==Result::ok);
     const auto consumed=cpu.usage(); ZARC_TEST_CHECK(consumed.valid && WIFSIGNALED(consumed.wait_status));
+    ZARC_TEST_CHECK(consumed.exit_class()==ProcessExit::signaled);
+    ZARC_TEST_CHECK(ProcessUsage{}.exit_class()==ProcessExit::unavailable);
     ZARC_TEST_CHECK(consumed.user_us+consumed.system_us>=500000);
     QemuGuest idle({argv[1]},std::chrono::seconds(2),{},1000);
     ZARC_TEST_CHECK(idle.configure(1,1) && idle.initialize());

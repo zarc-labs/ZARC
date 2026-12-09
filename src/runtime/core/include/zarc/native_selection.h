@@ -35,7 +35,12 @@ static inline bool zarc_native_allocation_add(struct zarc_native_allocation *sum
 /* Resolve every declared dependency, reject cycles even in disabled entries,
  * reject missing mandatory selections and selected resource conflicts.
  * Composition is transactional: neither runtime nor totals changes on error.
- * Only legal on an initialized, empty runtime before lifecycle start. */
+ * Only legal on an initialized, empty runtime before lifecycle start.
+ * Allocations are declared estimates, not measured/approved consumption.
+ * A zero allocation is allowed only under the external product policy;
+ * disabled descriptors are inventory/dependency-checked, not registered.
+ * Reserve stack for the full temporary runtime candidate in addition to
+ * admitted steady-state service budgets. */
 static inline enum zarc_result zarc_native_select(
     struct zarc_native_app *runtime,const struct zarc_native_selection_target *target,
     const struct zarc_native_selection_entry *entries,size_t count,

@@ -92,7 +92,10 @@ int main(void) {
     ZARC_TEST_CHECK(zarc_exec_cancel(e,1,1,2)==ZARC_EXEC_UNAVAILABLE);
     struct zarc_exec_provider_queue_health epoch_q;
     ZARC_TEST_CHECK(zarc_exec_provider_queue_read(e,1,&epoch_q)==ZARC_EXEC_OK && epoch_q.epoch==1 && epoch_q.queued==1 && epoch_q.high_water==2 && epoch_q.capacity==4);
+    struct zarc_exec_health before_rejected,after_rejected;
+    ZARC_TEST_CHECK(zarc_exec_health_read(e,&before_rejected)==ZARC_EXEC_OK);
     ZARC_TEST_CHECK(zarc_exec_provider_queue_read(e,99,&epoch_q)==ZARC_EXEC_UNAVAILABLE && epoch_q.queued==1);
+    ZARC_TEST_CHECK(zarc_exec_health_read(e,&after_rejected)==ZARC_EXEC_OK && after_rejected.rejected==before_rejected.rejected+1);
     struct zarc_exec_provider_stats stats;
     ZARC_TEST_CHECK(zarc_exec_provider_stats_read(e,1,&stats)==ZARC_EXEC_OK && stats.accepted==2 && stats.cancelled==1 && stats.pending==1 && stats.high_water==2);
     ZARC_TEST_CHECK(zarc_exec_seal(e,1,1,10)==ZARC_EXEC_OK);
@@ -111,7 +114,8 @@ int main(void) {
     struct zarc_exec_progress progress;
     ZARC_TEST_CHECK(zarc_exec_progress_read(e,&progress)==ZARC_EXEC_OK && !progress.callback_active && !progress.callback_overdue);
     struct zarc_exec_health h;
-    ZARC_TEST_CHECK(zarc_exec_health_read(e,&h)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1);
+    ZARC_TEST_CHECK(zarc_exec_snapshot_read(e,&h,&progress)==ZARC_EXEC_OK && h.time==10 && h.grants==1 && h.state==1 && !progress.callback_active);
+    ZARC_TEST_CHECK(zarc_exec_snapshot_read(e,&h,NULL)==ZARC_EXEC_INVALID && h.time==10);
     ZARC_TEST_CHECK(zarc_exec_provider_queue_read(e,1,&epoch_q)==ZARC_EXEC_OK && !epoch_q.queued && epoch_q.high_water==2);
     struct zarc_exec_message pending={12,3,1,1,2,99};
     ZARC_TEST_CHECK(zarc_exec_submit(e,1,1,&pending)==ZARC_EXEC_OK);

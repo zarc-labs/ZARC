@@ -10,10 +10,12 @@ namespace zarc {
 class RequestLink final {
 public:
     struct Peer { std::uint32_t endpoint, principal; };
+    enum class Completion { not_admitted, known, link_lost, deadline, handler_unknown, retention_failed };
     struct Receipt {
         zarc_result admission=ZARC_UNKNOWN;
         bool repeat=false, completion_known=false;
         zarc_result handler_result=ZARC_UNKNOWN;
+        Completion completion=Completion::not_admitted;
     };
     using Clock=std::uint32_t (*)(void *) noexcept;
     using Policy=bool (*)(void *,const zarc_request&) noexcept;
@@ -23,6 +25,8 @@ private:
     LinkSession session_;
     LinkSession::Version version_;
     std::size_t retention_;
+    // Identity history is bounded independently of live outcome TTL. An
+    // expired identity is never re-executed; only session_ authorizes replay.
     std::array<Entry,LinkSession::capacity> retained_{};
     std::size_t count_=0;
     Peer peer_{};
@@ -118,18 +122,23 @@ public:
             if (session_.outcome(epoch,r.id,known)!=LinkSession::Status::ok || known.value!=static_cast<std::uint32_t>(retained_[i].result)) {
                 receipt.admission=ZARC_UNKNOWN; return receipt;
             }
-            receipt.repeat=receipt.completion_known=true; receipt.handler_result=retained_[i].result; return receipt;
+            receipt.repeat=receipt.completion_known=true; receipt.completion=Completion::known; receipt.handler_result=retained_[i].result; return receipt;
         }
         receipt.admission=result(session_.submit(epoch,r.id));
         if (receipt.admission==ZARC_CONFLICT) receipt.admission=ZARC_UNKNOWN; // older/evicted identity
         if (receipt.admission!=ZARC_OK) return receipt;
         const auto actual=handler_(context_,r);
         // Admission remains recorded even when the handler outcome is ambiguous.
-        if (!tick_clock() || !bound(peer,epoch) || now_>r.valid_until_ms || static_cast<unsigned>(actual)>=ZARC_UNKNOWN) {
+        if (!tick_clock() || !bound(peer,epoch)) receipt.completion=Completion::link_lost;
+        else if (now_>r.valid_until_ms) receipt.completion=Completion::deadline;
+        else if (static_cast<unsigned>(actual)>=ZARC_UNKNOWN) receipt.completion=Completion::handler_unknown;
+        if (receipt.completion!=Completion::not_admitted) {
             session_.cancel_at(epoch,r.id,now_); return receipt;
         }
-        if (session_.complete(epoch,{r.id,static_cast<std::uint32_t>(actual)})!=LinkSession::Status::ok) return receipt;
-        retain(r,actual); receipt.completion_known=true; receipt.handler_result=actual; return receipt;
+        if (session_.complete(epoch,{r.id,static_cast<std::uint32_t>(actual)})!=LinkSession::Status::ok) {
+            receipt.completion=Completion::retention_failed; return receipt;
+        }
+        retain(r,actual); receipt.completion_known=true; receipt.completion=Completion::known; receipt.handler_result=actual; return receipt;
     }
     zarc_result begin_snapshot(Peer peer,std::uint64_t epoch) noexcept {
         zarc_result s=check_peer(peer,epoch); return s==ZARC_OK?result(session_.begin_snapshot(epoch)):s;

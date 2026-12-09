@@ -32,6 +32,7 @@ struct zarc_native_queue {
     uint16_t core_routes;
     uint8_t core_burst_limit, core_burst_used;
     uint32_t dropped,last_clock;
+    uint32_t admitted,completed,failed_dispatch;
     struct zarc_native_observation latest[ZARC_NATIVE_ROUTES];
     /* Latest attempted callback, not the verdict of a later refused dispatch.
      * Compare its epoch, generation and route identity before using it. */
@@ -50,6 +51,10 @@ struct zarc_native_queue_metrics {
     uint32_t epoch,refused,expired,cancelled,dropped;
     uint8_t capacity,pending,lifetime_peak,epoch_peak,route_count;
     struct zarc_native_route_occupancy routes[ZARC_NATIVE_ROUTES];
+    /* Enqueued incremental work only, excluding direct snapshots. When exact:
+     * admitted = completed + failed_dispatch + cancelled + pending.
+     * Failed dispatch is not a claim about physical effects. */
+    uint32_t admitted,completed,failed_dispatch;
     bool counter_saturated; /* At least one lifetime count could not advance. */
 };
 /* Policy, limits and report storage must outlive the queue; owner serializes

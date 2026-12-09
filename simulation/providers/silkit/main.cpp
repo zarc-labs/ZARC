@@ -45,7 +45,10 @@ int main()
         auto s=sl->StartLifecycle();
         auto fs=f.get(), ss=s.get();
         if (fs!=ParticipantState::Shutdown || ss!=ParticipantState::Shutdown ||
-            violation || fast_times.size()<12 || slow_times.size()<12) return 1;
+            violation || fast_times.size()!=13 || slow_times.size()<12 ||
+            slow_times.size()>13) return 1;
+        // The stopping participant sees the terminal grant; its peer may not.
+        if (fast_times.back()!=12 || (slow_times.size()==13 && slow_times.back()!=12)) return 1;
         for (int i=0;i<12;i++) {
             if (fast_times[i]!=i || slow_times[i]!=i) return 1;
             std::cout<<"ZARC-TIME "<<i<<" "<<fast_times[i]<<" "<<slow_times[i]<<"\n";

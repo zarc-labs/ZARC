@@ -338,9 +338,17 @@ static void telemetry(uint32_t seq,uint8_t value)
 {
     uint8_t p[P01_SIZE];
     p01_encode(p,P01_ROLE,seq,value);
-    /* Best effort; no HPC response is needed for the local function. */
-    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc);
-    (void)zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&peer,sizeof peer);
+    /* Best effort; no HPC response is needed for the local function.
+     * Account for each destination separately without changing local admission. */
+    static uint32_t hpc_failures, peer_failures;
+    if (zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&hpc,sizeof hpc)!=(int)sizeof p) {
+        if (hpc_failures<UINT32_MAX) ++hpc_failures;
+        printk("ZARC-P01-NET %s HPC-TX-ERR count=%u\n",names[P01_ROLE],(unsigned)hpc_failures);
+    }
+    if (zsock_sendto(sock,p,sizeof p,ZSOCK_MSG_DONTWAIT,(struct sockaddr *)&peer,sizeof peer)!=(int)sizeof p) {
+        if (peer_failures<UINT32_MAX) ++peer_failures;
+        printk("ZARC-P01-NET %s PEER-TX-ERR count=%u\n",names[P01_ROLE],(unsigned)peer_failures);
+    }
 }
 static int enter_hold(enum p01_hold hold)
 {

@@ -154,6 +154,14 @@ int zarc_exec_health_read(zarc_exec *e,zarc_exec_health *out) {
           h.queued,h.high_water,h.providers,static_cast<int>(h.state),h.busy?1:0};
     return ZARC_EXEC_OK;
 }
+int zarc_exec_snapshot_read(zarc_exec *e,zarc_exec_health *out,zarc_exec_progress *progress) {
+    if (!e || !out || !progress) return ZARC_EXEC_INVALID;
+    const auto h=e->execution.health();
+    *out={h.time,h.epoch,h.grants,h.rejected,h.callbacks,h.max_callback_ns,h.deadline_misses,
+          h.queued,h.high_water,h.providers,static_cast<int>(h.state),h.busy?1:0};
+    *progress={h.active_callback_ns,h.callback_active?1:0,h.callback_overdue?1:0};
+    return ZARC_EXEC_OK;
+}
 int zarc_exec_progress_read(zarc_exec *e,zarc_exec_progress *out) {
     if (!e || !out) return ZARC_EXEC_INVALID;
     const auto h=e->execution.health();

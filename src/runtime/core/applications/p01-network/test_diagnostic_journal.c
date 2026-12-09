@@ -3,17 +3,17 @@
 #include "zarc/diagnostic_history_codec.h"
 #include "../../tests/test_check.h"
 
-struct storage { uint8_t slots[3][ZARC_DIAG_SLOT_SIZE]; bool tear, fail_sync; };
+struct storage { uint8_t slots[ZARC_DIAG_MAX_SLOTS][ZARC_DIAG_SLOT_SIZE]; bool tear, fail_sync; };
 static bool read_slot(void *ctx,uint32_t index,uint8_t *out)
 {
     struct storage *s=ctx;
-    if (index>=3) return false;
+    if (index>=ZARC_DIAG_MAX_SLOTS) return false;
     memcpy(out,s->slots[index],ZARC_DIAG_SLOT_SIZE); return true;
 }
 static bool write_slot(void *ctx,uint32_t index,const uint8_t *data)
 {
     struct storage *s=ctx;
-    if (index>=3) return false;
+    if (index>=ZARC_DIAG_MAX_SLOTS) return false;
     memcpy(s->slots[index],data,s->tear?12u:ZARC_DIAG_SLOT_SIZE);
     return !s->tear;
 }
@@ -25,7 +25,7 @@ static void erase_fixture(struct storage *s)
 }
 int main(void)
 {
-    struct storage s; erase_fixture(&s);
+    static struct storage s; erase_fixture(&s);
     struct zarc_diag_backend b={&s,read_slot,write_slot,sync_slots,3};
     struct zarc_diag_journal j={0};
     struct zarc_record record={.epoch=5,.tick=123,.service=2,.code=100,.value=7,
@@ -87,6 +87,17 @@ int main(void)
     s.fail_sync=false;
     ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==3);
     ZARC_TEST_CHECK(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_FULL);
+    erase_fixture(&s);
+    b.slots=ZARC_DIAG_MAX_SLOTS;
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    for (uint32_t i=0;i<ZARC_DIAG_MAX_SLOTS;++i) {
+        const struct zarc_record entry={.epoch=1,.tick=i,.service=1,.sequence=(uint64_t)i+1,.kind=ZARC_RECORD_LOG};
+        ZARC_TEST_CHECK(zarc_diag_append(&j,&entry)==ZARC_DIAG_OK);
+    }
+    const struct zarc_record extra={.epoch=1,.service=1,.sequence=ZARC_DIAG_MAX_SLOTS+1u,.kind=ZARC_RECORD_LOG};
+    ZARC_TEST_CHECK(zarc_diag_append(&j,&extra)==ZARC_DIAG_FULL);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==ZARC_DIAG_MAX_SLOTS);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,ZARC_DIAG_MAX_SLOTS-1u,&out)==ZARC_DIAG_OK && out.sequence==ZARC_DIAG_MAX_SLOTS);
     ZARC_TEST_CHECK(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
     ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
     return 0;
