@@ -7,6 +7,7 @@
 #include "zarc/resource_provider.h"
 #include "test_check.h"
 #include <string.h>
+#include <stdio.h>
 struct fixture { struct zarc_native_app rt; uint32_t clock,value; unsigned log[24],used; bool slow; };
 struct app { struct fixture *f; unsigned id; bool bad; };
 static int start(void *p) { struct app *a=p; ZARC_TEST_CHECK(a->f->used<sizeof a->f->log/sizeof a->f->log[0]); a->f->log[a->f->used++]=a->id; return a->bad; }
@@ -716,23 +717,7 @@ static void test_diagnostic_storage_provider(void)
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
     ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
 }
-int main(void) {
-    test_partial_diagnostic_restore();
-    test_diagnostic_storage_provider();
-    test_diagnostic_lifecycle_requalification();
-    test_diagnostic_execution_gate();
-    test_queue_checked_cancellation_and_counters();
-    test_bounded_runtime_records();
-    test_provider_substitution();
-    test_request_clock_regression();
-    ZARC_TEST_CHECK(zarc_native_teardown_test()==0);
-    ZARC_TEST_CHECK(zarc_native_cpp_regression()==0);
-    test_startup_window();
-    test_checked_startup_window();
-    test_inter_transition_clock();
-    test_checked_lifecycle();
-    test_independent_routed_service();
-    test_checked_failed_cleanup();
+static void test_baseline_lifecycle(void) {
     struct fixture f={0}; struct app a={&f,1,false},b={&f,2,false},c={&f,3,true};
     struct zarc_native_descriptor one=descriptor(&a,"source",1,true),two=descriptor(&b,"sink",2,true),three=descriptor(&c,"optional",4,false);
     two.dependency_count=1; two.dependencies[0]=1;
@@ -789,5 +774,42 @@ int main(void) {
     ZARC_TEST_CHECK(zarc_native_register(&failed,&one)==ZARC_OK && zarc_native_register(&failed,&two)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_native_compose(&failed)==ZARC_OK && zarc_native_start(&failed)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(failed.faulted && !failed.started && !failed.running && zarc_native_stop(&failed)==ZARC_OK);
-    return zarc_native_queue_test();
+}
+static void run_teardown(void) { ZARC_TEST_CHECK(zarc_native_teardown_test()==0); }
+static void run_cpp_regression(void) { ZARC_TEST_CHECK(zarc_native_cpp_regression()==0); }
+static void run_queue(void) { ZARC_TEST_CHECK(zarc_native_queue_test()==0); }
+
+int main(int argc,char **argv)
+{
+    static const struct { const char *name; void (*run)(void); } cases[]={
+        {"test_partial_diagnostic_restore",test_partial_diagnostic_restore},
+        {"test_diagnostic_storage_provider",test_diagnostic_storage_provider},
+        {"test_diagnostic_lifecycle_requalification",test_diagnostic_lifecycle_requalification},
+        {"test_diagnostic_execution_gate",test_diagnostic_execution_gate},
+        {"test_queue_checked_cancellation_and_counters",test_queue_checked_cancellation_and_counters},
+        {"test_bounded_runtime_records",test_bounded_runtime_records},
+        {"test_provider_substitution",test_provider_substitution},
+        {"test_request_clock_regression",test_request_clock_regression},
+        {"run_teardown",run_teardown},
+        {"run_cpp_regression",run_cpp_regression},
+        {"test_startup_window",test_startup_window},
+        {"test_checked_startup_window",test_checked_startup_window},
+        {"test_inter_transition_clock",test_inter_transition_clock},
+        {"test_checked_lifecycle",test_checked_lifecycle},
+        {"test_independent_routed_service",test_independent_routed_service},
+        {"test_checked_failed_cleanup",test_checked_failed_cleanup},
+        {"test_baseline_lifecycle",test_baseline_lifecycle},
+        {"run_queue",run_queue},
+    };
+    if (argc>2) return 2;
+    bool matched=false;
+    for (size_t i=0;i<sizeof cases/sizeof cases[0];++i) {
+        if (argc==2 && strcmp(argv[1],cases[i].name)) continue;
+        matched=true;
+        printf("ZARC-NATIVE-CASE START %s\n",cases[i].name);
+        fflush(stdout);
+        cases[i].run();
+        printf("ZARC-NATIVE-CASE PASS %s\n",cases[i].name);
+    }
+    return matched?0:2;
 }
