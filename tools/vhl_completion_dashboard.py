@@ -42,8 +42,8 @@ def load(path):
     return document, None
 
 
-def inventory_counts(document, name):
-    """Extract a declared counts block, or None when the record does not carry one."""
+def inventory_counts(document):
+    """Return a declared counts block, or None when the record does not carry one."""
     for key in ("counts", "summary"):
         value = document.get(key)
         if type(value) is dict:
@@ -98,7 +98,7 @@ def count_check(item, description, path, key, total_key, label):
     document, error = load(path)
     if error:
         return outcome(item, description, NOT_ESTABLISHED, error, {}, "INVENTORY_RECORD_ABSENT")
-    counts = inventory_counts(document, path.name)
+    counts = inventory_counts(document)
     if counts is None or not all(stated(counts.get(name)) for name in (key, total_key)):
         return outcome(item, description, NOT_ESTABLISHED,
                        f"{path.name} does not record {key}/{total_key}", {},
@@ -271,7 +271,7 @@ def check_gap_documentation(inventory_dir):
     document, error = load(inventory_dir / "capabilities.json")
     if error:
         return outcome(11, description, NOT_ESTABLISHED, error, {}, "CAPABILITY_RECORD_ABSENT")
-    summary = inventory_counts(document, "capabilities.json")
+    summary = inventory_counts(document)
     if summary is None or not stated(summary.get("not_established")):
         return outcome(11, description, NOT_ESTABLISHED,
                        "capabilities record declares no gap count", summary or {},

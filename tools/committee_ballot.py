@@ -34,7 +34,9 @@ def evaluate_ballot(seats, ballots):
     Input affiliations and common-control groups must be externally validated.
     Any disclosed shared affiliation must be represented by one voting group.
     A recusal excludes the entire group for this ballot. A group's submitted
-    ballots must agree; conflicting ballots are held, not counted.
+    ballots must agree; conflicting ballots are held, not counted. Seats that
+    submitted nothing are disclosed in 'non_voting_seats' and 'non_voting_groups'
+    instead of being dropped, and an eligible group with no ballot at all holds.
     """
     if type(seats) not in (tuple, list) or not seats or not all(type(s) is Seat for s in seats):
         raise ValueError("invalid roster")

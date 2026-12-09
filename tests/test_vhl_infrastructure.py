@@ -7,8 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.collect_vhl_evidence import main as collect_main
-from tools.file_digests import sha256_file
+from tools.collect_vhl_evidence import main as collect_main, sha256_file
 from tools.verify_binary_identity import verify_identity
 from tools.validate_vhl_inventory import validate_hardware, validate_ecus, validate_networks
 
@@ -125,7 +124,7 @@ class EvidenceCollectionTests(unittest.TestCase):
             self.assertEqual(code, 1, "an empty evidence set is not a successful manifest")
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["file_count"], 0)
 
-    def test_shared_digest_matches_streamed_hashing(self):
+    def test_digest_matches_streamed_hashing(self):
         import hashlib
         with tempfile.TemporaryDirectory() as directory:
             sample = Path(directory) / "blob"
@@ -135,15 +134,23 @@ class EvidenceCollectionTests(unittest.TestCase):
             self.assertEqual(sha256_file(str(sample)), sha256_file(sample))
 
     def test_lab_tools_use_one_digest_helper(self):
+        import hashlib
         import tools.collect_vhl_evidence as collect
+        import tools.generate_build_manifest as build_manifest
         import tools.vhl_orchestrator as orchestrator
         import tools.verify_binary_identity as verify
-        self.assertIs(collect.sha256_file, sha256_file)
-        self.assertIs(verify.sha256_file, sha256_file)
+        # Every tool resolves to the shared helper; none carries a private copy.
+        self.assertIs(collect.sha256_file, verify.sha256_file)
+        self.assertIs(collect.sha256_file, orchestrator.sha256_file)
+        self.assertIs(collect.sha256_file, build_manifest.sha256_file)
         with tempfile.TemporaryDirectory() as directory:
             sample = Path(directory) / "image.bin"
             sample.write_bytes(b"\x7fELF" + b"payload")
-            self.assertEqual(orchestrator.digest(sample), sha256_file(sample))
+            expected = hashlib.sha256(sample.read_bytes()).hexdigest()
+            self.assertEqual(orchestrator.digest(sample), expected)
+            self.assertEqual(collect.sha256_file(sample), expected)
+            self.assertEqual(verify.sha256_file(sample), expected)
+            self.assertEqual(build_manifest.sha256_file(sample), expected)
 
 
 class InventoryValidationTests(unittest.TestCase):
