@@ -78,7 +78,8 @@ class AuxiliaryPlant:
     fans:dict=field(default_factory=lambda:{k:Fan() for k in FANS})
     battery:Battery=field(default_factory=Battery)
     step_count:int=0
-    def advance(self,actuators,switches,obstructions,ambient_dc=250):
+    def advance_loads(self,actuators,switches,obstructions,ambient_dc=250,*,powered=True):
+        if type(powered) is not bool: raise ValueError("explicit power availability required")
         if set(actuators)!=set(OUTPUTS) or set(switches)!=set(SWITCHES) or set(obstructions)!=set(WINDOWS):
             raise ValueError("complete distinct signal set required")
         integer(ambient_dc,-400,850,"ambient temperature")
@@ -86,13 +87,14 @@ class AuxiliaryPlant:
         for key in OUTPUTS: integer(actuators[key],-1000 if key in WINDOWS else 0,1000,key)
         if any(type(x) is not bool for x in switches.values()) or any(type(x) is not bool for x in obstructions.values()):
             raise ValueError("digital signals must be boolean")
+        # Unpowered electrical outputs cannot produce movement or current.
+        if not powered: actuators={key:0 for key in OUTPUTS}
         currents={}
         for key in WINDOWS: currents[key]=self.windows[key].advance(actuators[key],obstructions[key])
         for key in FANS: currents[key]=self.fans[key].advance(actuators[key],ambient_dc)
         for key in LIGHTS: currents[key]=actuators[key]*600//1000
-        front=sum(currents[k] for k in ("window_fl","window_fr","fan_front",*LIGHTS[:4]))+50
+        front=sum(currents[k] for k in ("window_fl","window_fr","fan_front",*LIGHTS[:4]))+ (50 if powered else 0)
         rear=sum(currents[k] for k in ("window_rl","window_rr","fan_rear",*LIGHTS[4:]))+50
-        self.battery.advance(front+rear)
         self.step_count+=1
         return {"logical_ms":self.step_count*STEP_MS,
                 "switches":dict(switches),
@@ -103,8 +105,15 @@ class AuxiliaryPlant:
                 "temperature_dc":{"ambient":ambient_dc,
                     "front":self.fans["fan_front"].temperature_dc,
                     "rear":self.fans["fan_rear"].temperature_dc,"battery":ambient_dc},
-                "voltage_mv":{"front":max(0,self.battery.voltage_mv-front*10//1000),
-                    "rear":max(0,self.battery.voltage_mv-rear*10//1000)},
                 "current_ma":{"front":front,"rear":rear},
-                "battery_soc_permille":self.battery.soc_permille,
                 "light_duty":{k:actuators[k] for k in LIGHTS}}
+
+    def advance(self,actuators,switches,obstructions,ambient_dc=250):
+        """Standalone reference battery; shared-vehicle callers use advance_loads."""
+        result=self.advance_loads(actuators,switches,obstructions,ambient_dc)
+        front,rear=(result["current_ma"][key] for key in ("front","rear"))
+        self.battery.advance(front+rear)
+        result["voltage_mv"]={"front":max(0,self.battery.voltage_mv-front*10//1000),
+                              "rear":max(0,self.battery.voltage_mv-rear*10//1000)}
+        result["battery_soc_permille"]=self.battery.soc_permille
+        return result
