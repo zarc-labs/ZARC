@@ -1,0 +1,67 @@
+# Realization and acceptance path (ZARC 5.0.0)
+
+This document maps each review domain from its **genuinely-executed** state to full
+acceptance, names the owner, and states the exact gate or artifact that must be produced.
+It is the honest counterpart to the stale single-figure scores: it does not claim any
+layer that has not actually run.
+
+- Regenerate the evidence-backed status with: `python tools/realization_harness.py`
+- Authoritative outputs: `build/realization/REALIZATION_DASHBOARD.md`, `build/realization/REALIZATION_STATUS.json`
+- Authoritative acceptance gate: `simulation/virtual-lab/verification/p01_gate.py`
+
+## Realization layers
+
+| Layer | Definition | Closed by |
+| --- | --- | --- |
+| L1 Allocated | req/clause -> capability/component/subsystem | repository (done) |
+| L2 Linked | candidate design + source + test references | repository (done where applicable) |
+| L3 Assessed | engineering disposition recorded | repository (done) |
+| L4 Host/SIM executed | a real suite ran and passed | CI + local reproducible suites |
+| L5 Independent review | named independent human verdict | a person + independence declaration |
+| L6 Physical/HIL | real board / hardware-in-the-loop | hardware + CI native builds |
+| L7 Certification/acceptance | profile acceptance, conformance | acceptance/certification decision |
+
+**Current ceiling:** L1 100%, L3 100%, L2 ~83% (tri-artifact, 426 obligations), L4 executed for
+the VHL/network/integrity subset. L5–L7 are **0 and externally gated** — they cannot be closed
+by self-execution.
+
+## Per-domain path to acceptance
+
+| Domain | L1–L3 | L4 (host/sim) | What closes L5–L7 | Owner | Gate / issue |
+| --- | --- | --- | --- | --- | --- |
+| Virtual Hardware Lab | done | 18/18 scenarios + models + monitoring + 12/12 operational checklist | CI native-build evidence (`build/p01*`) for `PASS_SCOPED`; physical correlation | CI/host + Hardware | `p01_gate.py`, issue #356 |
+| Runtime Core | done | model timing/resource only | physical workload timing + full footprint (RISK-001/002), CR-002 pinning | Runtime + Requirements board | CR-002, #391 |
+| Engineering Services | done | traceability/registration integrity only | independent supplier H1 handoff, formal config audit | Adoption + Quality | #319, #379 |
+| Network/Communication | done | 89 protocol model tests (9 protocols), model-only | per-protocol physical/HIL conformance, independent peer (CR-012) | Verification lead | CR-012, #356 |
+| Verification/Validation | done | register + traceability + P01 gate ran (verdict captured) | 0/380 executed -> H0 batch, then H1/H2; independent review ZARC-VER-022 | Quality | #318, #391 |
+| Architecture/Design | done | structure/validator green | F14 independent human review + signed verdict, F1 freeze/tag | Independent reviewer | #318, ARC-027 F1–F15 |
+| Platform/Host | done | host tools + CI green on main | cross-platform + performance characterization on targets | Platform/host | #379 |
+| Standards Compliance | done (identified) | alignment recorded ARC-029/030 | conformance/profile testing by accredited body (no C0→C+ self-claim) | Standards + cert body | ARC-029/030 |
+| Assurance/Safety | done (concepts) | none | safety/security assessment, CR-001/007/016/017 dispositions, certification | Safety/Security boards | CR-001/007/016/017 |
+| Support/Maintenance | done | service framework structure | support/maintenance procedures executed + diagnostics coverage | Support lead | #373 |
+
+## Explicitly not claimed
+
+- No requirement's `Evidence` field in the controlled register is promoted from `NOT RUN`.
+- No conformance above **C0** is asserted.
+- A host/sim operational checklist (12/12) is **not** scoped/full/physical acceptance; the
+  `p01_gate.py` verdict remains authoritative and currently `FAIL`/`BLOCKED`/`NOT RUN` locally.
+- Draft merge and CI green are development signals, not independent approval (ARC-027 §4).
+
+## What "as much as possible now" already reached
+
+1. Structural traceability 100% (380/46, 0 orphans) — verified.
+2. VHL executable at host/sim: 18/18 scenarios, time-sync PASS, resource 100%, Studio COMPLETE.
+3. Network protocol **models** validated (89 tests).
+4. CR-001..017 carry **proposed dispositions** (genuinely advanced to "Proposed", awaiting the boards).
+5. All 426 obligations carry an engineering disposition (assessed).
+
+## Remaining (external) to reach L5–L7
+
+1. CI native-build evidence for P01 (4 ECU + HPC images) so `p01_gate.py` reaches `PASS_SCOPED`.
+2. Assign an independent reviewer with a recorded independence declaration (ZARC-VER-022); record the verdict.
+3. Physical/HIL validation campaign on real boards for the 158 physical/release-scoped requirements (P=153, R=5) and the 17 HIL-method requirements.
+4. Requirements-board dispositions for CR-001..017; safety/security assessment; standards conformance by an accredited body.
+
+Until items 1–4 complete with retained, revision-bound evidence, the honest maximum is
+**L4 scoped**; product acceptance is `NOT RUN` and conformance is `C0`.
