@@ -118,3 +118,10 @@ recorded separately from retired ones. 74 obligations have current workflow
 references at this increment; 352 remain explicitly open.
 Assessment identities are intentionally not promoted. Review changed
 candidate links against the controlled acceptance criteria before any verdict.
+
+### Existing smoke workflow reconciliation
+
+A further 16 obligations link to tests in modules already scheduled by
+the smoke job, with 62 exact current source selectors. No new test execution
+is inferred; the linked job is a candidate verification path. Total current
+workflow references: 90 of 426; 336 remain open.

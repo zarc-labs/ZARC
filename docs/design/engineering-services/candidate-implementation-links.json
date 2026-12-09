@@ -820,8 +820,8 @@
         "tests/simulation/test_vehicle_scene.py",
         "tests/simulation/test_vss_mapping.py"
       ],
-      "workflow": null,
-      "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Versioned selected VSS projection preserves stable identity, unit, quality and read-only authority; synthetic schema evolution reports unsupported fields and refuses incompatible semantics. Approved profile mappings, actual version-pair catalog evidence and physical signal evidence remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_vehicle_scene.VehicleSceneTests.test_normalized_observations",
         "tests.simulation.test_vss_mapping.VssMappingTests.test_selected_golden_projection",
@@ -831,7 +831,50 @@
         "tests.simulation.test_vss_mapping.VssMappingTests.test_catalog_type_unit_and_path",
         "tests.simulation.test_vss_mapping.VssMappingTests.test_unit_change_is_incompatible"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_selected_golden_projection(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_compatible_extension_and_unsupported_old_field(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_refuse_removal_and_semantic_reinterpretation(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_units_and_bounds_and_revision_refusals(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_catalog_type_unit_and_path(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_vss_mapping.py",
+          "selector": "def test_unit_change_is_incompatible(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
       "retired_workflow_test_refs": [
         {
@@ -1522,8 +1565,8 @@
         "docs/verify_requirements_5.py",
         "tests/test_deep_obligation_trace.py"
       ],
-      "workflow": null,
-      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Canonical register identifier and required-field verification plus complete structural execution inventory; independent necessity, acceptance consistency and semantic disposition remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_implementation_register.ImplementationTraceTests.test_trace_distinguishes_test_case_links_and_unassessed_clauses",
         "tests.test_completion_inventory.CompletionInventoryTests.test_inventory_and_no_acceptance_promotion",
@@ -1533,7 +1576,15 @@
         "tests.test_deep_obligation_trace.DeepTraceTests.test_duplicate_planned_id_refuses",
         "tests.test_deep_obligation_trace.DeepTraceTests.test_execution_is_separate_and_revision_bound"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_implementation_register.py",
+          "selector": "def test_trace_distinguishes_test_case_links_and_unassessed_clauses(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify.yml",
       "retired_workflow_test_refs": [
         {
@@ -4995,8 +5046,8 @@
       "test_paths": [
         "tests/test_architecture_views.py"
       ],
-      "workflow": null,
-      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_architecture_views.ArchitectureViewTests.test_missing_and_stale_labels",
         "tests.test_architecture_views.ArchitectureViewTests.test_changed_flowchart_topology",
@@ -5004,7 +5055,36 @@
         "tests.test_architecture_views.ArchitectureViewTests.test_all_committed_views"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_missing_and_stale_labels(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_changed_flowchart_topology(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_broken_svg_fragment_reference(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_architecture_views.py",
+          "selector": "def test_all_committed_views(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-004",
@@ -6242,8 +6322,8 @@
         "tests/test_dependency_review.py",
         "tests/test_supplier_responsibility_gate.py"
       ],
-      "workflow": null,
-      "scope": "Direct partial clause contribution: dependency version/license/support/owner reconciliation and maintenance responsibility inventory. Actual indispensable and sole-source classification, compatible replacement demonstration and approved supplier decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Direct partial clause contribution: dependency version/license/support/owner reconciliation and maintenance responsibility inventory. Actual indispensable and sole-source classification, compatible replacement demonstration and approved supplier decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -6253,7 +6333,29 @@
         "tests.test_supplier_responsibility_gate.SupplierResponsibilityGateTests.test_missing_owner_scope_and_approval_hold"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-012.1",
@@ -6306,8 +6408,8 @@
       "test_paths": [
         "tests/test_publication_consistency.py"
       ],
-      "workflow": null,
-      "scope": "Direct clause contribution: compare controlled normative records and authority with active PDF, reject changed, missing, duplicated or reordered content. Stable artifact index, all published editions, reproducible generation and approved deviations remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Direct clause contribution: compare controlled normative records and authority with active PDF, reject changed, missing, duplicated or reordered content. Stable artifact index, all published editions, reproducible generation and approved deviations remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_publication_consistency.PublicationTests.test_changed_bound_is_rejected",
         "tests.test_publication_consistency.PublicationTests.test_changed_clause_is_rejected",
@@ -6318,7 +6420,57 @@
         "tests.test_publication_consistency.PublicationTests.test_committed_pdf_authority_tables_and_mutations"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_changed_bound_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_changed_clause_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_missing_heading_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_duplicate_clause_is_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_reordered_fields_are_rejected(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_committed_pdf_and_altered_extracted_records(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_publication_consistency.py",
+          "selector": "def test_committed_pdf_authority_tables_and_mutations(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-001.1",
@@ -6451,8 +6603,8 @@
         "tests/platform/test_dependency_inventory.py",
         "tests/test_compare_release_artifacts.py"
       ],
-      "workflow": null,
-      "scope": "Partial reconstruction support: selected dependency version/license/source/owner review, installed metadata pins and retained artifact byte comparison. Complete legally accessible versioned archive, maintenance horizon, toolchain inputs, actual earlier release rebuild and fallback ownership remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Partial reconstruction support: selected dependency version/license/source/owner review, installed metadata pins and retained artifact byte comparison. Complete legally accessible versioned archive, maintenance horizon, toolchain inputs, actual earlier release rebuild and fallback ownership remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -6464,7 +6616,29 @@
         "tests.test_compare_release_artifacts.ReleaseComparisonTests.test_missing_and_unexpected"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-013",
@@ -6852,15 +7026,37 @@
       "test_paths": [
         "tests/test_dependency_review.py"
       ],
-      "workflow": null,
-      "scope": "Candidate dependency review holds changed, unknown, missing or expired inventory records and separates inventory presence from release approval. Actual approved upgrade policy, complete dependency scope and authorized release review remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Candidate dependency review holds changed, unknown, missing or expired inventory records and separates inventory presence from release approval. Actual approved upgrade policy, complete dependency scope and authorized release review remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SVC-014",
@@ -7241,15 +7437,37 @@
       "test_paths": [
         "tests/test_studio_portable.py"
       ],
-      "workflow": null,
-      "scope": "Partial local offline exact-commit source archive and restoration without configured remote; rejects wrong digest or invalid checkout. Independent clean creation/build/test/evidence workflow, lawful offline dependencies and supported host qualification remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Partial local offline exact-commit source archive and restoration without configured remote; rejects wrong digest or invalid checkout. Independent clean creation/build/test/evidence workflow, lawful offline dependencies and supported host qualification remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_studio_portable.StudioPortableTests.test_exact_revision_offline_roundtrip",
         "tests.test_studio_portable.StudioPortableTests.test_wrong_pin_and_extra_entry_refused",
         "tests.test_studio_portable.StudioPortableTests.test_dirty_and_inside_source_refused"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_exact_revision_offline_roundtrip(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_wrong_pin_and_extra_entry_refused(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_studio_portable.py",
+          "selector": "def test_dirty_and_inside_source_refused(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-013",
@@ -7661,8 +7879,8 @@
         "tests/simulation/test_clock_sdk_preflight.py",
         "tests/simulation/test_virtual_lab.py"
       ],
-      "workflow": null,
-      "scope": "Selected Zephyr SDK downloads have pinned version and hashes; resolved west manifest and checkout identities retained; lab verifies SDK version and collects exact native artifacts and Robot inventory. Full upstream input closure, independent clean reproduction and exact-current execution remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected Zephyr SDK downloads have pinned version and hashes; resolved west manifest and checkout identities retained; lab verifies SDK version and collects exact native artifacts and Robot inventory. Full upstream input closure, independent clean reproduction and exact-current execution remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_pair_refusal_and_recovery",
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing",
@@ -7672,7 +7890,50 @@
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_cover_declared_tests"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_aliases_are_rejected_as_multiple_pairs(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-TEC-011",
@@ -7686,8 +7947,8 @@
         "tests/simulation/test_clock_sdk_preflight.py",
         "tests/simulation/test_virtual_lab.py"
       ],
-      "workflow": null,
-      "scope": "Selected native SDK provisioning, west checkout records, lab CLI and result manifests; preflight and native result refusal fixtures. Authorized offline cache and licenses, complete toolchain manifest, independent clean build and reproduction remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected native SDK provisioning, west checkout records, lab CLI and result manifests; preflight and native result refusal fixtures. Authorized offline cache and licenses, complete toolchain manifest, independent clean build and reproduction remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_pair_refusal_and_recovery",
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing",
@@ -7697,7 +7958,50 @@
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_cover_declared_tests"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_aliases_are_rejected_as_multiple_pairs(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-035",
@@ -7712,8 +8016,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/local_exchange/test_cli.py"
       ],
-      "workflow": null,
-      "scope": "Selected virtual lab and H0 CLI build/test/evidence workflows with pinned native SDK inputs and report gates. Per-profile SDK completeness, clean independent reproduction, permitted offline caches and license inventory remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected virtual lab and H0 CLI build/test/evidence workflows with pinned native SDK inputs and report gates. Per-profile SDK completeness, clean independent reproduction, permitted offline caches and license inventory remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -7723,7 +8027,29 @@
         "tests.local_exchange.test_cli.CliTests.test_package_and_verify_round_trip"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-DX-001",
@@ -7736,8 +8062,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/local_exchange/test_cli.py"
       ],
-      "workflow": null,
-      "scope": "Selected documented lab and local engineering CLI workflows with examples and authored verification fixtures. Complete IDE onboarding, supported clean environment and timed first verified build within 30 minutes remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected documented lab and local engineering CLI workflows with examples and authored verification fixtures. Complete IDE onboarding, supported clean environment and timed first verified build within 30 minutes remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -7747,7 +8073,29 @@
         "tests.local_exchange.test_cli.CliTests.test_package_and_verify_round_trip"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-007",
@@ -8165,8 +8513,8 @@
         "tests/simulation/test_virtual_lab.py",
         "tests/simulation/test_clock_sdk_preflight.py"
       ],
-      "workflow": null,
-      "scope": "Selected native Zephyr SDK hashes, workspace checkout records, exact native artifact inventory and required Robot cases; missing compiler and invalid emulator pairs refused. Complete admitted target/port ownership/license/ISA inventory, representative reproducible builds, measured support state and physical boot remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected native Zephyr SDK hashes, workspace checkout records, exact native artifact inventory and required Robot cases; missing compiler and invalid emulator pairs refused. Complete admitted target/port ownership/license/ISA inventory, representative reproducible builds, measured support state and physical boot remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_inventory_and_native_images",
         "tests.simulation.test_virtual_lab.VirtualLabTests.test_native_report_must_pass",
@@ -8175,7 +8523,43 @@
         "tests.simulation.test_clock_sdk_preflight.ClockSdkPreflightTests.test_compiler_missing"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_inventory_and_native_images(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_pass(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_virtual_lab.py",
+          "selector": "def test_native_report_must_cover_declared_tests(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_pair_refusal_and_recovery(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/simulation/test_clock_sdk_preflight.py",
+          "selector": "def test_compiler_missing(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-004",
@@ -9327,8 +9711,8 @@
         "tests/test_dependency_review.py",
         "tests/engineering_services/test_signed_evidence.py"
       ],
-      "workflow": null,
-      "scope": "Selected dependency advisory/support/owner review inputs and signature-pinned update/refusal/recovery fixtures. Full release SBOM, component CVE response drill and service level, credential rotation/revocation, actual incident handling and independent residual-risk decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Selected dependency advisory/support/owner review inputs and signature-pinned update/refusal/recovery fixtures. Full release SBOM, component CVE response drill and service level, credential rotation/revocation, actual incident handling and independent residual-risk decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held",
@@ -9337,7 +9721,29 @@
         "tests.engineering_services.test_signed_evidence.SignatureTests.test_signed_update_scope_and_recovery"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-031",
@@ -9348,15 +9754,37 @@
       "test_paths": [
         "tests/test_dependency_review.py"
       ],
-      "workflow": null,
-      "scope": "Published private reporting guidance plus candidate component dependency inventory records version, owner, advisory and support status; missing/changed/unknown review inputs hold. Actual advisory intake, affected release determination, notification/remediation drill, response timing and authorized incident decision remain open.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Published private reporting guidance plus candidate component dependency inventory records version, owner, advisory and support status; missing/changed/unknown review inputs hold. Actual advisory intake, affected release determination, notification/remediation drill, response timing and authorized incident decision remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
         "tests.test_dependency_review.DependencyReviewTests.test_changes_and_unknowns_held"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_changes_and_unknowns_held(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SUP-016",
@@ -9370,8 +9798,8 @@
         "tests/test_dependency_review.py",
         "tests/platform/test_dependency_inventory.py"
       ],
-      "workflow": null,
-      "scope": "Tracked project MIT license and selected dependency inventory/license/support/distribution review with missing and mismatched input holds. Complete third-party obligations, reproducible independent clean source build, full toolchain and restricted SDK replacement/availability evidence remain open; no blanket royalty-free claim.",
+      "workflow": ".github/workflows/smoke-test.yml",
+      "scope": "Tracked project MIT license and selected dependency inventory/license/support/distribution review with missing and mismatched input holds. Complete third-party obligations, reproducible independent clean source build, full toolchain and restricted SDK replacement/availability evidence remain open; no blanket royalty-free claim. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open.",
       "unit_test_ids": [
         "tests.test_dependency_review.DependencyReviewTests.test_present_is_not_approval",
         "tests.test_dependency_review.DependencyReviewTests.test_missing_and_expired",
@@ -9381,7 +9809,29 @@
         "tests.platform.test_dependency_inventory.DependencyInventoryTests.test_ambiguous_distribution"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_present_is_not_approval(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_missing_and_expired(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        },
+        {
+          "workflow": ".github/workflows/smoke-test.yml",
+          "job": "smoke",
+          "test_path": "tests/test_dependency_review.py",
+          "selector": "def test_non_distributed_excluded(",
+          "scope": "Existing smoke suite schedules this linked host test; no target or acceptance verdict inferred."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SYS-015",
