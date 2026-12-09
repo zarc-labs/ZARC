@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 import unittest
+from unittest.mock import patch
+
+from engineering.platform import response_time_analysis
 from engineering.platform.response_time_analysis import analyze
 
 
@@ -24,3 +27,17 @@ class ResponseTimeTests(unittest.TestCase):
     def test_invalid_priorities(self):
         with self.assertRaises(ValueError):
             analyze([task("high", 1, 2, 5), task("low", 1, 3, 10)])
+
+    def test_reason_distinguishes_the_hold_outcomes(self):
+        converged = analyze([task("high", 1, 2, 5)])
+        self.assertEqual(converged["tasks"][0]["reason"], "CONVERGED")
+        exceeded = analyze([task("low", 1, 3, 10, deadline=6, jitter=4)])
+        self.assertEqual(exceeded["result"], "HOLD")
+        self.assertEqual(exceeded["tasks"][0]["reason"], "BOUND_EXCEEDS_DEADLINE")
+        # A fixed point not reached within the bound is reported as such rather
+        # than as a deadline exceedance, because the iterate is not a proven bound.
+        with patch.object(response_time_analysis, "MAX_ITERATIONS", 1):
+            limited = analyze([task("low", 2, 3, 10), task("high", 1, 2, 5)])
+        self.assertEqual(limited["tasks"][1]["result"], "HOLD")
+        self.assertEqual(limited["tasks"][1]["reason"], "ITERATION_LIMIT")
+        self.assertEqual(limited["tasks"][1]["iterations"], 1)

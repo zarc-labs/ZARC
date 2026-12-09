@@ -71,6 +71,13 @@ class Span:
 
 
 def duration(a,b):
+    """Interval bounds for a same-clock pair, or a refusal.
+
+    Returns ``(low,high)`` nanosecond bounds, the string ``'INVALID'`` when the
+    intervals cannot overlap, or ``None`` when no verdict is derivable, either
+    because the pair crosses clocks or because the bounded interval exceeds the
+    representable range. ``verdict`` interprets all three shapes.
+    """
     if (a.clock,a.epoch)!=(b.clock,b.epoch):
         return None
     nominal=b.ns-a.ns
@@ -83,7 +90,11 @@ def duration(a,b):
 
 
 def causal_order(a,b):
-    """Prove nondecreasing order using the full timestamp uncertainty."""
+    """Prove nondecreasing order using the full timestamp uncertainty.
+
+    A pair that cannot be ordered within its uncertainty is ``'UNAVAILABLE'``
+    rather than a violation: only a proven inversion is ``'INVALID'``.
+    """
     if (a.clock,a.epoch)!=(b.clock,b.epoch):
         return 'UNAVAILABLE'
     low=b.ns-b.uncertainty_ns-a.ns-a.uncertainty_ns
@@ -140,12 +151,15 @@ class Chain:
         for stage in self._stages:
             span=by_id.get(stage.id)
             if span is None or span.quality!='VALID':
-                rows.append(dict(stage=stage.id,status='INVALID' if span and span.quality=='INVALID' else 'UNAVAILABLE'))
+                rows.append(dict(stage=stage.id,status='INVALID' if span is not None and span.quality=='INVALID' else 'UNAVAILABLE'))
+                # A gap breaks the predecessor chain. The next observed stage is
+                # ordered against the source rather than against a span that
+                # was never established.
                 previous=None
                 continue
             response=duration(span.start,span.end)
             freshness=duration(source,span.end)
-            ordering=causal_order(previous,span.start) if previous else causal_order(source,span.start)
+            ordering=causal_order(previous,span.start) if previous is not None else causal_order(source,span.start)
             source_order=causal_order(source,span.start)
             internal_order=causal_order(span.start,span.end)
             first=span.start if first is None else first
@@ -157,8 +171,8 @@ class Chain:
                              predecessor_order=ordering,source_order=source_order,
                              internal_order=internal_order,status=status))
         complete=len(by_id)==len(self._stages) and all(s.quality=='VALID' for s in by_id.values())
-        response=duration(first,previous) if complete and first and previous else None
-        freshness=duration(source,previous) if complete and previous else None
+        response=duration(first,previous) if complete and first is not None and previous is not None else None
+        freshness=duration(source,previous) if complete and previous is not None else None
         states=[r['status'] for r in rows]+[verdict(response,self._response),verdict(freshness,self._freshness)]
         status=next((v for v in ('INVALID','EXCEEDED','UNAVAILABLE') if v in states),'WITHIN_BUDGET')
         return dict(plan_sha256=self.plan_sha256,correlation=correlation,stages=rows,

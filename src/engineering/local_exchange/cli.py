@@ -227,7 +227,9 @@ def cmd_demo(args) -> int:
             created,
         )
         verification = verify_package(out_dir / "package")
-        network_attempts = prepared["h0_01"].get("network_attempts", 0) + network["network_attempts"]
+        # Direct key access: an inspection that counted nothing must not be
+        # summed as a zero attempt, and _prepare inspects with the guard on.
+        network_attempts = prepared["h0_01"]["network_attempts"] + network["network_attempts"]
 
     results = {
         "h0_01": prepared["h0_01"],

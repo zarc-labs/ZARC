@@ -35,16 +35,28 @@ def _rmtree_force(path: Path) -> None:
 
 
 def make_read_only_copy(source: Path, target: Path) -> Path:
-    """Copy the workspace and remove write permission from every file."""
+    """Copy the workspace and remove write permission from every entry.
+
+    Every entry is protected or none is: a copy that still admits writes would
+    make the read-only case it serves unmeasurable, so a refused permission
+    change is reported instead of skipped.
+    """
     target = Path(target)
     if target.exists():
         _rmtree_force(target)
     shutil.copytree(source, target)
-    for item in target.rglob("*"):
+    refused = []
+    for item in sorted(target.rglob("*")):
         try:
-            item.chmod(stat.S_IREAD)
-        except OSError:
-            pass
+            item.chmod(stat.S_IREAD if not item.is_dir() else stat.S_IREAD | stat.S_IXUSR)
+        except OSError as exc:
+            refused.append(f"{item.relative_to(target)}: {exc.strerror or exc}")
+    if refused:
+        _rmtree_force(target)
+        raise CaseError(
+            f"could not make {len(refused)} copied entries read-only: "
+            + "; ".join(refused[:5])
+        )
     return target
 
 
@@ -101,6 +113,13 @@ def _apply_pointer_mutation(data, mutation: dict) -> None:
 
 
 def _refresh_digest(root: Path, relative: str) -> None:
+    """Repoint the declared digest at the mutated file.
+
+    Without this the workspace would fail on the identity mismatch alone and the
+    stimulus would exercise the digest gate rather than the semantic rule it
+    names. Byte corruption has no parseable content to declare, so it is not
+    refreshed.
+    """
     manifest_path = root / "workspace.json"
     manifest = load_json(manifest_path)
     digest = sha256_file(root / relative)

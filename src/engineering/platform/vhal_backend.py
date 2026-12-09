@@ -94,8 +94,12 @@ class ReadOnlyVhalSession:
                 if prior is not None and (raw["timestamp_ns"] < prior["timestamp_ns"]
                         or (raw["timestamp_ns"] == prior["timestamp_ns"] and raw != prior)):
                     raise ValueError("regressing or contradictory observation")
-            except Exception:
-                # A failed read is unavailable, not a retained healthy value.
+            except (OSError, ValueError, TypeError, KeyError):
+                # A read the provider cannot serve, or a record the inspectors
+                # refuse, is unavailable for this poll rather than a retained
+                # healthy value. Any other exception is a defect in this session
+                # and is allowed to propagate instead of being reported as an
+                # unavailable property.
                 unavailable[(POWER_PROPERTIES if prop in POWER_PROPERTIES else PROPERTIES)[prop][0]] = "PROVIDER_READ_UNAVAILABLE"
                 continue
             self._last[prop] = deepcopy(raw)

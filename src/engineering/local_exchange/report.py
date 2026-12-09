@@ -30,8 +30,11 @@ def build_execution_record(
         "executed_utc": executed_utc,
         "host": platform.platform(),
         "python": sys.version.split()[0],
-        "offline": results["h0_01"].get("offline", False),
-        "network_attempts": results.get("network_attempts", results["h0_01"].get("network_attempts", 0)),
+        # Both fields are always present on the inspection record. A defaulted
+        # fallback here would report an unmonitored run as offline with zero
+        # attempts, which is the claim the record exists to avoid.
+        "offline": results["h0_01"]["offline"],
+        "network_attempts": results.get("network_attempts", results["h0_01"]["network_attempts"]),
         "evidence_class": "SYNTHETIC_HOST",
         "acceptance_state": "NOT RUN",
         "verdict": results["verdict"],
