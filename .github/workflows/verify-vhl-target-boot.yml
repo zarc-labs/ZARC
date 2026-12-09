@@ -61,6 +61,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vhl-venv"
           source "$RUNNER_TEMP/vhl-venv/bin/activate"
           echo "$RUNNER_TEMP/vhl-venv/bin" >> "$GITHUB_PATH"
+          pip install cmake==3.27.7
+          which cmake
+          cmake --version
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"

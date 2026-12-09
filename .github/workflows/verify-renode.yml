@@ -68,6 +68,9 @@ jobs:
           bash tools/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+          pip install cmake==3.27.7
+          which cmake
+          cmake --version
       - name: Provision pinned Zephyr and Renode
         run: |
           set -euxo pipefail
