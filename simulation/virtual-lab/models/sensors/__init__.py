@@ -1,4 +1,8 @@
-"""Virtual sensor models for ZARC VHL."""
+"""Candidate host-side virtual sensor models for ZARC VHL.
+
+The classes run on the development host only. They execute no target
+instruction, are not admitted virtual sensors and qualify nothing.
+"""
 # SPDX-License-Identifier: MIT
 from .base_sensor import SensorModel, SensorReading
 from .temperature_sensor import TemperatureSensor
