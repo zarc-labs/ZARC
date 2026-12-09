@@ -1,11 +1,15 @@
-"""Motor actuator model for virtual hardware lab."""
+"""Candidate host-side motor model for the virtual laboratory.
+
+Speed and position are numbers on the development host derived from the declared
+duty, direction and load terms below. The model executes no target instruction,
+drives no motor and admits nothing.
+"""
 # SPDX-License-Identifier: MIT
-from typing import Optional
 from .base_actuator import ActuatorModel
 
 
 class MotorActuator(ActuatorModel):
-    """DC motor actuator with position and speed feedback."""
+    """Candidate DC motor model with position and speed feedback."""
 
     def __init__(
         self,
@@ -53,14 +57,11 @@ class MotorActuator(ActuatorModel):
         self._load_torque = max(0.0, min(1.0, load_torque))
 
     def update(self, dt: float) -> None:
-        """Update motor state with physics simulation."""
+        """Advance the model by ``dt`` seconds."""
         super().update(dt)
 
         if self._fault_injected:
-            if self._fault_type == "STUCK":
-                self._speed_rpm = 0.0
-                return
-            elif self._fault_type == "OPEN_CIRCUIT":
+            if self._fault_type in ("STUCK", "OPEN_CIRCUIT"):
                 self._speed_rpm = 0.0
                 return
 
@@ -75,7 +76,8 @@ class MotorActuator(ActuatorModel):
             speed_drop = self._load_torque * self._stall_torque * self._duty_cycle * 0.3
             self._speed_rpm = target_speed * (1.0 - speed_drop)
 
-        # Update position based on speed
+        # Signed speed integrated over dt, scaled so ten revolutions move the
+        # mechanism across the full declared position range.
         position_delta = (self._speed_rpm / 60.0) * dt * (self._max_position / 10.0)
         self._position += position_delta
         self._position = max(0.0, min(self._max_position, self._position))

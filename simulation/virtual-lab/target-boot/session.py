@@ -45,7 +45,8 @@ def expected(role, row):
     seq, _, _, request, _, mode, eligible, accepted = row
     if role == "safety":
         eligible = 0
-        # The stale input branch returns HOLD for every role.
+        # Only the safety observer reports DEGRADED (mode 2) where the other
+        # roles report HOLD (mode 0); it never publishes eligibility.
         if not mode and accepted:
             mode = 2
     if not accepted:

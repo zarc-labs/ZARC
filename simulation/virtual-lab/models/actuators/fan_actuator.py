@@ -1,10 +1,15 @@
-"""Fan actuator model for virtual hardware lab."""
+"""Candidate host-side cooling fan model for the virtual laboratory.
+
+Speed and airflow are numbers on the development host derived from the declared
+first-order response below. The model executes no target instruction, spins no
+blades and admits nothing.
+"""
 # SPDX-License-Identifier: MIT
 from .base_actuator import ActuatorModel
 
 
 class FanActuator(ActuatorModel):
-    """Cooling fan actuator with speed feedback."""
+    """Candidate cooling fan model with speed feedback."""
 
     def __init__(
         self,
@@ -37,21 +42,31 @@ class FanActuator(ActuatorModel):
         """Get current airflow in CFM."""
         return self._airflow_cfm
 
+    def _coast_down(self) -> None:
+        """Reduce speed ten percent per update and stop below ten RPM."""
+        self._speed_rpm *= 0.90
+        if self._speed_rpm < 10.0:
+            self._speed_rpm = 0.0
+
     def update(self, dt: float) -> None:
-        """Update fan state with physics simulation."""
+        """Advance the model by ``dt`` seconds.
+
+        A declared OPEN_CIRCUIT or STUCK fault stops the rotor immediately. An
+        OVERTEMP fault is protection: the drive is de-energised (the base model
+        returns zero current) and the fan coasts down instead of accelerating
+        toward the commanded speed.
+        """
         super().update(dt)
 
-        if self._fault_injected:
-            if self._fault_type in ["OPEN_CIRCUIT", "STUCK"]:
-                self._speed_rpm = 0.0
-                self._airflow_cfm = 0.0
-                return
+        if self._fault_injected and self._fault_type in ("OPEN_CIRCUIT", "STUCK"):
+            self._speed_rpm = 0.0
+            self._airflow_cfm = 0.0
+            return
 
-        if not self._enabled:
+        protected = self._fault_injected and self._fault_type == "OVERTEMP"
+        if not self._enabled or protected:
             # Coast to stop
-            self._speed_rpm *= 0.90
-            if self._speed_rpm < 10.0:
-                self._speed_rpm = 0.0
+            self._coast_down()
         else:
             # Fan speed based on duty cycle
             target_speed = self._max_speed_rpm * self._duty_cycle

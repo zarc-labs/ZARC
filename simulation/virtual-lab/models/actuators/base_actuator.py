@@ -1,23 +1,32 @@
-"""Base actuator model for virtual hardware lab."""
+"""Candidate host-side base actuator model for the virtual laboratory.
+
+The class carries duty cycle, current and temperature as numbers on the
+development host. It is candidate modelling code: it executes no target
+instruction, replaces no driver output and admits nothing.
+"""
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 
 @dataclass
 class ActuatorState:
-    """Current actuator state."""
+    """Current actuator model state.
+
+    ``duty_cycle`` is normalized 0.0 to 1.0 and ``temperature`` is degrees
+    Celsius, the same scale the sensor models declare.
+    """
     duty_cycle: float  # 0.0 to 1.0
     enabled: bool
     feedback_value: Optional[float] = None
-    current_draw: float = 0.0
-    temperature: float = 25.0
+    current_draw: float = 0.0  # Amperes
+    temperature: float = 25.0  # Degrees Celsius
 
 
 @dataclass
 class ActuatorModel:
-    """Base class for all virtual actuators."""
+    """Candidate base model for one virtual actuator."""
     actuator_id: str
     actuator_type: str
     max_power_watts: float
@@ -48,7 +57,7 @@ class ActuatorModel:
         self._duty_cycle = 0.0
 
     def inject_fault(self, fault_type: str) -> None:
-        """Inject actuator fault."""
+        """Declare an actuator fault for subsequent model updates."""
         self._fault_injected = True
         self._fault_type = fault_type
 
@@ -72,35 +81,54 @@ class ActuatorModel:
         return None
 
     def _calculate_current(self) -> float:
-        """Calculate current draw based on duty cycle."""
-        if not self._enabled or self._fault_injected:
-            return 0.0
+        """Calculate current draw for the duty cycle and declared fault.
 
-        if self._fault_type == "OPEN_CIRCUIT":
+        The declared fault types change the electrical output:
+
+        * ``OPEN_CIRCUIT`` breaks the supply path, so no current flows.
+        * ``SHORT_CIRCUIT`` bypasses the load, so an energised output draws the
+          declared surge (twice the full-load current) whatever the duty cycle;
+          a de-energised output still draws nothing.
+        * ``OVERTEMP`` de-energises the output, matching the thermal latch in
+          ``_calculate_temperature``.
+        * ``STUCK`` leaves the electrical path intact, so the duty-scaled
+          current continues; locked-rotor inrush is not modelled.
+
+        Any other fault type keeps the duty-scaled current.
+        """
+        if self._fault_injected:
+            if self._fault_type == "OPEN_CIRCUIT":
+                return 0.0
+            if self._fault_type == "SHORT_CIRCUIT":
+                if not self._enabled:
+                    return 0.0
+                return self.max_power_watts / self.nominal_voltage * 2.0
+            if self._fault_type == "OVERTEMP":
+                return 0.0
+
+        if not self._enabled:
             return 0.0
-        elif self._fault_type == "SHORT_CIRCUIT":
-            return self.max_power_watts / self.nominal_voltage * 2.0
 
         # Normal operation
         return (self.max_power_watts / self.nominal_voltage) * self._duty_cycle
 
     def _calculate_temperature(self, dt: float) -> None:
-        """Update temperature based on power dissipation."""
-        power_dissipated = self._current_draw * self.nominal_voltage * 0.1  # 10% efficiency loss
-        temp_rise = power_dissipated * dt / 100.0  # Simple thermal model
+        """Move the model temperature for the current dissipation over ``dt``."""
+        power_dissipated = self._current_draw * self.nominal_voltage * 0.1  # 10% loss as heat
+        temp_rise = power_dissipated * dt / 100.0  # J/°C model heat capacity
         self._temperature += temp_rise
 
-        # Passive cooling
+        # Passive cooling toward the 25 °C ambient assumed by the model
         cooling = (self._temperature - 25.0) * 0.01 * dt
         self._temperature -= cooling
 
-        # Overtemperature fault
+        # Thermal latch: above 125 °C the model declares an OVERTEMP fault
         if self._temperature > 125.0:
             self._fault_injected = True
             self._fault_type = "OVERTEMP"
 
     def update(self, dt: float) -> None:
-        """Update actuator state."""
+        """Advance the model by ``dt`` seconds."""
         self._current_draw = self._calculate_current()
         self._calculate_temperature(dt)
 

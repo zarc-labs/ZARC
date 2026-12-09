@@ -1,4 +1,8 @@
-"""Virtual actuator models for ZARC VHL."""
+"""Candidate host-side virtual actuator models for ZARC VHL.
+
+The classes run on the development host only. They execute no target
+instruction, are not admitted virtual actuators and qualify nothing.
+"""
 # SPDX-License-Identifier: MIT
 from .base_actuator import ActuatorModel, ActuatorState
 from .lighting_actuator import LightingActuator
