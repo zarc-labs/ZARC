@@ -1,0 +1,205 @@
+{
+  "schema": "zarc.vhl-work-package-source-trace/1",
+  "scope": "SELECTED_SOURCE_LINKS_NOT_ACCEPTANCE",
+  "packages": [
+    {
+      "wp": 12,
+      "requirements": [
+        "ZARC-RT-022",
+        "ZARC-PL-014"
+      ],
+      "tests": [
+        {
+          "path": "src/runtime/core/tests/test_redundant_replica.c",
+          "selector": "replicas"
+        },
+        {
+          "path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "native_replica_and_path"
+        },
+        {
+          "path": "simulation/os-profiles/linux-virt/init.c",
+          "selector": "exercise_smp"
+        },
+        {
+          "path": "simulation/providers/runtime-qemu/test_provider.cpp",
+          "selector": "run_mixed"
+        }
+      ],
+      "remaining": "Hardware split-lock mode and vendor diagnostics; admitted AMP shared-memory/interrupt/cache allocation, physical stress and response-time analysis.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 13,
+      "requirements": [
+        "ZARC-HOST-007",
+        "ZARC-HOST-008",
+        "ZARC-HOST-011"
+      ],
+      "tests": [
+        {
+          "path": "simulation/providers/runtime-qemu/test_provider.cpp",
+          "selector": "run_independent_lifecycle"
+        },
+        {
+          "path": "simulation/os-profiles/linux-virt/test_run.py",
+          "selector": "test_isolated_command"
+        },
+        {
+          "path": "tests/platform/test_guest_shutdown.py",
+          "selector": "GuestShutdown"
+        }
+      ],
+      "remaining": "Actual KVM guest run, reviewed device assignment, resource isolation, failure-domain and independent physical-state correlation.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 14,
+      "requirements": [
+        "ZARC-NET-010",
+        "ZARC-SYS-015",
+        "ZARC-NET-002"
+      ],
+      "tests": [
+        {
+          "path": "src/runtime/core/tests/test_redundant_replica.c",
+          "selector": "redundant"
+        },
+        {
+          "path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "native_replica_and_path"
+        }
+      ],
+      "remaining": "Two independent native automotive transport paths; independent peer, delivery/workload guarantees and single-owner authority physical bench.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 15,
+      "requirements": [
+        "ZARC-RT-021",
+        "ZARC-SVC-018",
+        "ZARC-SVC-019",
+        "ZARC-ADOPT-008"
+      ],
+      "tests": [
+        {
+          "path": "simulation/processor-profiles/power/src/main.c",
+          "selector": "test_runtime_sleep_wake"
+        }
+      ],
+      "remaining": "Allocated system sleep modes, real wake-source drivers, network management, frequency transitions, timing and physical current.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 16,
+      "requirements": [
+        "ZARC-SVC-016",
+        "ZARC-ADOPT-017",
+        "ZARC-ADOPT-018"
+      ],
+      "tests": [
+        {
+          "path": "src/runtime/core/applications/p01-hpc/test_diagnostic_readonly.c",
+          "selector": "zarc_local_diag_exchange"
+        },
+        {
+          "path": "src/runtime/core/applications/p01-hpc/main.c",
+          "selector": "inspect_journal"
+        }
+      ],
+      "remaining": "Approved UDS service catalog and native transport, diagnostic event mapping, selected DoIP/SOVD/ODX profiles and independent authorized peer.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 17,
+      "requirements": [
+        "ZARC-ADOPT-001",
+        "ZARC-TEC-010",
+        "ZARC-ADOPT-047"
+      ],
+      "tests": [
+        {
+          "path": "simulation/providers/runtime-qemu/test_provider.cpp",
+          "selector": "run_mixed"
+        },
+        {
+          "path": "src/runtime/core/bindings/native-app/testcase.yaml",
+          "selector": "qemu_riscv64"
+        },
+        {
+          "path": "simulation/providers/runtime-qemu/run-mixed.sh",
+          "selector": "ZARC-MIXED ARM RV32 RV64 PASS"
+        }
+      ],
+      "remaining": "Native mixed execution evidence, product board/peripheral allocation and independent physical class admission.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 18,
+      "requirements": [
+        "ZARC-SYS-009",
+        "ZARC-RT-029",
+        "ZARC-PL-018",
+        "ZARC-ADOPT-054",
+        "ZARC-ADOPT-059"
+      ],
+      "tests": [
+        {
+          "path": "tests/platform/test_inference_provider.py",
+          "selector": "test_cuda_admission_and_no_cpu_substitution"
+        },
+        {
+          "path": "tests/platform/test_inference_provider.py",
+          "selector": "test_refusal_clears_previous_result"
+        },
+        {
+          "path": "src/engineering/platform/inference_runtime.py",
+          "selector": "evaluate_cuda"
+        }
+      ],
+      "remaining": "Actual GPU run and independent resource/deadline evidence; approved DSP/NPU providers, calibration, accelerator memory and fault isolation.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 19,
+      "requirements": [
+        "ZARC-VER-010"
+      ],
+      "tests": [
+        {
+          "path": "tools/source_quality.py",
+          "selector": "coding_findings"
+        },
+        {
+          "path": "src/runtime/core/tests/test_redundant_replica.c",
+          "selector": "ZARC_TEST_CHECK"
+        },
+        {
+          "path": "simulation/providers/runtime-qemu/test_provider.cpp",
+          "selector": "run_independent_lifecycle"
+        }
+      ],
+      "remaining": "Exact-revision whole-tree static analysis results, reviewed findings and approved C/C++ coding-rule deviations.",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "wp": 20,
+      "requirements": [
+        "ZARC-VER-001",
+        "ZARC-VER-019"
+      ],
+      "tests": [
+        {
+          "path": "tools/trace_vhl_verification.py",
+          "selector": "assess"
+        },
+        {
+          "path": "simulation/virtual-lab/verification/test_work_package_trace.py",
+          "selector": "test_reject_unknown_requirement"
+        }
+      ],
+      "remaining": "All applicable parent requirements and clauses mapped to their complete criteria, independent execution, reviewer disposition and evidence.",
+      "acceptance": "NOT RUN"
+    }
+  ]
+}
