@@ -41,11 +41,22 @@ int vhl_console_session(void)
             service.armed = false;
             printk("ZARC-VHL SAMPLE REJECT role=%s\n", VHL_ROLE_NAME);
         } else {
+            const uint32_t started = k_cycle_get_32();
             const bool accepted = vhl_step(&service, &sample, &status);
+            const uint32_t elapsed = k_cycle_get_32() - started;
+            size_t stack_free = 0;
+            if (k_thread_stack_space_get(k_current_get(), &stack_free) != 0) {
+                printk("ZARC-VHL METRIC FAIL role=%s\n", VHL_ROLE_NAME);
+                return 1;
+            }
             printk("ZARC-VHL STATUS role=%s seq=%u mode=%u request=%u eligible=%u accepted=%u\n",
                    VHL_ROLE_NAME, (unsigned int)status.sequence, (unsigned int)status.mode,
                    (unsigned int)status.requested, (unsigned int)status.eligible,
                    (unsigned int)accepted);
+            printk("ZARC-VHL METRIC role=%s seq=%u uptime_ms=%u elapsed_cycles=%u stack_free=%u\n",
+                   VHL_ROLE_NAME, (unsigned int)status.sequence,
+                   (unsigned int)k_uptime_get_32(), (unsigned int)elapsed,
+                   (unsigned int)stack_free);
         }
         count = 0;
         discarded = false;
