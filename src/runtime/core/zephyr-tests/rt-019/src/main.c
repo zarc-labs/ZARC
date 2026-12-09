@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <zephyr/ztest.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/sys/atomic.h>
 #include "zarc/zephyr_context_inventory.h"
 
 static struct zarc_native_thread_inventory startup,steady;
@@ -12,6 +13,7 @@ K_SEM_DEFINE(worker_started,0,1);
 K_SEM_DEFINE(worker_release,0,1);
 K_SEM_DEFINE(work_done,0,1);
 static struct k_work_sync work_sync;
+static atomic_t submission_failed;
 static void worker(void *a,void *b,void *c)
 {
     (void)a; (void)b; (void)c;
@@ -28,7 +30,10 @@ static void timer_handler(struct k_timer *timer)
 {
     (void)timer;
     zarc_native_callback_mark(&timer_probe);
-    (void)k_work_submit(&observed_work);
+    if (k_work_submit(&observed_work)<0) {
+        atomic_set(&submission_failed,1);
+        k_sem_give(&work_done);
+    }
 }
 K_TIMER_DEFINE(observed_timer,timer_handler,NULL);
 static const struct zarc_native_thread_record *find(
@@ -65,6 +70,7 @@ ZTEST(rt019,test_startup_and_steady_native_inventory)
     zassert_equal(k_sem_take(&worker_started,K_SECONDS(1)),0);
     k_timer_start(&observed_timer,K_MSEC(10),K_NO_WAIT);
     zassert_equal(k_sem_take(&work_done,K_SECONDS(1)),0);
+    zassert_equal(atomic_get(&submission_failed),0);
     (void)k_work_flush(&observed_work,&work_sync);
     enum zarc_result steady_result=zarc_native_collect_threads(&steady);
     emit("steady",&steady);

@@ -42,6 +42,7 @@ static inline enum zarc_result zarc_reserved_admit(
         k_msgq_get_attrs(queues[i],&attrs);
         if (!attrs.max_msgs || attrs.msg_size!=sizeof(struct zarc_reserved_packet))
             return ZARC_INVALID;
+        if (attrs.used_msgs) return ZARC_CONFLICT;
         for (size_t j=0;j<i;++j)
             if (queues[i]==queues[j]) return ZARC_CONFLICT;
     }

@@ -83,11 +83,13 @@ class QemuGuest final : public Provider {
     // Bind all request and result state to the actual spawned child's socket.
     // A reply only refreshes liveness after an exact protocol or explicit
     // rejection response; uncertain I/O closes the session without an outcome.
-    template<class Validate> bool exchange(Packet request,Validate validate) noexcept {
+    template<class Validate> bool exchange(Packet request,Validate validate,
+        Clock::time_point deadline=Clock::time_point::max()) noexcept {
         if (!live() || transaction_==UINT64_MAX) { close_link(); return false; }
         const auto epoch=link_.epoch(), id=++transaction_;
         if (link_.submit(epoch,id)!=LinkStatus::ok) { close_link(); return false; }
-        const auto end=Clock::now()+timeout_;
+        const auto local_end=Clock::now()+timeout_;
+        const auto end=deadline<local_end?deadline:local_end;
         Packet reply{};
         if (!transfer(request.data(),request.size(),true,end) ||
             !transfer(reply.data(),reply.size(),false,end)) { close_link(); return false; }
@@ -102,8 +104,8 @@ class QemuGuest final : public Provider {
             link_.complete(epoch,{id,ok?1u:0u})!=LinkStatus::ok) { close_link(); return false; }
         return ok;
     }
-    bool echo(Packet request) noexcept {
-        return exchange(request,[&](const Packet& reply){return reply==request;});
+    bool echo(Packet request,Clock::time_point deadline=Clock::time_point::max()) noexcept {
+        return exchange(request,[&](const Packet& reply){return reply==request;},deadline);
     }
     static Packet number(std::uint8_t op,std::uint64_t value,unsigned n) noexcept {
         Packet p{}; p[0]=op; for (unsigned i=0;i<n;++i) p[i+1]=static_cast<std::uint8_t>(value>>(8*i)); return p;
@@ -183,6 +185,7 @@ public:
     }
     bool initialize() noexcept override {
         if (!id_ || pid_>=0 || fd_>=0) return false;
+        const auto deadline=Clock::now()+timeout_;
         int sockets[2];
         if (socketpair(AF_UNIX,SOCK_STREAM|SOCK_CLOEXEC,0,sockets)) return false;
         // Avoid dup2(old,old) retaining CLOEXEC when a caller closed stdio.
@@ -202,17 +205,17 @@ public:
         if (child<0) { close(sockets[0]); return false; }
         pid_=child; fd_=sockets[0]; usage_={};
         std::uint8_t permit='A';
-        if (!apply_budget() || !transfer(&permit,1,true,Clock::now()+timeout_)) {
+        if (!apply_budget() || !transfer(&permit,1,true,deadline)) {
             terminate(); return false;
         }
         std::array<std::uint8_t,4> ready{};
-        if (!transfer(ready.data(),ready.size(),false,Clock::now()+timeout_) ||
+        if (!transfer(ready.data(),ready.size(),false,deadline) ||
             ready!=std::array<std::uint8_t,4>{'Z','Q','G','1'} ||
             link_.connect({1,0,0},ticks())!=LinkStatus::ok) {
             terminate(); return false;
         }
         transaction_=0; retained_valid_=false;
-        if (!echo(number('C',id_,4))) { terminate(); return false; }
+        if (!echo(number('C',id_,4),deadline)) { terminate(); return false; }
         return true;
     }
     bool step(std::uint64_t target) noexcept override {

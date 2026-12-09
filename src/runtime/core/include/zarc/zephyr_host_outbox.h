@@ -7,7 +7,9 @@
 /* Producer is the serialized local runtime owner. Host transport code runs
  * in another context and receives only copied observations; it must never
  * execute on the producer's call stack or own the local control resources.
- * Storage is preallocated by the selected native message-queue binding. */
+ * Storage is preallocated by the selected native message-queue binding.
+ * The outbox must be zero-initialized, with an empty queue, before first
+ * initialization. Reinitialization of an already bound outbox is refused. */
 struct zarc_host_outbox {
     struct k_msgq *queue;
     /* offered counts accounted offer calls, accepted counts observations handed

@@ -65,6 +65,15 @@ ZTEST(rt006,test_native_writer_and_snapshot)
     zassert_equal(reader_value,123);
     zassert_equal(zarc_zephyr_device_write(&device,43),ZARC_OK);
     zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_UNAVAILABLE);
+    zassert_equal(zarc_zephyr_device_observe_begin(&device,&epoch),ZARC_OK);
+    /* Seed the boundary under the test's exclusive ownership. */
+    device.snapshot.version=UINT64_MAX-1u;
+    zassert_equal(zarc_zephyr_device_observe_publish(&device,epoch,43),ZARC_OK);
+    zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_OK);
+    zassert_equal(snapshot.version,UINT64_MAX);
+    zassert_equal(zarc_zephyr_device_observe_publish(&device,epoch,44),ZARC_UNAVAILABLE);
+    zassert_equal(zarc_zephyr_device_read(&device,&snapshot),ZARC_UNAVAILABLE);
+    zassert_equal(snapshot.version,UINT64_MAX);
     zassert_equal(zarc_resource_bank_stop(&bank),ZARC_OK);
 }
 ZTEST_SUITE(rt006,NULL,NULL,NULL,NULL,NULL);

@@ -82,6 +82,11 @@ static inline enum zarc_result zarc_zephyr_device_observe_publish(
         device->snapshot.value=value;
         device->snapshot.valid=true;
         result=ZARC_OK;
+    } else if (!device->writing && epoch==device->command_epoch &&
+               device->snapshot.version==UINT64_MAX) {
+        /* A fresh observation cannot be represented; do not retain the old
+         * value as a valid current snapshot after refusing publication. */
+        device->snapshot.valid=false;
     }
     k_spin_unlock(&device->lock,key);
     return result;
