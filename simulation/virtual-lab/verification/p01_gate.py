@@ -10,6 +10,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from p01_metrics import verify as verify_metrics
 from p01_replay import verify as verify_replay
+from p01_images import verify as verify_images
 
 ROLES=("front","rear","body","power")
 EXPECTED={
@@ -87,6 +88,15 @@ def oracle(path):
     module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     return module.verify
 
+def verify_retained_images(root):
+    """Check all manifest-allocated MCU images without changing the test gate."""
+    folders = {"single": root / "build/p01/zephyr"}
+    for role in (*ROLES, "front-variant", "front-supply", "front-position"):
+        folders[role] = root / "build/p01-network" / role / "zephyr"
+    return {role: verify_images(folder / "zephyr.elf", folder / "zephyr.bin",
+                                folder / "zephyr.hex")
+            for role, folder in folders.items()}
+
 def assess(root, commit):
     if not re.fullmatch(r"[0-9a-f]{40}",commit): raise ValueError("invalid commit")
     if subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()!=commit:
@@ -94,6 +104,7 @@ def assess(root, commit):
     hashes={}
     for d,expected in MANIFESTS.items():
         hashes.update(verify_manifest(root,d,expected,commit))
+    image_equivalence=verify_retained_images(root)
     tests={d:verify_robot(root/"build"/d,expected) for d,expected in EXPECTED.items()}
     renode=root/"simulation/renode"; hpc=root/"build/p01-hpc-evidence"
     oracle(renode/"verify_p01_hpc.py")(bounded(hpc/"hpc-uart.log",16*1024*1024))
@@ -106,6 +117,7 @@ def assess(root, commit):
             "physical_acceptance":"NOT RUN","product_acceptance":"NOT RUN",
             "tests":tests,"artifacts":hashes,"plant_trace_sha256":digest(trace),
             "native_owner_metrics":metrics,"logical_replay":replay,
+            "embedded_image_equivalence":image_equivalence,
             "blockers":BLOCKERS,"provenance":"local evidence consistency; independent review required"}
 def main():
     p=argparse.ArgumentParser(description=__doc__)

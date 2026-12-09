@@ -34,8 +34,16 @@ def correlate(root, gate, manifest):
         path=("build/p01-hpc/overlay/p01-hpc" if role=="hpc"
               else f"build/p01-network/{role}/zephyr/zephyr.bin")
         expected=gate["artifacts"][path]
+        if role!="hpc":
+            image=gate.get("embedded_image_equivalence",{}).get(role,{})
+            if (image.get("flash_base")!="0x8000000" or
+                image.get("normalized_image_sha256")!=expected or
+                type(image.get("bin_bytes")) is not int or image["bin_bytes"]<=0):
+                raise ValueError(f"{role}: no retained ELF/HEX/BIN equivalence")
         if not re.fullmatch(r"[0-9a-f]{64}",expected): raise ValueError("invalid retained digest")
         build=local(root,path); observed=local(root,r["readback"])
+        if role!="hpc" and image["bin_bytes"]!=build.stat().st_size:
+            raise ValueError(f"{role}: retained image size mismatch")
         if digest(build)!=expected or digest(observed)!=expected or observed.stat().st_size!=build.stat().st_size:
             raise ValueError(f"{role}: readback does not match retained image")
         # A lab operator must retain a real physical capture and the independent

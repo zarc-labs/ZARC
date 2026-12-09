@@ -3,7 +3,8 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
-from p01_gate import verify_manifest, verify_robot
+from unittest.mock import patch
+from p01_gate import verify_manifest, verify_robot, verify_retained_images
 
 class GateTests(unittest.TestCase):
     def test_artifacts(self):
@@ -22,6 +23,20 @@ class GateTests(unittest.TestCase):
             with self.assertRaises(ValueError): verify_manifest(root,"evidence",{"build/image"},commit)
             manifest.write_text(f"{h}  ../outside\n")
             with self.assertRaises(ValueError): verify_manifest(root,"evidence",{"build/image"},commit)
+    def test_every_embedded_image_is_checked(self):
+        root=Path("fixture")
+        with patch("p01_gate.verify_images", return_value={"fixture": True}) as verify:
+            result=verify_retained_images(root)
+        roles={"single","front","rear","body","power","front-variant","front-supply","front-position"}
+        self.assertEqual(set(result),roles)
+        self.assertEqual(verify.call_count,len(roles))
+        for role in roles:
+            folder=root/"build/p01/zephyr" if role=="single" else root/"build/p01-network"/role/"zephyr"
+            verify.assert_any_call(folder/"zephyr.elf",folder/"zephyr.bin",folder/"zephyr.hex")
+        with patch("p01_gate.verify_images", side_effect=ValueError("image mismatch")):
+            with self.assertRaisesRegex(ValueError,"image mismatch"):
+                verify_retained_images(root)
+
     def test_robot(self):
         with tempfile.TemporaryDirectory() as d:
             folder=Path(d); path=folder/"robot_output.xml"
