@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/source-quality-tools
           # Use the same candidate Ubuntu archive snapshot as the Poppler lock.
-          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z update
+          sudo apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=4 -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z update
           sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- --snapshot 20261205T180000Z install -y cppcheck shellcheck python3-pyflakes
           bash tools/record-host-packages.sh build/source-quality-tools/host-packages
           npm install --prefix "$RUNNER_TEMP/zarc-quality" --ignore-scripts --no-audit --no-fund --save-exact eslint@9.39.1
@@ -146,12 +146,12 @@ jobs:
           python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple -r tools/platform-verification-requirements.txt --report build/coverage/dependency-locks/platform.json
           python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu' --report build/coverage/dependency-locks/cpu.json
           for profile in platform cpu; do
-            python -m tools.lock_python_report "build/coverage/dependency-locks/$profile.json" --out "build/coverage/dependency-locks/$profile.txt"
+            python -m tools.lock_python_report "build/coverage/dependency-locks/$profile.json" --out "build/coverage/dependency-locks/$profile.txt" --materialize-missing "$RUNNER_TEMP/zarc-missing-$profile"
             index=https://pypi.org/simple
             if [[ "$profile" = cpu ]]; then index=https://download.pytorch.org/whl/cpu; fi
             python -m venv "$RUNNER_TEMP/zarc-lock-$profile"
             peer="$RUNNER_TEMP/zarc-lock-$profile/bin/python"
-            "$peer" -m pip --isolated install --index-url "$index" --only-binary=:all: --require-hashes -r "build/coverage/dependency-locks/$profile.txt"
+            "$peer" -m pip --isolated install --index-url "$index" --find-links "$RUNNER_TEMP/zarc-missing-$profile" --only-binary=:all: --require-hashes -r "build/coverage/dependency-locks/$profile.txt"
             "$peer" -m pip check
             "$peer" -m pip inspect > "build/coverage/dependency-locks/$profile-inspect.json"
           done

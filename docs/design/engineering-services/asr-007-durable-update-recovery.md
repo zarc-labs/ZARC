@@ -5,3 +5,15 @@ Single-unit local transactional journal for the admitted synthetic deployment st
 Verification: `PYTHONPATH=src:. python -m unittest tests.engineering_services.test_deployment_journal -v`.
 
 Candidate implementation; requirement acceptance NOT RUN. No independent review or product acceptance is inferred.
+
+A bounded virtual artifact provider now stores the actual original and candidate
+bytes with the deployment checkpoint in one SQLite transaction. Signed update
+admission precedes staging; trial selection and acceptance or restoration of
+the original bytes are explicit. Reopen validates the complete two-image
+inventory and hashes. The provider returns selected bytes to an external
+virtual loader; it does not execute them or infer guest health. Durability
+assumes a trusted local SQLite filesystem and does not provide authenticated
+anti-rollback storage, target bootloader integration or physical power-loss
+qualification.
+
+Additional regression: `PYTHONPATH=src:. python -m unittest tests.engineering_services.test_virtual_artifact_deployment -v`.

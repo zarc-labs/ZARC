@@ -19,6 +19,7 @@ EXPECTED={
         "Four Actual Runtime Applications On Independent CAN FD Segments",
         "Four Native ECUs Close Thermal Feedback Through ADC And PWM",
         "Native Maintenance Hold Requires Fresh Zero Demand Before Recovery",
+        "Native CAN Loss Requires Fresh Zero Demand Before Recovery",
         "Native Configuration Variant Changes PWM Without Changing Domain Source",
         "Native Supply Voltage Feedback Inhibits And Recovers Selected Load",
         "Native Position Feedback Closes Spring Return Actuator Loop"},

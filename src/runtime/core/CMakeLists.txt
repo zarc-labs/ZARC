@@ -62,7 +62,7 @@ endif()
 
 set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ZarcNative")
 install(EXPORT ZarcNativeTargets NAMESPACE Zarc:: DESTINATION "${package_dir}")
-configure_package_config_file(cmake/ZarcNativeConfig.cmake.in
+configure_package_config_file(cmake/zarc-native-config.cmake.in
   "${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfig.cmake"
   INSTALL_DESTINATION "${package_dir}")
 write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfigVersion.cmake"

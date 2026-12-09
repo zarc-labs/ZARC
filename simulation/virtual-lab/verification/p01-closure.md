@@ -3,7 +3,25 @@
 Phase 8 adds native bounded fault/log records, maintenance hold, valid CAN
 sample timeout and explicit fresh zero-demand rearm. The maintenance test
 is executable; native timeout injection, persistence, ECU reset epoch
-negotiation, update installation and rollback remain open.
+negotiation, update installation and rollback remain open until target execution.
+A native link-disconnection scenario is now defined and required by the scoped
+gate. The CAN FD bench binding v2 carries a sender boot epoch and sequence;
+old epochs and replays are refused, a higher epoch forces a local hold, and a
+subsequent fresh zero is required before rearm. Local UDP observations use
+their own increasing sequence, including zero-output hold notifications.
+Without a journal-backed sender epoch, a reused epoch cannot distinguish a
+reboot from a continuing sender after its sequence exceeds the prior floor.
+Such a sender is not qualified for restart reconciliation; the loss hold
+still requires a fresh zero before rearm.
+Receiver restart floor persistence, authenticated peer identity and native
+restart negotiation evidence are still open.
+
+The selected journal implementation now reserves a durable local boot marker
+before application start, including boots without subsequent observations.
+The optional Zephyr flash variant uses a bounded nonblocking record handoff
+and one flash consumer. The optional Linux file variant retains synchronous
+storage semantics. Full native flash allocation, persistence timing, peer
+restart negotiation and qualified anti-rollback storage remain open.
 
 Phase 9 provides a read-only local browser Studio. While the native plant
 campaign writes UART files, run from the repository root:

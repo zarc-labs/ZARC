@@ -12,5 +12,15 @@ int main(void)
     assert(!p01_may_rearm(false,1,2,1));
     assert(!p01_may_rearm(false,0,1,1));
     assert(p01_may_rearm(false,0,2,1));
+    struct p01_peer_cursor cursor={0};
+    assert(p01_peer_observe(&cursor,0,1)==P01_PEER_REFUSED);
+    assert(p01_peer_observe(&cursor,1,1)==P01_PEER_FRESH);
+    assert(p01_peer_observe(&cursor,1,9)==P01_PEER_FRESH);
+    assert(p01_peer_observe(&cursor,1,1)==P01_PEER_REFUSED);
+    assert(p01_peer_observe(&cursor,2,1)==P01_PEER_RESTART);
+    assert(p01_peer_observe(&cursor,1,10)==P01_PEER_REFUSED);
+    assert(p01_peer_observe(&cursor,2,1)==P01_PEER_REFUSED);
+    assert(p01_peer_observe(&cursor,2,2)==P01_PEER_FRESH);
+    assert(cursor.epoch==2 && cursor.sequence==2);
     return 0;
 }

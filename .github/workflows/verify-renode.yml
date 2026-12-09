@@ -45,6 +45,8 @@ jobs:
           build/p01-feedback-test
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include src/runtime/core/applications/p01-network/test_diagnostic_journal.c -o build/p01-journal-test
           build/p01-journal-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include src/runtime/core/applications/p01-hpc/test_diagnostic_file.c -o build/p01-journal-file-test
+          build/p01-journal-file-test
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle.py
           python3 simulation/renode/test_p01_feedback.py
           cc -std=c11 -Wall -Wextra -Werror -pedantic src/runtime/core/applications/p01-network/test_grant.c -o build/p01-grant-test
