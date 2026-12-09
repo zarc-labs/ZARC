@@ -8,7 +8,8 @@ include(CMakePackageConfigHelpers)
 # conformance claim; the version denotes the SRS edition only.
 add_library(zarc_native STATIC
   src/core.c src/cbor_schema.c src/native_app.c src/native_e2e.c
-  src/native_observation.c src/native_queue.c src/native_request.c)
+  src/native_observation.c src/native_queue.c src/native_request.c
+  src/redundant_observation.c src/replica_observation.c)
 add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -28,7 +29,7 @@ set(native_headers
   native_signal_conversion.h numeric.h resource_provider.h resource_feedback.h
   periodic_supervision.h power_loss_response.h grouped_signals.h
   scheduling.h event_count.h dma_ownership.h work_buffer.h trigger_observation.h
-  native_indicator_sampler.h campaign_capture.h)
+  native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
@@ -58,6 +59,16 @@ if(ZARC_NATIVE_OPENSSL_TRUST)
     endif()
     add_test(NAME native_trust_selected_provider COMMAND test_native_trust)
   endif()
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test_redundant_replica tests/test_redundant_replica.c)
+  target_link_libraries(test_redundant_replica PRIVATE zarc_native)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_redundant_replica PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME redundant_replica_observation COMMAND test_redundant_replica)
 endif()
 
 set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ZarcNative")
