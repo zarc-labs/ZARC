@@ -7,6 +7,9 @@
 #include "test_event_count.h"
 #include "test_diagnostic_event.h"
 #include "test_power_loss_response.h"
+#ifndef __ZEPHYR__
+#include "test_portfolio_outcomes.h"
+#endif
 struct invoke_fixture { uint32_t now, elapsed, calls; bool allow; enum zarc_result result; };
 static uint32_t invoke_clock(void *p) { return ((struct invoke_fixture*)p)->now; }
 static bool invoke_policy(void *p,uint32_t principal,const struct zarc_request *r)
@@ -322,6 +325,9 @@ int zarc_core_test(void)
     CHECK(dma_ownership_test()==0);
     CHECK(verified_feedback_test()==0);
     CHECK(verified_initial_state_test()==0);
+#ifndef __ZEPHYR__
+    CHECK(portfolio_outcomes_test()==0);
+#endif
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
