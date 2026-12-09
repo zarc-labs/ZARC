@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - 'simulation/virtual-lab/target-boot/**'
+      - 'simulation/virtual-lab/models/vehicle-plant/**'
+      - 'simulation/virtual-lab/verification/p01_images.py'
+      - 'simulation/virtual-lab/scenarios/**'
+      - 'src/engineering/simulation/**'
       - '.github/workflows/verify-vhl-target-boot.yml'
       - 'src/runtime/core/include/zarc/core.h'
       - 'src/runtime/core/src/core.c'
@@ -12,6 +16,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
     runs-on: ubuntu-24.04
@@ -29,16 +35,14 @@ jobs:
           "$RUNNER_TEMP/vhl-session-test"
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_auxiliary.py
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_shared_auxiliary.py
+          python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_networks.py
+          python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_lab.py
       - name: Verify recovered STM32 firmware image parser
         run: python3 simulation/virtual-lab/verification/test_p01_images.py
   native:
     needs: host
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        role: [body, power, safety]
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -62,13 +66,31 @@ jobs:
           cd zephyr
           bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
       - name: Build once and observe target boot
-        env:
-          ROLE: ${{ matrix.role }}
         run: |
-          python3 simulation/virtual-lab/target-boot/run.py --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --out "$RUNNER_TEMP/vhl-boot" --role "$ROLE"
+          python3 simulation/virtual-lab/target-boot/run.py --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --out "$RUNNER_TEMP/vhl-boot"
+      - name: Execute concurrent native role sessions with original firmware
+        run: |
+          python3 simulation/virtual-lab/target-boot/session.py --targets "$RUNNER_TEMP/vhl-boot" --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --commit "$(git rev-parse HEAD)" --out "$RUNNER_TEMP/vhl-session"
+      - name: Execute native observations coupled to the vehicle model
+        run: |
+          python3 simulation/virtual-lab/target-boot/vehicle_campaign.py --targets "$RUNNER_TEMP/vhl-boot" --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --commit "$(git rev-parse HEAD)" --out "$RUNNER_TEMP/vhl-vehicle"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: vhl-target-boot-${{ matrix.role }}
-          path: ${{ runner.temp }}/vhl-boot/
+          name: vhl-native-role-and-vehicle-evidence
+          include-hidden-files: true
+          path: |
+            ${{ runner.temp }}/vhl-boot/summary.json
+            ${{ runner.temp }}/vhl-boot/workspace.yml
+            ${{ runner.temp }}/vhl-boot/*/result.json
+            ${{ runner.temp }}/vhl-boot/*/build.log
+            ${{ runner.temp }}/vhl-boot/*/uart.log
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/zephyr.elf
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/zephyr.map
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/zephyr.dts
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/.config
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/zephyr.bin
+            ${{ runner.temp }}/vhl-boot/*/build/zephyr/zephyr.hex
+            ${{ runner.temp }}/vhl-session/
+            ${{ runner.temp }}/vhl-vehicle/
           if-no-files-found: warn
