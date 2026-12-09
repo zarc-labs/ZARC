@@ -20,12 +20,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s simulation/virtual-lab/target-boot -p test_run.py -v
+      - run: python3 -m unittest discover -s simulation/virtual-lab/target-boot -p 'test_*.py' -v
       - name: Exercise portable role service and auxiliary plant
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic simulation/virtual-lab/target-boot/firmware/test_role_service.c simulation/virtual-lab/target-boot/firmware/src/role_service.c -o "$RUNNER_TEMP/vhl-role-test"
           "$RUNNER_TEMP/vhl-role-test"
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_auxiliary.py
+          python3 simulation/virtual-lab/models/vehicle-plant/test_p01_shared_auxiliary.py
       - name: Verify recovered STM32 firmware image parser
         run: python3 simulation/virtual-lab/verification/test_p01_images.py
   native:
