@@ -12,11 +12,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-struct zarc_diag_file { int fd; uint32_t slots; };
+struct zarc_diag_file { int fd; uint32_t slots; bool read_only; };
 static inline bool zarc_diag_file_transfer(struct zarc_diag_file *f,uint32_t index,
     uint8_t *read_data,const uint8_t *write_data)
 {
-    if (!f || f->fd<0 || index>=f->slots || (!read_data&&!write_data)) return false;
+    if (!f || f->fd<0 || index>=f->slots || (!read_data&&!write_data) || (write_data&&f->read_only)) return false;
     size_t done=0;
     while (done<ZARC_DIAG_SLOT_SIZE) {
         off_t offset=(off_t)index*ZARC_DIAG_SLOT_SIZE+(off_t)done;
@@ -39,30 +39,41 @@ static inline bool zarc_diag_file_write(void *ctx,uint32_t index,const uint8_t *
 static inline bool zarc_diag_file_sync(void *ctx)
 {
     struct zarc_diag_file *f=ctx;
+    if (!f || f->fd<0 || f->read_only) return false;
     int status;
     do { status=fdatasync(f->fd); } while (status<0&&errno==EINTR);
     return status==0;
 }
 /* Do not create, truncate, follow symlinks, or silently repair existing media. */
-static inline bool zarc_diag_file_open(struct zarc_diag_file *f,const char *path,
-    struct zarc_diag_backend *backend)
+static inline bool zarc_diag_file_open_mode(struct zarc_diag_file *f,const char *path,
+    struct zarc_diag_backend *backend,bool read_only)
 {
-    if (!f || !path || !backend) return false;
-    int fd=open(path,O_RDWR|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
+    if (!f || f->fd>=0 || !path || !backend) return false;
+    int fd=open(path,(read_only?O_RDONLY:O_RDWR)|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
     if (fd<0) return false;
     struct stat s;
-    if (flock(fd,LOCK_EX|LOCK_NB)||fstat(fd,&s)||!S_ISREG(s.st_mode)||
+    if (flock(fd,(read_only?LOCK_SH:LOCK_EX)|LOCK_NB)||fstat(fd,&s)||!S_ISREG(s.st_mode)||
         s.st_size<=0||s.st_size%(off_t)ZARC_DIAG_SLOT_SIZE||
         s.st_size>(off_t)ZARC_DIAG_SLOT_SIZE*ZARC_DIAG_MAX_SLOTS) {
         close(fd); return false;
     }
-    f->fd=fd; f->slots=(uint32_t)(s.st_size/ZARC_DIAG_SLOT_SIZE);
+    f->read_only=read_only; f->fd=fd; f->slots=(uint32_t)(s.st_size/ZARC_DIAG_SLOT_SIZE);
     *backend=(struct zarc_diag_backend){f,zarc_diag_file_read,zarc_diag_file_write,
         zarc_diag_file_sync,f->slots};
     return true;
 }
+static inline bool zarc_diag_file_open(struct zarc_diag_file *f,const char *path,
+    struct zarc_diag_backend *backend)
+{
+    return zarc_diag_file_open_mode(f,path,backend,false);
+}
+static inline bool zarc_diag_file_open_readonly(struct zarc_diag_file *f,const char *path,
+    struct zarc_diag_backend *backend)
+{
+    return zarc_diag_file_open_mode(f,path,backend,true);
+}
 static inline void zarc_diag_file_close(struct zarc_diag_file *f)
 {
-    if (f && f->fd>=0) { close(f->fd); f->fd=-1; f->slots=0; }
+    if (f && f->fd>=0) { close(f->fd); f->fd=-1; f->slots=0; f->read_only=false; }
 }
 #endif
