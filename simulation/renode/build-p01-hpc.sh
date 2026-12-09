@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 src="$(realpath "${1:?pinned Buildroot checkout}")"
 out="$root/build/p01-hpc"
-test "$(git -C "$src" rev-parse HEAD)" = 3815d578c5759fa824322ea3d95ad51b55ab888e
+test "$(git -C "$src" rev-parse HEAD)" = ffbffaea9f3fa08a5bdbad772441ee8e0e506401
 test -z "$(git -C "$src" status --porcelain --untracked-files=no)"
 mkdir -p "$out/overlay" "$root/build/p01-hpc-evidence"
 core="$root/src/runtime/core"
