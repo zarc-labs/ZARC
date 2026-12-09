@@ -1,7 +1,7 @@
 # P01 Virtual Vehicle Prototype - Implementation Status
 
-**Date:** 2026-12-09  
-**Status:** Host-side implementation present; native acceptance NOT RUN  
+**Date:** 2026-12-09
+**Status:** Host-side implementation present; native acceptance NOT RUN
 **Overall Completion:** Not stated as a percentage. `tools/vhl_completion_dashboard.py` reports **0/12** VHL acceptance criteria met, and `simulation/virtual-lab/verification/p01_gate.py` returns `PASS_SCOPED`/`BLOCKED` only when retained CI evidence is present.
 
 ## Executive Summary
@@ -275,6 +275,6 @@ The P01 prototype is accepted only when each item below is independently admitte
 
 ---
 
-**Document Owner:** ZARC Engineering Team  
-**Last Updated:** 2026-12-09  
+**Document Owner:** ZARC Engineering Team
+**Last Updated:** 2026-12-09
 **Next Review:** After p01-hpc job completion
