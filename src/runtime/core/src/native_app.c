@@ -381,22 +381,50 @@ enum zarc_result zarc_native_diagnostic_bind(
     return ZARC_OK;
 }
 struct diagnostic_storage_call {
-    const struct zarc_native_diagnostic_storage *provider;
+    struct zarc_native_app *runtime;
+    struct zarc_native_diagnostic_gate *gate;
+    size_t index;
     uint32_t service;
     uint16_t code;
 };
+static void diagnostic_io_begin(const struct diagnostic_storage_call *call,
+    struct zarc_native_diagnostic_io_sample *sample,uint32_t budget)
+{
+    *sample=(struct zarc_native_diagnostic_io_sample){.budget_ms=budget,.attempted=true};
+    if (budget) sample->begin_ms=call->runtime->clock_ms(call->runtime->platform);
+}
+static bool diagnostic_io_end(const struct diagnostic_storage_call *call,
+    struct zarc_native_diagnostic_io_sample *sample,bool success)
+{
+    sample->callback_succeeded=success;
+    if (!sample->budget_ms) return success;
+    sample->end_ms=call->runtime->clock_ms(call->runtime->platform);
+    sample->timing_valid=sample->end_ms>=sample->begin_ms;
+    sample->deadline_met=sample->timing_valid &&
+        sample->end_ms-sample->begin_ms<=sample->budget_ms;
+    return success && sample->deadline_met;
+}
 static bool diagnostic_read(void *ctx,struct zarc_diag_history *history)
 {
     const struct diagnostic_storage_call *call=ctx;
-    return call->provider->read(call->provider->context,call->service,call->code,history);
+    struct zarc_native_diagnostic_gate *g=call->gate;
+    struct zarc_native_diagnostic_io_sample *sample=&g->last_read[call->index];
+    diagnostic_io_begin(call,sample,g->budget.read_ms);
+    const bool success=g->storage.read(g->storage.context,call->service,call->code,history);
+    return diagnostic_io_end(call,sample,success);
 }
 static bool diagnostic_write(void *ctx,const struct zarc_diag_history *history)
 {
     const struct diagnostic_storage_call *call=ctx;
-    return call->provider->write(call->provider->context,call->service,call->code,history);
+    struct zarc_native_diagnostic_gate *g=call->gate;
+    struct zarc_native_diagnostic_io_sample *sample=&g->last_write[call->index];
+    diagnostic_io_begin(call,sample,g->budget.write_ms);
+    const bool success=g->storage.write(g->storage.context,call->service,call->code,history);
+    return diagnostic_io_end(call,sample,success);
 }
-enum zarc_result zarc_native_diagnostic_attach_storage(
-    struct zarc_native_app *r,uint32_t service,const struct zarc_native_diagnostic_storage *provider)
+static enum zarc_result diagnostic_attach_storage(
+    struct zarc_native_app *r,uint32_t service,const struct zarc_native_diagnostic_storage *provider,
+    struct zarc_native_diagnostic_storage_budget budget)
 {
     if (!r || !provider || !provider->read || !provider->write) return ZARC_INVALID;
     int i=zarc_native_app_find(r,service);
@@ -405,11 +433,11 @@ enum zarc_result zarc_native_diagnostic_attach_storage(
     if (!g || !g->bound || !g->count || g->count>ZARC_NATIVE_DIAG_EVENTS) return ZARC_DENIED;
     if (r->busy || r->running || r->started || r->faulted || r->epoch!=1 ||
         g->storage_bound || g->epoch) return ZARC_CONFLICT;
-    g->storage=*provider; g->storage_bound=true;
+    g->storage=*provider; g->budget=budget; g->storage_bound=true;
     r->busy=true; r->active=0;
     enum zarc_result result=ZARC_OK;
     for (size_t j=0;j<g->count;++j) {
-        struct diagnostic_storage_call call={&g->storage,service,g->policies[j].code};
+        struct diagnostic_storage_call call={r,g,j,service,g->policies[j].code};
         enum zarc_result status=zarc_diag_restore_history(&g->events[j],&g->policies[j],
             diagnostic_read,&call,&g->frame_epoch[j]);
         g->restore_status[j]=status;
@@ -421,6 +449,38 @@ enum zarc_result zarc_native_diagnostic_attach_storage(
     }
     r->busy=false;
     return result;
+}
+enum zarc_result zarc_native_diagnostic_attach_storage(
+    struct zarc_native_app *r,uint32_t service,const struct zarc_native_diagnostic_storage *provider)
+{
+    const struct zarc_native_diagnostic_storage_budget budget={0,0};
+    return diagnostic_attach_storage(r,service,provider,budget);
+}
+enum zarc_result zarc_native_diagnostic_attach_storage_timed(
+    struct zarc_native_app *r,uint32_t service,const struct zarc_native_diagnostic_storage *provider,
+    struct zarc_native_diagnostic_storage_budget budget)
+{
+    if (!budget.read_ms || !budget.write_ms) return ZARC_INVALID;
+    return diagnostic_attach_storage(r,service,provider,budget);
+}
+enum zarc_result zarc_native_diagnostic_io_status(
+    const struct zarc_native_app *r,uint32_t service,uint16_t code,
+    struct zarc_native_diagnostic_storage_budget *budget,
+    struct zarc_native_diagnostic_io_sample *read,
+    struct zarc_native_diagnostic_io_sample *write)
+{
+    if (!r || !budget || !read || !write) return ZARC_INVALID;
+    if (r->busy) return ZARC_CONFLICT;
+    const int i=zarc_native_app_find(r,service);
+    if (i<0) return ZARC_INVALID;
+    const struct zarc_native_diagnostic_gate *g=r->diagnostic[i];
+    if (!g || !g->bound || !g->storage_bound || !g->count ||
+        g->count>ZARC_NATIVE_DIAG_EVENTS) return ZARC_UNAVAILABLE;
+    for (size_t j=0;j<g->count;++j) if (g->policies[j].code==code) {
+        *budget=g->budget; *read=g->last_read[j]; *write=g->last_write[j];
+        return ZARC_OK;
+    }
+    return ZARC_INVALID;
 }
 enum zarc_result zarc_native_diagnostic_storage_status(
     const struct zarc_native_app *r,uint32_t service,uint16_t code,
@@ -489,17 +549,14 @@ enum zarc_result zarc_native_diagnostic_sample(
     const bool old_stored=e->stored, old_saturated=e->saturated;
     const uint32_t old_frame_epoch=g->frame_epoch[j], old_frame_ms=e->frame_ms;
     const int32_t old_frame=e->frame;
-    const bool new_episode=!e->episode_stored || (e->seen && now-e->last_ms>=g->policies[j].stale_ms);
-    enum zarc_result result=zarc_diag_sample(e,&g->policies[j],now,quality,enabled,
-                                             storage,measurement,sink,ctx);
+    enum zarc_result result=zarc_diag_sample_at_epoch(e,&g->policies[j],r->epoch,
+        &g->frame_epoch[j],now,quality,enabled,storage,measurement,sink,ctx);
     if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
-        if (!e->stored) g->frame_epoch[j]=0;
-        else if (new_episode && e->episode_stored) g->frame_epoch[j]=r->epoch;
         if (g->storage_bound && g->history_admitted[j] &&
             (old_occurrences!=e->occurrences || old_stored!=e->stored ||
             old_saturated!=e->saturated || old_frame_epoch!=g->frame_epoch[j] ||
             old_frame_ms!=e->frame_ms || old_frame!=e->frame)) {
-            struct diagnostic_storage_call call={&g->storage,service,code};
+            struct diagnostic_storage_call call={r,g,j,service,code};
             if (zarc_diag_save_history(e,g->frame_epoch[j],diagnostic_write,&call)!=ZARC_OK) {
                 g->history_admitted[j]=false;
                 e->evidence_failed=true;
