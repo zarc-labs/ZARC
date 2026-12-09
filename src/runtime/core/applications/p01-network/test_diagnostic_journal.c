@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/diagnostic_journal.h"
 #include "zarc/diagnostic_history_codec.h"
-#include <assert.h>
+#include "../../tests/test_check.h"
 
 struct storage { uint8_t slots[3][ZARC_DIAG_SLOT_SIZE]; bool tear, fail_sync; };
 static bool read_slot(void *ctx,uint32_t index,uint8_t *out)
@@ -30,57 +30,57 @@ int main(void)
     struct zarc_diag_journal j={0};
     struct zarc_record record={.epoch=5,.tick=123,.service=2,.code=100,.value=7,
         .kind=ZARC_RECORD_FAULT,.sequence=UINT64_C(0x100000001)}, out={0};
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
-    assert(zarc_diag_read(&j,0,&out)==ZARC_DIAG_EMPTY);
-    assert(zarc_diag_append(&j,&record)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_EMPTY);
+    ZARC_TEST_CHECK(zarc_diag_append(&j,&record)==ZARC_DIAG_OK);
     /* Reopen using a fresh runtime object against the same storage. */
     struct zarc_diag_journal recovered={0};
-    assert(zarc_diag_open(&recovered,&b)==ZARC_DIAG_OK && recovered.next==1);
-    assert(zarc_diag_read(&recovered,0,&out)==ZARC_DIAG_OK);
-    assert(out.sequence==record.sequence && out.epoch==5 && out.tick==123 &&
+    ZARC_TEST_CHECK(zarc_diag_open(&recovered,&b)==ZARC_DIAG_OK && recovered.next==1);
+    ZARC_TEST_CHECK(zarc_diag_read(&recovered,0,&out)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(out.sequence==record.sequence && out.epoch==5 && out.tick==123 &&
         out.service==2 && out.code==100 && out.value==7 && out.kind==ZARC_RECORD_FAULT);
     record.kind=ZARC_RECORD_LOG; record.sequence++;
-    assert(zarc_diag_append(&recovered,&record)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_append(&recovered,&record)==ZARC_DIAG_OK);
     record.sequence++;
-    assert(zarc_diag_append(&recovered,&record)==ZARC_DIAG_OK);
-    assert(zarc_diag_append(&recovered,&record)==ZARC_DIAG_FULL);
+    ZARC_TEST_CHECK(zarc_diag_append(&recovered,&record)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_append(&recovered,&record)==ZARC_DIAG_FULL);
     s.slots[0][16]^=1;
-    assert(zarc_diag_open(&recovered,&b)==ZARC_DIAG_CORRUPT && !recovered.ready);
+    ZARC_TEST_CHECK(zarc_diag_open(&recovered,&b)==ZARC_DIAG_CORRUPT && !recovered.ready);
 
     erase_fixture(&s);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
     s.tear=true;
-    assert(zarc_diag_append(&j,&record)==ZARC_DIAG_IO && !j.ready);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_CORRUPT);
+    ZARC_TEST_CHECK(zarc_diag_append(&j,&record)==ZARC_DIAG_IO && !j.ready);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_CORRUPT);
     erase_fixture(&s);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
     s.fail_sync=true;
-    assert(zarc_diag_append(&j,&record)==ZARC_DIAG_IO && !j.ready);
+    ZARC_TEST_CHECK(zarc_diag_append(&j,&record)==ZARC_DIAG_IO && !j.ready);
     /* Unacknowledged writes may survive: reopen scans actual bytes. */
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==1);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==1);
     record.kind=ZARC_RECORD_TELEMETRY;
-    assert(zarc_diag_append(&j,&record)==ZARC_DIAG_INVALID);
+    ZARC_TEST_CHECK(zarc_diag_append(&j,&record)==ZARC_DIAG_INVALID);
     memcpy(s.slots[2],s.slots[0],ZARC_DIAG_SLOT_SIZE);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_CORRUPT);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_CORRUPT);
 
     erase_fixture(&s);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
     uint32_t epoch=0;
     uint64_t sequence=0;
-    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
-    assert(epoch==1 && sequence==1);
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
-    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
-    assert(epoch==2 && sequence==2);
-    assert(zarc_diag_read(&j,1,&out)==ZARC_DIAG_OK);
-    assert(out.service==ZARC_DIAG_BOOT_SERVICE && out.code==ZARC_DIAG_BOOT_CODE);
+    ZARC_TEST_CHECK(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(epoch==1 && sequence==1);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(epoch==2 && sequence==2);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,1,&out)==ZARC_DIAG_OK);
+    ZARC_TEST_CHECK(out.service==ZARC_DIAG_BOOT_SERVICE && out.code==ZARC_DIAG_BOOT_CODE);
     s.fail_sync=true;
-    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_IO);
-    assert(epoch==2 && sequence==2 && !j.ready);
+    ZARC_TEST_CHECK(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_IO);
+    ZARC_TEST_CHECK(epoch==2 && sequence==2 && !j.ready);
     s.fail_sync=false;
-    assert(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==3);
-    assert(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_FULL);
-    assert(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
-    assert(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==3);
+    ZARC_TEST_CHECK(zarc_diag_begin_epoch(&j,&epoch,&sequence)==ZARC_DIAG_FULL);
+    ZARC_TEST_CHECK(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
     return 0;
 }
