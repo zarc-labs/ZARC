@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Isolated virtual console fixture only: never drives actual actuators. */
 #include <zephyr/device.h>
+#include <zephyr/devicetree.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
