@@ -115,7 +115,7 @@ static void test_check(void)
 {
     struct zarc_advisory_engine engine;
     struct zarc_advisory_descriptor decl;
-    struct zarc_advisory_sample taken;
+    struct zarc_advisory_sample taken = {0};
     enum zarc_advisory_quality quality = ZARC_ADVISORY_GOOD;
     configure(&engine);
     descriptor(&decl, 10u, true);
@@ -164,7 +164,7 @@ static void test_check(void)
 static void test_output(void)
 {
     struct zarc_advisory_engine engine;
-    struct zarc_advisory_output advice;
+    struct zarc_advisory_output advice = {0};
     struct zarc_advisory_result result;
     configure(&engine);
 
@@ -221,7 +221,7 @@ static void test_output(void)
 static void test_validity_and_independence(void)
 {
     struct zarc_advisory_engine engine;
-    struct zarc_advisory_output advice;
+    struct zarc_advisory_output advice = {0};
     struct zarc_advisory_result result;
     configure(&engine);
 
