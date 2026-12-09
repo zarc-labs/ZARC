@@ -5,7 +5,7 @@ Candidate SUP.8 (#365) review aid. The architecture baseline's recorded commit i
 From a repository with the relevant Git history:
 
 ```sh
-python tools/configuration_snapshot.py --revision ACTUAL_40_HEX_COMMIT --output configuration-snapshot.json
+python -m engineering.tooling.evidence.configuration_snapshot --revision ACTUAL_40_HEX_COMMIT --output configuration-snapshot.json
 ```
 
 Exit 1 is a review hold, not a finding of illegitimate change. Exit 0 means the bounded content comparison matches, excluding the baseline metadata file itself; neither result verifies signatures, branch protection, authenticity, full architecture correctness or independent approval. The tool does not inspect working-tree changes and never edits the baseline or refs. Keep report and exact commit as review inputs; the coordinator must disposition differences, retain authorized immutable references, and obtain real approval before baseline publication. Use a new output path for each report. Scoped tests: `python -m unittest discover -s tests -p test_configuration_snapshot.py`.

@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from tools.generate_validation_plan import REQ, ROOT, TRACE, build, clean_checkout_commit, read
+from engineering.tooling.requirements.generate_validation_plan import REQ, ROOT, TRACE, build, clean_checkout_commit, read
 
 
 class ValidationPlanTests(unittest.TestCase):

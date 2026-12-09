@@ -4,7 +4,7 @@ import hashlib
 import io
 import unittest
 
-from tools.requirement_volatility import (
+from engineering.tooling.requirements.requirement_volatility import (
     CLAUSE_FIELDS, REQUIREMENT_FIELDS, compare, snapshot,
 )
 

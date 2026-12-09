@@ -49,8 +49,8 @@ The formal maturity column below is distinct from the maintainer decision, which
 
 ```sh
 python docs/verify_requirements_5.py
-python tools/gen_architecture_traceability.py --check
-python tools/verify_architecture.py
+python -m engineering.tooling.architecture.gen_architecture_traceability --check
+python -m engineering.tooling.architecture.verify_architecture
 ```
 
 `gen_architecture_traceability.py` regenerates [traceability/requirements-traceability.csv](traceability/requirements-traceability.csv) from the active requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and requirement-artifact hashes. Neither script changes requirement content.

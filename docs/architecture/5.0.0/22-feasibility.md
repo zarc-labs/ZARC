@@ -11,7 +11,7 @@ This chapter assesses whether the architecture can be realised, and records the 
 | ID | Experiment | Command / method | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | FE-001 | Previous requirements release integrity and approval verification | `python docs/verify_requirements_5.py --require-approved` | PASS; 380 requirements, 46 clauses, 267 historical dispositions; DOCX and hashes match; approval APPROVED; acceptance NOT RUN. Runtime 0.676 s. | Command output recorded in PR; verifier exit 0 |
-| FE-002 | Deterministic requirement allocation over the full corpus | `python tools/gen_architecture_traceability.py --check` | PASS; 380/380 requirements and 46/46 clauses allocated, zero unallocated; runtime 0.24 s. | traceability-report.md; exit 0 |
+| FE-002 | Deterministic requirement allocation over the full corpus | `python -m engineering.tooling.architecture.gen_architecture_traceability --check` | PASS; 380/380 requirements and 46/46 clauses allocated, zero unallocated; runtime 0.24 s. | traceability-report.md; exit 0 |
 | FE-003 | Diagram toolchain availability | `npm install --prefix build/mermaid @mermaid-js/mermaid-cli` | Exit 0; CLI present, browser download path noted as an environment dependency | build/mermaid (untracked tooling) |
 
 FE-001 and FE-002 demonstrate that the evidence and traceability approach scales to the full requirement corpus on ordinary hardware. They do not demonstrate product runtime behaviour.

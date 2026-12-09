@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09
 **Status:** Host-side implementation present; native acceptance NOT RUN
-**Overall Completion:** Not stated as a percentage. `tools/vhl_completion_dashboard.py` reports **0/12** VHL acceptance criteria met, and `simulation/virtual-lab/verification/p01_gate.py` returns `PASS_SCOPED`/`BLOCKED` only when retained CI evidence is present.
+**Overall Completion:** Not stated as a percentage. `src/engineering/tooling/simulation/vhl_completion_dashboard.py` reports **0/12** VHL acceptance criteria met, and `simulation/virtual-lab/verification/p01_gate.py` returns `PASS_SCOPED`/`BLOCKED` only when retained CI evidence is present.
 
 ## Executive Summary
 
@@ -21,7 +21,7 @@ layer. The full replacement position, the gap list and the remediation order are
 
 ## 1. P01 Demonstration Scenarios (18/18 defined, 1 fully observed)
 
-Scenario definitions exist and cite controlled obligations. `tools/trace_vhl_verification.py`
+Scenario definitions exist and cite controlled obligations. `src/engineering/tooling/simulation/trace_vhl_verification.py`
 validates that every cited identifier is in the controlled register, rejects any scenario that
 declares itself `PASS`, and reports `verification_disposition: NOT RUN` for all 426 obligations.
 Each step may carry an `observation` binding to a retained native artifact;
@@ -92,7 +92,7 @@ firmware (`Assert LED State`, `Assert LED Is Blinking` in `simulation/renode/p01
 | Component | File | Status | Behaviour |
 |-----------|------|--------|-----------|
 | P01 observation recorder | `scenarios/p01_scenario_runner.py` | Rewritten 2026-12-09 | Matches declared bindings against retained artifacts; `NOT RUN` when unbound or absent; never infers acceptance |
-| Context trace gate | `tools/trace_vhl_verification.py` | Active | Validates controlled identifiers, refuses self-declared `PASS` and boolean `pass_criteria` claims |
+| Context trace gate | `src/engineering/tooling/simulation/trace_vhl_verification.py` | Active | Validates controlled identifiers, refuses self-declared `PASS` and boolean `pass_criteria` claims |
 | Evidence gate | `verification/p01_gate.py` | Active | Authoritative selected-scope verdict from CI artifacts |
 | Observation regression suite | `tests/test_vhl_observation.py` | Active | 13 cases over the recorder verdict paths |
 | Orchestrator regression suite | `tests/test_vhl_orchestrator.py` | Active | Staging, boot and report claims of the host workflow |
@@ -130,7 +130,7 @@ paths or their verdict tokens return. See
 ## 6. VHL 12-Point Acceptance Checklist
 
 Accepted means an admitted virtual model plus retained native evidence for the whole selected
-scope. `tools/vhl_completion_dashboard.py` reads the inventory and reports **0/12**; the table
+scope. `src/engineering/tooling/simulation/vhl_completion_dashboard.py` reads the inventory and reports **0/12**; the table
 below records the strongest true statement per criterion.
 
 | # | Criterion | Accepted | Strongest current position |
@@ -254,7 +254,7 @@ The P01 prototype is accepted only when each item below is independently admitte
 
 - [ ] `p01_gate.py` returns `PASS_SCOPED` for the exact `main` commit with retained artifacts
 - [ ] Every P01 scenario yields an observed verdict from bound evidence, or is removed from scope
-- [ ] `tools/vhl_completion_dashboard.py` reports 12/12 from admitted inventory
+- [ ] `src/engineering/tooling/simulation/vhl_completion_dashboard.py` reports 12/12 from admitted inventory
 - [ ] All `main` CI jobs pass and upload the evidence the gate consumes
 - [ ] Independent reviewer disposition exists for each closed obligation
 - [ ] Physical correlation and independent acceptance are recorded separately, never as lab output

@@ -4,7 +4,7 @@ Development merge does not approve the architecture. Issue #318 is the authority
 checklist. Run the existing requirements and architecture verifiers and then:
 
 ```sh
-python tools/generate_independent_review_pack.py --out build/independent-review
+python -m engineering.pipeline.generate_independent_review_pack --out build/independent-review
 ```
 
 The generated JSON and CSV contain every one of the 380 requirements and 46
@@ -24,4 +24,4 @@ for the independently authorized recipient H1 exercise.
 
 ## Stakeholder linkage and qualification planning
 
-Run `python tools/generate_validation_plan.py --out build/validation-plan`. The generated need-validation.csv reports structural linkage for every stakeholder need; qualification-plan.csv retains the separate acceptance criteria and scope of every requirement and clause. These are worklists, not stakeholder confirmation or test results. See the [candidate qualification and validation plan](../qualification-plan.md).
+Run `python -m engineering.tooling.requirements.generate_validation_plan --out build/validation-plan`. The generated need-validation.csv reports structural linkage for every stakeholder need; qualification-plan.csv retains the separate acceptance criteria and scope of every requirement and clause. These are worklists, not stakeholder confirmation or test results. See the [candidate qualification and validation plan](../qualification-plan.md).

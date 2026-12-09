@@ -17,7 +17,6 @@ path = [
   "interfaces/schemas/**",
   "website/**",
   "tests/**",
-  "tools/**",
   "simulation/**",
 ]
 precedence = "aggregate"

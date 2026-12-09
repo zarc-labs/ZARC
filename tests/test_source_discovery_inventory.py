@@ -3,7 +3,7 @@
 from copy import deepcopy
 import unittest
 
-from tools.source_discovery_inventory import inventory
+from engineering.tooling.pipeline.source_discovery_inventory import inventory
 
 
 class SourceDiscoveryInventoryTests(unittest.TestCase):

@@ -13,24 +13,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ToolingLayoutTests(unittest.TestCase):
     def test_inventory(self):
-        names = {path.stem for path in (ROOT / "tools").glob("*.py")}
+        names = {path.stem for path in (ROOT / "src/engineering/tooling").glob("*/*.py")
+                 if path.name != "__init__.py"}
+        names.update(path.stem for path in (ROOT / "src/engineering/pipeline").glob("*.py")
+                     if path.name != "__init__.py")
         self.assertEqual(names, set(TOOLS))
         self.assertEqual(len({tool.module for tool in TOOLS.values()}), len(TOOLS))
+        self.assertFalse((ROOT / "tools").exists(), "Standalone tools directory must not return")
         for tool in TOOLS.values():
             path = ROOT / "src" / (tool.module.replace(".", "/") + ".py")
             self.assertTrue(path.is_file(), path)
+            self.assertNotIn("Compatibility entry point", path.read_text(encoding="utf-8"))
         for (domain, _), name in ALIASES.items():
             self.assertEqual(TOOLS[name].domain, domain)
             self.assertTrue(TOOLS[name].executable)
 
-    def test_legacy_imports_share_canonical_module(self):
+    def test_current_ci_modules_import(self):
         for name in ("dependency_review", "collect_vhl_evidence", "verify_binary_identity",
                      "generate_build_manifest", "trace_vhl_verification",
-                     "validate_vhl_inventory", "vhl_orchestrator",
-                     "generate_implementation_register", "workflow_test_refs"):
+                     "validate_vhl_inventory", "vhl_orchestrator"):
             with self.subTest(name=name):
-                self.assertIs(importlib.import_module("tools." + name),
-                              importlib.import_module(TOOLS[name].module))
+                self.assertEqual(importlib.import_module(TOOLS[name].module).__name__,
+                                 TOOLS[name].module)
 
     def test_command_routes_and_exit_code(self):
         with patch.object(cli, "_execute", return_value=7) as execute:

@@ -4,7 +4,7 @@ import datetime as dt
 import hashlib
 import unittest
 
-from tools.stakeholder_evidence_register import validate_register, compare_revisions, KINDS
+from engineering.tooling.requirements.stakeholder_evidence_register import validate_register, compare_revisions, KINDS
 
 NEEDS = b"ID,Need\nN01,Fixture need\nN02,Unselected fixture need\n"
 TODAY = dt.date(2026, 12, 7)

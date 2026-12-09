@@ -9,7 +9,7 @@ technical disposition, finding and review method. Technical review records descr
 Run from a clean checkout after the existing unit execution command:
 
 ```sh
-python -m tools.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
+python -m engineering.tooling.pipeline.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
 ```
 
 The report contains 426 rows, explicit review status, exact-revision unit

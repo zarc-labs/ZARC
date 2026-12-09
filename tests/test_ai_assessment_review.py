@@ -2,8 +2,8 @@
 from copy import deepcopy
 import unittest
 
-from tools.ai_assessment_review import review_assessment
-from tools.test_category_gate import digest
+from engineering.tooling.verification.ai_assessment_review import review_assessment
+from engineering.tooling.verification.test_category_gate import digest
 
 
 class AIAssessmentReviewTests(unittest.TestCase):

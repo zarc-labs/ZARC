@@ -21,13 +21,7 @@ regression tests remain in their existing trees.
 | simulation | `src/engineering/tooling/simulation/` |
 | Existing pipeline | `src/engineering/pipeline/` |
 
-The explicit catalog in `src/engineering/tooling/catalog.py` maps every
-legacy Python tool to its canonical module and distinguishes executable
-commands from libraries. There is one implementation per tool. The old
-`tools/*.py` paths are compatibility entry points, not duplicate business
-logic. Preserve them until all documented callers, test imports and
-revision-bound trace references are migrated. Historical review identities
-are never re-pinned merely because a file was moved.
+The explicit catalog in `src/engineering/tooling/catalog.py` maps each supported operation to one canonical module and distinguishes executable commands from libraries. There are no compatibility entry points or standalone Python scripts in the former tools directory. CI setup scripts and dependency manifests live under `.github/scripts/` and `.github/dependencies/`. Historical review identities are never re-pinned merely because a file was moved.
 
 ## Developer interface
 
@@ -57,7 +51,7 @@ change. Existing product APIs, tests, simulation models, controlled
 requirements, signatures, manifests and prior evidence are not rewritten.
 The smoke workflow runs the compatibility and inventory tests on Python
 changes. Full regression, native and Renode verification, and source-path
-and evidence review remain mandatory before legacy entry points are removed.
+and evidence review remain mandatory before merging.
 
 No moved implementation or successful development test constitutes
 independent qualification, physical validation or product acceptance.

@@ -11,7 +11,7 @@ class Tool:
     executable: bool
 
 
-# Each legacy tools/*.py path has exactly one canonical implementation.
+# Every registered operation has exactly one canonical implementation.
 TOOLS = {
     "assess_stakeholder_needs": Tool("requirements", "engineering.tooling.requirements.assess_stakeholder_needs", True),
     "check_need_review": Tool("requirements", "engineering.tooling.requirements.check_need_review", True),

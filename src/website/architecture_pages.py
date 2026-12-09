@@ -331,11 +331,11 @@ def transparency(site: Site) -> str:
         kind = "notrun" if "Not met" in status else "approved" if status.startswith("Met") else "draft"
         freeze_rows.append([e(row["id"]), e(row["criterion"]), badge(status, kind)])
     ci_commands = """python docs/verify_requirements_5.py
-python tools/gen_architecture_traceability.py --check
-python tools/verify_architecture.py
-python tools/check_terminology.py --enforce
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site"""
+python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
+python src/engineering/tooling/architecture/verify_architecture.py
+python src/engineering/tooling/publication/check_terminology.py --enforce
+python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
+python src/engineering/tooling/publication/verify_site.py build/requirements-site"""
     body = hero(
         eyebrow="Engineering transparency",
         title="A record of what exists, what is draft and what has not run.",

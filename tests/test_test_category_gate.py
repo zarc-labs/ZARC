@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.test_category_gate import check_categories, digest
+from engineering.tooling.verification.test_category_gate import check_categories, digest
 
 
 class TestCategoryGateTests(unittest.TestCase):

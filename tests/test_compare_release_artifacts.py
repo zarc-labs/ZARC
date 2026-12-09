@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.compare_release_artifacts import compare
+from engineering.tooling.verification.compare_release_artifacts import compare
 
 
 class ReleaseComparisonTests(unittest.TestCase):

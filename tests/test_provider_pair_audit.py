@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from tools.audit_provider_pair import audit_build, compare_pair, dependencies
+from engineering.tooling.dependencies.audit_provider_pair import audit_build, compare_pair, dependencies
 
 
 class ProviderPairTest(unittest.TestCase):

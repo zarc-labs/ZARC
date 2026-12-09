@@ -25,9 +25,9 @@ def write_csv(path, fields, records):
 
 class ClauseReviewVerifierTests(unittest.TestCase):
     def fixture(self, root, missing_trace=False):
-        script = root / "tools/verify_clause_review.py"
+        script = root / "src/engineering/tooling/architecture/verify_clause_review.py"
         script.parent.mkdir()
-        shutil.copyfile(ROOT / "tools/verify_clause_review.py", script)
+        shutil.copyfile(ROOT / "src/engineering/tooling/architecture/verify_clause_review.py", script)
         architecture = root / "docs/architecture/5.0.0"
         ids = [f"CLAUSE-{i:03d}" for i in range(46)]
         write_csv(root / "docs/requirements/5.0.0/clauses.csv",

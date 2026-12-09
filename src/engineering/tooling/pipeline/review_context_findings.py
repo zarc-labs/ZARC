@@ -69,8 +69,8 @@ def reconcile(scan, decisions):
 
 
 def main():
-    from tools.check_terminology import ROOT, scan
-    from tools.verify_review_inventory import checkout_identity_errors
+    from engineering.tooling.publication.check_terminology import ROOT, scan
+    from engineering.tooling.publication.verify_review_inventory import checkout_identity_errors
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("decisions", type=Path)

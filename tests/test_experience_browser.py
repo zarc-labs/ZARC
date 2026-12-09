@@ -3,7 +3,7 @@ import shutil
 import subprocess
 import unittest
 
-from tools.verify_experience_browser import HARNESS, SCRIPT
+from engineering.tooling.publication.verify_experience_browser import HARNESS, SCRIPT
 
 
 NODE_FIXTURE = r"""

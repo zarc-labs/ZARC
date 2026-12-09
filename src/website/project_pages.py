@@ -238,10 +238,10 @@ def participate(site: Site) -> str:
     body += section(
         "Run the checks",
         """<pre><code>python docs/verify_requirements_5.py
-python tools/gen_architecture_traceability.py --check
-python tools/verify_architecture.py
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site</code></pre>
+python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
+python src/engineering/tooling/architecture/verify_architecture.py
+python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
+python src/engineering/tooling/publication/verify_site.py build/requirements-site</code></pre>
 <p class="tiny muted">Use a full checkout with the published tags, Python 3.10+ and OpenSSH.</p>""",
         anchor="checks",
         kicker="Before a pull request",
@@ -317,7 +317,7 @@ def documentation(site: Site) -> str:
   <div class="card"><h3>First delivery plan</h3><p>H0 local input check, H1 independent handoff and later profiles.</p><p><a href="{REPO}/blob/{site.checkout}/docs/overview/development-plan.md">Open</a></p></div>
   <div class="card"><h3>Contributing</h3><p>Change control, evidence discipline and workspace checks.</p><p><a href="{REPO}/blob/{site.checkout}/CONTRIBUTING.md">Open</a></p></div>
   <div class="card"><h3>Security</h3><p>Private vulnerability reporting and data-handling rules.</p><p><a href="{REPO}/blob/{site.checkout}/SECURITY.md">Open</a></p></div>
-  <div class="card"><h3>Obligation traceability</h3><p>Controlled allocations, candidate test links and outstanding verification gaps.</p><p><a href="{REPO}/blob/{site.checkout}/tools/deep_obligation_trace.py">Trace generator</a> · <a href="{REPO}/issues/378">Traceability tracker</a></p></div>
+  <div class="card"><h3>Obligation traceability</h3><p>Controlled allocations, candidate test links and outstanding verification gaps.</p><p><a href="{REPO}/blob/{site.checkout}/src/engineering/tooling/pipeline/deep_obligation_trace.py">Trace generator</a> · <a href="{REPO}/issues/378">Traceability tracker</a></p></div>
   <div class="card"><h3>Approval and finalization</h3><p>Separate development authorization, formal review and freeze criteria.</p><p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/28-architecture-finalization.md">Finalization register</a> · <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/review-record.md">Review record</a></p></div>
   <div class="card"><h3>Website operations</h3><p>Generator, checks, deployment and authoring rules.</p><p><a href="{REPO}/blob/{site.checkout}/docs/guides/website-guide.md">Open</a></p></div>
 </div>""",
@@ -335,7 +335,7 @@ def documentation(site: Site) -> str:
   <li>No external fonts, analytics, trackers or third-party scripts are used.</li>
   <li>Content security policy, canonical URLs, sitemap and robots file are generated with the pages.</li>
 </ul>
-<p><a href="design.html">Design system</a> · <a href="qa.html">Site QA</a> · <a href="{REPO}/blob/{site.checkout}/tools/build_requirements_site.py">Generator source</a></p>""",
+<p><a href="design.html">Design system</a> · <a href="qa.html">Site QA</a> · <a href="{REPO}/blob/{site.checkout}/src/engineering/tooling/publication/build_requirements_site.py">Generator source</a></p>""",
         anchor="generation",
         kicker="Reproducibility",
     )
@@ -487,10 +487,10 @@ def qa(site: Site, page_count: int) -> str:
     body += section(
         "Reproduce",
         f"""<pre><code>python docs/verify_requirements_5.py
-python tools/gen_architecture_traceability.py --check
-python tools/verify_architecture.py
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site
+python src/engineering/tooling/architecture/gen_architecture_traceability.py --check
+python src/engineering/tooling/architecture/verify_architecture.py
+python src/engineering/tooling/publication/build_requirements_site.py --output build/requirements-site
+python src/engineering/tooling/publication/verify_site.py build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site</code></pre>
 <p class="tiny muted">Generated pages contain no build timestamp; the same commit and registers produce the same content. Hosting adds no server-side logic.</p>
 <p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify workflow</a> · <a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish workflow</a> · <a href="transparency.html">Project status</a></p>""",

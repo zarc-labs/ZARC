@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 from .generate_independent_review_pack import ARC, ROOT, pack, read
 from .workflow_test_refs import validate_workflow_test_refs
-from tools.bidirectional_trace import build_trace
+from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
 def split(value):
     return [v for v in value.split(";") if v and v!="-"]
@@ -234,8 +234,8 @@ def main():
         encoding="utf-8")
     # Derive a deeper ledger from the same authoritative inputs, with exact
     # tracked blob identities and separately scoped clause work items.
-    from tools.deep_obligation_trace import audit
-    from tools.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH
+    from engineering.tooling.pipeline.deep_obligation_trace import audit
+    from engineering.tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH
     allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
     blobs = tracked_blobs(ROOT)
     reviews = reviewed_rows(result, json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8")), blobs)

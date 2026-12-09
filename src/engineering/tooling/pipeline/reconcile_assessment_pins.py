@@ -3,7 +3,7 @@
 Compares the pins recorded in implementation-assessments.json and the candidate
 links in candidate-implementation-links.json against the committed blob identities
 of the current checkout. The identity is the Git index SHA-1 blob ID, the same one
-tools/assess_implementation.py compares a record against, so the comparison means
+src/engineering/tooling/pipeline/assess_implementation.py compares a record against, so the comparison means
 the same thing in both tools.
 
 The tool never rewrites review provenance. A recorded review base and its reviewed
@@ -285,7 +285,7 @@ def tracked_checkout_is_clean(root: Path) -> bool:
 
 
 def committed_blob_identities(root: Path) -> dict[str, str]:
-    """Git index blob IDs, matching tracked_blobs() in tools/assess_implementation.py."""
+    """Git index blob IDs, matching tracked_blobs() in src/engineering/tooling/pipeline/assess_implementation.py."""
     identities = {}
     for entry in git_text(root, "ls-files", "-s", "-z").split("\0"):
         if not entry:

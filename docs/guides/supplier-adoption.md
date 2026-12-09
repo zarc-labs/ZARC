@@ -72,7 +72,7 @@ export PYTHONPATH="$PWD/src:$PWD"
 
 # Verify baseline integrity
 python docs/verify_requirements_5.py
-python tools/verify_architecture.py
+python -m engineering.tooling.architecture.verify_architecture
 ```
 
 ### Step 3: Generate Evidence

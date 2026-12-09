@@ -5,7 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.verify_source_syntax import inspect
+from engineering.tooling.verification.verify_source_syntax import inspect
 
 
 class SourceSyntaxTests(unittest.TestCase):

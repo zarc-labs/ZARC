@@ -1,7 +1,7 @@
 import hashlib
 import json
 import unittest
-from tools.governance_review import parse_date, read_register, unique_object, worklist
+from engineering.tooling.governance.governance_review import parse_date, read_register, unique_object, worklist
 
 RISK = b"| RISK-001 | Risk | M | H | Mitigation | Trigger | Lead | Anchor |\n"
 CR = b"| CR-001 | Ambiguity | REQ | Issue | Evidence | Impact | Proposal | Board | Proposed |\n"

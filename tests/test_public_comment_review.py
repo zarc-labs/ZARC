@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
-from tools.public_comment_review import evaluate
+from engineering.tooling.governance.public_comment_review import evaluate
 
 
 class PublicCommentReviewTests(unittest.TestCase):

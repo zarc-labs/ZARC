@@ -10,7 +10,7 @@ before release; accountable approval and legal review remain separate.
 Run from the repository root with a separately prepared JSON inventory:
 
 ```sh
-python tools/dependency_review.py --register docs/architecture/5.0.0/25-dependencies-licensing.md --inventory resolved.json --as-of 2026-12-06 --report dependency-review.json --notice NOTICE.draft.txt
+python -m engineering.tooling.dependencies.dependency_review --register docs/architecture/5.0.0/25-dependencies-licensing.md --inventory resolved.json --as-of 2026-12-06 --report dependency-review.json --notice NOTICE.draft.txt
 ```
 
 The inventory is a list of objects with these string fields: `id`, `version`,

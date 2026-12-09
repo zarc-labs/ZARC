@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from tools.change_history_migration import digest, migrate, rollback
+from engineering.tooling.governance.change_history_migration import digest, migrate, rollback
 
 
 class ChangeHistoryMigrationTests(unittest.TestCase):

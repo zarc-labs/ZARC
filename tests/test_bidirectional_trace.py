@@ -2,7 +2,7 @@
 import copy
 import unittest
 
-from tools.bidirectional_trace import build_trace
+from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
 
 class BidirectionalTraceTests(unittest.TestCase):

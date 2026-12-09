@@ -1,6 +1,6 @@
 import json
 import unittest
-from tools.dependency_review import date, evaluate, parse_register, unique_object
+from engineering.tooling.dependencies.dependency_review import date, evaluate, parse_register, unique_object
 
 
 REGISTER = "| DEP-001 | Example | Tool | MIT | Notice | None | Cited | Lead |"

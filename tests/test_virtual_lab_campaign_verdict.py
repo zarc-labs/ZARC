@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 
-from tools.virtual_lab_campaign_verdict import require_success
+from engineering.tooling.verification.virtual_lab_campaign_verdict import require_success
 
 
 class VirtualLabCampaignVerdictTests(unittest.TestCase):

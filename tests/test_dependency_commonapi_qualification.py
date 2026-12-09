@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from tools.run_commonapi_qualification import main
+from engineering.tooling.dependencies.run_commonapi_qualification import main
 
 class DependencyCommonapiTests(unittest.TestCase):
     def test_unprovisioned_qualification_is_hold(self):

@@ -5,40 +5,40 @@ This directory contains tooling that supports the 12-point virtual hardware lab 
 ## Tools
 
 ### Binary Identity Verification
-**`tools/verify_binary_identity.py`**
+**`src/engineering/tooling/evidence/verify_binary_identity.py`**
 - Verifies SHA-256 hash matching across build, virtual, and physical deployment paths
 - Ensures identical artifacts are deployed to all targets
-- Usage: `python tools/verify_binary_identity.py --manifest <manifest.json> --out <report.json>`
+- Usage: `python -m engineering.tooling.evidence.verify_binary_identity --manifest <manifest.json> --out <report.json>`
 
 ### Build Manifest Generation
-**`tools/generate_build_manifest.py`**
+**`src/engineering/tooling/evidence/generate_build_manifest.py`**
 - Generates build manifests for firmware artifacts with identity tracking
 - Records SHA-256, size, source commit, and build timestamp
-- Usage: `python tools/generate_build_manifest.py --artifacts <definitions.json> --out <manifest.json>`
+- Usage: `python -m engineering.tooling.evidence.generate_build_manifest --artifacts <definitions.json> --out <manifest.json>`
 
 ### Inventory Validation
-**`tools/validate_vhl_inventory.py`**
+**`src/engineering/tooling/simulation/validate_vhl_inventory.py`**
 - Validates consistency across all virtual lab inventory and topology files
 - Checks count accuracy, cross-references, and schema compliance
-- Usage: `python tools/validate_vhl_inventory.py --inventory-dir <dir> --topology-dir <dir> --out <report.json>`
+- Usage: `python -m engineering.tooling.simulation.validate_vhl_inventory --inventory-dir <dir> --topology-dir <dir> --out <report.json>`
 
 ### Evidence Collection
-**`tools/collect_vhl_evidence.py`**
+**`src/engineering/tooling/evidence/collect_vhl_evidence.py`**
 - Collects and organizes execution evidence from virtual lab runs
 - Generates evidence manifests with SHA-256 hashes and timestamps
-- Usage: `python tools/collect_vhl_evidence.py --evidence-dir <dir> --scenario <id> --out <manifest.json>`
+- Usage: `python -m engineering.tooling.evidence.collect_vhl_evidence --evidence-dir <dir> --scenario <id> --out <manifest.json>`
 
 ### Verification Traceability
-**`tools/trace_vhl_verification.py`**
+**`src/engineering/tooling/simulation/trace_vhl_verification.py`**
 - Traces virtual lab scenarios to SRS requirements
 - Reports coverage and identifies uncovered requirements
-- Usage: `python tools/trace_vhl_verification.py --scenarios <dir> --out <report.json>`
+- Usage: `python -m engineering.tooling.simulation.trace_vhl_verification --scenarios <dir> --out <report.json>`
 
 ### Completion Dashboard
-**`tools/vhl_completion_dashboard.py`**
+**`src/engineering/tooling/simulation/vhl_completion_dashboard.py`**
 - Generates comprehensive status dashboard for all 12 checklist items
 - Evaluates current state against completion criteria
-- Usage: `python tools/vhl_completion_dashboard.py --vhl-dir <dir> --out <dashboard.json>`
+- Usage: `python -m engineering.tooling.simulation.vhl_completion_dashboard --vhl-dir <dir> --out <dashboard.json>`
 
 ## Scenario Framework
 
@@ -75,7 +75,7 @@ This directory contains tooling that supports the 12-point virtual hardware lab 
 
 Run the completion dashboard to see current status:
 ```bash
-python tools/vhl_completion_dashboard.py --vhl-dir simulation/virtual-lab --out build/vhl-dashboard.json
+python -m engineering.tooling.simulation.vhl_completion_dashboard --vhl-dir simulation/virtual-lab --out build/vhl-dashboard.json
 ```
 
 Current full-scope completion: **0/12**. Inventory declarations and file presence are not acceptance evidence. The planning dashboard returns nonzero until admitted full-scope criteria exist.

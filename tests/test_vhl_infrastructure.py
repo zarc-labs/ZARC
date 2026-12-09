@@ -7,16 +7,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.collect_vhl_evidence import main as collect_main, sha256_file
-from tools.verify_binary_identity import verify_identity
-from tools.validate_vhl_inventory import validate_hardware, validate_ecus, validate_networks
+from engineering.tooling.evidence.collect_vhl_evidence import main as collect_main, sha256_file
+from engineering.tooling.evidence.verify_binary_identity import verify_identity
+from engineering.tooling.simulation.validate_vhl_inventory import validate_hardware, validate_ecus, validate_networks
 
 ROOT = Path(__file__).resolve().parents[1]
 HEAD = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
 
 class BinaryIdentityTests(unittest.TestCase):
-    def run_tool(self, manifest, out, module="tools.verify_binary_identity"):
+    def run_tool(self, manifest, out, module="engineering.tooling.evidence.verify_binary_identity"):
         result = subprocess.run(
             [sys.executable, "-m", module, "--manifest", str(manifest), "--out", str(out)],
             capture_output=True, text=True, check=False, cwd=ROOT)
@@ -135,10 +135,10 @@ class EvidenceCollectionTests(unittest.TestCase):
 
     def test_lab_tools_use_one_digest_helper(self):
         import hashlib
-        import tools.collect_vhl_evidence as collect
-        import tools.generate_build_manifest as build_manifest
-        import tools.vhl_orchestrator as orchestrator
-        import tools.verify_binary_identity as verify
+        import engineering.tooling.evidence.collect_vhl_evidence as collect
+        import engineering.tooling.evidence.generate_build_manifest as build_manifest
+        import engineering.tooling.simulation.vhl_orchestrator as orchestrator
+        import engineering.tooling.evidence.verify_binary_identity as verify
         # Every tool resolves to the shared helper; none carries a private copy.
         self.assertIs(collect.sha256_file, verify.sha256_file)
         self.assertIs(collect.sha256_file, orchestrator.sha256_file)

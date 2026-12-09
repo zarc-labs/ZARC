@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/vhl_orchestrator.py")
+    spec = importlib.util.spec_from_file_location(name, ROOT / "src/engineering/tooling/simulation/vhl_orchestrator.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -70,7 +70,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_shipped_run_produces_no_acceptance(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "tools/vhl_orchestrator.py")],
+            [sys.executable, str(ROOT / "src/engineering/tooling/simulation/vhl_orchestrator.py")],
             capture_output=True, text=True, check=False, cwd=ROOT)
         # Nothing executed on a target, so the run may not exit as a success.
         self.assertEqual(result.returncode, 1, result.stderr)

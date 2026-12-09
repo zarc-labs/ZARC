@@ -650,8 +650,8 @@ class Desktop:
         self.qemu_output = self.field(frame, "New QEMU output directory")
         self.button(frame, "Run selected QEMU fixture locally", self.run_qemu)
         self.button(frame, "Inspect host tool discovery (not compatibility)", lambda: self.display(sessions.host_readiness()))
-        self.ttk.Label(frame, text="Source launcher: python tools/install_studio.py NEW_DIRECTORY. "
-                       "Offline snapshot: python tools/studio_portable.py build NEW_ARCHIVE. "
+        self.ttk.Label(frame, text="Source launcher: python src/engineering/tooling/studio/install_studio.py NEW_DIRECTORY. "
+                       "Offline snapshot: python src/engineering/tooling/studio/studio_portable.py build NEW_ARCHIVE. "
                        "Python/Tk, Git and native SDKs are separate dependencies.",
                        wraplength=850).pack(anchor="w")
 

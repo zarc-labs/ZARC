@@ -8,7 +8,7 @@ From a clean checkout, place a reviewed incoming batch under the ignored `build/
 
 ```sh
 python -m unittest tests.test_merge_assessment_batches
-python -m tools.merge_assessment_batches --batch build/incoming-assessments.json --out build/assessment-merge
+python -m engineering.tooling.pipeline.merge_assessment_batches --batch build/incoming-assessments.json --out build/assessment-merge
 ```
 
 Add further batches with another `--batch` argument. Inspect the draft and reconcile genuine conflicts before copying a reviewed result into the canonical register. Rerun the assessment workflow on the committed integrated candidate. Technical review is not independent acceptance.

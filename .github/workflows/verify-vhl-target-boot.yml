@@ -14,7 +14,7 @@ on:
       - 'src/runtime/core/include/zarc/core.h'
       - 'src/runtime/core/src/core.c'
       - 'simulation/renode/install-sdk.sh'
-      - 'tools/verify-dependency-source.sh'
+      - '.github/scripts/verify-dependency-source.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,7 +57,7 @@ jobs:
       - name: Provision pinned native build environment
         run: |
           set -euxo pipefail
-          bash tools/install-native-host-tools.sh
+          bash .github/scripts/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/vhl-venv"
           source "$RUNNER_TEMP/vhl-venv/bin/activate"
           echo "$RUNNER_TEMP/vhl-venv/bin" >> "$GITHUB_PATH"
@@ -67,7 +67,7 @@ jobs:
           pip install west==1.4.0
           west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/tools/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr

@@ -67,7 +67,7 @@ editing, JSON import and export. It does not execute native software or transmit
 local input. The public editor accepts printable ASCII names and catalog-order
 cases; the local CLI supports the wider valid local project contract.
 
-Install a local launcher with `python tools/install_studio.py PATH_OUTSIDE_CHECKOUT`
+Install a local launcher with `python -m engineering.tooling.studio.install_studio PATH_OUTSIDE_CHECKOUT`
 and start it with `python PATH_OUTSIDE_CHECKOUT/launch.py`. The destination must
 be new; a tracked source change or revision change refuses launch. This is a
 source-checkout launcher, not a standalone binary installer. Python/Tk, Git and

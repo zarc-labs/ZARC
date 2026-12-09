@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _environment(root: Path) -> dict[str, str]:
     env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root), str(root / "tools")))
+    env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root)))
     return env
 
 

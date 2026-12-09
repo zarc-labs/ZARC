@@ -40,7 +40,7 @@ is established by this format.
 
 The shape and types are in [delivery schema](../../../interfaces/schemas/engineering-exchange/delivery.json).
 Semantic rules and negative vectors are executable with the standalone
-`tools/exchange_recipient_verifier.py`. It imports no ZARC modules; Python
+`src/engineering/tooling/studio/exchange_recipient_verifier.py`. It imports no ZARC modules; Python
 standard library only. The existing source-backed verifier remains necessary
 for authorized source equivalence. A separate code implementation maintained
 by ZARC is not an independent organization.
@@ -54,7 +54,7 @@ the expected pins through the agreed trusted process (the local generated pin
 file is only suitable for a synthetic loopback):
 
 ```sh
-python tools/exchange_recipient_verifier.py --delivery delivery.json --profile profile.json --expected-delivery-sha256 "$DELIVERY_PIN" --expected-source-sha256 "$SOURCE_PIN"
+python -m engineering.tooling.studio.exchange_recipient_verifier --delivery delivery.json --profile profile.json --expected-delivery-sha256 "$DELIVERY_PIN" --expected-source-sha256 "$SOURCE_PIN"
 ```
 
 Exit 0 means declared-record checks passed, including a properly declared

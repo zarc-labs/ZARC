@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-from tools.verify_architecture_views import diagram_errors
+from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 VIEWS = Path(__file__).resolve().parents[1] / "docs" / "architecture" / "5.0.0" / "views"
 

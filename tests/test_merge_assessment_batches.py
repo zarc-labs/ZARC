@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.merge_assessment_batches import SCHEMA, load_document, merge_batches
+from engineering.tooling.pipeline.merge_assessment_batches import SCHEMA, load_document, merge_batches
 
 
 def document(*records):

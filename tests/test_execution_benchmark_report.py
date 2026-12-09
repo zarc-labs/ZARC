@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.execution_benchmark_report import measure, parse_output
+from engineering.tooling.evidence.execution_benchmark_report import measure, parse_output
 
 OUTPUT = "object_bytes=1024 grants=100000 queue_high_water=1 elapsed_ns=1000000 ns_per_submit_grant=10\n"
 
@@ -28,7 +28,7 @@ class BenchmarkReportTests(unittest.TestCase):
             binary.write_bytes(b"fixture")
             results = [subprocess.CompletedProcess([], 0, text.encode(), b"") for text in
                        (OUTPUT, OUTPUT.replace("1000000", "2000000").replace("=10\n", "=20\n"))]
-            with patch("tools.execution_benchmark_report.subprocess.run", side_effect=results) as run:
+            with patch("engineering.tooling.evidence.execution_benchmark_report.subprocess.run", side_effect=results) as run:
                 report = measure(binary, "a" * 40, "b" * 64, repeats=2)
             self.assertEqual(run.call_count, 2)
             self.assertEqual(report["ns_per_submit_grant"]["median"], 15)
@@ -39,7 +39,7 @@ class BenchmarkReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             binary = Path(temp) / "benchmark"
             binary.touch()
-            with patch("tools.execution_benchmark_report.subprocess.run", side_effect=subprocess.TimeoutExpired([], 1)):
+            with patch("engineering.tooling.evidence.execution_benchmark_report.subprocess.run", side_effect=subprocess.TimeoutExpired([], 1)):
                 with self.assertRaises(subprocess.TimeoutExpired):
                     measure(binary, "a" * 40, "b" * 64)
 

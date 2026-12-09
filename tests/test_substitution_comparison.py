@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 from hashlib import sha256
 import unittest
-from tools.substitution_comparison import compare, digest
+from engineering.tooling.governance.substitution_comparison import compare, digest
 
 
 class SubstitutionComparisonTests(unittest.TestCase):

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.vhl_completion_dashboard import (INCOMPLETE, NOT_ESTABLISHED, UNVERIFIED,
+from engineering.tooling.simulation.vhl_completion_dashboard import (INCOMPLETE, NOT_ESTABLISHED, UNVERIFIED,
                                             build_checks)
 
 COMMIT = "a" * 40
@@ -109,7 +109,7 @@ class DashboardTests(unittest.TestCase):
 
     def run_dashboard(self, out):
         return subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1]
-                                                   / "tools/vhl_completion_dashboard.py"),
+                                                   / "src/engineering/tooling/simulation/vhl_completion_dashboard.py"),
                                "--vhl-dir", str(self.vhl), "--out", str(out)],
                               capture_output=True, text=True, check=False,
                               cwd=Path(__file__).resolve().parents[1])

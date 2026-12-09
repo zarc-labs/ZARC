@@ -9,5 +9,5 @@ class DependencySharedProvisioningTests(unittest.TestCase):
                      "verify-native-binding", "verify-renode-peripherals", "verify-simulator-readiness"):
             with self.subTest(name=name):
                 content = (root / ".github/workflows" / (name + ".yml")).read_text(encoding="utf-8")
-                self.assertIn("bash tools/install-native-host-tools.sh", content)
+                self.assertIn("bash .github/scripts/install-native-host-tools.sh", content)
                 self.assertNotIn("sudo apt-get install -y cmake ninja-build gperf ccache", content)

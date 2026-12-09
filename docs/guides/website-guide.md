@@ -18,8 +18,8 @@ The build refuses to run unless:
 Use a full checkout with the published tags and Python 3.10+.
 
 ```sh
-python tools/build_requirements_site.py --output build/requirements-site
-python tools/verify_site.py build/requirements-site
+python -m engineering.tooling.publication.build_requirements_site --output build/requirements-site
+python -m engineering.tooling.publication.verify_site build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 ```
 
@@ -29,7 +29,7 @@ The output directory must be empty. The build contains no clock value; the same 
 
 | Path | Purpose |
 | --- | --- |
-| `tools/build_requirements_site.py` | CLI; verifies the baseline, then delegates to the generator |
+| `src/engineering/tooling/publication/build_requirements_site.py` | CLI; verifies the baseline, then delegates to the generator |
 | `src/website/data.py` | Reads registers and architecture files; asserts catalog invariants |
 | `src/website/layout.py` | Page shell, navigation, metadata, footer, shared components |
 | `src/website/overview_pages.py` | Home, audience start, industry, ecosystem, evolution, roadmap, requirements, needs, clauses, glossary |
@@ -38,7 +38,7 @@ The output directory must be empty. The build contains no clock value; the same 
 | `src/website/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
 | `src/website/engineering_evidence.py` | Projects exact-checkout candidate engineering evidence and its limitations |
 | `src/website/studio_page.py` | Generates the engineering studio page |
-| `tools/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
+| `src/engineering/tooling/publication/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
 | `website/style.css` | Design tokens, themes, components, responsive and print styles |
 | `website/app.js` | Theme, navigation, filters, demonstration stepper and diagram zoom |
 
@@ -58,7 +58,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Checks
 
-`tools/verify_site.py` verifies:
+`src/engineering/tooling/publication/verify_site.py` verifies:
 
 - internal links and fragment anchors resolve;
 - identifiers are unique on every page;

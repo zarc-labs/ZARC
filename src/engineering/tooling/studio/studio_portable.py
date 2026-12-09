@@ -19,7 +19,6 @@ SHA = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 MAX_PACK = 512 * 1024 * 1024
 REQUIRED = (
-    "tools/install_studio.py",
     "src/engineering/tooling/studio/install_studio.py",
     "src/engineering/tooling/studio/__init__.py",
     "src/engineering/tooling/__init__.py",

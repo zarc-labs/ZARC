@@ -11,7 +11,7 @@ import unittest
 from engineering.local_exchange.engineering_studio import build_preview, render_preview
 from engineering.local_exchange.one_to_many import FIXTURES, PROFILES, ROOT
 from engineering.local_exchange.serialization import sha256_object
-from tools.exchange_recipient_verifier import digest, read_json, verify_delivery
+from engineering.tooling.studio.exchange_recipient_verifier import digest, read_json, verify_delivery
 
 
 class EngineeringStudioTests(unittest.TestCase):

@@ -742,7 +742,7 @@ Purpose: Run profile conformance tests and emit reproducible results.
 
 **Verification method and vectors:** Kit self-test and cross-implementation run. Exact revision join, negative case, unsupported fixture and nonpass preservation.
 
-**Candidate source/test inputs:** `tools/record_unit_execution.py`; `tests/test_unit_execution_record.py`
+**Candidate source/test inputs:** `src/engineering/pipeline/record_unit_execution.py`; `tests/test_unit_execution_record.py`
 
 **Primary allocation (6):** ZARC-EVD-001, ZARC-STD-038, ZARC-ENG-019, ZARC-ENG-020, ZARC-STD-039, ZARC-EVD-001.1.
 
@@ -776,7 +776,7 @@ Purpose: Read requirements, clauses, profiles and vocabulary with stable identif
 
 **Verification method and vectors:** Link and schema validation. Stable identity, broken link, draft label and reproducibility.
 
-**Candidate source/test inputs:** `tools/build_requirements_site.py`; `tests/test_publication_consistency.py`
+**Candidate source/test inputs:** `src/engineering/tooling/publication/build_requirements_site.py`; `tests/test_publication_consistency.py`
 
 **Primary allocation (16):** ZARC-PRF-003, ZARC-R3-CO-01, ZARC-R3-CO-02, ZARC-R3-CO-05, ZARC-PRF-001, ZARC-GOV-002, ZARC-STD-012, ZARC-PL-010, ZARC-VER-024, ZARC-R3-AD-02, ZARC-PRF-002, ZARC-PRF-003.1, ZARC-R3-CO-02.1, ZARC-R3-CO-05.1, ZARC-PRF-001.1, ZARC-GOV-002.1.
 

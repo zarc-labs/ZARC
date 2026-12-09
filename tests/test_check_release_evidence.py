@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.check_release_evidence import ROLES, inspect_evidence, unique_object
+from engineering.tooling.verification.check_release_evidence import ROLES, inspect_evidence, unique_object
 
 
 class ReleaseEvidenceTests(unittest.TestCase):

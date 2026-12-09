@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tools.verify_review_inventory import checkout_identity_errors, compare_scan, validate
+from engineering.tooling.publication.verify_review_inventory import checkout_identity_errors, compare_scan, validate
 
 
 class ReviewInventoryTests(unittest.TestCase):
@@ -28,8 +28,8 @@ class ReviewInventoryTests(unittest.TestCase):
                        "findings": [], "semantic_review_complete": False, "errors": []}
 
     def check(self, report):
-        with patch("tools.verify_review_inventory.tracked_paths", return_value=["docs/example.md"]), \
-             patch("tools.verify_review_inventory.subprocess.check_output", side_effect=["commit-a\n", ""]):
+        with patch("engineering.tooling.publication.verify_review_inventory.tracked_paths", return_value=["docs/example.md"]), \
+             patch("engineering.tooling.publication.verify_review_inventory.subprocess.check_output", side_effect=["commit-a\n", ""]):
             return validate(self.root, report)
 
     def test_exact_inventory(self):

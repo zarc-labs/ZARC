@@ -18,7 +18,7 @@ for source in "$views"/VIEW-*.mmd; do
   docker run --rm --network none -u "$(id -u):$(id -g)" -v "$views:/data" "$renderer" \
     -i "$file" -o "${file%.mmd}.svg" -b transparent
 done
-python tools/verify_architecture.py
+python -m engineering.tooling.architecture.verify_architecture
 ```
 
 Run the command from the repository root in a POSIX shell. Pull the digest before going offline.

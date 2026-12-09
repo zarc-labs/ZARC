@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from tools.configuration_snapshot import BASELINE, snapshot
+from engineering.tooling.evidence.configuration_snapshot import BASELINE, snapshot
 
 ARTIFACT = 'docs/requirements/5.0.0/requirements.csv'
 

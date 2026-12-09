@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 
-from tools.verify_vhal_release import evaluate, check_enum
+from engineering.tooling.simulation.verify_vhal_release import evaluate, check_enum
 
 
 PROPERTY = b"""

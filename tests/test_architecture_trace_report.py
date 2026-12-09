@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import tools.gen_architecture_traceability as trace
-from tools.gen_architecture_traceability import check_generated, write_csv
+import engineering.tooling.architecture.gen_architecture_traceability as trace
+from engineering.tooling.architecture.gen_architecture_traceability import check_generated, write_csv
 
 
 class ArchitectureTraceReportTests(unittest.TestCase):

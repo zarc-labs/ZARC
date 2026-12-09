@@ -10,7 +10,7 @@ import subprocess
 from engineering.pipeline.generate_implementation_register import make
 from engineering.pipeline.record_unit_execution import checkout_identity
 
-AREAS = frozenset(("src", "tests", "simulation", "tools", "interfaces", ".github", "website"))
+AREAS = frozenset(("src", "tests", "simulation", "interfaces", ".github", "website"))
 
 
 def tracked_blobs(root, revision):

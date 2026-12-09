@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "simulation" / "virtual-lab"
-SCAN_ROOTS = (LAB, ROOT / "tools", ROOT / "tests")
+SCAN_ROOTS = (LAB, ROOT / "src/engineering/tooling", ROOT / "tests")
 SKIP_DIRS = {"__pycache__", ".git", "build"}
 SUFFIXES = {".py", ".md", ".json", ".yml"}
 FORBIDDEN = (
@@ -51,7 +51,7 @@ class IntegrityTests(unittest.TestCase):
         here = Path(__file__).resolve()
         paths = list(tracked_text())
         self.assertNotIn(here, paths)
-        self.assertIn(ROOT / "tools" / "vhl_orchestrator.py", paths)
+        self.assertIn(ROOT / "src/engineering/tooling/simulation/vhl_orchestrator.py", paths)
         self.assertTrue(any(path.parent == here.parent for path in paths),
                         "the guard must keep scanning its own test directory")
 

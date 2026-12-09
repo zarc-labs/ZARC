@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from tools.trace_vhl_verification import assess
+from engineering.tooling.simulation.trace_vhl_verification import assess
 
 class TraceTests(unittest.TestCase):
     def test_controlled_context_not_acceptance(self):
