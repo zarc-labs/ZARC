@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -127,6 +128,14 @@ int main() {
         sys->SetWorkflowConfiguration({{"ZarcFlexSimulator","ZarcFlexReceiver"}});
         auto a=sl->StartLifecycle();
         auto b=rl->StartLifecycle();
+        // One fixture wall-clock deadline for both lifecycle futures.
+        // External campaign supervision remains necessary if SDK teardown stalls.
+        const auto lifecycle_deadline=std::chrono::steady_clock::now()+60s;
+        if (a.wait_until(lifecycle_deadline)!=std::future_status::ready ||
+            b.wait_until(lifecycle_deadline)!=std::future_status::ready) {
+            std::cerr<<"ZARC lifecycle completion timeout\n";
+            return 1;
+        }
         auto ar=a.get(),br=b.get();
         if(ar!=orch::ParticipantState::Shutdown||br!=orch::ParticipantState::Shutdown||
            violation||!halted||accepted!=2||unavailable!=1||mismatch!=1) return 1;
