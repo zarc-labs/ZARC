@@ -248,7 +248,7 @@ static void replica_worker(void *arg,void *unused1,void *unused2)
 }
 static int native_replica_and_path(void)
 {
-    static const uint8_t ids[]={0,1};
+    static uint8_t ids[]={0,1};
     struct zarc_replica_pair pair={0};
     struct zarc_redundant_receiver receiver={0};
     uint32_t result=0;
@@ -257,9 +257,9 @@ static int native_replica_and_path(void)
     CHECK(zarc_replica_open(&pair,1,true)==ZARC_OK);
     CHECK(zarc_replica_begin(&pair,1,started,started+2000u)==ZARC_OK);
     k_thread_create(&replica_thread_a,replica_stack_a,K_THREAD_STACK_SIZEOF(replica_stack_a),
-        replica_worker,(void *)&ids[0],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+        replica_worker,&ids[0],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
     k_thread_create(&replica_thread_b,replica_stack_b,K_THREAD_STACK_SIZEOF(replica_stack_b),
-        replica_worker,(void *)&ids[1],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
+        replica_worker,&ids[1],NULL,NULL,K_PRIO_PREEMPT(1),0,K_NO_WAIT);
     for (unsigned i=0;i<2;++i) {
         struct replica_sample sample;
         CHECK(k_msgq_get(&replica_events,&sample,K_SECONDS(1))==0);
