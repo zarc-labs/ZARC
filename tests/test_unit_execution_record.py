@@ -1,6 +1,9 @@
 """Candidate execution trace must preserve individual outcomes and scope."""
 # SPDX-License-Identifier: MIT
 import io
+from pathlib import Path
+import sys
+import tempfile
 import unittest
 
 from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes, linked_suite
@@ -68,8 +71,38 @@ class UnitExecutionRecordTests(unittest.TestCase):
         name = self.id()
         trace = {"rows": [{"unit_test_ids": [name]}, {"unit_test_ids": [name]}]}
         self.assertEqual(discovered_test_ids(linked_suite(trace)), [name])
-        with self.assertRaisesRegex(ValueError, "discovery differs"):
-            linked_suite({"rows": [{"unit_test_ids": ["tests.no_such_module.Case.test_missing"]}]})
+
+    def test_linked_suite_names_a_selector_that_yields_other_identities(self):
+        # A class selector imports cleanly but expands to many identities, so the
+        # declared inventory and the discovery disagree about the selector itself.
+        with self.assertRaisesRegex(ValueError, "discovery differs.*UnitExecutionRecordTests"):
+            linked_suite({"rows": [{"unit_test_ids": [
+                "tests.test_unit_execution_record.UnitExecutionRecordTests"]}]})
+
+    def test_linked_suite_reports_the_import_failure_instead_of_a_duplicate(self):
+        # Two selectors from one module whose import fails used to collapse onto a
+        # single synthetic loader identity, so the refusal read "duplicate discovered
+        # unit test identity" and named neither the module nor the missing dependency.
+        module = "zarc_absent_dependency_probe"
+        dependency = "zarc_missing_dependency_for_test"
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, module + ".py").write_text(
+                "import " + dependency + "\n"
+                "import unittest\n\n\n"
+                "class Case(unittest.TestCase):\n"
+                "    def test_probe(self):\n"
+                "        pass\n", encoding="utf-8")
+            sys.path.insert(0, directory)
+            try:
+                trace = {"rows": [{"unit_test_ids": [module + ".Case.test_probe",
+                                                     module + ".Case.test_other"]}]}
+                with self.assertRaisesRegex(ValueError, "could not be imported") as raised:
+                    linked_suite(trace)
+            finally:
+                sys.path.remove(directory)
+                sys.modules.pop(module, None)
+        self.assertIn(dependency, str(raised.exception))
+        self.assertNotIn("duplicate", str(raised.exception))
 
     def test_unknown_execution_state_is_refused(self):
         trace = {"source_commit": "a", "requirements_manifest_sha256": "b", "rows": []}
