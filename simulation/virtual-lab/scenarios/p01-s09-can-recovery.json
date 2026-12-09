@@ -35,19 +35,21 @@
       "action": "Communication stops",
       "expected": "No messages transmitted",
       "observation": {
-        "kind": "uart_marker",
-        "artifact": "p01-plant-evidence/embedded/*.uart",
-        "pattern": "ZARC-P01-LIFE (front|rear) HOLD reason=2"
-      }
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native CAN Loss Requires Fresh Zero Demand Before Recovery"
+      },
+      "observation_point": "Renode UART tester waits for the hold line inside the embedded CAN-loss Robot test"
     },
     {
       "action": "Clear bus fault",
       "expected": "CAN controller error cleared",
       "observation": {
-        "kind": "uart_marker",
-        "artifact": "p01-plant-evidence/embedded/*.uart",
-        "pattern": "ZARC-P01-LIFE (front|rear) REARM seq=[0-9]+"
-      }
+        "kind": "robot_test",
+        "artifact": "p01-network-results/robot_output.xml",
+        "test": "Native CAN Loss Requires Fresh Zero Demand Before Recovery"
+      },
+      "observation_point": "Renode UART tester waits for the rearm line inside the embedded CAN-loss Robot test"
     },
     {
       "action": "Communication resumes",
@@ -65,7 +67,7 @@
     "fault_cleared": "NOT RUN",
     "communication_recovered": "NOT RUN"
   },
-  "requirement_context": "Scenario definition only. Cited obligations are trace context; no verification disposition is inferred and verification disposition remains NOT RUN. Obligations scoped P carry physical acceptance criteria that this virtual scenario cannot close.",
+  "requirement_context": "The retained native evidence for the loss, hold and rearm transitions is the single embedded Robot test 'Native CAN Loss Requires Fresh Zero Demand Before Recovery', whose body waits for the firmware ZARC-P01-LIFE hold and rearm lines. Those steps are therefore bound to one report: a bound step records that the test exists in retained evidence and passed, not that each transition was observed independently. The fault injection itself is an emulator action inside that test and is left unbound.",
   "status": "DEFINED",
   "evidence": {
     "execution_log": null,
