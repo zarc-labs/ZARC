@@ -3,3 +3,6 @@ docs/requirements/5.0.0/*.json text eol=lf
 docs/requirements/5.0.0/*.md text eol=lf
 docs/requirements/5.0.0/*.docx binary
 docs/requirements/5.0.0/*.pdf binary
+
+# Byte-pinned local engineering fixtures must remain identical on every host.
+tests/fixtures/local-engineering/** -text

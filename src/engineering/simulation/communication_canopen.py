@@ -69,7 +69,7 @@ def exchange_virtual():
     """Observe synthetic heartbeat and TPDO on two dedicated virtual CAN sockets."""
     import socket
     from struct import Struct
-    from .communication_socketcan import INTERFACE, virtual_interface
+    from .communication_socketcan import CAN_SFF_DATA_MASK, INTERFACE, virtual_interface
 
     index = virtual_interface()
     layout = Struct('=IB3x8s')
@@ -82,7 +82,7 @@ def exchange_virtual():
             peer.bind((INTERFACE,))
         # Only the selected node's heartbeat and first transmit PDO.
         sink.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
-                        Struct('=IIII').pack(0x701, 0xffffffff, 0x181, 0xffffffff))
+                        Struct('=IIII').pack(0x701, CAN_SFF_DATA_MASK, 0x181, CAN_SFF_DATA_MASK))
         def receive(identifier, data):
             if virtual_interface() != index:
                 raise RuntimeError('virtual interface changed')

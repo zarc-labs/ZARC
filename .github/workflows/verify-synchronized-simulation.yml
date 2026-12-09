@@ -87,7 +87,7 @@ jobs:
           bash tools/verify-dependency-source.sh "$RUNNER_TEMP/renode-src" e91f8232b77f0b73d8f0804da6d2b231be4af046
           test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
           mkdir -p "$RUNNER_TEMP/lockstep-silkit"
-          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-latest-x86_64-gcc.zip -o "$RUNNER_TEMP/lockstep-silkit/archive.zip"
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/lockstep-silkit/archive.zip"
           echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $RUNNER_TEMP/lockstep-silkit/archive.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/lockstep-silkit/archive.zip" -d "$RUNNER_TEMP/lockstep-silkit/package"
           registry="$(find "$RUNNER_TEMP/lockstep-silkit/package" -type f -name sil-kit-registry -print -quit)"

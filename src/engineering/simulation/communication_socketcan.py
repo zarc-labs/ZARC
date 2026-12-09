@@ -8,6 +8,10 @@ from struct import Struct
 
 INTERFACE = 'vcan-zarc'
 FIXTURE_ID = 0x321
+# Linux CAN_RAW_FILTER uses the error flag in the mask to select error
+# subscriptions. Exact data-frame filters must not set that flag.
+CAN_SFF_DATA_MASK = 0xC00007FF
+CAN_EFF_DATA_MASK = 0xDFFFFFFF
 CLASSIC = Struct('=IB3x8s')
 FD = Struct('=IBB2x64s')
 FD_LENGTHS = frozenset((*range(9), 12, 16, 20, 24, 32, 48, 64))
@@ -69,7 +73,7 @@ def exchange():
             peer.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FD_FRAMES, 1)
             peer.bind((INTERFACE,))
         receiver.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
-                            Struct('=II').pack(FIXTURE_ID, 0xffffffff))
+                            Struct('=II').pack(FIXTURE_ID, CAN_SFF_DATA_MASK))
         if virtual_interface() != index:
             raise RuntimeError('virtual interface changed during admission')
         observations = []

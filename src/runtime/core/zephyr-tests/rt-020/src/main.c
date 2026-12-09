@@ -63,6 +63,9 @@ ZTEST(rt020,test_running_cancel_retains_buffer_until_callback_exits)
     zassert_equal(zarc_zephyr_buffer_release_reserved(&executor,reuse),ZARC_OK);
     for (size_t n=1;n<ZARC_WORK_BUFFER_COUNT;++n)
         zassert_equal(zarc_zephyr_buffer_release_reserved(&executor,tickets[n]),ZARC_OK);
+    /* Zephyr requires the queue to be plugged before stopping it. All
+     * submitted work has already completed and all reservations are free. */
+    zassert_true(k_work_queue_drain(&queue,true)>=0);
     zassert_equal(k_work_queue_stop(&queue,K_SECONDS(1)),0);
 }
 ZTEST_SUITE(rt020,NULL,NULL,NULL,NULL,NULL);

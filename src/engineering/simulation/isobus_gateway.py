@@ -87,7 +87,7 @@ def exchange_virtual():
     """Fixed synthetic read-only gateway observation on dedicated vcan only."""
     import socket
     from struct import Struct
-    from .communication_socketcan import INTERFACE, virtual_interface
+    from .communication_socketcan import CAN_EFF_DATA_MASK, INTERFACE, virtual_interface
     index = virtual_interface()
     layout = Struct('=IB3x8s')
     # Synthetic proprietary PGN; no standardized agricultural command mapping.
@@ -99,7 +99,7 @@ def exchange_virtual():
             peer.bind((INTERFACE,))
         identifier = 0x98ef8180
         sink.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
-                        Struct('=II').pack(identifier, 0xffffffff))
+                        Struct('=II').pack(identifier, CAN_EFF_DATA_MASK))
         raw = layout.pack(identifier, 2, b'\x34\x12')
         if virtual_interface() != index or source.send(raw) != len(raw):
             raise RuntimeError('virtual transport unavailable')

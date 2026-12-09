@@ -111,7 +111,7 @@ jobs:
           path: build/aosp-vhal-evidence/
           if-no-files-found: warn
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
