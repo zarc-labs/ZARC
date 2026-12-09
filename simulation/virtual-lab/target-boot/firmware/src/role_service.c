@@ -23,7 +23,8 @@ bool vhl_step(struct vhl_service *s, const struct vhl_sample *x,
         /* The rejected sample still carries an observed request, so it is
          * published. Eligibility is an explicit hold decision (nothing is
          * admitted while held), never a defaulted zero presented as a fact. */
-        *status = (struct vhl_status){.sequence=s->sequence, .mode=VHL_HOLD,
+        *status = (struct vhl_status){.sequence=s->sequence,
+            .mode=s->role == VHL_SAFETY_OBSERVER ? VHL_DEGRADED : VHL_HOLD,
                                       .requested=x->request, .eligible=false};
         return false;
     }
