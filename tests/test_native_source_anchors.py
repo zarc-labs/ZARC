@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from engineering.pipeline.native_source_anchors import validate_native_source_anchors
+from engineering.pipeline.workflow_test_refs import validate_native_source_anchors
 
 
 class NativeSourceAnchorTests(unittest.TestCase):
