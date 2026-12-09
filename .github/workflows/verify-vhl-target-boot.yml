@@ -7,6 +7,8 @@ on:
       - 'simulation/virtual-lab/models/vehicle-plant/**'
       - 'simulation/virtual-lab/verification/p01_images.py'
       - 'simulation/virtual-lab/scenarios/**'
+      - 'simulation/virtual-lab/visualization/vehicle*'
+      - 'simulation/virtual-lab/visualization/test_vehicle_studio.py'
       - 'src/engineering/simulation/**'
       - '.github/workflows/verify-vhl-target-boot.yml'
       - 'src/runtime/core/include/zarc/core.h'
@@ -37,6 +39,8 @@ jobs:
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_shared_auxiliary.py
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_networks.py
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_lab.py
+      - name: Verify read-only vehicle observation adapter
+        run: python3 simulation/virtual-lab/visualization/test_vehicle_studio.py
       - name: Verify recovered STM32 firmware image parser
         run: python3 simulation/virtual-lab/verification/test_p01_images.py
   native:
@@ -74,6 +78,10 @@ jobs:
       - name: Execute native observations coupled to the vehicle model
         run: |
           python3 simulation/virtual-lab/target-boot/vehicle_campaign.py --targets "$RUNNER_TEMP/vhl-boot" --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --commit "$(git rev-parse HEAD)" --out "$RUNNER_TEMP/vhl-vehicle"
+      - name: Export retained vehicle observation snapshot
+        if: always()
+        run: |
+          python3 simulation/virtual-lab/visualization/vehicle_studio.py --trace "$RUNNER_TEMP/vhl-vehicle/vehicle.jsonl" --snapshot "$RUNNER_TEMP/vhl-vehicle/studio.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
