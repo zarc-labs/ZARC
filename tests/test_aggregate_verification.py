@@ -2,10 +2,16 @@
 # SPDX-License-Identifier: MIT
 import unittest
 from pathlib import Path
-from engineering.tooling.verification.aggregate_verification import (EXPECTED, GATE_WORKFLOWS, absent_gate_workflows,
-                                          aggregate, manual_only_gate_workflows,
-                                          push_triggered_gate_workflows,
-                                          unresolved_workflows)
+
+from engineering.tooling.verification.aggregate_verification import (
+    EXPECTED,
+    GATE_WORKFLOWS,
+    absent_gate_workflows,
+    aggregate,
+    manual_only_gate_workflows,
+    push_triggered_gate_workflows,
+    unresolved_workflows,
+)
 
 # Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
 # deliberate act: remove it from this tuple in the same change that adds the file back.

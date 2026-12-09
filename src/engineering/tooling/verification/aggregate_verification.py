@@ -1,12 +1,12 @@
 """Record the development workflow verdict for one exact main revision."""
 # SPDX-License-Identifier: MIT
 import argparse
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import re
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 

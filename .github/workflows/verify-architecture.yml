@@ -43,7 +43,7 @@ jobs:
         run: |
           {
             echo "## Architecture gate"
-            echo "Scope: requirements register, allocation traceability and architecture package consistency."
+            echo "Scope: requirements register, allocation traceability, architecture package consistency and the aggregate gate inventory."
             echo "Independent review, physical validation and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
