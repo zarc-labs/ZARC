@@ -31,6 +31,15 @@ int main(void)
     assert(zarc_diag_append(&journal,&record)==ZARC_DIAG_OK);
     assert(zarc_diag_append(&journal,&record)==ZARC_DIAG_FULL);
     zarc_diag_file_close(&file);
+    assert(zarc_diag_file_open_readonly(&file,path,&backend));
+    assert(zarc_diag_file_open_readonly(&other,path,&ignored));
+    assert(!zarc_diag_file_open_readonly(&file,path,&ignored));
+    assert(zarc_diag_open(&journal,&backend)==ZARC_DIAG_OK && journal.next==2);
+    assert(zarc_diag_read(&journal,1,&out)==ZARC_DIAG_OK && out.sequence==2);
+    assert(!backend.write(backend.context,0,erased));
+    assert(!backend.sync(backend.context));
+    zarc_diag_file_close(&file);
+    zarc_diag_file_close(&other);
     fd=open(path,O_RDWR);
     assert(fd>=0 && pwrite(fd,"X",1,0)==1 && close(fd)==0);
     assert(zarc_diag_file_open(&file,path,&backend));

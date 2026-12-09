@@ -15,6 +15,7 @@
 #include "grant.h"
 #include "zarc/native_queue.h"
 #include "zarc/diagnostic_file.h"
+#include "zarc/diagnostic_readonly.h"
 enum { SOURCE=1, SINK=2, INPUT=0, OUTPUT=1 };
 struct zone {
     struct zarc_native_app runtime;
@@ -117,9 +118,38 @@ static int configure(int fd)
     r.ifr_flags|=IFF_UP;
     return ioctl(fd,SIOCSIFFLAGS,&r);
 }
+/* Offline inspector, before any network setup; OS file permissions and a
+ * shared lock delimit access. No remote diagnostic or write interface. */
+static int inspect_journal(const char *path)
+{
+    struct zarc_diag_file file={.fd=-1};
+    struct zarc_diag_backend backend;
+    struct zarc_diag_journal journal={0};
+    int status=1;
+    if (!zarc_diag_file_open_readonly(&file,path,&backend)||
+        zarc_diag_open(&journal,&backend)!=ZARC_DIAG_OK) goto done;
+    uint8_t count[]={0x22,0xf1,0x00}, last[]={0x22,0xf1,0x01};
+    uint8_t response[ZARC_P01_DIAG_RESPONSE_MAX];
+    size_t n=zarc_diag_readonly_exchange(&journal,true,count,sizeof count,response,sizeof response);
+    if (n!=8||response[0]!=0x62) goto done;
+    printf("ZARC-P01-JOURNAL count=%u\n",(unsigned)journal.next);
+    if (journal.next) {
+        n=zarc_diag_readonly_exchange(&journal,true,last,sizeof last,response,sizeof response);
+        if (n!=33||response[0]!=0x62) goto done;
+        printf("ZARC-P01-JOURNAL last=");
+        for (size_t i=0;i<n;++i) printf("%02x",(unsigned)response[i]);
+        putchar('\n');
+    }
+    status=0;
+done:
+    zarc_diag_file_close(&file);
+    if (status) fputs("ZARC-P01-JOURNAL refused\n",stderr);
+    return status;
+}
 int main(int argc,char **argv)
 {
     setvbuf(stdout,NULL,_IOLBF,0);
+    if (argc==3&&!strcmp(argv[1],"--inspect-journal")) return inspect_journal(argv[2]);
     /* Optional isolated-lab persistent capture; default network campaign is
      * unchanged. Synchronous storage latency is not a real-time claim. */
     if (argc!=1 && (argc!=3||strcmp(argv[1],"--journal")||diagnostic_open(argv[2]))) goto fail;

@@ -34,4 +34,4 @@ jobs:
 
       - name: Verify signed update qualification records
         if: matrix.suite == 'DeploymentTests'
-        run: python3 -m unittest -v tests.engineering_services.test_update_qualification
+        run: python3 -m unittest -v tests.engineering_services.test_update_qualification tests.engineering_services.test_calibration_store
