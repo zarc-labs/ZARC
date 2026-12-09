@@ -80,3 +80,19 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME portable_core COMMAND test_core)
 set_tests_properties(portable_core PROPERTIES TIMEOUT 15)
+
+# Contract data path: cyclic exchange, packed signals, ISO-TP and observation
+# freshness. Compiled directly so the host harness stays independent of the
+# installed package.
+add_executable(test_contract_path test_contract_path.c
+  "${ZARC_NATIVE_BASE}/src/cyclic_exchange.c"
+  "${ZARC_NATIVE_BASE}/src/packed_signals.c"
+  "${ZARC_NATIVE_BASE}/src/isotp.c"
+  "${ZARC_NATIVE_BASE}/src/observation_freshness.c")
+target_include_directories(test_contract_path PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_contract_path PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_contract_path PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME contract_path COMMAND test_contract_path)
+set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
