@@ -3370,14 +3370,16 @@
       "design": "docs/design/engineering-services/con-014-software-implementation.md",
       "source_paths": [
         "src/engineering/simulation/transport_freshness.py",
-        "src/engineering/simulation/observation_receiver.py"
+        "src/engineering/simulation/observation_receiver.py",
+        "src/runtime/core/src/observation_freshness.c"
       ],
       "test_paths": [
         "tests/simulation/test_transport_freshness.py",
-        "tests/simulation/test_observation_receiver.py"
+        "tests/simulation/test_observation_receiver.py",
+        "src/runtime/core/tests/test_contract_path.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Conservative cross-clock freshness evaluation with offset, drift, validity, restart and uncertainty; actual provider integration, calibrated clocks and approved timing remain open. Additional bounded trace or evidence checks in the linked source/tests; no independent approval or exact revision execution is inferred. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open.",
       "unit_test_ids": [
         "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_independent_clocks_drift_and_bounds",
         "tests.simulation.test_transport_freshness.TransportFreshnessTests.test_restart_unknown_sync_and_expiry",
@@ -3400,6 +3402,67 @@
           "test_path": "tests/simulation/test_transport_freshness.py",
           "selector": "def test_restart_unknown_sync_and_expiry(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(transit == 3 && age == 6);",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_freshness_poll(&tracker, 22, 1013, &age) == ZARC_FRESHNESS_STALE);",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_freshness_poll(&tracker, 22, 1011, &age) == ZARC_FRESHNESS_UNKNOWN);",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_freshness_poll(&tracker, 22, 1200, &age) == ZARC_FRESHNESS_STALE);",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(tracker.clock_fault);",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_configure",
+          "anchor": "enum zarc_result zarc_freshness_configure(",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_reset",
+          "anchor": "void zarc_freshness_reset(",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_assess",
+          "anchor": "enum zarc_freshness_state zarc_freshness_assess(",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
+        },
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_poll",
+          "anchor": "enum zarc_freshness_state zarc_freshness_poll(",
+          "scope": "Portable C fixed offset and declared uncertainty assessment, identity checks and stale or regressed-clock poll regression; calibrated clocks, drift allocation and actual provider integration remain open."
         }
       ]
     },
@@ -4758,19 +4821,50 @@
       "requirement_id": "ZARC-CON-009",
       "design": "simulation/vehicle/typed-observation.md",
       "source_paths": [
-        "src/engineering/simulation/typed_observation.py"
+        "src/engineering/simulation/typed_observation.py",
+        "src/runtime/core/src/observation_freshness.c"
       ],
       "test_paths": [
-        "tests/simulation/test_typed_observation.py"
+        "tests/simulation/test_typed_observation.py",
+        "src/runtime/core/tests/test_contract_path.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected typed cross-binding observation semantics; actual producer restart, stale detection and link separation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected typed cross-binding observation semantics; actual producer restart, stale detection and link separation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable C identity projection and restart accounting fixture; actual independent transport session and producer identity evidence remain open.",
       "unit_test_ids": [
         "tests.simulation.test_typed_observation.TypedObservationTests.test_json_cbor_cross_binding",
         "tests.simulation.test_typed_observation.TypedObservationTests.test_actual_protobuf_golden_and_cross_binding"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(strcmp(observation.producer, \"ecu-a\") == 0);",
+          "scope": "Portable C identity projection and restart accounting fixture; actual independent transport session and producer identity evidence remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(tracker.restarts == 1 && tracker.changes == 2);",
+          "scope": "Portable C identity projection and restart accounting fixture; actual independent transport session and producer identity evidence remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_stamp",
+          "anchor": "enum zarc_result zarc_freshness_stamp(",
+          "scope": "Portable C identity projection and restart accounting fixture; actual independent transport session and producer identity evidence remain open."
+        },
+        {
+          "path": "src/runtime/core/src/observation_freshness.c",
+          "symbol": "zarc_freshness_assess",
+          "anchor": "enum zarc_freshness_state zarc_freshness_assess(",
+          "scope": "Portable C identity projection and restart accounting fixture; actual independent transport session and producer identity evidence remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-PL-011",
@@ -5070,18 +5164,136 @@
       "requirement_id": "ZARC-CON-019",
       "design": "simulation/vehicle/communication-isotp.md",
       "source_paths": [
-        "src/engineering/simulation/communication_isotp.py"
+        "src/engineering/simulation/communication_isotp.py",
+        "src/runtime/core/src/isotp.c"
       ],
       "test_paths": [
-        "tests/simulation/test_communication_isotp.py"
+        "tests/simulation/test_communication_isotp.py",
+        "src/runtime/core/tests/test_contract_path.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected ISO-TP application payload admission; actual kernel transport and diagnostic fixture require separately executed virtual-CAN workflow; independent peer remains open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open.",
       "unit_test_ids": [
         "tests.simulation.test_communication_isotp.IsoTpTests.test_payload_bounds"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "static int isotp_single_test(void)",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "static int isotp_segmented_test(void)",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "static int isotp_wide_frame_test(void)",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_isotp_sender_poll(&sender, 1000) == ZARC_EXPIRED);",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_isotp_receiver_failure(&receiver) == ZARC_ISOTP_FAIL_SEQUENCE);",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_config_validate",
+          "anchor": "enum zarc_result zarc_isotp_config_validate(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_send_begin",
+          "anchor": "enum zarc_result zarc_isotp_send_begin(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_send_flow_control",
+          "anchor": "enum zarc_result zarc_isotp_send_flow_control(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_send_next",
+          "anchor": "enum zarc_result zarc_isotp_send_next(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_sender_poll",
+          "anchor": "enum zarc_result zarc_isotp_sender_poll(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_sender_complete",
+          "anchor": "bool zarc_isotp_sender_complete(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_sender_failure",
+          "anchor": "enum zarc_isotp_failure zarc_isotp_sender_failure(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receiver_open",
+          "anchor": "enum zarc_result zarc_isotp_receiver_open(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receive",
+          "anchor": "enum zarc_result zarc_isotp_receive(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receiver_poll",
+          "anchor": "enum zarc_result zarc_isotp_receiver_poll(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receiver_complete",
+          "anchor": "bool zarc_isotp_receiver_complete(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receiver_length",
+          "anchor": "size_t zarc_isotp_receiver_length(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        },
+        {
+          "path": "src/runtime/core/src/isotp.c",
+          "symbol": "zarc_isotp_receiver_failure",
+          "anchor": "enum zarc_isotp_failure zarc_isotp_receiver_failure(",
+          "scope": "Portable C bounded segmentation, flow control, sequence and timeout fixtures; independent peer, CAN transport and full protocol conformance remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-CON-020",
@@ -7004,20 +7216,64 @@
       "design": "docs/design/native-signal-generation.md",
       "source_paths": [
         "src/engineering/platform/native_signal_generation.py",
-        "src/engineering/platform/signal_migration.py"
+        "src/engineering/platform/signal_migration.py",
+        "src/runtime/core/src/packed_signals.c"
       ],
       "test_paths": [
-        "tests/platform/test_native_signal_generation.py"
+        "tests/platform/test_native_signal_generation.py",
+        "src/runtime/core/tests/test_contract_path.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Pinned DBC generation and authored compiled host receive-only decoder fixture cover selected frame identity/length, signedness, scaling and range behavior; unsupported layout refuses generation. Actual execution evidence, selected transmit encoding, broader bit-order/multiplexing coverage, independent golden vectors and native target integration remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Pinned DBC generation and authored compiled host receive-only decoder fixture cover selected frame identity/length, signedness, scaling and range behavior; unsupported layout refuses generation. Actual execution evidence, selected transmit encoding, broader bit-order/multiplexing coverage, independent golden vectors and native target integration remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open.",
       "unit_test_ids": [
         "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_deterministic_exact_generation",
         "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_unsupported_layout_and_overflow_hold",
         "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_packed_encode(&intel_byte, 0xA5, frame, sizeof frame) == ZARC_OK);",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_packed_decode(&motorola_cross, frame, sizeof frame, &value) == ZARC_OK);",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_packed_encode(&nibble, 8, frame, sizeof frame) == ZARC_INVALID);",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/packed_signals.c",
+          "symbol": "zarc_packed_bounds",
+          "anchor": "enum zarc_result zarc_packed_bounds(",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        },
+        {
+          "path": "src/runtime/core/src/packed_signals.c",
+          "symbol": "zarc_packed_encode",
+          "anchor": "enum zarc_result zarc_packed_encode(",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        },
+        {
+          "path": "src/runtime/core/src/packed_signals.c",
+          "symbol": "zarc_packed_decode",
+          "anchor": "enum zarc_result zarc_packed_decode(",
+          "scope": "Portable C bounded raw integer packing and unpacking with selected layout and range fixtures; independent DBC golden vectors, scaling, multiplexing and target integration remain open."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-VER-019",
@@ -9111,15 +9367,17 @@
       "source_paths": [
         "src/engineering/simulation/communication_session.py",
         "src/engineering/simulation/transport_freshness.py",
-        "src/engineering/simulation/cyclic_signal.py"
+        "src/engineering/simulation/cyclic_signal.py",
+        "src/runtime/core/src/cyclic_exchange.c"
       ],
       "test_paths": [
         "tests/simulation/test_communication_session.py",
         "tests/simulation/test_transport_freshness.py",
-        "tests/simulation/test_cyclic_signal.py"
+        "tests/simulation/test_cyclic_signal.py",
+        "src/runtime/core/tests/test_contract_path.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected host single-owner, single-clock signed integer cyclic signal gate; configured transmit admission and receive deadline, conservative uncertainty, no catch-up, stale and duplicate rejection, skipped-slot accounting; logical link expiry and correlated-clock assessment remain separately scoped. Native scheduler/transport integration, terminal loss accounting and independently measured network timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Selected host single-owner, single-clock signed integer cyclic signal gate; configured transmit admission and receive deadline, conservative uncertainty, no catch-up, stale and duplicate rejection, skipped-slot accounting; logical link expiry and correlated-clock assessment remain separately scoped. Native scheduler/transport integration, terminal loss accounting and independently measured network timing remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open.",
       "unit_test_ids": [
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_expiry",
         "tests.simulation.test_communication_session.CommunicationSessionTests.test_link_loss_is_local",
@@ -9161,6 +9419,59 @@
           "test_path": "tests/simulation/test_transport_freshness.py",
           "selector": "def test_restart_unknown_sync_and_expiry(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_cyclic_transmit(&exchange, 1211, &late) == ZARC_OK && late);",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_cyclic_poll(&exchange, 2322) == ZARC_OK && exchange.missed == 4);",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_contract_path.c",
+          "selector": "CHECK(zarc_cyclic_poll(&exchange, 2311u + 0x80000000u) == ZARC_UNAVAILABLE);",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/cyclic_exchange.c",
+          "symbol": "zarc_cyclic_init",
+          "anchor": "enum zarc_result zarc_cyclic_init(",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "path": "src/runtime/core/src/cyclic_exchange.c",
+          "symbol": "zarc_cyclic_transmit",
+          "anchor": "enum zarc_result zarc_cyclic_transmit(",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "path": "src/runtime/core/src/cyclic_exchange.c",
+          "symbol": "zarc_cyclic_receive",
+          "anchor": "enum zarc_result zarc_cyclic_receive(",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "path": "src/runtime/core/src/cyclic_exchange.c",
+          "symbol": "zarc_cyclic_poll",
+          "anchor": "enum zarc_result zarc_cyclic_poll(",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
+        },
+        {
+          "path": "src/runtime/core/src/cyclic_exchange.c",
+          "symbol": "zarc_cyclic_availability",
+          "anchor": "enum zarc_cyclic_availability zarc_cyclic_availability(",
+          "scope": "Portable C single-owner tick-based admission, late transmission and missed-slot fixtures; native scheduler, actual transport and independent network timing remain open."
         }
       ]
     },

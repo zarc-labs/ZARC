@@ -116,6 +116,7 @@ enum zarc_freshness_state zarc_freshness_assess(struct zarc_freshness_tracker *t
     tracker->last_sequence = sample->sequence;
     tracker->last_produced_ms = sample->produced_ms;
     tracker->last_received_ms = received_ms;
+    tracker->last_quality_good = sample->quality == ZARC_OBSERVATION_GOOD;
     const uint32_t conservative = saturating_add(transit,
         tracker->contract.uncertainty_ms);
     if (transit_ms) *transit_ms = transit;
@@ -141,15 +142,16 @@ enum zarc_freshness_state zarc_freshness_poll(
     if (!tracker || !tracker->configured || tracker->clock_fault ||
         !tracker->producer_seen)
         return ZARC_FRESHNESS_UNKNOWN;
-    if (receiver_clock != tracker->contract.receiver_clock)
+    if (receiver_clock != tracker->contract.receiver_clock ||
+        (int32_t)(now_ms - tracker->last_received_ms) < 0)
         return ZARC_FRESHNESS_UNKNOWN;
     uint32_t transit = 0;
     if (!translate(&tracker->contract, tracker->last_produced_ms, now_ms, &transit))
         return ZARC_FRESHNESS_UNKNOWN;
     if (age_ms)
         *age_ms = saturating_add(transit, tracker->contract.uncertainty_ms);
-    return transit > tracker->contract.transit_max_ms ? ZARC_FRESHNESS_STALE
-                                                      : ZARC_FRESHNESS_VALID;
+    return !tracker->last_quality_good || transit > tracker->contract.transit_max_ms
+        ? ZARC_FRESHNESS_STALE : ZARC_FRESHNESS_VALID;
 }
 
 enum zarc_result zarc_freshness_stamp(const struct zarc_freshness_sample *sample,
