@@ -5,9 +5,9 @@
 #define CHECK(x) zassert_true((x), "%s", #x)
 #define CASE(name) ZTEST(sensor_actuator, name)
 #else
-#include <assert.h>
+#include "../../../../src/runtime/core/tests/test_check.h"
 #include <stdio.h>
-#define CHECK(x) assert(x)
+#define CHECK(x) ZARC_TEST_CHECK(x)
 #define CASE(name) static void name(void)
 #endif
 
