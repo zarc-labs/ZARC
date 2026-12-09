@@ -4,6 +4,13 @@
 
 #define ZARC_VALUE_MAX 100u
 
+/* The resource claim field spans exactly ZARC_MAX_RESOURCES bits, so every
+ * representable claim is in range; zarc_owns is the index boundary. A runtime
+ * mask test here could only ever compare against zero and was removed. */
+_Static_assert(ZARC_MAX_RESOURCES ==
+    8u * sizeof (((struct zarc_service *)0)->resources),
+    "resource claim width must match the declared resource ceiling");
+
 static uint32_t get32(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1]<<8) |
@@ -151,10 +158,8 @@ enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service 
     if (rt->admitted) return ZARC_CONFLICT;
     if (!s || !n || n>ZARC_MAX_SERVICES) return ZARC_INVALID;
     uint16_t claims=0,done=0,mask=(uint16_t)((1u<<n)-1u);
-    const uint32_t resource_mask=(UINT32_C(1)<<ZARC_MAX_RESOURCES)-UINT32_C(1);
     for (size_t i=0;i<n;i++) {
         if ((s[i].dependencies&~mask) || (s[i].dependencies&(1u<<i))) return ZARC_INVALID;
-        if (((uint32_t)s[i].resources & ~resource_mask) != 0u) return ZARC_INVALID;
         if (claims&s[i].resources) return ZARC_CONFLICT;
         claims|=s[i].resources;
     }

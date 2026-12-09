@@ -21,8 +21,10 @@ static struct zarc_native_transition_report transitions;
 static struct envelope release_event;
 static atomic_t enqueue_failed;
 static atomic_t release_count, release_in_isr;
-/* Published by the one-shot timer before giving release_sample_ready. */
-static uint32_t release_ingress_cycles;
+/* Published by the one-shot timer before giving release_sample_ready. The
+ * timer callback is ISR context, so this shared scalar uses the same atomic
+ * access as the neighbouring ingress flags; never a plain scalar read. */
+static atomic_t release_ingress_cycles;
 static unsigned starts,stops;
 static unsigned source_id=1,sink_id=2;
 K_MSGQ_DEFINE(host_events,sizeof(struct zarc_native_observation),3,_Alignof(struct zarc_native_observation));
@@ -48,7 +50,7 @@ static void timer_expired(struct k_timer *timer) {
     (void)timer;
     const uint32_t begin=k_cycle_get_32();
     const int result=k_msgq_put(&events,&release_event,K_NO_WAIT);
-    release_ingress_cycles=k_cycle_get_32()-begin;
+    atomic_set(&release_ingress_cycles,(atomic_val_t)(k_cycle_get_32()-begin));
     atomic_set(&enqueue_failed,result!=0);
     atomic_set(&release_in_isr,k_is_in_isr());
     atomic_inc(&release_count);
@@ -323,7 +325,7 @@ int main(void) {
     CHECK(k_sem_take(&release_sample_ready,K_SECONDS(1))==0);
     CHECK(atomic_get(&release_in_isr) && atomic_get(&release_count)==1 &&
         atomic_get(&enqueue_failed) && k_msgq_num_used_get(&events)==4);
-    const uint32_t saturated_cycles=release_ingress_cycles;
+    const uint32_t saturated_cycles=(uint32_t)atomic_get(&release_ingress_cycles);
     k_msgq_purge(&events);
     struct zarc_native_observation observation={.version=1,.epoch=runtime.epoch,.generation=1,
         .tick=k_uptime_get_32(),.value=42,.quality=1,.producer="source"};
@@ -336,10 +338,11 @@ int main(void) {
     /* The 10 ms fixture observation limit is not a production ISR budget.
      * Endpoints bracket only the native nonblocking ingress submission. */
     const uint64_t saturated_ns=k_cyc_to_ns_floor64(saturated_cycles);
-    const uint64_t accepted_ns=k_cyc_to_ns_floor64(release_ingress_cycles);
+    const uint32_t accepted_cycles=(uint32_t)atomic_get(&release_ingress_cycles);
+    const uint64_t accepted_ns=k_cyc_to_ns_floor64(accepted_cycles);
     CHECK(saturated_ns<=UINT64_C(10000000) && accepted_ns<=UINT64_C(10000000));
     printk("ZARC-NATIVE-APP ISR ingress cycles saturated=%u accepted=%u frequency_hz=%u\n",
-        (unsigned)saturated_cycles,(unsigned)release_ingress_cycles,(unsigned)sys_clock_hw_cycles_per_sec());
+        (unsigned)saturated_cycles,(unsigned)accepted_cycles,(unsigned)sys_clock_hw_cycles_per_sec());
     CHECK(zarc_native_enqueue(&dispatch_queue,item.source,item.destination,item.resource,item.wire,item.length)==ZARC_OK);
     CHECK(zarc_native_run_next(&dispatch_queue)==ZARC_OK && dispatch_queue.high_water==1);
     CHECK(k_sem_take(&sink_resource,K_NO_WAIT)==0 && runtime.delivered==1 && runtime.timing.samples==1);

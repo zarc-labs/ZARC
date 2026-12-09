@@ -20,7 +20,11 @@ bool vhl_step(struct vhl_service *s, const struct vhl_sample *x,
      * rejected; a new explicit service initialization is necessary. */
     if (!x->sequence || x->sequence <= s->sequence) {
         s->armed = false;
-        *status = (struct vhl_status){.sequence=s->sequence, .mode=VHL_HOLD};
+        /* The rejected sample still carries an observed request, so it is
+         * published. Eligibility is an explicit hold decision (nothing is
+         * admitted while held), never a defaulted zero presented as a fact. */
+        *status = (struct vhl_status){.sequence=s->sequence, .mode=VHL_HOLD,
+                                      .requested=x->request, .eligible=false};
         return false;
     }
     s->sequence = x->sequence;

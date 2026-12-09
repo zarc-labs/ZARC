@@ -8,7 +8,9 @@
  * producer is disabled and the work queue has been synchronously drained.
  * Callback executes on the selected native work queue, never under the lock.
  * A notification is not an occurrence; counts survive coalesced submissions.
- * Consumers must treat overflow or submission failure as a latched fault. */
+ * Consumers must treat overflow or submission failure as a latched fault:
+ * submission_fault stays set once raised, so every later handler call reports
+ * the fault, and only zarc_zephyr_event_init clears it. */
 struct zarc_zephyr_event_work {
     struct k_work work;
     struct k_work_q *queue;
@@ -22,6 +24,7 @@ struct zarc_zephyr_event_work {
 static inline enum zarc_result zarc_zephyr_event_submit(
     struct zarc_zephyr_event_work *event)
 {
+    if (!event || !event->queue) return ZARC_INVALID;
     if (k_work_submit_to_queue(event->queue, &event->work) >= 0)
         return ZARC_OK;
     k_spinlock_key_t key = k_spin_lock(&event->lock);
@@ -39,7 +42,7 @@ static inline void zarc_zephyr_event_handler(struct k_work *work)
     enum zarc_result result = event->submission_fault ? ZARC_UNKNOWN :
         zarc_event_count_take(&event->count, UINT32_MAX, &taken);
     k_spin_unlock(&event->lock, key);
-    if (result != ZARC_UNAVAILABLE)
+    if (result != ZARC_UNAVAILABLE && event->consume)
         event->consume(event->context, result, taken);
 }
 
@@ -48,7 +51,10 @@ static inline void zarc_zephyr_event_init(struct zarc_zephyr_event_work *event,
     void *context)
 {
     /* Caller supplies zero-initialized, previously unused storage and a
-     * running queue; no reset while a producer or handler can access it. */
+     * running queue; no reset while a producer or handler can access it.
+     * This is where the latched submission_fault clears: an earlier failed
+     * submission must not outlive a re-initialized producer. */
+    event->submission_fault = false;
     event->queue = queue;
     event->consume = consume;
     event->context = context;

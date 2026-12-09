@@ -20,7 +20,7 @@ static void line(const char *s)
     while (UART_STATE & 1U) {}
 }
 
-void zarc_fail(void)
+_Noreturn void zarc_fail(void)
 {
     __asm volatile("cpsid i" ::: "memory");
     UART_DIV = 217U;
@@ -29,12 +29,17 @@ void zarc_fail(void)
     for (;;) { __asm volatile("wfi"); }
 }
 
+/* configASSERT may compile to nothing, so an operation with an observable
+ * effect is never an assert argument: the call runs first and only its result
+ * is checked. The (void) uses keep the results referenced in that build. */
 static void producer(void *arg)
 {
     (void)arg;
     for (uint32_t i = 1; i <= 3; ++i) {
         vTaskDelay(pdMS_TO_TICKS(10));
-        configASSERT(xQueueSend(q, &i, 0) == pdPASS);
+        const BaseType_t sent = xQueueSend(q, &i, 0);
+        (void) sent;
+        configASSERT(sent == pdPASS);
     }
     vTaskSuspend(NULL);
     zarc_fail();
@@ -46,14 +51,22 @@ static void consumer(void *arg)
     TickType_t start = xTaskGetTickCount();
     uint32_t value = 0;
     for (uint32_t i = 1; i <= 3; ++i) {
-        configASSERT(xQueueReceive(q, &value, pdMS_TO_TICKS(100)) == pdPASS);
+        const BaseType_t received = xQueueReceive(q, &value, pdMS_TO_TICKS(100));
+        (void) received;
+        configASSERT(received == pdPASS);
         configASSERT(value == i);
     }
-    configASSERT(xTaskGetTickCount() - start >= pdMS_TO_TICKS(20));
+    const TickType_t elapsed = xTaskGetTickCount() - start;
+    (void) elapsed;
+    configASSERT(elapsed >= pdMS_TO_TICKS(20));
     line("ZARC-FREERTOS SCHEDULED FIFO");
     start = xTaskGetTickCount();
-    configASSERT(xQueueReceive(q, &value, pdMS_TO_TICKS(3)) != pdPASS);
-    configASSERT(xTaskGetTickCount() - start >= pdMS_TO_TICKS(3));
+    const BaseType_t drained = xQueueReceive(q, &value, pdMS_TO_TICKS(3));
+    (void) drained;
+    configASSERT(drained != pdPASS);
+    const TickType_t waited = xTaskGetTickCount() - start;
+    (void) waited;
+    configASSERT(waited >= pdMS_TO_TICKS(3));
     line("ZARC-FREERTOS TIMEOUT");
     line("ZARC-FREERTOS PASS");
     vTaskSuspend(NULL);
@@ -67,15 +80,29 @@ int main(void)
     q = xQueueCreate(2, sizeof(uint32_t));
     configASSERT(q != NULL);
     uint32_t a = 41, b = 42, v = 0;
-    configASSERT(xQueueSend(q, &a, 0) == pdPASS);
-    configASSERT(xQueueSend(q, &b, 0) == pdPASS);
-    configASSERT(xQueueSend(q, &a, 0) != pdPASS);
-    configASSERT(xQueueReceive(q, &v, 0) == pdPASS && v == a);
-    configASSERT(xQueueReceive(q, &v, 0) == pdPASS && v == b);
-    configASSERT(xQueueReceive(q, &v, 0) != pdPASS);
+    const BaseType_t queued_a = xQueueSend(q, &a, 0);
+    const BaseType_t queued_b = xQueueSend(q, &b, 0);
+    const BaseType_t queued_full = xQueueSend(q, &a, 0);
+    const BaseType_t read_a = xQueueReceive(q, &v, 0);
+    (void) queued_a; (void) queued_b; (void) queued_full; (void) read_a;
+    configASSERT(queued_a == pdPASS);
+    configASSERT(queued_b == pdPASS);
+    configASSERT(queued_full != pdPASS);
+    configASSERT(read_a == pdPASS && v == a);
+    const BaseType_t read_b = xQueueReceive(q, &v, 0);
+    (void) read_b;
+    configASSERT(read_b == pdPASS && v == b);
+    const BaseType_t read_empty = xQueueReceive(q, &v, 0);
+    (void) read_empty;
+    configASSERT(read_empty != pdPASS);
     line("ZARC-FREERTOS BOUNDED FIFO");
-    configASSERT(xTaskCreate(producer, "producer", 256, NULL, 1, NULL) == pdPASS);
-    configASSERT(xTaskCreate(consumer, "consumer", 256, NULL, 2, NULL) == pdPASS);
+    const BaseType_t started_producer =
+        xTaskCreate(producer, "producer", 256, NULL, 1, NULL);
+    const BaseType_t started_consumer =
+        xTaskCreate(consumer, "consumer", 256, NULL, 2, NULL);
+    (void) started_producer; (void) started_consumer;
+    configASSERT(started_producer == pdPASS);
+    configASSERT(started_consumer == pdPASS);
     vTaskStartScheduler();
     zarc_fail();
 }
