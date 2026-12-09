@@ -147,7 +147,7 @@ static void probe_timer_expiry(struct k_timer *timer)
 K_TIMER_DEFINE(probe_timer,probe_timer_expiry,NULL);
 ZTEST(rt010,test_native_irq_timing_probe)
 {
-    struct zarc_interference_probe_report r;
+    struct zarc_interference_probe_report r={0};
     zassert_equal(zarc_interference_probe_bind(&irq_probe,k_ms_to_ticks_ceil32(100)),ZARC_OK);
     k_timer_start(&probe_timer,K_MSEC(10),K_NO_WAIT);
     zassert_equal(k_sem_take(&probe_done,K_SECONDS(1)),0);
@@ -161,8 +161,8 @@ ZTEST(rt010,test_native_irq_timing_probe)
 }
 ZTEST(rt010,test_native_stack_reservation)
 {
-    struct zarc_stack_measurement stack;
-    struct zarc_rt_memory_watermark watermark;
+    struct zarc_stack_measurement stack={0};
+    struct zarc_rt_memory_watermark watermark={0};
     zassert_equal(zarc_measure_stack(k_current_get(),&stack),ZARC_OK);
     /* Fixture-only usable reservation; real map must add guard/alignment. */
     zassert_equal(zarc_measure_stack_region(k_current_get(),1,stack.usable,1,&watermark),ZARC_OK);
