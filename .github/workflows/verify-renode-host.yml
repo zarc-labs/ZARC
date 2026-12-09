@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'simulation/renode/**'
+      - 'simulation/virtual-lab/models/vehicle-plant/**'
       - '.github/workflows/verify-renode-host.yml'
   push:
     branches: [main]
@@ -19,6 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: python3 -m unittest discover -s simulation/renode -p 'test_*.py' -v
+      - name: Verify coupled vehicle models and endurance replay
+        run: |
+          set -euxo pipefail
+          plant=simulation/virtual-lab/models/vehicle-plant
+          python3 -m unittest discover -s "$plant" -p 'test_*.py' -v
+          mkdir -p build/p01-model-evidence
+          python3 "$plant/p01_endurance.py" "$plant/p01-profile.json" "$plant/p01-endurance-cycle.json" build/p01-model-evidence/endurance.json --repeats 1000
+          git rev-parse HEAD > build/p01-model-evidence/source-commit.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p01-model-evidence
+          path: build/p01-model-evidence/
       - run: |
           bash -n simulation/renode/install-sdk.sh
           bash -n simulation/renode/record-workspace.sh

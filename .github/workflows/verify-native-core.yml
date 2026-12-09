@@ -51,6 +51,15 @@ jobs:
           gcov -b -c -o build/core-coverage-core.gcno src/runtime/core/src/core.c | tee build/core-evidence/coverage.txt
           cp core.c.gcov build/core-evidence/
           git rev-parse HEAD > build/core-evidence/commit.txt
+      - name: Verify installable native SDK and selected host trust provider
+        run: |
+          set -euxo pipefail
+          { cmake --version; openssl version; pkg-config --modversion openssl; } > build/core-evidence/sdk-tool-versions.txt
+          python3 src/runtime/core/sdk/verify_install.py --openssl-trust 2>&1 | tee build/core-evidence/sdk-consumer.txt
+          for test in test_diagnostic_file test_diagnostic_readonly; do
+            cc -std=c11 -Wall -Wextra -Wpedantic -Werror -I src/runtime/core/include "src/runtime/core/applications/p01-hpc/$test.c" -o "build/$test"
+            "build/$test"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

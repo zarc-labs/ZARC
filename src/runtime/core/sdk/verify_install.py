@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 
-def run(core):
+def run(core, *, openssl_trust=False):
     core = Path(core).resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="zarc-sdk-") as directory:
         root = Path(directory)
@@ -15,8 +15,11 @@ def run(core):
         def execute(*args):
             subprocess.run(args, check=True, timeout=180)
         execute("cmake", "-S", str(core), "-B", str(build),
-                "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX="+str(prefix))
+                "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_INSTALL_PREFIX="+str(prefix),
+                "-DZARC_NATIVE_OPENSSL_TRUST="+("ON" if openssl_trust else "OFF"))
         execute("cmake", "--build", str(build), "--config", "Release")
+        if openssl_trust:
+            execute("ctest", "--test-dir", str(build), "-C", "Release", "--output-on-failure")
         execute("cmake", "--install", str(build), "--config", "Release")
         shutil.move(prefix, relocated)
         consumer = root/"consumer"
@@ -32,4 +35,6 @@ def run(core):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--core", type=Path, default=Path(__file__).resolve().parents[1])
-    raise SystemExit(run(parser.parse_args().core))
+    parser.add_argument("--openssl-trust", action="store_true")
+    args = parser.parse_args()
+    raise SystemExit(run(args.core, openssl_trust=args.openssl_trust))
