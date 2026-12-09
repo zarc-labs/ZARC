@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import tools.check_terminology as terminology
+import engineering.tooling.publication.check_terminology as terminology
 
 POLICY = "docs/standards/terminology.json"
 

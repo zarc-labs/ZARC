@@ -57,7 +57,7 @@ def git_blob(path):
 
 
 def main():
-    from generate_validation_plan import REQ, ROOT, build
+    from engineering.tooling.requirements.generate_validation_plan import REQ, ROOT, build
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path)
