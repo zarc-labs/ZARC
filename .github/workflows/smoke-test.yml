@@ -5,17 +5,16 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'src/**/*.py'
-      - 'src/runtime/**'
-      - 'simulation/**/*.c'
-      - 'simulation/**/*.cpp'
-      - 'simulation/**/*.h'
-      - 'simulation/**/*.hpp'
-      - 'simulation/**/CMakeLists.txt'
-      - 'tests/**/*.py'
-      - 'docs/verify_requirements_5.py'
+      - 'src/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'simulation/**'
+      - 'interfaces/**'
+      - 'website/**'
+      - '.github/**'
       - 'pyproject.toml'
-      - '.github/workflows/smoke-test.yml'
+      - '*.md'
+      - 'REUSE.toml'
 
 permissions:
   contents: read
@@ -48,7 +47,16 @@ jobs:
         run: python3 -m compileall -q src tests docs/verify_requirements_5.py
 
       - name: Run selected Python regression tests
-        run: python3 -m unittest -v tests.test_dependency_review tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax
+        run: python3 -m unittest -v tests.test_dependency_review tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers
+
+      - name: Run existing virtual-lab model suites
+        run: |
+          status=0
+          for suite in simulation/virtual-lab/tests/test_*.py; do
+            echo "Running $suite"
+            timeout 300s python3 "$suite" || status=1
+          done
+          exit "$status"
 
       - name: Check unified CLI discovery
         run: |
