@@ -7,6 +7,8 @@
 #include "zarc/core.h"
 #include "role_service.h"
 
+int vhl_console_session(void);
+
 static int refuse(void)
 {
     printk("ZARC-VHL BOOT FAIL role=%s\n", VHL_ROLE_NAME);
@@ -67,5 +69,5 @@ int main(void)
     if (zarc_ready(&runtime))
         return refuse();
     printk("ZARC-VHL BOOT PASS role=%s codec=1 runtime=1 timer=1\n", VHL_ROLE_NAME);
-    return 0;
+    return vhl_console_session();
 }
