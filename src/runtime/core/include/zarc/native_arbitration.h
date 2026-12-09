@@ -68,6 +68,48 @@ static inline enum zarc_result zarc_native_arbitration_init(
     a->runtime=r; a->policy=selected; a->configured=true;
     return ZARC_OK;
 }
+/* Optional immutable evidence binding. The trusted loader supplies the
+ * digest of a canonical policy representation (not C structure padding)
+ * and the digest of the approval artifact. The verifier must independently
+ * check both against the exact policy and applicable authority. */
+struct zarc_arbitration_evidence {
+    uint8_t policy_sha256[32], approval_sha256[32];
+};
+typedef bool (*zarc_arbitration_evidence_verify)(void *,
+    const struct zarc_arbitration_policy *,const struct zarc_arbitration_evidence *);
+struct zarc_arbitration_evidence_context {
+    struct zarc_arbitration_evidence evidence;
+    zarc_arbitration_evidence_verify verify;
+    void *context;
+};
+static inline bool zarc_arbitration_verify_evidence(void *context,
+    const struct zarc_arbitration_policy *policy)
+{
+    struct zarc_arbitration_evidence_context *c=(struct zarc_arbitration_evidence_context *)context;
+    return c->verify(c->context,policy,&c->evidence);
+}
+/* On success the caller-owned evidence snapshot is retained for audit.
+ * No runtime signature or digest calculation is implied by this API. */
+static inline enum zarc_result zarc_native_arbitration_init_evidenced(
+    struct zarc_native_arbitration *a,struct zarc_native_app *r,
+    const struct zarc_arbitration_policy *policy,
+    const struct zarc_arbitration_evidence *evidence,
+    zarc_arbitration_evidence_verify verify,void *context,
+    struct zarc_arbitration_evidence *retained)
+{
+    if (!evidence || !verify || !retained) return ZARC_INVALID;
+    bool policy_present=false,approval_present=false;
+    for (size_t i=0;i<32u;++i) {
+        policy_present|=evidence->policy_sha256[i]!=0;
+        approval_present|=evidence->approval_sha256[i]!=0;
+    }
+    if (!policy_present || !approval_present) return ZARC_INVALID;
+    struct zarc_arbitration_evidence_context c={*evidence,verify,context};
+    const enum zarc_result result=zarc_native_arbitration_init(a,r,policy,
+        zarc_arbitration_verify_evidence,&c);
+    if (result==ZARC_OK) *retained=c.evidence;
+    return result;
+}
 /* Only a routed native invocation may exercise the broker's local authority.
  * This handler intentionally cannot write on behalf of an idle caller. */
 static inline enum zarc_result zarc_native_arbitration_handle(void *context,

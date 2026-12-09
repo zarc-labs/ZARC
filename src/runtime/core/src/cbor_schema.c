@@ -69,6 +69,55 @@ static bool valid_map_schema(const struct zarc_cbor_schema *s)
     return required<=s->max_count;
 }
 
+static bool integer_less(struct zarc_cbor_integer a,struct zarc_cbor_integer b)
+{
+    if (a.negative!=b.negative) return a.negative;
+    return a.negative?a.argument>b.argument:a.argument<b.argument;
+}
+
+static bool integer_valid(const struct zarc_cbor_schema *s,uint8_t major,uint64_t argument)
+{
+    if (major>1u || (s->kind==ZARC_CBOR_UINT && major!=0u)) return false;
+    if (!s->integer_bounds) return true;
+    const struct zarc_cbor_integer value={argument,major==1u};
+    return !integer_less(value,s->integer_bounds->minimum) &&
+           !integer_less(s->integer_bounds->maximum,value);
+}
+
+/* Bound traversal of immutable trusted descriptors, including shared
+ * subtrees. Active ancestors detect cycles; no dynamic allocation. */
+static bool schema_valid(const struct zarc_cbor_schema *s,size_t depth,size_t limit,
+    const struct zarc_cbor_schema **ancestors,size_t *visits)
+{
+    if (!s || depth>limit || *visits>=ZARC_CBOR_MAX_SCHEMA_VISITS) return false;
+    ++*visits;
+    for (size_t i=0;i<depth;++i) if (ancestors[i]==s) return false;
+    ancestors[depth]=s;
+    if (s->integer_bounds) {
+        const struct zarc_cbor_integer_bounds *b=s->integer_bounds;
+        if ((s->kind!=ZARC_CBOR_UINT && s->kind!=ZARC_CBOR_INT) ||
+            (s->kind==ZARC_CBOR_UINT && (b->minimum.negative || b->maximum.negative)) ||
+            integer_less(b->maximum,b->minimum)) return false;
+    }
+    switch (s->kind) {
+    case ZARC_CBOR_UINT: case ZARC_CBOR_INT:
+    case ZARC_CBOR_BOOL: case ZARC_CBOR_NULL:
+        return !s->element && !s->fields && !s->field_count && !s->max_count;
+    case ZARC_CBOR_BYTES: case ZARC_CBOR_TEXT:
+        return !s->element && !s->fields && !s->field_count;
+    case ZARC_CBOR_ARRAY:
+        return !s->fields && !s->field_count &&
+            schema_valid(s->element,depth+1u,limit,ancestors,visits);
+    case ZARC_CBOR_MAP:
+        if (!valid_map_schema(s)) return false;
+        for (size_t i=0;i<s->field_count;++i)
+            if (!schema_valid(s->fields[i].value,depth+1u,limit,ancestors,visits))
+                return false;
+        return true;
+    default: return false;
+    }
+}
+
 static bool visit(struct cursor *c,const struct zarc_cbor_schema *s,size_t depth)
 {
     if (!s || depth>c->depth_limit) return false;
@@ -84,8 +133,8 @@ static bool visit(struct cursor *c,const struct zarc_cbor_schema *s,size_t depth
     uint64_t count=0;
     if (!head(c,&major,&count)) return false;
     switch(s->kind) {
-    case ZARC_CBOR_UINT: return major==0u;
-    case ZARC_CBOR_INT: return major==0u || major==1u;
+    case ZARC_CBOR_UINT:
+    case ZARC_CBOR_INT: return integer_valid(s,major,count);
     case ZARC_CBOR_BYTES:
     case ZARC_CBOR_TEXT:
         if (major!=(s->kind==ZARC_CBOR_BYTES?2u:3u) ||
@@ -100,7 +149,7 @@ static bool visit(struct cursor *c,const struct zarc_cbor_schema *s,size_t depth
             if (!visit(c,s->element,depth+1u)) return false;
         return true;
     case ZARC_CBOR_MAP: {
-        if (major!=5u || !valid_map_schema(s) || count>s->max_count ||
+        if (major!=5u || count>s->max_count ||
             count>(c->size-c->pos)/2u || (count && depth==c->depth_limit)) return false;
         uint32_t seen=0;
         size_t prev=0,prev_len=0;
@@ -135,12 +184,24 @@ static bool visit(struct cursor *c,const struct zarc_cbor_schema *s,size_t depth
     }
 }
 
+enum zarc_cbor_validation zarc_cbor_validate_detailed(const uint8_t *wire,size_t size,
+    const struct zarc_cbor_schema *schema,struct zarc_cbor_limits limits)
+{
+    if (!wire || !size || !limits.max_encoded_bytes ||
+        limits.max_encoded_bytes>ZARC_CBOR_MAX_BYTES ||
+        size>limits.max_encoded_bytes || limits.max_depth>ZARC_CBOR_MAX_DEPTH)
+        return ZARC_CBOR_INPUT_INVALID;
+    const struct zarc_cbor_schema *ancestors[ZARC_CBOR_MAX_DEPTH+1u]={0};
+    size_t visits=0;
+    if (!schema_valid(schema,0,limits.max_depth,ancestors,&visits))
+        return ZARC_CBOR_SCHEMA_INVALID;
+    struct cursor c={wire,size,0,limits.max_depth};
+    return visit(&c,schema,0) && c.pos==size?ZARC_CBOR_VALID:ZARC_CBOR_REPRESENTATION_INVALID;
+}
+
 enum zarc_result zarc_cbor_validate(const uint8_t *wire,size_t size,
     const struct zarc_cbor_schema *schema,struct zarc_cbor_limits limits)
 {
-    if (!wire || !schema || !size || !limits.max_encoded_bytes ||
-        limits.max_encoded_bytes>ZARC_CBOR_MAX_BYTES ||
-        size>limits.max_encoded_bytes || limits.max_depth>ZARC_CBOR_MAX_DEPTH) return ZARC_INVALID;
-    struct cursor c={wire,size,0,limits.max_depth};
-    return visit(&c,schema,0) && c.pos==size?ZARC_OK:ZARC_INVALID;
+    return zarc_cbor_validate_detailed(wire,size,schema,limits)==ZARC_CBOR_VALID?
+        ZARC_OK:ZARC_INVALID;
 }

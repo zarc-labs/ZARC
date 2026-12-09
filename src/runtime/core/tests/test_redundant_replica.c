@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include "zarc/redundant_observation.h"
 #include "zarc/replica_observation.h"
+#include "zarc/native_e2e.h"
 #include "test_check.h"
 
 static void redundant(void)
@@ -66,8 +67,33 @@ static void replicas(void)
     ZARC_TEST_CHECK(zarc_replica_begin(&p,1,80,90)==ZARC_OK);
     ZARC_TEST_CHECK(zarc_replica_begin(&p,2,79,90)==ZARC_CONFLICT);
 }
+static void e2e_accounting(void)
+{
+    struct zarc_e2e_tracked_receiver r={0};
+    uint8_t input=42, wire[ZARC_E2E_MAX_FRAME], output=0;
+    size_t size=0, written=0;
+    enum zarc_e2e_frame_result detail;
+    ZARC_TEST_CHECK(zarc_e2e_open_tracked(&r,7,1,false)==ZARC_DENIED);
+    ZARC_TEST_CHECK(zarc_e2e_open_tracked(&r,7,1,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_e2e_encode(7,1,1,&input,1,wire,sizeof wire,&size)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_e2e_receive_tracked(&r,wire,size,&output,1,&written,&detail)==ZARC_OK &&
+        detail==ZARC_E2E_ACCEPTED && output==42 && written==1);
+    ZARC_TEST_CHECK(zarc_e2e_receive_tracked(&r,wire,size,&output,1,&written,&detail)==ZARC_CONFLICT &&
+        detail==ZARC_E2E_STALE);
+    ZARC_TEST_CHECK(zarc_e2e_encode(7,1,3,&input,1,wire,sizeof wire,&size)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_e2e_receive_tracked(&r,wire,size,&output,1,&written,&detail)==ZARC_CONFLICT &&
+        detail==ZARC_E2E_GAP && r.receiver.sequence==1);
+    ZARC_TEST_CHECK(zarc_e2e_open_tracked(&r,7,1,true)==ZARC_INVALID);
+    ZARC_TEST_CHECK(zarc_e2e_open_tracked(&r,8,2,true)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_e2e_open_tracked(&r,7,2,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_e2e_receive_tracked(&r,wire,size,&output,1,&written,&detail)==ZARC_UNAVAILABLE &&
+        detail==ZARC_E2E_WRONG_CONTEXT);
+    ZARC_TEST_CHECK(r.metrics.received==4 && r.metrics.accepted==1 && r.metrics.rejected==3 &&
+        r.metrics.stale==1 && r.metrics.gap_frames==1 && r.metrics.wrong_context==1);
+}
 int main(void)
 {
+    e2e_accounting();
     redundant();
     replicas();
     return 0;

@@ -117,6 +117,28 @@ static inline enum zarc_result zarc_diag_sample(
     }
     return e->evidence_failed ? ZARC_UNAVAILABLE : ZARC_OK;
 }
+/* Associate retained freeze-frame provenance at the sample boundary.
+ * The serialized trusted owner supplies the current epoch; this does not
+ * authenticate epoch identity. Refusal leaves the prior frame association. */
+static inline enum zarc_result zarc_diag_sample_at_epoch(
+    struct zarc_diag_event *e,const struct zarc_diag_policy *p,
+    uint32_t epoch,uint32_t *frame_epoch,uint32_t now,
+    enum zarc_diag_quality quality,bool enabled,bool storage,
+    int32_t measurement,zarc_diag_evidence sink,void *ctx)
+{
+    if (!e || !epoch || !frame_epoch || !zarc_diag_policy_valid(p) ||
+        (e->stored != (*frame_epoch!=0))) return ZARC_INVALID;
+    const bool new_episode=!e->episode_stored ||
+        (e->seen && now>=e->last_ms && now-e->last_ms>=p->stale_ms);
+    const enum zarc_result result=zarc_diag_sample(e,p,now,quality,enabled,
+        storage,measurement,sink,ctx);
+    if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
+        if (!e->stored) *frame_epoch=0;
+        else if (new_episode && e->episode_stored) *frame_epoch=epoch;
+    }
+    return result;
+}
+
 static inline bool zarc_diag_available(const struct zarc_diag_event *e,
                                         const struct zarc_diag_policy *p, uint32_t now)
 {

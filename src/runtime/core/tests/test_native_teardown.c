@@ -220,8 +220,16 @@ static int selection_admission(void)
     CHECK(zarc_native_select_placed(&f.rt,&target,e,4,&route,1,3,1,placements,3,&totals)==ZARC_FULL);
     CHECK(!f.rt.count && !f.rt.logical.admitted && !f.used && totals.ram_bytes==99);
     e[1].allocation.cpu_permille=100;
-    CHECK(zarc_native_select_placed(&f.rt,&target,e,4,&route,1,3,1,placements,3,&totals)==ZARC_OK);
-    CHECK(totals.ram_bytes==300 && totals.flash_bytes==600 && totals.cpu_permille==300);
+    struct zarc_native_selection_report report={0};
+    report.count=99;
+    CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,2,&report)==ZARC_UNAVAILABLE);
+    CHECK(report.count==99 && !f.rt.count);
+    CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,3,&report)==ZARC_OK);
+    CHECK(report.totals.ram_bytes==300 && report.totals.flash_bytes==600 && report.totals.cpu_permille==300);
+    CHECK(report.target.available_features==1 && report.target.budget.ram_bytes==300 &&
+          report.controller==1 && report.known_controllers==3 && report.count==4);
+    CHECK(report.entries[0].service_id==1 && report.entries[0].allowed_controllers==3 &&
+          report.entries[0].selected && !report.entries[3].selected && !report.entries[3].allowed_controllers);
     CHECK(f.rt.count==3 && f.rt.logical.admitted);
     CHECK(zarc_native_start(&f.rt)==ZARC_OK && f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3);
     CHECK(!f.s[3].live && zarc_native_access(&f.rt,4,3,42)==ZARC_DENIED);
@@ -229,10 +237,38 @@ static int selection_admission(void)
     CHECK(f.log[3]==13 && f.log[4]==12 && f.log[5]==11);
     return 0;
 }
+static int maximum_composition(void)
+{
+    struct zarc_native_app rt={0};
+    struct fixture f={0};
+    struct service services[ZARC_MAX_SERVICES]={0};
+    CHECK(zarc_native_init(&rt,ZARC_MAX_SERVICES,UINT16_MAX,&f,clock_ms,resource)==ZARC_OK);
+    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) {
+        services[i].f=&f;
+        services[i].id=i+1;
+        struct zarc_native_descriptor d={.id=i+1,.abi=ZARC_NATIVE_APP_ABI,
+            .deadline_ms=10,.resources=(uint16_t)(1u<<i),.mandatory=true,
+            .context=&services[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+        (void)snprintf(d.producer,sizeof d.producer,"service%u",i+1);
+        CHECK(zarc_native_register(&rt,&d)==ZARC_OK);
+    }
+    struct zarc_native_descriptor extra=rt.app[0];
+    extra.id=ZARC_MAX_SERVICES+1;
+    extra.resources=0;
+    strcpy(extra.producer,"extra");
+    CHECK(zarc_native_register(&rt,&extra)==ZARC_FULL);
+    CHECK(zarc_native_compose(&rt)==ZARC_OK && rt.count==ZARC_MAX_SERVICES);
+    CHECK(zarc_native_start(&rt)==ZARC_OK && zarc_native_ready(&rt));
+    CHECK(zarc_native_stop(&rt)==ZARC_OK && !rt.started && rt.logical.admitted);
+    CHECK(f.used==2*ZARC_MAX_SERVICES);
+    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) CHECK(!services[i].live);
+    return 0;
+}
 int zarc_native_teardown_test(void)
 {
-    if (shutdown_retry() || startup_rollback() || dispatch_rollback() || selection_admission()) return 1;
-    puts("native teardown and selection: 4 scenarios PASS");
+    if (shutdown_retry() || startup_rollback() || dispatch_rollback() ||
+        selection_admission() || maximum_composition()) return 1;
+    puts("native teardown and selection: 5 scenarios PASS");
     return 0;
 }
 
