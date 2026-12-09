@@ -94,6 +94,7 @@ def campaign(targets,workspace,sdk,out,commit,profile):
                 for role,session in sessions.items():
                     session.send("VHL SAMPLE "+" ".join(map(str,samples[role])))
                 status={role:check_status(role,samples[role],session.read_record()) for role,session in sessions.items()}
+                metrics={role:session.read_metric(role,status[role][1]) for role,session in sessions.items()}
                 admitted=bool(status["body"][4] and status["power"][4] and lin_available and request=="WAKE")
                 # Only this model's synthetic load is gated. Native UART status
                 # is never used to control a physical device.
@@ -109,7 +110,7 @@ def campaign(targets,workspace,sdk,out,commit,profile):
                 if admitted and position<=previous_position:
                     raise ValueError("admitted virtual window did not move")
                 previous_position=position
-                row={"grant":seq,"native_samples":samples,"native_status":status,
+                row={"grant":seq,"native_samples":samples,"native_status":status,"native_metrics":metrics,
                      "model_demand_admitted":admitted,"model":previous}
                 trace.write(json.dumps(row,sort_keys=True,allow_nan=False)+"\n")
                 trace.flush()
