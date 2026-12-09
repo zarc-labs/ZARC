@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .provider import ROLES, VARIANTS
 from .vehicle_presentation import presentation
-from .vss import project
+from .vss import VSS_5_MAPPING, project_signal
 
 RUNS = ("first", "second")
 
@@ -45,7 +45,9 @@ def observation_records(data: dict, variant: str, run: str) -> list:
                 records.append(dict(common, identifier="Zarc.Bench.PwmDutyCommand",
                                     datatype="uint8", unit="percent", value=event["duty"],
                                     quality="RECORDED_COMMAND"))
-                signal = project(event)
+                signal = project_signal(event, (VSS_5_MAPPING,), VSS_5_MAPPING.stable_id,
+                                        catalog_version=VSS_5_MAPPING.catalog_version,
+                                        mapping_version=VSS_5_MAPPING.mapping_version)
                 records.append(dict(common, identifier=signal["identifier"],
                                     catalog=signal["catalog"],
                                     catalog_version=signal["catalog_version"],

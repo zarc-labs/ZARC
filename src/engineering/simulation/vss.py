@@ -174,9 +174,3 @@ def project_signal(event, mappings, stable_id, *, catalog_version, mapping_versi
         "reverse_authority": False,
     }
 
-
-def project(event):
-    """Compatibility entry point for the selected VSS 5.0 bench mapping."""
-    return project_signal(event, (VSS_5_MAPPING,), VSS_5_MAPPING.stable_id,
-                          catalog_version=VSS_5_MAPPING.catalog_version,
-                          mapping_version=VSS_5_MAPPING.mapping_version)

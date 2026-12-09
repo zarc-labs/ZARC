@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from .provider import MAX_CAPTURE, VARIANTS, capture_mode, parse_capture, parse_event, read_capture
-from .vss import project
+from .vss import VSS_5_MAPPING, project_signal
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -112,7 +112,10 @@ def _events(path, follow, idle_timeout, variant, mode):
             yield {**e, "environment":"SIL", "quality":"UNVERIFIED_OBSERVATION",
                    "mode":mode, "source_authentication":"NOT ASSERTED",
                    "source":"native USART3", "host_observed_utc":datetime.now(timezone.utc).isoformat(),
-                   "acceptance":"NOT RUN", "mapping":"zarc.bench/1", "vss_projection":project(e)}
+                   "acceptance":"NOT RUN", "mapping":"zarc.bench/1", "vss_projection":project_signal(
+                       e, (VSS_5_MAPPING,), VSS_5_MAPPING.stable_id,
+                       catalog_version=VSS_5_MAPPING.catalog_version,
+                       mapping_version=VSS_5_MAPPING.mapping_version)}
 
 
 def handler(path: Path, follow: bool, variant: str = "baseline"):
