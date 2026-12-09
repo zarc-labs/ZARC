@@ -64,6 +64,8 @@ def boot(command, cwd, log, role, timeout=90):
         try:
             until = time.monotonic() + timeout
             while time.monotonic() < until:
+                if log.stat().st_size > 16 * 1024 * 1024:
+                    raise ValueError("native UART log exceeds bound")
                 raw = log.read_bytes()
                 if marker(role, raw):
                     # Allow late duplicate/failure records to appear.
@@ -82,7 +84,7 @@ def boot(command, cwd, log, role, timeout=90):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
-    if not marker(role, log.read_bytes()):
+    if log.stat().st_size > 16 * 1024 * 1024 or not marker(role, log.read_bytes()):
         raise ValueError("expected unique native boot record not observed")
 
 
