@@ -36,3 +36,23 @@ board selection/model admission, target-specific drivers, full deployable
 software, repeatable exact-revision integrated boot evidence, RISC-V
 portfolio admission and independent review remain open. No frozen SRS,
 inventory acceptance status or full-scope gate is altered.
+
+## Selected runtime and evidence integration
+
+The role service is compiled into the native boot probes. It models bounded
+bench request eligibility, invalid or stale input refusal, maintenance hold,
+low supply refusal and explicit fresh zero rearm. The R5 role is a read-only
+observer and never grants output eligibility. These are candidate logical
+services, not complete role-specific driver bindings or safety functions.
+
+For retained P01 artifacts and independent target evidence from exactly one
+commit, run:
+
+    python simulation/virtual-lab/target-boot/aggregate.py --root . --targets /path/to/retained/targets --commit <sha> --out build/vhl-six-role-evidence.json
+
+The target directory contains body, power and safety subdirectories with
+result.json, UART and original build artifacts. Reconciliation re-executes
+the existing P01 evidence gate and checks actual retained bytes and unique
+role/CPU markers. It deliberately does not claim simultaneous six-node
+execution or physical readback. The recovered auxiliary model and its
+shared-battery adapter remain model-level simulations with no native wiring.
