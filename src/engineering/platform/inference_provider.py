@@ -10,7 +10,7 @@ import time
 from .virtual_mobility import digest, evaluate_model
 
 SCHEMA = "zarc.linear-model-admission/1"
-RUNTIMES = ("python-reference", "pytorch-cpu")
+RUNTIMES = ("python-reference", "pytorch-cpu", "pytorch-cuda")
 MAX_TIMEOUT_MS = 60000
 
 
@@ -47,8 +47,11 @@ def admit_model(model, manifest, *, expected_manifest_sha256):
     runtime = manifest["runtime"]
     if runtime not in RUNTIMES:
         raise ValueError("unsupported runtime")
-    version = platform.python_version() if runtime == "python-reference" else "2.10.0+cpu"
-    if manifest["runtime_version"] != version:
+    version = manifest["runtime_version"]
+    if runtime == "pytorch-cuda":
+        if type(version) is not str or not re.fullmatch(r"2\.10\.0\+cu[0-9]{2,4}", version):
+            raise ValueError("explicit pinned CUDA build required")
+    elif version != (platform.python_version() if runtime == "python-reference" else "2.10.0+cpu"):
         raise ValueError("unsupported runtime version")
     if digest(manifest) != expected_manifest_sha256:
         raise ValueError("manifest digest mismatch")
@@ -56,15 +59,20 @@ def admit_model(model, manifest, *, expected_manifest_sha256):
             "model": deepcopy(model), "deployment_authority": False}
 
 
-def _worker(connection, runtime, model, samples):
+def _worker(connection, runtime, model, samples, runtime_version):
     """Only these built-in declarative evaluators can execute in the child."""
     try:
         if runtime == "python-reference":
             report = evaluate_model(model, samples)
             report.update(runtime="python-reference", runtime_version=platform.python_version())
-        else:
+        elif runtime == "pytorch-cpu":
             from .inference_runtime import evaluate_cpu
             report = evaluate_cpu(model, samples)
+        elif runtime == "pytorch-cuda":
+            from .inference_runtime import evaluate_cuda
+            report = evaluate_cuda(model, samples, runtime_version)
+        else:
+            raise ValueError("unsupported runtime")
         connection.send(("COMPLETED", report))
     except Exception:
         connection.send(("PROVIDER_FAILED", None))
@@ -72,10 +80,10 @@ def _worker(connection, runtime, model, samples):
         connection.close()
 
 
-def _execute(runtime, model, samples, timeout_ms):
+def _execute(runtime, model, samples, timeout_ms, runtime_version):
     context = multiprocessing.get_context("spawn")
     receive, send = context.Pipe(duplex=False)
-    process = context.Process(target=_worker, args=(send, runtime, model, samples), daemon=True)
+    process = context.Process(target=_worker, args=(send, runtime, model, samples, runtime_version), daemon=True)
     start = time.monotonic_ns()
     started = False
     try:
@@ -159,14 +167,16 @@ class AdvisoryProvider:
             reference = evaluate_model(model, samples)
             if not _pin(expected_samples_sha256) or reference["samples_sha256"] != expected_samples_sha256:
                 raise ValueError("sample identity mismatch")
-            status, report = _execute(manifest["runtime"], model, deepcopy(samples), timeout_ms)
+            status, report = _execute(manifest["runtime"], model, deepcopy(samples), timeout_ms, manifest["runtime_version"])
             if status != "COMPLETED":
                 return self._refusal(status)
             if (not isinstance(report, dict) or report.get("model_sha256") != manifest["model_sha256"]
                     or report.get("samples_sha256") != expected_samples_sha256
                     or report.get("runtime_version") != manifest["runtime_version"]
-                    or (manifest["runtime"] == "pytorch-cpu"
-                        and (report.get("runtime") != "PyTorch" or report.get("reference_comparison") != "PASS"))
+                    or (manifest["runtime"] in ("pytorch-cpu", "pytorch-cuda")
+                        and (report.get("runtime") != "PyTorch" or report.get("reference_comparison") != "PASS"
+                             or report.get("device") != ("cpu" if manifest["runtime"] == "pytorch-cpu" else "cuda:0")))
+                    or (manifest["runtime"] == "pytorch-cuda" and not report.get("device_name"))
                     or (manifest["runtime"] == "python-reference"
                         and report.get("runtime") != "python-reference")):
                 return self._refusal("PROVIDER_OUTPUT_MISMATCH")
