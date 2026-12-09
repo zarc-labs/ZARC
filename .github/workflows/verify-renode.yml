@@ -81,6 +81,8 @@ jobs:
           bash .github/scripts/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+          # GITHUB_PATH only affects later steps, so the environment has to be
+          # activated here or CMake lands outside the isolated environment.
           source "$RUNNER_TEMP/renode-venv/bin/activate"
           pip install cmake==3.27.7
           which cmake
