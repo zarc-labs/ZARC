@@ -30,12 +30,15 @@ ZTEST(rt002,test_generated_descriptor_drives_real_thread)
     zassert_equal(k_thread_name_set(&allocated_thread,ZARC_ALLOC_0_ID),0);
     k_thread_start(&allocated_thread);
     zassert_equal(k_sem_take(&released,K_SECONDS(1)),0);
-    (void)zarc_native_collect_threads(&inventory);
+    const enum zarc_result result=zarc_native_collect_threads(&inventory);
+    zassert_equal(result,(inventory.overflow || inventory.unnamed || inventory.duplicate) ? ZARC_UNAVAILABLE : ZARC_OK);
     zassert_false(inventory.overflow);
     const struct zarc_native_thread_record *selected=NULL;
     for (size_t i=0;i<inventory.count;++i)
-        if (!strcmp(inventory.records[i].name,ZARC_ALLOC_0_ID))
+        if (!strcmp(inventory.records[i].name,ZARC_ALLOC_0_ID)) {
+            zassert_is_null(selected);
             selected=&inventory.records[i];
+        }
     zassert_not_null(selected);
     zassert_equal(selected->priority,ZARC_ALLOC_0_PRIORITY);
     zassert_true(selected->usable_stack_bytes>0);

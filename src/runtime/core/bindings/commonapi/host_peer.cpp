@@ -34,11 +34,13 @@ int provider(const std::shared_ptr<CommonAPI::Runtime>& runtime) {
     }
     std::cout<<"ZARC_COMMONAPI_READY"<<std::endl;
     while(stub->handled.load(std::memory_order_relaxed)<3){
-        if(std::chrono::steady_clock::now()>=deadline) return 3;
+        if(std::chrono::steady_clock::now()>=deadline) break;
         std::this_thread::sleep_for(20ms);
     }
-    std::this_thread::sleep_for(500ms);
+    const bool reached=stub->handled.load(std::memory_order_relaxed)>=3;
+    if(reached) std::this_thread::sleep_for(500ms);
     if(!runtime->unregisterService(domain,Stub::StubInterface::getInterface(),instance)) return 4;
+    if(!reached || stub->handled.load(std::memory_order_relaxed)!=3) return 3;
     std::cout<<"ZARC_COMMONAPI_PROVIDER_PASS"<<std::endl;
     return 0;
 }

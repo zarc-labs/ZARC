@@ -73,6 +73,24 @@ ZTEST(rt010,test_overlapping_release)
     zassert_equal(c.released,2);
     zassert_equal(c.count,0);
 }
+ZTEST(rt010,test_clock_regression_and_fault_accounting)
+{
+    struct zarc_campaign_capture c={0};
+    zarc_campaign_release(&c,10);
+    zarc_campaign_complete(&c,9,true);
+    zassert_true(c.fault);
+    zassert_false(c.active);
+    zassert_equal(c.lost,1);
+    zassert_equal(c.completed,0);
+    zarc_campaign_release(&c,11);
+    zassert_equal(c.released,2);
+    zassert_equal(c.lost,2);
+    zassert_false(c.active);
+    zassert_equal(c.count,0);
+    zarc_campaign_release(&c,8);
+    zassert_equal(c.released,3);
+    zassert_equal(c.lost,3);
+}
 ZTEST(rt010,test_marker_failure_latches)
 {
     static struct zarc_zephyr_periodic p;

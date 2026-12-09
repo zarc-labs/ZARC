@@ -85,7 +85,21 @@ static int dma_ownership_test(void)
     f.fail_finish=true;
     CHECK(zarc_dma_complete(&after,second)==ZARC_UNAVAILABLE && !zarc_dma_cpu_owned(&after));
     CHECK(zarc_dma_begin(&after,ZARC_DMA_FROM_DEVICE,&second)==ZARC_CONFLICT);
+    o.generation=UINT32_MAX;
+    unsigned before=f.before;
+    CHECK(zarc_dma_begin(&o,ZARC_DMA_TO_DEVICE,&second)==ZARC_FULL && f.before==before);
     CHECK(dma_registry_test()==0);
+    _Alignas(32) uint8_t regions[ZARC_MAX_RESOURCES+1u][32]={0};
+    struct zarc_dma_owner owners[ZARC_MAX_RESOURCES+1u]={0};
+    struct dma_fixture fixtures[ZARC_MAX_RESOURCES+1u]={0};
+    struct zarc_dma_registry registry={0};
+    for (unsigned i=0;i<ZARC_MAX_RESOURCES+1u;++i) {
+        fixtures[i].expected=regions[i];
+        CHECK(zarc_dma_init(&owners[i],regions[i],32,32,&fixtures[i],dma_prepare,dma_finish)==ZARC_OK);
+        CHECK(zarc_dma_register(&registry,i+1u,1,&owners[i])==
+              (i<ZARC_MAX_RESOURCES?ZARC_OK:ZARC_FULL));
+    }
+    CHECK(registry.count==ZARC_MAX_RESOURCES && zarc_dma_seal(&registry)==ZARC_OK);
     return 0;
 }
 #endif

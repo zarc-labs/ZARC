@@ -141,11 +141,13 @@ int main(void)
     }
 fault:
     /* Best effort benign output deassertion; not a qualified safe state. */
-    if (runtime.running) {
+    if (runtime.running || runtime.started) {
         zarc_native_queue_cancel(&queue);
-        (void)zarc_native_stop_checked(&runtime, &policy, &transitions);
+        if (zarc_native_stop_checked(&runtime, &policy, &transitions) != ZARC_OK)
+            printk("ZARC-P01 CLEANUP FAIL runtime\n");
     }
-    if (gpio_is_ready_dt(&led) && pwm_is_ready_dt(&pwm)) { (void)sink_stop(NULL); }
+    if (gpio_is_ready_dt(&led) && pwm_is_ready_dt(&pwm) && sink_stop(NULL))
+        printk("ZARC-P01 CLEANUP FAIL output\n");
     printk("ZARC-P01 FAIL %s\n", failure);
     return 1;
 }

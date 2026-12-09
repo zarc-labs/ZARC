@@ -7,7 +7,9 @@
  * participants own their request routes, not the physical resource.
  * The trusted configuration loader verifies the exact policy externally.
  * Synchronous owner-thread arbitration denies overlap instead of queuing it.
- * No driver access, identity authentication or approval signature is implied. */
+ * No driver access, identity authentication or approval signature is implied.
+ * Zero-initialize storage before binding; a new approved policy requires a
+ * fresh object after all existing request links and runtime work are closed. */
 struct zarc_arbitration_participant {
     uint32_t principal,source;
     uint8_t route_resource;
@@ -24,9 +26,7 @@ struct zarc_native_arbitration {
 };
 static inline int zarc_arbitration_service(const struct zarc_native_app *r,uint32_t id)
 {
-    for (uint8_t i=0;i<r->count;++i)
-        if (r->app[i].id==id) return i;
-    return -1;
+    return zarc_native_app_find(r,id);
 }
 static inline const struct zarc_arbitration_participant *zarc_arbitration_participant(
     const struct zarc_native_arbitration *a,uint32_t principal)

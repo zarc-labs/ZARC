@@ -78,19 +78,19 @@ static int receiver(void)
                 /* Fixed test principal; not inferred from wire bytes. A real
                  * binding needs an admitted identity/security provider. */
                 result=zarc_fixture_link_request(request.data,ZARC_WIRE_SIZE,&repeat,&known,&outcome);
-                if(result==ZARC_OK && (!known || outcome!=ZARC_OK)) return failure("handler-outcome");
+                if(result==ZARC_OK && (!known || outcome!=ZARC_OK)) { zarc_fixture_link_end(); return failure("handler-outcome"); }
             }
         }
         struct zarc_event event={1,i,k_uptime_get_32(),(uint16_t)result};
-        if(zarc_push(&audit,&event)!=ZARC_OK) return failure("audit");
+        if(zarc_push(&audit,&event)!=ZARC_OK) { zarc_fixture_link_end(); return failure("audit"); }
         struct can_frame response={.id=RESPONSE_ID,.dlc=RESPONSE_DLC,.flags=CAN_FRAME_FDF|CAN_FRAME_BRS,
                                    .data={1,(uint8_t)result,(uint8_t)repeat,0}};
         sys_put_le32(id,response.data+4);
-        if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) return failure("reply");
+        if(can_send(bus,&response,K_MSEC(500),NULL,NULL)) { zarc_fixture_link_end(); return failure("reply"); }
         printk("ZARC-BIND RX %u RESULT %u REPEAT %u\n",i,result,repeat);
         printk("ZARC-BIND HANDLER %u KNOWN %u RESULT %u\n",i,(unsigned)known,(unsigned)outcome);
     }
-    if(zarc_fixture_link_handled()!=2 || zarc_fixture_link_value()!=25) return failure("handler-oracle");
+    if(zarc_fixture_link_handled()!=2 || zarc_fixture_link_value()!=25) { zarc_fixture_link_end(); return failure("handler-oracle"); }
     zarc_fixture_link_end();
     printk("ZARC-BIND HANDLED %u LOCAL_VALUE %u\n",(unsigned)zarc_fixture_link_handled(),(unsigned)zarc_fixture_link_value());
     /* A read-only local diagnostic observation; never a remote actuator. */

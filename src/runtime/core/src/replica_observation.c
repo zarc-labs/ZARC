@@ -27,8 +27,9 @@ enum zarc_result zarc_replica_begin(struct zarc_replica_pair *p,uint32_t grant,
     uint32_t now,uint32_t deadline)
 {
     if (!p || !p->configured || !grant || deadline<=now) return ZARC_INVALID;
-    if (clock_check(p,now)!=ZARC_OK || p->pending || grant<=p->grant)
-        return ZARC_CONFLICT;
+    enum zarc_result rc=clock_check(p,now);
+    if (rc!=ZARC_OK) return rc;
+    if (p->pending || grant<=p->grant) return ZARC_CONFLICT;
     p->grant=grant;
     p->deadline_ms=deadline;
     p->received=0;

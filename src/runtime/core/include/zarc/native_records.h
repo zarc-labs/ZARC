@@ -9,7 +9,9 @@
  * on the same owner or through a separately synchronized handoff. */
 #define ZARC_RECORD_CLASSES 4u
 #define ZARC_RECORD_SLOTS 8u
-enum zarc_record_class { ZARC_RECORD_FAULT, ZARC_RECORD_LOG, ZARC_RECORD_TELEMETRY, ZARC_RECORD_TRACE };
+/* Numeric identities are also used by the diagnostic journal kind byte. */
+enum zarc_record_class { ZARC_RECORD_FAULT=0, ZARC_RECORD_LOG=1,
+    ZARC_RECORD_TELEMETRY=2, ZARC_RECORD_TRACE=3 };
 struct zarc_record_policy { uint8_t capacity; uint32_t sample_every; bool keep_latest; };
 struct zarc_record {
     uint32_t epoch, tick, service, code, value;
@@ -24,6 +26,8 @@ struct zarc_record_lane {
     bool counter_exhausted;
 };
 struct zarc_records { struct zarc_record_lane lanes[ZARC_RECORD_CLASSES]; bool configured; };
+/* Zero-initialize before first use. Sequence is per class, not a global
+ * persistent journal identity. Consumers reconcile those identities. */
 static inline enum zarc_result zarc_records_init(struct zarc_records *r,
     const struct zarc_record_policy *policies,size_t count)
 {

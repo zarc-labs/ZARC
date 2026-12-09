@@ -92,6 +92,8 @@ enum zarc_result zarc_invocation_close(struct zarc_invocation *);
 enum zarc_result zarc_invoke(struct zarc_invocation *,const struct zarc_request *,struct zarc_invocation_result *);
 enum zarc_result zarc_reconcile(const struct zarc_observation *obs,uint32_t expected_epoch,
     uint32_t previous_generation);
+/* Zero-initialize before first composition. Stop retains the admitted
+ * composition; replacement requires a fresh object after owner shutdown. */
 enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service *services,size_t count);
 enum zarc_result zarc_start(struct zarc_runtime *rt);
 void zarc_stop(struct zarc_runtime *rt);

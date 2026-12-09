@@ -16,7 +16,7 @@ int vhl_console_session(void)
     struct vhl_service service;
     char line[VHL_SESSION_LINE_MAX];
     size_t count = 0;
-    bool discarded = false;
+    bool discarded = false, trailing_cr = false;
     uint32_t last_sample_ms = k_uptime_get_32();
     if (!device_is_ready(uart) || !vhl_init(&service, VHL_ROLE_ID)) return 1;
     printk("ZARC-VHL SESSION READY role=%s\n", VHL_ROLE_NAME);
@@ -32,9 +32,14 @@ int vhl_console_session(void)
             k_sleep(K_MSEC(2));
             continue;
         }
-        if (byte == '\r') continue;
+        /* Accept LF or CRLF framing, not embedded carriage returns. */
+        if (byte == '\r') {
+            if (trailing_cr) discarded = true;
+            trailing_cr = true;
+            continue;
+        }
         if (byte != '\n') {
-            if (byte < 32u || byte > 126u || count >= sizeof line - 1u)
+            if (trailing_cr || byte < 32u || byte > 126u || count >= sizeof line - 1u)
                 discarded = true;
             else if (!discarded) line[count++] = (char)byte;
             continue;
@@ -70,5 +75,6 @@ int vhl_console_session(void)
         }
         count = 0;
         discarded = false;
+        trailing_cr = false;
     }
 }

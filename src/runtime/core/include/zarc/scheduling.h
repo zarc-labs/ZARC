@@ -6,7 +6,9 @@
 /* Candidate analysis for one preemptive fixed-priority core, distinct
  * priorities (smaller number is higher), constrained deadlines, bounded
  * blocking, zero release jitter. ISR and scheduler overhead must be included
- * in supplied execution or interference bounds. No measured WCET implied. */
+ * in supplied execution or interference bounds. All timing fields use one
+ * common allocated unit, including the observed response/execution samples.
+ * No measured WCET implied. */
 struct zarc_schedule_task {
     uint32_t id,priority,period,deadline,execution,blocking;
 };
@@ -66,16 +68,23 @@ static inline enum zarc_result zarc_schedule_analyze(
 struct zarc_schedule_evidence {
     uint32_t id,epoch,samples,maximum_response,maximum_execution;
     uint32_t deadline_misses,execution_overruns;
+    uint32_t priority,period,deadline,execution_budget,blocking;
 };
 static inline enum zarc_result zarc_schedule_observe(
     const struct zarc_schedule_task *task,struct zarc_schedule_evidence *e,
     uint32_t epoch,uint32_t response,uint32_t execution)
 {
     if (!task || !e || !epoch || !task->id || !task->deadline ||
-        !task->execution || execution>response) return ZARC_INVALID;
+        !task->period || task->deadline>task->period || !task->execution ||
+        task->execution>task->deadline || execution>response) return ZARC_INVALID;
     if (e->id && e->id!=task->id) return ZARC_CONFLICT;
     if (e->epoch && e->epoch!=epoch) return ZARC_UNKNOWN;
+    if (e->samples && (e->priority!=task->priority || e->period!=task->period ||
+        e->deadline!=task->deadline || e->execution_budget!=task->execution ||
+        e->blocking!=task->blocking)) return ZARC_CONFLICT;
     if (e->samples==UINT32_MAX) return ZARC_FULL;
+    e->priority=task->priority; e->period=task->period; e->deadline=task->deadline;
+    e->execution_budget=task->execution; e->blocking=task->blocking;
     e->id=task->id; e->epoch=epoch; ++e->samples;
     if (response>e->maximum_response) e->maximum_response=response;
     if (execution>e->maximum_execution) e->maximum_execution=execution;

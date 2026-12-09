@@ -22,5 +22,10 @@ static int event_count_test(void)
     CHECK(zarc_event_count_record(&other, 0) == ZARC_INVALID);
     CHECK(zarc_event_count_take(&other, 0, &n) == ZARC_INVALID);
     CHECK(zarc_event_count_take(&other, 1, 0) == ZARC_INVALID);
+    CHECK(zarc_event_count_reinitialize(NULL) == ZARC_INVALID);
+    CHECK(zarc_event_count_reinitialize(&c) == ZARC_OK);
+    CHECK(!c.overflow && !c.pending && other.pending == 1);
+    CHECK(zarc_event_count_record(&c, 2) == ZARC_OK);
+    CHECK(zarc_event_count_take(&c, 2, &n) == ZARC_OK && n == 2);
     return 0;
 }
