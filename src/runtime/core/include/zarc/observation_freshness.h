@@ -56,6 +56,7 @@ struct zarc_freshness_tracker {
     uint32_t last_received_ms;
     uint32_t restarts, refusals, changes;
     bool configured, producer_seen, receiver_seen, clock_fault;
+    bool last_quality_good;
 };
 
 /* A contract may be installed once; a deliberate replacement starts from a
