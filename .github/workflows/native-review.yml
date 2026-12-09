@@ -115,6 +115,7 @@ jobs:
             tests.platform.test_processor_domains \
             tests.platform.test_intent_arbitration \
             tests.simulation.test_cosim_master
+          python3 src/runtime/core/zephyr/test_verify_execution_dependencies.py -v
 
   candidate-units:
     name: Exact candidate unit selectors
