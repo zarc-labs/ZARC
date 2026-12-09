@@ -7,6 +7,8 @@
 #include "silkit/experimental/participant/ParticipantExtensions.hpp"
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <cstdlib>
 #include <iostream>
 #include <mutex>
