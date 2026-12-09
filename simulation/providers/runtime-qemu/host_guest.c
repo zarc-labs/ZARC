@@ -1,23 +1,23 @@
 /* SPDX-License-Identifier: MIT */
 #include "grant_protocol.h"
 #include <stdio.h>
-#include <assert.h>
+#include "../../../src/runtime/core/tests/test_check.h"
 #include <string.h>
 #include <stdlib.h>
 #include <sys/resource.h>
 static int selftest(void) {
     struct zarc_qg_state s={0}; uint8_t in[ZARC_QG_PACKET]={0},out[ZARC_QG_PACKET];
-    in[0]='G'; in[1]=1; assert(!zarc_qg_apply(&s,in,out) && out[0]=='E' && !s.time);
-    in[0]='C'; assert(zarc_qg_apply(&s,in,out) && s.id==1);
-    in[0]='G'; assert(zarc_qg_apply(&s,in,out) && s.time==1);
-    assert(!zarc_qg_apply(&s,in,out) && s.time==1);
+    in[0]='G'; in[1]=1; ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out) && out[0]=='E' && !s.time);
+    in[0]='C'; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && s.id==1);
+    in[0]='G'; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && s.time==1);
+    ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out) && s.time==1);
     memset(in,0,sizeof in); in[0]='M'; in[1]=1; in[5]=1; in[13]=1; in[21]=1; in[29]=1; in[33]=2;
-    assert(!zarc_qg_apply(&s,in,out) && !s.seen);
-    in[33]=1; in[37]=42; assert(zarc_qg_apply(&s,in,out) && s.seen);
-    in[5]=2; assert(!zarc_qg_apply(&s,in,out) && s.epoch==1);
-    memset(in,0,sizeof in); in[0]='O'; assert(zarc_qg_apply(&s,in,out) && out[37]==42);
-    in[0]='S'; assert(zarc_qg_apply(&s,in,out) && s.stopped);
-    assert(!zarc_qg_apply(&s,in,out)); return 0;
+    ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out) && !s.seen);
+    in[33]=1; in[37]=42; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && s.seen);
+    in[5]=2; ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out) && s.epoch==1);
+    memset(in,0,sizeof in); in[0]='O'; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && out[37]==42);
+    in[0]='S'; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && s.stopped);
+    ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out)); return 0;
 }
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"selftest")) return selftest();

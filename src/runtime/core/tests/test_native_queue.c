@@ -8,9 +8,9 @@
 struct fixture { struct zarc_native_app app; struct zarc_native_queue q; struct zarc_native_transition_report report; uint32_t clock; unsigned log[64],used,events[32],n; unsigned bad,stop_bad,slow_start; };
 struct actor { struct fixture *f; unsigned id; };
 static uint32_t clock_ms(void *p) { return ((struct fixture*)p)->clock; }
-static int broker(void *p,uint8_t r,uint32_t value) { struct fixture *f=p; f->events[f->n++]=value; return r>4; }
-static int start(void *p) { struct actor *a=p; a->f->log[a->f->used++]=a->id; if (a->f->slow_start==a->id) a->f->clock+=11; return 0; }
-static int stop(void *p) { struct actor *a=p; a->f->log[a->f->used++]=10+a->id; return a->f->stop_bad==a->id; }
+static int broker(void *p,uint8_t r,uint32_t value) { struct fixture *f=p; ZARC_TEST_CHECK(f->n<sizeof f->events/sizeof f->events[0]); f->events[f->n++]=value; return r>4; }
+static int start(void *p) { struct actor *a=p; ZARC_TEST_CHECK(a->f->used<sizeof a->f->log/sizeof a->f->log[0]); a->f->log[a->f->used++]=a->id; if (a->f->slow_start==a->id) a->f->clock+=11; return 0; }
+static int stop(void *p) { struct actor *a=p; ZARC_TEST_CHECK(a->f->used<sizeof a->f->log/sizeof a->f->log[0]); a->f->log[a->f->used++]=10+a->id; return a->f->stop_bad==a->id; }
 static int change(void *p) { (void)p; return 0; }
 static int event(void *p,const struct zarc_native_observation *o) {
     struct actor *a=p; if (a->f->bad==a->id) return 1;

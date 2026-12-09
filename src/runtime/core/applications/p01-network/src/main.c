@@ -125,6 +125,11 @@ static int diagnostic_close(void)
         if (k_thread_join(&diagnostic_thread,K_SECONDS(2))) return -1;
         diagnostic_started=false;
     }
+    const unsigned pending=(unsigned)k_msgq_num_used_get(&diagnostic_pending);
+    if (pending) {
+        printk("ZARC-P01-DIAG %s STORAGE-PENDING %u\n",names[P01_ROLE],pending);
+        atomic_set(&diagnostic_failed,1);
+    }
     zarc_diag_flash_close(&diagnostic_flash);
     return atomic_get(&diagnostic_failed)?-1:0;
 }
@@ -235,7 +240,8 @@ static int drain_records(void)
         if (r.kind==ZARC_RECORD_FAULT || r.kind==ZARC_RECORD_LOG) {
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
             if (diagnostic_submit(&r)) {
-                printk("ZARC-P01-DIAG %s STORAGE-FAIL\n",names[P01_ROLE]);
+                printk("ZARC-P01-DIAG %s STORAGE-FAIL kind=%u code=%u tick=%u\n",
+                    names[P01_ROLE],(unsigned)r.kind,(unsigned)r.code,(unsigned)r.tick);
                 return -1;
             }
 #endif
@@ -373,6 +379,7 @@ static int observe_network(void)
             }
             return 0;
         }
+        reported=0; /* A successful receive ends the previous error episode. */
         if (len!=sizeof from||from.sin_family!=AF_INET||from.sin_port!=hpc.sin_port) continue;
         if (from.sin_addr.s_addr==peer.sin_addr.s_addr) {
             if (!p01_decode(p,(size_t)n,P01_ROLE==1?P01_REAR:P01_FRONT,&seq,&v)||seq<=peer_received) continue;
@@ -527,19 +534,24 @@ int main(void)
     }
 #endif
 fail:
-    if (runtime.running) {
+    if (runtime.running || runtime.started) {
         zarc_native_queue_cancel(&queue);
-        (void)zarc_native_stop_checked(&runtime,&policy,&transitions);
+        if (zarc_native_stop_checked(&runtime,&policy,&transitions)!=ZARC_OK)
+            printk("ZARC-P01-NET %s CLEANUP-FAIL runtime\n",names[P01_ROLE]);
     }
 #if P01_ROLE <= 2
-    if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)) (void)output(0);
-    if (peer_runtime.running) {
+    if (gpio_is_ready_dt(&led)&&pwm_is_ready_dt(&pwm)&&output(0))
+        printk("ZARC-P01-NET %s CLEANUP-FAIL output\n",names[P01_ROLE]);
+    if (peer_runtime.running || peer_runtime.started) {
         zarc_native_queue_cancel(&peer_queue);
-        (void)zarc_native_stop_checked(&peer_runtime,&policy,&peer_transitions);
+        if (zarc_native_stop_checked(&peer_runtime,&policy,&peer_transitions)!=ZARC_OK)
+            printk("ZARC-P01-NET %s CLEANUP-FAIL peer-runtime\n",names[P01_ROLE]);
     }
-    if (sock>=0) (void)zsock_close(sock);
+    if (sock>=0 && zsock_close(sock))
+        printk("ZARC-P01-NET %s CLEANUP-FAIL socket\n",names[P01_ROLE]);
 #endif
-    (void)drain_records();
+    if (drain_records())
+        printk("ZARC-P01-NET %s CLEANUP-FAIL diagnostic-drain\n",names[P01_ROLE]);
 #if defined(CONFIG_ZARC_P01_DIAG_FLASH)
     if (diagnostic_close()) printk("ZARC-P01-DIAG %s STORAGE-CLOSE-FAIL\n",names[P01_ROLE]);
 #endif
