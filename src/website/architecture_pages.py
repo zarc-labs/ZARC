@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .data import ARCH, REPO, SITE, TAG, Site
+from .data import ARCH, REPO, Site
 from . import architecture_sections as atlas
 from .layout import (
     badge,
@@ -271,7 +271,7 @@ def demonstration(site: Site) -> str:
 </section>"""
     body += section(
         "Scenarios the design must eventually support",
-        f"""
+        """
 <div class="grid cols-3">
   <div class="card"><h3>Provider substitution</h3><p>Replace a provider under an unchanged contract. The recipient re-verifies only the declared scope and records what remains valid.</p><p class="tiny muted">Conceptual · <a href="requirements.html?q=ZARC-R3-AD-03">ZARC-R3-AD-03</a></p></div>
   <div class="card"><h3>Configuration change</h3><p>Change one variant or supplier input. Affected, unaffected and unresolved evidence is identified without inventing a new verdict.</p><p class="tiny muted">Conceptual · <a href="requirements.html?family=PRF">PRF requirements</a></p></div>

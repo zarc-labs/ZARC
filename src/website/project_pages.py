@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .data import ARCH, BASELINE, REPO, SITE, TAG, Site
+from .data import REPO, TAG, Site
 from .layout import (
     badge,
     callout,
@@ -653,7 +653,7 @@ def german(site: Site) -> str:
 
 
 def not_found(site: Site) -> str:
-    body = f"""
+    body = """
 <section class="page-head"><div class="wrap">
   <p class="eyebrow">404</p><h1>That page is not in the register.</h1>
   <p class="lead">The link may be outdated, or the page may never have existed. The controlled content is still reachable.</p>

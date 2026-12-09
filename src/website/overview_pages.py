@@ -12,22 +12,7 @@ from .data import (
     TAG,
     Site,
 )
-from .layout import (
-    badge,
-    breadcrumb,
-    callout,
-    e,
-    hero,
-    linkify,
-    page,
-    page_head,
-    req_list,
-    section,
-    source_link,
-    stat,
-    status_tags,
-    table,
-)
+from .layout import badge, breadcrumb, callout, e, hero, page, req_list, section, stat, status_tags, table
 
 
 def _name(site: Site, need_id: str) -> str:
@@ -137,7 +122,7 @@ def start(site: Site) -> str:
     body += section("Role-based paths", _audience_cards(), anchor="roles", kicker="13 perspectives")
     body += section(
         "Common next steps",
-        f"""
+        """
 <div class="grid cols-3">
   <a class="card card-link" href="requirements.html"><h3>Search the register</h3><p>Filter by scope, profile, family or need. Open any record for its verification and allocation.</p></a>
   <a class="card card-link" href="architecture.html"><h3>Read the draft architecture</h3><p>Start with the context view, then use the component and interface registers.</p></a>
@@ -330,7 +315,7 @@ def industry(site: Site) -> str:
     )
     body += section(
         "What ZARC does with the gap",
-        f"""
+        """
 <div class="grid cols-3">
   <div class="card"><h3>Bound the first task</h3><p>H0 is a synthetic, local, read-only input check on existing hosts. It does not require vehicle control or a hosted service.</p></div>
   <div class="card"><h3>Keep authority local</h3><p>Suppliers retain native tools and licences. Recipients make their own acceptance decision. ZARC supplies the exchange, not the verdict.</p></div>
@@ -436,7 +421,7 @@ def ecosystem(site: Site) -> str:
     )
     body += section(
         "What would change this page",
-        f"""
+        """
 <div class="grid cols-2">
   <div class="card"><h3>Before a compatibility claim</h3><ul class="checklist">
     <li>An admitted version, licence review and support statement</li>
@@ -576,7 +561,7 @@ def roadmap(site: Site) -> str:
     )
     body += section(
         "Vision and mission",
-        f"""
+        """
 <div class="grid cols-2">
   <div class="card card-strong"><p class="kicker">Vision</p><h3>Evidence travels; authority stays</h3><p>Suppliers and recipients exchange verifiable engineering evidence across tools and organisations without losing provenance, permissions, applicability or the right to exit.</p></div>
   <div class="card"><p class="kicker">Mission</p><h3>Start with one local handoff</h3><p>A small supplier keeps its native tools, inspects an authorized export locally, exchanges scoped evidence with a recipient, measures the value and removes the integration without losing access to its records.</p></div>
@@ -602,7 +587,7 @@ def roadmap(site: Site) -> str:
     body += section("Principal risks and obstacles", table(["Risk", "Description", "P/I", "Owner"], risk_rows, caption="First eight risks from the draft architecture register") + '<p><a href="transparency.html#risks">See all risks and open change requests</a></p>', anchor="obstacles", kicker="Risk")
     body += section(
         "What success would have to look like",
-        f"""
+        """
 <div class="grid cols-2">
   <div><h3>Measured outcomes</h3><ul class="checklist">
     <li>H0 cases pass with a read-only source and an independent oracle</li>

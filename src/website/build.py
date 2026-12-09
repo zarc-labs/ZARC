@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import overview, overview_pages, architecture_pages, project_pages, architecture_sections, prototype_plan, engineering_evidence, studio_page
-from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
+from .data import ARCH, BASELINE, ROOT, SITE, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
 <rect width="64" height="64" rx="14" fill="#0b1116"/>

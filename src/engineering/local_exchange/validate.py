@@ -121,11 +121,11 @@ def _check_sources(workspace: LoadedWorkspace, result: ValidationResult) -> None
     if not sources:
         result.error("SOURCE_AUTHORITY_MISSING", "no source authorities are declared", "workspace.json")
     for source_id, source in sources.items():
-        for field in ("organization", "owner", "revision"):
-            if not source.get(field):
+        for source_field in ("organization", "owner", "revision"):
+            if not source.get(source_field):
                 result.error(
                     "SOURCE_AUTHORITY_INCOMPLETE",
-                    f"source {source_id} is missing {field}",
+                    f"source {source_id} is missing {source_field}",
                     "workspace.json",
                 )
     result.check("source_authorities", "PASS" if sources else "FAIL", f"{len(sources)} declared")

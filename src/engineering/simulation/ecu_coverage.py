@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from engineering.local_exchange.serialization import load_json, sha256_file, sha256_object, write_json
+from engineering.local_exchange.serialization import load_json, sha256_object, write_json
 from ._utilities import require
 from .provider import ROLES, VARIANTS
 from .vehicle_presentation import presentation

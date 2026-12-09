@@ -46,6 +46,8 @@ class TwinAssetsTests(unittest.TestCase):
     def test_upstream_usda_parser(self):
         try:
             from pxr import Usd
+            if Usd is None:
+                self.fail("OpenUSD import returned no module")
         except ImportError:
             self.skipTest("OpenUSD Python bindings unavailable")
         _, campaign, _ = build_binary_twin(SCENARIO, CHECKS)

@@ -100,7 +100,7 @@ def _write_readme(package: Path, manifest: dict, impact: dict) -> None:
             "Verify offline with:",
             "",
             "```sh",
-            f"python -m engineering.local_exchange verify-package --package <this directory>",
+            "python -m engineering.local_exchange verify-package --package <this directory>",
             "```",
             "",
         ]

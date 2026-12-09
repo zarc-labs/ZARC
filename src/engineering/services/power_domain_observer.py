@@ -203,7 +203,7 @@ class PowerDomainObserver:
         self._pending = None
 
     def reconcile(self, identity, *, authorized):
-        row = self._domain(identity)
+        self._domain(identity)
         if (authorized is not True or identity not in self._holds or self._pending is not None
                 or self._raw_state(identity) != "OFF"
                 or any(identity in self._domain(other)["dependencies"] and self._raw_state(other) != "OFF"

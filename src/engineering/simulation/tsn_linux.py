@@ -5,7 +5,7 @@ import re
 import shutil
 import subprocess
 
-from .tsn_gate import Entry, GateSchedule, integer
+from .tsn_gate import GateSchedule, integer
 
 
 def number(value):
