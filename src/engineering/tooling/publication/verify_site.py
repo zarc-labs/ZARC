@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
 from urllib.parse import urlsplit
+import xml.etree.ElementTree as ElementTree
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
 from website.architecture_sections import TOPICS, url  # noqa: E402
-from website.data import load  # noqa: E402
+from website.build import DOWNLOADS, routes  # noqa: E402
+from website.data import ROOT as REPOSITORY, load  # noqa: E402
+from website.layout import CSP, public_url  # noqa: E402
 
 SITE = "https://zarc-labs.github.io/ZARC"
 SKIP = {"http", "https", "mailto", "tel", "data"}
@@ -56,8 +60,9 @@ class Page(HTMLParser):
         self.ids: list[str] = []
         self.links: list[str] = []
         self.images: list[tuple[str, str | None]] = []
-        self.controls: list[tuple[str, str, str]] = []
+        self.controls: list[tuple[str, str, str, str, bool]] = []
         self.labels: set[str] = set()
+        self.assets: list[str] = []
         self.buttons: list[tuple[bool, str]] = []
         self.svgs: list[tuple[str, str, str]] = []
         self.title = ""
@@ -68,10 +73,11 @@ class Page(HTMLParser):
         self.viewport = ""
         self.charset = ""
         self.h1 = 0
-        self.has_main = False
+        self.mains = 0
         self.has_skip = False
         self._in_title = False
         self._in_script = 0
+        self._label_depth = 0
         self._button_text = False
         self._button_has_text = False
         self._text: list[str] = []
@@ -84,10 +90,12 @@ class Page(HTMLParser):
             self._in_title = True
         elif tag in {"script", "style"}:
             self._in_script += 1
+            if tag == "script" and attributes.get("src", ""):
+                self.assets.append(attributes["src"])
         elif tag == "h1":
             self.h1 += 1
         elif tag == "main":
-            self.has_main = True
+            self.mains += 1
         elif tag == "meta":
             name = attributes.get("name", "").lower()
             if name == "description":
@@ -103,6 +111,8 @@ class Page(HTMLParser):
         elif tag == "link":
             if attributes.get("rel", "").lower() == "canonical":
                 self.canonical = attributes.get("href", "")
+            if "stylesheet" in attributes.get("rel", "").lower().split():
+                self.assets.append(attributes.get("href", ""))
         elif tag == "a":
             href = attributes.get("href", "")
             if href:
@@ -113,11 +123,14 @@ class Page(HTMLParser):
             self.images.append((attributes.get("src", ""), attributes.get("alt") if "alt" in attributes else None))
         elif tag in {"input", "select", "textarea"}:
             if attributes.get("type", "").lower() not in {"hidden", "submit", "button"}:
-                self.controls.append((tag, attributes.get("id", ""), attributes.get("aria-label", "")))
+                self.controls.append((tag, attributes.get("id", ""), attributes.get("aria-label", ""),
+                                      attributes.get("aria-labelledby", ""), self._label_depth > 0))
         elif tag == "label":
             target = attributes.get("for", "")
             if target:
                 self.labels.add(target)
+            else:
+                self._label_depth += 1
         elif tag == "button":
             self._button_text = True
             self._button_has_text = bool(attributes.get("aria-label", "").strip())
@@ -134,6 +147,8 @@ class Page(HTMLParser):
             self._in_title = False
         elif tag in {"script", "style"} and self._in_script:
             self._in_script -= 1
+        elif tag == "label" and self._label_depth:
+            self._label_depth -= 1
         elif tag == "button" and self._button_text:
             self.buttons.append((self._button_has_text, ""))
             self._button_text = False
@@ -178,6 +193,37 @@ def publication_claim_errors(page: Page, expected: dict[str, str]) -> list[str]:
     return errors
 
 
+SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
+
+def sitemap_locations(text: str) -> tuple[Counter, list[str]]:
+    """The page each sitemap entry names, counted, and entries outside the origin."""
+    try:
+        document = ElementTree.fromstring(text)
+    except ElementTree.ParseError as error:
+        return Counter(), [f"sitemap.xml is not well-formed XML: {error}"]
+    listed, errors = Counter(), []
+    for element in document.iter(f"{{{SITEMAP_NAMESPACE}}}loc"):
+        location = (element.text or "").strip()
+        if location == SITE:
+            listed["index.html"] += 1
+        elif location.startswith(SITE + "/"):
+            relative = location[len(SITE) + 1:]
+            listed[relative + "index.html" if relative.endswith("/") else relative or "index.html"] += 1
+        else:
+            errors.append(f"sitemap entry outside the site origin: {location}")
+    return listed, errors
+
+
+def _renders(value: str, content: str) -> bool:
+    """Whether a register cell is published, treating `;` cells as lists of identities."""
+    value = " ".join(value.split())
+    parts = [part.strip() for part in value.split(";") if part.strip()]
+    if len(parts) > 1:
+        return all(part in content for part in parts)
+    return value in content
+
+
 def verify(output: Path) -> list[str]:
     site = load()
     expected_metadata = site.publication_metadata
@@ -200,22 +246,22 @@ def verify(output: Path) -> list[str]:
             errors.append(f"{relative}: missing title")
         if not page.description.strip():
             errors.append(f"{relative}: missing meta description")
-        if not page.canonical.startswith(SITE):
-            errors.append(f"{relative}: canonical is not under {SITE}")
-        if not page.csp:
-            errors.append(f"{relative}: missing content security policy")
+        if page.canonical != public_url(relative):
+            errors.append(f"{relative}: canonical is not {public_url(relative)}")
+        if page.csp != CSP:
+            errors.append(f"{relative}: content security policy differs from the published policy")
         if not page.viewport:
             errors.append(f"{relative}: missing viewport meta")
         if page.charset.lower() != "utf-8":
             errors.append(f"{relative}: missing UTF-8 charset declaration")
         if page.h1 != 1:
             errors.append(f"{relative}: expected exactly one h1, found {page.h1}")
-        if not page.has_main:
-            errors.append(f"{relative}: missing main landmark")
+        if page.mains != 1:
+            errors.append(f"{relative}: expected exactly one main landmark, found {page.mains}")
         if not page.has_skip:
             errors.append(f"{relative}: missing skip link to #main")
 
-        duplicates = sorted({item for item in page.ids if page.ids.count(item) > 1})
+        duplicates = sorted(name for name, count in Counter(page.ids).items() if count > 1)
         if duplicates:
             errors.append(f"{relative}: duplicate ids: {', '.join(duplicates)}")
 
@@ -229,10 +275,14 @@ def verify(output: Path) -> list[str]:
             if not target.exists():
                 errors.append(f"{relative}: missing image {src}")
 
-        for tag, identifier, aria in page.controls:
-            if not identifier and not aria:
-                errors.append(f"{relative}: {tag} without id or aria-label")
-            elif identifier and identifier not in page.labels and not aria:
+        for tag, identifier, aria, labelledby, wrapped in page.controls:
+            # A control is named by aria-label, by aria-labelledby, by a label that
+            # names its id, or by a label that wraps it.
+            named = bool(aria.strip() or labelledby.strip() or wrapped
+                         or (identifier and identifier in page.labels))
+            if not identifier and not named:
+                errors.append(f"{relative}: {tag} without id or source container")
+            elif identifier and not named:
                 errors.append(f"{relative}: {tag}#{identifier} has no label")
 
         for has_text, _unused in page.buttons:
@@ -242,6 +292,9 @@ def verify(output: Path) -> list[str]:
         for role, label, labelledby in page.svgs:
             if role == "img" and not (label.strip() or labelledby.strip()):
                 errors.append(f"{relative}: svg role=img without an accessible name")
+            for reference in labelledby.split():
+                if reference not in page.ids:
+                    errors.append(f"{relative}: svg aria-labelledby references missing id {reference}")
 
         errors.extend(publication_claim_errors(page, expected_metadata))
 
@@ -277,28 +330,26 @@ def verify(output: Path) -> list[str]:
                     errors.append(f"{relative}: missing anchor #{parts.fragment} in {target_relative}")
 
     sitemap = output / "sitemap.xml"
-    if not sitemap.exists():
-        errors.append("sitemap.xml is missing")
-    else:
-        locations = re.findall(r"<loc>([^<]+)</loc>", sitemap.read_text(encoding="utf-8"))
-        listed = set()
-        for location in locations:
-            location = location.strip()
-            if location == SITE:
-                listed.add("index.html")
-            elif location.startswith(SITE + "/"):
-                relative = location[len(SITE) + 1:]
-                if not relative:
-                    listed.add("index.html")
-                else:
-                    listed.add(relative + "index.html" if relative.endswith("/") else relative)
-            else:
-                errors.append(f"sitemap entry outside the site origin: {location}")
-        expected = {path for path in pages if path != "404.html"}
-        for missing in sorted(expected - listed):
+    declared = {path for path in routes(site) if path != "404.html"}
+    if sitemap.exists():
+        listed, sitemap_errors = sitemap_locations(sitemap.read_text(encoding="utf-8"))
+        errors.extend(sitemap_errors)
+        repeated = sorted(name for name, count in listed.items() if count > 1)
+        if repeated:
+            errors.append(f"sitemap: duplicate entries {repeated}")
+        # Completeness is measured against the declared page inventory, not
+        # against whatever the build happened to emit.
+        for missing in sorted(declared - set(listed)):
             errors.append(f"sitemap: missing {missing}")
-        for extra in sorted(listed - expected):
+        for extra in sorted(set(listed) - declared):
             errors.append(f"sitemap: unknown page {extra}")
+    else:
+        errors.append("sitemap.xml is missing")
+
+    for missing in sorted(declared - set(pages)):
+        errors.append(f"declared page was not generated: {missing}")
+    for extra in sorted(set(pages) - declared - {"404.html"}):
+        errors.append(f"page is not part of the declared inventory: {extra}")
 
     counts = site.counts
     detail = {path.stem for path in (output / "requirements").glob("*.html")}
@@ -309,6 +360,26 @@ def verify(output: Path) -> list[str]:
             f"unexpected {sorted(detail - expected_details)}"
         )
 
+    # A page that merely shares an identity with the register can still omit or
+    # contradict the normative text, so every normative field is read back.
+    normative = ("ID", "Scope", "Requirement", "Acceptance", "Verification_method", "Evidence")
+    for row in site.requirements:
+        page = pages.get(f"requirements/{row['ID']}.html")
+        if page is None:
+            continue                      # already reported by the inventory comparison
+        content = f"{page.title} {page.text} {page.description}"
+        for field in normative:
+            value = " ".join(row[field].split())
+            if value and value not in content:
+                errors.append(f"requirements/{row['ID']}.html: {field} text is not published")
+
+    for source, relative in DOWNLOADS:
+        published = output / relative
+        if not published.is_file():
+            errors.append(f"downloads: missing {relative}")
+        elif published.read_bytes() != source.read_bytes():
+            errors.append(f"downloads: {relative} differs from {source.relative_to(REPOSITORY)}")
+
     public_counts = {
         "requirements.html": [f"{counts['requirements']} requirements", f"Browse {counts['clauses']} clauses"],
         "architecture.html": [f"{counts['views']} rendered views", f"{counts['capabilities']} capabilities"],
@@ -317,31 +388,61 @@ def verify(output: Path) -> list[str]:
     }
     for relative, expected_counts in public_counts.items():
         page = pages.get(relative)
-        if page:
-            content = f"{page.text} {page.description}"
-            for expected in expected_counts:
-                if expected not in content:
-                    errors.append(f"{relative}: missing register-derived count: {expected}")
+        if page is None:
+            errors.append(f"{relative}: expected public page is missing")
+            continue
+        content = f"{page.text} {page.description}"
+        for expected in expected_counts:
+            if expected not in content:
+                errors.append(f"{relative}: missing register-derived count: {expected}")
 
     for relative in ("transparency.html", "architecture.html", "partners.html"):
         page = pages.get(relative)
-        if page and "not run" not in page.text.lower():
+        if page is None:
+            errors.append(f"{relative}: expected public page is missing")
+        elif "not run" not in page.text.lower():
             errors.append(f"{relative}: missing an explicit NOT RUN boundary")
 
-    # Architecture explorers must expose every registered identity and every topic.
+    # Architecture explorers must expose every registered identity and every
+    # registered field, not only the identifier.
     for key, *_ in TOPICS:
         if url(key) not in pages:
             errors.append(f"architecture atlas: missing {url(key)}")
     for rows, field, key in ((site.components, "Component_ID", "components"),
                              (site.interfaces, "Interface_ID", "interfaces")):
-        expected_ids = {row[field] for row in rows}
         explorer_page = pages.get(url(key))
-        if explorer_page:
-            missing = expected_ids - set(explorer_page.ids)
-            if missing:
-                errors.append(f"architecture atlas: {url(key)} missing {sorted(missing)}")
-            if "not run" not in explorer_page.text.lower():
-                errors.append(f"architecture atlas: {url(key)} missing NOT RUN boundary")
+        if explorer_page is None:
+            continue                      # reported by the atlas route check above
+        content = explorer_page.text
+        omitted = sorted(f"{row[field]}.{column}" for row in rows for column, value in row.items()
+                         if not _renders(value, content))
+        if omitted:
+            errors.append(f"architecture atlas: {url(key)} does not publish {omitted[:10]}")
+        if "not run" not in explorer_page.text.lower():
+            errors.append(f"architecture atlas: {url(key)} missing NOT RUN boundary")
+
+    # Every published script and stylesheet is an asset of the site: it must
+    # exist, and every shipped script or stylesheet must actually be referenced.
+    referenced = set()
+    scripts = ""
+    shipped = [output / relative for _source, relative in DOWNLOADS
+               if relative.endswith((".js", ".css"))]
+    for path in shipped:
+        if path.suffix == ".js":
+            scripts += path.read_text(encoding="utf-8", errors="replace")
+    for relative, page in pages.items():
+        for asset in page.assets:
+            target = _target(output, page.path, urlsplit(asset).path)
+            referenced.add(target)
+            if not target.is_file():
+                errors.append(f"{relative}: missing asset {asset}")
+    for path in shipped:
+        relative = path.relative_to(output).as_posix()
+        if path.resolve() in referenced:
+            continue
+        if relative in scripts:
+            continue                      # named from another script, e.g. a dynamic import
+        errors.append(f"asset inventory: {relative} is published but no page or script references it")
 
     # Proposed prototype plan must remain reachable and complete.
     plan = pages.get("prototype.html")

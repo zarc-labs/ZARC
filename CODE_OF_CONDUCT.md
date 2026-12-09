@@ -59,7 +59,15 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement through the maintainer listed in [AUTHORS.md](AUTHORS.md), using a private contact route agreed with the maintainer. Do not post confidential complaints in public issues.
+reported privately through the repository's [private advisory
+channel](https://github.com/zarc-labs/ZARC/security/advisories/new), which is
+visible only to the maintainers, or through [GitHub abuse
+reporting](https://github.com/contact/report-abuse). Use the advisory channel
+when the complaint does not concern the maintainers; use GitHub abuse
+reporting, which is independent of this project, when it does, or when the
+advisory channel is not enabled. Include the people involved, what happened,
+when it happened, and any supporting material. Do not post confidential
+complaints in public issues.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.

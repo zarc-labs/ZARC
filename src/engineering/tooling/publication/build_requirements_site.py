@@ -1,33 +1,15 @@
 """Publish the current requirements and engineering portal as static HTML."""
 
 import argparse
-import json
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[4]
-BASELINE = ROOT / "docs/requirements/5.0.0"
-TAG = "requirements-v5.0.0"
 
 sys.path.insert(0, str(ROOT / "src"))
 
-from website.build import build as build_site  # noqa: E402
-
-
-def _git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
-
-
-def verify_baseline() -> None:
-    subprocess.run(
-        [sys.executable, str(ROOT / "docs/verify_requirements_5.py")],
-        check=True,
-    )
-    decision = json.loads((BASELINE / "approval.json").read_text())["decision"]
-    if decision["status"] == "APPROVED":
-        tag = _git("rev-parse", f"{decision['baseline']}^{{commit}}")
-        subprocess.run(["git", "diff", "--quiet", tag, "--", str(BASELINE.relative_to(ROOT))], cwd=ROOT, check=True)
+from website.build import build as build_site, verify_baseline  # noqa: E402
 
 
 def build(output: Path) -> None:
@@ -44,7 +26,10 @@ def build(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
+    # Parsing stays outside the guard: `--help` and a usage error are argparse's
+    # exits, not build failures.
+    output = parser.parse_args().output.resolve()
     try:
-        build(parser.parse_args().output.resolve())
+        build(output)
     except (OSError, ValueError, SystemExit, subprocess.CalledProcessError) as error:
         parser.exit(1, f"requirements portal: {error}\n")

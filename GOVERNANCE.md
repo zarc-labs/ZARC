@@ -71,7 +71,7 @@ Authors and reviewers declare their organization, contribution, relevant interes
 
 ## Ownership, succession and recovery
 
-The listed maintainer is presently the documented single-maintainer dependency. No second organization or alternate custodian is assumed. The proposed mitigation is to appoint an authorized independent custodian and exercise a recovery transfer before claiming succession readiness (ZARC-ADOPT-039 and independently scoped ZARC-ADOPT-039.1).
+The listed maintainer is presently the documented single-maintainer dependency. No second organization or alternate custodian is assumed, and no recovery transfer has been exercised: the dependency is recorded as open, not mitigated. The proposed mitigation is to appoint an authorized independent custodian and exercise a recovery transfer before claiming succession readiness (ZARC-ADOPT-039 and independently scoped ZARC-ADOPT-039.1).
 
 The recovery record must identify the authorized primary and alternate custodians, repository and immutable release identities, publication index, controlled requirements registry and manifests, errata and change history, test sources and retained evidence, infrastructure and toolchain configuration, access-transfer procedure and support responsibilities. Credentials and private signing keys are never committed to public records; recovery and rotation follow the owner's approved private process.
 

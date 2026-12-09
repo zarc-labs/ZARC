@@ -1,4 +1,4 @@
-"""Host provider tests; native process calls and strict parser boundary are mocked."""
+"""Host provider tests; only host tool invocations are stubbed, the capture oracle is the shipped one."""
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
@@ -21,6 +21,17 @@ def capture():
 
 
 NATIVE = capture()
+
+# Written out literally: deriving the expectation from qemu_observations would make
+# the assertion agree with whatever that oracle happens to decide.
+OBSERVATIONS = {
+    "baseline": [{"sequence": 0, "button": False, "duty": 0},
+                 {"sequence": 1, "button": True, "duty": 50},
+                 {"sequence": 2, "button": False, "duty": 0}],
+    "revised": [{"sequence": 0, "button": False, "duty": 0},
+                {"sequence": 1, "button": True, "duty": 25},
+                {"sequence": 2, "button": False, "duty": 0}],
+}
 
 
 class QemuProviderTests(unittest.TestCase):
@@ -60,10 +71,11 @@ class QemuProviderTests(unittest.TestCase):
         binary = root / "qemu"; binary.write_bytes(b"mock executable"); binary.chmod(0o700)
         return source, "a" * 40, workspace, sdk, binary, output
 
-    def dispatch(self, root, raw, commands, reject=None):
+    def dispatch(self, root, raw, commands, reject=None, zephyr=None):
         """Stand in for the host tools only; the capture oracle stays the shipped one."""
         args = self.fixture(root); output = args[-1]
-        responses = iter(["a" * 40, "b" * 40, "b" * 40, "", "QEMU mock"])
+        zephyr = zephyr or (q.ZEPHYR_COMMIT, q.ZEPHYR_COMMIT)
+        responses = iter(["a" * 40, *zephyr, "", "QEMU mock"])
         def run(argv, cwd, env, log, timeout):
             commands.append(argv)
             if argv[0] == "west":
@@ -108,7 +120,7 @@ class QemuProviderTests(unittest.TestCase):
             record = self.dispatch(root, NATIVE, commands)
             self.assertEqual(record["native_result"], "PASS")
             self.assertEqual(record["acceptance"], "NOT RUN")
-            self.assertEqual(record["observations"], qemu_observations(NATIVE))
+            self.assertEqual(record["observations"], OBSERVATIONS)
             self.assertEqual(record["uart_sha256"], hashlib.sha256(NATIVE).hexdigest())
             self.assertEqual(json.loads((root / "out" / "qemu-provider.json").read_text()), record)
             self.assertEqual(len(commands), 4)
@@ -127,6 +139,17 @@ class QemuProviderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.dispatch(root, raw, [])
                 self.assertFalse((root / "out" / "qemu-provider.json").exists())
+
+    def test_zephyr_identity_is_the_pinned_commit_not_a_local_tag(self):
+        # A local tag can be moved or re-created, so neither an unrelated HEAD nor
+        # a retagged v4.2.0 may stand in for the revision the workflows pin.
+        self.assertEqual(q.ZEPHYR_COMMIT, "413b789deb391d3a37d06b463288a5fe765ee57e")
+        for zephyr in (("b" * 40, "b" * 40), (q.ZEPHYR_COMMIT, "c" * 40)):
+            with self.subTest(zephyr=zephyr), TemporaryDirectory() as d:
+                root = Path(d)
+                with self.assertRaisesRegex(ValueError, "Zephyr"):
+                    self.dispatch(root, NATIVE, [], zephyr=zephyr)
+                self.assertFalse((root / "out").exists(), "no run may start on an unpinned Zephyr")
 
     def test_facade_qemu_mode(self):
         from engineering.simulation.provider_session import ProviderSession

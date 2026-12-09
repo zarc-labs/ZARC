@@ -6,6 +6,7 @@ on:
       - 'simulation/virtual-lab/target-boot/**'
       - 'simulation/virtual-lab/models/vehicle-plant/**'
       - 'simulation/virtual-lab/verification/p01_images.py'
+      - 'simulation/virtual-lab/verification/test_p01_images.py'
       - 'simulation/virtual-lab/scenarios/**'
       - 'simulation/virtual-lab/visualization/vehicle*'
       - 'simulation/virtual-lab/visualization/test_vehicle_studio.py'
@@ -14,6 +15,7 @@ on:
       - 'src/runtime/core/include/zarc/core.h'
       - 'src/runtime/core/src/core.c'
       - 'simulation/renode/install-sdk.sh'
+      - '.github/scripts/install-native-host-tools.sh'
       - '.github/scripts/verify-dependency-source.sh'
   workflow_dispatch:
 permissions:
