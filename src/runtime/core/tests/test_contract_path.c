@@ -370,6 +370,9 @@ static int freshness_test(void)
     sample.quality = ZARC_OBSERVATION_INVALID;
     CHECK(zarc_freshness_assess(&tracker, &sample, 22, 1012, &transit, &age) ==
         ZARC_FRESHNESS_STALE);
+    CHECK(zarc_freshness_poll(&tracker, 22, 1013, &age) == ZARC_FRESHNESS_STALE);
+    CHECK(zarc_freshness_poll(&tracker, 22, 1011, &age) == ZARC_FRESHNESS_UNKNOWN);
+    CHECK(age == 0);
     /* Transit beyond the contract bound is stale even with good quality. */
     sample.sequence = 4;
     sample.quality = ZARC_OBSERVATION_GOOD;
@@ -377,6 +380,7 @@ static int freshness_test(void)
     CHECK(zarc_freshness_assess(&tracker, &sample, 22, 1060, &transit, &age) ==
         ZARC_FRESHNESS_STALE);
     CHECK(transit == 55 && age == 58);
+    CHECK(zarc_freshness_poll(&tracker, 22, 1061, &age) == ZARC_FRESHNESS_STALE);
     /* A producer restart is visible through identity alone and resets the
      * sequence baseline without a new link session. */
     sample.boot_epoch = 8;
