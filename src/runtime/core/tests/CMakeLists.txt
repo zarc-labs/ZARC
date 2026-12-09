@@ -96,3 +96,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME contract_path COMMAND test_contract_path)
 set_tests_properties(contract_path PROPERTIES TIMEOUT 15)
+
+# Vehicle mode coordination: transition policy, wake sources, prerequisite
+# conditions and an independent host lifecycle (ZARC-SVC-018).
+add_executable(test_vehicle_mode test_vehicle_mode.c
+  "${ZARC_NATIVE_BASE}/src/vehicle_mode.c")
+target_include_directories(test_vehicle_mode PRIVATE "${ZARC_NATIVE_BASE}/include")
+target_compile_features(test_vehicle_mode PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(test_vehicle_mode PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
+add_test(NAME vehicle_mode COMMAND test_vehicle_mode)
+set_tests_properties(vehicle_mode PROPERTIES TIMEOUT 15)
