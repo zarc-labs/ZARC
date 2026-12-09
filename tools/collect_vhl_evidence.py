@@ -12,10 +12,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
-from tools.file_digests import sha256_file  # noqa: E402  (path is prepared above)
+from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
 
 
 def source_commit(root=ROOT):

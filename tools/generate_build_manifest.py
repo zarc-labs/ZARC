@@ -1,25 +1,26 @@
 """Generate build manifest for firmware artifacts with identity tracking."""
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
 import subprocess
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
+from engineering.local_exchange.serialization import sha256_file  # noqa: E402  (path is prepared above)
 
 
 def git_commit():
+    """Revision the artifacts are attributed to, resolved from the repository root."""
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+                                       text=True).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         return "UNKNOWN"
 
