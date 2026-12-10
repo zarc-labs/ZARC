@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+#
+# Build context filters for docker/dockerfile. Everything the lab needs at
+# run time stays in the context; only host caches, agent state and the
+# repository's own ignored build directory are dropped.
+.qoder
+.idea
+.vscode
+.ruff_cache
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+build
+simulation/build
+website/local-assets
+**/*.egg-info

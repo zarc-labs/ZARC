@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+#
+# Convenience wrapper around docker/dockerfile.
+#
+#   docker compose -f docker/compose.yaml build
+#   docker compose -f docker/compose.yaml run --rm lab quick
+#   docker compose -f docker/compose.yaml run --rm lab all
+#   docker compose -f docker/compose.yaml run --rm --service-ports lab serve
+
+name: zarc-lab
+
+services:
+  lab:
+    build:
+      context: ..
+      dockerfile: docker/dockerfile
+    image: zarc-lab:local
+    init: true
+    ports:
+      - "8080:8080"
+      - "8767:8767"
+    volumes:
+      # Retained run evidence (logs, summaries, dashboards, worktrees).
+      - lab-out:/lab/out
+      # Reports and logs copied out for the host, nothing else.
+      - ../build/local-lab:/lab/published
+    working_dir: /lab/repo
+    command: ["quick"]
+
+volumes:
+  lab-out:
