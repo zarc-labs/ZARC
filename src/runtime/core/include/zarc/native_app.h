@@ -110,7 +110,9 @@ struct zarc_native_transition_record {
     enum zarc_result result;
     bool callback_succeeded, timing_valid;
 };
-/* Each operation attempts cleanup at most once per service; failed cleanup
+/* The report holds the effective policy before any callback runs. The owner
+ * must keep report storage exclusive during the call.
+ * Each operation attempts cleanup at most once per service; failed cleanup
  * is retried only by an explicit later stop. Retain the report capacity.
  * Once policy and owner admission succeeds, the report replaces the preceding
  * one even if the operation is subsequently refused. Blocked cleanups are
@@ -123,6 +125,8 @@ struct zarc_native_transition_report {
     uint32_t omitted;
     uint32_t epoch;
     enum zarc_native_fault_policy fault_policy;
+    /* Exact policy identity: fault_policy and the first policy_count entries,
+     * sorted by service ID. Compare fields independently of the entry epoch. */
     struct zarc_native_transition_limits limits[ZARC_MAX_SERVICES];
     size_t policy_count;
     uint32_t blocked_cleanup[ZARC_MAX_SERVICES];

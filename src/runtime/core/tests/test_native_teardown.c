@@ -222,10 +222,14 @@ static int selection_admission(void)
     e[1].allocation.cpu_permille=100;
     struct zarc_native_selection_report report={0};
     report.count=99;
+    report.route_count=99;
     CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,2,&report)==ZARC_UNAVAILABLE);
-    CHECK(report.count==99 && !f.rt.count);
+    CHECK(report.count==99 && report.route_count==99 && !f.rt.count);
     CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,3,&report)==ZARC_OK);
     CHECK(report.totals.ram_bytes==300 && report.totals.flash_bytes==600 && report.totals.cpu_permille==300);
+    CHECK(report.candidate_bytes==sizeof f.rt && report.route_count==1);
+    CHECK(report.routes[0].source==route.source && report.routes[0].destination==route.destination &&
+          report.routes[0].resource==route.resource);
     CHECK(report.target.available_features==1 && report.target.budget.ram_bytes==300 &&
           report.controller==1 && report.known_controllers==3 && report.count==4);
     CHECK(report.entries[0].service_id==1 && report.entries[0].allowed_controllers==3 &&

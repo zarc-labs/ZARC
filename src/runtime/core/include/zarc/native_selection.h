@@ -158,12 +158,17 @@ struct zarc_native_selection_record {
     uint32_t allowed_controllers;
     bool selected, allocation_declared;
 };
+/* The report records admitted topology and caller-declared budget estimates.
+ * candidate_bytes is the size of the temporary runtime copy alone. It does
+ * not include the full selection call stack or measure target consumption. */
 struct zarc_native_selection_report {
     struct zarc_native_selection_target target;
     struct zarc_native_allocation totals;
     uint32_t known_controllers, controller;
     size_t count;
     struct zarc_native_selection_record entries[ZARC_MAX_SERVICES];
+    size_t route_count, candidate_bytes;
+    struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
 };
 static inline enum zarc_result zarc_native_select_placed_report(
     struct zarc_native_app *runtime,const struct zarc_native_selection_target *target,
@@ -184,6 +189,9 @@ static inline enum zarc_result zarc_native_select_placed_report(
     next.known_controllers=known_controllers;
     next.controller=controller;
     next.count=count;
+    next.candidate_bytes=sizeof *runtime;
+    next.route_count=runtime->route_count;
+    for (size_t i=0;i<next.route_count;++i) next.routes[i]=runtime->routes[i];
     for (size_t i=0;i<count;++i) {
         const struct zarc_native_selection_entry *e=&entries[i];
         struct zarc_native_selection_record *r=&next.entries[i];

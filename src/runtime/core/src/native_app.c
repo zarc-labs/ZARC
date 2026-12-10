@@ -97,10 +97,11 @@ struct lifecycle {
     uint32_t last_clock;
     bool clock_seen;
 };
-static const struct zarc_native_transition_limits *limits_for(struct lifecycle *c,uint32_t id)
+static const struct zarc_native_transition_limits *limits_for(
+    const struct zarc_native_transition_limits *limits,size_t count,uint32_t id)
 {
-    for (size_t i=0;i<c->policy->count;++i)
-        if (c->policy->limits[i].id==id) return &c->policy->limits[i];
+    for (size_t i=0;i<count;++i)
+        if (limits[i].id==id) return &limits[i];
     return NULL;
 }
 static bool valid_policy(const struct zarc_native_app *r,struct lifecycle *c)
@@ -109,7 +110,7 @@ static bool valid_policy(const struct zarc_native_app *r,struct lifecycle *c)
         c->policy->count!=r->count ||
         (c->policy->fault_policy!=ZARC_NATIVE_FAIL_STOP && c->policy->fault_policy!=ZARC_NATIVE_CONTAIN_DEPENDENTS)) return false;
     for (uint8_t i=0;i<r->count;++i) {
-        const struct zarc_native_transition_limits *l=limits_for(c,r->app[i].id);
+        const struct zarc_native_transition_limits *l=limits_for(c->policy->limits,c->policy->count,r->app[i].id);
         if (!l || !l->start_ms || !l->stop_ms || !l->pause_ms || !l->resume_ms) return false;
     }
     return true;
@@ -121,7 +122,7 @@ static enum zarc_result transition(struct zarc_native_app *r,uint8_t i,enum zarc
     int (*fn)(void *)=kind==ZARC_NATIVE_START?d->start:kind==ZARC_NATIVE_STOP?d->stop:
                      kind==ZARC_NATIVE_PAUSE?d->pause:d->resume;
     if (!c) { *completed=fn(d->context)==0; return *completed?ZARC_OK:ZARC_UNAVAILABLE; }
-    const struct zarc_native_transition_limits *l=limits_for(c,d->id);
+    const struct zarc_native_transition_limits *l=limits_for(c->report->limits,c->report->policy_count,d->id);
     uint32_t limit=kind==ZARC_NATIVE_START?l->start_ms:kind==ZARC_NATIVE_STOP?l->stop_ms:
                    kind==ZARC_NATIVE_PAUSE?l->pause_ms:l->resume_ms;
     uint32_t begin=r->clock_ms(r->platform);
@@ -203,7 +204,7 @@ static enum zarc_result fail(struct zarc_native_app *r,struct lifecycle *c)
 }
 static enum zarc_result contain(struct zarc_native_app *r,uint8_t failed,struct lifecycle *c)
 {
-    if (!c || c->policy->fault_policy!=ZARC_NATIVE_CONTAIN_DEPENDENTS) return fail(r,c);
+    if (!c || c->report->fault_policy!=ZARC_NATIVE_CONTAIN_DEPENDENTS) return fail(r,c);
     uint16_t mask=(uint16_t)(1u<<failed);
     for (uint8_t pass=0;pass<r->count;++pass)
         for (uint8_t i=0;i<r->count;++i)
@@ -304,11 +305,23 @@ static enum zarc_result prepare(struct zarc_native_app *r,struct lifecycle *c)
 {
     if (!valid_policy(r,c)) return ZARC_INVALID;
     if (r->busy) return ZARC_CONFLICT;
+    const size_t count=c->policy->count;
+    const enum zarc_native_fault_policy fault_policy=c->policy->fault_policy;
+    struct zarc_native_transition_limits limits[ZARC_MAX_SERVICES];
+    for (size_t i=0;i<count;++i) {
+        const struct zarc_native_transition_limits limit=c->policy->limits[i];
+        size_t position=i;
+        while (position && limits[position-1].id>limit.id) {
+            limits[position]=limits[position-1];
+            --position;
+        }
+        limits[position]=limit;
+    }
     memset(c->report,0,sizeof *c->report);
     c->report->epoch=r->epoch;
-    c->report->fault_policy=c->policy->fault_policy;
-    c->report->policy_count=c->policy->count;
-    for (size_t i=0;i<c->policy->count;++i) c->report->limits[i]=c->policy->limits[i];
+    c->report->fault_policy=fault_policy;
+    c->report->policy_count=count;
+    memcpy(c->report->limits,limits,count*sizeof limits[0]);
     return ZARC_OK;
 }
 enum zarc_result zarc_native_start_checked(struct zarc_native_app *r,const struct zarc_native_lifecycle_policy *p,struct zarc_native_transition_report *report)
