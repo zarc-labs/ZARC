@@ -50,6 +50,26 @@ static void test_init_requires_approved_basis(void)
     CHECK(!zarc_silicon_ready(&safety));
     CHECK(zarc_safety_allocated(&safety, ZARC_SILICON_ECC));
     CHECK(!zarc_safety_allocated(&safety, ZARC_SILICON_SELF_TEST));
+
+    /* Invalid reinitialization must preserve the admitted record. */
+    CHECK(zarc_silicon_report(&safety, ZARC_SILICON_ECC, ZARC_MECHANISM_READY,
+        "vendor-mcu", true, true) == ZARC_OK);
+    unsigned char before[sizeof(safety)];
+    memcpy(before, &safety, sizeof(safety));
+    config.silicon_allocated |= 0x80u;
+    CHECK(zarc_safety_init(&safety, &config) == ZARC_INVALID);
+    CHECK(memcmp(before, &safety, sizeof(safety)) == 0);
+    config = base_config();
+    config.monitors_allocated |= 0x80u;
+    CHECK(zarc_safety_init(&safety, &config) == ZARC_INVALID);
+    CHECK(memcmp(before, &safety, sizeof(safety)) == 0);
+    config = base_config();
+    config.axes_allocated |= 0x80u;
+    CHECK(zarc_safety_init(&safety, &config) == ZARC_INVALID);
+    CHECK(memcmp(before, &safety, sizeof(safety)) == 0);
+    CHECK(zarc_safety_init(&safety, &safety.config) == ZARC_OK);
+    CHECK(zarc_safety_allocated(&safety, ZARC_SILICON_ECC));
+    CHECK(safety.config.reaction_budget_us == 2000u);
 }
 
 static void test_silicon_reports(void)
@@ -150,6 +170,14 @@ static void test_interference_and_comm_model(void)
     CHECK(zarc_safety_comm_model(&safety, 0x3u, 10u, "AN-C-21") == ZARC_OK);
     CHECK(safety.comm_model_recorded);
     CHECK(safety.comm_residual_ppm == 10u);
+    CHECK(safety.comm_fault_model_mask == 0x3u);
+    CHECK(zarc_safety_comm_model(&safety, 0u, 20u, "AN-C-22") == ZARC_INVALID);
+    CHECK(safety.comm_fault_model_mask == 0x3u);
+    CHECK(safety.comm_residual_ppm == 10u);
+    CHECK(strcmp(safety.comm_assumption, "AN-C-21") == 0);
+    CHECK(zarc_safety_comm_model(&safety, 0x5u, 20u, "AN-C-22") == ZARC_OK);
+    CHECK(safety.comm_fault_model_mask == 0x5u);
+    CHECK(safety.comm_residual_ppm == 20u);
 }
 
 static void test_fault_reaction_budget(void)
@@ -183,6 +211,24 @@ static void test_fault_reaction_budget(void)
     CHECK(zarc_fault_reaction(&safety, ZARC_FAULT_NORMAL, 0xFFFFFFFFu, 2u,
         &elapsed, &within) == ZARC_EXPIRED);
     CHECK(elapsed == 0xFFFFFFFFu);
+
+    /* A wide reset allowance and a saturated report must not mask a miss. */
+    config.reaction_budget_us = UINT32_MAX;
+    config.reset_allowance_us = 5u;
+    CHECK(zarc_safety_init(&safety, &config) == ZARC_OK);
+    CHECK(zarc_fault_reaction(&safety, ZARC_FAULT_NORMAL, UINT32_MAX, 0u,
+        &elapsed, &within) == ZARC_OK);
+    CHECK(elapsed == UINT32_MAX && within);
+    CHECK(zarc_fault_reaction(&safety, ZARC_FAULT_NORMAL, UINT32_MAX, 1u,
+        &elapsed, &within) == ZARC_EXPIRED);
+    CHECK(elapsed == UINT32_MAX && !within);
+    CHECK(zarc_fault_reaction(&safety, ZARC_FAULT_RESET, UINT32_MAX, 5u,
+        &elapsed, &within) == ZARC_OK);
+    CHECK(elapsed == UINT32_MAX && within);
+    CHECK(zarc_fault_reaction(&safety, ZARC_FAULT_RESET, UINT32_MAX, 6u,
+        &elapsed, &within) == ZARC_EXPIRED);
+    CHECK(elapsed == UINT32_MAX && !within);
+    CHECK(safety.budget_misses == 2u);
     CHECK(zarc_fault_reaction(&safety, (enum zarc_fault_mode)7, 1u, 1u,
         NULL, NULL) == ZARC_INVALID);
 }

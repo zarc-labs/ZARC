@@ -81,6 +81,7 @@ struct zarc_safety {
     uint32_t comm_residual_ppm;
     uint32_t reports, refusals, escalations, budget_misses, missing_evidence;
     bool comm_model_recorded, configured;
+    uint32_t comm_fault_model_mask; /* retained allocated model identity */
 };
 
 /* Requires an analysis reference, a non-zero reaction budget and at least one
@@ -121,7 +122,8 @@ enum zarc_result zarc_safety_comm_model(struct zarc_safety *safety,
     const char *assumption_ref);
 /* Compares detection plus response against the allocated budget. Degraded mode
  * uses the budget; reset mode additionally consumes the reset allowance. A
- * miss is reported as ZARC_EXPIRED with within_budget false. */
+ * miss is reported as ZARC_EXPIRED with within_budget false. Elapsed output
+ * saturates at UINT32_MAX; the verdict uses the full detection/response sum. */
 enum zarc_result zarc_fault_reaction(struct zarc_safety *safety,
     enum zarc_fault_mode mode, uint32_t detection_us, uint32_t response_us,
     uint32_t *elapsed_us, bool *within_budget);
