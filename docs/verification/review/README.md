@@ -24,4 +24,4 @@ for the independently authorized recipient H1 exercise.
 
 ## Stakeholder linkage and qualification planning
 
-Run `python -m engineering.tooling.requirements.generate_validation_plan --out build/validation-plan`. The generated need-validation.csv reports structural linkage for every stakeholder need; qualification-plan.csv retains the separate acceptance criteria and scope of every requirement and clause. These are worklists, not stakeholder confirmation or test results. See the [candidate qualification and validation plan](../qualification-plan.md).
+Run `python -m engineering requirements generate-validation-plan --out build/validation-plan`. The generated need-validation.csv reports structural linkage for every stakeholder need; qualification-plan.csv retains the separate acceptance criteria and scope of every requirement and clause. Clause rows identify inherited parent gate and profile context in `planning_basis`. These are worklists, not stakeholder confirmation or test results. See the [candidate qualification and validation plan](../qualification-plan.md).
