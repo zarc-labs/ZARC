@@ -12,6 +12,7 @@ Development changes and requirements baselines are tracked separately. The autho
 - Retained the independently testable architecture relationship checker and added regression coverage.
 - Added external-facing documentation and repository guidance.
 - Added the work-package closure register: a checked status for each of the 323 recorded activities across the 18 work packages, with the repository evidence behind each status and every external blocker named with the authority that owns it.
+- Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.
 
 These development merges are not a software release or acceptance record. Complete CI, independent review and formal quality assessment remain outstanding.
 
