@@ -202,6 +202,13 @@ ZTEST(rt010,test_actual_zbus_notification_paths)
     zassert_equal(listener_message.sequence,sent.sequence);
     zassert_equal(listener_message.value,sent.value);
     zassert_equal(listener_probe.completed,1);
+    zassert_false(listener_probe.fault);
+    zassert_true(listener_probe.max_ticks<=budget);
+    zassert_equal(bus_binding.attempted,1);
+    zassert_equal(bus_binding.published,1);
+    zassert_equal(bus_binding.failed,0);
+    zassert_false(bus_binding.fault);
+    zassert_true(bus_binding.max_elapsed<=budget);
     const struct zbus_channel *notified=NULL;
     zassert_equal(zbus_sub_wait(&rt010_subscriber,&notified,K_MSEC(100)),0);
     zassert_equal_ptr(notified,&rt010_channel);
@@ -214,6 +221,11 @@ ZTEST(rt010,test_actual_zbus_notification_paths)
     zassert_equal(observed.sequence,sent.sequence);
     zassert_equal(observed.value,sent.value);
     zassert_equal(subscriber_probe.completed,1);
+    zassert_false(subscriber_probe.fault);
+    zassert_true(subscriber_probe.max_ticks<=budget);
+    /* The consumed notification must not remain queued. This is a bounded
+     * no-wait refusal, not an independently measured target wait bound. */
+    zassert_not_equal(zbus_sub_wait(&rt010_subscriber,&notified,K_NO_WAIT),0);
 }
 #endif
 ZTEST_SUITE(rt010,NULL,NULL,NULL,NULL,NULL);

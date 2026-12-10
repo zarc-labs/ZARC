@@ -11877,11 +11877,19 @@
         "src/runtime/core/include/zarc/zephyr_zbus_observation.h"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_periodic_supervision.h"
+        "src/runtime/core/tests/test_periodic_supervision.h",
+        "src/runtime/core/zephyr-tests/rt-010/src/main.c"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-RT-018 allocated to CMP-004; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated. Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected native zbus binding and observer probes; native simulator fixture enables zbus and exercises synchronous listener and subscriber notification, configured wait and execution budgets, and measured fixture observations. Target-specific observer allocation, independent timing and product acceptance remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "native-sim",
+          "test_path": "src/runtime/core/zephyr-tests/rt-010/src/main.c",
+          "selector": "ZTEST(rt010,test_actual_zbus_notification_paths)",
+          "scope": "Native simulator fixture of selected listener and subscriber context, bounded notification and measured fixture execution; actual target configuration and independently measured timing remain open."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/design/engineering-services/native-core.md": "18a0030c95d14009acbc4688fed3cb143cf5a6026ff55ba392c35b616b7ebcab",
@@ -11896,25 +11904,25 @@
           "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
           "symbol": "zarc_zbus_bind",
           "anchor": "static inline enum zarc_result zarc_zbus_bind(struct zarc_zbus_binding *b,",
-          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+          "scope": "Selected native zbus binding and observer probes; linked native simulator fixture, target measurement remains open."
         },
         {
           "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
           "symbol": "zarc_zbus_publish",
           "anchor": "static inline enum zarc_result zarc_zbus_publish(struct zarc_zbus_binding *b,",
-          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+          "scope": "Selected native zbus binding and observer probes; linked native simulator fixture, target measurement remains open."
         },
         {
           "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
           "symbol": "zarc_zbus_observer_begin",
           "anchor": "static inline enum zarc_result zarc_zbus_observer_begin(struct zarc_zbus_observer_probe *p)",
-          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+          "scope": "Selected native zbus binding and observer probes; linked native simulator fixture, target measurement remains open."
         },
         {
           "path": "src/runtime/core/include/zarc/zephyr_zbus_observation.h",
           "symbol": "zarc_zbus_observer_end",
           "anchor": "static inline enum zarc_result zarc_zbus_observer_end(struct zarc_zbus_observer_probe *p)",
-          "scope": "Selected native zbus binding and observer probes; no configured build or measured observer fixture linked yet."
+          "scope": "Selected native zbus binding and observer probes; linked native simulator fixture, target measurement remains open."
         }
       ]
     },
