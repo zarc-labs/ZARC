@@ -1,42 +1,105 @@
 # SPDX-License-Identifier: MIT
-"""Check candidate clause review inventory; never grant acceptance."""
+"""Check candidate clause review inventory; never grant acceptance.
+
+`check()` returns every error; importing this module verifies nothing. A review
+record carries a digest of the clause text and acceptance criterion it was
+written against, so a changed clause invalidates the review instead of leaving a
+stale record that still looks structurally valid.
+"""
 import csv
+import hashlib
 import sys
+from collections import Counter
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[4]
-A=ROOT/"docs/architecture/5.0.0"
+
+ROOT = Path(__file__).resolve().parents[4]
+A = ROOT / "docs/architecture/5.0.0"
+FROZEN = ROOT / "docs/requirements/5.0.0/clauses.csv"
+HEADER = ("Clause_ID", "Inherited_Primary", "Proposed_Support", "Proposed_Interfaces",
+          "Candidate_Finding", "Acceptance_Review_Focus", "Reviewed_Basis",
+          "Review_Status", "Acceptance")
+BOUND_FIELDS = ("Scope", "Requirement", "Acceptance")
+REVIEW_STATUS = "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING"
+
+
 def rows(path):
-    with path.open(encoding="utf-8",newline="") as f:return list(csv.DictReader(f))
-review=rows(A/"review/clause-review.csv")
-frozen=rows(ROOT/"docs/requirements/5.0.0/clauses.csv")
-trace={r["Clause_ID"]:r for r in rows(A/"traceability/clause-traceability.csv")}
-components={r["Component_ID"] for r in rows(A/"components.csv")}
-interfaces={r["Interface_ID"] for r in rows(A/"interfaces.csv")}
-errors = []
-if len(review) != 46:
-    errors.append(f"expected 46 review records, got {len(review)}")
-if len({r["Clause_ID"] for r in review}) != 46:
-    errors.append("duplicate Clause_ID in review")
-if {r["Clause_ID"] for r in review} != {r["Clause_ID"] for r in frozen}:
-    errors.append("review Clause_ID set does not match frozen clauses")
-for r in review:
-    cid = r["Clause_ID"]
-    if cid not in trace:
-        errors.append(f"{cid}: missing clause trace record")
-    elif r["Inherited_Primary"] != trace[cid]["Component_ID"]:
-        errors.append(f"{cid}: Inherited_Primary mismatch")
-    if not set(r["Proposed_Support"].split(";")) <= components:
-        errors.append(f"{cid}: unknown component in Proposed_Support")
-    if not set(r["Proposed_Interfaces"].split(";")) <= interfaces:
-        errors.append(f"{cid}: unknown interface in Proposed_Interfaces")
-    if not r["Candidate_Finding"].strip() or not r["Acceptance_Review_Focus"].strip():
-        errors.append(f"{cid}: empty finding or review focus")
-    if r["Review_Status"] != "AI_ASSISTED_CANDIDATE_REVIEW; OWNER_DISPOSITION_PENDING":
-        errors.append(f"{cid}: unexpected Review_Status")
-    if r["Acceptance"] != "NOT RUN":
-        errors.append(f"{cid}: acceptance is not NOT RUN")
-if errors:
-    for e in errors:
-        print(f"FAIL: {e}", file=sys.stderr)
-    sys.exit(1)
-print("46/46 separate candidate clause review records; no independent approval or acceptance.")
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        return list(reader), tuple(reader.fieldnames or ())
+
+
+def basis(row):
+    """The exact normative clause text a review must have been written against."""
+    return hashlib.sha256("\0".join(row.get(name, "") for name in BOUND_FIELDS).encode("utf-8")).hexdigest()
+
+
+def references(value):
+    return value.split(";")
+
+
+def check():
+    errors = []
+    review, header = rows(A / "review/clause-review.csv")
+    frozen, _ = rows(FROZEN)
+    trace_rows, _ = rows(A / "traceability/clause-traceability.csv")
+    components = {r["Component_ID"] for r in rows(A / "components.csv")[0]}
+    interfaces = {r["Interface_ID"] for r in rows(A / "interfaces.csv")[0]}
+    if header != HEADER:
+        errors.append(f"clause-review.csv: header {header} does not bind reviews to the reviewed text")
+    # A repeated trace identity would let a later row replace an earlier one.
+    for identifier, count in sorted(Counter(r["Clause_ID"] for r in trace_rows).items()):
+        if count > 1:
+            errors.append(f"{identifier}: {count} clause trace records")
+    trace = {r["Clause_ID"]: r for r in trace_rows}
+    if len(frozen) != 46 or len({r["Clause_ID"] for r in frozen}) != 46:
+        errors.append("controlled clause inventory must contain 46 unique identities")
+    if len(trace_rows) != 46 or set(trace) != {r["Clause_ID"] for r in frozen}:
+        errors.append("clause trace inventory does not match controlled clauses")
+    if len(review) != 46:
+        errors.append(f"expected 46 review records, got {len(review)}")
+    for identifier, count in sorted(Counter(r["Clause_ID"] for r in review).items()):
+        if count > 1:
+            errors.append(f"{identifier}: {count} review records")
+    frozen_by_id = {r["Clause_ID"]: r for r in frozen}
+    if {r["Clause_ID"] for r in review} != set(frozen_by_id):
+        errors.append("review Clause_ID set does not match frozen clauses")
+    for r in review:
+        cid = r["Clause_ID"]
+        if cid not in trace:
+            errors.append(f"{cid}: missing clause trace record")
+        elif r["Inherited_Primary"] != trace[cid]["Component_ID"]:
+            errors.append(f"{cid}: Inherited_Primary mismatch")
+        support = references(r["Proposed_Support"])
+        if not all(support) or len(set(support)) != len(support):
+            errors.append(f"{cid}: empty or repeated supporting component")
+        elif not set(support) <= components:
+            errors.append(f"{cid}: unknown component in Proposed_Support")
+        linked = references(r["Proposed_Interfaces"])
+        if not all(linked) or len(set(linked)) != len(linked):
+            errors.append(f"{cid}: empty or repeated proposed interface")
+        elif not set(linked) <= interfaces:
+            errors.append(f"{cid}: unknown interface in Proposed_Interfaces")
+        if not r["Candidate_Finding"].strip() or not r["Acceptance_Review_Focus"].strip():
+            errors.append(f"{cid}: empty finding or review focus")
+        if cid in frozen_by_id and r.get("Reviewed_Basis") != basis(frozen_by_id[cid]):
+            errors.append(f"{cid}: review is not bound to the current clause text and acceptance criterion")
+        if r["Review_Status"] != REVIEW_STATUS:
+            errors.append(f"{cid}: unexpected Review_Status")
+        if r["Acceptance"] != "NOT RUN":
+            errors.append(f"{cid}: acceptance is not NOT RUN")
+    return errors
+
+
+def main():
+    errors = check()
+    if errors:
+        for message in errors:
+            print(f"FAIL: {message}", file=sys.stderr)
+        return 1
+    print("46/46 separate candidate clause review records bound to the reviewed clause text; "
+          "no independent approval or acceptance.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
