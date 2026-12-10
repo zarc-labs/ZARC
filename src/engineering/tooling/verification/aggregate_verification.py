@@ -80,17 +80,78 @@ def absent_gate_workflows(root):
     return sorted(name for name, filename in GATE_WORKFLOWS.items() if filename not in present)
 
 
-def push_triggered_gate_workflows(root):
-    """Gates with a workflow file that runs on a main push.
+def workflow_push_state(path):
+    """Check the repository's deliberately narrow unconditional-main trigger policy.
 
-    Only these can produce an exact-main result; a dispatch-only gate records
-    evidence for the revision a human chose, not for main.
+    This is not a general YAML interpreter. Unsupported syntax or any push
+    filter besides literal main is refused rather than guessed. The mandatory
+    gate must run on every main push, not merely on some matching file changes.
     """
+    path = Path(path)
+    if not path.is_file():
+        return "NO_WORKFLOW_FILE"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    on_key = re.compile(r"""^(?:on|'on'|"on"):\s*(.*?)\s*$""")
+    headers = [(i, match.group(1)) for i, line in enumerate(lines)
+               if (match := on_key.fullmatch(line))]
+    if len(headers) != 1:
+        return "UNSUPPORTED_TRIGGER"
+    begin, inline = headers[0]
+    block = []
+    for line in lines[begin+1:]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            break
+        if "\t" in line[:len(line)-len(line.lstrip())]:
+            return "UNSUPPORTED_TRIGGER"
+        block.append(line.rstrip())
+    if inline:
+        if block:
+            return "UNSUPPORTED_TRIGGER"
+        if re.fullmatch(r"[a-z_]+", inline):
+            events = [inline]
+        elif re.fullmatch(r"\[\s*[a-z_]+(?:\s*,\s*[a-z_]+)*\s*\]", inline):
+            events = [v.strip() for v in inline[1:-1].split(",")]
+        else:
+            return "UNSUPPORTED_TRIGGER"
+        if len(set(events)) != len(events):
+            return "UNSUPPORTED_TRIGGER"
+        return "MAIN_PUSH" if "push" in events else "NO_PUSH_TRIGGER"
+    events = {}
+    current = None
+    for line in block:
+        event = re.fullmatch(r"  ([a-z_]+):\s*(.*)", line)
+        if event:
+            current, value = event.groups()
+            if current in events:
+                return "UNSUPPORTED_TRIGGER"
+            events[current] = (value, [])
+        elif current is not None and line.startswith("    "):
+            events[current][1].append(line)
+        else:
+            return "UNSUPPORTED_TRIGGER"
+    if "push" not in events:
+        return "NO_PUSH_TRIGGER"
+    value, options = events["push"]
+    if value not in {"", "{}"} or (value and options):
+        return "UNSUPPORTED_TRIGGER"
+    if not options:
+        return "MAIN_PUSH"
+    literal = r"""(?:main|'main'|"main")"""
+    if len(options) == 1 and re.fullmatch(r"    branches:\s*\[\s*" + literal + r"\s*\]", options[0]):
+        return "MAIN_PUSH"
+    if (len(options) == 2 and options[0] == "    branches:"
+            and re.fullmatch(r"      -\s+" + literal, options[1])):
+        return "MAIN_PUSH"
+    return "MAIN_PUSH_NOT_ESTABLISHED"
+
+
+def push_triggered_gate_workflows(root):
+    """Gates proven to run on every main push under the controlled trigger policy."""
     directory = Path(root) / ".github" / "workflows"
     return sorted(name for name, filename in GATE_WORKFLOWS.items()
-                  if (directory / filename).exists()
-                  and re.search(r"^  push:$", (directory / filename).read_text(encoding="utf-8"),
-                                re.MULTILINE))
+                  if workflow_push_state(directory / filename) == "MAIN_PUSH")
 
 
 def manual_only_gate_workflows(root):
@@ -188,25 +249,27 @@ def main():
     commit, repo = os.environ["GITHUB_SHA"], os.environ["GITHUB_REPOSITORY"]
     deadline = time.monotonic() + args.wait_minutes * 60
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    directory = Path(__file__).resolve().parents[4] / ".github" / "workflows"
+    blockers = {name: state for name, filename in GATE_WORKFLOWS.items()
+                if (state := workflow_push_state(directory / filename)) != "MAIN_PUSH"}
     while True:
         try:
             result = aggregate(commit, fetch_runs(repo, commit, os.environ["GITHUB_TOKEN"]))
         except (OSError, ValueError, KeyError) as error:
             result = aggregate(commit, [])
             result["api_error"] = str(error)
+        if blockers:
+            result["trigger_policy_blockers"] = blockers
+            result["verdict"] = "FAIL" if result["verdict"] == "FAIL" else "INCOMPLETE"
+            result["terminal"] = True
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(result["verdict"], {state: sum(row["state"] == state for row in result["workflows"])
                                   for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")}, flush=True)
         for detail in unresolved_workflows(result):
             print(detail, flush=True)
-        root = Path(__file__).resolve().parents[4]
-        absent = absent_gate_workflows(root)
-        if absent:
-            print(f"{len(absent)} expected gates have no workflow file in this revision", flush=True)
-        manual = manual_only_gate_workflows(root)
-        if manual:
-            print(f"{len(manual)} gates have a workflow file without a main push trigger", flush=True)
+        for gate, state in sorted(blockers.items()):
+            print(gate + ": " + state, flush=True)
         if result["terminal"] or time.monotonic() >= deadline:
             return 0 if result["verdict"] == "PASS" else 1
         time.sleep(60)
