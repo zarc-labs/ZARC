@@ -5,8 +5,15 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import json
 from pathlib import Path
 
+from vehicle_live_view import LiveView
+
 ROLES=("body","power","safety")
 MAX_TRACE=32*1024*1024
+ROOT=Path(__file__).resolve().parents[3]
+# Served from the single vendored copy; the viewer never fetches from a network.
+VENDOR={"three.min.js":"text/javascript; charset=utf-8",
+        "three-license.txt":"text/plain; charset=utf-8"}
+POLICY="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 
 def snapshot(trace):
@@ -57,15 +64,36 @@ def snapshot(trace):
         return dict(empty,capture="INVALID_RECORD")
 
 
-def serve(trace,port):
+def make_server(trace,port=0):
     page=Path(__file__).with_name("vehicle-studio.html").read_bytes()
+    live=Path(__file__).with_name("vehicle-live-3d.html").read_bytes()
+    view=LiveView()
     class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args):
+            pass
         def do_GET(self):
-            if self.path=="/":
-                content,kind=page,"text/html; charset=utf-8"
-            elif self.path=="/api/state":
-                content,kind=json.dumps(snapshot(trace)).encode(),"application/json"
-            else:
+            try:
+                if self.headers.get("Host")!="127.0.0.1:"+str(self.server.server_port):
+                    self.send_error(403)
+                    return
+                if self.path=="/":
+                    content,kind=page,"text/html; charset=utf-8"
+                elif self.path=="/live":
+                    content,kind=live,"text/html; charset=utf-8"
+                elif self.path=="/api/state":
+                    content,kind=json.dumps(snapshot(trace)).encode(),"application/json"
+                elif self.path=="/api/live":
+                    content,kind=json.dumps(view.observe(snapshot(trace))).encode(),"application/json"
+                elif self.path.startswith("/vendor/"):
+                    name=self.path[len("/vendor/"):]
+                    if name not in VENDOR:
+                        self.send_error(404)
+                        return
+                    content,kind=(ROOT/"website/vendor"/name).read_bytes(),VENDOR[name]
+                else:
+                    self.send_error(404)
+                    return
+            except OSError:
                 self.send_error(404)
                 return
             self.send_response(200)
@@ -73,9 +101,15 @@ def serve(trace,port):
             self.send_header("Content-Length",str(len(content)))
             self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy",POLICY)
             self.end_headers()
             self.wfile.write(content)
-    with ThreadingHTTPServer(("127.0.0.1",port),Handler) as server:
+    return ThreadingHTTPServer(("127.0.0.1",port),Handler)
+
+
+def serve(trace,port):
+    with make_server(trace,port) as server:
+        print(f"Read-only virtual vehicle: http://127.0.0.1:{server.server_port}/live",flush=True)
         server.serve_forever()
 
 
