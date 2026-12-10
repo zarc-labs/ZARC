@@ -21,11 +21,32 @@ ROOT = Path(__file__).resolve().parents[4]
 BASE = ROOT / "docs" / "architecture" / "5.0.0"
 REQ = ROOT / "docs" / "requirements" / "5.0.0" / "requirements.csv"
 CLAUSES = ROOT / "docs" / "requirements" / "5.0.0" / "clauses.csv"
+VERIFICATION = ROOT / "docs" / "requirements" / "5.0.0" / "trace.csv"
 RULES = BASE / "traceability" / "allocation-rules.csv"
 OUT = BASE / "traceability" / "requirements-traceability.csv"
 CL_OUT = BASE / "traceability" / "clause-traceability.csv"
 REPORT = BASE / "traceability" / "traceability-report.md"
 DRY_RUN_OUT = Path("build") / "architecture-traceability"
+
+INPUT_HEADERS = {
+    "requirements.csv": ("ID", "Parent", "Scope", "Gate", "Owner", "Profile",
+                         "Applicability", "Claim_scope", "Requirement", "Acceptance",
+                         "Verification_method", "Stakeholder_needs", "Status", "Evidence"),
+    "clauses.csv": ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance"),
+    "trace.csv": ("Requirement_ID", "Verification_ID", "Method", "Evidence"),
+    "allocation-rules.csv": ("Rule_ID", "Priority", "Family", "Any_Keyword",
+                             "Capability_ID", "Subsystem", "Component_ID", "Interfaces",
+                             "ADRs", "Disposition", "Note"),
+    "capabilities.csv": ("Capability_ID", "Name", "Description", "Owner_Subsystem",
+                         "Components", "Primary_Requirements", "Gate_Profiles"),
+    "components.csv": ("Component_ID", "Name", "Subsystem", "Type", "Responsibility",
+                       "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision"),
+    "interfaces.csv": ("Interface_ID", "Name", "Provider", "Consumer", "Purpose", "Data_Content",
+                       "Protocol_Binding", "Interaction_Pattern", "Timing", "Error_Behaviour",
+                       "Security", "Compatibility", "Availability", "Verification",
+                       "Requirements", "ICD_Ref"),
+}
+ALLOCATION_FIELDS = ("Capability_ID", "Subsystem", "Component_ID", "Interfaces", "ADRs", "Disposition")
 
 TRACE_HEADER = [
     "Requirement_ID", "Scope", "Gate", "Profile", "Capability_ID", "Subsystem",
@@ -39,17 +60,39 @@ CL_HEADER = [
 ]
 
 
-def read_csv(path: Path) -> list[dict]:
+def read_csv(path: Path, header=None) -> list[dict]:
+    expected = header if header is not None else INPUT_HEADERS[path.name]
     with path.open(encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+        reader = csv.DictReader(fh, strict=True)
+        if tuple(reader.fieldnames or ()) != tuple(expected):
+            raise ValueError(f"{path.name}: unexpected header")
+        rows = list(reader)
+    if not rows:
+        raise ValueError(f"{path.name}: empty register")
+    for row in rows:
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError(f"{path.name}: incorrect row width")
+        if any(v != v.strip() for v in row.values()):
+            raise ValueError(f"{path.name}: padded field")
+    return rows
+
+
+def index(rows, key, label):
+    result = {}
+    for row in rows:
+        identity = row[key]
+        if not identity or identity in result:
+            raise ValueError(f"{label}: empty or duplicate identity {identity!r}")
+        result[identity] = row
+    return result
 
 
 def load_ids(path: Path, key: str) -> set[str]:
-    return {row[key] for row in read_csv(path)}
+    return set(index(read_csv(path), key, path.name))
 
 
 def adr_exists(adr: str) -> bool:
-    return any((BASE / "adr").glob(f"{adr}-*.md"))
+    return len(list((BASE / "adr").glob(f"{adr}-*.md"))) == 1
 
 
 def matches(rule: dict, req: dict) -> bool:
@@ -74,13 +117,18 @@ def matches(rule: dict, req: dict) -> bool:
 
 
 def choose_rule(rules: list[dict], req: dict) -> dict | None:
-    best = None
-    for order, rule in enumerate(rules):
-        if matches(rule, req):
-            key = (-int(rule["Priority"]), order)
-            if best is None or key < best[0]:
-                best = (key, rule)
-    return best[1] if best else None
+    eligible = [rule for rule in rules if matches(rule, req)]
+    if not eligible:
+        return None
+    highest = max(int(rule["Priority"]) for rule in eligible)
+    winners = [rule for rule in eligible if int(rule["Priority"]) == highest]
+    allocations = {tuple(rule[field] for field in ALLOCATION_FIELDS) for rule in winners}
+    if len(allocations) != 1:
+        raise ValueError(f"{req['ID']}: conflicting equal-priority allocation rules "
+                         + ", ".join(rule["Rule_ID"] for rule in winners))
+    # Equal-priority rules with identical allocation preserve the existing
+    # documented rule order and Review_Note; no semantic ambiguity.
+    return winners[0]
 
 
 def evidence_plan(req: dict) -> str:
@@ -110,13 +158,24 @@ def build() -> tuple[list[dict], list[dict], dict]:
     clauses = read_csv(CLAUSES)
     rules = read_csv(RULES)
     caps = load_ids(BASE / "capabilities.csv", "Capability_ID")
-    comps = {r["Component_ID"]: r for r in read_csv(BASE / "components.csv")}
+    comps = index(read_csv(BASE / "components.csv"), "Component_ID", "components.csv")
     ints = load_ids(BASE / "interfaces.csv", "Interface_ID")
 
     errors: list[str] = []
     rows: list[dict] = []
     used_rules: Counter = Counter()
-    req_by_id = {r["ID"]: r for r in reqs}
+    req_by_id = index(reqs, "ID", "requirements.csv")
+    index(clauses, "Clause_ID", "clauses.csv")
+    index(rules, "Rule_ID", "allocation-rules.csv")
+    verification = index(read_csv(VERIFICATION), "Requirement_ID", "trace.csv")
+    if set(verification) != set(req_by_id):
+        raise ValueError("verification inventory differs from requirement identities")
+    for identity, req in req_by_id.items():
+        row = verification[identity]
+        if (row["Verification_ID"] != "V-" + identity
+                or row["Method"] != req["Verification_method"]
+                or row["Evidence"] != "NOT RUN" or req["Evidence"] != "NOT RUN"):
+            raise ValueError(f"{identity}: verification plan or evidence drift")
 
     for req in reqs:
         rule = choose_rule(rules, req)
@@ -139,7 +198,7 @@ def build() -> tuple[list[dict], list[dict], dict]:
                 errors.append(f"{req['ID']}: unknown interface {iid}")
         for adr in filter(None, (x.strip() for x in rule["ADRs"].split(";"))):
             if adr != "-" and not adr_exists(adr):
-                errors.append(f"{req['ID']}: missing ADR {adr}")
+                errors.append(f"{req['ID']}: missing or ambiguous ADR {adr}")
         rows.append(allocate(req, rule))
 
     cl_rows: list[dict] = []
@@ -321,7 +380,11 @@ def main(argv=None) -> int:
     if not out_dir.is_relative_to(build_root):
         ap.error("--out must be under build/")
 
-    rows, cl_rows, stats = build()
+    try:
+        rows, cl_rows, stats = build()
+    except (OSError, ValueError, csv.Error) as error:
+        print("ERROR:", error, file=sys.stderr)
+        return 1
     if stats["errors"]:
         for e in stats["errors"]:
             print("ERROR:", e, file=sys.stderr)
