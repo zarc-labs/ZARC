@@ -79,6 +79,15 @@ jobs:
             -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
           cmake --build build/native-review-sdk --parallel 2
           ctest --test-dir build/native-review-sdk --output-on-failure --no-tests=error --timeout 30
+      - name: Verify installed portable package from a separate consumer
+        run: |
+          cmake --install build/native-review-sdk --prefix "$GITHUB_WORKSPACE/build/native-review-install"
+          cmake -S src/runtime/core/tests/package-consumer -B build/native-review-consumer \
+            -DZARC_NATIVE_PREFIX="$GITHUB_WORKSPACE/build/native-review-install" \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
+          cmake --build build/native-review-consumer --parallel 2
+          ctest --test-dir build/native-review-consumer --output-on-failure --no-tests=error --timeout 30
       - name: Build and verify selected optional host trust provider
         run: |
           cmake -S src/runtime/core -B build/native-review-trust \
