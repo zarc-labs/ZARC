@@ -172,6 +172,20 @@ static void test_inter_transition_clock(void) {
     ZARC_TEST_CHECK(f.report.count>=2 && f.report.records[1].result==ZARC_INVALID &&
         !f.report.records[1].timing_valid && f.rt.faulted && !f.rt.running);
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+
+    /* Each callback may be locally monotonic while the clock between checked
+     * operations regresses. The prior transaction's high-water is retained. */
+    checked_init(&f,s);
+    s[0].start_delay=4;
+    ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    ZARC_TEST_CHECK(f.rt.lifecycle_clock_seen && f.rt.lifecycle_clock_high_water==104);
+    f.clock=103;
+    ZARC_TEST_CHECK(zarc_native_pause_checked(&f.rt,4,&policy,&f.report)==ZARC_UNAVAILABLE);
+    ZARC_TEST_CHECK(f.report.records[0].result==ZARC_INVALID &&
+        !f.report.records[0].timing_valid && f.rt.faulted && !f.rt.running);
+    ZARC_TEST_CHECK(f.rt.lifecycle_clock_high_water==104);
+    f.clock=104;
+    ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
 static void test_checked_lifecycle(void) {
     struct checked_fixture f; struct checked_service s[4];
