@@ -142,6 +142,9 @@ def render(revision, rows, tests_seen):
 
 def run(build, revision, summary=None, links=None):
     build = Path(build)
+    for name in ("compile_commands.json", "ctest-tests.json", "junit.xml"):
+        require((build / name).is_file(),
+                f"no {name} in {build}: the native build did not record the run")
     target_sources = targets(json.loads((build / "compile_commands.json").read_text(encoding="utf-8")))
     executables = inventory(build / "ctest-tests.json")
     outcomes = results(build / "junit.xml")

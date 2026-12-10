@@ -116,6 +116,14 @@ class NativeEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty native test inventory"):
             inventory(path)
 
+    def test_a_build_that_did_not_record_its_run_is_refused(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        (root / "compile_commands.json").write_text(json.dumps(COMPILE_COMMANDS), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "no ctest-tests.json"):
+            run(root, REVISION, links=[])
+
     def test_the_native_route_runs_in_the_native_review_workflow(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" /
                     "native-review.yml").read_text(encoding="utf-8")
