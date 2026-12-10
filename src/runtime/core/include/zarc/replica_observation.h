@@ -15,7 +15,15 @@ struct zarc_replica_pair {
     uint8_t received;
     bool configured, pending, fault;
 };
-/* Zero-initialize before first open; later opens require a newer epoch. */
+/* Zero-initialize before first open; later opens require a newer epoch.
+ * Begin, submit and finish reject invalid arguments or an unconfigured
+ * pair. A regressed clock or latched fault returns ZARC_CONFLICT; a
+ * pending deadline reached on a valid call returns ZARC_EXPIRED and
+ * latches a fault. Begin rejects a pending or nonincreasing grant.
+ * Submit rejects an incorrect epoch/grant with ZARC_DENIED, accepts a
+ * repeated identical result, and faults on a divergent result. Submit
+ * and finish return ZARC_UNAVAILABLE when no grant is pending; finish
+ * also returns ZARC_UNAVAILABLE until both results are received. */
 enum zarc_result zarc_replica_open(struct zarc_replica_pair *,uint32_t,bool);
 enum zarc_result zarc_replica_begin(struct zarc_replica_pair *,uint32_t,uint32_t,uint32_t);
 enum zarc_result zarc_replica_submit(struct zarc_replica_pair *,uint8_t,uint32_t,uint32_t,uint32_t,uint32_t);
