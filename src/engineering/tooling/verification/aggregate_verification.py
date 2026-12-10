@@ -1,12 +1,12 @@
 """Record the development workflow verdict for one exact main revision."""
 # SPDX-License-Identifier: MIT
 import argparse
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import re
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -80,17 +80,24 @@ def absent_gate_workflows(root):
     return sorted(name for name, filename in GATE_WORKFLOWS.items() if filename not in present)
 
 
+def push_triggered_gate_workflows(root):
+    """Gates with a workflow file that runs on a main push.
+
+    Only these can produce an exact-main result; a dispatch-only gate records
+    evidence for the revision a human chose, not for main.
+    """
+    directory = Path(root) / ".github" / "workflows"
+    return sorted(name for name, filename in GATE_WORKFLOWS.items()
+                  if (directory / filename).exists()
+                  and re.search(r"^  push:$", (directory / filename).read_text(encoding="utf-8"),
+                                re.MULTILINE))
+
+
 def manual_only_gate_workflows(root):
     """Gates with a workflow file that never triggers on a main push."""
-    directory = Path(root) / ".github" / "workflows"
-    result = []
-    for name, filename in GATE_WORKFLOWS.items():
-        path = directory / filename
-        if not path.exists():
-            continue
-        if not re.search(r"^  push:$", path.read_text(encoding="utf-8"), re.MULTILINE):
-            result.append(name)
-    return sorted(result)
+    present = {name for name, filename in GATE_WORKFLOWS.items()
+               if (Path(root) / ".github" / "workflows" / filename).exists()}
+    return sorted(present - set(push_triggered_gate_workflows(root)))
 
 
 def aggregate(commit, runs):

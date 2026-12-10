@@ -2,36 +2,41 @@
 # SPDX-License-Identifier: MIT
 import unittest
 from pathlib import Path
-from engineering.tooling.verification.aggregate_verification import (EXPECTED, GATE_WORKFLOWS, absent_gate_workflows,
-                                          aggregate, manual_only_gate_workflows,
-                                          unresolved_workflows)
+
+from engineering.tooling.verification.aggregate_verification import (
+    EXPECTED,
+    GATE_WORKFLOWS,
+    absent_gate_workflows,
+    aggregate,
+    manual_only_gate_workflows,
+    push_triggered_gate_workflows,
+    unresolved_workflows,
+)
 
 # Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
 # deliberate act: remove it from this tuple in the same change that adds the file back.
+#
+# What still keeps a gate here, after the 2026-12 restoration:
+#   Check repository terminology                        enforcement still reports unresolved findings
+#   Verify 5.0.0 requirements                           the withdrawn workflow drove tools/* scripts
+#   Verify requirement semantic review                  no successor to tools/verify_requirement_review.py
+#   Verify native alpha CAN FD binding                  needs a Renode build of the binding
+#   Verify candidate native core                        needs the Zephyr toolchain and Renode
+#   Verify portable simulator checks                    needs provisioned QEMU/VSS artifacts
+#   Verify isolated Renode SIL Kit clock bridge         needs the runtime-lockstep provider
+#   Verify integrated virtual vehicle demonstrator      needs the Renode vehicle demonstrator
+#   Verify isolated native FlexRay SIL Kit event path    needs a SIL Kit runtime
+#   Verify isolated native TAPRIO                       needs a TAPRIO-capable host interface
 DEFERRED_GATES = (
     "Check repository terminology",
-    "Prepare implementation register",
-    "Prepare independent architecture review inputs",
     "Verify 5.0.0 requirements",
     "Verify requirement semantic review",
-    "Verify engineering services",
-    "Verify local engineering workflow",
     "Verify native alpha CAN FD binding",
     "Verify candidate native core",
-    "Verify virtual Zephyr runtime",
-    "Verify Renode host evidence tooling",
-    "Verify parallel Renode peripherals",
-    "Verify signed records and update validation",
     "Verify portable simulator checks",
     "Verify isolated Renode SIL Kit clock bridge",
     "Verify integrated virtual vehicle demonstrator",
-    "Verify priority host and virtual regressions",
-    "Verify isolated native CANopen",
-    "Verify isolated native CAN XL",
     "Verify isolated native FlexRay SIL Kit event path",
-    "Verify isolated native ISOBUS gateway",
-    "Verify isolated native ISO-TP",
-    "Verify isolated native J1939",
     "Verify isolated native TAPRIO",
 )
 
@@ -106,12 +111,16 @@ class AggregateVerificationTests(unittest.TestCase):
         self.assertEqual(absent_gate_workflows(root), sorted(DEFERRED_GATES))
         self.assertEqual(manual_only_gate_workflows(root), [])
         # Restoration is incremental, so the invariant is "every active gate has its
-        # file and at least one gate runs" rather than the previous fixed "+1", which
-        # hard-coded the single surviving gate and rejected any honest restoration.
+        # file and the surface is push-triggered", not a fixed count or a named
+        # dispatch-only gate. 63f3d542 put verify-renode.yml back on main pushes and
+        # left this assertion behind, which made the suite fail on main itself.
         active = set(EXPECTED) - set(DEFERRED_GATES)
         self.assertTrue(active, "no gate has an active workflow file")
         for name in active:
             self.assertTrue((root / ".github" / "workflows" / GATE_WORKFLOWS[name]).exists(), name)
+        triggered = set(push_triggered_gate_workflows(root))
+        self.assertEqual(triggered, active - set(manual_only_gate_workflows(root)))
+        self.assertTrue(triggered, "no gate triggers on a main push")
 
     def test_declared_gate_workflows_use_the_expected_gate_name(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
