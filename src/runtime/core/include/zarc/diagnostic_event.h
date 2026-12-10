@@ -26,6 +26,7 @@ struct zarc_diag_event {
     bool enabled, storage;
     struct zarc_diag_policy bound_policy;
     bool policy_bound;
+    uint32_t frame_epoch; /* trusted capture identity, zero until associated */
 };
 typedef bool (*zarc_diag_evidence)(void *, uint16_t, uint32_t,
                                    enum zarc_diag_quality, bool, bool, int32_t);
@@ -92,6 +93,7 @@ static inline enum zarc_result zarc_diag_sample(
                 e->stored = e->episode_stored = true;
                 e->frame_ms = now;
                 e->frame = measurement;
+                e->frame_epoch = 0;
             }
         } else if (e->status != ZARC_DIAG_CONFIRMED) {
             e->status = ZARC_DIAG_PENDING;
@@ -108,6 +110,7 @@ static inline enum zarc_result zarc_diag_sample(
                     e->stored = false;
                     e->frame_ms = 0;
                     e->frame = 0;
+                    e->frame_epoch = 0;
                     e->age = 0;
                 }
             }
@@ -128,13 +131,20 @@ static inline enum zarc_result zarc_diag_sample_at_epoch(
 {
     if (!e || !epoch || !frame_epoch || !zarc_diag_policy_valid(p) ||
         (e->stored != (*frame_epoch!=0))) return ZARC_INVALID;
+    if (e->frame_epoch && e->frame_epoch != *frame_epoch) return ZARC_CONFLICT;
     const bool new_episode=!e->episode_stored ||
         (e->seen && now>=e->last_ms && now-e->last_ms>=p->stale_ms);
     const enum zarc_result result=zarc_diag_sample(e,p,now,quality,enabled,
         storage,measurement,sink,ctx);
     if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
         if (!e->stored) *frame_epoch=0;
-        else if (new_episode && e->episode_stored) *frame_epoch=epoch;
+        else if (new_episode && e->episode_stored) {
+            e->frame_epoch=epoch;
+            *frame_epoch=epoch;
+        } else if (!e->frame_epoch) {
+            /* Legacy direct-sample owner supplies the retained association. */
+            e->frame_epoch=*frame_epoch;
+        }
     }
     return result;
 }
@@ -173,12 +183,16 @@ static inline bool zarc_diag_history_valid(const struct zarc_diag_history *h,
             (!h->frame_epoch && !h->frame_ms && !h->frame));
 }
 /* frame_epoch tracks the source of the retained freeze frame, not the current
- * boot epoch. The owner must retain it across restarts until frame replacement. */
+ * boot epoch. The owner supplies a trusted epoch; once associated it cannot
+ * relabel that frame. A replacement or aging-out clears the association. */
 static inline enum zarc_result zarc_diag_save_history(
     struct zarc_diag_event *e, uint32_t frame_epoch,
     zarc_diag_history_write write, void *ctx)
 {
     if (!e || !e->policy_bound || !write) return ZARC_INVALID;
+    if (e->stored && !frame_epoch) return ZARC_INVALID;
+    if (e->stored && e->frame_epoch && e->frame_epoch!=frame_epoch)
+        return ZARC_CONFLICT;
     const struct zarc_diag_history h = {
         .version=ZARC_DIAG_HISTORY_VERSION,
         .frame_epoch=e->stored ? frame_epoch : 0,
@@ -188,6 +202,8 @@ static inline enum zarc_result zarc_diag_save_history(
         .stored=e->stored, .saturated=e->saturated
     };
     if (!zarc_diag_history_valid(&h, &e->bound_policy)) return ZARC_INVALID;
+    /* Bind even on write failure: a later retry cannot relabel a frame. */
+    e->frame_epoch=h.frame_epoch;
     if (!write(ctx, &h)) {
         e->evidence_failed = true;
         return ZARC_UNAVAILABLE;
@@ -214,7 +230,8 @@ static inline enum zarc_result zarc_diag_restore_history(
     }
     *e = (struct zarc_diag_event){
         .bound_policy=*p, .policy_bound=true, .occurrences=h.occurrences,
-        .stored=h.stored, .saturated=h.saturated, .frame_ms=h.frame_ms, .frame=h.frame
+        .stored=h.stored, .saturated=h.saturated, .frame_ms=h.frame_ms, .frame=h.frame,
+        .frame_epoch=h.frame_epoch
     };
     *frame_epoch = h.frame_epoch;
     return ZARC_OK;

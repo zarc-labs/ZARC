@@ -87,8 +87,14 @@ static int diagnostic_history_test(void)
     CHECK(zarc_diag_sample(&e,&changed,2,ZARC_DIAG_PASS,true,true,0,diag_sink,&f)==ZARC_CONFLICT);
     CHECK(f.evidence==1);
     CHECK(zarc_diag_save_history(&e,4,diag_write_history,&disk)==ZARC_OK);
+    CHECK(e.frame_epoch==4);
+    CHECK(zarc_diag_save_history(&e,5,diag_write_history,&disk)==ZARC_CONFLICT);
+    CHECK(disk.record.frame_epoch==4 && e.frame_epoch==4);
     CHECK(zarc_diag_restore_history(&restored,&p,diag_read_history,&disk,&epoch)==ZARC_OK);
     CHECK(epoch==4 && restored.stored && restored.occurrences==1 && restored.frame==123);
+    CHECK(restored.frame_epoch==4);
+    CHECK(zarc_diag_save_history(&restored,5,diag_write_history,&disk)==ZARC_CONFLICT);
+    CHECK(disk.record.frame_epoch==4);
     CHECK(restored.measured==ZARC_DIAG_UNKNOWN && !restored.seen);
     CHECK(!zarc_diag_available(&restored,&p,0));
     CHECK(zarc_diag_restore_history(&restored,&p,diag_read_history,&disk,&epoch)==ZARC_CONFLICT);
@@ -101,6 +107,28 @@ static int diagnostic_history_test(void)
     CHECK(zarc_diag_available(&restored,&p,0) && !zarc_diag_available(&restored,&changed,0));
     CHECK(zarc_diag_save_history(&restored,epoch,diag_write_history,&disk)==ZARC_UNAVAILABLE);
     CHECK(!zarc_diag_available(&restored,&p,0));
+
+    struct zarc_diag_event capture={0};
+    uint32_t associated=0;
+    disk.ok=true;
+    CHECK(zarc_diag_sample_at_epoch(&capture,&p,7,&associated,1,ZARC_DIAG_FAIL,
+          true,true,44,diag_sink,&f)==ZARC_OK);
+    CHECK(capture.frame_epoch==7 && associated==7);
+    associated=8;
+    unsigned evidence=f.evidence;
+    CHECK(zarc_diag_sample_at_epoch(&capture,&p,8,&associated,2,ZARC_DIAG_PASS,
+          true,true,0,diag_sink,&f)==ZARC_CONFLICT);
+    CHECK(capture.last_ms==1 && f.evidence==evidence);
+    associated=7;
+    CHECK(zarc_diag_sample_at_epoch(&capture,&p,8,&associated,2,ZARC_DIAG_PASS,
+          true,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(capture.frame_epoch==7 && associated==7);
+    CHECK(zarc_diag_sample_at_epoch(&capture,&p,8,&associated,3,ZARC_DIAG_PASS,
+          true,true,0,diag_sink,&f)==ZARC_OK);
+    CHECK(!capture.stored && !capture.frame_epoch && !associated);
+    CHECK(zarc_diag_sample_at_epoch(&capture,&p,8,&associated,4,ZARC_DIAG_FAIL,
+          true,true,55,diag_sink,&f)==ZARC_OK);
+    CHECK(capture.frame_epoch==8 && associated==8 && capture.frame==55);
     return 0;
 }
 static int diagnostic_transition_matrix_test(void)

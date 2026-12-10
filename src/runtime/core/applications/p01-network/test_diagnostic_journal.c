@@ -96,8 +96,12 @@ int main(void)
     }
     const struct zarc_record extra={.epoch=1,.service=1,.sequence=ZARC_DIAG_MAX_SLOTS+1u,.kind=ZARC_RECORD_LOG};
     ZARC_TEST_CHECK(zarc_diag_append(&j,&extra)==ZARC_DIAG_FULL);
+    ZARC_TEST_CHECK(j.ready && j.next==ZARC_DIAG_MAX_SLOTS);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_OK && out.sequence==1);
     ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==ZARC_DIAG_MAX_SLOTS);
     ZARC_TEST_CHECK(zarc_diag_read(&j,ZARC_DIAG_MAX_SLOTS-1u,&out)==ZARC_DIAG_OK && out.sequence==ZARC_DIAG_MAX_SLOTS);
+    b.slots=ZARC_DIAG_MAX_SLOTS+1u;
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_INVALID && !j.ready);
     ZARC_TEST_CHECK(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
     ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
     return 0;
