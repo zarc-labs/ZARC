@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Fail-closed G1 physical evidence assessment; not an approval or acquisition device."""
 import hashlib
+import json
 import re
 
 from engineering.local_exchange.serialization import sha256_object
@@ -31,7 +32,54 @@ def exact(rows, fields):
     require(isinstance(rows, dict) and set(rows) == set(fields), "allocation mismatch")
 
 
-def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, indicator_rows=None, memory_rows=None, queue_rows=None):
+def placement_binding(plan, evidence, observation):
+    """Check that the retained placement observation matches the reviewed G1 target."""
+    if "placement" not in plan:
+        require(observation is None and "placement_observation_sha256" not in evidence,
+                "placement observation lacks a reviewed allocation")
+        return {"result": "NOT ASSESSED"}
+
+    allocation = plan["placement"]
+    exact(allocation, ("board_serial", "firmware_sha256", "services"))
+    services = allocation["services"]
+    require(identity(allocation["board_serial"]) and digest(allocation["firmware_sha256"])
+            and isinstance(services, list) and 1 <= len(services) <= 256
+            and all(identity(service) for service in services) and len(services) == len(set(services)),
+            "invalid reviewed placement")
+    require(type(observation) is bytes and 0 < len(observation) <= 64 * 1024,
+            "placement observation bytes required")
+    observed_pin = hashlib.sha256(observation).hexdigest()
+    require(observed_pin == evidence.get("placement_observation_sha256"),
+            "placement observation fingerprint mismatch")
+
+    def unique_fields(pairs):
+        fields = {}
+        for key, value in pairs:
+            require(key not in fields, "duplicate placement observation field")
+            fields[key] = value
+        return fields
+
+    observed = json.loads(observation.decode("utf-8"), object_pairs_hook=unique_fields)
+    exact(observed, ("schema", "target", "board_serial", "firmware_sha256", "source_commit",
+                     "configuration_sha256", "plan_sha256", "campaign_epoch", "start_ns", "stop_ns", "services"))
+    require(observed["schema"] == "zarc.g1-target-placement-observation/1"
+            and all(observed[key] == plan[key] for key in ("target", "source_commit", "configuration_sha256"))
+            and all(observed[key] == allocation[key] for key in ("board_serial", "firmware_sha256")),
+            "observed target or build differs from reviewed placement")
+    require(observed["plan_sha256"] == evidence["plan_sha256"]
+            and integer(observed["campaign_epoch"], 1) and observed["campaign_epoch"] == plan["campaign_epoch"]
+            and all(integer(observed[key]) and observed[key] == evidence[key] for key in ("start_ns", "stop_ns")),
+            "placement observation campaign identity mismatch")
+    observed_services = observed["services"]
+    require(isinstance(observed_services, list) and len(observed_services) == len(services)
+            and all(identity(service) for service in observed_services)
+            and sorted(observed_services) == sorted(services), "observed service placement differs")
+    return {"result": "INPUTS MATCH", "target": observed["target"],
+            "observation_sha256": observed_pin, "physical_origin": "NOT VERIFIED"}
+
+
+def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal,
+               indicator_rows=None, memory_rows=None, queue_rows=None, placement_observation=None):
     """Assess one externally reviewed plan and a streamed independent timing trace.
 
     The expected plan digest must come from an external approval authority,
@@ -57,6 +105,7 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
             and jitter < period, "invalid timing parameters")
     start, stop = evidence["start_ns"], evidence["stop_ns"]
     require(integer(start) and integer(stop) and stop - start >= DAY_NS, "24-hour window required")
+    placement = placement_binding(plan, evidence, placement_observation)
     # Release slots cover the complete half-open measurement window; the last
     # completion may be recorded after its end. No silent missing sequence.
     expected = (stop - start + period - 1) // period
@@ -204,7 +253,7 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
         expected_policy_sha256=plan["observation_policy_sha256"], principal=principal)
     results["SVC-028"] = {"result": "REVIEW_REQUIRED", "catalog": catalog}
     return {"schema": "zarc.g1-physical-campaign/1", "plan_sha256": reviewed_plan_sha256,
-            "results": results, "acceptance": "NOT RUN",
+            "results": results, "placement_binding": placement, "acceptance": "NOT RUN",
             "limitations": ["Arithmetic and input consistency only; physical origin and authority not authenticated.",
                             "Response-time analysis and RT-005 saturation disposition need separate review.",
                             "Continuous coverage depends on the reviewed sampling schedule and authentic source artifacts.",

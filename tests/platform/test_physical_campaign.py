@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import hashlib
+import json
 import unittest
 
 from engineering.local_exchange.serialization import sha256_object
@@ -45,7 +46,7 @@ class PhysicalCampaignTests(unittest.TestCase):
             "timestamp_ns": 100, "independent_timestamp_ns": 101,
             "value": 20, "independent_value": 21, "drops": 0}
 
-    def run_assessment(self):
+    def run_assessment(self, placement_observation=None):
         rows = [dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=0),
                 dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=1)]
         if rows[0]["validity"] != "VALID":
@@ -64,7 +65,8 @@ class PhysicalCampaignTests(unittest.TestCase):
             self.evidence[kind+"_trace_sha256"] = hashlib.sha256(b"".join(map(canonical_row, stream))).hexdigest()
         return assessment(self.plan, self.evidence, iter(self.rows),
                           reviewed_plan_sha256=sha256_object(self.plan), principal="reader", indicator_rows=iter(rows),
-                          memory_rows=iter(memory_rows), queue_rows=iter(queue_rows))
+                          memory_rows=iter(memory_rows), queue_rows=iter(queue_rows),
+                          placement_observation=placement_observation)
 
     @staticmethod
     def resource_rows(resource, capacity, peak):
@@ -75,9 +77,47 @@ class PhysicalCampaignTests(unittest.TestCase):
     def test_candidate_not_acceptance(self):
         result = self.run_assessment()
         self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(result["placement_binding"]["result"], "NOT ASSESSED")
         for key in ("RT-010", "RT-012", "RT-013", "SVC-029"):
             self.assertEqual(result["results"][key]["result"], "PASS")
         self.assertEqual(result["results"]["SVC-028"]["catalog"]["descriptors"][0]["state"], "UNKNOWN")
+
+    def test_placement_is_bound_to_retained_observation_bytes(self):
+        self.plan["placement"] = {"board_serial": "fixture-001", "firmware_sha256": "e"*64,
+                                  "services": ["local", "observer"]}
+        self.evidence["plan_sha256"] = sha256_object(self.plan)
+        fields = {key: self.plan[key] for key in ("target", "source_commit", "configuration_sha256")}
+        observation = dict(fields, **self.plan["placement"],
+                           schema="zarc.g1-target-placement-observation/1",
+                           campaign_epoch=self.plan["campaign_epoch"],
+                           **{key: self.evidence[key] for key in ("start_ns", "stop_ns", "plan_sha256")})
+        observation["services"] = ["observer", "local"]
+
+        def retain(record):
+            raw = json.dumps(record).encode()
+            self.evidence["placement_observation_sha256"] = hashlib.sha256(raw).hexdigest()
+            return raw
+
+        original = retain(observation)
+        result = self.run_assessment(original)
+        self.assertEqual(result["placement_binding"]["result"], "INPUTS MATCH")
+        self.assertEqual(result["placement_binding"]["physical_origin"], "NOT VERIFIED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
+            self.run_assessment(original + b" ")
+        with self.assertRaisesRegex(ValueError, "observation bytes required"):
+            self.run_assessment()
+
+        for field, altered in (("target", "different"), ("board_serial", "fixture-002"),
+                               ("firmware_sha256", "f"*64), ("source_commit", "f"*40),
+                               ("configuration_sha256", "f"*64), ("services", ["local", "local"])):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "observed .* differs"):
+                self.run_assessment(retain(dict(observation, **{field: altered})))
+
+        for field, altered in (("plan_sha256", "f"*64), ("campaign_epoch", 2),
+                               ("start_ns", 1), ("stop_ns", DAY_NS+1)):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "campaign identity mismatch"):
+                self.run_assessment(retain(dict(observation, **{field: altered})))
 
     def test_thresholds(self):
         self.rows[0] = (0, 0, 10_000_000)
