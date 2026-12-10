@@ -7,6 +7,7 @@ the static library as `Zarc::native`. The library's source list and the
 `native_headers` list in [CMakeLists.txt](CMakeLists.txt) define the installed
 inventory. With `ZARC_NATIVE_OPENSSL_TRUST=ON`, the package also installs
 `native_trust.h` and exports the OpenSSL-backed `Zarc::trust` target.
+The scope statement is installed alongside the license under the package data directory.
 
 The package excludes Zephyr headers, the C++ execution and request-link
 interfaces and their C execution binding, and the static record-buffer fixture.

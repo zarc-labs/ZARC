@@ -126,5 +126,5 @@ write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfigVe
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfig.cmake"
   "${CMAKE_CURRENT_BINARY_DIR}/ZarcNativeConfigVersion.cmake"
   DESTINATION "${package_dir}")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../../LICENSE"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../../LICENSE" PACKAGE-SCOPE.md
   DESTINATION "${CMAKE_INSTALL_DATADIR}/ZarcNative")
