@@ -8,6 +8,8 @@ Probability: H = likely within the current release cycle; M = plausible; L = unl
 Impact: H = blocks a profile claim or a commercial milestone; M = forces rework or re-scoping; L = contained local cost.
 Scores combine as a qualitative class (e.g. H/H = critical), not a numeric product. No risk is accepted or closed in this package; each has an owner role and a trigger.
 
+All 23 risks are linked to the applicable confirmed strategic decisions in the [owner decision register](owner-decisions.json). These links provide mitigation direction only; no residual risk is accepted and no required evidence is waived.
+
 ## 2. Register
 
 | ID | Risk | Prob | Impact | Mitigation | Trigger to act | Owner role | Anchor |

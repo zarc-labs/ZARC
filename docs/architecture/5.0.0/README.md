@@ -8,6 +8,8 @@ Architecture recorded against commit `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`;
 
 This package is the architecture for the active ZARC 5.0.0 requirements. It does not modify the requirements, does not implement the product, and does not claim any acceptance evidence. Statements in this package are architecture decisions, analyses, or assumptions; they are labelled where the distinction matters.
 
+The [owner decision register](owner-decisions.json) records the 30 confirmed strategic decisions of 2026-12-10 and their mapping to the 17 change requests. It authorizes controlled virtual realization and routine technical decisions, not formal signing, independent approval or product acceptance. Detailed architecture and profile choices still require reconciliation and verification under the existing change-control rules.
+
 ## Deliverable register
 
 The formal maturity column below is distinct from the maintainer decision, which covers all listed deliverables.

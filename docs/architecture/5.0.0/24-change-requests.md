@@ -8,6 +8,8 @@ The active SRS terminology revision is pending approval; this architecture regis
 
 No requirement text in this repository has been changed to make a CR disappear.
 
+The [owner decision register](owner-decisions.json) records the confirmed strategic direction and remaining closure evidence for each of the 17 proposals. This is a policy reconciliation, not a formal disposition of each CR. Preserve the existing status until the named authority and applicable change-control evidence support closure.
+
 ## 2. Register
 
 | ID | Type | Affected | Issue | Evidence | Impact if unresolved | Proposed disposition | Owner | Status |

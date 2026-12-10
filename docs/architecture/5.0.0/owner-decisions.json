@@ -1,0 +1,790 @@
+{
+  "schema": "zarc.owner-decisions/1",
+  "recorded_date": "2026-12-10",
+  "authority": "Project owner decisions confirmed in the decision closure conversation",
+  "basis_commit": "8dc466cf90c6ce3d0683b2635b0021dd4450b69b",
+  "scope": "Strategic direction and delegated routine execution; not a formal requirements signature, independent review, risk acceptance, purchase authorization, product acceptance or evidence of implementation.",
+  "decisions": [
+    {
+      "id": "ZARC-DEC-001",
+      "title": "Decision authority",
+      "decision": "Automatically resolve routine technical decisions; ask the project owner about significant architectural, financial, safety, licensing and scope decisions.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-002",
+      "title": "Requirements baseline",
+      "decision": "Resolve outstanding ambiguities, correct genuine omissions, preserve existing obligations and then formally freeze the requirements.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-003",
+      "title": "Modular architecture",
+      "decision": "Minimal mandatory core with independently selectable modules and standardized interfaces.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-004",
+      "title": "Operating system independence",
+      "decision": "Remain OS-independent through standardized abstraction interfaces, with Zephyr and Linux as initial reference platforms and proprietary system support through adapters.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-005",
+      "title": "Communication contracts",
+      "decision": "Establish a unified semantic data and communication contract with interchangeable adapters for existing, future and proprietary protocols.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-006",
+      "title": "Safety",
+      "decision": "Support configurable QM and ASIL A–D safety profiles, isolated safety core, freedom from interference, independent supervision and configuration-specific qualification.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-007",
+      "title": "Cybersecurity",
+      "decision": "Mandatory minimum security foundation with risk-based configurable cybersecurity profiles, interchangeable security providers and hardware-backed protection where required.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-008",
+      "title": "Artificial intelligence",
+      "decision": "Support optional, interchangeable AI providers with deterministic policy enforcement, bounded authority and independent safety supervision.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-009",
+      "title": "Licensing",
+      "decision": "Permissive open-source core, free commercial use, proprietary OEM extensions permitted and patent protection through an appropriate license.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-010",
+      "title": "Virtual-first development",
+      "decision": "Virtual-first development. Implement and verify all virtually achievable requirements before purchasing hardware, followed by targeted physical validation.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-011",
+      "title": "Resource optimization",
+      "decision": "Use configurable resource budgets, deterministic real-time execution and deployment-specific optimization to achieve the lowest cost while satisfying all applicable requirements.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-012",
+      "title": "Data ownership",
+      "decision": "Local-first, decentralized data management with owner-controlled access, configurable retention, privacy by design and optional authorized cloud integration.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-013",
+      "title": "Compatibility",
+      "decision": "Maintain stable, versioned interfaces, controlled backward compatibility, legacy adapters, long-term support releases and documented migration paths.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-014",
+      "title": "Standardization",
+      "decision": "Establish an open, vendor-neutral standard that complements existing automotive standards, with public specifications, reference implementations and standardized conformance tests.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-015",
+      "title": "Governance",
+      "decision": "Founder-led governance initially, progressively transitioning to independent, vendor-neutral technical governance as industry participation grows.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-016",
+      "title": "Commercial sustainability",
+      "decision": "Keep the core free and open source while generating revenue through industrial partnerships, paid pilots, engineering services, support, training and qualification assistance.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-017",
+      "title": "Deployment architecture",
+      "decision": "Architecture-independent deployment supporting distributed, domain-based, zonal, centralized and hybrid configurations, with incremental migration between them.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-018",
+      "title": "Software updates",
+      "decision": "Support independently updateable modules, secure OTA and offline updates, compatibility verification, controlled activation, rollback and deterministic recovery.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-019",
+      "title": "Engineering toolchain",
+      "decision": "Provide a free, open-source reference toolchain with standardized interfaces, automated engineering workflows and optional integration with existing commercial and proprietary tools.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-020",
+      "title": "Release acceptance",
+      "decision": "Require complete realization of all applicable requirements, bidirectional traceability, successful verification, documented limitations and independent approval where required. Permit clearly labelled development releases before final acceptance.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-021",
+      "title": "Simulation architecture",
+      "decision": "Establish a simulator-independent virtual vehicle architecture with interchangeable providers, standardized co-simulation interfaces, deterministic time coordination and configurable simulation fidelity.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-022",
+      "title": "Reference prototype",
+      "decision": "A complete, configurable virtual reference vehicle covering all virtually achievable requirements, followed by a cost-optimized physical reference prototype.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-023",
+      "title": "Programming languages",
+      "decision": "Maintain a portable C core and stable C ABI, with controlled C++, Rust, Python and other language bindings according to component requirements.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-024",
+      "title": "Configuration management",
+      "decision": "Maintain one common codebase with standardized, machine-readable configuration profiles, automatic dependency resolution, configuration validation and reproducible builds.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-025",
+      "title": "Diagnostics",
+      "decision": "Unified, distributed diagnostic architecture with standardized fault semantics, interchangeable protocol adapters, configurable monitoring and autonomous local recovery within authorized safety boundaries.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-026",
+      "title": "Independent verification",
+      "decision": "Use automated internal verification during development, followed by independent implementations, qualified external reviewers and real supplier interoperability testing wherever required.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-027",
+      "title": "Dependency admission",
+      "decision": "Prefer mature, lightweight, openly licensed technologies with pinned versions, verified integrity, interchangeable alternatives and formal dependency admission criteria.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-028",
+      "title": "Repository governance",
+      "decision": "Maintain one authoritative main branch, temporary development branches, controlled pull requests, optimized CI, automated branch cleanup and immutable release tags.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-029",
+      "title": "Documentation",
+      "decision": "Establish authoritative, machine-readable source registers, automatically generate derived documentation, enforce consistency through CI and preserve controlled historical releases.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-DEC-030",
+      "title": "Execution authority",
+      "decision": "Approved. Apply all confirmed decisions and proceed with complete virtual realization. Ask only about significant unresolved decisions requiring my authority.",
+      "status": "CONFIRMED"
+    }
+  ],
+  "change_request_reconciliation": [
+    {
+      "id": "CR-001",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "direction": "Retain the existing safety acceptance criteria; define the selected-scope work-product checklist, safety assumptions and interference evidence.",
+      "remaining": "Applicable safety allocation, qualified assessor and checklist approval.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-002",
+      "owner_decisions": [
+        "ZARC-DEC-011",
+        "ZARC-DEC-020"
+      ],
+      "direction": "Retain the 10 ms/24 h and 100 ms UART measurement obligations; pin workload, configuration and uncertainty.",
+      "remaining": "Named workload authority and exact physical measurement evidence when applicable.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-003",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-005",
+        "ZARC-DEC-023",
+        "ZARC-DEC-024"
+      ],
+      "direction": "Separate the normative semantic contract from binding-specific encoding; version schemas, codecs and golden vectors.",
+      "remaining": "Select exact schema dialect, encoding profiles, generator and compatibility rules; verify independent peers.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-004",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-026"
+      ],
+      "direction": "Require admitted SOME/IP profiles, unique service and instance identifiers and explicit ownership.",
+      "remaining": "Pin applicable revision and identifier ranges; demonstrate independent interoperability.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-005",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-025"
+      ],
+      "direction": "Select ISO-TP and DoIP independently; share diagnostic authority without conflating link lifecycles; require explicit coexistence admission.",
+      "remaining": "Approved interface contract, quotas, resource owners and peer tests.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-006",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-012"
+      ],
+      "direction": "Default-deny external transfer; use class-specific retention, owner-controlled access and auditable disposition.",
+      "remaining": "Data/legal owner approves classes, durations and permitted locations.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-007",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-027"
+      ],
+      "direction": "Use provider-neutral identity, credentials and attestation with target-specific trust anchors, rotation and revocation.",
+      "remaining": "Select attestation profile and evidence format; qualified security approval.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-008",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-008"
+      ],
+      "direction": "Use deterministic deny-by-default typed predicates; proposals never self-approve; no executable model-output expressions or direct safety-critical actuation.",
+      "remaining": "Pin predicate semantics and negative cases; AI and safety review.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-009",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-020"
+      ],
+      "direction": "Keep separately selectable safety and security evidence packs and every allocated work product; no product certification inference.",
+      "remaining": "Scope and ownership checklist and applicable independent acceptance.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-010",
+      "owner_decisions": [
+        "ZARC-DEC-016",
+        "ZARC-DEC-020"
+      ],
+      "direction": "Preserve three paid-pilot obligations with measurable deliverables, signed scope and independent verdict.",
+      "remaining": "Actual partner, contract terms, budget and acceptance authority.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-011",
+      "owner_decisions": [
+        "ZARC-DEC-019",
+        "ZARC-DEC-027"
+      ],
+      "direction": "Publish qualified host/toolchain/resource matrix and retain the 30-minute onboarding requirement.",
+      "remaining": "Measure on clean supported hosts; record prerequisites and actual outcomes.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-012",
+      "owner_decisions": [
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "direction": "Declare peer independence, organization, stack, authorship, conflicts and permitted scope; no self-produced peer fixture substitutes for independent acceptance.",
+      "remaining": "Named independent peer and scope-specific evidence.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-013",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "direction": "Require dated lawful-access record for interface, version, data, use, geography, parties and exit.",
+      "remaining": "Actual authorization by responsible parties and legal review.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-014",
+      "owner_decisions": [
+        "ZARC-DEC-011",
+        "ZARC-DEC-025"
+      ],
+      "direction": "Require exclusive UART ownership and separate console access; multiplexing only under explicitly admitted isolation and recovery design.",
+      "remaining": "Target-specific design and verification, without weakening existing requirements.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-015",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-021"
+      ],
+      "direction": "Require pinned co-simulation profile with solver/time owner, input/output semantics, ordering, reset and fidelity.",
+      "remaining": "Select exact FMI or equivalent version and tool-confidence assessment for applicable scope.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-016",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-012",
+        "ZARC-DEC-020"
+      ],
+      "direction": "Allocate risk-based security monitoring, event semantics, retention, access and bounded response; no monitoring-derived actuation authority.",
+      "remaining": "Product risk analysis, approved monitored threats, tests and residual-risk review; assess whether normative change is necessary.",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-017",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-008",
+        "ZARC-DEC-020"
+      ],
+      "direction": "Assess SOTIF applicability for selected safety-relevant functions; preserve advisory AI authority, intended operating domain and residual-risk evidence.",
+      "remaining": "Safety owner determines applicable edition, scope and work products; assess whether normative change is necessary.",
+      "formal_disposition": "OPEN"
+    }
+  ],
+  "constraints": [
+    "Preserve all applicable approved obligations and immutable history; changes to normative requirements follow controlled change and signing.",
+    "Do not claim independent, physical, safety, cybersecurity or product acceptance without applicable evidence.",
+    "No purchase, legal commitment, external reviewer appointment, residual-risk acceptance or relicensing authorization is inferred.",
+    "All detailed profile selections remain subject to the applicable requirements and recorded qualification."
+  ],
+  "architecture_decision_reconciliation": [
+    {
+      "id": "ADR-0001",
+      "owner_decisions": [
+        "ZARC-DEC-002",
+        "ZARC-DEC-020",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0002",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0003",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0004",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-011",
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0005",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-011",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0006",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-024",
+        "ZARC-DEC-028"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0007",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-025",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0008",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0009",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-020",
+        "ZARC-DEC-021",
+        "ZARC-DEC-022"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0010",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0011",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0012",
+      "owner_decisions": [
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0013",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0014",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-008"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0015",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0016",
+      "owner_decisions": [
+        "ZARC-DEC-001",
+        "ZARC-DEC-002",
+        "ZARC-DEC-015",
+        "ZARC-DEC-028",
+        "ZARC-DEC-029",
+        "ZARC-DEC-030"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0017",
+      "owner_decisions": [
+        "ZARC-DEC-009",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0018",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-024",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0019",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0020",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-017",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    }
+  ],
+  "risk_reconciliation": [
+    {
+      "id": "RISK-001",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-010",
+        "ZARC-DEC-011",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-002",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-005",
+        "ZARC-DEC-011",
+        "ZARC-DEC-023"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-003",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-021",
+        "ZARC-DEC-022"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-004",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-012"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-005",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-012",
+        "ZARC-DEC-021",
+        "ZARC-DEC-024"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-006",
+      "owner_decisions": [
+        "ZARC-DEC-008",
+        "ZARC-DEC-011",
+        "ZARC-DEC-012"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-007",
+      "owner_decisions": [
+        "ZARC-DEC-016",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-008",
+      "owner_decisions": [
+        "ZARC-DEC-009",
+        "ZARC-DEC-016",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-009",
+      "owner_decisions": [
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-010",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-011",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-017",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-012",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-013",
+      "owner_decisions": [
+        "ZARC-DEC-001",
+        "ZARC-DEC-002",
+        "ZARC-DEC-029",
+        "ZARC-DEC-030"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-014",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-015",
+        "ZARC-DEC-028"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-015",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-006",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-016",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-017",
+      "owner_decisions": [
+        "ZARC-DEC-028",
+        "ZARC-DEC-029"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-018",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-019",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-014",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-020",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-010",
+        "ZARC-DEC-017",
+        "ZARC-DEC-022"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-021",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-022",
+      "owner_decisions": [
+        "ZARC-DEC-020",
+        "ZARC-DEC-024",
+        "ZARC-DEC-029"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-023",
+      "owner_decisions": [
+        "ZARC-DEC-002",
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-008",
+        "ZARC-DEC-012",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    }
+  ],
+  "reconciliation_sources": [
+    "24-change-requests.md",
+    "adr/README.md",
+    "23-risks.md",
+    "review/decision-risk-review.md"
+  ]
+}
