@@ -34,236 +34,6 @@ DEFAULT_OUT = Path("build") / "reconcile-assessment-pins"
 COMMIT_ID = re.compile(r"[a-f0-9]{40}")
 REVIEW_BASE_FIELDS = ("reviewed_base", "allocation_review_base")
 
-COMPONENT_SOURCE_MAP = {
-    "CMP-001": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/component_contract.py",
-            "src/engineering/services/composition.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-architecture.yml",
-    },
-    "CMP-002": {
-        "design": "docs/design/engineering-services/native-core.md",
-        "source_paths": [
-            "src/runtime/core/src/core.c",
-            "src/runtime/core/include/zarc/core.h",
-            "src/runtime/core/src/cbor_schema.c",
-            "src/engineering/services/component_contract.py",
-        ],
-        "test_paths": [
-            "src/runtime/core/tests/test_core.c",
-            "src/runtime/core/tests/test_cbor_schema.h",
-        ],
-        "workflow": ".github/workflows/verify-native-core.yml",
-    },
-    "CMP-003": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/service_registry.py",
-            "src/engineering/services/lifecycle_supervision.py",
-            "src/engineering/services/planner.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-engineering-services.yml",
-    },
-    "CMP-004": {
-        "design": "docs/design/engineering-services/native-core.md",
-        "source_paths": [
-            "src/runtime/core/include/zarc/scheduling.h",
-            "src/runtime/core/include/zarc/periodic_supervision.h",
-            "src/engineering/platform/runnable_allocations.py",
-        ],
-        "test_paths": [
-            "src/runtime/core/tests/test_periodic_supervision.h",
-        ],
-        "workflow": ".github/workflows/verify-native-core.yml",
-    },
-    "CMP-005": {
-        "design": "docs/design/engineering-services/native-core.md",
-        "source_paths": [
-            "src/engineering/platform/response_time_analysis.py",
-            "src/engineering/platform/independent_timing_capture.py",
-            "src/runtime/core/include/zarc/zephyr_timing_marker.h",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-native-core.yml",
-    },
-    "CMP-006": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/platform/state_ownership.py",
-            "src/runtime/core/include/zarc/dma_ownership.h",
-            "src/runtime/core/include/zarc/resource_provider.h",
-            "src/runtime/core/include/zarc/resource_feedback.h",
-        ],
-        "test_paths": [
-            "src/runtime/core/tests/test_dma_ownership.h",
-        ],
-        "workflow": ".github/workflows/verify-native-core.yml",
-    },
-    "CMP-008": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/configuration_applicability.py",
-            "src/engineering/services/native_configuration.py",
-            "src/engineering/platform/configuration_identity.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-engineering-services.yml",
-    },
-    "CMP-009": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/simulation/transport_contracts.py",
-            "src/engineering/simulation/transport_budget.py",
-            "src/engineering/simulation/mailbox_transport.py",
-            "src/engineering/simulation/communication_session.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-native-binding.yml",
-    },
-    "CMP-012": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/evidence.py",
-            "src/engineering/services/signed_evidence.py",
-            "src/engineering/simulation/verification_package.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-    },
-    "CMP-013": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/qualification_review.py",
-            "src/engineering/local_exchange/evidence_validity.py",
-            "src/engineering/local_exchange/package_integrity.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-    },
-    "CMP-015": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/lifecycle_supervision.py",
-            "src/engineering/platform/physical_approval.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-architecture.yml",
-    },
-    "CMP-016": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/trust.py",
-            "src/engineering/services/policy.py",
-            "src/engineering/services/profile_ownership.py",
-            "src/engineering/simulation/tls_protection.py",
-            "src/engineering/platform/local_tls.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-signed-records.yml",
-    },
-    "CMP-018": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/simulation/diagnostic_events.py",
-            "src/engineering/simulation/diagnostic_uds.py",
-            "src/engineering/simulation/diagnostic_doip.py",
-            "src/engineering/simulation/diagnostic_campaign.py",
-            "src/engineering/simulation/diagnostic_workflow.py",
-            "src/runtime/core/include/zarc/diagnostic_event.h",
-            "src/runtime/core/include/zarc/diagnostic_history_codec.h",
-        ],
-        "test_paths": [
-            "src/runtime/core/tests/test_diagnostic_event.h",
-        ],
-        "workflow": ".github/workflows/verify-native-core.yml",
-    },
-    "CMP-019": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/services/host_isolation.py",
-            "src/engineering/platform/processor_domains.py",
-            "src/engineering/platform/isolation_budget.py",
-            "src/engineering/simulation/host_domain_observations.py",
-            "src/engineering/simulation/host_resources.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-renode-host.yml",
-    },
-    "CMP-022": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/platform/model_admission.py",
-            "src/engineering/platform/model_drift.py",
-            "src/engineering/platform/inference_runtime.py",
-            "src/engineering/platform/inference_provider.py",
-            "src/engineering/platform/inference_evaluation.py",
-            "src/engineering/platform/inference_input_quality.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-engineering-services.yml",
-    },
-    "CMP-024": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/local_exchange/engineering_studio.py",
-            "src/engineering/local_exchange/studio_project.py",
-            "src/engineering/local_exchange/studio_sessions.py",
-            "src/engineering/local_exchange/supplier_contract.py",
-            "src/engineering/local_exchange/supplier_evidence_review.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-local-engineering.yml",
-    },
-    "CMP-026": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/pipeline/generate_implementation_register.py",
-            "src/engineering/pipeline/generate_independent_review_pack.py",
-            "src/engineering/pipeline/reconcile_completion.py",
-            "src/engineering/platform/platform_report.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/prepare-implementation-register.yml",
-    },
-    "CMP-027": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/platform/capability_maturity.py",
-            "src/engineering/services/qualification_review.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-engineering-services.yml",
-    },
-    "CMP-028": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/pipeline/generate_implementation_register.py",
-            "src/engineering/pipeline/reconcile_completion.py",
-            "src/engineering/platform/supply_chain_statement.py",
-            "src/engineering/platform/lifecycle_authority.py",
-            "src/engineering/platform/continuous_indicators.py",
-            "src/engineering/services/qualification_review.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/prepare-implementation-register.yml",
-    },
-    "CMP-030": {
-        "design": "docs/architecture/5.0.0/06-software-design.md",
-        "source_paths": [
-            "src/engineering/platform/platform_inventory.py",
-            "src/engineering/platform/dependency_inventory.py",
-            "src/engineering/platform/native_inventory_evidence.py",
-            "src/engineering/platform/physical_artifacts.py",
-            "src/engineering/platform/physical_campaign.py",
-        ],
-        "test_paths": [],
-        "workflow": ".github/workflows/verify-simulator-readiness.yml",
-    },
-}
 
 def git_text(root, *args) -> str:
     """Run Git and let any failure raise; an unchecked status would hide it."""
@@ -358,7 +128,11 @@ def register_ids(root: Path) -> set[str]:
         if not path.is_file():
             raise ValueError("missing controlled register: " + relative)
         with path.open(encoding="utf-8", newline="") as handle:
-            ids |= {row[key] for row in csv.DictReader(handle) if row.get(key)}
+            for row in csv.DictReader(handle):
+                value = (row.get(key) or "").strip()
+                if not value or value in ids:
+                    raise ValueError(f"missing or duplicate identity {value!r} in {relative}")
+                ids.add(value)
     return ids
 
 
@@ -396,46 +170,84 @@ def mapping_note(rid: str, disposition: str, alloc: dict) -> str:
     return "; ".join(parts) + "."
 
 
-def build_candidate_links(records: list, links: list, blobs: dict[str, str]) -> tuple[list, list]:
-    """Generate mappings for unlinked records; paths must exist in the checkout index."""
+def current_allocation(root: Path) -> dict[str, str]:
+    allocation = {}
+    base = root / "docs/architecture/5.0.0/traceability"
+    for filename, key in (("requirements-traceability.csv", "Requirement_ID"),
+                          ("clause-traceability.csv", "Clause_ID")):
+        with (base / filename).open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                rid = (row.get(key) or "").strip()
+                if not rid or rid in allocation:
+                    raise ValueError("missing or duplicate allocation identity: " + rid)
+                allocation[rid] = (row.get("Component_ID") or "").strip()
+    return allocation
+
+
+def link_problems(link, blobs):
+    problems = []
+    for field in ("design", "scope"):
+        value = link.get(field)
+        if not isinstance(value, str) or not value.strip():
+            problems.append(field + " missing")
+    if link.get("design") not in blobs:
+        problems.append("design not tracked")
+    for field in ("source_paths", "test_paths"):
+        paths = link.get(field)
+        if not isinstance(paths, list) or any(not isinstance(p, str) or p not in blobs for p in paths):
+            problems.append(field + " not fully tracked")
+        elif len(paths) != len(set(paths)):
+            problems.append(field + " duplicate")
+    workflow = link.get("workflow")
+    if workflow is not None and (not isinstance(workflow, str) or workflow not in blobs):
+        problems.append("current workflow not tracked")
+    return problems
+
+
+def build_candidate_links(records: list, links: list, blobs: dict[str, str], allocation=None) -> tuple[list, list]:
+    """Propose only from unambiguous current-register templates; never copy retired anchors."""
+    allocation = allocation or {}
     mapped = {link["requirement_id"] for link in links}
-    generated = []
-    skipped = []
+    templates = {}
+    for link in links:
+        component = allocation.get(link["requirement_id"])
+        if not component or component == "-" or link_problems(link, blobs):
+            continue
+        if not link.get("source_paths") or not link.get("workflow"):
+            continue
+        template = {"design": link["design"], "source_paths": sorted(link["source_paths"]),
+                    "test_paths": sorted(link["test_paths"]), "workflow": link["workflow"]}
+        templates.setdefault(component, {})[json.dumps(template, sort_keys=True)] = template
+    generated, skipped = [], []
     for record in records:
         rid = record["requirement_id"]
         if rid in mapped:
             continue
-        alloc = record.get("reviewed_allocation", {})
-        component = alloc.get("component", "")
-        template = COMPONENT_SOURCE_MAP.get(component)
-        if template is None:
+        component = allocation.get(rid, "")
+        choices = templates.get(component, {})
+        if len(choices) != 1:
             skipped.append({"requirement_id": rid, "component": component,
-                            "reason": "no reviewed component mapping template"})
+                            "reason": "no unambiguous current component mapping template"})
             continue
-        design = template["design"] if template["design"] in blobs else None
-        workflow = template["workflow"] if template.get("workflow") in blobs else None
-        source_paths = [path for path in template["source_paths"] if path in blobs]
-        test_paths = [path for path in template["test_paths"] if path in blobs]
-        if design is None or workflow is None or not source_paths:
-            skipped.append({"requirement_id": rid, "component": component,
-                            "reason": "template design, workflow or source path is not tracked"})
-            continue
-        generated.append({"requirement_id": rid, "design": design, "source_paths": source_paths,
-                          "test_paths": test_paths, "workflow": workflow,
-                          "scope": mapping_note(rid, record.get("disposition", ""), alloc),
+        template = next(iter(choices.values()))
+        generated.append({"requirement_id": rid, **template,
+                          "scope": mapping_note(rid, record.get("disposition", ""), {"component": component}),
                           "workflow_test_refs": []})
     return generated, skipped
 
 
 def build_report(root: Path, head: str, blobs: dict[str, str], records: list, links: list,
                  register: set[str]) -> dict:
-    generated, skipped = build_candidate_links(records, links, blobs)
+    allocation = current_allocation(root)
+    generated, skipped = build_candidate_links(records, links, blobs, allocation)
     return {"schema": "zarc.assessment-pin-reconciliation-report/1", "source_commit": head,
             "assessment_records": len(records),
             "review_bases": compare_review_bases(records, head),
             "file_pins": compare_file_pins(records, blobs, root),
             "coverage": coverage(links, records, register, blobs),
             "candidate_links_generated": generated, "candidate_links_skipped": skipped,
+            "existing_link_problems": {link["requirement_id"]: problems for link in links
+                                       if (problems := link_problems(link, blobs))},
             "controlled_writes": [],
             "limitations": ["Recorded review bases and pins are left exactly as reviewed; this report is not a review.",
                             "A stale review requires a new reviewer record, not a rewritten base or digest.",
@@ -446,9 +258,26 @@ def write_json(path: Path, payload) -> None:
     path.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON field: " + key)
+        result[key] = value
+    return result
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=strict_object)
+
+
 def load_controlled(root: Path) -> tuple[list, list]:
-    records = json.loads((root / ASSESSMENTS_REL).read_text(encoding="utf-8"))["records"]
-    links = json.loads((root / LINKS_REL).read_text(encoding="utf-8"))["links"]
+    records = read_json(root / ASSESSMENTS_REL)["records"]
+    links = read_json(root / LINKS_REL)["links"]
+    for rows in (records, links):
+        identities = [row.get("requirement_id") for row in rows]
+        if any(not isinstance(identity, str) or not identity for identity in identities) or len(identities) != len(set(identities)):
+            raise ValueError("missing or duplicate assessment or link identity")
     return records, links
 
 
@@ -503,8 +332,11 @@ def main(argv=None) -> int:
         print("REFUSED: --apply writes controlled documents only from a clean tracked checkout; "
               "the dry-run report under build/ is unchanged.", file=sys.stderr)
         return 2
+    if current_head(root) != head or not tracked_checkout_is_clean(root):
+        print("REFUSED: checkout changed before apply.", file=sys.stderr)
+        return 2
     if report["candidate_links_generated"]:
-        links_data = json.loads((root / LINKS_REL).read_text(encoding="utf-8"))
+        links_data = read_json(root / LINKS_REL)
         links_data["links"].extend(report["candidate_links_generated"])
         write_json(root / LINKS_REL, links_data)
         report["controlled_writes"] = [LINKS_REL]
