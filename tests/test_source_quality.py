@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
-                                  coding_findings, identical_blob_groups, inventory)
+                                  coding_findings, coverage, identical_blob_groups, inventory, load_json)
 
 
 class SourceQualityTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class SourceQualityTests(unittest.TestCase):
         self.revision, self.files = inventory(self.root)
 
     def git(self, *args):
-        return subprocess.check_output(["git", *args], cwd=self.root)
+        return subprocess.check_output(["git", "-c", "commit.gpgsign=false", *args], cwd=self.root)
 
     def test_inventory_and_clean_checkout(self):
         self.assertEqual(len(self.files), 3)
@@ -143,8 +143,33 @@ class SourceQualityTests(unittest.TestCase):
         self.assertEqual(list(report), list(analysis_commands(self.files)))
         self.assertEqual(sum(row["status"] == "PASS" for row in report.values()), 3)
         self.assertEqual(sum(row["status"] == "NOT APPLICABLE" for row in report.values()), 3)
-        self.assertEqual((out / "python.log").read_bytes(), b"/usr/bin/python3")
+        self.assertEqual((out / "python.log").read_bytes(), analysis_commands(self.files)["python"][0][0].encode("utf-8"))
         self.assertEqual((out / "native_c.log").read_bytes(), b"cppcheck")
+
+    def test_hygiene_coverage_and_external_scope(self):
+        (self.root / "notes.md").write_bytes(b"fixture\n")
+        (self.root / "module.mjs").write_bytes(b"export const value = 1;\n")
+        vendor = self.root / "website/vendor/three.min.js"
+        vendor.parent.mkdir(parents=True)
+        vendor.write_bytes(b"external fixture")
+        self.git("add", ".")
+        self.git("commit", "-qm", "coverage fixture")
+        _, files = inventory(self.root)
+        summary = coverage(files)
+        self.assertEqual(summary["tracked_files"], len(files))
+        self.assertEqual(summary["unmeasured_formats"], {".bin": 1, ".md": 1})
+        self.assertEqual(summary["external_formats"], {".js": 1})
+        self.assertEqual(summary["hygiene_checked"] + summary["external_files"]
+                         + summary["unmeasured_files"], len(files))
+        self.assertEqual(analysis_commands(files, python_executable="fixture-python")["python"][0][0],
+                         "fixture-python")
+        self.assertEqual(analysis_commands(files)["javascript"][1], ["./module.mjs"])
+
+    def test_duplicate_attestation_field_refused(self):
+        path = self.root / "attestations.json"
+        path.write_text('{"source_commit": "a", "source_commit": "b"}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate JSON field: source_commit"):
+            load_json(path)
 
     def test_invalid_parallelism_rejected(self):
         for jobs in (0, 7, True, 2.5):
