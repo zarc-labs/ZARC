@@ -1,13 +1,15 @@
 """Revision-bound review inventory, coding checks and static-analysis evidence."""
 # SPDX-License-Identifier: MIT
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
-CODE = {".py", ".c", ".cpp", ".h", ".hpp", ".js", ".sh", ".S", ".ld", ".css"}
+CODE = {".py", ".c", ".cpp", ".h", ".hpp", ".js", ".mjs", ".cjs", ".sh", ".S", ".ld", ".css"}
 NATIVE = {".c", ".cpp", ".h", ".hpp"}
 VENDOR = {"website/vendor/gltf-loader.min.js", "website/vendor/three.min.js"}
 MISRA = {"MISRA C:2025", "MISRA C++:2023 TC1:2026"}
@@ -99,6 +101,36 @@ def inventory(root):
     return revision, files
 
 
+def coverage(files):
+    """Distinguish hygiene-checked, external and unmeasured tracked files."""
+    def suffix(row):
+        return Path(row["path"]).suffix or "(none)"
+    formats = Counter(suffix(row) for row in files)
+    unmeasured = Counter(suffix(row) for row in files if row["coding"] == "NOT APPLICABLE")
+    external = Counter(suffix(row) for row in files if row["coding"] == "EXTERNAL")
+    return {"tracked_files": len(files), "by_format": dict(sorted(formats.items())),
+            "hygiene_checked": sum(row["coding"] in ("PASS", "FAIL") for row in files),
+            "unmeasured_formats": dict(sorted(unmeasured.items())),
+            "unmeasured_files": sum(unmeasured.values()),
+            "external_formats": dict(sorted(external.items())),
+            "external_files": sum(external.values()),
+            "coding_scope": "Encoding, newline, whitespace and indentation hygiene only; "
+                            "language-specific coding standards require separate evidence."}
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON field: " + key)
+        result[key] = value
+    return result
+
+
+def load_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=strict_object)
+
+
 def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -149,17 +181,18 @@ def attestations(revision, files, supplied):
     return result
 
 
-def analysis_commands(files):
+def analysis_commands(files, python_executable=None):
     def paths(*suffixes):
         return ["./" + row["path"] for row in files if Path(row["path"]).suffix in suffixes
                 and row["path"] not in VENDOR]
 
     common = ["cppcheck", "--error-exitcode=2", "--enable=warning,style,performance,portability",
               "--inconclusive", "-I", "src/runtime/core/include"]
+    python = python_executable or ("/usr/bin/python3" if Path("/usr/bin/python3").is_file() else sys.executable)
     return {
-        "python": (["/usr/bin/python3", "-m", "pyflakes"], paths(".py")),
+        "python": ([python, "-m", "pyflakes"], paths(".py")),
         "javascript": (["eslint", "--no-config-lookup", "--no-inline-config", "--rule",
-                        "{\"no-unreachable\":\"error\",\"no-dupe-keys\":\"error\",\"no-dupe-args\":\"error\",\"no-unsafe-finally\":\"error\"}"], paths(".js")),
+                        "{\"no-unreachable\":\"error\",\"no-dupe-keys\":\"error\",\"no-dupe-args\":\"error\",\"no-unsafe-finally\":\"error\"}"], paths(".js", ".mjs", ".cjs")),
         "shell": (["shellcheck", "--severity=warning"], paths(".sh")),
         "native_c": (common + ["--std=c11"], paths(".c")),
         "native_cpp": (common + ["--std=c++17"], paths(".cpp")),
@@ -167,11 +200,11 @@ def analysis_commands(files):
     }
 
 
-def analyze(root, out, files, jobs=3):
+def analyze(root, out, files, jobs=3, python_executable=None):
     """Run independent analyzers concurrently with isolated evidence logs."""
     if type(jobs) is not int or not 1 <= jobs <= 6:
         raise ValueError("analysis jobs must be between 1 and 6")
-    commands = analysis_commands(files)
+    commands = analysis_commands(files, python_executable=python_executable)
 
     def run_one(entry):
         name, (command, paths) = entry
@@ -199,6 +232,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--attestations", type=Path)
     parser.add_argument("--analyze", action="store_true")
+    parser.add_argument("--python-executable", help="explicit interpreter for pyflakes")
     parser.add_argument("--jobs", type=int, choices=range(1, 7), default=3,
                         help="maximum concurrent analyzers (default: 3)")
     parser.add_argument("--require-attestations", action="store_true")
@@ -210,17 +244,18 @@ def main():
     if not out.is_relative_to(root / "build"):
         parser.error("output must be under build/")
     revision, files = inventory(root)
-    supplied = json.loads(args.attestations.read_text(encoding="utf-8")) if args.attestations else {"source_commit": revision}
+    supplied = load_json(args.attestations) if args.attestations else {"source_commit": revision}
     review = attestations(revision, files, supplied)
     out.mkdir(parents=True, exist_ok=False)
-    static = analyze(root, out, files, jobs=args.jobs) if args.analyze else {}
+    static = analyze(root, out, files, jobs=args.jobs, python_executable=args.python_executable) if args.analyze else {}
     if identity(root) != revision:
         raise ValueError("checkout changed during analysis")
     coding_pass = all(row["coding"] != "FAIL" for row in files)
     cleanup_pass = all(not row["cleanup_findings"] for row in files)
     static_pass = (any(row["status"] == "PASS" for row in static.values())
                    and all(row["status"] in ("PASS", "NOT APPLICABLE") for row in static.values()))
-    report = {"schema": "zarc.source-quality/1", "source_commit": revision, "files": files,
+    report = {"schema": "zarc.source-quality/2", "source_commit": revision, "files": files,
+              "coverage": coverage(files),
               "review": review, "coding_pass": coding_pass, "cleanup_pass": cleanup_pass,
               "identical_blob_groups": identical_blob_groups(files), "static_analysis": static,
               "screening_pass": static_pass, "acceptance": "NOT RUN",
@@ -232,7 +267,7 @@ def main():
         json.dump(report, handle, indent=2, sort_keys=True)
         handle.write("\n")
     complete = all(row["attestations_complete"] for row in review.values())
-    print(f"Coding checks: {coding_pass}; cleanup checks: {cleanup_pass}; "
+    print(f"Coding hygiene: {coding_pass}; cleanup checks: {cleanup_pass}; "
           f"static screening: {static_pass}; attestations: {complete}")
     return int(not coding_pass or not cleanup_pass or (args.analyze and not static_pass)
                or (args.require_attestations and not complete))
