@@ -131,6 +131,9 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
 
     # Summary arithmetic cannot establish a full-window high-water observation.
     from .resource_high_water import reconcile
+    resource_sources = plan.get("resource_sources")
+    if "resource_sources" in plan:
+        exact(resource_sources, ("memory", "queue"))
     for requirement, kind, rows, capacities, summaries in (
         ("RT-012", "memory", memory_rows,
          {region+"."+key: value for region, entry in evidence["memory"].items()
@@ -139,6 +142,10 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
           for key, value in entry["high_water_bytes"].items()}),
         ("RT-013", "queue", queue_rows, plan["queues"], evidence["queues"]),
     ):
+        if resource_sources is not None:
+            exact(resource_sources[kind], summaries)
+            require(all(digest(value) for value in resource_sources[kind].values()),
+                    "invalid reviewed resource source")
         if rows is None:
             results[requirement]["result"] = "HOLD"
             results[requirement]["coverage"] = "NOT RUN"
@@ -146,7 +153,8 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal, 
         selected = {key: capacities[key] for key in summaries}
         coverage = reconcile(selected, summaries, rows, start=start, stop=stop,
                              interval=plan["resource_interval_ns"], epoch=plan["campaign_epoch"],
-                             expected_sha256=evidence[kind + "_trace_sha256"])
+                             expected_sha256=evidence[kind + "_trace_sha256"],
+                             expected_sources=None if resource_sources is None else resource_sources[kind])
         results[requirement]["coverage"] = coverage
         if coverage["result"] != "PASS":
             results[requirement]["result"] = "HOLD"

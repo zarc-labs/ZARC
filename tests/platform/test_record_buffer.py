@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,14 +9,17 @@ import unittest
 
 class RecordBufferTests(unittest.TestCase):
     def test_native_static_partitions_and_accounting(self):
-        compiler = shutil.which('cc')
-        self.assertIsNotNone(compiler, 'native host C compiler required')
+        requested = os.environ.get("ZARC_HOST_CC")
+        candidates = [requested] if requested else ["cc", "gcc", "clang"]
+        compiler = next((path for name in candidates if (path := shutil.which(name))), None)
+        self.assertIsNotNone(compiler, "native host C compiler required")
         root = Path(__file__).resolve().parents[2]
         with TemporaryDirectory() as tmp:
             src = Path(tmp) / 'fixture.c'
-            exe = Path(tmp) / 'fixture'
+            exe = Path(tmp) / ("fixture.exe" if os.name == "nt" else "fixture")
             src.write_text(r'''
 #include "zarc/record_buffer.h"
+#include "zarc/native_records.h"
 #include <assert.h>
 int main(void) {
     struct zarc_record_buffer b;
@@ -44,6 +48,14 @@ int main(void) {
         assert(l->offered==l->accepted+l->full+l->sampled);
         assert(l->accepted==l->taken+l->expired+l->count);
     }
+    struct zarc_records native={0};
+    const struct zarc_native_record_policy policies[ZARC_RECORD_CLASSES]={
+        {1,1,false}, {1,1,false}, {1,1,false}, {1,1,false}};
+    assert(zarc_records_init(&native,policies,ZARC_RECORD_CLASSES)==ZARC_OK);
+    assert(zarc_records_offer(&native,ZARC_RECORD_TRACE,1,1,2,3,4)==ZARC_OK);
+    struct zarc_record native_row;
+    assert(zarc_records_take(&native,&native_row)==ZARC_OK);
+    assert(native_row.kind==ZARC_RECORD_TRACE && native_row.value==4 && native_row.sequence==1);
     assert(zarc_record_offer(&b,ZARC_RECORD_FAULT,&d,1,16)==ZARC_RECORD_INVALID);
     assert(zarc_record_offer(&b,ZARC_RECORD_FAULT,&d,33,17)==ZARC_RECORD_INVALID);
     assert(zarc_record_offer(&b,ZARC_RECORD_FAULT,&d,1,17)==ZARC_RECORD_OK);

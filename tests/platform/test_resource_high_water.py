@@ -12,13 +12,25 @@ class ResourceHighWaterTests(unittest.TestCase):
                       "epoch": 1, "capacity": 10, "current": 1, "peak": n+2,
                       "drops": 0, "source_sha256": "a"*64} for n in range(3)]
 
-    def check(self, peak=4):
+    def check(self, peak=4, expected_sources=None):
         return reconcile({"queue": 10}, {"queue": peak}, self.rows,
                          start=0, stop=20, interval=10, epoch=1,
-                         expected_sha256=hashlib.sha256(b"".join(map(canonical_row, self.rows))).hexdigest())
+                         expected_sha256=hashlib.sha256(b"".join(map(canonical_row, self.rows))).hexdigest(),
+                         expected_sources=expected_sources)
 
     def test_complete(self):
         self.assertEqual(self.check()["result"], "PASS")
+
+    def test_reviewed_source_pins_reject_spliced_resource_trace(self):
+        sources = {"queue": "a"*64}
+        self.assertEqual(self.check(expected_sources=sources)["source_binding"], "MATCHED REVIEWED SOURCE PINS")
+        self.rows[1]["source_sha256"] = "b"*64
+        with self.assertRaisesRegex(ValueError, "resource source differs"):
+            self.check(expected_sources=sources)
+        self.assertEqual(self.check()["source_binding"], "NOT ASSESSED")
+        self.rows[1]["source_sha256"] = "a"*64
+        self.rows.pop()
+        self.assertEqual(self.check(expected_sources=sources)["source_binding"], "INCOMPLETE")
 
     def test_missing_terminal(self):
         self.rows.pop()

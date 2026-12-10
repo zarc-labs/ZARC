@@ -211,3 +211,21 @@ not physical host/link-outage or product acceptance evidence.
 359 of 426 obligations now have current workflow assignments and 67 remain
 open. These links do not refresh historical assessment identities or promote
 acceptance. Execution remains bound to actual recorded workflow results.
+
+
+### Measurement and workflow references
+
+A current workflow selector identifies a declared job and a source anchor in
+the tracked test inventory. Confirm the job actually ran the applicable
+fixture on the measured configuration before joining an execution result.
+Retained historical workflow paths remain available for review when the
+current assignment is open.
+
+In a G1 campaign that uses reviewed resource-source pins, bind each measured
+stack or pool and queue to its source SHA-256 in the plan's
+`resource_sources.memory` and `resource_sources.queue` maps. The maps must
+cover the entire measured inventory. A resource row from a different source
+is refused even if its counter, campaign epoch and trace checksum are otherwise
+consistent. Source matching preserves the connection to the recorded
+instrumentation. Physical origin and authority still require independent
+review.
