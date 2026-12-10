@@ -56,6 +56,7 @@ TOOLS = {
     "gap_analysis": Tool("evidence", "engineering.tooling.evidence.gap_analysis", True),
     "execution_evidence": Tool("evidence", "engineering.tooling.evidence.execution_evidence", True),
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
+    "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),
     "project_work_plan": Tool("governance", "engineering.tooling.governance.project_work_plan", True),

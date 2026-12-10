@@ -60,6 +60,23 @@ rather than promoted. 114 obligations carry no unit selector at all, so no unit
 record can ever reach them. Acceptance stays `NOT RUN`, and the register's `Evidence`
 column is deliberately unchanged.
 
+### Native host join
+
+`native-review.yml` compiles `src/runtime/core/tests` and runs it under CTest with the
+undefined-behaviour sanitizer on gcc and clang. `python -m engineering evidence
+native-evidence` joins that run to the obligations whose candidate links name those tests:
+the build writes `compile_commands.json`, the CTest inventory (`ctest --show-only=json-v1`)
+and a JUnit report, and the tool maps each declared native selector's test path to the target
+that compiled it, that target to the test that runs it, and that test to its recorded outcome.
+A declared path no target compiles is reported as `NO HOST TARGET` rather than assumed to
+pass, and a failing native test fails the job.
+
+Of the 114 obligations without a Python selector, 50 declare a native test path (29 of them
+compiled by the host tests project), 63 declare no test artifact at all, and 1 declares a
+Python test. The 63 still have no executable route: each needs either a test or an explicit
+analysis or inspection route, and the evidence reports name them instead of counting them as
+covered. Native host execution is not target execution, hardware qualification or acceptance.
+
 ## Per-domain path to acceptance
 
 | Domain | L1–L3 | L4 (host/sim) | What closes L5–L7 | Owner | Gate / issue |
