@@ -72,7 +72,7 @@ python -m engineering.local_exchange verify-package --package build/h0/package
 
 ## 4. Continuous integration
 
-The gate defined by `.github/workflows/verify-local-engineering.yml` was withdrawn from the tree with the other gate workflows. No tracked workflow runs it now, so it is a manual exact-revision procedure on a clean checkout; retain its output together with the revision it ran against. The intended steps are:
+The gate defined by `.github/workflows/verify-local-engineering.yml` runs on pull requests and on every push to `main`, so the H0 suite below produces exact-main results. The same steps remain the manual exact-revision procedure on a clean checkout when the workflow cannot run; retain that output together with the revision it ran against. The steps are:
 
 1. check out the repository;
 2. set up Python 3.12;
@@ -85,7 +85,7 @@ The gate defined by `.github/workflows/verify-local-engineering.yml` was withdra
 9. upload the report, execution record, package manifest and isolated-inspection summary
    as run artifacts, when available.
 
-A restored workflow must use `permissions: contents: read`, a pinned action commit, and no
+The workflow uses `permissions: contents: read`, a pinned action commit, and no
 credentials persisted on checkout.
 
 ## 5. Quality gates

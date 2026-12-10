@@ -158,13 +158,13 @@ must remain explicit nonpassing evidence until reconciled.
 
 The second linked run executed 830 selectors without test errors; six
 were skipped, leaving the strict development evidence gate failing.
-The SDK pair preflight formerly embedded in the withdrawn synchronized
-workflow is now a standalone script, exercised against synthetic filesystem
-fixtures without claiming synchronized target execution. The candidate
+The SDK pair preflight that the synchronized workflow used to embed is a standalone
+script, exercised against synthetic filesystem fixtures without claiming synchronized
+target execution. That workflow was withdrawn at `ef59a7b5` and has since been
+restored, so the fixture regression runs again as part of its first job. The candidate
 unit job provisions Clang/LLD and Poppler for existing target-image and
-publication tests, retaining installed direct package versions. The
-obsolete workflow trigger test remains conditional on that workflow's
-actual existence. No skipped case is converted into a pass.
+publication tests, retaining installed direct package versions.
+No skipped case is converted into a pass.
 
 ### Post-PR 773 native reconciliation
 

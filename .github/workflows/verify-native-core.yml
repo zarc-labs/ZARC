@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: MIT
+name: Verify candidate native core
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/verify-dependency-source.sh'
+      - '.github/scripts/install-native-host-tools.sh'
+      - 'src/runtime/core/**'
+      - 'simulation/renode/core.robot'
+      - '.github/workflows/verify-native-core.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile core with GCC and Clang and run static analyzers
+        run: |
+          set -euo pipefail
+          mkdir -p build/core-evidence
+          git rev-parse HEAD > build/core-evidence/commit.txt
+          source_file=src/runtime/core/src/core.c
+          include_dir=src/runtime/core/include
+          for compiler in gcc clang; do
+            "$compiler" --version > "build/core-evidence/$compiler-version.txt"
+            "$compiler" -std=c11 -Wall -Wextra -Werror -pedantic -Wconversion -Wsign-conversion -I "$include_dir" -fsyntax-only "$source_file" 2>&1 | tee "build/core-evidence/$compiler-strict.txt"
+          done
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic -fanalyzer -I "$include_dir" -c "$source_file" -o build/core-analyzer.o 2>&1 | tee build/core-evidence/gcc-analyzer.txt
+          clang --analyze -Xanalyzer -analyzer-werror -std=c11 -Wall -Wextra -Werror -pedantic -I "$include_dir" "$source_file" -o build/core-evidence/clang-analyzer.plist 2>&1 | tee build/core-evidence/clang-analyzer.txt
+      - name: Verify C and C++ test checks remain active in release builds
+        run: |
+          set -euxo pipefail
+          mkdir -p build/core-evidence
+          ulimit -c 0
+          cc -std=c11 -DNDEBUG -Wall -Wextra -Werror -pedantic src/runtime/core/tests/test_check.c -o build/check-release-c
+          c++ -std=c++17 -x c++ -DNDEBUG -Wall -Wextra -Werror -pedantic src/runtime/core/tests/test_check.c -o build/check-release-cpp
+          python3 - <<'PY' | tee build/core-evidence/test-check-release.txt
+          import signal
+          import subprocess
+          for name in ('check-release-c', 'check-release-cpp'):
+              subprocess.run(['build/' + name], check=True)
+              failed = subprocess.run(['build/' + name, 'fail'], capture_output=True)
+              if failed.returncode != -signal.SIGABRT or b'test check failed: 0' not in failed.stderr:
+                  raise SystemExit('release-mode negative test did not fail')
+              print(name, 'PASS: exactly-once evaluation and negative refusal')
+          PY
+      - name: Test RT-001 dependency gate
+        run: python3 -m unittest discover -s src/runtime/core/zephyr -p test_verify_execution_dependencies.py -v
+      - run: |
+          mkdir -p build/core-evidence
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
+          set -o pipefail
+          build/core-test | tee build/core-evidence/host.txt
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test-clang
+          build/core-test-clang 2>&1 | tee build/core-evidence/host-clang-sanitizers.txt
+          # Separate host instrumentation; not target timing or target coverage.
+          cc -std=c11 -Wall -Wextra -Werror -pedantic --coverage -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-coverage
+          build/core-coverage
+          gcov -b -c -o build/core-coverage-core.gcno src/runtime/core/src/core.c | tee build/core-evidence/coverage.txt
+          cp core.c.gcov build/core-evidence/
+          git rev-parse HEAD > build/core-evidence/commit.txt
+      - name: Verify installable native SDK and selected host trust provider
+        run: |
+          set -euxo pipefail
+          { cmake --version; openssl version; pkg-config --modversion openssl; } > build/core-evidence/sdk-tool-versions.txt
+          python3 src/runtime/core/sdk/verify_install.py --openssl-trust 2>&1 | tee build/core-evidence/sdk-consumer.txt
+          for test in test_diagnostic_file test_diagnostic_readonly; do
+            cc -std=c11 -Wall -Wextra -Wpedantic -Werror -I src/runtime/core/include "src/runtime/core/applications/p01-hpc/$test.c" -o "build/$test"
+            "build/$test"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: core-host-evidence
+          path: build/core-evidence/
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: |
+          bash .github/scripts/install-native-host-tools.sh
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          pip install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+      - name: Build and verify exact candidate target
+        run: |
+          set -euxo pipefail
+          mkdir -p build/core-evidence build/core-results
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/core-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/zephyr" -d "$GITHUB_WORKSPACE/build/native-core" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cd "$GITHUB_WORKSPACE"
+          python3 src/runtime/core/zephyr/verify_execution_dependencies.py --database build/native-core/compile_commands.json --repo "$GITHUB_WORKSPACE" --zephyr "$RUNNER_TEMP/zephyr-workspace/zephyr" --build build/native-core --west-checkouts build/core-evidence/west-checkouts.tsv --west-projects build/core-evidence/west-projects.txt --report build/core-evidence/rt-001-dependencies.json
+          sha256sum build/native-core/zephyr/zephyr.elf > build/core-evidence/elf.sha256
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/native-core/zephyr/zephyr.elf > build/core-evidence/sections.txt
+          renode-test --results-dir build/core-results simulation/renode/core.robot | tee build/core-evidence/native.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: core-native-evidence
+          path: |
+            build/core-evidence/
+            build/core-results/
+            robot_output.xml
+            build/native-core/zephyr/zephyr.elf
+            build/native-core/zephyr/zephyr.map
