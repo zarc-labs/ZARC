@@ -50,7 +50,8 @@ jobs:
   native:
     needs: host
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # Bounded initial budget for pinned provisioning, three builds and native campaigns.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
