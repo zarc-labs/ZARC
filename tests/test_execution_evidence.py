@@ -1,14 +1,19 @@
 """Reading a unit execution record back must refuse a flattering or foreign one."""
 # SPDX-License-Identifier: MIT
-from collections import Counter
 import json
-from pathlib import Path
 import re
 import tempfile
 import unittest
+from collections import Counter
+from pathlib import Path
 
 from engineering.tooling.evidence.execution_evidence import (
-    PASSING, blocked, main, read_record, render)
+    PASSING,
+    blocked,
+    main,
+    read_record,
+    render,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = "a" * 40
@@ -45,11 +50,11 @@ def record(verdict="PASS"):
 
 class ExecutionEvidenceTests(unittest.TestCase):
     def written(self, content):
-        handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
-        with handle:
-            json.dump(content, handle)
-        self.addCleanup(Path(handle.name).unlink)
-        return Path(handle.name)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name, "unit-execution.json")
+        path.write_text(json.dumps(content), encoding="utf-8")
+        return path
 
     def test_reports_the_obligations_that_carry_passing_evidence(self):
         path = self.written(record())
@@ -72,10 +77,13 @@ class ExecutionEvidenceTests(unittest.TestCase):
                                            "--summary", str(summary)]), expected)
                     self.assertIn("**" + verdict + "**", summary.read_text(encoding="utf-8"))
 
-    def test_a_record_bound_to_another_revision_is_refused(self):
+    def test_a_record_bound_to_another_revision_is_refused_and_not_reported(self):
         path = self.written(record())
-        with self.assertRaisesRegex(ValueError, "record is bound to"):
-            main(["--record", str(path), "--commit", "c" * 40])
+        self.assertEqual(main(["--record", str(path), "--commit", "c" * 40]), 2)
+
+    def test_a_missing_record_is_refused_rather_than_read_as_a_failure(self):
+        absent = Path(tempfile.gettempdir(), "absent-unit-execution.json")
+        self.assertEqual(main(["--record", str(absent), "--commit", REVISION]), 2)
 
     def test_an_edited_summary_is_refused(self):
         content = record()
@@ -119,6 +127,10 @@ class ExecutionEvidenceRouteTests(unittest.TestCase):
     def test_the_workflow_installs_the_declared_verification_runtime(self):
         self.assertIn(".github/dependencies/platform-verification-requirements.txt", self.workflow)
         self.assertIn("torch==2.10.0+cpu", self.workflow)
+
+    def test_the_workflow_reports_a_recorded_failure_but_not_a_refused_record(self):
+        self.assertIn('if [ "$status" -eq 2 ]; then', self.workflow)
+        self.assertIn('if [ "$status" -eq 1 ]; then', self.workflow)
 
     def test_the_workflow_pins_every_action(self):
         for reference in re.findall(r"uses:\s*(\S+)", self.workflow):

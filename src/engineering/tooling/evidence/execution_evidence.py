@@ -6,10 +6,14 @@ the reading half of that route: it validates the record's own arithmetic, binds
 it to one revision and reports which obligations carry passing unit evidence,
 which carry only partial evidence and which carry no selector at all.
 
-The exit status is zero only when the record is bound to the requested revision
-and its development verdict is `PASS`, so a caller cannot mistake a partial
-record for a passing one. Acceptance, independent review, native execution and
-physical evidence are outside a unit record and stay `NOT RUN`.
+The exit status separates a recorded result from a broken one: 0 when the
+record is bound to the requested revision and its development verdict is `PASS`,
+1 when the record is sound but some linked selector did not pass, and 2 when the
+record is refused (wrong schema, edited arithmetic, foreign revision, a claim of
+acceptance). A caller may report a 1 and must not report a 2.
+
+Acceptance, independent review, native execution and physical evidence are
+outside a unit record and stay `NOT RUN`.
 
 Run:  python -m engineering evidence execution-evidence --record build/execution/unit-execution.json
 """
@@ -17,10 +21,11 @@ Run:  python -m engineering evidence execution-evidence --record build/execution
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
 
 RECORD_SCHEMA = "zarc.unit-execution/1"
 TRACE_SCHEMA = "zarc.requirement-unit-execution/1"
@@ -122,11 +127,18 @@ def main(argv=None):
     parser.add_argument("--summary", type=Path, default=None, help="write the Markdown report here")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[4]
-    record, rows = read_record(root / args.record)
-    revision = args.commit or subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    if record["source_commit"] != revision:
-        raise ValueError(f"record is bound to {record['source_commit']}, not {revision}")
+    try:
+        if not (root / args.record).is_file():
+            raise ValueError(f"no execution record at {args.record}; the recorder did not finish")
+        record, rows = read_record(root / args.record)
+        revision = args.commit or subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        if record["source_commit"] != revision:
+            raise ValueError(f"record is bound to {record['source_commit']}, not {revision}")
+    except ValueError as error:
+        # A refused record is not a measurement: make it distinct from a failing one.
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     report = render(record, rows, record["test_outcomes"], revision)
     print(report)
     if args.summary:

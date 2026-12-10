@@ -23,7 +23,8 @@ layer that has not actually run.
 
 **Current ceiling:** L1 100%, L3 100%, L2 ~83% (tri-artifact, 426 obligations), L4 executed for
 the VHL/network/integrity subset and for the explicitly linked unit selectors (287 of 426
-obligations carried a passing linked unit result at `8885d0ca`). L5–L7 are **0 and externally gated** — they cannot be closed
+obligations carried a passing linked unit result on the Windows host at `8885d0ca`, 308 of
+426 on the Linux CI runner). L5–L7 are **0 and externally gated** — they cannot be closed
 by self-execution.
 
 ## L4 unit execution evidence
@@ -35,24 +36,27 @@ joins each outcome to its own obligation without inheriting a parent result, and
 host. `python -m engineering evidence execution-evidence` reads that record back: it
 recomputes the trace summary instead of trusting it, refuses a record bound to another
 revision, refuses any record that claims acceptance, reports the per-obligation states
-and exits non-zero unless the recorded development verdict is `PASS`.
+and exits 0 only for a `PASS` verdict, 1 when the record is sound but a linked selector did
+not pass, and 2 when it refuses the record. The workflow turns a 2 into a failed job and a 1
+into a warning: a recorded non-passing selector is a result, not a broken run.
 `.github/workflows/record-requirement-execution.yml` runs the pair on exact main pushes
 and pull requests, installs the declared verification runtime with the CPU PyTorch build
 the inference evaluation requires, and retains the record with both resolved installation
 reports. Evidence for a revision is therefore a retained artifact, not a claim.
 
 Observed at `8885d0ca`, Windows AMD64, Python 3.14.10, 830 linked selectors (788 PASS,
-37 SKIPPED, 5 ERROR, 1 FAIL):
+37 SKIPPED, 5 ERROR, 1 FAIL), and in the same route's Linux run over the same 830 selectors:
 
-| Evidence state | Obligations |
-| --- | --- |
-| Linked unit tests passed | 287 of 426 |
-| Linked unit tests not all passed | 25 |
-| No explicit unit selector | 114 |
+| Evidence state | Windows host | Linux runner |
+| --- | --- | --- |
+| Linked unit tests passed | 287 of 426 | 308 of 426 |
+| Linked unit tests not all passed | 25 | 4 |
+| No explicit unit selector | 114 | 114 |
 
-Read that as a floor, not a ceiling. A skipped selector records no result: 37 were skipped
-because the host has no native compiler, PTY or sysfs, and a Linux run of the same
-selectors covers some of them. 114 obligations carry no unit selector at all, so no unit
+Read both as a floor, not a ceiling. A skipped selector records no result: 37 were skipped
+on the Windows host for want of a native compiler, PTY or sysfs, and the Linux runner covers
+most of them; the four selectors that skip there leave their obligations not all passed
+rather than promoted. 114 obligations carry no unit selector at all, so no unit
 record can ever reach them. Acceptance stays `NOT RUN`, and the register's `Evidence`
 column is deliberately unchanged.
 

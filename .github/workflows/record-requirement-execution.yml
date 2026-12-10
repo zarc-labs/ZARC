@@ -39,7 +39,21 @@ jobs:
         run: python3 -m engineering pipeline record-unit-execution --linked-only --output build/execution/unit-execution.json
         continue-on-error: true
       - name: Report the per-obligation evidence
-        run: python3 -m engineering evidence execution-evidence --record build/execution/unit-execution.json --summary "$GITHUB_STEP_SUMMARY"
+        # A refused record (exit 2) fails the job: nothing was measured. A sound record
+        # whose verdict is not PASS (exit 1) is reported and retained, because "some
+        # selectors did not pass" is a recorded result, not a broken run.
+        run: |
+          set +e
+          python3 -m engineering evidence execution-evidence --record build/execution/unit-execution.json --summary "$GITHUB_STEP_SUMMARY"
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "::error::the execution record was refused, so nothing was measured"
+            exit 1
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::the record is sound but some linked selectors did not pass; the report names them"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
