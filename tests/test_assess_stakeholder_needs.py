@@ -18,7 +18,7 @@ class StakeholderNeedAssessmentTests(unittest.TestCase):
             {"requirement_id": "R1", "kind": "requirement", "parent_id": "", "review_status": "RECORDED",
              "disposition": "PARTIAL", "acceptance": "NOT RUN"},
             {"requirement_id": "R2", "kind": "requirement", "parent_id": "", "review_status": "STALE",
-             "disposition": "IMPLEMENTED", "acceptance": "NOT RUN"},
+             "disposition": "STALE_REVIEW", "acceptance": "NOT RUN"},
             {"requirement_id": "R1.1", "kind": "clause", "parent_id": "R1", "review_status": "PENDING",
              "disposition": "NOT ASSESSED", "acceptance": "NOT RUN"}]}
 
@@ -58,6 +58,18 @@ class StakeholderNeedAssessmentTests(unittest.TestCase):
         self.report["rows"].extend([row, row])
         with self.assertRaises(ValueError):
             self.assess()
+
+    def test_refuses_uncontrolled_status_or_disposition(self):
+        pairs = [("REVIEWED", "PARTIAL"), ("RECORDED", "ACCEPTED"), ("STALE", "PARTIAL"),
+                 ("PENDING", "PARTIAL"), ("RECORDED", "NOT ASSESSED"),
+                 ("REQUIRES_EVIDENCE", "IMPLEMENTED"), ([], "PARTIAL"), ("RECORDED", [])]
+        for status, disposition in pairs:
+            with self.subTest(status=status, disposition=disposition):
+                self.report["rows"][1].update(review_status=status, disposition=disposition)
+                with self.assertRaises(ValueError):
+                    self.assess()
+        self.report["rows"][1].update(review_status="REQUIRES_EVIDENCE", disposition="NOT_VERIFIED")
+        self.assertIn("R2", self.assess()["rows"][0]["requirements"]["pending_ids"])
 
     def test_refuses_invalid_linkage(self):
         for linkage in ("N01;N99", "N02;N01", "N01;N01"):
