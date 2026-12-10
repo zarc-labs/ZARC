@@ -96,6 +96,11 @@ static inline enum zarc_result zarc_periodic_complete(struct zarc_periodic *m,
  * healthy progress since the last permission. Check all before consuming
  * any. Permission is consumed at this boundary, not after hardware feed.
  * Caller owns hardware policy, feed execution, result recording and independence. */
+ * any. Caller owns hardware policy, feed execution and independence.
+ * The returned permission is not evidence that a watchdog was fed: it only
+ * means the monitored contexts had progressed when the check ran. Hardware
+ * feeding, and any claim that feeding happened, is a separate caller step
+ * that this module never observes or records. */
 static inline enum zarc_result zarc_periodic_watchdog(
     struct zarc_periodic *const *required, size_t count, uint32_t tick)
 {
@@ -116,10 +121,11 @@ static inline enum zarc_result zarc_periodic_watchdog(
     return ZARC_OK;
 }
 /* Independent owner invokes this even if the monitored task never runs.
- * A zero-initialized supervisor is dedicated to one monitor for its lifetime.
- * Notification is once per epoch; subsequent classifications remain in
- * zarc_periodic_faults() and must be polled by the reaction owner. Callback must be bounded and must not
- * reenter the monitor; actual reaction policy remains with the caller. */
+ * Callback must be bounded and must not reenter the monitor; actual reaction
+ * policy remains with the caller. The callback receives the monitor's current
+ * fault classification set. It is invoked once when an epoch first reports a
+ * fault and again whenever that set gains a classification it has not yet
+ * reported for the same epoch, so later faults are notified separately. */
 enum zarc_periodic_fault {
     ZARC_PERIODIC_LIVENESS=1u, ZARC_PERIODIC_DEADLINE=2u,
     ZARC_PERIODIC_LOGICAL=4u, ZARC_PERIODIC_CLOCK=8u, ZARC_PERIODIC_COUNTER=16u
@@ -134,16 +140,31 @@ static inline uint32_t zarc_periodic_faults(const struct zarc_periodic *m)
            (m->counter_fault?ZARC_PERIODIC_COUNTER:0u);
 }
 typedef void (*zarc_periodic_reaction)(void *, uint32_t, uint32_t);
-struct zarc_periodic_supervisor { uint32_t reported_epoch; };
+/* One supervisor belongs to exactly one monitor for its lifetime.
+ * Zero-initialize before first supervision. The first supervision binds this
+ * supervisor storage to that monitor address; any other monitor is refused so
+ * a supervisor can never report another context's epoch. A monitor must not be
+ * moved while its supervisor is in use. Replacing the monitored context
+ * requires retiring the supervisor and starting from a fresh zero-initialized
+ * instance; there is no in-place rebind. */
+struct zarc_periodic_supervisor {
+    const struct zarc_periodic *monitor;
+    uint32_t reported_epoch, reported_faults;
+};
 static inline enum zarc_result zarc_periodic_supervise(
     struct zarc_periodic_supervisor *s, struct zarc_periodic *m,
     uint32_t tick, zarc_periodic_reaction reaction, void *context)
 {
     if (!s || !m || !m->configured || !reaction) return ZARC_INVALID;
+    if (s->monitor && s->monitor != m) return ZARC_CONFLICT;
+    s->monitor = m;
     enum zarc_result result = zarc_periodic_poll(m, tick);
-    if (result != ZARC_OK && s->reported_epoch != m->epoch) {
+    if (result == ZARC_OK) return result;
+    const uint32_t faults = zarc_periodic_faults(m);
+    if (s->reported_epoch != m->epoch || (faults & ~s->reported_faults) != 0) {
         s->reported_epoch = m->epoch;
-        reaction(context, m->epoch, zarc_periodic_faults(m));
+        s->reported_faults = faults;
+        reaction(context, m->epoch, faults);
     }
     return result;
 }

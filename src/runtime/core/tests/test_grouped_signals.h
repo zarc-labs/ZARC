@@ -28,8 +28,13 @@ static int grouped_signals_test(void)
     CHECK(zarc_group_publish(&g, &out) == ZARC_OK);
     CHECK(out.complete && out.generation == 3 && out.received == 0x8003u);
     CHECK(out.values[0] == -8 && out.values[1] == 12 && out.values[15] == INT32_MAX);
-    CHECK(zarc_group_publish(&g, &out) == ZARC_OK);
-    CHECK(out.complete && out.generation == 3 && out.values[15] == INT32_MAX);
+    struct zarc_group_snapshot repeated = {0};
+    CHECK(zarc_group_publish(&g, &repeated) == ZARC_OK);
+    CHECK(repeated.epoch == out.epoch && repeated.generation == out.generation &&
+          repeated.required == out.required && repeated.received == out.received &&
+          repeated.complete == out.complete);
+    for (size_t i = 0; i < ZARC_GROUP_MAX_MEMBERS; ++i)
+        CHECK(repeated.values[i] == out.values[i]);
     CHECK(zarc_group_begin(&g, 1, UINT32_MAX) == ZARC_OK);
     CHECK(zarc_group_begin(&g, 1, 3) == ZARC_CONFLICT);
     CHECK(zarc_group_begin(&g, 1, UINT32_MAX) == ZARC_CONFLICT);
