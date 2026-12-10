@@ -7,10 +7,14 @@
  * Backend must supply erased (0xff) slots and guarantee write/sync semantics
  * for its medium. No erasure, rollover, blocking producer, or flash layout
  * assumption. A torn or corrupt slot blocks further writes until disposition.
+ * A detected storage fault clears readiness; fresh open must revalidate the
+ * medium. A full journal remains readable and is never silently overwritten.
  * CRC detects accidental corruption only; this is not authenticated storage.
  * Opening verifies contiguous individually valid slots, not the global
  * identity/order of records from different producers. The owner must
  * reconcile those identities and archive or retire full media explicitly.
+ * The declared maximum is ZARC_DIAG_MAX_SLOTS; a larger backend is refused.
+ * CRC and contiguous slots alone do not establish physical persistence.
  */
 #define ZARC_DIAG_SLOT_SIZE 40u
 #define ZARC_DIAG_MAX_SLOTS 1024u
