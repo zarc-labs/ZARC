@@ -260,10 +260,11 @@ def main():
     # Derive a deeper ledger from the same authoritative inputs, with exact
     # tracked blob identities and separately scoped clause work items.
     from engineering.tooling.pipeline.deep_obligation_trace import audit
-    from engineering.tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH
+    from engineering.tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH, review_trees
     allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
     blobs = tracked_blobs(ROOT)
-    reviews = reviewed_rows(result, json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8")), blobs)
+    document = json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8"))
+    reviews = reviewed_rows(result, document, blobs, review_trees(ROOT, document))
     completion = None
     if args.execution:
         from .reconcile_completion import reconcile
