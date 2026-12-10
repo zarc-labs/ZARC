@@ -7,14 +7,16 @@ from engineering.tooling.pipeline.deep_obligation_trace import audit
 class DeepTraceTests(unittest.TestCase):
     def setUp(self):
         row = {"id":"R1","kind":"requirement","parent_id":"","scope":"LAB",
-               "component":"CMP-1","adrs":["ADR-0001"],"verification_id":"V-R1",
+               "component":"CMP-1","adrs":["ADR-0001"],"interfaces":["INT-1"],"verification_id":"V-R1",
                "design_paths":["docs/design.md"],"source_paths":["src/a.c"],
                "test_paths":["tests/a.c"],"workflow":None,"test_link_state":"SELECTOR LINKED"}
-        self.trace={"source_commit":"a"*40,"requirements_manifest_sha256":"b"*64,
+        self.trace={"schema":"zarc.bidirectional-trace/1","acceptance":"NOT RUN",
+                    "source_commit":"a"*40,"requirements_manifest_sha256":"b"*64,
                     "rows":[row,dict(row,id="R1.1",kind="clause",parent_id="R1",
                                      verification_id=None,source_paths=[],test_paths=[],
                                      test_link_state="NOT LINKED")]}
-        alloc={"Component_ID":"CMP-1","Capability_ID":"CAP-1","Subsystem":"SYS-1",
+        alloc={"Component_ID":"CMP-1","Scope":"LAB","Interface_IDs":"INT-1","ADR_IDs":"ADR-0001",
+               "Capability_ID":"CAP-1","Subsystem":"SYS-1",
                "Disposition":"COMPONENT","Evidence_Plan":"planned"}
         self.alloc={"R1":alloc,"R1.1":dict(alloc,Parent_ID="R1")}
         self.blobs=dict.fromkeys(("docs/design.md","src/a.c","tests/a.c",
@@ -48,6 +50,21 @@ class DeepTraceTests(unittest.TestCase):
         trace["rows"][0]["verification_id"]="PLAN-R1.1"
         with self.assertRaises(ValueError):
             audit(trace,self.alloc,self.blobs,self.reviews)
+
+    def test_allocation_scope_interfaces_and_adrs_are_checked(self):
+        for key, value in (("Scope", "PHYSICAL"), ("Interface_IDs", "INT-2"), ("ADR_IDs", "ADR-0002")):
+            with self.subTest(key=key):
+                allocations = copy.deepcopy(self.alloc)
+                allocations["R1.1"][key] = value
+                with self.assertRaisesRegex(ValueError, "architecture allocation mismatch: R1.1"):
+                    audit(self.trace, allocations, self.blobs, self.reviews)
+
+    def test_trace_identity_is_checked_without_execution(self):
+        for key, value in (("schema", None), ("source_commit", "z"*40),
+                           ("requirements_manifest_sha256", 1), ("acceptance", "PASS")):
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, "invalid bidirectional trace identity"):
+                    audit(dict(self.trace, **{key: value}), self.alloc, self.blobs, self.reviews)
 
     def test_execution_is_separate_and_revision_bound(self):
         completion = {"schema":"zarc.completion-inventory/1","source_commit":"a"*40,

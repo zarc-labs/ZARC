@@ -4,9 +4,21 @@ from collections import Counter, defaultdict
 import re
 
 
+def allocation_refs(value):
+    return sorted(item.strip() for item in value.split(";") if item.strip() not in ("", "-"))
+
+
 def audit(trace, allocations, blobs, reviews, completion=None):
     """No new normative source: derive planned work IDs and preserve missing evidence."""
-    rows = trace["rows"]
+    rows = trace.get("rows")
+    revision = trace.get("source_commit")
+    manifest = trace.get("requirements_manifest_sha256")
+    if (trace.get("schema") != "zarc.bidirectional-trace/1"
+            or trace.get("acceptance") != "NOT RUN"
+            or not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
+            or not isinstance(manifest, str) or not re.fullmatch(r"[a-f0-9]{64}", manifest)
+            or not isinstance(rows, list) or not rows):
+        raise ValueError("invalid bidirectional trace identity")
     ids = {row["id"] for row in rows}
     if len(ids) != len(rows) or ids != set(allocations):
         raise ValueError("deep trace allocation inventory mismatch")
@@ -33,8 +45,11 @@ def audit(trace, allocations, blobs, reviews, completion=None):
         if not planned or planned in plan_ids:
             raise ValueError("duplicate or missing planned verification identity")
         plan_ids.add(planned)
-        if allocation["Component_ID"] != row["component"]:
-            raise ValueError("architecture component mismatch")
+        if (allocation["Component_ID"] != row["component"]
+                or allocation["Scope"] != row["scope"]
+                or allocation_refs(allocation["Interface_IDs"]) != sorted(row["interfaces"])
+                or allocation_refs(allocation["ADR_IDs"]) != sorted(row["adrs"])):
+            raise ValueError("architecture allocation mismatch: " + rid)
         if clause and allocation["Parent_ID"] != row["parent_id"]:
             raise ValueError("architecture clause parent mismatch")
         for field in ("Capability_ID", "Subsystem", "Disposition", "Evidence_Plan"):
