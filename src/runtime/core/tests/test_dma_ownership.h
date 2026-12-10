@@ -87,7 +87,9 @@ static int dma_ownership_test(void)
     CHECK(zarc_dma_begin(&after,ZARC_DMA_FROM_DEVICE,&second)==ZARC_CONFLICT);
     o.generation=UINT32_MAX;
     unsigned before=f.before;
+    uint32_t previous=second;
     CHECK(zarc_dma_begin(&o,ZARC_DMA_TO_DEVICE,&second)==ZARC_FULL && f.before==before);
+    CHECK(second==previous && zarc_dma_cpu_owned(&o));
     CHECK(dma_registry_test()==0);
     _Alignas(32) uint8_t regions[ZARC_MAX_RESOURCES+1u][32]={0};
     struct zarc_dma_owner owners[ZARC_MAX_RESOURCES+1u]={0};
