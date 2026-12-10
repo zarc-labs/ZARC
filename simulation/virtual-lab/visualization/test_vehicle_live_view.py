@@ -190,6 +190,30 @@ class SignalTests(unittest.TestCase):
         recovered = view.observe(display(self.rows[3], 4))
         self.assertEqual([entry["kind"] for entry in recovered["events"]], ["capture"])
 
+    def test_malformed_actuator_refuses_display_and_resets_history(self):
+        view = LiveView()
+        good = display(self.rows[3], 4)
+        view.observe(good)
+        for malformed in (None, {}, {"position": True}):
+            bad = deepcopy(good)
+            bad["model"]["vehicle"]["actuators"]["drive"] = malformed
+            with self.assertRaises(ViewError):
+                signals(bad)
+            result = view.observe(bad)
+            self.assertEqual(result["signals"], {"available": False,
+                "capture": "INVALID_RECORD", "scope": "MODEL_ONLY",
+                "acceptance": "NOT RUN"})
+            self.assertEqual(result["events"], [])
+            self.assertEqual([entry["kind"] for entry in view.observe(good)["events"]],
+                             ["capture"])
+
+    def test_additional_unselected_temperature_is_ignored(self):
+        good = display(self.rows[-1], 6)
+        expected = signals(good)
+        added = deepcopy(good)
+        added["model"]["vehicle"]["auxiliary_plant"]["temperature_dc"]["future"] = None
+        self.assertEqual(signals(added), expected)
+
     def test_trace_snapshot_matches_the_derivation(self):
         with tempfile.TemporaryDirectory() as directory:
             path = trace_file(directory, self.rows)
