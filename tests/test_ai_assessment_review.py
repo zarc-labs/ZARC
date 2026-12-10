@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-from copy import deepcopy
 import unittest
+from copy import deepcopy
 
 from engineering.tooling.verification.ai_assessment_review import review_assessment
 from engineering.tooling.verification.test_category_gate import digest
@@ -20,6 +20,7 @@ class AIAssessmentReviewTests(unittest.TestCase):
                              model_sha256="d"*64, input_sha256="e"*64,
                              assessment_sha256="f"*64, recommendation="PASS")
         self.execution = dict(schema="zarc.unit-execution/1", **self.identity,
+                              configuration_sha256="c"*64,
                               test_outcomes=dict.fromkeys(self.policy["required_test_ids"], "PASS"),
                               development_verdict="PASS", acceptance="NOT RUN")
         self.verdict = dict(requirement_id="ZARC-ENG-024", gate="G3", scope="fixture",
@@ -93,6 +94,16 @@ class AIAssessmentReviewTests(unittest.TestCase):
         self.verdict["evidence_sha256"] = self.bundle()
         self.execution["test_outcomes"]["tests.other.Case.test_c"] = "PASS"
         self.assertIn("EVIDENCE_SHA256_MISMATCH", self.review(refresh=False)["reasons"])
+
+    def test_execution_must_reconcile_the_pinned_configuration(self):
+        self.execution = {k: v for k, v in self.execution.items() if k != "configuration_sha256"}
+        report = self.review()
+        self.assertEqual(report["configuration_reconciliation"], "NOT_ESTABLISHED")
+        self.assertIn("CONFIGURATION_NOT_RECONCILED", report["reasons"])
+        self.assertEqual(report["decision"], "OPEN")
+        self.execution = dict(self.execution, configuration_sha256="0"*64)
+        with self.assertRaisesRegex(ValueError, "execution identity mismatch"):
+            self.review()
 
     def test_bad_pins_scope_and_self_authorization_refused(self):
         with self.assertRaisesRegex(ValueError, "proposal identity"):

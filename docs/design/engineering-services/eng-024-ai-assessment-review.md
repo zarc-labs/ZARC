@@ -6,7 +6,7 @@ gate, scope, mandatory test selectors, authors and separate reviewer identities.
 It accepts a pinned AI proposal with model, input and assessment digests, and
 reuses exact-revision unit execution records and the existing VER-022 verdict
 metadata evaluator. The human verdict must bind the policy, proposal and
-execution digests together. Missing/nonpassing tests, missing or out-of-scope
+execution digests together. Missing or mismatched execution configuration cannot establish review readiness: an absent configuration leaves the decision OPEN, and a conflicting configuration is refused. Missing/nonpassing tests, missing or out-of-scope
 review, nonpassing human verdict, undeclared independence, conflict or stale
 artifact identity hold the decision OPEN.
 
