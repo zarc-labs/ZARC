@@ -359,5 +359,38 @@ int zarc_core_test(void)
     printf("ZARC-CORE PASS\n");return 0;
 }
 #ifndef __ZEPHYR__
-int main(void){return zarc_core_test();}
+struct named_core_test { const char *name; int (*run)(void); };
+static const struct named_core_test named_core_tests[]={
+    {"event_count_test",event_count_test},
+    {"diagnostic_event_test",diagnostic_event_test},
+    {"power_loss_response_test",power_loss_response_test},
+    {"diagnostic_history_test",diagnostic_history_test},
+    {"diagnostic_history_codec_test",diagnostic_history_codec_test},
+    {"diagnostic_transition_matrix_test",diagnostic_transition_matrix_test},
+    {"periodic_supervision_test",periodic_supervision_test},
+    {"independent_supervision_test",independent_supervision_test},
+    {"invoke_test",invoke_test},
+    {"grouped_signals_test",grouped_signals_test},
+    {"invocation_copy_test",invocation_copy_test},
+    {"numeric_test",numeric_test},
+    {"work_buffer_test",work_buffer_test},
+    {"trigger_observation_test",trigger_observation_test},
+    {"dma_ownership_test",dma_ownership_test},
+    {"verified_feedback_test",verified_feedback_test},
+    {"verified_initial_state_test",verified_initial_state_test},
+    {"portfolio_outcomes_test",portfolio_outcomes_test},
+    {"rt_native_gaps_test",rt_native_gaps_test},
+};
+int main(int argc,char **argv)
+{
+    if (argc==1) return zarc_core_test();
+    if (argc!=2) return 2;
+    for (size_t i=0;i<sizeof named_core_tests/sizeof named_core_tests[0];++i) {
+        if (!strcmp(argv[1],"--list")) puts(named_core_tests[i].name);
+        else if (!strcmp(argv[1],named_core_tests[i].name)) return named_core_tests[i].run();
+    }
+    if (!strcmp(argv[1],"--list")) return 0;
+    fprintf(stderr,"Unknown portable core test: %s\n",argv[1]);
+    return 2;
+}
 #endif
