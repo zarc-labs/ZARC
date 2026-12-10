@@ -107,6 +107,11 @@ def aggregate(commit, runs):
                 or run.get("head_branch") != "main" or run.get("name") not in EXPECTED):
             continue
         name = run["name"]
+        # Display name alone is not workflow identity. Match the complete
+        # expected path, optionally qualified with the exact main ref.
+        expected_path = ".github/workflows/" + GATE_WORKFLOWS[name]
+        if run.get("path") not in {expected_path, expected_path + "@refs/heads/main"}:
+            continue
         if (name not in latest or
                 (run["run_number"], run.get("run_attempt", 1), run["id"]) >
                 (latest[name]["run_number"], latest[name].get("run_attempt", 1), latest[name]["id"])):
@@ -127,6 +132,7 @@ def aggregate(commit, runs):
         else:
             state = "INCOMPLETE"
         rows.append({"name": name, "state": state, "run_id": run["id"],
+                     "workflow_file": GATE_WORKFLOWS[name],
                      "attempt": run.get("run_attempt", 1), "conclusion": conclusion,
                      "url": run["html_url"]})
     states = {row["state"] for row in rows}
@@ -141,26 +147,31 @@ def unresolved_workflows(result):
             if row["state"] != "PASS"]
 
 
-def fetch_runs(repo, commit, token):
+def runs_url(repo, commit, page):
     params = urlencode({"head_sha": commit, "event": "push", "branch": "main",
-                        "per_page": 100, "page": 1})
-    request = Request(f"https://api.github.com/repos/{repo}/actions/runs?{params}",
-                      headers={"Authorization": f"Bearer {token}",
-                               "Accept": "application/vnd.github+json",
-                               "X-GitHub-Api-Version": "2022-11-28"})
-    response = urlopen(request, timeout=30)
-    result = json.load(response)
-    runs = list(result["workflow_runs"])
-    total = result["total_count"]
-    page = 2
-    while len(runs) < total:
+                        "per_page": 100, "page": page})
+    return f"https://api.github.com/repos/{repo}/actions/runs?{params}"
+
+
+def fetch_runs(repo, commit, token):
+    headers = {"Authorization": f"Bearer {token}",
+               "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28"}
+    runs, total, page = [], None, 1
+    while total is None or len(runs) < total:
         if page > 100:
             raise ValueError("workflow inventory exceeds bounded pagination")
-        page_request = Request(request.full_url + "&page=" + str(page),
-                               headers=dict(request.header_items()))
-        response = urlopen(page_request, timeout=30)
-        next_page = json.load(response)["workflow_runs"]
-        if not next_page:
+        request = Request(runs_url(repo, commit, page), headers=headers)
+        with urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+        count = payload["total_count"]
+        if type(count) is not int or count < 0:
+            raise ValueError("invalid workflow inventory count")
+        if total is not None and count != total:
+            raise ValueError("workflow inventory changed during pagination")
+        total = count
+        next_page = payload["workflow_runs"]
+        if not isinstance(next_page, list) or (not next_page and len(runs) < total):
             raise ValueError("incomplete workflow inventory")
         runs.extend(next_page)
         page += 1
