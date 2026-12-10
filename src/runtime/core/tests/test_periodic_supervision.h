@@ -132,25 +132,40 @@ static int independent_supervision_test(void)
     CHECK(zarc_periodic_supervise(&s, &m, 12, periodic_reaction, &f) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 13, periodic_reaction, &f) == ZARC_UNAVAILABLE);
     CHECK(f.calls == 1 && f.epoch == 1 && f.faults == ZARC_PERIODIC_LIVENESS);
-    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE && f.calls == 1);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 2 && f.epoch == 1 &&
+          f.faults == (ZARC_PERIODIC_LIVENESS | ZARC_PERIODIC_DEADLINE));
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE && f.calls == 2);
     CHECK(zarc_periodic_init(&m, 2, 0, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_begin(&m, 2, 10) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 2 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE);
+    CHECK(f.calls == 3 && f.epoch == 2 && f.faults == ZARC_PERIODIC_DEADLINE);
     CHECK(zarc_periodic_init(&m, 3, 100, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_supervise(&s, &m, 99, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 3 && f.epoch == 3 && f.faults == ZARC_PERIODIC_CLOCK);
+    CHECK(f.calls == 4 && f.epoch == 3 && f.faults == ZARC_PERIODIC_CLOCK);
     CHECK(zarc_periodic_init(&m, 4, 0, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_begin(&m, 4, 10) == ZARC_OK);
     CHECK(zarc_periodic_complete(&m, 4, 11, false) == ZARC_UNAVAILABLE);
     CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 4 && f.faults == ZARC_PERIODIC_LOGICAL);
+    CHECK(f.calls == 5 && f.faults == ZARC_PERIODIC_LOGICAL);
     CHECK(zarc_periodic_init(&m, 5, 0, 10, 2, 5) == ZARC_OK);
     CHECK(zarc_periodic_begin(&m, 5, 10) == ZARC_OK);
     m.completed = UINT32_MAX;
     CHECK(zarc_periodic_complete(&m, 5, 11, true) == ZARC_UNAVAILABLE);
     CHECK(zarc_periodic_supervise(&s, &m, 11, periodic_reaction, &f) == ZARC_UNAVAILABLE);
-    CHECK(f.calls == 5 && f.faults == ZARC_PERIODIC_COUNTER);
+    CHECK(f.calls == 6 && f.faults == ZARC_PERIODIC_COUNTER);
+    CHECK(zarc_periodic_init(&m, 6, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_begin(&m, 6, 10) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 7 && f.epoch == 6 && f.faults == ZARC_PERIODIC_DEADLINE);
+    CHECK(zarc_periodic_complete(&m, 6, 16, false) == ZARC_UNAVAILABLE);
+    CHECK(zarc_periodic_supervise(&s, &m, 16, periodic_reaction, &f) == ZARC_UNAVAILABLE);
+    CHECK(f.calls == 8 && f.epoch == 6 &&
+          f.faults == (ZARC_PERIODIC_DEADLINE | ZARC_PERIODIC_LOGICAL));
+    struct zarc_periodic other = {0};
+    CHECK(zarc_periodic_init(&other, 1, 0, 10, 2, 5) == ZARC_OK);
+    CHECK(zarc_periodic_supervise(&s, &other, 16, periodic_reaction, &f) == ZARC_CONFLICT);
+    CHECK(f.calls == 8 && other.elapsed == 0 && other.last_tick == 0);
     CHECK(scheduling_analysis_test()==0);
     return 0;
 }

@@ -36,6 +36,8 @@ static inline enum zarc_result zarc_group_begin(struct zarc_signal_group *g,
 {
     if (!g || !g->configured || !generation) return ZARC_INVALID;
     if (epoch != g->epoch) return ZARC_UNAVAILABLE;
+    /* The terminal generation can be opened once. A new epoch is required
+     * afterwards; retain the established duplicate/stale refusal contract. */
     if (generation <= g->generation) return ZARC_CONFLICT;
     g->generation = generation; g->received = 0; g->sealed = false; g->active = true;
     for (size_t i = 0; i < ZARC_GROUP_MAX_MEMBERS; ++i) g->values[i] = 0;
@@ -57,7 +59,9 @@ static inline enum zarc_result zarc_group_put(struct zarc_signal_group *g,
 /* Publishing an incomplete generation is explicit and seals it. Missing
  * values remain zero but are never valid; check complete and received.
  * Publication is a repeatable snapshot read, not a delivery event. A sealed
- * generation cannot be modified; a newer generation or epoch replaces it. */
+ * generation cannot be modified; a newer generation or epoch replaces it.
+ * Consumers distinguish snapshots by epoch and generation; delivery and
+ * acknowledgement remain caller responsibilities. */
 static inline enum zarc_result zarc_group_publish(struct zarc_signal_group *g,
                                                   struct zarc_group_snapshot *out)
 {
