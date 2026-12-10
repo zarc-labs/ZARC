@@ -598,6 +598,12 @@ static bool gate_evidence(void *ctx,uint16_t code,uint32_t now,
     (void)code; (void)now; (void)quality; (void)enabled; (void)storage; (void)measurement;
     ++*count; return true;
 }
+static bool gate_evidence_reject(void *ctx,uint16_t code,uint32_t now,
+    enum zarc_diag_quality quality,bool enabled,bool storage,int32_t measurement)
+{
+    (void)gate_evidence(ctx,code,now,quality,enabled,storage,measurement);
+    return false;
+}
 static void test_diagnostic_execution_gate(void)
 {
     struct checked_fixture f; struct checked_service services[4];
@@ -791,6 +797,34 @@ static void test_diagnostic_storage_provider(void)
     ++f.clock;
     ZARC_TEST_CHECK(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_FAIL,true,true,20,gate_evidence,&evidence)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(disk.writes==2 && disk.history.frame==15 && evidence==before_evidence+1);
+    ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
+    ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+
+    memset(&gate,0,sizeof gate);
+    checked_init(&f,services);
+    disk=(struct gate_history_fixture){.history={.version=ZARC_DIAG_HISTORY_VERSION,.policy=policy},
+        .available=true,.write_ok=true};
+    ZARC_TEST_CHECK(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    /* Evidence-only loss must persist even when occurrence/frame did not change. */
+    ZARC_TEST_CHECK(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,false,0,
+        gate_evidence_reject,&evidence)==ZARC_UNAVAILABLE);
+    ZARC_TEST_CHECK(disk.writes==1 && disk.history.incomplete && !disk.history.stored);
+    ++f.clock;
+    ZARC_TEST_CHECK(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,false,0,
+        gate_evidence,&evidence)==ZARC_UNAVAILABLE && disk.writes==1);
+    ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
+    memset(&gate,0,sizeof gate);
+    checked_init(&f,services);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_bind(&f.rt,4,&gate,&policy,1,true)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_attach_storage(&f.rt,4,&provider)==ZARC_UNAVAILABLE);
+    struct zarc_native_diagnostic_history_status status={0};
+    ZARC_TEST_CHECK(zarc_native_diagnostic_storage_status(&f.rt,4,41,&status)==ZARC_OK &&
+        status.restore_result==ZARC_OK && status.history_admitted && status.evidence_failed);
+    ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_diagnostic_sample(&f.rt,4,41,ZARC_DIAG_PASS,true,false,0,
+        gate_evidence,&evidence)==ZARC_UNAVAILABLE);
     ZARC_TEST_CHECK(zarc_native_access(&f.rt,4,3,9)==ZARC_DENIED);
     ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_OK);
 }
