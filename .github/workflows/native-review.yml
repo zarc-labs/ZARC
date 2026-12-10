@@ -45,6 +45,7 @@ jobs:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -59,10 +60,18 @@ jobs:
         run: |
           cmake -S src/runtime/core/tests -B build/native-review-host \
             -DCMAKE_BUILD_TYPE=Debug -DZARC_NATIVE_PROTOBUF_PEER=OFF \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DCMAKE_C_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all" \
             -DCMAKE_CXX_FLAGS="-fsanitize=undefined -fno-sanitize-recover=all"
           cmake --build build/native-review-host --parallel 2
-          ctest --test-dir build/native-review-host --output-on-failure --no-tests=error --timeout 30
+          ctest --test-dir build/native-review-host --show-only=json-v1 > build/native-review-host/ctest-tests.json
+          # CTest resolves the JUnit path against the test directory, so name it absolutely.
+          ctest --test-dir build/native-review-host --output-on-failure --no-tests=error --timeout 30 \
+            --output-junit "$GITHUB_WORKSPACE/build/native-review-host/junit.xml"
+      - name: Join the host run to the obligations its links declare
+        if: matrix.compiler == 'gcc'
+        run: |
+          python3 -m engineering evidence native-evidence --build build/native-review-host --summary "$GITHUB_STEP_SUMMARY"
       - name: Build and test portable C SDK
         run: |
           cmake -S src/runtime/core -B build/native-review-sdk \
