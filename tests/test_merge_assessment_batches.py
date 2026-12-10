@@ -52,6 +52,21 @@ class AssessmentBatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.merge(document(stale), document(record("A")))
 
+    def test_explicit_supersession_keeps_prior_record(self):
+        before = dict(record("A"), reviewed_base="a" * 40)
+        after = dict(record("A", "later"), reviewed_base="b" * 40)
+        existing = document(before)
+        args = ({}, existing, [document(after)], {"file": "current"}, validate)
+        with self.assertRaisesRegex(ValueError, "later descendant"):
+            merge_batches(*args, supersede=["A"], ancestry=lambda a, b: False)
+        result, report = merge_batches(*args, supersede=["A"], ancestry=lambda a, b: True)
+        self.assertEqual(result, document(after))
+        self.assertEqual(report["superseded"]["A"]["prior_record"], before)
+        self.assertEqual(len(report["superseded"]["A"]["prior_sha256"]), 64)
+        self.assertEqual(existing, document(before))
+        with self.assertRaisesRegex(ValueError, "did not identify"):
+            merge_batches({}, existing, [], {"file": "current"}, validate, supersede=["A"])
+
     def test_invalid_schema_and_validator_identity(self):
         with self.assertRaises(ValueError):
             self.merge(document(), {"schema": "old", "records": []})
