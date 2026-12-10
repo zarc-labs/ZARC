@@ -81,6 +81,8 @@ def signals(snapshot):
                                       "auxiliary_powered"), "plant")
     domain = _record(vehicle["domain"], ("mode", "ready"), "domain")
     actuators = _record(vehicle["actuators"], ("brake", "drive"), "actuators")
+    drive = _record(actuators["drive"], ("position",), "drive actuator")
+    brake = _record(actuators["brake"], ("position",), "brake actuator")
     auxiliary = _record(vehicle["auxiliary_plant"], ("position_permille", "light_duty",
                                                     "fan_rpm", "temperature_dc",
                                                     "supply_available"), "auxiliary plant")
@@ -110,14 +112,14 @@ def signals(snapshot):
             "auxiliary_powered": _boolean(plant["auxiliary_powered"], "supply"),
             "mode": mode,
             "ready": _boolean(domain["ready"], "domain readiness"),
-            "drive_permille": _permille(actuators["drive"]["position"], "drive"),
-            "brake_permille": _permille(actuators["brake"]["position"], "brake"),
+            "drive_permille": _permille(drive["position"], "drive"),
+            "brake_permille": _permille(brake["position"], "brake"),
         },
         "windows": {name: _permille(windows[name], name) for name in WINDOWS},
         "lights": {name: _permille(lights[name], name) for name in LIGHTS},
         "fans": {name: _integer(fans[name], 0, 100000, name) for name in fans},
         "temperature_dc": {name: _integer(temperatures[name], -400, 850, name)
-                           for name in temperatures},
+                           for name in ("ambient", "front", "rear", "battery")},
         "supply_available": _boolean(auxiliary["supply_available"], "supply flag"),
         "links": {name: _boolean(availability[name], name) for name in LINKS},
         "time_quality": str(networks["time_quality"]),
@@ -201,7 +203,11 @@ class LiveView:
         self._events = []
 
     def observe(self, snapshot):
-        current = signals(snapshot)
+        try:
+            current = signals(snapshot)
+        except ViewError:
+            current = {"available": False, "capture": "INVALID_RECORD",
+                       "scope": SCOPE, "acceptance": ACCEPTANCE}
         with self._lock:
             if not current["available"]:
                 self._grant, self._previous, self._events = None, None, []
