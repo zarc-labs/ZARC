@@ -17,7 +17,6 @@ import subprocess
 LANGUAGES = {".py": "python", ".js": "javascript", ".sh": "shell"}
 SHELLS = {"sh": "sh", "dash": "sh", "bash": "bash", "zsh": "zsh", "ksh": "ksh"}
 
-
 def git(root, *args):
     return subprocess.check_output(["git", *args], cwd=root)
 
@@ -34,7 +33,30 @@ def declared_shell(source):
     return SHELLS.get(name)
 
 
-def parse(path, source, language):
+def decode_output(raw):
+    """Parser stderr as text; a Windows launcher relays its own messages as UTF-16LE."""
+    if raw.count(b"\0") > len(raw) // 4:
+        return raw.decode("utf-16-le", errors="replace").lstrip("\ufeff")
+    return raw.decode("utf-8", errors="replace")
+
+
+def environment_detail(parser):
+    """Stable reason for a file left unparsed.
+
+    The host's account of why it refused to start a parser varies between runs: a
+    relay names a per-process handle in one run and reports a different mount
+    failure in the next. Recording that prose made two runs of the same revision
+    disagree, so the evidence states the fact and leaves the host's narration out.
+    """
+    return f"{parser} is not usable on this host"
+
+
+def normalize_paths(message, root):
+    """Parser message with the checkout prefix removed, so evidence is location-free."""
+    return message.replace(str(root) + os.sep, "").replace(str(root), "")
+
+
+def parse(path, source, language, root):
     """(status, parser, detail): PASS, FAIL or SKIP, without importing or executing."""
     if language == "python":
         try:
@@ -51,16 +73,17 @@ def parse(path, source, language):
         command = [parser, "-n", "--", str(path)]
     try:
         result = subprocess.run(command, capture_output=True, timeout=30, check=False)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return "SKIP", parser, f"{parser} could not be run on this host: {exc}"
+    except subprocess.TimeoutExpired:
+        return "SKIP", parser, f"{parser} did not finish within 30 seconds"
+    except OSError:
+        return "SKIP", parser, f"{parser} could not be started on this host"
     if not result.returncode:
         return "PASS", parser, None
-    message = result.stderr.decode("utf-8", errors="replace").strip()
+    message = normalize_paths(decode_output(result.stderr).strip(), root)
     # A parser that fails without naming the file is reporting its own environment,
     # so the file is unverified rather than invalid.
     if str(path) not in message and Path(path).name not in message:
-        first = message.splitlines()[0] if message else "no diagnostic"
-        return "SKIP", parser, f"{parser} is not usable on this host: {first}"
+        return "SKIP", parser, environment_detail(parser)
     return "FAIL", parser, message or f"exit {result.returncode}"
 
 
@@ -89,7 +112,7 @@ def inspect(root):
                               usedforsecurity=False).hexdigest()
         if digest != object_id:
             raise ValueError(f"tracked source differs from Git object: {name}")
-        status, parser, detail = parse(path, source, language)
+        status, parser, detail = parse(path, source, language, root)
         files.append({"path": name, "git_object": object_id, "language": language,
                       "parser": parser, "status": status, "error": detail})
     if not files:
@@ -108,6 +131,22 @@ def inspect(root):
             "development_verdict": verdict, "acceptance": "NOT RUN"}
 
 
+def write_report(path, report):
+    """Publish the report once; re-running the same revision is not a new observation."""
+    payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if path.exists():
+        # Recorded evidence is never replaced. Repeating the identical check on the same
+        # revision returns normally so the documented command can be re-run; a different
+        # result at the same path is refused instead of silently overwriting history.
+        if path.read_text(encoding="utf-8") != payload:
+            raise ValueError(f"{path} already records a different syntax result")
+        return "ALREADY_RECORDED"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as handle:
+        handle.write(payload)
+    return "RECORDED"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("build/syntax-audit.json"))
@@ -116,13 +155,14 @@ def main():
     if not args.output.resolve().is_relative_to((root / "build").resolve()):
         parser.error("output must be under build/")
     report = inspect(root)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("x", encoding="utf-8") as handle:
-        json.dump(report, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    try:
+        recorded = write_report(args.output, report)
+    except ValueError as exc:
+        parser.error(str(exc))
     skipped = report["statuses"].get("SKIP", 0)
     print(f'{report["development_verdict"]}: {report["checked"]} tracked syntax checks'
           + (f", {skipped} skipped for want of a usable parser" if skipped else "")
+          + ("; report already recorded" if recorded == "ALREADY_RECORDED" else "")
           + "; acceptance NOT RUN")
     return int(report["development_verdict"] != "PASS")
 
