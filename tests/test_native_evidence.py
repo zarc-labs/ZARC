@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from engineering.tooling.verification.check_ctest_scope import check, main as check_scope
+
 from engineering.tooling.evidence.native_evidence import (
     declared,
     inventory,
@@ -115,6 +117,37 @@ class NativeEvidenceTests(unittest.TestCase):
         path.write_text(json.dumps({"tests": []}), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "empty native test inventory"):
             inventory(path)
+
+    def test_duplicate_outcomes_keep_worst_state(self):
+        for cases in (('<testcase name="host_queue"><skipped/></testcase>',
+                       '<testcase name="host_queue" status="run"/>'),
+                      ('<testcase name="host_queue" status="notrun"/>',
+                       '<testcase name="host_queue" status="run"/>')):
+            directory, root = build(junit(*cases))
+            self.addCleanup(directory.cleanup)
+            self.assertEqual(results(root / "junit.xml")["host_queue"], "SKIP")
+
+    def test_registered_ctest_scope_cannot_shrink_or_skip(self):
+        required = ["host_queue"]
+        registered = {"host_queue": "q", "host_replica": "r"}
+        observed = {"host_queue": "PASS", "host_replica": "PASS"}
+        self.assertEqual(check(registered, observed, required)["scope_verdict"], "PASS")
+        for reg, obs in (({"host_replica": "r"}, {"host_replica": "PASS"}),
+                         (registered, {"host_queue": "PASS"}),
+                         (registered, {**observed, "host_replica": "SKIP"}),
+                         (registered, {**observed, "host_replica": "FAIL"}),
+                         (registered, {**observed, "extra": "PASS"})):
+            with self.subTest(reg=reg, obs=obs):
+                self.assertEqual(check(reg, obs, required)["scope_verdict"], "FAIL")
+                self.assertEqual(check(reg, obs, required)["acceptance"], "NOT RUN")
+
+    def test_scope_command_rejects_duplicate_report_names(self):
+        directory, root = build(junit('<testcase name="host_queue" status="run"/>',
+                                      '<testcase name="host_queue" status="run"/>'))
+        self.addCleanup(directory.cleanup)
+        with self.assertRaisesRegex(ValueError, "duplicate JUnit test identity"):
+            check_scope(["--inventory", str(root / "ctest-tests.json"),
+                         "--junit", str(root / "junit.xml"), "--require", "host_queue"])
 
     def test_a_build_that_did_not_record_its_run_is_refused(self):
         directory = tempfile.TemporaryDirectory()

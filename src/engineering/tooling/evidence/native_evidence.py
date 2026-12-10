@@ -50,7 +50,15 @@ def inventory(path):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     tests = data.get("tests")
     require(isinstance(tests, list) and tests, "empty native test inventory")
-    return {test["name"]: Path(test["command"][0]).name for test in tests}
+    observed = {}
+    for test in tests:
+        name, command = test.get("name"), test.get("command")
+        require(isinstance(name, str) and name and name not in observed,
+                "invalid or repeated native test inventory name")
+        require(isinstance(command, list) and command and isinstance(command[0], str)
+                and command[0], f"{name}: missing test executable")
+        observed[name] = Path(command[0]).name
+    return observed
 
 
 def results(path):
@@ -62,13 +70,14 @@ def results(path):
         require(isinstance(name, str) and name, "invalid native test name")
         if case.find("failure") is not None or case.find("error") is not None:
             outcome = "FAIL"
-        elif case.find("skipped") is not None or case.get("status") == "disabled":
+        elif case.find("skipped") is not None or case.get("status") in {"disabled", "notrun", "not_run"}:
             outcome = "SKIP"
         else:
             outcome = "PASS"
-        # A test listed twice keeps the worse outcome.
-        prior = outcomes.get(name)
-        outcomes[name] = outcome if prior != "FAIL" else prior
+        # A later PASS must never conceal a failed or skipped earlier result.
+        severity = {"PASS": 0, "SKIP": 1, "FAIL": 2}
+        prior = outcomes.get(name, "PASS")
+        outcomes[name] = max((prior, outcome), key=severity.get)
     require(outcomes, "empty native test report")
     return outcomes
 
