@@ -31,6 +31,15 @@ jobs:
       - run: python docs/verify_requirements_5.py
       - run: python -m engineering architecture verify
       - run: python -m unittest -v tests.test_deep_obligation_trace
+      - run: python -m unittest -v tests.test_assessment_identities
+      - run: python -m engineering pipeline reconcile-assessment-identities --out build/assessment-identity-candidate
+      - name: Retain identity reconciliation candidate and report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: assessment-identity-candidate
+          path: build/assessment-identity-candidate/
+          if-no-files-found: warn
       - run: python -m engineering pipeline generate-implementation-register --out build/register
       - run: python -m engineering pipeline generate-implementation-register --out build/register-repeat
       - run: diff -ru build/register build/register-repeat
