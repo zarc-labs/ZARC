@@ -163,6 +163,15 @@ def linked_suite(trace):
     return suite
 
 
+def development_verdict(outcomes, linked_summary):
+    """Derive development status from terminal unit outcomes and linked execution."""
+    failed = {"FAIL", "ERROR", "UNEXPECTED_SUCCESS", "INCOMPLETE"}
+    missing_or_failed_links = ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED")
+    if failed.intersection(outcomes.values()) or any(linked_summary.get(key, 0) for key in missing_or_failed_links):
+        return "FAIL"
+    return "PASS"
+
+
 def run(root, output, linked_only=False):
     root, output = Path(root).resolve(), Path(output).resolve()
     revision = checkout_identity(root)
@@ -180,16 +189,14 @@ def run(root, output, linked_only=False):
     joined = join_outcomes(trace, outcomes, revision)
     if len(joined["rows"]) != 426:
         raise ValueError("incomplete requirement/section trace inventory")
-    failed_links = sum(joined["summary"].get(s, 0) for s in
-                       ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED"))
-    complete = not any(state == "INCOMPLETE" for state in outcomes.values())
-    successful = result.wasSuccessful() and complete and failed_links == 0
+    successful = result.wasSuccessful() and development_verdict(outcomes, joined["summary"]) == "PASS"
     report = {"schema": "zarc.unit-execution/1", "source_commit": revision,
               "requirements_manifest_sha256": trace["requirements_manifest_sha256"],
               # What a result is a result *on*: two hosts can disagree about a POSIX
               # directory name or a compiler and the record must say which one ran.
               "host": {"system": platform.system(), "machine": platform.machine(),
-                       "python_version": platform.python_version()},
+                       "python_version": platform.python_version(),
+                       "python_implementation": platform.python_implementation(), "os_release": platform.release()},
               "test_count_discovered": len(discovered), "test_count_run": result.testsRun,
               "test_summary": dict(Counter(outcomes.values())),
               "test_outcomes": dict(sorted(outcomes.items())),

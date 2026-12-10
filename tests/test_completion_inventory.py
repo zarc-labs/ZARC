@@ -39,6 +39,17 @@ class CompletionInventoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reconcile(self.register, bad)
 
+    def test_completion_cannot_carry_a_forged_development_verdict(self):
+        execution = copy.deepcopy(self.execution)
+        execution["test_outcomes"]["unlinked.fixture"] = "FAIL"
+        execution["test_summary"] = dict(Counter(execution["test_outcomes"].values()))
+        execution["trace"] = join_outcomes(make_test_trace(self.register),
+                                           execution["test_outcomes"], execution["source_commit"])
+        with self.assertRaisesRegex(ValueError, "development verdict contradicts"):
+            reconcile(self.register, execution)
+        execution["development_verdict"] = "FAIL"
+        self.assertEqual(reconcile(self.register, execution)["development_verdict"], "FAIL")
+
     def test_other_revision_and_incomplete_register_refused(self):
         bad = copy.deepcopy(self.execution)
         bad["source_commit"] = "0" * 40

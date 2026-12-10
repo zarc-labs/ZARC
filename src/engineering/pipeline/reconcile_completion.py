@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from .generate_implementation_register import make, make_test_trace
-from .record_unit_execution import checkout_identity, join_outcomes
+from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
 
 
 def reconcile(register, execution):
@@ -28,10 +28,13 @@ def reconcile(register, execution):
         raise ValueError("execution trace differs from recomputed outcomes")
     if execution["test_summary"] != dict(Counter(outcomes.values())):
         raise ValueError("execution summary differs from recorded outcomes")
+    verdict = development_verdict(outcomes, expected["summary"])
+    if execution.get("development_verdict") != verdict:
+        raise ValueError("development verdict contradicts recorded outcomes")
     if len(register["rows"]) != 426 or len({r["id"] for r in register["rows"]}) != 426:
         raise ValueError("incomplete or duplicate controlled inventory")
     counts = Counter(r["kind"] for r in register["rows"])
-    if sorted(counts.values()) != [46, 380]:
+    if counts != {"requirement": 380, "clause": 46}:
         raise ValueError("parent and clause inventory mismatch")
     states = {row["requirement_id"]: row for row in expected["rows"]}
     rows = []
@@ -69,7 +72,7 @@ def reconcile(register, execution):
             "inventory_counts": dict(counts),
             "next_action_counts": dict(Counter(r["next_action"] for r in rows)),
             "execution_state_counts": dict(Counter(r["execution_state"] for r in rows)),
-            "development_verdict": execution["development_verdict"],
+            "development_verdict": verdict,
             "acceptance": "NOT RUN",
             "limitations": ["Complete structural inventory is not complete semantic assessment.",
                             "Execution report must come from a trusted exact-revision run.",

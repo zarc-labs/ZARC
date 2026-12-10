@@ -6,7 +6,9 @@ import sys
 import tempfile
 import unittest
 
-from engineering.pipeline.record_unit_execution import RecordedResult, discovered_test_ids, join_outcomes, linked_suite
+from engineering.pipeline.record_unit_execution import (
+    RecordedResult, development_verdict, discovered_test_ids, join_outcomes, linked_suite,
+)
 
 
 class UnitExecutionRecordTests(unittest.TestCase):
@@ -49,6 +51,14 @@ class UnitExecutionRecordTests(unittest.TestCase):
                                   "test_subfail": "FAIL", "test_error": "ERROR",
                                   "test_expected": "EXPECTED_FAILURE",
                                   "test_unexpected": "UNEXPECTED_SUCCESS"})
+
+    def test_development_verdict_holds_unfinished_or_unexpected_results(self):
+        for state in ("INCOMPLETE", "UNEXPECTED_SUCCESS", "ERROR", "FAIL"):
+            with self.subTest(state=state):
+                self.assertEqual(development_verdict({"fixture": state}, {}), "FAIL")
+        for linked_state in ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED"):
+            self.assertEqual(development_verdict({"fixture": "PASS"}, {linked_state: 1}), "FAIL")
+        self.assertEqual(development_verdict({"fixture": "SKIPPED"}, {}), "PASS")
 
     def test_join_does_not_inherit_parent_result(self):
         base = {"candidate_scope": "partial candidate", "kind": "requirement", "parent_id": ""}
