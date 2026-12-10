@@ -1,6 +1,8 @@
 import json
+import tempfile
 import unittest
-from engineering.tooling.dependencies.dependency_review import date, evaluate, parse_register, unique_object
+from pathlib import Path
+from engineering.tooling.dependencies.dependency_review import date, evaluate, main, parse_register, unique_object, write_record
 
 
 REGISTER = "| DEP-001 | Example | Tool | MIT | Notice | None | Cited | Lead |"
@@ -48,6 +50,31 @@ class DependencyReviewTests(unittest.TestCase):
             parse_register(REGISTER + "\n" + REGISTER)
         with self.assertRaises(ValueError):
             json.loads('{"a":1,"a":2}', object_pairs_hook=unique_object)
+
+
+class DependencyReviewSnapshotTests(unittest.TestCase):
+    def test_existing_outputs_are_preserved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            register, inventory = root / "register.md", root / "inventory.json"
+            register.write_text(REGISTER + "\n", encoding="utf-8")
+            inventory.write_text(json.dumps([ITEM]), encoding="utf-8")
+            report, notice = root / "report.json", root / "notice.txt"
+            args = ["--register", str(register), "--inventory", str(inventory),
+                    "--as-of", "2026-12-06", "--report", str(report), "--notice", str(notice)]
+            for existing, other in ((report, notice), (notice, report)):
+                existing.write_text("previous review\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "existing review record preserved"):
+                    main(args)
+                self.assertEqual(existing.read_text(encoding="utf-8"), "previous review\n")
+                self.assertFalse(other.exists())
+                with self.assertRaisesRegex(ValueError, "existing review record preserved"):
+                    write_record(existing, "replacement")
+                self.assertEqual(existing.read_text(encoding="utf-8"), "previous review\n")
+                existing.unlink()
+            self.assertEqual(main(args), 0)
+            self.assertFalse(json.loads(report.read_text(encoding="utf-8"))["release_approved"])
+            self.assertIn("Example attribution", notice.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

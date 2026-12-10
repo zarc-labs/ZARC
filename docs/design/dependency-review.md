@@ -25,7 +25,7 @@ component inventory and review before any release decision.
 
 Missing, expired, changed, unsupported or unresolved inputs are held. Exit 1
 means at least one hold; exit 0 means only that review inputs passed the bounded
-checks. The report binds the exact input bytes. Draft attribution includes only
+checks. The report binds the exact input bytes. Use fresh output paths for every review; existing report and notice files are refused and never overwritten. Draft attribution includes only
 eligible distributed entries and is not a complete legal NOTICE. The owner must
 review the actual licence texts, notices, component inventory and obligations,
 including DEP-003, DEP-008, DEP-022, DEP-026 and DEP-027. Updates require change

@@ -9,7 +9,17 @@ import json
 from pathlib import Path
 
 
+from engineering.tooling.pipeline.assess_implementation import REVIEW_STATES
+
 SCHEMA = "zarc.implementation-assessment-report/1"
+
+# Keep the accepted states aligned with the assessment generator.
+DISPOSITIONS = {
+    "RECORDED": REVIEW_STATES,
+    "STALE": {"STALE_REVIEW"},
+    "PENDING": {"NOT ASSESSED"},
+    "REQUIRES_EVIDENCE": {"NOT_VERIFIED"},
+}
 
 
 def index(rows, key):
@@ -53,6 +63,13 @@ def assess_needs(needs, requirements, clauses, report, revision, manifest):
         children[parent].append(identifier)
     if any(row.get("acceptance") != "NOT RUN" for row in assessed.values()):
         raise ValueError("technical assessment cannot grant acceptance")
+    for identifier, row in assessed.items():
+        state = row.get("review_status")
+        disposition = row.get("disposition")
+        if not isinstance(state, str) or state not in DISPOSITIONS:
+            raise ValueError(f"{identifier}: invalid review status {state!r}")
+        if not isinstance(disposition, str) or disposition not in DISPOSITIONS[state]:
+            raise ValueError(f"{identifier}: invalid disposition {disposition!r} for {state}")
 
     def summarize(identifiers):
         records = [assessed[identifier] for identifier in identifiers]
@@ -87,8 +104,8 @@ def read_csv(path):
 
 
 def main():
-    from .generate_implementation_register import make
-    from .record_unit_execution import checkout_identity
+    from engineering.pipeline.generate_implementation_register import make
+    from engineering.pipeline.record_unit_execution import checkout_identity
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assessment", required=True, type=Path)

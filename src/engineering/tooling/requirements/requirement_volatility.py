@@ -14,6 +14,8 @@ REQUIREMENT_FIELDS = (
     "Stakeholder_needs", "Status", "Evidence",
 )
 CLAUSE_FIELDS = ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance")
+REQUIREMENT_ID = r"ZARC-[A-Z0-9]+(?:-[A-Z0-9]+)+"
+CLAUSE_ID = rf"{REQUIREMENT_ID}\.[1-9][0-9]*"
 ADMINISTRATIVE = {"Status", "Evidence"}
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -27,13 +29,16 @@ def parse_register(raw, digest, fields):
     require(isinstance(raw, bytes) and len(raw) <= MAX_BYTES, "invalid register size")
     require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid digest")
     require(hashlib.sha256(raw).hexdigest() == digest, "register digest mismatch")
+    require(fields in (REQUIREMENT_FIELDS, CLAUSE_FIELDS), "unknown register type")
+    identifier_pattern = REQUIREMENT_ID if fields == REQUIREMENT_FIELDS else CLAUSE_ID
     reader = csv.reader(io.StringIO(raw.decode("utf-8"), newline=""), strict=True)
     require(tuple(next(reader, ())) == fields, "unexpected register header")
     rows = {}
     for values in reader:
-        require(len(values) == len(fields) and all(v.strip() for v in values), "invalid register row")
+        require(len(values) == len(fields) and all(v and v == v.strip() for v in values),
+                "invalid register row")
         identifier = values[0]
-        require(re.fullmatch(r"ZARC-[A-Z0-9]+(?:-[A-Z0-9]+)+(?:\.[0-9]+)?", identifier), "invalid identifier")
+        require(re.fullmatch(identifier_pattern, identifier), "invalid identifier")
         require(identifier not in rows, "duplicate identifier")
         rows[identifier] = dict(zip(fields, values))
     require(rows, "empty register")
@@ -47,7 +52,8 @@ def snapshot(revision, requirements, clauses, requirements_digest, clauses_diges
     require(not set(parents) & set(children), "overlapping identifiers")
     for identifier, row in children.items():
         parent = row["Parent_ID"]
-        require(parent in parents and identifier.startswith(parent + "."), "orphan or mismatched clause")
+        require(parent in parents and re.fullmatch(rf"{re.escape(parent)}\.[1-9][0-9]*", identifier),
+                "orphan or mismatched clause")
     return dict(revision=revision, requirements_sha256=requirements_digest,
                 clauses_sha256=clauses_digest, requirements=parents, clauses=children)
 

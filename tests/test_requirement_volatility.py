@@ -85,5 +85,19 @@ class RequirementVolatilityTests(unittest.TestCase):
             capture("b" * 40, [parent(self.a, Acceptance=" ")], [clause(self.a + ".1", self.a)])
 
 
+    def test_register_specific_identities_and_padding(self):
+        cases = [
+            ([parent(self.a + ".1")], [clause(self.a + ".2", self.a + ".1")]),
+            ([parent(self.a)], [clause(self.a, self.a)]),
+            ([parent(self.a)], [clause(self.a + ".0", self.a)]),
+            ([parent(self.a)], [clause(self.a + ".01", self.a)]),
+            ([parent(self.a), parent(self.b)], [clause(self.b + ".1", self.a)]),
+            ([parent(self.a, Acceptance=" padded ")], [clause(self.a + ".1", self.a)]),
+        ]
+        for parents, clauses in cases:
+            with self.subTest(parents=parents, clauses=clauses), self.assertRaises(ValueError):
+                capture("b" * 40, parents, clauses)
+
+
 if __name__ == "__main__":
     unittest.main()
