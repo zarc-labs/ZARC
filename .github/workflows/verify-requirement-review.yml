@@ -6,6 +6,7 @@ on:
       - 'docs/architecture/5.0.0/**'
       - 'docs/requirements/5.0.0/**'
       - 'src/engineering/tooling/verification/verify_requirement_review.py'
+      - 'tests/test_requirement_review_basis.py'
       - '.github/workflows/verify-requirement-review.yml'
   push:
     branches: [main]
@@ -27,3 +28,5 @@ jobs:
           python-version: '3.12'
       - name: Check every requirement has one bounded candidate review record
         run: python3 -m engineering verification verify-requirement-review
+      - name: Exercise stale review and malformed inventory refusal
+        run: python3 -m unittest tests.test_requirement_review_basis -v
