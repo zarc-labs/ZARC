@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: MIT
+name: Verify portable simulator checks
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/install-native-host-tools.sh'
+      - '.github/scripts/verify-dependency-source.sh'
+      - 'simulation/providers/**'
+      - 'simulation/vehicle/firmware/**'
+      - 'src/engineering/simulation/vss.py'
+      - 'src/engineering/simulation/vss_release_pair.py'
+      - 'tests/simulation/test_vss_release_pair.py'
+      - 'src/engineering/simulation/cross_provider.py'
+      - '.github/workflows/verify-simulator-readiness.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: |
+          bash .github/scripts/install-native-host-tools.sh
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+
+      - name: Build and execute shared logical contract on QEMU Cortex-M3
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/qemu-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/qemu-evidence"
+          west build -p always -b qemu_cortex_m3 "$GITHUB_WORKSPACE/simulation/providers/qemu" -d "$GITHUB_WORKSPACE/build/qemu"
+          cd "$GITHUB_WORKSPACE"
+          qemu="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
+          if [[ -z "$qemu" || ! -x "$qemu" ]]; then
+            echo "::error::QEMU ARM executable absent from checksum-verified SDK; no unpinned fallback" >&2
+            exit 1
+          fi
+          "$qemu" --version > build/qemu-evidence/qemu-version.txt
+          sha256sum build/qemu/zephyr/zephyr.elf > build/qemu-evidence/elf.sha256
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/qemu/zephyr/zephyr.elf > build/qemu-evidence/sections.txt
+          python simulation/providers/qemu/run.py "$qemu" build/qemu/zephyr/zephyr.elf build/qemu-evidence/uart.txt
+          python - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          def digest(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          record = {
+              "schema": "zarc.qemu-logical-capture/1",
+              "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "uart_sha256": digest("build/qemu-evidence/uart.txt"),
+              "elf_sha256": digest("build/qemu/zephyr/zephyr.elf"),
+          }
+          path = Path("build/qemu-evidence/provenance.json")
+          path.write_text(json.dumps(record, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+          sha256sum build/qemu-evidence/provenance.json > build/qemu-evidence/provenance.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qemu-logical-evidence
+          path: build/qemu-evidence/
+      - name: Execute repeated ARM and RV32 QEMU native campaign
+        run: |
+          set -euo pipefail
+          asset=toolchain_linux-x86_64_riscv64-zephyr-elf.tar.xz
+          curl --fail --location --retry 4 "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2/$asset" -o "$ZEPHYR_SDK_INSTALL_DIR/$asset"
+          echo "34b7f9b0c21599d0aa8cefcbefac91ad3c665a97e660463d0f31e8b5b66da688  $ZEPHYR_SDK_INSTALL_DIR/$asset" | sha256sum -c -
+          (cd "$ZEPHYR_SDK_INSTALL_DIR" && ./setup.sh -t riscv64-zephyr-elf -h -c)
+          test -x "$ZEPHYR_SDK_INSTALL_DIR/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc"
+          arm_qemu="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
+          if [[ -z "$arm_qemu" ]]; then arm_qemu="$(command -v qemu-system-arm)"; fi
+          riscv_qemu="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-riscv32 -print -quit)"
+          test -x "$arm_qemu" && test -x "$riscv_qemu"
+          python -B -m engineering.simulation.qemu_native_campaign --source-root "$GITHUB_WORKSPACE" --source-commit "$(git rev-parse HEAD)" --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$ZEPHYR_SDK_INSTALL_DIR" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu" --output "$RUNNER_TEMP/zarc-qemu-native-campaign" --repeats 2
+          sha256sum "$RUNNER_TEMP/zarc-qemu-native-campaign/campaign.json" > build/qemu-evidence/campaign.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qemu-repeated-native-campaign
+          path: |
+            ${{ runner.temp }}/zarc-qemu-native-campaign/campaign.json
+            ${{ runner.temp }}/zarc-qemu-native-campaign/*/qemu-provider.json
+            ${{ runner.temp }}/zarc-qemu-native-campaign/*/uart.txt
+            ${{ runner.temp }}/zarc-qemu-native-campaign/*/console.log
+            ${{ runner.temp }}/zarc-qemu-native-campaign/*/build/zephyr/zephyr.elf
+            ${{ runner.temp }}/zarc-qemu-native-campaign/*/build/zephyr/zephyr.map
+          if-no-files-found: warn
+  coordinated-time:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run coordinated SIL Kit participants
+        run: |
+          set -euo pipefail
+          mkdir -p build/time-evidence "$RUNNER_TEMP/silkit"
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/silkit/archive.zip"
+          echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $RUNNER_TEMP/silkit/archive.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/silkit/archive.zip" -d "$RUNNER_TEMP/silkit/package"
+          registry="$(find "$RUNNER_TEMP/silkit/package" -type f -name sil-kit-registry -print -quit)"
+          test -n "$registry"
+          pkg="$(dirname "$(dirname "$registry")")"
+          cmake -S simulation/providers/silkit -B build/time -DCMAKE_PREFIX_PATH="$pkg" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/time --parallel 2
+          export LD_LIBRARY_PATH="$pkg/lib:${LD_LIBRARY_PATH:-}"
+          "$registry" --listen-uri silkit://127.0.0.1:8501 > build/time-evidence/registry.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 2
+          kill -0 "$pid"
+          timeout 40s build/time/zarc-time-grants | tee build/time-evidence/grants.txt
+          grep -Fx 'ZARC-TIME COORDINATED GRANTS PASS' build/time-evidence/grants.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: silkit-coordinated-time-evidence
+          path: build/time-evidence/
+  vss:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate candidate mapping against pinned COVESA catalog
+        run: |
+          set -euo pipefail
+          mkdir -p build/vss-evidence
+          git clone --branch v5.0 --depth 1 https://github.com/COVESA/vehicle_signal_specification.git "$RUNNER_TEMP/vss"
+          test "$(git -C "$RUNNER_TEMP/vss" rev-parse HEAD)" = f23ba53be78a8bf2b8df2496bbfccb2860913892
+          python3 -m venv "$RUNNER_TEMP/vss-venv"
+          "$RUNNER_TEMP/vss-venv/bin/pip" install 'vss-tools==5.0'
+          "$RUNNER_TEMP/vss-venv/bin/vspec" export json -u "$RUNNER_TEMP/vss/spec/units.yaml" --strict -s "$RUNNER_TEMP/vss/spec/VehicleSignalSpecification.vspec" -o build/vss-evidence/catalog.json
+          python3 simulation/providers/verify_vss.py build/vss-evidence/catalog.json | tee build/vss-evidence/result.txt
+          sha256sum build/vss-evidence/catalog.json > build/vss-evidence/catalog.sha256
+      - name: Check official VSS 4.2 and 5.0 release asset compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/vss-evidence
+          repo=https://github.com/COVESA/vehicle_signal_specification
+          api=https://api.github.com/repos/COVESA/vehicle_signal_specification
+          for tag in v4.2 v5.0; do
+            git ls-remote --exit-code "$repo.git" "refs/tags/$tag" > "build/vss-evidence/$tag-ref.txt"
+            test "$(wc -l < "build/vss-evidence/$tag-ref.txt")" -eq 1
+            echo "Fetching official release metadata: $tag"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 --retry 3 --header "Authorization: Bearer $GH_TOKEN" --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2022-11-28" "$api/releases/tags/$tag" -o "build/vss-evidence/$tag-release.json"
+          done
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v4.2/vss_rel_4.2.json" -o build/vss-evidence/v4.2.json
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v5.0/vss.json" -o build/vss-evidence/v5.0.json
+          python3 -m unittest -v tests.simulation.test_vss_release_pair
+          python3 simulation/providers/verify_vss_release_pair.py --previous build/vss-evidence/v4.2.json --candidate build/vss-evidence/v5.0.json --previous-metadata build/vss-evidence/v4.2-release.json --candidate-metadata build/vss-evidence/v5.0-release.json --previous-commit "$(cut -f1 build/vss-evidence/v4.2-ref.txt)" --candidate-commit "$(cut -f1 build/vss-evidence/v5.0-ref.txt)" | tee build/vss-evidence/release-pair-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: vss-mapping-evidence
+          path: build/vss-evidence/

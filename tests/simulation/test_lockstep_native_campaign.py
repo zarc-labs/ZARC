@@ -170,13 +170,16 @@ class LockstepSuiteTests(unittest.TestCase):
     def test_expectations_are_counted_per_retained_line(self):
         body = self.SUITE.read_text(encoding="utf-8")
         lines = [line.strip() for line in body.splitlines()]
-        for line in ("${grant_lines}=    Get File Lines    ${OUT}/grants.txt",
-                     "${uart_lines}=    Get File Lines    ${OUT}/native.uart",
+        for line in ("${grant_text}=    Get File    ${OUT}/grants.txt",
+                     "${uart_text}=    Get File    ${OUT}/native.uart",
+                     "${grant_lines}=    Split To Lines    ${grant_text}",
+                     "${uart_lines}=    Split To Lines    ${uart_text}",
                      "${count}=    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
                      "${count}=    Count Values In List    ${uart_lines}    ${marker}"):
             self.assertIn(line, lines)
-        for library in ("Collections", "OperatingSystem", "Process"):
+        for library in ("Collections", "OperatingSystem", "Process", "String"):
             self.assertIn(f"Library    {library}", body)
+        self.assertNotIn("Get File Lines", body)
         # Any FAIL token contradicts the run, matching the Python capture oracles.
         self.assertIn("(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])", body)
         self.assertIn("Should Not Match Regexp    ${line}    ${FAIL_TOKEN}", body)

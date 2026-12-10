@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+name: Verify native alpha CAN FD binding
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/verify-dependency-source.sh'
+      - '.github/scripts/install-native-host-tools.sh'
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-native-binding.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  binding:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify native binding evidence parser
+        run: python3 -m unittest discover -s src/runtime/core/bindings/canfd -p test_verify_metrics.py -v
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: |
+          bash .github/scripts/install-native-host-tools.sh
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          pip install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+      - name: Build exact candidate client and receiver
+        run: |
+          set -euxo pipefail
+          mkdir -p build/binding-evidence build/binding-results
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/binding-evidence"
+          for role in client receiver; do
+            n=0; if [[ "$role" == receiver ]]; then n=1; fi
+            west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/bindings/canfd" -d "$GITHUB_WORKSPACE/build/core-binding/$role" -- -DZARC_ROLE="$n"
+            "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A "$GITHUB_WORKSPACE/build/core-binding/$role/zephyr/zephyr.elf" > "$GITHUB_WORKSPACE/build/binding-evidence/$role.sections.txt"
+          done
+          cd "$GITHUB_WORKSPACE"
+          sha256sum build/core-binding/*/zephyr/zephyr.elf > build/binding-evidence/elf.sha256
+          renode-test --results-dir build/binding-results src/runtime/core/bindings/canfd/binding.robot | tee build/binding-evidence/console.log
+          python src/runtime/core/bindings/canfd/verify_metrics.py build/binding-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-binding-evidence
+          path: |
+            build/binding-evidence/
+            build/binding-results/
+            robot_output.xml
+            build/core-binding/*/zephyr/zephyr.elf
+            build/core-binding/*/zephyr/zephyr.map

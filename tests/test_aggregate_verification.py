@@ -16,29 +16,16 @@ from engineering.tooling.verification.aggregate_verification import (
 # Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
 # deliberate act: remove it from this tuple in the same change that adds the file back.
 #
-# What still keeps a gate here, after the 2026-12 restoration:
-#   Check repository terminology                        enforcement still reports unresolved findings
-#   Verify 5.0.0 requirements                           the withdrawn workflow drove tools/* scripts
-#   Verify requirement semantic review                  no successor to tools/verify_requirement_review.py
-#   Verify native alpha CAN FD binding                  needs a Renode build of the binding
-#   Verify candidate native core                        needs the Zephyr toolchain and Renode
-#   Verify portable simulator checks                    needs provisioned QEMU/VSS artifacts
-#   Verify isolated Renode SIL Kit clock bridge         needs the runtime-lockstep provider
-#   Verify integrated virtual vehicle demonstrator      needs the Renode vehicle demonstrator
-#   Verify isolated native FlexRay SIL Kit event path    needs a SIL Kit runtime
-#   Verify isolated native TAPRIO                       needs a TAPRIO-capable host interface
-DEFERRED_GATES = (
-    "Check repository terminology",
-    "Verify 5.0.0 requirements",
-    "Verify requirement semantic review",
-    "Verify native alpha CAN FD binding",
-    "Verify candidate native core",
-    "Verify portable simulator checks",
-    "Verify isolated Renode SIL Kit clock bridge",
-    "Verify integrated virtual vehicle demonstrator",
-    "Verify isolated native FlexRay SIL Kit event path",
-    "Verify isolated native TAPRIO",
-)
+# Empty since the 2026-12 restoration: all 27 gates have a workflow file that triggers
+# on a main push. Two of them needed reconciliation rather than a verbatim re-add.
+#   Verify 5.0.0 requirements       restored as a focused gate (register, rendered
+#                                   publications, rebuilt portal); the umbrella
+#                                   workflow's portable-host matrix and source-quality
+#                                   jobs already live in native-review.yml.
+#   Verify requirement semantic      the retired tools/verify_requirement_review.py was
+#   review                          ported to engineering.tooling.verification so the
+#                                   bounded candidate review records stay checked.
+DEFERRED_GATES = ()
 
 
 class AggregateVerificationTests(unittest.TestCase):

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+name: Verify 5.0.0 requirements
+on:
+  pull_request:
+    paths:
+      - 'docs/requirements/**'
+      - 'docs/verify_requirements_5.py'
+      - 'src/engineering/tooling/publication/**'
+      - '.github/workflows/verify.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  requirements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # The requirements verifier compares the registers against the published
+          # baseline tags, so the full history has to be present.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision the pinned document extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          pdftotext -v
+      - name: Verify the exact 5.0.0 register and its rendered publications
+        run: |
+          python3 -m engineering requirements verify
+          python3 -m engineering publication verify-publications
+      - name: Rebuild and verify the requirements portal
+        run: |
+          python3 -m engineering publication build-requirements-site --output build/requirements-site
+          python3 -m engineering publication verify-site build/requirements-site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: requirements-portal
+          path: build/requirements-site/
+          if-no-files-found: warn

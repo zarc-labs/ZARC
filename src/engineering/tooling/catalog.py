@@ -38,6 +38,7 @@ TOOLS = {
     "ai_assessment_review": Tool("verification", "engineering.tooling.verification.ai_assessment_review", False),
     "branch_coverage_gate": Tool("verification", "engineering.tooling.verification.branch_coverage_gate", False),
     "structural_coverage_gate": Tool("verification", "engineering.tooling.verification.structural_coverage_gate", False),
+    "verify_requirement_review": Tool("verification", "engineering.tooling.verification.verify_requirement_review", True),
     "check_python_advisories": Tool("dependencies", "engineering.tooling.dependencies.check_python_advisories", True),
     "dependency_review": Tool("dependencies", "engineering.tooling.dependencies.dependency_review", True),
     "export_native_workspace_sbom": Tool("dependencies", "engineering.tooling.dependencies.export_native_workspace_sbom", True),

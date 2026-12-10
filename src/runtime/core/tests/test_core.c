@@ -2,6 +2,12 @@
 #include "zarc/core.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef __ZEPHYR__
+#include <zephyr/sys/printk.h>
+#define CORE_PROGRESS(name) printk("ZARC-CORE CHECK %s\n", #name)
+#else
+#define CORE_PROGRESS(name) ((void)0)
+#endif
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
 #include "test_periodic_supervision.h"
 #include "test_event_count.h"
@@ -224,6 +230,7 @@ static int invocation_copy_test(void)
 }
 int zarc_core_test(void)
 {
+    CORE_PROGRESS(codec_and_runtime);
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
     uint8_t b[ZARC_WIRE_SIZE]={0};
     const uint8_t golden[]={1,1,50,0,7,0,0,0,1,0,0,0,200,0,0,0,11,0,0,0};
@@ -309,25 +316,44 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,10,20,10)==ZARC_OK && zarc_measure(&t,20,31,10)==ZARC_OK);
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
+    CORE_PROGRESS(event_count_test);
     CHECK(event_count_test()==0);
+    CORE_PROGRESS(diagnostic_event_test);
     CHECK(diagnostic_event_test()==0);
+    CORE_PROGRESS(power_loss_response_test);
     CHECK(power_loss_response_test()==0);
+    CORE_PROGRESS(diagnostic_history_test);
     CHECK(diagnostic_history_test()==0);
+    CORE_PROGRESS(diagnostic_history_codec_test);
     CHECK(diagnostic_history_codec_test()==0);
+    CORE_PROGRESS(diagnostic_transition_matrix_test);
     CHECK(diagnostic_transition_matrix_test()==0);
+    CORE_PROGRESS(periodic_supervision_test);
     CHECK(periodic_supervision_test()==0);
+    CORE_PROGRESS(independent_supervision_test);
     CHECK(independent_supervision_test()==0);
+    CORE_PROGRESS(invoke_test);
     CHECK(invoke_test()==0);
+    CORE_PROGRESS(grouped_signals_test);
     CHECK(grouped_signals_test()==0);
+    CORE_PROGRESS(invocation_copy_test);
     CHECK(invocation_copy_test()==0);
+    CORE_PROGRESS(numeric_test);
     CHECK(numeric_test()==0);
+    CORE_PROGRESS(work_buffer_test);
     CHECK(work_buffer_test()==0);
+    CORE_PROGRESS(trigger_observation_test);
     CHECK(trigger_observation_test()==0);
+    CORE_PROGRESS(dma_ownership_test);
     CHECK(dma_ownership_test()==0);
+    CORE_PROGRESS(verified_feedback_test);
     CHECK(verified_feedback_test()==0);
+    CORE_PROGRESS(verified_initial_state_test);
     CHECK(verified_initial_state_test()==0);
 #ifndef __ZEPHYR__
+    CORE_PROGRESS(portfolio_outcomes_test);
     CHECK(portfolio_outcomes_test()==0);
+    CORE_PROGRESS(rt_native_gaps_test);
     CHECK(rt_native_gaps_test()==0);
 #endif
     printf("ZARC-CORE PASS\n");return 0;

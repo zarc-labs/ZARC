@@ -3,6 +3,7 @@
 Library    Collections
 Library    Process
 Library    OperatingSystem
+Library    String
 
 *** Variables ***
 ${ROOT}    ${CURDIR}/../../..
@@ -20,8 +21,10 @@ SIL Kit Grants Advance Exact Native Renode Clock
     ${result}=    Run Process    ${ROOT}/build/lockstep/zarc-lockstep    timeout=90s    on_timeout=kill    stdout=${OUT}/grants.txt    stderr=${OUT}/bridge-errors.txt
     Should Be Equal As Integers    ${result.rc}    0
     Execute Command    sysbus.usart3 CloseFileBackend @${OUT}/native.uart
-    ${grant_lines}=    Get File Lines    ${OUT}/grants.txt
-    ${uart_lines}=    Get File Lines    ${OUT}/native.uart
+    ${grant_text}=    Get File    ${OUT}/grants.txt
+    ${uart_text}=    Get File    ${OUT}/native.uart
+    ${grant_lines}=    Split To Lines    ${grant_text}
+    ${uart_lines}=    Split To Lines    ${uart_text}
     # Each marker is one complete line of its own in simulation/renode/firmware/src/main.c
     # and simulation/providers/lockstep/main.cpp, so it is counted as a whole line
     # exactly once. A marker quoted inside another message cannot satisfy the run.

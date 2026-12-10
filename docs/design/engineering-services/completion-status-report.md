@@ -4,7 +4,7 @@
 during PR #693 and describe that tree only. They are *not* current: the
 candidate-link register now covers all 426 obligations instead of the 347 mapped
 when this snapshot was taken, and the totals move with every register change. For
-figures computed from the register as it stands, see [REQUIREMENTS_GAP_ANALYSIS.md](../../../REQUIREMENTS_GAP_ANALYSIS.md)
+figures computed from the register as it stands, see [requirements gap analysis](../../verification/requirements-gap-analysis.md)
 (`python -m engineering evidence gap-analysis --check` fails when that file is stale).
 
 Snapshot of main 00476201981d095080c562a1be27e8d463a020fe, reconciled during PR #693 integration.

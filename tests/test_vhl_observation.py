@@ -367,8 +367,12 @@ class EvidenceOracleTests(unittest.TestCase):
     def test_lockstep_robot_asserts_whole_marker_lines(self):
         suite = (ROOT / "simulation" / "providers" / "lockstep" / "lockstep.robot")
         lines = [line.strip() for line in suite.read_text(encoding="utf-8").splitlines()]
-        self.assertIn("${grant_lines}=    Get File Lines    ${OUT}/grants.txt", lines)
-        self.assertIn("${uart_lines}=    Get File Lines    ${OUT}/native.uart", lines)
+        self.assertIn("Library    String", lines)
+        self.assertIn("${grant_text}=    Get File    ${OUT}/grants.txt", lines)
+        self.assertIn("${uart_text}=    Get File    ${OUT}/native.uart", lines)
+        self.assertIn("${grant_lines}=    Split To Lines    ${grant_text}", lines)
+        self.assertIn("${uart_lines}=    Split To Lines    ${uart_text}", lines)
+        self.assertFalse(any("Get File Lines" in line for line in lines))
         self.assertNotIn("${grant_lines}=    Get File    ${OUT}/grants.txt", lines)
         self.assertNotIn("${uart_lines}=    Get File    ${OUT}/native.uart", lines)
         # A marker must be counted as a whole line exactly once. List membership
