@@ -25,16 +25,18 @@ enum zarc_result zarc_safety_init(struct zarc_safety *safety,
     masks = config->silicon_allocated | config->monitors_allocated | config->axes_allocated;
     if (!named(config->approval_ref) || config->reaction_budget_us == 0u || masks == 0u)
         return ZARC_INVALID;
-    memset(safety, 0, sizeof(*safety));
-    safety->config = *config;
-    for (int i = 0; i < ZARC_SILICON_COUNT; i++)
-        safety->silicon[i] = ZARC_MECHANISM_UNALLOCATED;
     if ((config->silicon_allocated & ~((1u << ZARC_SILICON_COUNT) - 1u)) != 0u ||
         (config->monitors_allocated & ~((1u << ZARC_MONITOR_COUNT) - 1u)) != 0u ||
         (config->axes_allocated & ~((1u << ZARC_AXIS_COUNT) - 1u)) != 0u)
         return ZARC_INVALID;
+    /* Validate first, and retain a copy even if config aliases safety->config. */
+    const struct zarc_safety_config admitted = *config;
+    memset(safety, 0, sizeof(*safety));
+    safety->config = admitted;
     for (int i = 0; i < ZARC_SILICON_COUNT; i++)
-        if ((config->silicon_allocated & (1u << i)) != 0u)
+        safety->silicon[i] = ZARC_MECHANISM_UNALLOCATED;
+    for (int i = 0; i < ZARC_SILICON_COUNT; i++)
+        if ((admitted.silicon_allocated & (1u << i)) != 0u)
             safety->silicon[i] = ZARC_MECHANISM_INIT_PENDING;
     safety->configured = true;
     return ZARC_OK;
@@ -155,6 +157,7 @@ enum zarc_result zarc_safety_comm_model(struct zarc_safety *safety,
     if (fault_model_mask == 0u || !named(assumption_ref))
         { safety->refusals++; return ZARC_INVALID; }
     copy_name(safety->comm_assumption, ZARC_SAFETY_ASSUMPTION_MAX, assumption_ref);
+    safety->comm_fault_model_mask = fault_model_mask;
     safety->comm_residual_ppm = residual_error_ppm;
     safety->comm_model_recorded = true;
     return ZARC_OK;
@@ -171,8 +174,9 @@ enum zarc_result zarc_fault_reaction(struct zarc_safety *safety,
     elapsed = (uint64_t)detection_us + (uint64_t)response_us;
     budget = (uint64_t)safety->config.reaction_budget_us;
     if (mode == ZARC_FAULT_RESET) budget += (uint64_t)safety->config.reset_allowance_us;
-    if (elapsed > 0xFFFFFFFFu) elapsed = 0xFFFFFFFFu;
-    if (elapsed_us != NULL) *elapsed_us = (uint32_t)elapsed;
+    /* Saturate only the public report, never the budget comparison. */
+    if (elapsed_us != NULL)
+        *elapsed_us = elapsed > UINT32_MAX ? UINT32_MAX : (uint32_t)elapsed;
     if (within_budget != NULL) *within_budget = elapsed <= budget;
     if (elapsed > budget) { safety->budget_misses++; return ZARC_EXPIRED; }
     return ZARC_OK;
