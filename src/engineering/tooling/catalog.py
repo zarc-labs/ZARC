@@ -62,6 +62,7 @@ TOOLS = {
     "baseline_approval": Tool("governance", "engineering.tooling.governance.baseline_approval", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),
     "project_work_plan": Tool("governance", "engineering.tooling.governance.project_work_plan", True),
+    "wp_closure": Tool("governance", "engineering.tooling.governance.wp_closure", True),
     "change_history_migration": Tool("governance", "engineering.tooling.governance.change_history_migration", False),
     "committee_ballot": Tool("governance", "engineering.tooling.governance.committee_ballot", False),
     "public_comment_review": Tool("governance", "engineering.tooling.governance.public_comment_review", False),
