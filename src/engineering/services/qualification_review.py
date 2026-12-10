@@ -11,6 +11,8 @@ SCOPES = {"H0", "H1", "D", "LAB", "P", "PORT", "R", "H1 scope review"}
 ENVIRONMENTS = {"SYNTHETIC_HOST", "SIL", "HIL", "PHYSICAL", "ENGINEERING_REVIEW", "INDEPENDENT_WORKFLOW"}
 VERDICTS = {"PASS", "FAIL", "INCONCLUSIVE", "UNAVAILABLE", "NOT RUN"}
 DECISIONS = {"CONCUR", "REJECT", "HOLD"}
+RECORDED_BASIS = "RECORDED_REQUIREMENT"
+INHERITED_BASIS = "INHERITED_PARENT_CONTEXT; INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED"
 
 
 def require(condition, reason):
@@ -35,6 +37,11 @@ def validate_worklist(rows):
     by_id = {}
     fields = ("id", "parent_id", "scope", "gate", "profile", "component", "interfaces",
               "method", "acceptance_criterion", "execution", "approval")
+    # Previously pinned worklists have no planning_basis field. Keep their
+    # serialized values intact and accept one consistent shape per worklist.
+    explicit_basis = isinstance(rows[0], dict) and "planning_basis" in rows[0]
+    if explicit_basis:
+        fields += ("planning_basis",)
     for row in rows:
         exact(row, fields, "invalid qualification worklist row")
         require(all(isinstance(value, str) for value in row.values())
@@ -48,6 +55,17 @@ def validate_worklist(rows):
     require(len(parents) == 380 and len(clauses) == 46
             and all(by_id[key]["parent_id"] in parents for key in clauses),
             "requirement and clause inventory mismatch")
+    if explicit_basis:
+        for key in parents:
+            row = by_id[key]
+            require(row["gate"].strip() and row["planning_basis"] == RECORDED_BASIS,
+                    "invalid requirement planning basis")
+        for key in clauses:
+            row = by_id[key]
+            parent = by_id[row["parent_id"]]
+            require(row["planning_basis"] == INHERITED_BASIS
+                    and row["gate"] == parent["gate"] and row["profile"] == parent["profile"],
+                    "invalid inherited clause planning context")
     return by_id
 
 

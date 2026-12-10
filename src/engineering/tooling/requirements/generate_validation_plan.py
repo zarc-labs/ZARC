@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from engineering.services.qualification_review import INHERITED_BASIS, RECORDED_BASIS
+
 ROOT = Path(__file__).resolve().parents[4]
 REQ = Path("docs/requirements/5.0.0")
 TRACE = Path("docs/architecture/5.0.0/traceability")
@@ -55,6 +57,7 @@ def build(root):
             raise ValueError(f"{rid}: inconsistent scope")
         verification.append({"id": rid, "parent_id": "", "scope": row["Scope"],
                              "gate": row["Gate"], "profile": row["Profile"],
+                             "planning_basis": RECORDED_BASIS,
                              "component": alloc["Component_ID"], "interfaces": alloc["Interface_IDs"],
                              "method": row["Verification_method"], "acceptance_criterion": row["Acceptance"],
                              "execution": "NOT RUN", "approval": "NOT RECORDED"})
@@ -64,7 +67,8 @@ def build(root):
         if parent not in requirements or alloc["Scope"] != row["Scope"] or alloc["Parent_ID"] != parent:
             raise ValueError(f"{cid}: invalid clause allocation")
         verification.append({"id": cid, "parent_id": parent, "scope": row["Scope"],
-                             "gate": "", "profile": requirements[parent]["Profile"],
+                             "gate": requirements[parent]["Gate"], "profile": requirements[parent]["Profile"],
+                             "planning_basis": INHERITED_BASIS,
                              "component": alloc["Component_ID"], "interfaces": alloc["Interface_IDs"],
                              "method": alloc["Verification_Strategy"], "acceptance_criterion": row["Acceptance"],
                              "execution": "NOT RUN", "approval": "NOT RECORDED"})
@@ -108,7 +112,9 @@ def main():
     write_csv(args.out / "qualification-plan.csv", verification)
     summary = {"commit": commit,
                "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
-               "qualification_records": len(verification), "independently_accepted": 0,
+               "qualification_records": len(verification),
+               "inherited_clause_records": sum(bool(r["parent_id"]) for r in verification),
+               "independently_accepted": 0,
                "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}
     (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, sort_keys=True))

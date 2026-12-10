@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
-from engineering.services.qualification_review import review_inputs
+from engineering.services.qualification_review import RECORDED_BASIS, review_inputs, validate_worklist
 from engineering.services.trust import openssl, sign_development
 from engineering.tooling.requirements.generate_validation_plan import ROOT, build
 
@@ -88,6 +88,30 @@ class QualificationReviewTests(unittest.TestCase):
         self.artifacts[self.observed] = b"altered"
         with self.assertRaisesRegex(ValueError, "fingerprint"):
             self.review([self.signed()])
+
+    def test_inherited_context_must_match_parent(self):
+        for update in ({"planning_basis": RECORDED_BASIS}, {"gate": ""}, {"profile": "other"}):
+            with self.subTest(update=update):
+                worklist = deepcopy(self.worklist)
+                next(row for row in worklist if row["id"] == self.clause["id"]).update(update)
+                with self.assertRaisesRegex(ValueError, "inherited clause planning context"):
+                    validate_worklist(worklist)
+
+    def test_legacy_signed_campaign_keeps_original_row_identity(self):
+        self.worklist = deepcopy(self.worklist)
+        for row in self.worklist:
+            del row["planning_basis"]
+            if row["parent_id"]:
+                row["gate"] = ""
+            if row["id"] in self.campaign["cases"]:
+                self.campaign["cases"][row["id"]]["criterion_sha256"] = sha256_object(row)
+        self.campaign["worklist_sha256"] = sha256_object(self.worklist)
+        report = self.review([self.signed()])
+        self.assertEqual(report["counts"]["REVIEW_INPUT_CONSISTENT"], 1)
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.worklist[0]["planning_basis"] = RECORDED_BASIS
+        with self.assertRaisesRegex(ValueError, "invalid qualification worklist row"):
+            validate_worklist(self.worklist)
 
     def test_missing_and_conflicting_review_authority(self):
         self.artifacts = {}

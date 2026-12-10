@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
+from engineering.services.qualification_review import INHERITED_BASIS, RECORDED_BASIS
 from engineering.tooling.requirements.generate_validation_plan import REQ, ROOT, TRACE, build, clean_checkout_commit, read
 
 
@@ -17,7 +18,13 @@ class ValidationPlanTests(unittest.TestCase):
         self.assertTrue(all(r["execution"] == "NOT RUN" for r in verification))
         self.assertTrue(all(r["semantic_coverage"] == "NOT ASSESSED" for r in validation))
         self.assertEqual(sum(bool(r["parent_id"]) for r in verification), 46)
-        self.assertTrue(all(not r["gate"] for r in verification if r["parent_id"]))
+        parents = {row["id"]: row for row in verification if not row["parent_id"]}
+        self.assertTrue(all(row["planning_basis"] == RECORDED_BASIS for row in parents.values()))
+        for row in verification:
+            if row["parent_id"]:
+                parent = parents[row["parent_id"]]
+                self.assertEqual(row["planning_basis"], INHERITED_BASIS)
+                self.assertEqual((row["gate"], row["profile"]), (parent["gate"], parent["profile"]))
 
 
 class ValidationInputTests(unittest.TestCase):
@@ -61,7 +68,8 @@ class ValidationInputTests(unittest.TestCase):
             self.assertEqual(len(validation), 2)
             self.assertEqual(len(verification), 2)
             self.assertTrue(all(row["validation"] == "NOT RUN" for row in validation))
-            self.assertEqual(verification[1]["gate"], "")
+            self.assertEqual(verification[1]["gate"], "H0")
+            self.assertEqual(verification[1]["planning_basis"], INHERITED_BASIS)
 
 
     def test_revision_requires_clean_tracked_inputs(self):
