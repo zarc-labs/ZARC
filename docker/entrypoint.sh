@@ -39,8 +39,8 @@ OBSERVATIONS=(completion)
 
 QUICK_STEPS=(doctor p01-host vhl-host trace smoke target-boot session
              vehicle-campaign studio completion portal report)
-COMPLETE_STEPS=(doctor p01-host vhl-host trace smoke matrix vehicle target-boot
-                session vehicle-campaign studio completion portal report)
+COMPLETE_STEPS=(doctor p01-host vhl-host trace smoke matrix vehicle p01-network
+                target-boot session vehicle-campaign studio completion portal report)
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'lab: %s\n' "$*" >&2; exit 2; }
@@ -275,6 +275,58 @@ step_vehicle() {
         --output "$RUN/renode-vehicle"
 }
 
+# The connected native campaign of verify-renode.yml: the four ZARC runtime
+# applications (front, rear, body, power) are built once, executed together on
+# two CAN FD segments plus the Ethernet switch, closed through the ADC/PWM
+# thermal plane, then repeated from a fresh simulator so the logical replay can
+# be compared. Only the repository's own scripts and suites run here.
+# The five-node variant additionally needs a Buildroot ARM64 guest and a TAP
+# bridge; it stays in verify-renode.yml and is named as not run, never skipped
+# silently.
+step_p01_network() {
+    local out=${RUN}/p01-network
+    reset_dir "$out"
+    # reset_dir leaves the leaf absent so tools can create their own tree; this
+    # step tees its console into it, so the directory is made here.
+    mkdir -p -- "$out"
+    # build-p01-network.sh writes into the repository's build/ tree, which is
+    # excluded from the image, so a stale tree can only come from an earlier
+    # step of this run.
+    rm -rf -- "$REPO/build/p01-network" "$REPO/build/p01-network-evidence" \
+              "$REPO/build/p01-plant-evidence" "$REPO/build/p01-replay-plant" \
+              "$REPO/build/p01-network-results" "$REPO/build/p01-replay-results" \
+              "$REPO/robot_output.xml"
+    (
+        cd "$WS" && bash "$REPO/simulation/renode/build-p01-network.sh"
+    ) &&
+    cd "$REPO" &&
+    sha256sum -c build/p01-network-evidence/images.sha256 &&
+    mkdir -p -- build/p01-network-results build/p01-replay-results &&
+    renode-test --results-dir build/p01-network-results --include embedded \
+        simulation/renode/p01-network.robot 2>&1 | tee "$out/console.log" &&
+    test -s robot_output.xml &&
+    mv robot_output.xml build/p01-network-results/robot_output.xml &&
+    sha256sum -c build/p01-network-evidence/images.sha256 &&
+    rm -f robot_output.xml &&
+    renode-test --results-dir build/p01-replay-results --include plant-replay \
+        --variable "PLANT_OUT:$REPO/build/p01-replay-plant" \
+        simulation/renode/p01-network.robot 2>&1 | tee "$out/replay-console.log" &&
+    test -s robot_output.xml &&
+    mv robot_output.xml build/p01-replay-results/robot_output.xml &&
+    python3 simulation/virtual-lab/verification/p01_replay.py \
+        build/p01-plant-evidence/embedded/grants.jsonl \
+        build/p01-replay-plant/embedded/grants.jsonl | tee "$out/replay.json" &&
+    sha256sum -c build/p01-network-evidence/images.sha256 &&
+    cp build/p01-network-results/robot_output.xml "$out/robot_output.xml" &&
+    cp build/p01-replay-results/robot_output.xml "$out/replay-robot_output.xml" &&
+    mkdir -p -- "$out/plant" &&
+    cp build/p01-plant-evidence/embedded/grants.jsonl "$out/plant/embedded-grants.jsonl" &&
+    cp build/p01-replay-plant/embedded/grants.jsonl "$out/plant/replay-grants.jsonl" &&
+    cp build/p01-plant-evidence/embedded/*.uart "$out/plant/" &&
+    cp build/p01-network-evidence/images.sha256 \
+       build/p01-network-evidence/source-commit.txt "$out/"
+}
+
 step_target_boot() {
     reset_dir "$RUN/target-boot"
     python3 simulation/virtual-lab/target-boot/run.py \
@@ -409,6 +461,7 @@ ZARC virtual hardware lab.
   lab smoke          one Renode smoke case (nucleo_h743zi)
   lab matrix         all fifteen Renode peripheral cases
   lab vehicle        both Renode vehicle variants + exchange
+  lab p01-network    four connected native ECUs + closed-loop thermal replay
   lab target-boot    three native ECU boot probes (QEMU)
   lab session        concurrent native role sessions
   lab vehicle-campaign  native roles coupled to the vehicle model
@@ -441,8 +494,8 @@ main() {
     mkdir -p -- "$LOGS"
     cd "$REPO" || die "cannot enter ${REPO}"
     case "$mode" in
-        doctor|p01-host|vhl-host|trace|smoke|matrix|vehicle|target-boot|session|\
-vehicle-campaign|studio|completion|portal|report)
+        doctor|p01-host|vhl-host|trace|smoke|matrix|vehicle|p01-network|target-boot|\
+session|vehicle-campaign|studio|completion|portal|report)
             campaign "$mode"
             ;;
         quick)

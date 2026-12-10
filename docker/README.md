@@ -6,7 +6,9 @@ built revision, and one driver that executes every lab campaign with a
 retained log per step.
 
 Nothing here re-implements a check. `docker/entrypoint.sh` only invokes
-`simulation/renode/lab.py`, `simulation/virtual-lab/target-boot/**`,
+`simulation/renode/lab.py`, `simulation/renode/build-p01-network.sh` with
+`simulation/renode/p01-network.robot`, `simulation/virtual-lab/target-boot/**`,
+`simulation/virtual-lab/verification/p01_replay.py`,
 `simulation/virtual-lab/visualization/**` and `python -m engineering ...` —
 the same entry points the repository's gates use — then renders what those
 tools wrote.
@@ -17,7 +19,7 @@ tools wrote.
 docker build -f docker/dockerfile -t zarc-lab:local .
 docker run --rm zarc-lab:local doctor        # toolchain identity first
 docker run --rm zarc-lab:local quick         # fast campaign, ~10 min
-docker run --rm zarc-lab:local all           # complete campaign, ~40 min
+docker run --rm zarc-lab:local all           # complete campaign, about an hour
 ```
 
 Or with Compose:
@@ -56,6 +58,7 @@ working directory.
 | `smoke` | one Renode case (`nucleo_h743zi`) |
 | `matrix` | all fifteen Renode peripheral cases |
 | `vehicle` | both Renode vehicle variants plus the variant exchange |
+| `p01-network` | four connected native ECUs: CAN FD segments, Ethernet peer signals, ADC/PWM thermal loop, logical replay |
 | `target-boot` | three native ECU boot probes (Cortex-M3, M4, R5) in QEMU |
 | `session` | three concurrent native role sessions over logical grants |
 | `vehicle-campaign` | native role observations coupled to the vehicle model |
@@ -78,6 +81,7 @@ working directory.
   renode-smoke/                summary.json + per-case console.log, result.json
   renode-matrix/               fifteen cases
   renode-vehicle/              both variants + exchange
+  p01-network/                 Robot reports, plant traces, replay compare
   target-boot/                 per-role result.json, uart.log, build.log, ELF
   session/                     session.json + per-role UART captures
   vehicle-campaign/            summary.json + vehicle.jsonl trace
@@ -92,6 +96,32 @@ working directory.
 the host keeps the report, logs and summaries after the container is removed.
 Source worktrees and ELF output stay in the named volume because they are
 large and reproducible.
+
+## The connected vehicle inside the lab
+
+`lab p01-network` (part of `lab all`) is the repository's own connected
+campaign, not a second implementation:
+
+1. `simulation/renode/build-p01-network.sh` builds the four ZARC runtime
+   applications from `src/runtime/core/applications/p01-network` once, plus
+   the configuration and feedback variants, and records
+   `build/p01-network-evidence/images.sha256`.
+2. `renode-test --include embedded simulation/renode/p01-network.robot` runs
+   the eight retained embedded scenarios with `front`+`body` on `frontbus`,
+   `rear`+`power` on `rearbus`, and both segments bridged by the emulated
+   Ethernet switch, so a demand on one segment is observable as a peer signal
+   on the other.
+3. The thermal scenario holds demand asserted while the plant moves the ADC
+   voltage; the firmware produces inhibit/recover itself and the retained
+   grant trace records every native ADC sample.
+4. The thermal scenario is repeated in a fresh simulator and
+   `p01_replay.py` requires the two logical traces to match. The image hashes
+   are verified before and after every suite.
+
+The report renders the per-case results, the seven-step thermal trace and the
+replay verdict from the retained files. The five-node variant that adds the
+ARM64 Linux HPC guest needs a Buildroot image and a TAP bridge; it runs only in
+`verify-renode.yml` and is named as not run in the report.
 
 ## Reading the result
 
@@ -138,32 +168,21 @@ docker build -f docker/dockerfile -t zarc-lab:local .
 The image records its revision in `/opt/image-version` and the report shows
 `source_commit` from `git rev-parse HEAD` inside the image.
 
-## Known failures this image exposes
+## What the local campaign does not run
 
-Two steps are red for reasons that sit in the checked logic, not in the
-container. They are left red on purpose; changing the check to make the image
-look green would defeat the point.
+These are boundaries of the local image, recorded rather than hidden:
 
-1. `session` and `vehicle-campaign` stop with
-   `invalid native status record`. The UART capture shows why: the `safety`
-   role (`qemu_cortex_r5`) reports `uptime_ms=60` at grant 1 and
-   `uptime_ms=21700` at grant 2, while the host needs well under a second
-   between grants. Its guest clock therefore outruns wall time by roughly
-   forty times, and the firmware's own five-second session deadline
-   (`VHL_SESSION_TIMEOUT_MS` in
-   `simulation/virtual-lab/target-boot/firmware/src/session_uart.c`) expires
-   between samples, so the target emits `ZARC-VHL TIMEOUT role=safety seq=n`
-   where the campaign expects a status record. The `body` and `power` roles
-   behave correctly over the same grants.
-2. The upstream gate `verify-vhl-target-boot.yml` never reaches these steps:
-   its native job stops at `west manifest --freeze` with
-   `cannot freeze; project canopennode is uncloned`, because Zephyr's own
-   manifest disables its `optional` and `babblesim` groups. This image clones
-   both groups (layer 5b of the Dockerfile) so the probe can run at all; the
-   workflow still needs the same change.
-
-Both are recorded from real runs of this image, with the UART captures under
-`/lab/out/run/session/` and `/lab/out/run/vehicle-campaign/`.
+1. **Five-node HPC variant.** `p01-network.robot` also defines a scenario in
+   which the four native ECUs exchange Ethernet telemetry with an ARM64 Linux
+   HPC guest. It needs a Buildroot image and a TAP bridge, so it runs in
+   `verify-renode.yml`; the local report names it as not run. The three
+   additional CPU-profile boots (Cortex-M3, M4, R5) still run here as isolated
+   `target-boot` probes and sessions.
+2. **Physical device testing.** No board, HIL rig or bus hardware is touched;
+   every verdict above is SIL development evidence.
+3. **Full acceptance.** `completion` stays at 0 of 12 criteria and exits 1 by
+   design: independently admitted evidence has not been supplied. The step is
+   reported as `OBSERVED`, with its code retained in `steps.tsv`.
 
 ## Troubleshooting
 
@@ -173,6 +192,9 @@ Both are recorded from real runs of this image, with the UART captures under
   `console.log`; the report links both.
 - `target-boot` reports `exactly one SDK-provided <qemu> required`: the SDK
   host tools did not unpack; rebuild the SDK layer.
+- `p01-network` reports a Robot failure: read
+  `/lab/out/run/logs/p01-network.log` for the full console, then
+  `/lab/out/run/p01-network/console.log` for the retained Robot run.
 - `serve` shows an empty studio: the studio needs a retained
   `vehicle-campaign/vehicle.jsonl`. Run `lab vehicle-campaign` first, or start
   `serve` after `lab quick` / `lab all`.

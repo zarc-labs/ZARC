@@ -11,6 +11,7 @@ Development changes and requirements baselines are tracked separately. The autho
 - Moved the website generator to `src/website/` and the verification pipeline to `src/engineering/pipeline/`, retaining compatibility entry points.
 - Retained the independently testable architecture relationship checker and added regression coverage.
 - Added external-facing documentation and repository guidance.
+- Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.
 
 These development merges are not a software release or acceptance record. Complete CI, independent review and formal quality assessment remain outstanding.
 

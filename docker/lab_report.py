@@ -10,8 +10,10 @@ scoped verdict, and every number links to the record it came from.
 import argparse
 import html
 import json
+from datetime import datetime
 from pathlib import Path
 import time
+import xml.etree.ElementTree as ET
 
 CSS = """
 :root {
@@ -64,6 +66,62 @@ a { color: var(--accent); }
 # Steps whose non-zero exit records a verdict instead of a failure; keep in
 # step with OBSERVATIONS in docker/entrypoint.sh.
 OBSERVATIONS = {"completion"}
+
+# The wiring of simulation/renode/p01-network.robot: two native ECUs per CAN FD
+# segment, both segments bridged by the emulated Ethernet switch so a demand on
+# one segment is observed as a peer signal on the other.
+CONNECTED_ECUS = (
+    ("front", "Front zone", "CAN FD frontbus + Ethernet p01switch"),
+    ("rear", "Rear zone", "CAN FD rearbus + Ethernet p01switch"),
+    ("body", "Body edge", "CAN FD frontbus"),
+    ("power", "Power edge", "CAN FD rearbus"),
+)
+
+
+def robot_cases(path):
+    """Return the test cases a retained Robot report records, or [] when absent."""
+    try:
+        document = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return []
+    cases = []
+    for test in document.iter("test"):
+        status = test.find("status")
+        elapsed = status.get("elapsed") if status is not None else None
+        if elapsed is None and status is not None:
+            # Renode 1.17.1 ships a Robot version that records wall-clock
+            # start/end stamps instead of an elapsed attribute.
+            try:
+                start = datetime.strptime(status.get("starttime", ""),
+                                          "%Y%m%d %H:%M:%S.%f")
+                end = datetime.strptime(status.get("endtime", ""),
+                                        "%Y%m%d %H:%M:%S.%f")
+                elapsed = f"{(end - start).total_seconds():.1f}"
+            except (TypeError, ValueError):
+                elapsed = None
+        cases.append({
+            "name": test.get("name"),
+            "status": status.get("status") if status is not None else None,
+            "elapsed": elapsed,
+        })
+    return cases
+
+
+def jsonl(path):
+    """Return the JSON objects of a retained JSONL file, skipping bad lines."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    rows = []
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
 
 
 def load(path):
@@ -132,7 +190,8 @@ def observed(step):
     return step["rc"] == 1 and step["name"] in OBSERVATIONS
 
 
-def section_overview(run, steps, doctor, renode, boot, session, vehicle, completion):
+def section_overview(run, steps, doctor, renode, boot, session, vehicle, completion,
+                    connected):
     cards = []
     passed = sum(1 for step in steps if step["rc"] == 0)
     if steps:
@@ -158,6 +217,10 @@ def section_overview(run, steps, doctor, renode, boot, session, vehicle, complet
     if vehicle:
         cards.append((str(vehicle.get("grants", "?")), "vehicle grants",
                       f"{len(vehicle.get('admitted_grants') or [])} admitted"))
+    if connected:
+        good = sum(1 for row in connected if row.get("status") == "PASS")
+        cards.append((f"{good}/{len(connected)}", "connected ECU cases",
+                      "4 native ECUs, CAN FD + Ethernet"))
     if completion:
         cards.append((str(completion.get("completion", "?")), "VHL criteria accepted",
                       "independently admitted evidence only"))
@@ -251,6 +314,84 @@ def section_renode(renode):
             f'href="{esc(folder)}/summary.json">{esc(folder)}/summary.json</a> · '
             f'acceptance <strong>{esc(summary.get("acceptance"))}</strong> · '
             f'scope <strong>{esc(summary.get("scope"))}</strong></p>')
+    return "".join(parts)
+
+
+def section_connected(run, cases, replay, grants):
+    """Four native ECUs in one simulation: bus traffic, peer signals, thermal loop."""
+    if not cases and not grants:
+        return ("<h2>Connected native ECUs</h2><p class=\"muted\">Not run in this "
+                "campaign; run <code>lab p01-network</code>.</p>")
+    base = run / "p01-network"
+    passed = sum(1 for row in cases if row.get("status") == "PASS")
+    parts = [
+        "<h2>Connected native ECUs over CAN FD and Ethernet</h2>",
+        '<p class="sub">Each image below is built once from '
+        '<code>src/runtime/core/applications/p01-network</code>, then all four are '
+        'executed together in one Renode session. Every value on this page is '
+        'read back from the retained Robot report or the plant grant trace.</p>',
+        table(["role", "function", "networks"],
+              [[f'<span class="mono">{esc(role)}</span>', esc(function), esc(bus)]
+               for role, function, bus in CONNECTED_ECUS]),
+        f"<h3>Retained Robot cases ({passed}/{len(cases)} passed)</h3>"
+        if cases else "",
+    ]
+    if cases:
+        parts.append(table(
+            ["test case", "result", "elapsed"],
+            [[f'<span class="mono">{esc(row.get("name"))}</span>',
+              pill(row.get("status")),
+              f'{esc(row["elapsed"])}s' if row.get("elapsed") else ""]
+             for row in cases]))
+    if grants:
+        rows = []
+        for record in grants:
+            samples = {sample.get("role"): sample
+                       for sample in record.get("samples") or []
+                       if isinstance(sample, dict)}
+            front = samples.get("front") or {}
+            rear = samples.get("rear") or {}
+            following = record.get("next_voltage_uv") or {}
+            voltage = front.get("voltage_uv")
+            upcoming = following.get("front")
+            rows.append([
+                esc(record.get("step")), esc(front.get("adc")), esc(rear.get("adc")),
+                esc(front.get("output")), esc(rear.get("output")),
+                esc(round(voltage / 1000) if isinstance(voltage, int) else ""),
+                esc(round(upcoming / 1000) if isinstance(upcoming, int) else ""),
+            ])
+        parts.append("<h3>Closed thermal loop: ADC in, PWM/LED output out</h3>")
+        parts.append(
+            '<p class="sub">Demand is held asserted while the plant moves the ADC '
+            'voltage; the firmware itself produces the inhibit/recover pattern '
+            '1,1,1,0,0,0,1 and the plant records the next sensor level.</p>')
+        parts.append(table(
+            ["step", "front ADC", "rear ADC", "front output", "rear output",
+             "sensor mV", "next mV"], rows))
+    if replay:
+        parts.append("<h3>Independent logical replay</h3>")
+        parts.append(table(
+            ["field", "value"],
+            [["logical comparisons", esc(replay.get("logical_steps"))],
+             ["replay result", pill(replay.get("result"))],
+             ["physical timing", esc(replay.get("physical_timing"))],
+             ["acceptance", esc(replay.get("acceptance"))]]))
+    links = []
+    for name in ("robot_output.xml", "replay-robot_output.xml", "console.log",
+                 "replay-console.log", "replay.json", "images.sha256",
+                 "source-commit.txt"):
+        if (base / name).is_file():
+            links.append(f'<a class="mono" href="p01-network/{esc(name)}">{esc(name)}</a>')
+    for name in sorted(path.name for path in (base / "plant").glob("*.uart")):
+        links.append(f'<a class="mono" href="p01-network/plant/{esc(name)}">{esc(name)}</a>')
+    if links:
+        parts.append('<p class="sub">' + " · ".join(links) + "</p>")
+    parts.append(
+        '<div class="note"><p><strong>Local campaign scope:</strong> four native '
+        'Zephyr ECUs on two CAN FD segments with the Ethernet switch and the '
+        'ADC/PWM thermal plane. The five-node variant that adds the ARM64 Linux '
+        'HPC guest needs a Buildroot image and a TAP bridge, so it runs only in '
+        '<code>verify-renode.yml</code>. Physical acceptance is NOT RUN.</p></div>')
     return "".join(parts)
 
 
@@ -393,10 +534,10 @@ def section_limits():
         'firmware and models, and every retained log, Robot report and summary '
         'above matches the exit code shown for it.</p>'
         '<p><strong>Not established:</strong> binary-equivalent virtual hardware, '
-        'physical acceptance, HIL validation, network isolation of a recipient, '
-        'or any production safety claim. The complete virtual lab remains '
-        '<code>BLOCKED</code> until independent evidence is admitted; this page '
-        'is SIL development evidence only.</p></div>')
+        'the five-node ARM64 HPC variant, physical acceptance, HIL validation, '
+        'network isolation of a recipient, or any production safety claim. The '
+        'complete virtual lab remains <code>BLOCKED</code> until independent '
+        'evidence is admitted; this page is SIL development evidence only.</p></div>')
 
 
 def main():
@@ -414,6 +555,9 @@ def main():
     studio = load(run / "studio" / "studio.json")
     completion = load(run / "completion" / "vhl-completion.json")
     renode = renode_runs(run)
+    connected = robot_cases(run / "p01-network" / "robot_output.xml")
+    connected_replay = load(run / "p01-network" / "replay.json") or {}
+    connected_grants = jsonl(run / "p01-network" / "plant" / "embedded-grants.jsonl")
 
     failed = [step["name"] for step in steps
               if step["rc"] != 0 and not observed(step)]
@@ -421,10 +565,12 @@ def main():
     overall = "PASS" if steps and not failed else ("FAIL" if steps else "NO STEPS")
     source = (doctor or {}).get("source_commit") or "unknown"
     body = "".join([
-        section_overview(run, steps, doctor, renode, boot, session, vehicle, completion),
+        section_overview(run, steps, doctor, renode, boot, session, vehicle, completion,
+                         connected),
         section_identity(doctor),
         section_steps(run, steps),
         section_renode(renode),
+        section_connected(run, connected, connected_replay, connected_grants),
         section_boot(run, boot),
         section_session(session),
         section_vehicle(run, vehicle, studio),
@@ -469,6 +615,11 @@ NOT RUN.</footer>
                         for row in (boot or {}).get("results") or []},
         "session": (session or {}).get("result"),
         "vehicle_campaign": (vehicle or {}).get("result"),
+        "p01_network": {
+            "cases": {row.get("name"): row.get("status") for row in connected},
+            "replay": connected_replay.get("result"),
+            "thermal_grants": len(connected_grants),
+        },
         "completion": (completion or {}).get("completion"),
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
