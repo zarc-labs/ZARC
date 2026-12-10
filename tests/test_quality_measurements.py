@@ -1,6 +1,10 @@
 import copy
+import hashlib
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
-from engineering.tooling.evidence.quality_measurements import compare, snapshot
+from engineering.tooling.evidence.quality_measurements import compare, controlled_inventory, load, snapshot
 
 
 def inputs(rev="a" * 40):
@@ -22,6 +26,46 @@ class QualityMeasurementTests(unittest.TestCase):
         self.assertEqual([x["fraction"] for x in result["metrics"].values()], [0.5] * 4)
         self.assertEqual(result["acceptance"], "NOT RUN")
         self.assertIn("structural coverage", result["unavailable"])
+
+    def test_controlled_denominators_exclude_unexpected_rows(self):
+        unit, aggregate = inputs()
+        unit["trace"]["rows"][1]["requirement_id"] = "outside"
+        aggregate["workflows"][1].update(name="unexpected", state="PASS")
+        result = snapshot(unit, aggregate, inventory=({"R1", "R2", "R3"}, {"w1", "w2", "w3"}))
+        self.assertEqual(result["metrics"]["linked_unit_pass"]["fraction"], 1/3)
+        self.assertEqual(result["metrics"]["workflow_pass"]["fraction"], 1/3)
+        self.assertEqual(result["workflow_states"], {"PASS": 1, "MISSING": 2})
+        self.assertEqual(result["reconciliation"]["obligations_without_trace"], ["R2", "R3"])
+        self.assertEqual(result["reconciliation"]["workflow_rows_outside_inventory"], ["unexpected"])
+
+    def test_recorded_host_is_checked_for_controlled_trends(self):
+        inventory = ({"R1", "R2"}, {"w1", "w2"})
+        old_unit, old_aggregate = inputs()
+        new_unit, new_aggregate = inputs("c"*40)
+        old_unit["host"] = {"system": "Linux", "machine": "x86_64", "python_version": "3.12.3"}
+        new_unit["host"] = dict(old_unit["host"], machine="arm64")
+        result = compare(snapshot(old_unit, old_aggregate, inventory=inventory),
+                         snapshot(new_unit, new_aggregate, inventory=inventory))
+        self.assertIn("recorded_unit_host", result["reasons"])
+        self.assertFalse(result["comparable"])
+
+    def test_revision_inventory_uses_committed_bytes(self):
+        root = Path(__file__).resolve().parents[1]
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
+        manifest = subprocess.check_output(
+            ["git", "show", revision + ":docs/requirements/5.0.0/manifest.json"], cwd=root)
+        obligations, gates = controlled_inventory(revision, hashlib.sha256(manifest).hexdigest(), root=root)
+        self.assertEqual(len(obligations), 426)
+        self.assertIn("Verify architecture package", gates)
+        with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+            controlled_inventory(revision, "0"*64, root=root)
+
+    def test_duplicate_json_fields_are_refused(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "duplicate.json"
+            path.write_text('{"nested":{"scope":1,"scope":2}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+                load(path)
 
     def test_comparable_trend(self):
         old = snapshot(*inputs())
