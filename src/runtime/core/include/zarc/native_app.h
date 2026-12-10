@@ -41,6 +41,9 @@ struct zarc_native_app {
     void *platform;
     uint32_t (*clock_ms)(void *);
     int (*resource)(void *,uint8_t,uint32_t);
+    /* High-water of checked lifecycle callback clock samples, since init. */
+    uint32_t lifecycle_clock_high_water;
+    bool lifecycle_clock_seen;
 };
 /* Shared lookup of a registered application by identifier: the table index, or
  * -1 when the table is absent or the identifier is unknown. Callers must test
@@ -91,8 +94,9 @@ enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t
  * no default or product timing allocation is implied. Callbacks are synchronous
  * and must return; observed elapsed time is not a preemption guarantee.
  * The caller supplies policy independently for each operation. The report
- * retains the effective allocation and entry epoch; clock continuity is
- * checked within the transaction, not across unrelated owner operations. */
+ * retains the effective allocation and entry epoch. Checked lifecycle callback
+ * samples must remain monotonic across operations, including cleanup and stop.
+ * This does not measure unrelated platform calls or establish physical timing. */
 enum zarc_native_transition_kind { ZARC_NATIVE_START, ZARC_NATIVE_STOP,
     ZARC_NATIVE_PAUSE, ZARC_NATIVE_RESUME };
 enum zarc_native_fault_policy { ZARC_NATIVE_FAIL_STOP, ZARC_NATIVE_CONTAIN_DEPENDENTS };
