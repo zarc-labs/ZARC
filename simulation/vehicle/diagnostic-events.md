@@ -1,8 +1,9 @@
 # VDC diagnostic event and offline console candidate
 
-Status: 11 isolated host tests PASS on the four new source/test files.
-Prior diagnostic-session tests, full integrated regression and native execution
-NOT RUN. Acceptance NOT RUN.
+Historical increment: 11 isolated host tests passed on the then-current four
+source/test files. Fresh regression on the persistence and session changes,
+full integrated regression and native execution remain to be demonstrated.
+Acceptance NOT RUN.
 
 This increment separates synthetic event qualification from recorded ECU
 observations. The synthetic namespace uses FIXTURE_ identifiers; no real
@@ -15,11 +16,18 @@ verdict is asserted.
   functions are unaffected. A stale gap restarts qualification.
 - Snapshot retention has bounded fields, policy identity and a caller-supplied
   expected digest. Restoration requires reset and restores history, not health.
-  No nonvolatile hardware, anti-rollback guarantee or authentication is claimed.
+  Host file saving commits fixture time only after replacement and directory
+  synchronization on POSIX. If synchronization fails after replacement, the
+  file may be visible but its durability is unconfirmed; no digest is returned.
+  The existing v1 history schema and its storage-based occurrence semantics
+  are retained. No nonvolatile hardware, anti-rollback guarantee or authentication
+  is claimed.
 - Local console creates a new offline HTML and JSON report, with separate
   synthetic and digest-pinned recorded modes. No server, live controls,
   or browser scripts. Recorded mode trusts the local caller and externally
-  supplied policy, not production authentication.
+  supplied policy, not production authentication. A session constructs only
+  the requested read payload; export retains the session audit before closure.
+  Closing or expiring a session discards its volatile audit.
 
 Run from repository root:
 
