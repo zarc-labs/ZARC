@@ -13,7 +13,17 @@ add_library(zarc_native STATIC
   src/cyclic_exchange.c src/packed_signals.c src/isotp.c
   src/observation_freshness.c src/vehicle_mode.c
   src/doip.c src/someip_service.c src/power_sequence.c src/broker_lease.c src/sensor_sample.c
-  src/safety_monitor.c)
+  src/safety_monitor.c
+  src/update_admission.c src/update_plan.c
+  src/ai_gate.c
+  src/access_policy.c src/security_lifecycle.c
+  src/host_adapter.c src/host_binding.c src/host_services.c src/relocation.c
+  src/transport_profile.c src/zonal_traffic.c src/routing_map.c src/network_management.c src/lin_schedule.c
+  src/contract_semantics.c src/service_descriptor.c src/lifecycle_ownership.c src/session_reset.c src/placement.c src/actuator_service.c
+  src/lock_policy.c src/power_budget.c src/time_sync.c src/sample_admission.c src/device_binding.c
+  src/diagnostic_catalog.c src/interop_profile.c src/ipc_session.c src/domain_compat.c src/record_identity.c
+  src/guest_lifecycle.c src/broker_quota.c src/hal_mapping.c src/telemetry_export.c
+  src/model_identity.c src/model_budget.c src/advisory_inference.c src/model_deploy.c)
 add_library(Zarc::native ALIAS zarc_native)
 set_target_properties(zarc_native PROPERTIES EXPORT_NAME native
   C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -38,7 +48,17 @@ set(native_headers
   portfolio_evidence.h portfolio_lifecycle.h
   cyclic_exchange.h packed_signals.h isotp.h observation_freshness.h
   vehicle_mode.h doip.h someip_service.h power_sequence.h broker_lease.h sensor_sample.h
-  safety_monitor.h)
+  safety_monitor.h
+  update_admission.h update_plan.h
+  ai_gate.h
+  access_policy.h security_lifecycle.h
+  host_adapter.h host_binding.h host_services.h relocation.h
+  transport_profile.h zonal_traffic.h routing_map.h network_management.h lin_schedule.h
+  contract_semantics.h service_descriptor.h lifecycle_ownership.h session_reset.h placement.h actuator_service.h
+  lock_policy.h power_budget.h time_sync.h sample_admission.h device_binding.h
+  diagnostic_catalog.h interop_profile.h ipc_session.h domain_compat.h record_identity.h
+  guest_lifecycle.h broker_quota.h hal_mapping.h telemetry_export.h
+  model_identity.h model_budget.h advisory_inference.h model_deploy.h)
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
