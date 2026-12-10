@@ -4,6 +4,7 @@
 Candidate evidence only: neither production board equivalence nor full ECU software.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -151,12 +152,24 @@ def run_role(root, workspace, sdk, destination, role, commit):
     return result
 
 
+def run_roles(root, workspace, sdk, destination, roles, commit, jobs):
+    """Use isolated role directories; preserve deterministic evidence ordering."""
+    if not 1 <= jobs <= len(PROFILES):
+        raise ValueError("invalid parallel job count")
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(run_role, root, workspace, sdk, destination / role, role, commit)
+                   for role in roles]
+        return [future.result() for future in futures]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--role", choices=tuple(PROFILES), action="append")
+    parser.add_argument("--jobs", type=int, choices=range(1, len(PROFILES) + 1), default=1,
+                        help="maximum parallel role builds and isolated boot probes")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     workspace, sdk, destination = (p.resolve() for p in (args.workspace, args.sdk, args.out))
@@ -178,8 +191,7 @@ def main():
     with (destination / "workspace.yml").open("xb") as stream:
         subprocess.run(["west", "manifest", "--freeze"], cwd=workspace,
                        stdout=stream, check=True, timeout=60)
-    results = [run_role(root, workspace, sdk, destination / role, role, commit)
-               for role in roles]
+    results = run_roles(root, workspace, sdk, destination, roles, commit, args.jobs)
     summary = {"schema": "zarc.vhl-target-boot/1", "source_commit": commit,
                "results": results, "full_scope_verdict": "BLOCKED",
                "physical_acceptance": "NOT RUN",
