@@ -24,9 +24,12 @@ struct zarc_power_loss_response {
     uint32_t (*clock_ms)(void *);
     bool (*perform)(void *,enum zarc_power_loss_action);
     bool bound, consumed;
+    bool notification_complete;
+    uint32_t retired_epoch;
 };
-/* Zero-initialize before binding. One immutable policy per object; create
- * fresh owner storage only after recovery and disposition of prior evidence. */
+/* Zero-initialize before first binding. One immutable policy per admitted
+ * epoch. Retire only after notification processing and evidence disposition.
+ * Subsequent admitted policies must carry strictly greater epochs. */
 static inline enum zarc_result zarc_power_loss_bind(
     struct zarc_power_loss_response *r,const struct zarc_power_loss_policy *p,
     bool admitted,void *context,uint32_t (*clock_ms)(void *),
@@ -37,9 +40,19 @@ static inline enum zarc_result zarc_power_loss_bind(
         (p->action!=ZARC_POWER_LOSS_PERSIST && p->action!=ZARC_POWER_LOSS_QUIESCE))
         return ZARC_INVALID;
     if (!admitted) return ZARC_DENIED;
-    if (r->bound) return ZARC_CONFLICT;
+    if (r->bound || p->epoch<=r->retired_epoch) return ZARC_CONFLICT;
     *r=(struct zarc_power_loss_response){.policy=*p,.context=context,
-        .clock_ms=clock_ms,.perform=perform,.bound=true};
+        .clock_ms=clock_ms,.perform=perform,.bound=true,.retired_epoch=r->retired_epoch};
+    return ZARC_OK;
+}
+/* The serialized owner must retain or disposition the completed report
+ * before retiring. A consumed but still executing notification cannot retire
+ * itself through a callback. Retain the epoch to refuse replay on rebinding. */
+static inline enum zarc_result zarc_power_loss_release(struct zarc_power_loss_response *r)
+{
+    if (!r || !r->bound) return ZARC_INVALID;
+    if (!r->consumed || !r->notification_complete) return ZARC_CONFLICT;
+    *r=(struct zarc_power_loss_response){.retired_epoch=r->policy.epoch};
     return ZARC_OK;
 }
 /* One accepted notification per bound epoch, including refusal for too little
@@ -57,14 +70,14 @@ static inline enum zarc_result zarc_power_loss_notify(
     const uint32_t begin=r->clock_ms(r->context);
     report.begin_ms=report.end_ms=begin;
     if (begin<notified_ms || notified_ms>UINT32_MAX-r->policy.minimum_hold_up_ms) {
-        *out=report; return report.result;
+        *out=report; r->notification_complete=true; return report.result;
     }
     const uint32_t elapsed=begin-notified_ms;
     report.timing_valid=true;
     /* Require the full admitted work budget strictly inside the hold-up window. */
     if (elapsed>=r->policy.minimum_hold_up_ms ||
         r->policy.work_budget_ms>=r->policy.minimum_hold_up_ms-elapsed) {
-        report.result=ZARC_EXPIRED; *out=report; return report.result;
+        report.result=ZARC_EXPIRED; *out=report; r->notification_complete=true; return report.result;
     }
     report.attempted=true;
     report.callback_succeeded=r->perform(r->context,r->policy.action);
@@ -78,6 +91,7 @@ static inline enum zarc_result zarc_power_loss_notify(
         report.result=report.callback_succeeded?ZARC_OK:ZARC_UNAVAILABLE;
     }
     *out=report;
+    r->notification_complete=true;
     return report.result;
 }
 #endif
