@@ -20,6 +20,12 @@ PROFILES = {
 }
 ZEPHYR = "413b789deb391d3a37d06b463288a5fe765ee57e"
 ARTIFACTS = ("zephyr.elf", "zephyr.map", ".config", "zephyr.dts")
+# Roles whose emulated clock has to be corrected before a session can be
+# driven against it. The R5 board declares a 5 MHz system timer that the
+# pinned emulator does not clock at that rate, and the board runner adds
+# icount; both make guest time run far ahead of host time. See
+# r5-host-clock.conf.
+EMULATION = {"safety": ("r5-host-clock.conf", "r5-host-clock.overlay")}
 
 
 def digest(path):
@@ -108,10 +114,15 @@ def run_role(root, workspace, sdk, destination, role, commit):
                       linker_sha256=digest(linker.resolve()),
                       linker_version=output([str(linker), "--version"], root))
         build = destination / "build"
+        firmware = root / "simulation/virtual-lab/target-boot/firmware"
         command = ["west", "build", "-p", "always", "-b", board,
-                   str(root / "simulation/virtual-lab/target-boot/firmware"),
+                   str(firmware),
                    "-d", str(build), "--", f"-DVHL_ROLE={role}",
                    f"-DQEMU_BIN_PATH={qemu.parent}", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
+        if role in EMULATION:
+            fragment, overlay = EMULATION[role]
+            command += [f"-DEXTRA_CONF_FILE={firmware / fragment}",
+                        f"-DEXTRA_DTC_OVERLAY_FILE={firmware / overlay}"]
         result["build_command"] = command
         with (destination / "build.log").open("xb") as stream:
             subprocess.run(command, cwd=workspace, stdout=stream, stderr=subprocess.STDOUT,

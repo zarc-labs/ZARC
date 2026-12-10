@@ -13,6 +13,7 @@ import re
 import select
 import signal
 import subprocess
+import sys
 import time
 
 from run import PROFILES, ZEPHYR, capture, digest, verify_identity
@@ -235,6 +236,9 @@ def main():
         code = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         report = {"result":"FAIL","source_commit":args.commit,"error":str(error),"full_virtual_acceptance":"BLOCKED"}
+        # The retained report carries the reason; the console has to carry it
+        # too, or a failing gate leaves no trace in a CI or container log.
+        print(f"native session failed: {error}", file=sys.stderr)
         code = 1
     out.mkdir(parents=True,exist_ok=True)
     with (out / "session.json").open("x",encoding="utf-8") as stream:

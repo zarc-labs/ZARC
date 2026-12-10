@@ -1,0 +1,11 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * The system timer driver asserts that the TTC clock frequency in the
+ * device tree equals CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC, so this overlay is
+ * only ever applied together with r5-host-clock.conf. See that file for why
+ * the frequency is corrected on this emulated board.
+ */
+&ttc0 {
+	clock-frequency = <120000000>;
+};

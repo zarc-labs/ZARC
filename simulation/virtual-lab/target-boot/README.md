@@ -86,6 +86,20 @@ emit a local kernel-clock timeout before testing fresh-zero recovery. The
 five-second timeout is a selected bench liveness assumption, not an approved
 vehicle deadline.
 
+That guard is only meaningful if guest time advances with host time. On the
+R5 profile two emulation defaults prevented it: the board declares a 5 MHz
+system timer that the pinned emulator clocks at 120 MHz, and the upstream
+board runner adds `-icount shift=3,align=off,sleep=off`, which lets virtual
+time run ahead of host time while the loop idles. Measured against host
+monotonic time, guest time ran 23.7x fast from the frequency alone and 35x to
+75x fast, load dependent, with icount enabled, so the guard expired between
+back-to-back grants. `firmware/r5-host-clock.conf` and its overlay correct
+the TTC frequency and run the R5 profile without icount; the same measurement
+then reports 1.00x to 1.05x, and grant 11 still has to produce a real
+TIMEOUT. The M3 and M4 profiles are launched directly without icount and
+need no correction. This is emulated clock fidelity, nothing more: the
+lab still makes no real-time, jitter or deadline claim.
+
 ## Read-only vehicle observation Studio
 
     python simulation/virtual-lab/visualization/vehicle_studio.py --trace /tmp/zarc-vehicle-session/vehicle.jsonl
