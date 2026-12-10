@@ -58,6 +58,7 @@ TOOLS = {
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
+    "baseline_approval": Tool("governance", "engineering.tooling.governance.baseline_approval", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),
     "project_work_plan": Tool("governance", "engineering.tooling.governance.project_work_plan", True),
     "change_history_migration": Tool("governance", "engineering.tooling.governance.change_history_migration", False),
