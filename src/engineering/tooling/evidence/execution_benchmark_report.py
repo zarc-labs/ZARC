@@ -40,6 +40,36 @@ def parse_output(raw):
     return values
 
 
+def parse_run(raw):
+    """Read a legacy sample or the current unprofiled benchmark's five samples."""
+    if len(raw) > 8192:
+        raise ValueError("unexpected benchmark output")
+    lines = raw.splitlines()
+    if len(lines) == 1:
+        return [parse_output(raw)]
+    if (len(lines) != 12 or not re.fullmatch(
+            r"benchmark_repetitions=5 compiler=.+ cplusplus=[0-9]+ pointer_bytes=[0-9]+ "
+            r"assertions=(?:enabled|disabled) revision_and_environment=external_runner_metadata",
+            lines[0])):
+        raise ValueError("unexpected benchmark repetition header")
+    samples = []
+    for i in range(1, 11, 2):
+        accounting = re.fullmatch(
+            r"profile_enabled=0 cpu_clock_ticks=([0-9]{1,19}) "
+            r"cpu_ticks_per_second=([1-9][0-9]{0,18}) trace_storage_bytes=0 collection_bytes=0",
+            lines[i])
+        if not accounting:
+            raise ValueError("invalid unprofiled benchmark accounting")
+        sample = parse_output(lines[i + 1])
+        sample["cpu_clock_ticks"], sample["cpu_ticks_per_second"] = map(int, accounting.groups())
+        samples.append(sample)
+    elapsed = sorted(item["elapsed_ns"] for item in samples)
+    expected = f"min_elapsed_ns={elapsed[0]} median_elapsed_ns={elapsed[2]} max_elapsed_ns={elapsed[-1]}"
+    if lines[-1] != expected:
+        raise ValueError("benchmark summary does not match samples")
+    return samples
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as stream:
@@ -62,7 +92,7 @@ def measure(executable, revision, config, repeats=5, timeout=30):
         run = subprocess.run([str(executable)], capture_output=True, timeout=timeout, check=True)
         if run.stderr:
             raise ValueError("unexpected benchmark stderr")
-        samples.append(parse_output(run.stdout.decode("ascii")))
+        samples.extend(parse_run(run.stdout.decode("ascii")))
         if digest(executable) != sha:
             raise ValueError("benchmark binary changed during measurement")
     if len({s["object_bytes"] for s in samples}) != 1:
