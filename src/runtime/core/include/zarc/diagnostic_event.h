@@ -162,13 +162,15 @@ static inline bool zarc_diag_available(const struct zarc_diag_event *e,
  * authenticate the record and protect against rollback; never persist C padding.
  * The frame epoch is assigned by the trusted capture owner, not inferred from
  * a reset clock. A selected product defines the storage implementation. */
-#define ZARC_DIAG_HISTORY_VERSION 1u
+#define ZARC_DIAG_HISTORY_VERSION_LEGACY 1u
+#define ZARC_DIAG_HISTORY_VERSION 2u
 struct zarc_diag_history {
     uint32_t version, frame_epoch, frame_ms;
     struct zarc_diag_policy policy;
     uint16_t occurrences;
     int32_t frame;
     bool stored, saturated;
+    bool incomplete; /* v2: sticky loss of evidence completeness */
 };
 typedef bool (*zarc_diag_history_write)(void *, const struct zarc_diag_history *);
 typedef bool (*zarc_diag_history_read)(void *, struct zarc_diag_history *);
@@ -176,7 +178,8 @@ static inline bool zarc_diag_history_valid(const struct zarc_diag_history *h,
                                             const struct zarc_diag_policy *p)
 {
     return h && zarc_diag_policy_valid(p) &&
-           h->version == ZARC_DIAG_HISTORY_VERSION &&
+           (h->version == ZARC_DIAG_HISTORY_VERSION ||
+            (h->version == ZARC_DIAG_HISTORY_VERSION_LEGACY && !h->incomplete)) &&
            zarc_diag_policy_equal(&h->policy, p) &&
            (!h->saturated || h->occurrences == UINT16_MAX) &&
            (h->stored ? (h->frame_epoch && h->occurrences) :
@@ -199,7 +202,7 @@ static inline enum zarc_result zarc_diag_save_history(
         .frame_ms=e->stored ? e->frame_ms : 0,
         .policy=e->bound_policy, .occurrences=e->occurrences,
         .frame=e->stored ? e->frame : 0,
-        .stored=e->stored, .saturated=e->saturated
+        .stored=e->stored, .saturated=e->saturated, .incomplete=e->evidence_failed
     };
     if (!zarc_diag_history_valid(&h, &e->bound_policy)) return ZARC_INVALID;
     /* Bind even on write failure: a later retry cannot relabel a frame. */
@@ -211,7 +214,10 @@ static inline enum zarc_result zarc_diag_save_history(
     return ZARC_OK;
 }
 /* Zero-initialized reset state only. The reader must establish integrity and
- * authorized freshness before returning true. No stored health is restored. */
+ * authorized freshness before returning true. No stored health is restored.
+ * Legacy v1 has no completeness marker and is historical-only; v2 incomplete
+ * history is retained but latches evidence failure. Neither may authorize
+ * a function after fresh samples without controlled owner disposition. */
 static inline enum zarc_result zarc_diag_restore_history(
     struct zarc_diag_event *e, const struct zarc_diag_policy *p,
     zarc_diag_history_read read, void *ctx, uint32_t *frame_epoch)
@@ -231,7 +237,8 @@ static inline enum zarc_result zarc_diag_restore_history(
     *e = (struct zarc_diag_event){
         .bound_policy=*p, .policy_bound=true, .occurrences=h.occurrences,
         .stored=h.stored, .saturated=h.saturated, .frame_ms=h.frame_ms, .frame=h.frame,
-        .frame_epoch=h.frame_epoch
+        .frame_epoch=h.frame_epoch,
+        .evidence_failed=h.incomplete || h.version==ZARC_DIAG_HISTORY_VERSION_LEGACY
     };
     *frame_epoch = h.frame_epoch;
     return ZARC_OK;

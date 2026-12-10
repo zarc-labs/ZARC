@@ -129,6 +129,24 @@ static int diagnostic_history_test(void)
     CHECK(zarc_diag_sample_at_epoch(&capture,&p,8,&associated,4,ZARC_DIAG_FAIL,
           true,true,55,diag_sink,&f)==ZARC_OK);
     CHECK(capture.frame_epoch==8 && associated==8 && capture.frame==55);
+
+    f.retain=false;
+    CHECK(zarc_diag_sample(&capture,&p,5,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    f.retain=true;
+    CHECK(zarc_diag_save_history(&capture,8,diag_write_history,&disk)==ZARC_OK);
+    CHECK(disk.record.version==ZARC_DIAG_HISTORY_VERSION && disk.record.incomplete);
+    struct zarc_diag_event incomplete={0};
+    CHECK(zarc_diag_restore_history(&incomplete,&p,diag_read_history,&disk,&epoch)==ZARC_OK);
+    CHECK(incomplete.evidence_failed && incomplete.stored && epoch==8 && !incomplete.seen);
+    CHECK(zarc_diag_sample(&incomplete,&p,1,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    CHECK(!zarc_diag_available(&incomplete,&p,1));
+    disk.record.version=ZARC_DIAG_HISTORY_VERSION_LEGACY;
+    disk.record.incomplete=false;
+    struct zarc_diag_event legacy={0};
+    CHECK(zarc_diag_restore_history(&legacy,&p,diag_read_history,&disk,&epoch)==ZARC_OK);
+    CHECK(legacy.evidence_failed && legacy.stored && epoch==8);
+    CHECK(zarc_diag_sample(&legacy,&p,1,ZARC_DIAG_PASS,true,false,0,diag_sink,&f)==ZARC_UNAVAILABLE);
+    CHECK(!zarc_diag_available(&legacy,&p,1));
     return 0;
 }
 static int diagnostic_transition_matrix_test(void)
@@ -208,5 +226,21 @@ static int diagnostic_history_codec_test(void)
     h=(struct zarc_diag_history){.version=1,.policy=policy};
     CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_OK);
     CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && !out.stored && !out.occurrences);
+    bytes[34]|=8u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    h.incomplete=true;
+    CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_INVALID);
+    h.version=ZARC_DIAG_HISTORY_VERSION;
+    CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_OK);
+    CHECK(bytes[8]==2 && (bytes[34]&8u));
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && out.incomplete && out.version==2);
+    h.incomplete=false;
+    CHECK(zarc_diag_history_encode(&h,&policy,7,bytes,sizeof bytes)==ZARC_OK);
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_OK && !out.incomplete);
+    bytes[34]|=0x10u;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    bytes[34]&=0x0fu; bytes[8]=3;
+    CHECK(zarc_diag_history_decode(bytes,sizeof bytes,7,&policy,&out)==ZARC_INCOMPATIBLE);
+    CHECK(out.version==2 && !out.incomplete);
     return 0;
 }

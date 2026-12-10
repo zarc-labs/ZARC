@@ -12,7 +12,9 @@
 /* A selected provider owns authenticated, rollback-protected persistence.
  * Explicit empty history is a valid versioned record, never an I/O failure.
  * Read/write must be synchronous and bounded by the selected product budget.
- * Context, service and code jointly identify the allocated block. */
+ * Context, service and code jointly identify the allocated block.
+ * Uncertain/failed persistence requires external durable disposition before
+ * restart; this API cannot guarantee a failure marker reached storage. */
 struct zarc_native_diagnostic_storage {
     void *context;
     bool (*read)(void *,uint32_t,uint16_t,struct zarc_diag_history *);
@@ -55,6 +57,8 @@ enum zarc_result zarc_native_diagnostic_bind(
     size_t count, bool composition_admitted);
 /* Attach once after diagnostic bind and before first start. A failed restore
  * leaves the selected service inhibited; do not silently substitute defaults.
+ * Structurally valid incomplete/legacy history can be retained (restore_result
+ * OK) but makes the aggregate attachment unavailable and latches failure.
  * An unselected volatile-only gate does not imply durable history. */
 enum zarc_result zarc_native_diagnostic_attach_storage(
     struct zarc_native_app *,uint32_t service,

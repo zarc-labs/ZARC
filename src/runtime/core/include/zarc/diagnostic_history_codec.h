@@ -5,7 +5,9 @@
 
 /* Candidate canonical 40-byte record for storage providers, little endian.
  * Format and identity checks do not provide authentication, freshness,
- * rollback protection or atomicity; the storage provider owns those duties. */
+ * rollback protection or atomicity; the storage provider owns those duties.
+ * v1 is retained for reading/archival round trips; v2 adds the incomplete bit.
+ * New captures use v2. An older reader must refuse v2 rather than reinterpret it. */
 #define ZARC_DIAG_HISTORY_BYTES 40u
 static inline void zarc_diag_put16(uint8_t *p,uint16_t n)
 {
@@ -46,7 +48,7 @@ static inline enum zarc_result zarc_diag_history_encode(
     zarc_diag_put16(out+30,h->policy.aging_samples);
     zarc_diag_put16(out+32,h->occurrences);
     out[34]=(uint8_t)((h->stored?1u:0u)|(h->saturated?2u:0u)|
-                      (h->policy.count_without_storage?4u:0u));
+                      (h->policy.count_without_storage?4u:0u)|(h->incomplete?8u:0u));
     out[35]=0;
     zarc_diag_put32(out+36,(uint32_t)h->frame);
     return ZARC_OK;
@@ -58,7 +60,7 @@ static inline enum zarc_result zarc_diag_history_decode(
     if (!in || !out || !service || !zarc_diag_policy_valid(policy) ||
         len!=ZARC_DIAG_HISTORY_BYTES) return ZARC_INVALID;
     if (in[0]!='Z' || in[1]!='D' || in[2]!='H' || in[3]!='R' ||
-        zarc_diag_get32(in+4)!=service || (in[34]&0xf8u) || in[35])
+        zarc_diag_get32(in+4)!=service || (in[34]&0xf0u) || in[35])
         return ZARC_INCOMPATIBLE;
     struct zarc_diag_history h={0};
     h.version=zarc_diag_get32(in+8); h.frame_epoch=zarc_diag_get32(in+12);
@@ -67,6 +69,7 @@ static inline enum zarc_result zarc_diag_history_decode(
     h.policy.pass_samples=zarc_diag_get16(in+28); h.policy.aging_samples=zarc_diag_get16(in+30);
     h.occurrences=zarc_diag_get16(in+32); h.stored=(in[34]&1u)!=0;
     h.saturated=(in[34]&2u)!=0; h.policy.count_without_storage=(in[34]&4u)!=0;
+    h.incomplete=(in[34]&8u)!=0;
     const uint32_t bits=zarc_diag_get32(in+36);
     /* Convert two's complement without out-of-range unsigned-to-signed casts. */
     h.frame=bits<=INT32_MAX?(int32_t)bits:-1-(int32_t)(UINT32_MAX-bits);
