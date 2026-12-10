@@ -358,6 +358,8 @@ FRAMEWORK_METHODS = {
     "TestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
                    "addFailure", "addError", "addSkip", "addExpectedFailure",
                    "addUnexpectedSuccess", "addSubTest"},
+    # HTTP handlers use verb-specific framework callbacks (see declaration check).
+    "BaseHTTPRequestHandler": set(),
     "TextTestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
                        "addFailure", "addError", "addSkip", "addExpectedFailure",
                        "addUnexpectedSuccess", "addSubTest"},
