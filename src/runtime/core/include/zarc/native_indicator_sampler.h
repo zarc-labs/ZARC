@@ -65,7 +65,11 @@ static inline void zarc_indicator_add(struct zarc_indicator_sampler *s,uint64_t 
     else *field+=n;
 }
 /* At most one read per allocated metric per poll. Delayed polls account
- * for missed slots instead of backfilling fictitious readings. */
+ * for missed slots instead of backfilling fictitious readings. A latched fault
+ * ends sampling for this instance. The owner can drain retained records with
+ * their original reason codes and must retain the fault and loss accounting
+ * with those records when judging coverage. A replacement needs new storage
+ * and an owner-assigned epoch that distinguishes it from the old collection. */
 static inline enum zarc_result zarc_indicator_poll(struct zarc_indicator_sampler *s,uint64_t now)
 {
     if (!s || !s->count) return ZARC_INVALID;
