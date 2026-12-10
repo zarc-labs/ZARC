@@ -30,6 +30,13 @@ STUDIO_INTERNAL=${LAB_STUDIO_INTERNAL:-8787}
 PERIPHERALS=(gpio pwm watchdog can adc ethernet can-network canfd flash i2c spi
              adc-voltage pwm-duty canfd-peer integrated)
 
+# Steps that record a measured verdict instead of reporting their own success.
+# The completion dashboard exits 1 when the VHL scope is not complete, which is
+# the honest baseline here: the run measured it, the answer is BLOCKED. Such an
+# exit is reported as OBSERVED and still shown with its code; only a step that
+# cannot measure at all (rc 2 or worse) fails the campaign.
+OBSERVATIONS=(completion)
+
 QUICK_STEPS=(doctor p01-host vhl-host trace smoke target-boot session
              vehicle-campaign studio completion portal report)
 COMPLETE_STEPS=(doctor p01-host vhl-host trace smoke matrix vehicle target-boot
@@ -37,6 +44,14 @@ COMPLETE_STEPS=(doctor p01-host vhl-host trace smoke matrix vehicle target-boot
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'lab: %s\n' "$*" >&2; exit 2; }
+
+is_observation() {
+    local candidate
+    for candidate in "${OBSERVATIONS[@]}"; do
+        [[ "$candidate" == "$1" ]] && return 0
+    done
+    return 1
+}
 
 # Remove a directory, but only ever below the run directory. The directory is
 # left absent on purpose: most lab tools refuse to overwrite an existing
@@ -289,11 +304,20 @@ step_studio() {
 
 step_completion() {
     # The tool requires its output under build/, so retain it there and copy
-    # the JSON next to the rest of the run evidence.
+    # the JSON next to the rest of the run evidence. Its exit code is kept: 1
+    # means the dashboard measured the scope and it is not complete, and the
+    # evidence has to survive that verdict rather than be dropped with it.
     mkdir -p -- "$RUN/completion"
+    local rc=0
     python3 -m engineering.tooling.simulation.vhl_completion_dashboard \
-        --vhl-dir simulation/virtual-lab --out build/vhl-completion.json &&
-    cp build/vhl-completion.json "$RUN/completion/vhl-completion.json"
+        --vhl-dir simulation/virtual-lab --out build/vhl-completion.json || rc=$?
+    if [[ -f build/vhl-completion.json ]]; then
+        cp build/vhl-completion.json "$RUN/completion/vhl-completion.json"
+    fi
+    if ((rc == 1)); then
+        say "completion: measured; verdict retained in completion/vhl-completion.json"
+    fi
+    return "$rc"
 }
 
 step_portal() {
@@ -318,7 +342,7 @@ run_steps() {
 }
 
 finish() {
-    local failed=0 total=0 name rc took started command verdict
+    local failed=0 total=0 observed=0 name rc took started command verdict
     say ""
     say "=============================================================="
     printf '%-18s %-6s %8s\n' STEP RESULT SECONDS
@@ -327,8 +351,13 @@ finish() {
             total=$((total + 1))
             verdict=PASS
             if [[ "$rc" != 0 ]]; then
-                verdict=FAIL
-                failed=$((failed + 1))
+                if [[ "$rc" == 1 ]] && is_observation "$name"; then
+                    verdict=OBSERVED
+                    observed=$((observed + 1))
+                else
+                    verdict=FAIL
+                    failed=$((failed + 1))
+                fi
             fi
             printf '%-18s %-6s %8s\n' "$name" "$verdict" "$took"
         done <"$STEPS"
@@ -340,7 +369,7 @@ finish() {
     say "published copy  ${PUBLISH}"
     say ""
     say "Need the dashboard and the vehicle studio?  lab serve"
-    say "Steps run: ${total}, failed: ${failed}"
+    say "Steps run: ${total}, failed: ${failed}, observed: ${observed}"
     [[ "$failed" == 0 ]]
 }
 

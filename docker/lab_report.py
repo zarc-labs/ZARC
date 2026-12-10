@@ -61,6 +61,11 @@ a { color: var(--accent); }
 """
 
 
+# Steps whose non-zero exit records a verdict instead of a failure; keep in
+# step with OBSERVATIONS in docker/entrypoint.sh.
+OBSERVATIONS = {"completion"}
+
+
 def load(path):
     """Return parsed JSON, or None when the file is absent or unreadable."""
     try:
@@ -122,12 +127,20 @@ def renode_runs(run):
     return found
 
 
+def observed(step):
+    """A step whose non-zero exit records a verdict rather than a failure."""
+    return step["rc"] == 1 and step["name"] in OBSERVATIONS
+
+
 def section_overview(run, steps, doctor, renode, boot, session, vehicle, completion):
     cards = []
     passed = sum(1 for step in steps if step["rc"] == 0)
     if steps:
-        cards.append((f"{passed}/{len(steps)}", "campaign steps",
-                      "every step's exit code, in order"))
+        noted = sum(1 for step in steps if observed(step))
+        detail = "every step's exit code, in order"
+        if noted:
+            detail = f"{noted} measured verdict{'s' if noted != 1 else ''}, not a failure"
+        cards.append((f"{passed}/{len(steps)}", "campaign steps", detail))
     for folder, summary in renode:
         results = summary.get("results") or []
         good = sum(1 for row in results if row.get("status") == "PASS")
@@ -191,13 +204,17 @@ def section_steps(run, steps):
         log_cell = (f'<a class="mono" href="logs/{esc(step["name"])}.log">log</a>'
                     if log.is_file() else '<span class="muted">missing</span>')
         rows.append([
-            esc(step["name"]), pill("PASS" if step["rc"] == 0 else f"FAIL {step['rc']}"),
+            esc(step["name"]),
+            pill(f"OBSERVED {step['rc']}" if observed(step)
+                 else "PASS" if step["rc"] == 0 else f"FAIL {step['rc']}"),
             f'{esc(step["seconds"])}s', esc(step["started"]),
             f'<span class="mono">{esc(step["command"])}</span>', log_cell,
         ])
     return ("<h2>Campaign steps</h2>"
             "<p class=\"sub\">One row per step, in execution order. Each step tees "
-            "to <code>logs/&lt;step&gt;.log</code>.</p>"
+            "to <code>logs/&lt;step&gt;.log</code>. OBSERVED marks a step whose exit "
+            "code records the measured verdict (the completion dashboard exits 1 "
+            "while the VHL scope is incomplete), not a failed run.</p>"
             + table(["step", "result", "time", "started (UTC)", "invocation", "log"],
                     rows))
 

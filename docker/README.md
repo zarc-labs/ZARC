@@ -97,6 +97,11 @@ large and reproducible.
 
 - The report lists every step with its exit code and a link to its log, so a
   red step cannot be hidden behind a green summary.
+- `completion` is shown as `OBSERVED <n>` rather than `PASS`: the dashboard
+  exits 1 while the VHL scope is incomplete (the honest baseline here, `0 of
+  12`), so that exit is a measured verdict, not a failed run. Its JSON is
+  retained in `completion/` and the raw code stays in `steps.tsv`. A dashboard
+  that cannot measure at all (exit 2 or worse) still fails the campaign.
 - `/lab/out/run/index.html` is self-contained and can be archived.
 - `serve` publishes the report on 8080 and the read-only vehicle studio on
   8767. The studio binds loopback inside the image; `socat` bridges the
