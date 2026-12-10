@@ -27,6 +27,7 @@ path = [
   "website/**",
   "tests/**",
   "simulation/**",
+  "docker/**",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"

@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: MIT
+# syntax=docker/dockerfile:1.7
+#
+# ZARC local virtual hardware lab.
+#
+# The image pins exactly what the repository's own gates pin, and reuses the
+# repository's own provisioning scripts so a local campaign and CI cannot drift:
+#   Zephyr v4.2.0 at 413b789deb391d3a37d06b463288a5fe765ee57e
+#   Zephyr SDK 0.17.2 (arm-zephyr-eabi + host tools incl. the Xilinx R5 QEMU)
+#   Renode 1.17.1 linux-portable, digest verified
+#
+# The repository itself is copied in at the build revision so the lab's
+# "clean tracked tree" precondition is real inside the container.
+FROM ubuntu:24.04
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    LAB_VENV=/opt/lab-venv \
+    LAB_REPO=/lab/repo \
+    LAB_OUT=/lab/out \
+    LAB_PUBLISH=/lab/published \
+    ZEPHYR_WORKSPACE=/opt/zephyr-workspace \
+    ZEPHYR_SDK_INSTALL_DIR=/opt/zephyr-sdk \
+    RENODE_HOME=/opt/renode
+
+ARG ZEPHYR_VERSION=v4.2.0
+ARG ZEPHYR_COMMIT=413b789deb391d3a37d06b463288a5fe765ee57e
+ARG RENODE_VERSION=1.17.1
+ARG RENODE_SHA256=ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c
+
+# 1. Host packages required by Zephyr, Renode, QEMU and the repository tools.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential gcc g++ gcc-multilib g++-multilib \
+        cmake ninja-build gperf ccache device-tree-compiler pkg-config \
+        python3 python3-venv python3-pip python3-dev \
+        git curl wget ca-certificates xz-utils bzip2 unzip \
+        libsdl2-2.0-0 libglib2.0-0t64 libicu74 libusb-1.0-0-dev libudev-dev \
+        socat iproute2 net-tools procps less jq openssh-client \
+        poppler-utils file make \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Python toolchain: west, the pinned CMake, and Renode's Robot dependencies
+#    all live in one virtual environment that owns `python3` on PATH, because
+#    renode-test launches `python3` by name.
+RUN python3 -m venv "${LAB_VENV}" \
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir --upgrade pip \
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir west==1.4.0 cmake==3.27.7
+ENV PATH="${LAB_VENV}/bin:${RENODE_HOME}:${PATH}"
+
+# 3. Renode, digest-pinned to the release the repository gates download.
+RUN curl --fail --location --retry 3 \
+        "https://github.com/renode/renode/releases/download/v${RENODE_VERSION}/renode-${RENODE_VERSION}.linux-portable.tar.gz" \
+        -o /tmp/renode.tar.gz \
+    && echo "${RENODE_SHA256}  /tmp/renode.tar.gz" | sha256sum -c - \
+    && mkdir -p "${RENODE_HOME}" \
+    && tar xf /tmp/renode.tar.gz -C "${RENODE_HOME}" --strip-components=1 \
+    && rm /tmp/renode.tar.gz \
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir -r "${RENODE_HOME}/tests/requirements.txt" \
+    && test -x "${RENODE_HOME}/renode-test" \
+    && renode --version
+
+# 4. Zephyr SDK 0.17.2 through the repository's own digest-pinned installer.
+COPY --chmod=0755 simulation/renode/install-sdk.sh /opt/provision/install-sdk.sh
+RUN RUNNER_TEMP=/opt bash /opt/provision/install-sdk.sh \
+    && test -x "${ZEPHYR_SDK_INSTALL_DIR}/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" \
+    && test "$(cat "${ZEPHYR_SDK_INSTALL_DIR}/sdk_version")" = "0.17.2"
+
+# 5. Zephyr workspace at the independently approved revision. The verifier is
+#    the same script every gate runs, so the checkout identity is not assumed.
+COPY --chmod=0755 .github/scripts/verify-dependency-source.sh /opt/provision/verify-dependency-source.sh
+RUN west init -m https://github.com/zephyrproject-rtos/zephyr --mr "${ZEPHYR_VERSION}" "${ZEPHYR_WORKSPACE}" \
+    && bash /opt/provision/verify-dependency-source.sh "${ZEPHYR_WORKSPACE}/zephyr" "${ZEPHYR_COMMIT}" \
+    && cd "${ZEPHYR_WORKSPACE}" \
+    && west update \
+    && "${LAB_VENV}/bin/pip" install --no-cache-dir -r "${ZEPHYR_WORKSPACE}/zephyr/scripts/requirements.txt" \
+    && bash /opt/provision/verify-dependency-source.sh "${ZEPHYR_WORKSPACE}/zephyr" "${ZEPHYR_COMMIT}"
+
+# 5b. Zephyr's own manifest filters out its optional and babblesim project
+#     groups, so a plain `west update` leaves projects such as canopennode and
+#     babblesim_base uncloned and `west manifest --freeze` cannot resolve every
+#     pinned revision. The target-boot probe needs a complete, frozen manifest,
+#     so both groups are enabled here. This only adds pinned checkouts; it
+#     changes no check and no verdict.
+RUN cd "${ZEPHYR_WORKSPACE}" \
+    && west config manifest.group-filter "+optional,+babblesim" \
+    && west update \
+    && west manifest --freeze > /opt/west-manifest-frozen.yml \
+    && grep -c 'revision:' /opt/west-manifest-frozen.yml
+
+# 6. The repository at the build revision. Nothing after this layer is large,
+#    so editing a file does not invalidate the toolchain layers above.
+COPY . "${LAB_REPO}"
+RUN git -C "${LAB_REPO}" config core.fileMode false \
+    && git -C "${LAB_REPO}" config core.autocrlf false \
+    && git -C "${LAB_REPO}" update-index --refresh >/dev/null 2>&1 || true
+RUN git -C "${LAB_REPO}" rev-parse HEAD > /opt/source-commit.txt \
+    && printf 'zarc-lab-local\n%s\n' "$(cat /opt/source-commit.txt)" > /opt/image-version
+
+# 7. Lab driver and report writer live outside the checkout so a bind-mounted
+#    repository can never shadow them.
+COPY --chmod=0755 docker/entrypoint.sh /lab/entrypoint.sh
+COPY --chmod=0644 docker/lab_report.py /lab/lab_report.py
+
+ENV PYTHONPATH="${LAB_REPO}/src:${LAB_REPO}"
+
+WORKDIR "${LAB_REPO}"
+RUN mkdir -p "${LAB_OUT}" "${LAB_PUBLISH}"
+
+EXPOSE 8080 8767
+ENTRYPOINT ["/lab/entrypoint.sh"]
+CMD ["all"]
