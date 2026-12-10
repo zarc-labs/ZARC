@@ -72,6 +72,7 @@ TOOLS = {
     "assess_implementation": Tool("pipeline", "engineering.tooling.pipeline.assess_implementation", True),
     "merge_assessment_batches": Tool("pipeline", "engineering.tooling.pipeline.merge_assessment_batches", True),
     "reconcile_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_pins", True),
+    "reconcile_assessment_identities": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_identities", True),
     "reconcile_h0": Tool("pipeline", "engineering.tooling.pipeline.reconcile_h0", True),
     "source_discovery_inventory": Tool("pipeline", "engineering.tooling.pipeline.source_discovery_inventory", True),
     "review_context_findings": Tool("pipeline", "engineering.tooling.pipeline.review_context_findings", True),
