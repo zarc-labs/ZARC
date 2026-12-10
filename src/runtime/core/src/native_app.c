@@ -445,6 +445,9 @@ static enum zarc_result diagnostic_attach_storage(
         if (status!=ZARC_OK) {
             g->events[j].evidence_failed=true;
             result=ZARC_UNAVAILABLE;
+        } else if (g->events[j].evidence_failed) {
+            /* Structurally retained history is not proof of completeness. */
+            result=ZARC_UNAVAILABLE;
         }
     }
     r->busy=false;
@@ -542,8 +545,15 @@ enum zarc_result zarc_native_diagnostic_sample(
     r->busy=true; r->active=0;
     uint32_t now=r->clock_ms(r->platform);
     struct zarc_diag_event *e=&g->events[j];
+    const bool old_evidence_failed=e->evidence_failed;
     if (e->seen && now<e->last_ms) {
-        e->evidence_failed=true; r->busy=false; return ZARC_UNAVAILABLE;
+        e->evidence_failed=true;
+        if (!old_evidence_failed && g->storage_bound && g->history_admitted[j]) {
+            struct diagnostic_storage_call call={r,g,j,service,code};
+            if (zarc_diag_save_history(e,g->frame_epoch[j],diagnostic_write,&call)!=ZARC_OK)
+                g->history_admitted[j]=false;
+        }
+        r->busy=false; return ZARC_UNAVAILABLE;
     }
     const uint16_t old_occurrences=e->occurrences;
     const bool old_stored=e->stored, old_saturated=e->saturated;
@@ -553,7 +563,7 @@ enum zarc_result zarc_native_diagnostic_sample(
         &g->frame_epoch[j],now,quality,enabled,storage,measurement,sink,ctx);
     if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
         if (g->storage_bound && g->history_admitted[j] &&
-            (old_occurrences!=e->occurrences || old_stored!=e->stored ||
+            (old_evidence_failed!=e->evidence_failed || old_occurrences!=e->occurrences || old_stored!=e->stored ||
             old_saturated!=e->saturated || old_frame_epoch!=g->frame_epoch[j] ||
             old_frame_ms!=e->frame_ms || old_frame!=e->frame)) {
             struct diagnostic_storage_call call={r,g,j,service,code};
