@@ -36,15 +36,32 @@ static int trigger_observation_test(void)
     CHECK(zarc_trigger_read(&q,2,8,UINT64_MAX,&out) == ZARC_OK && !out.within_error_bound);
     CHECK(zarc_trigger_saturating_add(UINT32_MAX,1) == UINT32_MAX);
     CHECK(zarc_trigger_init(&q,3,8,5) == ZARC_OK);
-    q.dropped=UINT32_MAX;
+    q.dropped=UINT32_MAX-1u;
     s.epoch=3; s.sequence=1; s.actual_ns=100; s.expected_ns=100; s.uncertainty_ns=0;
     for (unsigned i=0;i<ZARC_TRIGGER_CAPACITY;++i) {
         CHECK(zarc_trigger_capture(&q,&s)==ZARC_OK);
         ++s.sequence;
     }
+    CHECK(zarc_trigger_capture(&q,&s)==ZARC_FULL && q.dropped==UINT32_MAX);
+    CHECK(!q.loss_saturated && !q.dropped_saturated && !q.missed_saturated);
+    ++s.sequence;
     CHECK(zarc_trigger_capture(&q,&s)==ZARC_FULL && q.loss_saturated);
+    CHECK(q.dropped_saturated && !q.missed_saturated);
     CHECK(zarc_trigger_read(&q,3,8,100,&out)==ZARC_OK &&
-          out.dropped==UINT32_MAX && out.loss_saturated);
+          out.dropped==UINT32_MAX && out.loss_saturated && out.dropped_saturated &&
+          !out.missed_saturated);
+    CHECK(zarc_trigger_discard(&q)==ZARC_OK && q.dropped_saturated);
+    CHECK(zarc_trigger_init(&q,4,8,5)==ZARC_OK);
+    CHECK(!q.loss_saturated && !q.dropped_saturated && !q.missed_saturated);
+    s.epoch=4; s.sequence=1;
+    CHECK(zarc_trigger_capture(&q,&s)==ZARC_OK);
+    /* Inject a boundary accounting state to exercise defensive saturation. */
+    q.missed=UINT32_MAX;
+    s.sequence=3;
+    CHECK(zarc_trigger_capture(&q,&s)==ZARC_OK);
+    CHECK(zarc_trigger_read(&q,4,8,100,&out)==ZARC_OK && out.sample.sequence==1);
+    CHECK(out.missed==UINT32_MAX && out.missed_saturated && !out.dropped_saturated &&
+          out.loss_saturated);
     return 0;
 }
 #endif
