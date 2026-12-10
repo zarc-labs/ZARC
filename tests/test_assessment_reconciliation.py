@@ -59,6 +59,10 @@ class AssessmentReconciliationTests(unittest.TestCase):
         register.mkdir(parents=True)
         (register / "requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR2,P\nR3,P\n")
         (register / "clauses.csv").write_bytes(b"Clause_ID,Parent_ID,Scope\nR1.1,R1,P\n")
+        allocation = self.root / "docs/architecture/5.0.0/traceability"
+        allocation.mkdir(parents=True)
+        (allocation / "requirements-traceability.csv").write_bytes(b"Requirement_ID,Component_ID\nR1,CMP-001\nR2,CMP-999\nR3,CMP-001\n")
+        (allocation / "clause-traceability.csv").write_bytes(b"Clause_ID,Component_ID\nR1.1,CMP-001\n")
         self.write_json(tool.ASSESSMENTS_REL, {"schema": "zarc.implementation-assessments/2",
                                                "records": [record("R1"), record("R2", component="CMP-999"),
                                                            record("R3")]})
@@ -128,7 +132,7 @@ class AssessmentReconciliationTests(unittest.TestCase):
         links = json.loads((self.root / tool.LINKS_REL).read_text(encoding="utf-8"))["links"]
         self.assertEqual([item["requirement_id"] for item in links], ["R1", "R2", "R3"])
         generated = links[2]
-        self.assertEqual(generated["source_paths"], [SOURCE, COMPOSITION])
+        self.assertEqual(generated["source_paths"], [SOURCE])
         # A generated mapping is not a review record and must not claim one.
         self.assertNotIn("reviewed_base", generated)
         self.assertNotIn("reviewed_files", generated)
@@ -180,10 +184,27 @@ class AssessmentReconciliationTests(unittest.TestCase):
     def test_generated_mappings_require_tracked_template_paths(self):
         generated, skipped = tool.build_candidate_links(
             [record("R1"), record("R2", component="CMP-999"), record("R3"), record("R4", component="CMP-002")],
-            [link("R1", [SOURCE])], self.blobs)
+            [link("R1", [SOURCE])], self.blobs,
+            {"R1": "CMP-001", "R2": "CMP-999", "R3": "CMP-001", "R4": "CMP-002"})
         self.assertEqual([item["requirement_id"] for item in generated], ["R3"])
         self.assertEqual([item["requirement_id"] for item in skipped], ["R2", "R4"])
-        self.assertIn("no reviewed component mapping template", skipped[0]["reason"])
+        self.assertIn("no unambiguous current component mapping template", skipped[0]["reason"])
+
+    def test_duplicate_register_identity_is_refused(self):
+        (self.root / "docs/requirements/5.0.0/requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR1,P\n")
+        with self.assertRaisesRegex(ValueError, "duplicate identity"):
+            tool.register_ids(self.root)
+
+    def test_ambiguous_template_and_bad_json_are_refused(self):
+        allocation = {"R1": "CMP-001", "R2": "CMP-001", "R3": "CMP-001"}
+        generated, skipped = tool.build_candidate_links(
+            [record("R3")], [link("R1", [SOURCE]), link("R2", [COMPOSITION])], self.blobs, allocation)
+        self.assertEqual(generated, [])
+        self.assertEqual(len(skipped), 1)
+        path = self.root / "duplicate.json"
+        path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+            tool.read_json(path)
 
     def test_mapping_note_never_claims_an_inspection(self):
         alloc = {"component": "CMP-001", "scope": "P", "gate": "G1", "interfaces": ["INT-001"]}
