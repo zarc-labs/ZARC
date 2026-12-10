@@ -1,4 +1,4 @@
-# Candidate native core — development increment
+# Candidate native core â€” development increment
 
 This is a portable, fixed-capacity C library with no Zephyr or vendor headers in
 the generic module. The Zephyr reference fixture uses the exact candidate
@@ -21,8 +21,14 @@ principal cannot grant itself access. Nonwrapping session clock and one last
 request retention are declared limitations. No AI or external client receives
 raw device authority.
 
-Local host test: cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include
-src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
-then execute build/core-test. The automated workflow executes host and native
-jobs in parallel, records actual linker sections and native stack observation.
+The installed [ZarcNative package scope](PACKAGE-SCOPE.md) identifies the
+portable C interfaces and separates package verification from host fixtures.
+
+Configure and run the host fixture suite with the same CMake entry point
+used by smoke CI:
+
+    cmake -S src/runtime/core/tests -B build/native-host -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/native-host --parallel 2
+    ctest --test-dir build/native-host --output-on-failure --no-tests=error --timeout 120
+
 Product acceptance NOT RUN; C0 unchanged.
