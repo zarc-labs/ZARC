@@ -6,6 +6,8 @@ The architecture identity remains 5.0.0-draft.1. No approval or acceptance is gr
 
 ## Candidate decisions for owner review
 
+The owner confirmed 30 strategic decisions on 2026-12-10; see the [owner decision register](../owner-decisions.json) for the applicable direction and remaining evidence for each CR.
+
 All 17 change requests remain formally Proposed until their named
 authority records a disposition. These recommendations avoid changing the SRS.
 

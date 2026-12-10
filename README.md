@@ -9,6 +9,7 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 | Read or search the requirements | [Engineering portal](https://zarc-labs.github.io/ZARC/) |
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
 | Review the 5.0.0 system architecture (maintainer decision recorded) | [Architecture package](docs/architecture/5.0.0/README.md) |
+| Review confirmed strategic decisions and their boundaries | [Owner decision register](docs/architecture/5.0.0/owner-decisions.json) |
 | Review implementation and design | [Development plan](docs/overview/development-plan.md) · [Engineering work packages](docs/design/engineering-services/work-packages.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
