@@ -22,8 +22,43 @@ layer that has not actually run.
 | L7 Certification/acceptance | profile acceptance, conformance | acceptance/certification decision |
 
 **Current ceiling:** L1 100%, L3 100%, L2 ~83% (tri-artifact, 426 obligations), L4 executed for
-the VHL/network/integrity subset. L5–L7 are **0 and externally gated** — they cannot be closed
+the VHL/network/integrity subset and for the explicitly linked unit selectors (287 of 426
+obligations carried a passing linked unit result on the Windows host at `8885d0ca`, 308 of
+426 on the Linux CI runner). L5–L7 are **0 and externally gated** — they cannot be closed
 by self-execution.
+
+## L4 unit execution evidence
+
+A unit record names what ran. `python -m engineering pipeline record-unit-execution
+--linked-only` runs exactly the selectors the candidate register pins to an obligation,
+joins each outcome to its own obligation without inheriting a parent result, and writes
+`build/execution/unit-execution.json` bound to one clean revision, manifest digest and
+host. `python -m engineering evidence execution-evidence` reads that record back: it
+recomputes the trace summary instead of trusting it, refuses a record bound to another
+revision, refuses any record that claims acceptance, reports the per-obligation states
+and exits 0 only for a `PASS` verdict, 1 when the record is sound but a linked selector did
+not pass, and 2 when it refuses the record. The workflow turns a 2 into a failed job and a 1
+into a warning: a recorded non-passing selector is a result, not a broken run.
+`.github/workflows/record-requirement-execution.yml` runs the pair on exact main pushes
+and pull requests, installs the declared verification runtime with the CPU PyTorch build
+the inference evaluation requires, and retains the record with both resolved installation
+reports. Evidence for a revision is therefore a retained artifact, not a claim.
+
+Observed at `8885d0ca`, Windows AMD64, Python 3.14.10, 830 linked selectors (788 PASS,
+37 SKIPPED, 5 ERROR, 1 FAIL), and in the same route's Linux run over the same 830 selectors:
+
+| Evidence state | Windows host | Linux runner |
+| --- | --- | --- |
+| Linked unit tests passed | 287 of 426 | 308 of 426 |
+| Linked unit tests not all passed | 25 | 4 |
+| No explicit unit selector | 114 | 114 |
+
+Read both as a floor, not a ceiling. A skipped selector records no result: 37 were skipped
+on the Windows host for want of a native compiler, PTY or sysfs, and the Linux runner covers
+most of them; the four selectors that skip there leave their obligations not all passed
+rather than promoted. 114 obligations carry no unit selector at all, so no unit
+record can ever reach them. Acceptance stays `NOT RUN`, and the register's `Evidence`
+column is deliberately unchanged.
 
 ## Per-domain path to acceptance
 
@@ -33,7 +68,7 @@ by self-execution.
 | Runtime Core | done | model timing/resource only | physical workload timing + full footprint (RISK-001/002), CR-002 pinning | Runtime + Requirements board | CR-002, #391 |
 | Engineering Services | done | traceability/registration integrity only | independent supplier H1 handoff, formal config audit | Adoption + Quality | #319, #379 |
 | Network/Communication | done | 89 protocol model tests (9 protocols), model-only | per-protocol physical/HIL conformance, independent peer (CR-012) | Verification lead | CR-012, #356 |
-| Verification/Validation | done | register + traceability + P01 gate ran (verdict captured) | 0/380 executed -> H0 batch, then H1/H2; independent review ZARC-VER-022 | Quality | #318, #391 |
+| Verification/Validation | done | register + traceability + P01 gate ran (verdict captured) | linked unit route executes and reports (see L4 above); acceptance 0/380 -> H0 batch, then H1/H2; independent review ZARC-VER-022 | Quality | #318, #391 |
 | Architecture/Design | done | structure/validator green | F14 independent human review + signed verdict, F1 freeze/tag | Independent reviewer | #318, ARC-027 F1–F15 |
 | Platform/Host | done | host tools + CI green on main | cross-platform + performance characterization on targets | Platform/host | #379 |
 | Standards Compliance | done (identified) | alignment recorded ARC-029/030 | conformance/profile testing by accredited body (no C0→C+ self-claim) | Standards + cert body | ARC-029/030 |

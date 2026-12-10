@@ -54,6 +54,7 @@ TOOLS = {
     "execution_benchmark_report": Tool("evidence", "engineering.tooling.evidence.execution_benchmark_report", True),
     "configuration_snapshot": Tool("evidence", "engineering.tooling.evidence.configuration_snapshot", True),
     "gap_analysis": Tool("evidence", "engineering.tooling.evidence.gap_analysis", True),
+    "execution_evidence": Tool("evidence", "engineering.tooling.evidence.execution_evidence", True),
     "quality_measurements": Tool("evidence", "engineering.tooling.evidence.quality_measurements", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),

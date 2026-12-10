@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import platform
 import subprocess
 import unittest
 
@@ -146,9 +147,19 @@ def linked_suite(trace):
         raise ValueError("no explicit unit selectors")
     loader = unittest.TestLoader()
     suite = loader.loadTestsFromNames(names)
+    # A selector whose module cannot be imported (a missing declared dependency, for
+    # instance) becomes a loader failure, and every failure collapses onto the same
+    # synthetic identity. Report the loader's own diagnostic first: otherwise a host
+    # without the dependency raised "duplicate discovered unit test identity", which
+    # names neither the dependency nor the selector and hides that nothing ran.
+    if loader.errors:
+        reasons = sorted({str(error).strip().splitlines()[-1] for error in loader.errors})
+        raise ValueError("linked unit selector could not be imported: " + "; ".join(reasons))
     discovered = discovered_test_ids(suite)
-    if loader.errors or set(discovered) != set(names):
-        raise ValueError("linked selector discovery differs from the declared inventory")
+    if set(discovered) != set(names):
+        unresolved = sorted(set(names) - set(discovered))
+        raise ValueError("linked selector discovery differs from the declared inventory: "
+                         + ", ".join(unresolved[:3]))
     return suite
 
 
@@ -175,6 +186,10 @@ def run(root, output, linked_only=False):
     successful = result.wasSuccessful() and complete and failed_links == 0
     report = {"schema": "zarc.unit-execution/1", "source_commit": revision,
               "requirements_manifest_sha256": trace["requirements_manifest_sha256"],
+              # What a result is a result *on*: two hosts can disagree about a POSIX
+              # directory name or a compiler and the record must say which one ran.
+              "host": {"system": platform.system(), "machine": platform.machine(),
+                       "python_version": platform.python_version()},
               "test_count_discovered": len(discovered), "test_count_run": result.testsRun,
               "test_summary": dict(Counter(outcomes.values())),
               "test_outcomes": dict(sorted(outcomes.items())),
