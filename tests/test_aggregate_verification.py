@@ -153,6 +153,31 @@ class AggregateVerificationTests(unittest.TestCase):
                 self.assertIn(f"\nname: {name}\n", (root / GATE_WORKFLOWS[name]).read_text(
                     encoding="utf-8"))
 
+    def test_main_trigger_requires_unconditional_push_coverage(self):
+        import tempfile
+        from engineering.tooling.verification.aggregate_verification import workflow_push_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gate.yml"
+            self.assertEqual(workflow_push_state(path), "NO_WORKFLOW_FILE")
+            for source in ("on: push\n", "on: [push, pull_request]\n",
+                           "on:\n  push:\n    branches: [main]\n",
+                           "'on':\n  push:\n    branches:\n      - 'main'\n",
+                           "on:\n  pull_request:\n    paths: [src/**]\n  push:\n    branches: [main]\n"):
+                path.write_text(source, encoding="utf-8")
+                with self.subTest(source=source):
+                    self.assertEqual(workflow_push_state(path), "MAIN_PUSH")
+            for source in ("on:\n  push:\n    branches: [release]\n",
+                           "on:\n  push:\n    branches: [main]\n    paths: [src/**]\n",
+                           "on:\n  push:\n    branches: [main]\n    paths-ignore: [docs/**]\n",
+                           "on:\n  push:\n    tags: ['v*']\n",
+                           "on:\n  push:\n    branches: ['**', '!main']\n",
+                           "on:\n  push:\n  push:\n",
+                           "on:\n  pull_request:\nworkflow_dispatch:\n",
+                           "jobs:\n  push:\n"):
+                path.write_text(source, encoding="utf-8")
+                with self.subTest(source=source):
+                    self.assertNotEqual(workflow_push_state(path), "MAIN_PUSH")
+
     def test_deferred_gates_keep_the_verdict_incomplete(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
         for name in DEFERRED_GATES:
