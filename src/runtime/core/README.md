@@ -1,4 +1,4 @@
-# Candidate native core â€” development increment
+# Candidate native core — development increment
 
 This is a portable, fixed-capacity C library with no Zephyr or vendor headers in
 the generic module. The Zephyr reference fixture uses the exact candidate
@@ -21,7 +21,7 @@ principal cannot grant itself access. Nonwrapping session clock and one last
 request retention are declared limitations. No AI or external client receives
 raw device authority.
 
-The installed [ZarcNative package scope](PACKAGE-SCOPE.md) identifies the
+The installed [ZarcNative package scope](package-scope.md) identifies the
 portable C interfaces and separates package verification from host fixtures.
 
 Configure and run the host fixture suite with the same CMake entry point
