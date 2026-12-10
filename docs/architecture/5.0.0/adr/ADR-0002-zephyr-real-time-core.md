@@ -19,7 +19,7 @@ ZARC-RT-001 requires native kernel and driver facilities for the embedded refere
 
 - Real-time evidence is measurable in the reference configuration and comparable across targets.
 - Static allocation limits dynamic feature loading; optional features must declare resource budgets at build time.
-- Any non-Zephyr runtime is an admitted profile with independent admission evidence (ADR-0013), never a silent substitution.
+- Any non-Zephyr runtime is an admitted profile with independent admission evidence (ADR-0013), never a silent substitution. Under ZARC-DEC-004, this ADR selects the embedded reference, not a mandatory OS for every deployment. Retain the portable core and stable abstraction interfaces; Linux is the initial host reference. Alternate embedded OS adapters require their own applicable native timing and safety evidence.
 
 ## Alternatives considered
 

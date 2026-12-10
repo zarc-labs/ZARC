@@ -371,5 +371,420 @@
     "Do not claim independent, physical, safety, cybersecurity or product acceptance without applicable evidence.",
     "No purchase, legal commitment, external reviewer appointment, residual-risk acceptance or relicensing authorization is inferred.",
     "All detailed profile selections remain subject to the applicable requirements and recorded qualification."
+  ],
+  "architecture_decision_reconciliation": [
+    {
+      "id": "ADR-0001",
+      "owner_decisions": [
+        "ZARC-DEC-002",
+        "ZARC-DEC-020",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0002",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0003",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0004",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-011",
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0005",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-011",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0006",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-024",
+        "ZARC-DEC-028"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0007",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-025",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0008",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0009",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-020",
+        "ZARC-DEC-021",
+        "ZARC-DEC-022"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0010",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0011",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0012",
+      "owner_decisions": [
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0013",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0014",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-008"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0015",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0016",
+      "owner_decisions": [
+        "ZARC-DEC-001",
+        "ZARC-DEC-002",
+        "ZARC-DEC-015",
+        "ZARC-DEC-028",
+        "ZARC-DEC-029",
+        "ZARC-DEC-030"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0017",
+      "owner_decisions": [
+        "ZARC-DEC-009",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0018",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-024",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0019",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0020",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-017",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    }
+  ],
+  "risk_reconciliation": [
+    {
+      "id": "RISK-001",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-010",
+        "ZARC-DEC-011",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-002",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-005",
+        "ZARC-DEC-011",
+        "ZARC-DEC-023"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-003",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-021",
+        "ZARC-DEC-022"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-004",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-012"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-005",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-012",
+        "ZARC-DEC-021",
+        "ZARC-DEC-024"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-006",
+      "owner_decisions": [
+        "ZARC-DEC-008",
+        "ZARC-DEC-011",
+        "ZARC-DEC-012"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-007",
+      "owner_decisions": [
+        "ZARC-DEC-016",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-008",
+      "owner_decisions": [
+        "ZARC-DEC-009",
+        "ZARC-DEC-016",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-009",
+      "owner_decisions": [
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-010",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-011",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-017",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-012",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026",
+        "ZARC-DEC-027"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-013",
+      "owner_decisions": [
+        "ZARC-DEC-001",
+        "ZARC-DEC-002",
+        "ZARC-DEC-029",
+        "ZARC-DEC-030"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-014",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-015",
+        "ZARC-DEC-028"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-015",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-006",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-016",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-017",
+      "owner_decisions": [
+        "ZARC-DEC-028",
+        "ZARC-DEC-029"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-018",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-019",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-014",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-020",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-010",
+        "ZARC-DEC-017",
+        "ZARC-DEC-022"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-021",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-022",
+      "owner_decisions": [
+        "ZARC-DEC-020",
+        "ZARC-DEC-024",
+        "ZARC-DEC-029"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    },
+    {
+      "id": "RISK-023",
+      "owner_decisions": [
+        "ZARC-DEC-002",
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-008",
+        "ZARC-DEC-012",
+        "ZARC-DEC-020"
+      ],
+      "residual_risk_acceptance": "NOT_RECORDED"
+    }
+  ],
+  "reconciliation_sources": [
+    "24-change-requests.md",
+    "adr/README.md",
+    "23-risks.md",
+    "review/decision-risk-review.md"
   ]
 }
