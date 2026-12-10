@@ -79,9 +79,12 @@ class EventManager:
                     stored=False, freeze_frame=None, enabled=True, storage=True,
                     episode_recorded=False)
 
-    def _advance(self, now):
+    def _validate_time(self, now):
         require(integer(now, 0, MAX_TIME) and (self._time is None or now >= self._time),
                 "invalid monotonic fixture time")
+
+    def _advance(self, now):
+        self._validate_time(now)
         self._time = now
 
     def _get(self, code):
@@ -124,15 +127,18 @@ class EventManager:
                         event.update(stored=False, freeze_frame=None, age=0)
             elif event["status"] != "CONFIRMED":
                 event["status"] = "UNKNOWN"
-        return self.observe(now)["events"][code]
+        return self._event_view(code, now)
+
+    def _event_view(self, code, now):
+        event = deepcopy(self._events[code])
+        if event["last_ms"] is None or now - event["last_ms"] >= self._policies[code].stale_ms:
+            event["status"] = "UNKNOWN"
+            event["measured"] = "UNKNOWN"
+        return event
 
     def observe(self, now):
         self._advance(now)
-        events = deepcopy(self._events)
-        for code, event in events.items():
-            if event["last_ms"] is None or now - event["last_ms"] >= self._policies[code].stale_ms:
-                event["status"] = "UNKNOWN"
-                event["measured"] = "UNKNOWN"
+        events = {code: self._event_view(code, now) for code in self._events}
         availability = {}
         for name, conditions in self._inhibit_conditions.items():
             states = {c: events[c]["status"] for c in conditions}
@@ -161,8 +167,14 @@ class EventManager:
                              "functions": self._functions})
 
     def snapshot(self, now):
-        """Export only bounded synthetic historical state; digest is not a signature."""
+        """Export bounded synthetic historical state and advance fixture time."""
+        result = self._snapshot(now)
         self._advance(now)
+        return result
+
+    def _snapshot(self, now):
+        """Prepare the existing v1 record without committing fixture time."""
+        self._validate_time(now)
         record = {"schema": "zarc.synthetic-diagnostic-memory/1", "policy_sha256": self._identity(),
                   "fixture_time_ms": now, "history": {c: {k: deepcopy(e[k]) for k in
                   ("stored", "occurrences", "freeze_frame")} for c, e in self._events.items()}}
@@ -202,6 +214,21 @@ class EventManager:
 MAX_SNAPSHOT_BYTES = 64 * 1024
 
 
+def _sync_directory(directory):
+    """Confirm directory synchronization after a successful host replacement."""
+    if os.name != "posix":
+        return
+    fd = None
+    try:
+        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        os.fsync(fd)
+    except OSError as exc:
+        raise ValueError("history replaced but directory durability is unconfirmed") from exc
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
 def save_event_history(manager, path, *, now):
     """Persist an explicit synthetic history snapshot in a trusted directory.
 
@@ -214,7 +241,7 @@ def save_event_history(manager, path, *, now):
     path = Path(path)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError("invalid history destination")
-    snapshot = manager.snapshot(now)
+    snapshot = manager._snapshot(now)
     raw = json.dumps(snapshot["record"], sort_keys=True, separators=(",", ":"),
                      allow_nan=False).encode("utf-8")
     if len(raw) > MAX_SNAPSHOT_BYTES:
@@ -227,15 +254,12 @@ def save_event_history(manager, path, *, now):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
-        if os.name == "posix":
-            fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-            try:
-                os.fsync(fd)
-            finally:
-                os.close(fd)
+        temporary = None
+        _sync_directory(path.parent)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+    manager._advance(now)
     return snapshot["sha256"]
 
 

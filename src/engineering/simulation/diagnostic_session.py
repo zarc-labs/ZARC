@@ -94,7 +94,7 @@ class DiagnosticSessions:
                                  "audit": []}
         return token
 
-    def _session(self, principal, token, now):
+    def _session(self, principal, token):
         grants = self._principal(principal)
         require(type(token) is str and len(token) <= 64, "SESSION_UNAVAILABLE")
         session = self._sessions.get(token)
@@ -103,8 +103,9 @@ class DiagnosticSessions:
         return session
 
     def close(self, principal, token):
-        now = self._time()
-        self._session(principal, token, now)
+        """Close and discard the volatile audit; export first to retain evidence."""
+        self._time()
+        self._session(principal, token)
         del self._sessions[token]
         return {"status": "CLOSED"}
 
@@ -143,20 +144,27 @@ class DiagnosticSessions:
 
     def request(self, principal, token, operation):
         now = self._time()
-        session = self._session(principal, token, now)
+        session = self._session(principal, token)
         require(type(operation) is str and operation in OPERATIONS, "UNSUPPORTED_OPERATION")
         require(len(session["audit"]) < MAX_AUDIT, "AUDIT_LIMIT")
         role = session["role"]
-        observations, events = self._records(role)
         identity = dict(self._identity, source=role,
                         capture_sha256=self._nodes[role]["sha256"])
         availability = {"capture": "AVAILABLE", "live_ecu": "UNAVAILABLE",
                         "current_health": "UNKNOWN", "function_availability": "UNKNOWN",
                         "dtc_catalog": "UNAVAILABLE", "persistent_event_memory": "UNAVAILABLE"}
-        payloads = {"catalog": self._catalog(),
-                    "inventory": {"role": role, "identity": identity},
-                    "observations": observations, "events": events,
-                    "availability": availability}
+        if operation in ("observations", "events", "export"):
+            observations, events = self._records(role)
+        if operation == "catalog":
+            payload = self._catalog()
+        elif operation == "inventory":
+            payload = {"role": role, "identity": identity}
+        elif operation == "observations":
+            payload = observations
+        elif operation == "events":
+            payload = events
+        else:
+            payload = availability
         audit = {"sequence": len(session["audit"]), "operation": operation,
                  "session_clock_ms": now, "result": "OK"}
         session["audit"].append(audit)
@@ -169,5 +177,5 @@ class DiagnosticSessions:
                       "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
             return deepcopy({"record": record, "record_sha256": sha256_object(record)})
         return deepcopy({"schema": SCHEMA, "status": "OK", "identity": identity,
-                         "operation": operation, "payload": payloads[operation],
+                         "operation": operation, "payload": payload,
                          "acceptance": "NOT RUN"})
