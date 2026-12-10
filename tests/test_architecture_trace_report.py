@@ -11,6 +11,31 @@ from engineering.tooling.architecture.gen_architecture_traceability import check
 
 
 class ArchitectureTraceReportTests(unittest.TestCase):
+    def test_controlled_register_refuses_header_width_padding_and_duplicate_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "register.csv"
+            path.write_text("A,B\n1,2\n", encoding="utf-8")
+            self.assertEqual(trace.read_csv(path, ("A", "B")), [{"A": "1", "B": "2"}])
+            for content in ("B,A\n1,2\n", "A,B\n1,2,3\n", "A,B\n 1,2\n",
+                            "A,B\n1\n", "A,B\n"):
+                path.write_text(content, encoding="utf-8")
+                with self.subTest(content=content), self.assertRaises(ValueError):
+                    trace.read_csv(path, ("A", "B"))
+            with self.assertRaisesRegex(ValueError, "duplicate identity"):
+                trace.index([{"A": "1"}, {"A": "1"}], "A", "fixture")
+
+    def test_equal_priority_conflict_requires_explicit_allocation_precedence(self):
+        requirement = {"ID": "ZARC-TST-001", "Requirement": "example", "Profile": "Core"}
+        first = dict.fromkeys(trace.ALLOCATION_FIELDS, "shared")
+        first.update(Rule_ID="R-1", Priority="90", Family="ZARC-TST", Any_Keyword="")
+        second = dict(first, Rule_ID="R-2")
+        self.assertIs(trace.choose_rule([first, second], requirement), first)
+        second["Component_ID"] = "different"
+        with self.assertRaisesRegex(ValueError, "conflicting equal-priority"):
+            trace.choose_rule([first, second], requirement)
+        first["Priority"] = "91"
+        self.assertIs(trace.choose_rule([first, second], requirement), first)
+
     def test_missing_and_stale_outputs(self):
         with tempfile.TemporaryDirectory() as directory:
             table = Path(directory) / "trace.csv"
