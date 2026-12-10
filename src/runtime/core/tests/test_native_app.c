@@ -189,6 +189,45 @@ static void test_inter_transition_clock(void) {
     f.clock=104;
     ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
 }
+static void test_bound_lifecycle_policy(void) {
+    struct checked_fixture f; struct checked_service s[4];
+    struct zarc_native_transition_limits limits[]={{1,10,10,10,10},{2,10,10,10,10},
+        {3,10,10,10,10},{4,10,10,10,10}};
+    struct zarc_native_lifecycle_policy policy={limits,4,ZARC_NATIVE_CONTAIN_DEPENDENTS};
+    checked_init(&f,s);
+    limits[1].stop_ms=0;
+    ZARC_TEST_CHECK(zarc_native_bind_lifecycle_policy(&f.rt,&policy)==ZARC_INVALID);
+    limits[1].stop_ms=10;
+    ZARC_TEST_CHECK(zarc_native_bind_lifecycle_policy(&f.rt,&policy)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_bind_lifecycle_policy(&f.rt,&policy)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_start(&f.rt)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_start_timed(&f.rt,10)==ZARC_CONFLICT && f.used==0);
+
+    const struct zarc_native_transition_limits first=limits[0];
+    limits[0]=limits[3]; limits[3]=first;
+    ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    const uint32_t epoch=f.report.epoch;
+    const size_t count=f.report.count;
+    limits[1].stop_ms=11;
+    ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_stop(&f.rt)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_pause(&f.rt,4)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_resume(&f.rt,4)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_dispatch(&f.rt,1,2,0,NULL,0)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(f.rt.running && f.used==4 && f.report.epoch==epoch && f.report.count==count);
+    limits[1].stop_ms=10;
+    policy.fault_policy=ZARC_NATIVE_FAIL_STOP;
+    ZARC_TEST_CHECK(checked_send(&f,1,&policy)==ZARC_CONFLICT && f.rt.delivered==0);
+    policy.fault_policy=ZARC_NATIVE_CONTAIN_DEPENDENTS;
+    ZARC_TEST_CHECK(checked_send(&f,1,&policy)==ZARC_OK && f.rt.delivered==1);
+    ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    limits[1].start_ms=11;
+    ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_CONFLICT);
+    ZARC_TEST_CHECK(zarc_native_bind_lifecycle_policy(&f.rt,&policy)==ZARC_CONFLICT);
+    limits[1].start_ms=10;
+    ZARC_TEST_CHECK(zarc_native_start_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+    ZARC_TEST_CHECK(zarc_native_stop_checked(&f.rt,&policy,&f.report)==ZARC_OK);
+}
 static void test_checked_policy_snapshot(void) {
     struct checked_fixture f; struct checked_service s[4];
     struct zarc_native_transition_limits limits[]={{4,10,10,10,10},{2,10,10,10,10},
@@ -864,6 +903,7 @@ int main(int argc,char **argv)
         {"test_inter_transition_clock",test_inter_transition_clock},
         {"test_checked_lifecycle",test_checked_lifecycle},
         {"test_checked_policy_snapshot",test_checked_policy_snapshot},
+        {"test_bound_lifecycle_policy",test_bound_lifecycle_policy},
         {"test_independent_routed_service",test_independent_routed_service},
         {"test_checked_failed_cleanup",test_checked_failed_cleanup},
         {"test_timed_diagnostic_storage",test_timed_diagnostic_storage},

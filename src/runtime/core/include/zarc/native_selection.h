@@ -157,6 +157,11 @@ struct zarc_native_selection_record {
     struct zarc_native_allocation allocation;
     uint32_t allowed_controllers;
     bool selected, allocation_declared;
+    uint32_t abi, deadline_ms;
+    uint16_t resources;
+    uint8_t dependency_count;
+    uint32_t dependencies[ZARC_MAX_SERVICES-1];
+    bool mandatory;
 };
 /* The report records admitted topology and caller-declared budget estimates.
  * candidate_bytes is the size of the temporary runtime copy alone. It does
@@ -202,6 +207,13 @@ static inline enum zarc_result zarc_native_select_placed_report(
         r->allocation=e->allocation;
         r->selected=e->selected;
         r->allocation_declared=e->allocation_declared;
+        r->abi=e->descriptor.abi;
+        r->deadline_ms=e->descriptor.deadline_ms;
+        r->resources=e->descriptor.resources;
+        r->dependency_count=e->descriptor.dependency_count;
+        for (uint8_t d=0;d<r->dependency_count;++d)
+            r->dependencies[d]=e->descriptor.dependencies[d];
+        r->mandatory=e->descriptor.mandatory;
         for (size_t j=0;j<placement_count;++j)
             if (placements[j].service_id==r->service_id)
                 r->allowed_controllers=placements[j].allowed_controllers;
