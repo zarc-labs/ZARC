@@ -57,6 +57,22 @@ class WorkflowTestReferenceTests(unittest.TestCase):
         content = "other:\n  impostor:\njobs:\n  actual:\n    nested:\nother2:\n  wrong:\n"
         self.assertEqual(workflow_jobs(content), {"actual"})
 
+    def test_explicit_jobs_support_consistent_indent_and_comments(self):
+        content = "jobs: # fixture\n    native: # board\n      runs-on: ubuntu\n    host:\n      runs-on: ubuntu\n"
+        self.assertEqual(workflow_jobs(content), {"native", "host"})
+        with self.assertRaisesRegex(ValueError, "unsupported workflow jobs layout"):
+            workflow_jobs("jobs:\n\tnative:\n")
+
+    def test_linked_source_must_be_tracked_and_repo_relative(self):
+        with self.assertRaisesRegex(ValueError, "test path not tracked"):
+            validate_workflow_test_refs(self.root, self.link, tracked={"workflow.yml"})
+        for path in ("C:/test.c", "C:test.c", "/test.c", "../test.c", "./test.c"):
+            link = copy.deepcopy(self.link)
+            link["test_paths"] = [path]
+            link["workflow_test_refs"][0]["test_path"] = path
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "invalid test path"):
+                validate_workflow_test_refs(self.root, link)
+
     def test_multiple_workflows_keep_distinct_job_identities(self):
         second = self.root / "other.yml"
         second.write_text(self.workflow.read_text())

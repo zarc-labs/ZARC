@@ -156,6 +156,18 @@ class PhysicalCampaignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_assessment()
 
+    def test_physical_campaign_uses_reviewed_sources_for_each_measured_resource(self):
+        self.plan["resource_sources"] = {"memory": {"ram.stack": "a"*64}, "queue": {"local": "a"*64}}
+        self.evidence["plan_sha256"] = sha256_object(self.plan)
+        result = self.run_assessment()["results"]
+        for requirement in ("RT-012", "RT-013"):
+            self.assertEqual(result[requirement]["coverage"]["source_binding"], "MATCHED REVIEWED SOURCE PINS")
+
+        self.plan["resource_sources"]["queue"]["local"] = "b"*64
+        self.evidence["plan_sha256"] = sha256_object(self.plan)
+        with self.assertRaisesRegex(ValueError, "resource source differs"):
+            self.run_assessment()
+
     def test_unavailable_indicator(self):
         self.evidence["indicators"]["cpu"] = {"validity": "UNAVAILABLE", "reason": "instrument offline"}
         self.assertEqual(self.run_assessment()["results"]["SVC-029"]["result"], "HOLD")

@@ -3,31 +3,57 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 
 _FIELDS = {"job", "test_path", "selector", "scope"}
-_JOB = re.compile(r"  ([A-Za-z0-9_-]+):\s*")
-
+_JOBS_HEADER = re.compile(r"jobs:[ ]*(?:#.*)?")
+_JOB = re.compile(r"([A-Za-z0-9_-]+):[ ]*(?:#.*)?")
 
 def workflow_jobs(text):
-    """Recognize the repository's explicit top-level jobs block; fail closed."""
+    """Recognize the repository's explicit top-level jobs block."""
     lines = text.splitlines()
-    if lines.count("jobs:") != 1:
+    headers = [i for i, line in enumerate(lines) if _JOBS_HEADER.fullmatch(line)]
+    if len(headers) != 1:
         raise ValueError("unsupported workflow jobs layout")
     jobs = set()
-    for line in lines[lines.index("jobs:") + 1:]:
-        if line and not line.startswith((" ", "#")):
+    depth = None
+    for line in lines[headers[0]+1:]:
+        stripped = line.lstrip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not line[0].isspace():
             break
-        match = _JOB.fullmatch(line)
-        if match:
-            job = match.group(1)
-            if job in jobs:
-                raise ValueError("duplicate workflow job")
-            jobs.add(job)
+        if "\t" in line[:len(line)-len(stripped)]:
+            raise ValueError("unsupported workflow jobs layout")
+        indent = len(line)-len(stripped)
+        if depth is None:
+            depth = indent
+        if indent > depth:
+            continue
+        match = _JOB.fullmatch(stripped)
+        if indent != depth or not match:
+            raise ValueError("unsupported workflow jobs layout")
+        job = match.group(1)
+        if job in jobs:
+            raise ValueError("duplicate workflow job")
+        jobs.add(job)
     if not jobs:
         raise ValueError("no explicit workflow jobs")
     return jobs
+
+
+def _relative_location(root, path, kind):
+    if not isinstance(path, str) or not path.strip() or any(ord(char) < 32 for char in path):
+        raise ValueError(f"invalid {kind} path")
+    location = PurePosixPath(path)
+    if (location.anchor or PureWindowsPath(path).drive or ".." in location.parts or "\\" in path
+            or location.as_posix() != path or not location.parts):
+        raise ValueError(f"invalid {kind} path")
+    destination = Path(root) / path
+    if not destination.resolve().is_relative_to(Path(root).resolve()):
+        raise ValueError(f"invalid {kind} path")
+    return destination
 
 
 def validate_candidate_workflow(root, link, tracked=None):
@@ -42,13 +68,8 @@ def validate_candidate_workflow(root, link, tracked=None):
         if retired is None or link.get("workflow_test_refs"):
             raise ValueError("unassigned workflow requires historical provenance and no current refs")
         return
-    if not isinstance(current, str) or not current.strip():
-        raise ValueError("invalid current workflow path")
-    location = Path(current)
-    if (location.anchor or ".." in location.parts or "\\" in current
-            or location.as_posix() != current or not location.parts):
-        raise ValueError("invalid current workflow path")
-    if (tracked is not None and current not in tracked) or not (Path(root) / current).is_file():
+    location = _relative_location(root, current, "current workflow")
+    if (tracked is not None and current not in tracked) or not location.is_file():
         raise ValueError("candidate workflow not tracked: " + current)
 
 
@@ -67,23 +88,20 @@ def validate_workflow_test_refs(root, link, tracked=None):
                 or any(type(v) is not str or not v.strip() for v in ref.values())):
             raise ValueError("invalid workflow test reference")
         workflow = ref.get("workflow", link["workflow"])
-        if not isinstance(workflow, str) or not workflow.strip():
-            raise ValueError("invalid workflow path")
-        location = Path(workflow)
-        # A rooted path ("\\x" on Windows) is not absolute there but still escapes
-        # the root when joined, so reject any anchor rather than only absolute paths.
-        if (location.anchor or ".." in location.parts or "\\" in workflow
-                or location.as_posix() != workflow or not location.parts):
-            raise ValueError("invalid workflow path")
+        location = _relative_location(root, workflow, "workflow")
         if tracked is not None and workflow not in tracked:
             raise ValueError("workflow reference not tracked")
         if workflow not in jobs_by_workflow:
-            jobs_by_workflow[workflow] = workflow_jobs((root / workflow).read_text(encoding="utf-8-sig"))
+            jobs_by_workflow[workflow] = workflow_jobs(location.read_text(encoding="utf-8-sig"))
         if ref["job"] not in jobs_by_workflow[workflow]:
             raise ValueError("unknown workflow job")
         if ref["test_path"] not in link["test_paths"]:
             raise ValueError("workflow reference outside linked test files")
-        source = (root / ref["test_path"]).read_text(encoding="utf-8-sig")
+        test_path = ref["test_path"]
+        source_path = _relative_location(root, test_path, "test")
+        if tracked is not None and test_path not in tracked:
+            raise ValueError("workflow test path not tracked")
+        source = source_path.read_text(encoding="utf-8-sig")
         if source.count(ref["selector"]) != 1:
             raise ValueError("workflow test selector missing or ambiguous")
         identity = (workflow, ref["job"], ref["test_path"], ref["selector"])

@@ -4,7 +4,8 @@ import hashlib
 from .continuous_indicators import canonical_row
 
 
-def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, expected_sha256):
+def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, expected_sha256,
+              expected_sources=None):
     """Check all allocated resources in every slot and a terminal snapshot.
 
     Inputs are cumulative high-water counters, not periodic point samples.
@@ -17,6 +18,9 @@ def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, exp
     require(isinstance(allocations, dict) and 1 <= len(allocations) <= 4096,
             "invalid resource allocation")
     exact(summaries, allocations)
+    if expected_sources is not None:
+        exact(expected_sources, allocations)
+        require(all(digest(value) for value in expected_sources.values()), "invalid reviewed resource source")
     slots = (stop-start+interval-1)//interval
     state = {}
     for key, capacity in allocations.items():
@@ -46,6 +50,8 @@ def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, exp
                 and item["peak"] <= row["peak"] and row["current"] <= row["peak"]
                 and integer(row["drops"]) and digest(row["source_sha256"]),
                 "invalid or reset resource high-water counter")
+        if expected_sources is not None:
+            require(row["source_sha256"] == expected_sources[key], "resource source differs from reviewed allocation")
         item["received"] += 1
         item["peak"] = row["peak"]
         item["loss"] |= row["drops"] != 0
@@ -55,6 +61,12 @@ def reconcile(allocations, summaries, rows, *, start, stop, interval, epoch, exp
         item["result"] = "PASS" if (item["received"] == slots+1 and item["terminal"]
             and not item["loss"] and item["peak"] == summaries[key]
             and item["peak"] <= allocations[key]) else "HOLD"
+    source_binding = "NOT ASSESSED"
+    if expected_sources is not None:
+        source_binding = ("MATCHED REVIEWED SOURCE PINS"
+                          if all(item["received"] == slots+1 and not item["loss"] for item in state.values())
+                          else "INCOMPLETE")
     return {"resources": state, "expected_per_resource": slots+1,
             "result": "PASS" if all(item["result"] == "PASS" for item in state.values()) else "HOLD",
+            "source_binding": source_binding,
             "acceptance": "NOT RUN"}
