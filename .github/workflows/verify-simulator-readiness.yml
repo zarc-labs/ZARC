@@ -163,6 +163,8 @@ jobs:
           python3 simulation/providers/verify_vss.py build/vss-evidence/catalog.json | tee build/vss-evidence/result.txt
           sha256sum build/vss-evidence/catalog.json > build/vss-evidence/catalog.sha256
       - name: Check official VSS 4.2 and 5.0 release asset compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p build/vss-evidence
@@ -171,7 +173,8 @@ jobs:
           for tag in v4.2 v5.0; do
             git ls-remote --exit-code "$repo.git" "refs/tags/$tag" > "build/vss-evidence/$tag-ref.txt"
             test "$(wc -l < "build/vss-evidence/$tag-ref.txt")" -eq 1
-            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$api/releases/tags/$tag" -o "build/vss-evidence/$tag-release.json"
+            echo "Fetching official release metadata: $tag"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 --retry 3 --header "Authorization: Bearer $GH_TOKEN" --header "Accept: application/vnd.github+json" --header "X-GitHub-Api-Version: 2022-11-28" "$api/releases/tags/$tag" -o "build/vss-evidence/$tag-release.json"
           done
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v4.2/vss_rel_4.2.json" -o build/vss-evidence/v4.2.json
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 --max-filesize 33554432 "$repo/releases/download/v5.0/vss.json" -o build/vss-evidence/v5.0.json
