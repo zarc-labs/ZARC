@@ -27,6 +27,7 @@ TOOLS = {
     "verify_architecture_views": Tool("architecture", "engineering.tooling.architecture.verify_architecture_views", False),
     "aggregate_verification": Tool("verification", "engineering.tooling.verification.aggregate_verification", True),
     "check_release_evidence": Tool("verification", "engineering.tooling.verification.check_release_evidence", True),
+    "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),
     "declaration_conformance_fixtures": Tool("verification", "engineering.tooling.verification.declaration_conformance_fixtures", True),
     "test_category_gate": Tool("verification", "engineering.tooling.verification.test_category_gate", True),

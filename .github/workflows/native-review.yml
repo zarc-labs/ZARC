@@ -68,6 +68,14 @@ jobs:
           # CTest resolves the JUnit path against the test directory, so name it absolutely.
           ctest --test-dir build/native-review-host --output-on-failure --no-tests=error --timeout 30 \
             --output-junit "$GITHUB_WORKSPACE/build/native-review-host/junit.xml"
+      - name: Verify the registered native test scope actually ran
+        run: |
+          python3 -m unittest -v tests.test_native_evidence
+          python3 -m engineering.tooling.verification.check_ctest_scope \
+            --inventory build/native-review-host/ctest-tests.json \
+            --junit build/native-review-host/junit.xml \
+            --require host_execution --require host_execution_c --require host_link_session \
+            --require native_app --require native_observation --require portable_core
       - name: Join the host run to the obligations its links declare
         if: matrix.compiler == 'gcc'
         run: |
