@@ -34,6 +34,8 @@ jobs:
         run: python3 docs/verify_requirements_5.py
       - name: Verify allocation traceability is current
         run: python3 -m engineering architecture gen-architecture-traceability --check
+      - name: Exercise allocation trace validation regressions
+        run: python3 -m unittest -v tests.test_architecture_trace_report
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify aggregate gate inventory
