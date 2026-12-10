@@ -1086,9 +1086,16 @@
       "test_paths": [
         "src/runtime/core/bindings/canfd/binding.robot"
       ],
-      "workflow": null,
+      "workflow": ".github/workflows/verify-native-binding.yml",
       "scope": "Isolated CAN FD request/response admission, bounded errors and local diagnostic fixture; full transport lifecycle and conformance remain open.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "job": "binding",
+          "test_path": "src/runtime/core/bindings/canfd/binding.robot",
+          "selector": "Native Contract Request And Response Over Isolated CAN FD",
+          "scope": "Actual bounded isolated two-node native request/response; not full provider conformance"
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-native-binding.yml",
       "retired_workflow_test_refs": [
         {
@@ -4457,9 +4464,28 @@
       "test_paths": [
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
-      "workflow": null,
-      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open. Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment.",
-      "workflow_test_refs": [],
+      "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+      "scope": "Virtual local execution continues while host waits; actual external transport and approved interference/timing campaign remain open. Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture is assigned to the restored clock workflow; exact-revision execution remains separate.",
+      "workflow_test_refs": [
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(runtime.delivered==baseline+6 && runtime.timing.misses==prior_misses);",
+          "scope": "Native-app virtual local dispatch continuity."
+        },
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(host_outbox.offered==6 && host_outbox.accepted==4 && host_outbox.dropped==2);",
+          "scope": "Bounded outbox overload and count reconciliation."
+        },
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));",
+          "scope": "Host recovery drain."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "retired_workflow_test_refs": [
         {
@@ -4486,13 +4512,13 @@
           "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
           "symbol": "zarc_host_outbox_offer",
           "anchor": "static inline enum zarc_result zarc_host_outbox_offer(struct zarc_host_outbox *o,",
-          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment."
+          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture is assigned to the restored clock workflow; exact-revision execution remains separate."
         },
         {
           "path": "src/runtime/core/include/zarc/zephyr_host_outbox.h",
           "symbol": "zarc_host_outbox_take",
           "anchor": "static inline enum zarc_result zarc_host_outbox_take(const struct zarc_host_outbox *o,",
-          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture has no current execution assignment."
+          "scope": "Native outbox nonblocking admission and drain implementation; synchronized host-outage fixture is assigned to the restored clock workflow; exact-revision execution remains separate."
         }
       ]
     },
@@ -6133,9 +6159,22 @@
       "test_paths": [
         "src/runtime/core/bindings/native-app/src/main.c"
       ],
-      "workflow": null,
+      "workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "scope": "Selected native virtual local dispatch continuity during host outage and recovery; autonomous function inventory and actual physical link outage remain open. Selected local outbox boundary; actual autonomy and physical link-loss campaign remain open.",
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(runtime.delivered==baseline+6 && runtime.timing.misses==prior_misses);",
+          "scope": "Local execution maintained while virtual host waits."
+        },
+        {
+          "job": "clock",
+          "test_path": "src/runtime/core/bindings/native-app/src/main.c",
+          "selector": "CHECK(host_worker_ok && host_count==4 && !k_msgq_num_used_get(&host_events));",
+          "scope": "Virtual host recovery."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-synchronized-simulation.yml",
       "retired_workflow_test_refs": [
         {

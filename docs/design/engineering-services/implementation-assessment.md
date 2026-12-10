@@ -194,3 +194,20 @@ watchdog and host-outbox functions with no current target fixture are not
 promoted to executed evidence. 356 of 426 obligations now have current
 workflow assignments and 70 remain open. No acceptance or historical
 assessment pins are changed.
+
+### Restored isolated binding and host-outage verification links
+
+The restored native binding and synchronized simulation workflows now carry
+three previously unassigned candidate obligations: ZARC-CON-010,
+ZARC-RT-004 and ZARC-SYS-001. Six exact source selectors were checked against
+the actual job and its invoked Robot or Twister fixture. The historical
+references remain retained. The CAN FD fixture verifies readiness, bounded
+send/receive and selected isolated request/reply behavior; it does not prove
+full provider lifecycle or independent conformance. The native-app fixture
+models a blocked host transport context, six local dispatches, two counted
+outbox drops and recovery/drain. Its timing bound is a virtual fixture bound,
+not physical host/link-outage or product acceptance evidence.
+
+359 of 426 obligations now have current workflow assignments and 67 remain
+open. These links do not refresh historical assessment identities or promote
+acceptance. Execution remains bound to actual recorded workflow results.
