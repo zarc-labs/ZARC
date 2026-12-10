@@ -9,6 +9,7 @@ The active development tree targets the controlled [5.0.0 requirements](../requi
 | Requirements approval and scope | [Approval record](../requirements/5.0.0/approval.json), [manifest](../requirements/5.0.0/manifest.json) |
 | Architecture and outstanding decisions | [Architecture package](../architecture/5.0.0/README.md), [independent review issue](https://github.com/zarc-labs/ZARC/issues/318) |
 | Implementation and technical review | [Candidate implementation links](../design/engineering-services/candidate-implementation-links.json), [technical assessment register](../design/engineering-services/implementation-assessments.json) |
+| Work-package closure by activity | [Closure register](../design/engineering-services/wp-closure-register.md), generated from [its register](../design/engineering-services/wp-closure-register.json) |
 | Integration activity | [Coordination issue](https://github.com/zarc-labs/ZARC/issues/406), [open pull requests](https://github.com/zarc-labs/ZARC/pulls) |
 | Verification execution | [GitHub Actions](https://github.com/zarc-labs/ZARC/actions), exact source revision and configuration |
 | Outstanding qualification and readiness | [Consistency tracker](https://github.com/zarc-labs/ZARC/issues/379), [physical integration](https://github.com/zarc-labs/ZARC/issues/356), [independent recipient acceptance](https://github.com/zarc-labs/ZARC/issues/319), [release gate](https://github.com/zarc-labs/ZARC/issues/373) |

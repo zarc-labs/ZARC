@@ -30,3 +30,10 @@ acceptance depend on approved design, applicable profiles, native/physical
 evidence and separate recipient decisions. 17/18 cannot be completed by an AI
 or simulated fixture alone. Do not mark the work packages complete based on
 generated worklists or CI structure alone.
+
+The closure state of every recorded activity is kept in the [work-package closure
+register](wp-closure-register.md), which is generated from
+[its register](wp-closure-register.json) and checked in CI. It records a status
+per activity, the repository evidence behind it, and every external blocker with
+the authority that owns it. It never marks a package `COMPLETE` while an
+activity is unfinished or a blocker is open.
