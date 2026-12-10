@@ -14,7 +14,20 @@ from .workflow_test_refs import validate_native_source_anchors
 from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
 def split(value):
-    return [v for v in value.split(";") if v and v!="-"]
+    return [v.strip() for v in value.split(";") if v.strip() and v.strip() != "-"]
+
+def discoverable_test_classes(tree):
+    """Recognize local unittest inheritance without importing test modules."""
+    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    def is_test_class(name, seen=()):
+        if name in seen or name not in classes:
+            return False
+        return any(base in {"TestCase", "IsolatedAsyncioTestCase"} or
+                   base.endswith((".TestCase", ".IsolatedAsyncioTestCase")) or
+                   is_test_class(base, (*seen, name))
+                   for base in (ast.unparse(b) for b in classes[name].bases))
+    return {name for name in classes if is_test_class(name)}
+
 
 def validated_unit_test_ids(root, link):
     """Validate selectors without importing tests or executing discovery."""
@@ -39,6 +52,8 @@ def validated_unit_test_ids(root, link):
                            and node.name == method for node in cls.body)
                    for cls in tree.body):
             raise ValueError(f"unit test selector does not exist: {case}")
+        if class_name not in discoverable_test_classes(tree):
+            raise ValueError(f"unit test selector is not runner-discoverable: {case}")
     return ids
 
 
@@ -223,6 +238,10 @@ def main():
     parser.add_argument("--execution",type=Path,help="Exact-revision unit execution report")
     args=parser.parse_args()
     result=make(ROOT)
+    out = args.out.resolve()
+    if not out.is_relative_to((ROOT / "build").resolve()):
+        parser.error("output must be under build/")
+    args.out = out
     args.out.mkdir(parents=True,exist_ok=False)
     (args.out/"implementation-register.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     trace = make_test_trace(result)
