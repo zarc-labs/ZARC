@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
+import tempfile
+import shutil
 from pathlib import Path
 
 SCHEMA = "zarc.implementation-assessments/2"
@@ -40,7 +43,11 @@ def record_index(document):
     return result
 
 
-def merge_batches(register, current, batches, blobs, validate):
+def record_digest(record):
+    return hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def merge_batches(register, current, batches, blobs, validate, supersede=(), ancestry=None):
     """Use the canonical validator; never overwrite a different prior disposition."""
     existing = record_index(current)
     merged = dict(existing)
@@ -48,6 +55,10 @@ def merge_batches(register, current, batches, blobs, validate):
     if set(current_states) != set(existing):
         raise ValueError("canonical validation result identity mismatch")
     added, repeated = [], []
+    authorized = set(supersede)
+    if len(authorized) != len(supersede):
+        raise ValueError("duplicate supersession identity")
+    replaced = {}
     for batch in batches:
         incoming = record_index(batch)
         states = validate(register, batch, blobs)
@@ -57,33 +68,44 @@ def merge_batches(register, current, batches, blobs, validate):
             if states[identity]["review_status"] != "RECORDED":
                 raise ValueError(f"incoming review is stale or unrecorded: {identity}")
             if identity in merged:
-                if merged[identity] != record:
+                if merged[identity] == record:
+                    repeated.append(identity)
+                    continue
+                if identity not in authorized or identity not in existing or identity in replaced:
                     raise ValueError(f"conflicting review requires accountable disposition: {identity}")
-                repeated.append(identity)
+                before, after = merged[identity].get("reviewed_base"), record.get("reviewed_base")
+                if not before or not after or before == after or ancestry is None or not ancestry(before, after):
+                    raise ValueError(f"superseding review must name a later descendant revision: {identity}")
+                replaced[identity] = {"prior_record": merged[identity], "prior_sha256": record_digest(merged[identity]),
+                                      "replacement_sha256": record_digest(record)}
+                merged[identity] = record
             else:
                 merged[identity] = record
                 added.append(identity)
+    if authorized != set(replaced):
+        raise ValueError("supersession did not identify a differing prior record")
     candidate = {"schema": SCHEMA, "records": [merged[key] for key in sorted(merged)]}
     final_states = validate(register, candidate, blobs)
     if set(final_states) != set(merged):
         raise ValueError("merged validation result identity mismatch")
-    if any(final_states[key]["review_status"] != "RECORDED" for key in added):
+    if any(final_states[key]["review_status"] != "RECORDED" for key in [*added, *replaced]):
         raise ValueError("merged incoming review invalidated")
     return candidate, {"added": sorted(added), "identical_repeats": sorted(set(repeated)),
-                       "preserved_prior": len(existing), "total": len(merged),
+                       "preserved_prior": len(existing) - len(replaced), "superseded": replaced, "total": len(merged),
                        "stale_preserved": sorted(key for key in existing
                                                  if final_states[key]["review_status"] != "RECORDED"),
                        "acceptance": "NOT RUN"}
 
 
 def main():
-    from .assess_implementation import ASSESSMENT_PATH, reviewed_rows, tracked_blobs
+    from .assess_implementation import ASSESSMENT_PATH, reviewed_rows, tracked_blobs, review_trees
     from .generate_implementation_register import make
     from .record_unit_execution import checkout_identity
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=Path, action="append", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--supersede", action="append", default=[], metavar="IDENTITY")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     out = args.out.resolve()
@@ -92,17 +114,34 @@ def main():
     revision = checkout_identity(root)
     current, current_digest = load_document(root / ASSESSMENT_PATH)
     inputs = [load_document(path) for path in args.batch]
+    trees = review_trees(root, {"records": [record for document in [current, *[item[0] for item in inputs]]
+                                             for record in document["records"]]})
+    def validate(register, document, blobs):
+        return reviewed_rows(register, document, blobs, trees)
+    def ancestry(before, after):
+        return subprocess.run(["git", "merge-base", "--is-ancestor", before, after], cwd=root,
+                              capture_output=True, check=False).returncode == 0
     result, report = merge_batches(make(root), current, [item[0] for item in inputs],
-                                   tracked_blobs(root), reviewed_rows)
+                                   tracked_blobs(root), validate, supersede=args.supersede, ancestry=ancestry)
     if checkout_identity(root) != revision or load_document(root / ASSESSMENT_PATH)[1] != current_digest:
         raise ValueError("checkout or registry changed during reconciliation")
     report.update(source_commit=revision, prior_sha256=current_digest,
                   batch_sha256=[item[1] for item in inputs])
-    out.mkdir(parents=True, exist_ok=False)
-    for name, value in [("implementation-assessments.json", result), ("merge-report.json", report)]:
-        with (out / name).open("x", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, sort_keys=True, ensure_ascii=False)
-            handle.write("\n")
+    if out.exists():
+        raise FileExistsError(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".assessment-batch-", dir=out.parent))
+    try:
+        for name, value in [("implementation-assessments.json", result), ("merge-report.json", report)]:
+            with (stage / name).open("x", encoding="utf-8") as handle:
+                json.dump(value, handle, indent=2, sort_keys=True, ensure_ascii=False)
+                handle.write("\n")
+        if out.exists():
+            raise FileExistsError(out)
+        stage.rename(out)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
     print(json.dumps(report, sort_keys=True))
     return 0
 
