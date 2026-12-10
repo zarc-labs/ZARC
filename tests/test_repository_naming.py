@@ -1,11 +1,14 @@
+# SPDX-License-Identifier: MIT
 """Tests for the repository-wide path naming conventions."""
+import json
 import struct
 import tempfile
 import unittest
 from pathlib import Path
 
 from engineering.tooling.publication.check_terminology import (
-    glb_text, webp_text, python_identifier_issues, schema_property_issues, valid_directory, valid_filename,
+    glb_text, load_exceptions, load_policy, normalized, python_identifier_issues,
+    schema_property_issues, valid_directory, valid_filename, webp_text,
 )
 
 
@@ -111,6 +114,90 @@ class Unrelated:
         self.assertIn('    "generator": "Test model"', glb_text(header + payload))
         with self.assertRaises(ValueError):
             glb_text(header + payload[:-1])
+
+    def test_inherited_and_aliased_overrides_are_recognised(self):
+        source = """import unittest as ut
+from unittest import TestCase as Base
+class Middle(ut.TestCase):
+    def setUp(self): pass
+class Deep(Middle):
+    def setUp(self): pass
+class Aliased(Base):
+    def tearDown(self): pass
+class Plain:
+    def setUp(self): pass
+"""
+        self.assertEqual([name for _, name, _ in python_identifier_issues(source)], ["setUp"])
+
+    def test_constants_and_local_variables_follow_the_conventions(self):
+        source = """MAX_COUNT = 4
+Legacy = {}
+
+def build(value):
+    total, Count = 0, 1
+    for itemIndex in range(2):
+        pass
+    return total
+"""
+        issues = list(python_identifier_issues(source))
+        self.assertEqual([(name, preferred) for _, name, preferred in issues],
+                         [("Legacy", "UPPER_SNAKE_CASE constant"),
+                          ("Count", "snake_case variable"),
+                          ("itemIndex", "snake_case variable")])
+
+    def test_boolean_result_names_are_reported_without_gating(self):
+        source = """def remaining(first, second):
+    return first > second
+
+def is_ready(state):
+    return state == "ready"
+"""
+        issues = list(python_identifier_issues(source))
+        self.assertEqual([name for _, name, _ in issues], ["remaining"])
+        self.assertEqual(issues[0][2], "predicate name for a boolean result")
+
+    def test_normalization_separates_acronym_runs(self):
+        self.assertEqual(normalized("SDVStack"), "sdv stack")
+        self.assertEqual(normalized("vehicleSpeed"), "vehicle speed")
+
+    def test_policy_rejects_duplicate_terms_and_unknown_actions(self):
+        base = {"schema": 1, "review_words": [], "acronyms": []}
+        duplicate = base | {"terms": [{"term": "Fabric", "preferred": "Runtime", "action": "avoid"},
+                                      {"term": "fabric", "preferred": "Runtime", "action": "avoid"}]}
+        with self.assertRaisesRegex(ValueError, "duplicate or empty term"):
+            load_policy(json.dumps(duplicate).encode())
+        unknown = base | {"terms": [{"term": "Fabric", "preferred": "Runtime", "action": "delete"}]}
+        with self.assertRaisesRegex(ValueError, "invalid term action"):
+            load_policy(json.dumps(unknown).encode())
+        acronym = base | {"terms": [], "acronyms": [{"acronym": "ECU", "expansion": ""}]}
+        with self.assertRaisesRegex(ValueError, "empty acronym field"):
+            load_policy(json.dumps(acronym).encode())
+
+    def test_naming_exception_register_requires_reason_and_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "docs" / "standards"
+            target.mkdir(parents=True)
+            register = target / "naming-exceptions.json"
+            entry = {"path": "LICENSE", "reason": "licence filename", "owner": "maintainers",
+                     "requirement": "license-metadata"}
+            register.write_text(json.dumps({"schema": 1, "files": [entry], "directories": []}),
+                                encoding="utf-8")
+            self.assertEqual(load_exceptions(tmp)["files"]["LICENSE"]["owner"], "maintainers")
+            register.write_text(json.dumps({"schema": 1, "files": [entry | {"owner": " "}],
+                                            "directories": []}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "reason and owner"):
+                load_exceptions(tmp)
+
+    def test_glb_requires_the_binary_chunk_for_an_embedded_buffer(self):
+        payload = json.dumps({"asset": {"version": "2.0"},
+                              "buffers": [{"byteLength": 4}]}).encode()
+        body = struct.pack("<I4s", len(payload), b"JSON") + payload
+        data = struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body
+        with self.assertRaisesRegex(ValueError, "binary chunk"):
+            glb_text(data)
+        binary = struct.pack("<I4s", 4, b"BIN\0") + b"\0" * 4
+        complete = struct.pack("<4sII", b"glTF", 2, 12 + len(body) + len(binary)) + body + binary
+        self.assertIn('"byteLength": 4', "\n".join(glb_text(complete)))
 
     def test_webp_xmp_is_scanned(self):
         image = b"VP8 " + struct.pack("<I", 2) + b"\x00\x00"
