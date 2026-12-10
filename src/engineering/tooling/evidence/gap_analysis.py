@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[4]
 REGISTER = Path("docs/requirements/5.0.0")
 LINKS = Path("docs/design/engineering-services/candidate-implementation-links.json")
 ASSESSMENTS = Path("docs/design/engineering-services/implementation-assessments.json")
-REPORT = Path("REQUIREMENTS_GAP_ANALYSIS.md")
+REPORT = Path("docs/verification/requirements-gap-analysis.md")
 
 
 def read_csv(path):
