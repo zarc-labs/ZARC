@@ -4,10 +4,27 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids, explicit_mapping_summary
+from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace, validated_unit_test_ids, explicit_mapping_summary, split
 
 
 class ImplementationTraceTests(unittest.TestCase):
+    def test_normalized_semicolon_list(self):
+        self.assertEqual(split(" A ; - ; B ; "), ["A", "B"])
+
+    def test_named_method_on_non_unittest_class_is_refused(self):
+        with tempfile.TemporaryDirectory() as output:
+            root = Path(output)
+            path = root / "tests/test_declared.py"
+            path.parent.mkdir()
+            path.write_text("class CandidateTests:\n    def test_actual(self): pass\n", encoding="utf-8")
+            link = {"requirement_id": "REQ-A", "test_paths": ["tests/test_declared.py"],
+                    "unit_test_ids": ["tests.test_declared.CandidateTests.test_actual"]}
+            with self.assertRaisesRegex(ValueError, "not runner-discoverable"):
+                validated_unit_test_ids(root, link)
+            path.write_text("import unittest\nclass Parent(unittest.TestCase): pass\n"
+                            "class CandidateTests(Parent):\n    def test_actual(self): pass\n", encoding="utf-8")
+            self.assertEqual(validated_unit_test_ids(root, link), link["unit_test_ids"])
+
     def test_trace_distinguishes_test_case_links_and_unassessed_clauses(self):
         trace = make_test_trace(make(ROOT))
         self.assertEqual(len(trace["rows"]), 426)
