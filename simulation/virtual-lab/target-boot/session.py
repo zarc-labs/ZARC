@@ -46,12 +46,16 @@ def expected(role, row):
     seq, _, _, request, _, mode, eligible, accepted = row
     if role == "safety":
         eligible = 0
-        # Only the safety observer reports DEGRADED (mode 2) where the other
-        # roles report HOLD (mode 0); it never publishes eligibility.
-        if not mode and accepted:
+        # The safety observer never publishes HOLD (mode 0) and never
+        # publishes eligibility: it reports DEGRADED (mode 2) whenever it has
+        # no usable observation, including the stale sample it latched.
+        if not mode:
             mode = 2
     if not accepted:
-        request = 0
+        # A refused sample is still an observation: role_service.c publishes
+        # the request it carried and withholds eligibility rather than
+        # defaulting the field to zero.
+        eligible = 0
     return (role, seq, mode, request, eligible, accepted)
 
 

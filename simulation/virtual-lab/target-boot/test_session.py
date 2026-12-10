@@ -25,7 +25,11 @@ class SessionTests(unittest.TestCase):
     def test_safety_observer_and_stale_status(self):
         for row in SCENARIO:
             self.assertEqual(expected("safety",row)[4],0)
-        self.assertEqual(expected("body",SCENARIO[8]),("body",8,0,0,0,0))
+        # The stale row repeats sequence 8. A refused sample still publishes
+        # the request it carried and holds eligibility; the safety observer
+        # reports that hold as degraded rather than as a plain hold.
+        self.assertEqual(expected("body",SCENARIO[8]),("body",8,0,1,0,0))
+        self.assertEqual(expected("safety",SCENARIO[8]),("safety",8,2,1,0,0))
         self.assertEqual(expected("safety",SCENARIO[3]),("safety",4,2,1,0,1))
 
 
