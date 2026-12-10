@@ -25,6 +25,15 @@ struct zarc_native_descriptor {
 };
 struct zarc_native_route { uint32_t source,destination; uint8_t resource; };
 struct zarc_native_diagnostic_gate;
+enum zarc_native_fault_policy { ZARC_NATIVE_FAIL_STOP, ZARC_NATIVE_CONTAIN_DEPENDENTS };
+struct zarc_native_transition_limits {
+    uint32_t id, start_ms, stop_ms, pause_ms, resume_ms;
+};
+struct zarc_native_lifecycle_policy {
+    const struct zarc_native_transition_limits *limits;
+    size_t count;
+    enum zarc_native_fault_policy fault_policy;
+};
 struct zarc_native_app {
     struct zarc_runtime logical;
     struct zarc_native_descriptor app[ZARC_MAX_SERVICES];
@@ -44,6 +53,10 @@ struct zarc_native_app {
     /* High-water of checked lifecycle callback clock samples, since init. */
     uint32_t lifecycle_clock_high_water;
     bool lifecycle_clock_seen;
+    /* Owner-selected continuity policy for this admitted composition. */
+    struct zarc_native_transition_limits bound_lifecycle_limits[ZARC_MAX_SERVICES];
+    enum zarc_native_fault_policy bound_lifecycle_fault_policy;
+    bool lifecycle_policy_bound;
 };
 /* Shared lookup of a registered application by identifier: the table index, or
  * -1 when the table is absent or the identifier is unknown. Callers must test
@@ -99,22 +112,15 @@ enum zarc_result zarc_native_dispatch(struct zarc_native_app *,uint32_t,uint32_t
  * This does not measure unrelated platform calls or establish physical timing. */
 enum zarc_native_transition_kind { ZARC_NATIVE_START, ZARC_NATIVE_STOP,
     ZARC_NATIVE_PAUSE, ZARC_NATIVE_RESUME };
-enum zarc_native_fault_policy { ZARC_NATIVE_FAIL_STOP, ZARC_NATIVE_CONTAIN_DEPENDENTS };
-struct zarc_native_transition_limits {
-    uint32_t id, start_ms, stop_ms, pause_ms, resume_ms;
-};
-struct zarc_native_lifecycle_policy {
-    const struct zarc_native_transition_limits *limits;
-    size_t count;
-    enum zarc_native_fault_policy fault_policy;
-};
 struct zarc_native_transition_record {
     uint32_t service, begin_ms, end_ms, limit_ms;
     enum zarc_native_transition_kind kind;
     enum zarc_result result;
     bool callback_succeeded, timing_valid;
 };
-/* Each operation attempts cleanup at most once per service; failed cleanup
+/* The report holds the effective policy before any callback runs. The owner
+ * must keep report storage exclusive during the call.
+ * Each operation attempts cleanup at most once per service; failed cleanup
  * is retried only by an explicit later stop. Retain the report capacity.
  * Once policy and owner admission succeeds, the report replaces the preceding
  * one even if the operation is subsequently refused. Blocked cleanups are
@@ -127,6 +133,8 @@ struct zarc_native_transition_report {
     uint32_t omitted;
     uint32_t epoch;
     enum zarc_native_fault_policy fault_policy;
+    /* Exact policy identity: fault_policy and the first policy_count entries,
+     * sorted by service ID. Compare fields independently of the entry epoch. */
     struct zarc_native_transition_limits limits[ZARC_MAX_SERVICES];
     size_t policy_count;
     uint32_t blocked_cleanup[ZARC_MAX_SERVICES];
@@ -135,6 +143,13 @@ struct zarc_native_transition_report {
     enum zarc_result startup_window_result;
     bool startup_window_sampled;
 };
+/* Opt in after composition while fully stopped. The owner supplies a policy
+ * covering every registered service. The runtime copies it, refuses a change
+ * to any checked operation's policy, and refuses unchecked start, stop,
+ * pause, resume and dispatch. The binding survives stop/restart; replacement
+ * uses a fresh composition after checked shutdown and evidence retention. */
+enum zarc_result zarc_native_bind_lifecycle_policy(struct zarc_native_app *,
+    const struct zarc_native_lifecycle_policy *);
 enum zarc_result zarc_native_start_checked(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *);
 /* Combine per-transition limits and a nonzero aggregate startup window. */
 enum zarc_result zarc_native_start_checked_timed(struct zarc_native_app *,const struct zarc_native_lifecycle_policy *,struct zarc_native_transition_report *,uint32_t startup_window_ms);
