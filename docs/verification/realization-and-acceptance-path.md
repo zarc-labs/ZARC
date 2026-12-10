@@ -92,6 +92,25 @@ covered. Native host execution is not target execution, hardware qualification o
 | Assurance/Safety | done (concepts) | none | safety/security assessment, CR-001/007/016/017 dispositions, certification | Safety/Security boards | CR-001/007/016/017 |
 | Support/Maintenance | done | service framework structure | support/maintenance procedures executed + diagnostics coverage | Support lead | #373 |
 
+## Baseline approval route
+
+`python -m engineering governance baseline-approval status` reports the three acts the
+baseline record leaves `NOT RECORDED` — the formal requirements signature, the independent
+review and the freeze — and `--require-recorded` exits non-zero while any of them is
+missing. Two of the three now have a producing command:
+
+- `... sign --key <delegate key> --signer <principal> --scope "<what is approved>"` builds the
+  exact canonical decision object `docs/verify_requirements_5.py` recomputes, signs it in the
+  `zarc-requirements-approval` namespace, and writes `approval.json` only after the signature
+  verifies against `.github/allowed-signers`.
+- `... freeze --tag <name>` refuses unless the approval verifies with `--require-approved`,
+  refuses a dirty tree, creates the annotated signed tag and binds it into
+  `docs/architecture/5.0.0/baseline.json`.
+
+What remains is not code: the delegate must hold the private key, and the independent
+reviewer must state their independence. `status` keeps saying `NOT RECORDED` until both
+exist, and the smoke test publishes that state on every run.
+
 ## Explicitly not claimed
 
 - No requirement's `Evidence` field in the controlled register is promoted from `NOT RUN`.
