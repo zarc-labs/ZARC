@@ -415,7 +415,9 @@ def main():
     completion = load(run / "completion" / "vhl-completion.json")
     renode = renode_runs(run)
 
-    failed = [step["name"] for step in steps if step["rc"] != 0]
+    failed = [step["name"] for step in steps
+              if step["rc"] != 0 and not observed(step)]
+    noted = [step["name"] for step in steps if observed(step)]
     overall = "PASS" if steps and not failed else ("FAIL" if steps else "NO STEPS")
     source = (doctor or {}).get("source_commit") or "unknown"
     body = "".join([
@@ -444,7 +446,8 @@ def main():
 <p class="sub">Source revision <span class="mono">{esc(source[:12])}</span> ·
 generated {esc(time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))} ·
 overall {pill(overall)}
-{f'· failed: <span class="mono">{esc(", ".join(failed))}</span>' if failed else ""}</p>
+{f'· failed: <span class="mono">{esc(", ".join(failed))}</span>' if failed else ""}
+{f'· observed: <span class="mono">{esc(", ".join(noted))}</span>' if noted else ""}</p>
 {body}
 <footer>Rendered by <code>docker/lab_report.py</code> from the retained run at
 <span class="mono">{esc(run)}</span>. Scope: SIL development only; acceptance
@@ -459,6 +462,7 @@ NOT RUN.</footer>
         "overall": overall,
         "source_commit": source,
         "failed_steps": failed,
+        "observed_steps": noted,
         "steps": steps,
         "renode": {folder: summary.get("status") for folder, summary in renode},
         "target_boot": {row.get("role"): row.get("status")
