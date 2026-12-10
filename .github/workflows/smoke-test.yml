@@ -76,7 +76,10 @@ jobs:
           cmake --build build/smoke --parallel 2
 
       - name: Execute native host smoke tests
-        run: ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30
+        run: |
+          ctest --test-dir build/smoke --show-only=json-v1 > build/smoke/ctest-tests.json
+          ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30 --output-junit "$GITHUB_WORKSPACE/build/smoke/junit.xml"
+          python3 -m engineering.tooling.verification.check_ctest_scope --inventory build/smoke/ctest-tests.json --junit build/smoke/junit.xml --require host_execution --require host_execution_c --require host_link_session --require native_app --require native_observation --require portable_core --require host_benchmark_execution
 
       - name: Report the baseline approval state
         run: |
