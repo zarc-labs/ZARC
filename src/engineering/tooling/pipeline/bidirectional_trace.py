@@ -16,7 +16,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         raise ValueError("duplicate or empty verification identity")
     reverse = {key: defaultdict(set) for key in (
         "needs", "components", "interfaces", "design_paths", "source_paths",
-        "test_paths", "unit_tests", "verification_ids", "native_symbols")}
+        "test_paths", "unit_tests", "verification_ids", "native_symbols",
+        "adrs", "owners", "profiles", "clauses")}
     workflow_reverse = defaultdict(set)
     forward = []
     without_selectors = []
@@ -32,6 +33,8 @@ def build_trace(register, needs, requirements, clauses, verification):
         if (ver["Method"] != source["Verification_method"]
                 or ver["Evidence"] != "NOT RUN" or source["Evidence"] != "NOT RUN"):
             raise ValueError("verification plan or evidence drift: " + rid)
+        if ver["Verification_ID"] != "V-" + rid:
+            raise ValueError("verification identity convention drift: " + rid)
     for rid, item in indexed.items():
         is_clause = rid in clauses
         source = clauses[rid] if is_clause else requirements[rid]
@@ -44,6 +47,10 @@ def build_trace(register, needs, requirements, clauses, verification):
                 or item["acceptance_criteria"] != source["Acceptance"]
                 or item["acceptance"] != "NOT RUN"):
             raise ValueError("controlled row or clause context drift: " + rid)
+        if item["gate"] != source.get("Gate", ""):
+            raise ValueError("controlled gate drift: " + rid)
+        if not is_clause and item["verification_strategy"] != verification[rid]["Method"]:
+            raise ValueError("controlled verification method drift: " + rid)
         parent_source = requirements[parent] if is_clause else source
         direct_needs = [] if is_clause else need_ids[rid]
         parent_need_context = need_ids[parent] if is_clause else []
@@ -77,9 +84,14 @@ def build_trace(register, needs, requirements, clauses, verification):
             without_candidate.append(rid)
         if not unit_tests and not workflow_refs:
             without_selectors.append(rid)
-        for key in ("interfaces", "design_paths", "source_paths", "test_paths", "unit_tests"):
+        for key in ("interfaces", "adrs", "design_paths", "source_paths", "test_paths", "unit_tests"):
             for value in row[key]:
                 reverse[key][value].add(rid)
+        for key, value in (("owners", row["owner"]), ("profiles", row["profile"])):
+            if value:
+                reverse[key][value].add(rid)
+        if is_clause:
+            reverse["clauses"][parent].add(rid)
         for anchor in row["native_source_anchors"]:
             reverse["native_symbols"][anchor["path"] + "::" + anchor["symbol"]].add(rid)
         if row["component"] != "-":
@@ -109,6 +121,7 @@ def build_trace(register, needs, requirements, clauses, verification):
         "limitations": [
             "Candidate references identify partial design and implementation, not verified coverage.",
             "Clause parent context is not a direct stakeholder need, verification or acceptance link.",
+            "Ownership, profile, ADR and parent-clause indexes describe relationships, not approvals.",
             "Reserved verification identities do not identify executed evidence.",
             "Execution outcomes, applicable configuration and independent approval remain separate.",
         ],

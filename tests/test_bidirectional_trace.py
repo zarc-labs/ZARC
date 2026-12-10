@@ -9,7 +9,7 @@ class BidirectionalTraceTests(unittest.TestCase):
     def setUp(self):
         self.needs = {"N1": {}, "N2": {}, "N3": {}}
         self.requirements = {"R1": {
-            "Stakeholder_needs": "N1;N2", "Parent": "N1", "Scope": "LAB",
+            "Stakeholder_needs": "N1;N2", "Parent": "N1", "Scope": "LAB", "Gate": "G2",
             "Owner": "Quality", "Profile": "Core", "Requirement": "Required behavior",
             "Acceptance": "Check behavior", "Verification_method": "Test", "Evidence": "NOT RUN"}}
         self.clauses = {"R1.1": {"Parent_ID": "R1", "Scope": "P",
@@ -71,6 +71,34 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.verification.clear()
         with self.assertRaises(ValueError):
             self.build()
+
+    def test_reverse_architecture_links_keep_parent_context_separate(self):
+        self.register["rows"][0]["adrs"] = ["ADR-0001"]
+        reverse = self.build()["reverse"]
+        self.assertEqual(reverse["owners"], {"Quality": ["R1"]})
+        self.assertEqual(reverse["profiles"], {"Core": ["R1"]})
+        self.assertEqual(reverse["adrs"], {"ADR-0001": ["R1"]})
+        self.assertEqual(reverse["clauses"], {"R1": ["R1.1"]})
+
+    def test_gate_identity_and_method_drift_refused(self):
+        before = copy.deepcopy(self.register)
+        self.register["rows"][0]["gate"] = "G0"
+        with self.assertRaisesRegex(ValueError, "controlled gate drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.register["rows"][1]["gate"] = "G2"
+        with self.assertRaisesRegex(ValueError, "controlled gate drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.verification["R1"]["Verification_ID"] = "V-OTHER"
+        with self.assertRaisesRegex(ValueError, "verification identity convention drift"):
+            self.build()
+        self.verification["R1"]["Verification_ID"] = "V-R1"
+        self.register["rows"][0]["verification_strategy"] = "Analysis"
+        with self.assertRaisesRegex(ValueError, "controlled verification method drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.assertEqual(self.build()["rows"][0]["gate"], "G2")
 
     def test_native_symbol_reverse_does_not_inherit_clause(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]
