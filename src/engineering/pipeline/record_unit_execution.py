@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import platform
 import subprocess
 import unittest
 
@@ -185,6 +186,10 @@ def run(root, output, linked_only=False):
     successful = result.wasSuccessful() and complete and failed_links == 0
     report = {"schema": "zarc.unit-execution/1", "source_commit": revision,
               "requirements_manifest_sha256": trace["requirements_manifest_sha256"],
+              # What a result is a result *on*: two hosts can disagree about a POSIX
+              # directory name or a compiler and the record must say which one ran.
+              "host": {"system": platform.system(), "machine": platform.machine(),
+                       "python_version": platform.python_version()},
               "test_count_discovered": len(discovered), "test_count_run": result.testsRun,
               "test_summary": dict(Counter(outcomes.values())),
               "test_outcomes": dict(sorted(outcomes.items())),
