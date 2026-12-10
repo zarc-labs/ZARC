@@ -1,13 +1,18 @@
 """Check exact-commit selection and incomplete CI verdicts."""
 # SPDX-License-Identifier: MIT
 import unittest
+import io
+import json
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+from unittest.mock import patch
 
 from engineering.tooling.verification.aggregate_verification import (
     EXPECTED,
     GATE_WORKFLOWS,
     absent_gate_workflows,
     aggregate,
+    fetch_runs,
     manual_only_gate_workflows,
     push_triggered_gate_workflows,
     unresolved_workflows,
@@ -30,10 +35,42 @@ DEFERRED_GATES = ()
 
 class AggregateVerificationTests(unittest.TestCase):
     def runs(self):
-        return [{"name": name, "head_sha": "a", "head_branch": "main", "event": "push",
+        return [{"name": name, "path": ".github/workflows/" + GATE_WORKFLOWS[name], "head_sha": "a", "head_branch": "main", "event": "push",
                  "status": "completed", "conclusion": "success", "id": index,
                  "run_number": 1, "html_url": "https://github.com/zarc-labs/ZARC/actions"}
                 for index, name in enumerate(EXPECTED)]
+
+    def test_display_name_cannot_substitute_for_workflow_identity(self):
+        for wrong in ("other/" + GATE_WORKFLOWS[EXPECTED[0]],
+                      ".github/workflows/other.yml",
+                      ".github/workflows/" + GATE_WORKFLOWS[EXPECTED[0]] + "@refs/heads/other", None):
+            runs = self.runs()
+            runs[0]["path"] = wrong
+            self.assertEqual(aggregate("a", runs)["verdict"], "INCOMPLETE")
+        runs = self.runs()
+        runs[0]["path"] += "@refs/heads/main"
+        self.assertEqual(aggregate("a", runs)["verdict"], "PASS")
+
+    def test_pagination_requests_one_page_parameter_and_retains_all_ids(self):
+        payloads = [{"total_count": 101, "workflow_runs": [{"id": i} for i in range(100)]},
+                    {"total_count": 101, "workflow_runs": [{"id": 100}]}]
+        with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                   side_effect=[io.BytesIO(json.dumps(p).encode()) for p in payloads]) as call:
+            self.assertEqual(len(fetch_runs("owner/repo", "a", "fixture")), 101)
+        pages = [parse_qs(urlsplit(args.args[0].full_url).query)["page"] for args in call.call_args_list]
+        self.assertEqual(pages, [["1"], ["2"]])
+
+    def test_pagination_refuses_changing_inventory_and_accepts_empty(self):
+        for count, first, second in ((2, [{"id": 0}], {"total_count": 3, "workflow_runs": [{"id": 1}]}),
+                                     (2, [{"id": 0}], {"total_count": 2, "workflow_runs": [{"id": 0}]})):
+            payloads = [{"total_count": count, "workflow_runs": first}, second]
+            with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                       side_effect=[io.BytesIO(json.dumps(p).encode()) for p in payloads]):
+                with self.assertRaisesRegex(ValueError, "inventory changed"):
+                    fetch_runs("owner/repo", "a", "fixture")
+        with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                   return_value=io.BytesIO(b'{"total_count":0,"workflow_runs":[]}')):
+            self.assertEqual(fetch_runs("owner/repo", "a", "fixture"), [])
 
     def test_complete(self):
         self.assertEqual(aggregate("a", self.runs())["verdict"], "PASS")
