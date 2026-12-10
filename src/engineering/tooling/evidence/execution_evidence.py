@@ -106,6 +106,8 @@ def render(record, rows, outcomes, revision):
     lines += ["", "## Reading", "",
               "- A passing selector measures the linked unit tests at one revision. It is not",
               "  acceptance, independent review, native execution or physical evidence.",
+              "- A skipped selector records no result: it is listed above rather than counted",
+              "  as passing, and the host that skipped it is named at the top.",
               "- An obligation with no explicit selector has no unit route; linking a design",
               "  or a source file to it proves nothing about execution.",
               "- The controlled register keeps its recorded verification state; this report",
