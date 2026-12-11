@@ -57,6 +57,12 @@ class ReviewInventoryTests(unittest.TestCase):
     def test_exact_inventory(self):
         self.assertEqual(validate(self.root, self.report_copy()), [])
 
+    def test_recorded_object_ids_match_git(self):
+        for row in self.report["files"]:
+            with self.subTest(path=row["path"]):
+                expected = git(self.root, "rev-parse", self.commit + ":" + row["path"])
+                self.assertEqual(row["blob"], expected)
+
     def test_missing_file_or_directory(self):
         for field in ("files", "directory_records"):
             report = self.report_copy()
