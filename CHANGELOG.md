@@ -13,6 +13,7 @@ Development changes and requirements baselines are tracked separately. The autho
 - Added external-facing documentation and repository guidance.
 - Added the work-package closure register: a checked status for each of the 323 recorded activities across the 18 work packages, with the repository evidence behind each status and every external blocker named with the authority that owns it.
 - Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.
+- Added a live 3D view of the running virtual vehicle: a read-only loopback page that renders the newest campaign grant, with wheels, window glass, lamps, battery charge and network links reacting to the modeled state, beside a raw signal table and an event log.
 
 These development merges are not a software release or acceptance record. Complete CI, independent review and formal quality assessment remain outstanding.
 
