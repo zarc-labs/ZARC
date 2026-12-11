@@ -6,6 +6,80 @@ from unittest import mock
 
 from engineering.tooling.publication import verify_site as site_check
 from website import build as portal
+from website import layout
+from website.data import Site
+
+
+def make_site(**overrides):
+    """A populated Site without the file system and Git reads of `load()`."""
+    fields = {
+        "requirements": [{"ID": "ZARC-A-001", "Scope": "H0", "Profile": "P1",
+                          "Verification_method": "Inspection",
+                          "Stakeholder_needs": "N01", "Evidence": "NOT RUN"}],
+        "needs": [{"ID": "N01"}],
+        "trace": [{"Requirement_ID": "ZARC-A-001", "Evidence": "NOT RUN"}],
+        "allocations": [{"Requirement_ID": "ZARC-A-001", "Disposition": "COMPONENT"}],
+        "clauses": [], "capabilities": [], "components": [], "interfaces": [],
+        "vocabulary": [], "views": [], "adrs": [], "risks": [], "mappings": [],
+    }
+    fields.update(overrides)
+    site = object.__new__(Site)
+    for name, value in fields.items():
+        setattr(site, name, value)
+    Site.__post_init__(site)
+    return site
+
+
+class DataModelTests(unittest.TestCase):
+    def test_a_repeated_identity_is_rejected_not_overwritten(self):
+        # A dictionary silently keeps the last row, so the site would publish
+        # one record as if it were two.
+        with self.assertRaisesRegex(ValueError, "duplicate identity ZARC-A-001"):
+            make_site(requirements=[
+                {"ID": "ZARC-A-001", "Scope": "H0", "Profile": "P1",
+                 "Verification_method": "Inspection", "Stakeholder_needs": "N01",
+                 "Evidence": "NOT RUN"},
+                {"ID": "ZARC-A-001", "Scope": "H0", "Profile": "P1",
+                 "Verification_method": "Inspection", "Stakeholder_needs": "N01",
+                 "Evidence": "NOT RUN"}])
+
+    def test_an_undefined_need_reference_is_rejected(self):
+        requirement = {"ID": "ZARC-A-001", "Scope": "H0", "Profile": "P1",
+                       "Verification_method": "Inspection", "Stakeholder_needs": "N99",
+                       "Evidence": "NOT RUN"}
+        with self.assertRaisesRegex(ValueError, "undefined stakeholder needs"):
+            make_site(requirements=[requirement])
+
+    def test_evidence_run_is_counted_from_the_verification_register(self):
+        site = make_site(trace=[{"Requirement_ID": "ZARC-A-001", "Evidence": "RUN"}])
+        self.assertEqual(site.counts["evidence_run"], 1)
+
+
+class LayoutTests(unittest.TestCase):
+    def site(self, identifiers=("ZARC-A-001",)):
+        return type("Site", (), {"requirement_by_id": {key: {} for key in identifiers}})()
+
+    def test_unresolved_references_stay_visible_beside_known_ones(self):
+        # Dropping the unknown token would publish a partial list as complete.
+        rendered = layout.req_list(self.site(), "ZARC-A-001; ZARC-Z-999")
+        self.assertIn("requirements/ZARC-A-001.html", rendered)
+        self.assertIn("ZARC-Z-999", rendered)
+        self.assertIn("no controlled requirement record", rendered)
+
+    def test_a_table_row_must_span_the_header(self):
+        with self.assertRaisesRegex(ValueError, "row 1 has 1 cells, header has 2"):
+            layout.table(["A", "B"], [["1", "2"], ["3"]])
+        self.assertIn("<td>1</td>", layout.table(["A"], [["1"]]))
+
+    def test_licence_links_point_at_the_build_commit(self):
+        checkout = "a" * 40
+        site = type("Site", (), {"checkout": checkout})()
+        self.assertEqual(Site.licence_url.fget(site), f"https://github.com/zarc-labs/ZARC/blob/{checkout}/LICENSE")
+
+    def test_german_navigation_marks_english_targets(self):
+        nav = layout._nav_html("", "home", "de")
+        self.assertIn("Anforderungen (EN)", nav)
+        self.assertIn('hreflang="en"', nav)
 
 
 class MarkupTests(unittest.TestCase):
