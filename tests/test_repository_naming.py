@@ -169,7 +169,10 @@ def is_ready(state):
         unknown = base | {"terms": [{"term": "Fabric", "preferred": "Runtime", "action": "delete"}]}
         with self.assertRaisesRegex(ValueError, "invalid term action"):
             load_policy(json.dumps(unknown).encode())
-        acronym = base | {"terms": [], "acronyms": [{"acronym": "ECU", "expansion": ""}]}
+        with self.assertRaisesRegex(ValueError, "terms must be a non-empty list"):
+            load_policy(json.dumps(base | {"terms": []}).encode())
+        acronym = base | {"terms": [{"term": "Fabric", "preferred": "Runtime", "action": "avoid"}],
+                          "acronyms": [{"acronym": "ECU", "expansion": ""}]}
         with self.assertRaisesRegex(ValueError, "empty acronym field"):
             load_policy(json.dumps(acronym).encode())
 
