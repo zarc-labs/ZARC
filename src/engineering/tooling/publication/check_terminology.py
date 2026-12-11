@@ -102,7 +102,7 @@ class Revision:
         if header and header[-1] == b"missing":
             raise ValueError("path is not present at the scanned revision")
         require(len(header) == 3 and header[1] == b"blob", "path is not a file at the scanned revision")
-        blob, size = header[1].decode("ascii"), int(header[2])
+        blob, size = header[0].decode("ascii"), int(header[2])
         data = self._process.stdout.read(size)
         self._process.stdout.read(1)
         require(len(data) == size, "truncated object read for " + rel)
