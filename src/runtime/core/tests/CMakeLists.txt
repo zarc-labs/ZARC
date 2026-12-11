@@ -3,10 +3,12 @@ cmake_minimum_required(VERSION 3.20)
 project(zarc_host_execution LANGUAGES C CXX)
 find_package(Threads REQUIRED)
 enable_testing()
+# Keep all native implementation and include paths under one selected source root.
+set(ZARC_NATIVE_BASE "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "Existing native core source root")
 foreach(target test_execution benchmark_execution test_link_session)
   add_executable(${target} ${target}.cpp)
   target_compile_features(${target} PRIVATE cxx_std_17)
-  target_include_directories(${target} PRIVATE ../include)
+  target_include_directories(${target} PRIVATE "${ZARC_NATIVE_BASE}/include")
   target_link_libraries(${target} PRIVATE Threads::Threads)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
@@ -21,9 +23,9 @@ set_tests_properties(host_execution PROPERTIES TIMEOUT 15)
 add_test(NAME host_link_session COMMAND test_link_session)
 set_tests_properties(host_link_session PROPERTIES TIMEOUT 15)
 
-add_executable(test_execution_c test_execution_c.c ../src/execution_c.cpp)
+add_executable(test_execution_c test_execution_c.c "${ZARC_NATIVE_BASE}/src/execution_c.cpp")
 target_compile_features(test_execution_c PRIVATE c_std_11 cxx_std_17)
-target_include_directories(test_execution_c PRIVATE ../include)
+target_include_directories(test_execution_c PRIVATE "${ZARC_NATIVE_BASE}/include")
 target_link_libraries(test_execution_c PRIVATE Threads::Threads)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(test_execution_c PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
@@ -31,14 +33,13 @@ endif()
 add_test(NAME host_execution_c COMMAND test_execution_c)
 set_tests_properties(host_execution_c PROPERTIES TIMEOUT 15)
 
-# Default uses the existing tracked core. Separate read-only snapshot may be used for a scoped local build.
-set(ZARC_NATIVE_BASE "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "Existing native core source root")
-add_library(native_observation SHARED ../src/native_observation.c ../src/cbor_schema.c)
-target_include_directories(native_observation PUBLIC ../include "${ZARC_NATIVE_BASE}/include")
+add_library(native_observation SHARED "${ZARC_NATIVE_BASE}/src/native_observation.c" "${ZARC_NATIVE_BASE}/src/cbor_schema.c")
+target_include_directories(native_observation PUBLIC "${ZARC_NATIVE_BASE}/include")
 target_compile_features(native_observation PRIVATE c_std_11)
+set_target_properties(native_observation PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 add_executable(test_native_observation test_native_observation.c)
 target_link_libraries(test_native_observation PRIVATE native_observation)
-add_executable(test_native_app test_native_app.c test_native_cpp.cpp test_native_queue.c ../src/native_queue.c ../src/native_request.c ../src/native_app.c "${ZARC_NATIVE_BASE}/src/core.c")
+add_executable(test_native_app test_native_app.c test_native_cpp.cpp test_native_queue.c "${ZARC_NATIVE_BASE}/src/native_queue.c" "${ZARC_NATIVE_BASE}/src/native_request.c" "${ZARC_NATIVE_BASE}/src/native_app.c" "${ZARC_NATIVE_BASE}/src/core.c")
 target_compile_features(test_native_app PRIVATE cxx_std_17)
 target_link_libraries(test_native_app PRIVATE native_observation)
 foreach(target native_observation test_native_observation test_native_app)
@@ -57,12 +58,12 @@ if(ZARC_NATIVE_PROTOBUF_PEER)
   add_test(NAME native_protobuf_peer COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_native_observation_peer.py $<TARGET_FILE:native_observation>)
 endif()
 
-add_executable(test_request_link test_request_link.cpp ../src/native_app.c "${ZARC_NATIVE_BASE}/src/core.c")
+add_executable(test_request_link test_request_link.cpp "${ZARC_NATIVE_BASE}/src/native_app.c" "${ZARC_NATIVE_BASE}/src/core.c")
 target_compile_features(test_request_link PRIVATE c_std_11 cxx_std_17)
 target_link_libraries(test_request_link PRIVATE native_observation)
-add_executable(test_canfd_link test_canfd_link.c ../bindings/canfd/src/receiver_link.cpp "${ZARC_NATIVE_BASE}/src/core.c")
+add_executable(test_canfd_link test_canfd_link.c "${ZARC_NATIVE_BASE}/bindings/canfd/src/receiver_link.cpp" "${ZARC_NATIVE_BASE}/src/core.c")
 target_compile_features(test_canfd_link PRIVATE c_std_11 cxx_std_17)
-target_include_directories(test_canfd_link PRIVATE ../include ../bindings/canfd/src)
+target_include_directories(test_canfd_link PRIVATE "${ZARC_NATIVE_BASE}/include" "${ZARC_NATIVE_BASE}/bindings/canfd/src")
 foreach(target test_request_link test_canfd_link)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
@@ -80,6 +81,32 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 add_test(NAME portable_core COMMAND test_core)
 set_tests_properties(portable_core PROPERTIES TIMEOUT 15)
+foreach(case
+    event_count_test
+    diagnostic_event_test
+    power_loss_response_test
+    diagnostic_history_test
+    diagnostic_history_codec_test
+    diagnostic_transition_matrix_test
+    periodic_supervision_test
+    independent_supervision_test
+    invoke_test
+    grouped_signals_test
+    invocation_copy_test
+    numeric_test
+    work_buffer_test
+    trigger_observation_test
+    dma_ownership_test
+    verified_feedback_test
+    verified_initial_state_test
+    portfolio_outcomes_test
+    rt_native_gaps_test
+)
+  add_test(NAME portable_core_${case} COMMAND test_core ${case})
+  set_tests_properties(portable_core_${case} PROPERTIES TIMEOUT 15)
+endforeach()
+add_test(NAME host_benchmark_execution COMMAND benchmark_execution)
+set_tests_properties(host_benchmark_execution PROPERTIES TIMEOUT 30)
 
 # Contract data path: cyclic exchange, packed signals, ISO-TP and observation
 # freshness. Compiled directly so the host harness stays independent of the
