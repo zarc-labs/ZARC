@@ -51,6 +51,17 @@ def fixture():
 
 
 class ImplementationAssessmentTests(unittest.TestCase):
+    def test_exact_review_tree_differs_even_if_current_pin_matches(self):
+        register, _, reviews, blobs = fixture()
+        historical = dict(blobs, **{"source.py": "d" * 40})
+        result = reviewed_rows(register, reviews, blobs, {"a" * 40: historical})
+        self.assertIn("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE", result["REQ-0"]["stale_reasons"])
+        self.assertEqual(result["REQ-0"]["disposition"], "STALE_REVIEW")
+        valid = reviewed_rows(register, reviews, blobs, {"a" * 40: blobs})
+        self.assertEqual(valid["REQ-0"]["review_status"], "RECORDED")
+        with self.assertRaisesRegex(ValueError, "missing from resolved trees"):
+            reviewed_rows(register, reviews, blobs, {})
+
     def test_explicit_partial_and_unassessed_clause(self):
         report = assess(*fixture())
         self.assertEqual(report["recorded_reviews"], 1)

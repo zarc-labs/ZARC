@@ -85,7 +85,35 @@ def check_interface_anchors(register, decisions):
     return {"secondary_anchor_count": len(recorded), "acceptance": "NOT RUN"}
 
 
-def reviewed_rows(register, reviews, blobs):
+def review_trees(root, reviews):
+    """Resolve recorded review revisions; never substitute the current tree."""
+    revisions = {record.get(field) for record in reviews["records"]
+                 for field in ("reviewed_base", "allocation_review_base")}
+    trees = {}
+    for revision in revisions:
+        if not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+            raise ValueError("invalid review revision")
+        resolved = subprocess.check_output(
+            ["git", "rev-parse", "--verify", revision + "^{commit}"], cwd=root,
+            stderr=subprocess.PIPE, text=True).strip()
+        if resolved != revision:
+            raise ValueError("review revision does not name a commit")
+        entries = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", revision], cwd=root)
+        tree = {}
+        for entry in entries.decode("utf-8").split("\0"):
+            if not entry:
+                continue
+            metadata, path = entry.split("\t", 1)
+            mode, kind, digest = metadata.split()
+            if kind == "blob" and mode in {"100644", "100755"}:
+                if path in tree:
+                    raise ValueError("duplicate historical tree path")
+                tree[path] = digest
+        trees[revision] = tree
+    return trees
+
+
+def reviewed_rows(register, reviews, blobs, trees=None):
     """Validate explicit reviews; changed inputs never silently retain a verdict."""
     if reviews.get("schema") != "zarc.implementation-assessments/2":
         raise ValueError("unsupported assessment schema")
@@ -152,6 +180,12 @@ def reviewed_rows(register, reviews, blobs):
             reasons.append("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW")
         if changed_files:
             reasons.append("REVIEWED_FILE_CHANGED_OR_MISSING")
+        if trees is not None:
+            historical = trees.get(record["reviewed_base"])
+            if historical is None or record["allocation_review_base"] not in trees:
+                raise ValueError("recorded review revision missing from resolved trees: " + rid)
+            if any(len(digest) == 40 and historical.get(path) != digest for path, digest in pins.items()):
+                reasons.append("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE")
         output[rid] = {"disposition": "STALE_REVIEW" if reasons else state,
                        "review_status": "STALE" if reasons else "RECORDED",
                        "review_finding": record["finding"],
@@ -162,9 +196,9 @@ def reviewed_rows(register, reviews, blobs):
     return output
 
 
-def assess(register, execution, reviews, blobs):
+def assess(register, execution, reviews, blobs, trees=None):
     inventory = reconcile(register, execution)
-    reviewed = reviewed_rows(register, reviews, blobs)
+    reviewed = reviewed_rows(register, reviews, blobs, trees)
     controlled = {item["id"]: item for item in register["rows"]}
     rows = []
     for row in inventory["rows"]:
@@ -306,8 +340,9 @@ def main():
     revision = checkout_identity(root)
     register = make(root)
     anchor_summary = check_interface_anchors(register, json.loads((root / ANCHOR_PATH).read_text(encoding="utf-8")))
+    reviews = json.loads((root / ASSESSMENT_PATH).read_text(encoding="utf-8"))
     report = assess(register, json.loads(args.execution.read_text(encoding="utf-8")),
-                    json.loads((root / ASSESSMENT_PATH).read_text(encoding="utf-8")), tracked_blobs(root))
+                    reviews, tracked_blobs(root), review_trees(root, reviews))
     if report["source_commit"] != revision or checkout_identity(root) != revision:
         raise ValueError("checkout changed during assessment")
     report["interface_anchor_reconciliation"] = anchor_summary
