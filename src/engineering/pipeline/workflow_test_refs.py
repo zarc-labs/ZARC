@@ -147,6 +147,6 @@ def validate_native_source_anchors(root, link):
         if not re.match(r"[A-Za-z_][A-Za-z0-9_ *]*\b" + re.escape(symbol) + r"\s*\(", anchor):
             raise ValueError("native anchor does not identify a function signature")
         tail = source[start:]
-        if not re.match(r"[^{;]+\)\s*\{", tail):
+        if not re.match(r"[^\{;]+\)\s*\{", tail):
             raise ValueError("native anchor does not identify a definition")
     return refs

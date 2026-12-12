@@ -166,7 +166,7 @@ def main():
     if previous_path:
         previous = json.loads(previous_path.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
         result["revision_history"] = compare_revisions(previous, current, needs_bytes, as_of)
-    paths[2].write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    paths[2].write_text(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return 1 if result["open_gaps"] else 0
 
 

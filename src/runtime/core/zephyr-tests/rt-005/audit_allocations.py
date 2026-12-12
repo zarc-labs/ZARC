@@ -51,7 +51,7 @@ def main():
               "transitive_provider_allocation_audit": "NOT RUN",
               "stack_and_linker_reservation_reconciliation": "NOT RUN",
               "acceptance": "NOT RUN"}
-    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    args.report.write_text(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     return 0 if passed else 1
 
 

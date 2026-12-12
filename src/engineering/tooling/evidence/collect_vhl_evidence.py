@@ -80,7 +80,7 @@ def main():
     }
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Evidence manifest: {len(evidence_files)} files collected "
           f"at {manifest['source_commit']}; acceptance NOT RUN")
     return 0 if evidence_files else 1

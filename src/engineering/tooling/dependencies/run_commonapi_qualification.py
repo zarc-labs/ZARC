@@ -46,7 +46,7 @@ def main():
             result["state"] = "FIXTURE_PASS_REVIEW_REQUIRED"
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = str(error)
-    (args.out / "qualification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (args.out / "qualification.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0 if result["state"] == "FIXTURE_PASS_REVIEW_REQUIRED" else 1
 
 if __name__ == "__main__":

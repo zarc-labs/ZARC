@@ -263,7 +263,7 @@ def main():
             result["verdict"] = "FAIL" if result["verdict"] == "FAIL" else "INCOMPLETE"
             result["terminal"] = True
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
-        args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(result["verdict"], {state: sum(row["state"] == state for row in result["workflows"])
                                   for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")}, flush=True)
         for detail in unresolved_workflows(result):

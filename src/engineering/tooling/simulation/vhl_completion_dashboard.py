@@ -349,7 +349,7 @@ def main():
         raise ValueError(f"dashboard inventory changed: {len(checks)} items")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(dashboard, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(dashboard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"VHL Completion: {dashboard['completion']}")
     for check in checks:
         # An unverified item is not established; it is never reported as a determinate

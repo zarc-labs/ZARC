@@ -46,4 +46,4 @@ def report(root):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("root",type=Path);a=p.parse_args()
-    (a.root/"metrics.json").write_text(json.dumps(report(a.root),indent=2,sort_keys=True)+"\n")
+    (a.root/"metrics.json").write_text(json.dumps(report(a.root),indent=2,sort_keys=True, ensure_ascii=False)+"\n")

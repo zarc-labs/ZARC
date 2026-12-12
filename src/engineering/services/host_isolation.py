@@ -21,6 +21,7 @@ def _worker(connection, capacity):
             sequence, operation, units = connection.recv()
             if operation == "hold":
                 sleep(10)  # fixed benign deadline-expiry fixture
+                continue  # hold: skip work and let the client deadline expire
             if units > len(pool):
                 status, value = "RESOURCE_EXHAUSTED", None
             else:

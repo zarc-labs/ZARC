@@ -79,7 +79,7 @@ def retain_results(source, results):
             "executable_sha256":build_hash,"config_sha256":sha(config),
             "allocation_validation":report["validation"],
             "approval_authenticity":"NOT ASSESSED","acceptance":"NOT RUN"}
-    (results/"runnable-allocation-binding.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
+    (results/"runnable-allocation-binding.json").write_text(json.dumps(record,indent=2, ensure_ascii=False)+"\n",encoding="utf-8")
     return record
 
 def main():

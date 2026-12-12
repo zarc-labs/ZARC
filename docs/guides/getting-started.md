@@ -18,7 +18,7 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 |-----------|---------|------------|
 | `docs/requirements/5.0.0/` | Controlled requirements baseline | [README](../requirements/5.0.0/README.md) |
 | `docs/architecture/5.0.0/` | System architecture package | [README](../architecture/5.0.0/README.md) |
-| `docs/design/` | Detailed design documents | [README](../design/local-engineering/README.md) |
+| `docs/design/` | Detailed design documents | [Engineering services](../design/engineering-services/README.md), [Local engineering](../design/local-engineering/README.md) |
 | `src/engineering/` | Python engineering services | [Services overview](#engineering-services) |
 | `src/runtime/` | Portable C runtime | [Runtime README](../../src/runtime/core/README.md) |
 | `simulation/` | Verification fixtures | [Renode README](../../simulation/renode/README.md) |

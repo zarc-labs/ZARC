@@ -86,7 +86,7 @@ def main():
     p.add_argument("roots", nargs="+", type=Path)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    a.out.write_text(json.dumps(report(a.roots), indent=2) + "\n", encoding="utf-8")
+    a.out.write_text(json.dumps(report(a.roots), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

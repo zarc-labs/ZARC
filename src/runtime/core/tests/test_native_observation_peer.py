@@ -133,7 +133,7 @@ def run(path):
     if destination:
         if source_commit is None:
             raise ValueError("Source revision required for evidence report")
-        Path(destination).write_text(json.dumps(report, sort_keys=True, indent=2) + "\n",
+        Path(destination).write_text(json.dumps(report, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
                                      encoding="utf-8")
     print("ZARC NATIVE PROTOBUF VERSION REFUSAL AND RECOVERY PASS 3")
     print("ZARC NATIVE PROTOBUF PEER PASS 5000")

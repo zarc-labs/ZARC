@@ -41,7 +41,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(export(), indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(export(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()

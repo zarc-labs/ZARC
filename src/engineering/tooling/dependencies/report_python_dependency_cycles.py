@@ -129,7 +129,7 @@ def main():
               "artifact_basis": "WORKING_TREE_BYTES", "artifact_digest": digest, "artifacts": artifacts,
               "edges": {k: sorted(v) for k, v in edges.items()},
               "cycles": components(edges)}
-    a.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    a.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

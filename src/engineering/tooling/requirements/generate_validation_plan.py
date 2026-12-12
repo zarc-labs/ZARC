@@ -116,7 +116,7 @@ def main():
                "inherited_clause_records": sum(bool(r["parent_id"]) for r in verification),
                "independently_accepted": 0,
                "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (args.out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, sort_keys=True))
     return 0
 

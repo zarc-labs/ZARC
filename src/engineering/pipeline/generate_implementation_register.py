@@ -120,7 +120,7 @@ def make(root):
     scenario=json.loads((root/"simulation/vehicle/scenario.json").read_text(encoding="utf-8"))
     context=set(scenario["requirement_context"])
     if not context<=known: raise ValueError("unknown vehicle context")
-    tracked=set(subprocess.check_output(["git","ls-files","-z"],cwd=root).decode().split("\0"))
+    tracked=set(e for e in subprocess.check_output(["git","ls-files","-z"],cwd=root).decode().split("\0") if e)
     candidates={}
     for rid,row in h0.items():
         paths=[]
