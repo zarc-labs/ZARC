@@ -96,13 +96,17 @@ def _apply_pointer_mutation(data, mutation: dict) -> None:
     if op == "set_pointer":
         if isinstance(parent, list):
             parent[int(key)] = mutation.get("value")
-        else:
+        elif key in parent:
             parent[key] = mutation.get("value")
+        else:
+            raise CaseError(f"pointer key not found: {key}")
     elif op == "delete_pointer":
         if isinstance(parent, list):
             del parent[int(key)]
-        else:
+        elif key in parent:
             del parent[key]
+        else:
+            raise CaseError(f"pointer key not found: {key}")
     elif op == "append_pointer":
         target = parent[key] if isinstance(parent, dict) else parent[int(key)]
         if not isinstance(target, list):
