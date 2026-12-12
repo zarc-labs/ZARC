@@ -1,0 +1,3972 @@
+{
+  "schema": "zarc.requirements-consolidation-audit/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "STRUCTURAL_PASS_COMPLETED_SEMANTIC_REVIEW_PENDING",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "c36054baeb348665e3e9940c8dee6f558251f3b9",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/5.0.0/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
+      "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+      "docs/requirements/5.0.0/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
+      "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd"
+    }
+  },
+  "counts": {
+    "requirements": 380,
+    "clauses": 46,
+    "needs": 54,
+    "trace_rows": 380,
+    "activation_conditions": 111,
+    "scope_qualifiers": 20
+  },
+  "vocabulary_kinds": {
+    "qualifier": 20,
+    "activation": 111
+  },
+  "structural_findings": [],
+  "exact_duplicate_statement_groups": [],
+  "unreferenced_needs": [],
+  "approval_status": "PENDING",
+  "requirement_review_queue": [
+    {
+      "id": "ZARC-ENG-001",
+      "needs": [
+        "N06",
+        "N38",
+        "N40"
+      ],
+      "verification_id": "V-ZARC-ENG-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-002",
+      "needs": [
+        "N40",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-ENG-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-001",
+      "needs": [
+        "N09",
+        "N11"
+      ],
+      "verification_id": "V-ZARC-VER-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-003",
+      "needs": [
+        "N09",
+        "N19",
+        "N32"
+      ],
+      "verification_id": "V-ZARC-VER-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-008",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-021",
+      "needs": [
+        "N09",
+        "N20"
+      ],
+      "verification_id": "V-ZARC-VER-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-007",
+      "needs": [
+        "N43",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-ENG-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-008",
+      "needs": [
+        "N09",
+        "N43"
+      ],
+      "verification_id": "V-ZARC-ENG-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-009",
+      "needs": [
+        "N39",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-ENG-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-01",
+      "needs": [
+        "N12",
+        "N13",
+        "N45"
+      ],
+      "verification_id": "V-ZARC-R3-AD-01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-05",
+      "needs": [
+        "N33",
+        "N39",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-R3-GV-05",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-06",
+      "needs": [
+        "N10",
+        "N33",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-R3-GV-06",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-07",
+      "needs": [
+        "N33",
+        "N35",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-R3-GV-07",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PRF-003",
+      "needs": [
+        "N47",
+        "N39"
+      ],
+      "verification_id": "V-ZARC-PRF-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-002",
+      "needs": [
+        "N11",
+        "N44"
+      ],
+      "verification_id": "V-ZARC-INT-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-034",
+      "needs": [
+        "N29",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-ENG-034",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CO-01",
+      "needs": [
+        "N11",
+        "N14",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-R3-CO-01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CO-02",
+      "needs": [
+        "N14",
+        "N22",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-R3-CO-02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-022",
+      "needs": [
+        "N20"
+      ],
+      "verification_id": "V-ZARC-VER-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-006",
+      "needs": [
+        "N39",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-ENG-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CH-03",
+      "needs": [
+        "N43",
+        "N44",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-R3-CH-03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-SU-02",
+      "needs": [
+        "N37",
+        "N41",
+        "N44"
+      ],
+      "verification_id": "V-ZARC-R3-SU-02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-004",
+      "needs": [
+        "N22",
+        "N01",
+        "N33"
+      ],
+      "verification_id": "V-ZARC-SUP-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-011",
+      "needs": [
+        "N05",
+        "N19",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-SUP-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-03",
+      "needs": [
+        "N13",
+        "N44",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-R3-AD-03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-017",
+      "needs": [
+        "N09",
+        "N32",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-VER-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-04",
+      "needs": [
+        "N12",
+        "N32",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-R3-AD-04",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-EC-01",
+      "needs": [
+        "N32",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-R3-EC-01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-EC-02",
+      "needs": [
+        "N32",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-R3-EC-02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-04",
+      "needs": [
+        "N34",
+        "N35",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-R3-GV-04",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-EVD-002",
+      "needs": [
+        "N43",
+        "N39"
+      ],
+      "verification_id": "V-ZARC-EVD-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-001",
+      "needs": [
+        "N14",
+        "N13"
+      ],
+      "verification_id": "V-ZARC-INT-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-002",
+      "needs": [
+        "N01",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-TEC-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CO-05",
+      "needs": [
+        "N02",
+        "N11",
+        "N14",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-R3-CO-05",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-012",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-016",
+      "needs": [
+        "N32"
+      ],
+      "verification_id": "V-ZARC-SUP-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-018",
+      "needs": [
+        "N33",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-SUP-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-015",
+      "needs": [
+        "N01",
+        "N04",
+        "N07",
+        "N09",
+        "N12",
+        "N28",
+        "N32",
+        "N50",
+        "N51"
+      ],
+      "verification_id": "V-ZARC-OUT-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-015",
+      "needs": [
+        "N01",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-SUP-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-041",
+      "needs": [
+        "N12",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-ADOPT-041",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-080",
+      "needs": [
+        "N37",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-ADOPT-080",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-EC-03",
+      "needs": [
+        "N20",
+        "N32",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-R3-EC-03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-039",
+      "needs": [
+        "N33"
+      ],
+      "verification_id": "V-ZARC-ADOPT-039",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-043",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-043",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-082",
+      "needs": [
+        "N36"
+      ],
+      "verification_id": "V-ZARC-ADOPT-082",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-029",
+      "needs": [
+        "N36",
+        "N34",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-ENG-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-030",
+      "needs": [
+        "N35",
+        "N33"
+      ],
+      "verification_id": "V-ZARC-ENG-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PRF-001",
+      "needs": [
+        "N10",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-PRF-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-EVD-001",
+      "needs": [
+        "N09",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-EVD-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-001",
+      "needs": [
+        "N33",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-GOV-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-002",
+      "needs": [
+        "N22",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-GOV-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-002",
+      "needs": [
+        "N33",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-003",
+      "needs": [
+        "N33",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-004",
+      "needs": [
+        "N32",
+        "N33"
+      ],
+      "verification_id": "V-ZARC-STD-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-005",
+      "needs": [
+        "N25",
+        "N32",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-012",
+      "needs": [
+        "N11",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-028",
+      "needs": [
+        "N25",
+        "N39",
+        "N43"
+      ],
+      "verification_id": "V-ZARC-STD-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-031",
+      "needs": [
+        "N25",
+        "N39",
+        "N43"
+      ],
+      "verification_id": "V-ZARC-STD-031",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-036",
+      "needs": [
+        "N33",
+        "N39",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-036",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-038",
+      "needs": [
+        "N33",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-038",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-059",
+      "needs": [
+        "N12",
+        "N32",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-STD-059",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-001",
+      "needs": [
+        "N01",
+        "N02"
+      ],
+      "verification_id": "V-ZARC-RT-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-002",
+      "needs": [
+        "N02"
+      ],
+      "verification_id": "V-ZARC-PL-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-007",
+      "needs": [
+        "N02",
+        "N03"
+      ],
+      "verification_id": "V-ZARC-PL-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-012",
+      "needs": [
+        "N02",
+        "N27"
+      ],
+      "verification_id": "V-ZARC-PL-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-001",
+      "needs": [
+        "N02",
+        "N18"
+      ],
+      "verification_id": "V-ZARC-TEC-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-011",
+      "needs": [
+        "N03"
+      ],
+      "verification_id": "V-ZARC-SYS-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-014",
+      "needs": [
+        "N03"
+      ],
+      "verification_id": "V-ZARC-SYS-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-003",
+      "needs": [
+        "N06",
+        "N10"
+      ],
+      "verification_id": "V-ZARC-PL-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-004",
+      "needs": [
+        "N06"
+      ],
+      "verification_id": "V-ZARC-PL-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-005",
+      "needs": [
+        "N05"
+      ],
+      "verification_id": "V-ZARC-PL-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-009",
+      "needs": [
+        "N05",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-PL-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-001",
+      "needs": [
+        "N06",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-002",
+      "needs": [
+        "N06",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-032",
+      "needs": [
+        "N03",
+        "N05",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-ENG-032",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-001",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-002",
+      "needs": [
+        "N16",
+        "N29"
+      ],
+      "verification_id": "V-ZARC-SYS-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-005",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-006",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-007",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-008",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-004",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-005",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-006",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-007",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-008",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-009",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-010",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-011",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-012",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-013",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-014",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-015",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-016",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-017",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-019",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-020",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-020",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-021",
+      "needs": [
+        "N17"
+      ],
+      "verification_id": "V-ZARC-RT-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-023",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-024",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-025",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-025",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-026",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-026",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-013",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-PL-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-019",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-PL-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-003",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-004",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-005",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-006",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-007",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-011",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-012",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-013",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-002",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-NET-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-003",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-NET-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-004",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-NET-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-007",
+      "needs": [
+        "N17"
+      ],
+      "verification_id": "V-ZARC-NET-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-003",
+      "needs": [
+        "N29"
+      ],
+      "verification_id": "V-ZARC-SYS-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-017",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-SYS-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-021",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-SVC-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-001",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-002",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-003",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-004",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-005",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-006",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-007",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-008",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-009",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-010",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-012",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-013",
+      "needs": [
+        "N14",
+        "N04"
+      ],
+      "verification_id": "V-ZARC-CON-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-014",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-015",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-CON-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-016",
+      "needs": [
+        "N14",
+        "N04"
+      ],
+      "verification_id": "V-ZARC-CON-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-017",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-018",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-022",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-023",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-028",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-001",
+      "needs": [
+        "N14",
+        "N03"
+      ],
+      "verification_id": "V-ZARC-NET-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-001",
+      "needs": [
+        "N06"
+      ],
+      "verification_id": "V-ZARC-PL-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-008",
+      "needs": [
+        "N06"
+      ],
+      "verification_id": "V-ZARC-PL-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-018",
+      "needs": [
+        "N07",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-SYS-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-024",
+      "needs": [
+        "N06",
+        "N26",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-PL-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-033",
+      "needs": [
+        "N11"
+      ],
+      "verification_id": "V-ZARC-CON-033",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-004",
+      "needs": [
+        "N40",
+        "N43"
+      ],
+      "verification_id": "V-ZARC-ENG-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-002",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-004",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-006",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-009",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-010",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-011",
+      "needs": [
+        "N09"
+      ],
+      "verification_id": "V-ZARC-VER-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-016",
+      "needs": [
+        "N10"
+      ],
+      "verification_id": "V-ZARC-VER-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-023",
+      "needs": [
+        "N06",
+        "N10"
+      ],
+      "verification_id": "V-ZARC-VER-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-VE-04",
+      "needs": [
+        "N39",
+        "N43",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-R3-VE-04",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-004",
+      "needs": [
+        "N07",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-008",
+      "needs": [
+        "N38"
+      ],
+      "verification_id": "V-ZARC-SVC-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-009",
+      "needs": [
+        "N07"
+      ],
+      "verification_id": "V-ZARC-SVC-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-028",
+      "needs": [
+        "N07"
+      ],
+      "verification_id": "V-ZARC-SVC-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-029",
+      "needs": [
+        "N07"
+      ],
+      "verification_id": "V-ZARC-SVC-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-032",
+      "needs": [
+        "N07",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-CON-032",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-015",
+      "needs": [
+        "N42",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-ENG-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-016",
+      "needs": [
+        "N42",
+        "N09"
+      ],
+      "verification_id": "V-ZARC-ENG-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-010",
+      "needs": [
+        "N21"
+      ],
+      "verification_id": "V-ZARC-SVC-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-025",
+      "needs": [
+        "N22",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-PL-025",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-021",
+      "needs": [
+        "N22",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-ENG-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-022",
+      "needs": [
+        "N22",
+        "N27",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-ENG-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-033",
+      "needs": [
+        "N21",
+        "N23",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-ENG-033",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-011",
+      "needs": [
+        "N35",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-PL-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-018",
+      "needs": [
+        "N37",
+        "N45"
+      ],
+      "verification_id": "V-ZARC-ENG-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-011",
+      "needs": [
+        "N12",
+        "N45"
+      ],
+      "verification_id": "V-ZARC-TEC-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-025",
+      "needs": [
+        "N30",
+        "N21"
+      ],
+      "verification_id": "V-ZARC-ENG-025",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-033",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-RT-033",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-010",
+      "needs": [
+        "N27",
+        "N29"
+      ],
+      "verification_id": "V-ZARC-PL-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-024",
+      "needs": [
+        "N07",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-VER-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-035",
+      "needs": [
+        "N12"
+      ],
+      "verification_id": "V-ZARC-ADOPT-035",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-037",
+      "needs": [
+        "N12"
+      ],
+      "verification_id": "V-ZARC-ADOPT-037",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-040",
+      "needs": [
+        "N12"
+      ],
+      "verification_id": "V-ZARC-ADOPT-040",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-02",
+      "needs": [
+        "N10",
+        "N12",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-R3-AD-02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PRF-002",
+      "needs": [
+        "N04",
+        "N01"
+      ],
+      "verification_id": "V-ZARC-PRF-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-DX-001",
+      "needs": [
+        "N12",
+        "N08"
+      ],
+      "verification_id": "V-ZARC-DX-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-DX-002",
+      "needs": [
+        "N02",
+        "N27"
+      ],
+      "verification_id": "V-ZARC-DX-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-002",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-003",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-034",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-034",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-008",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ASR-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-009",
+      "needs": [
+        "N18",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-SYS-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-029",
+      "needs": [
+        "N18"
+      ],
+      "verification_id": "V-ZARC-RT-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-018",
+      "needs": [
+        "N18",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-PL-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-023",
+      "needs": [
+        "N02",
+        "N08"
+      ],
+      "verification_id": "V-ZARC-PL-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-012",
+      "needs": [
+        "N18"
+      ],
+      "verification_id": "V-ZARC-HOST-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-010",
+      "needs": [
+        "N02",
+        "N18",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-TEC-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-012",
+      "needs": [
+        "N03"
+      ],
+      "verification_id": "V-ZARC-SYS-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-001",
+      "needs": [
+        "N03"
+      ],
+      "verification_id": "V-ZARC-ADOPT-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-022",
+      "needs": [
+        "N03",
+        "N13"
+      ],
+      "verification_id": "V-ZARC-ADOPT-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-036",
+      "needs": [
+        "N05"
+      ],
+      "verification_id": "V-ZARC-ADOPT-036",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-044",
+      "needs": [
+        "N03",
+        "N13"
+      ],
+      "verification_id": "V-ZARC-ADOPT-044",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-074",
+      "needs": [
+        "N03"
+      ],
+      "verification_id": "V-ZARC-ADOPT-074",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-037",
+      "needs": [
+        "N53",
+        "N15",
+        "N16"
+      ],
+      "verification_id": "V-ZARC-ENG-037",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-015",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SYS-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-018",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-RT-022",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-RT-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-014",
+      "needs": [
+        "N16"
+      ],
+      "verification_id": "V-ZARC-PL-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-018",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-019",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-023",
+      "needs": [
+        "N28"
+      ],
+      "verification_id": "V-ZARC-SVC-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-025",
+      "needs": [
+        "N16",
+        "N24"
+      ],
+      "verification_id": "V-ZARC-SVC-025",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-026",
+      "needs": [
+        "N16",
+        "N24"
+      ],
+      "verification_id": "V-ZARC-SVC-026",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-027",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-SVC-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-001",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-002",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-003",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-HOST-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-007",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-008",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-011",
+      "needs": [
+        "N16",
+        "N18"
+      ],
+      "verification_id": "V-ZARC-HOST-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-013",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-010",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-NET-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-004",
+      "needs": [
+        "N28"
+      ],
+      "verification_id": "V-ZARC-ADOPT-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-007",
+      "needs": [
+        "N28"
+      ],
+      "verification_id": "V-ZARC-ADOPT-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-008",
+      "needs": [
+        "N28"
+      ],
+      "verification_id": "V-ZARC-ADOPT-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-014",
+      "needs": [
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-015",
+      "needs": [
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-023",
+      "needs": [
+        "N16",
+        "N18"
+      ],
+      "verification_id": "V-ZARC-ADOPT-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-048",
+      "needs": [
+        "N04",
+        "N28"
+      ],
+      "verification_id": "V-ZARC-ADOPT-048",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-049",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-ADOPT-049",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-050",
+      "needs": [
+        "N15"
+      ],
+      "verification_id": "V-ZARC-ADOPT-050",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-053",
+      "needs": [
+        "N04"
+      ],
+      "verification_id": "V-ZARC-ADOPT-053",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-038",
+      "needs": [
+        "N54",
+        "N16",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ENG-038",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-014",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-SVC-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-016",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-SVC-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-011",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-019",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-CON-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-020",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-CON-020",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-021",
+      "needs": [
+        "N14",
+        "N03"
+      ],
+      "verification_id": "V-ZARC-CON-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-027",
+      "needs": [
+        "N14",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-CON-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-029",
+      "needs": [
+        "N14",
+        "N19"
+      ],
+      "verification_id": "V-ZARC-CON-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-030",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-CON-031",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-CON-031",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-004",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-HOST-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-005",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-HOST-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-006",
+      "needs": [
+        "N14",
+        "N03"
+      ],
+      "verification_id": "V-ZARC-HOST-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-009",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-HOST-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-005",
+      "needs": [
+        "N14",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-NET-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-006",
+      "needs": [
+        "N14",
+        "N18"
+      ],
+      "verification_id": "V-ZARC-NET-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-002",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-ADOPT-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-003",
+      "needs": [
+        "N14",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-ADOPT-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-006",
+      "needs": [
+        "N14",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-ADOPT-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-011",
+      "needs": [
+        "N14",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-012",
+      "needs": [
+        "N14",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-013",
+      "needs": [
+        "N14",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-016",
+      "needs": [
+        "N14",
+        "N17"
+      ],
+      "verification_id": "V-ZARC-ADOPT-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-017",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-ADOPT-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-018",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-ADOPT-018",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-019",
+      "needs": [
+        "N14"
+      ],
+      "verification_id": "V-ZARC-ADOPT-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-020",
+      "needs": [
+        "N14",
+        "N03"
+      ],
+      "verification_id": "V-ZARC-ADOPT-020",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-021",
+      "needs": [
+        "N13",
+        "N29",
+        "N30"
+      ],
+      "verification_id": "V-ZARC-ADOPT-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-012",
+      "needs": [
+        "N14",
+        "N15",
+        "N54"
+      ],
+      "verification_id": "V-ZARC-TEC-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-013",
+      "needs": [
+        "N14",
+        "N15",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-TEC-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-005",
+      "needs": [
+        "N08"
+      ],
+      "verification_id": "V-ZARC-VER-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-014",
+      "needs": [
+        "N08"
+      ],
+      "verification_id": "V-ZARC-VER-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-045",
+      "needs": [
+        "N08",
+        "N12"
+      ],
+      "verification_id": "V-ZARC-ADOPT-045",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-046",
+      "needs": [
+        "N08",
+        "N07"
+      ],
+      "verification_id": "V-ZARC-ADOPT-046",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-047",
+      "needs": [
+        "N08"
+      ],
+      "verification_id": "V-ZARC-ADOPT-047",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-052",
+      "needs": [
+        "N08",
+        "N09"
+      ],
+      "verification_id": "V-ZARC-ADOPT-052",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-010",
+      "needs": [
+        "N41",
+        "N08"
+      ],
+      "verification_id": "V-ZARC-ENG-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-011",
+      "needs": [
+        "N41",
+        "N09"
+      ],
+      "verification_id": "V-ZARC-ENG-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-012",
+      "needs": [
+        "N41",
+        "N20"
+      ],
+      "verification_id": "V-ZARC-ENG-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-013",
+      "needs": [
+        "N41",
+        "N14"
+      ],
+      "verification_id": "V-ZARC-ENG-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-014",
+      "needs": [
+        "N09",
+        "N44"
+      ],
+      "verification_id": "V-ZARC-ENG-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-051",
+      "needs": [
+        "N09",
+        "N36"
+      ],
+      "verification_id": "V-ZARC-ADOPT-051",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SVC-015",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-SVC-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-006",
+      "needs": [
+        "N21"
+      ],
+      "verification_id": "V-ZARC-ASR-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-007",
+      "needs": [
+        "N21"
+      ],
+      "verification_id": "V-ZARC-ASR-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-017",
+      "needs": [
+        "N21"
+      ],
+      "verification_id": "V-ZARC-ASR-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-019",
+      "needs": [
+        "N21",
+        "N26"
+      ],
+      "verification_id": "V-ZARC-ASR-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-026",
+      "needs": [
+        "N22",
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-026",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-027",
+      "needs": [
+        "N22",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-ASR-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-005",
+      "needs": [
+        "N22",
+        "N06"
+      ],
+      "verification_id": "V-ZARC-ADOPT-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-010",
+      "needs": [
+        "N22",
+        "N27"
+      ],
+      "verification_id": "V-ZARC-ADOPT-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-027",
+      "needs": [
+        "N22",
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-028",
+      "needs": [
+        "N21",
+        "N23"
+      ],
+      "verification_id": "V-ZARC-ADOPT-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-038",
+      "needs": [
+        "N22"
+      ],
+      "verification_id": "V-ZARC-ADOPT-038",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-030",
+      "needs": [
+        "N21"
+      ],
+      "verification_id": "V-ZARC-ASR-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-015",
+      "needs": [
+        "N23"
+      ],
+      "verification_id": "V-ZARC-HOST-015",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-004",
+      "needs": [
+        "N21",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-TEC-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-010",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-HOST-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-HOST-014",
+      "needs": [
+        "N23",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-HOST-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-NET-011",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-NET-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-001",
+      "needs": [
+        "N20"
+      ],
+      "verification_id": "V-ZARC-ASR-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-002",
+      "needs": [
+        "N16",
+        "N20"
+      ],
+      "verification_id": "V-ZARC-ASR-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-003",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-004",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-005",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-009",
+      "needs": [
+        "N20",
+        "N15"
+      ],
+      "verification_id": "V-ZARC-ASR-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-010",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-011",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ASR-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-012",
+      "needs": [
+        "N20",
+        "N16"
+      ],
+      "verification_id": "V-ZARC-ASR-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-013",
+      "needs": [
+        "N20",
+        "N28"
+      ],
+      "verification_id": "V-ZARC-ASR-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-014",
+      "needs": [
+        "N20",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-ASR-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-028",
+      "needs": [
+        "N20"
+      ],
+      "verification_id": "V-ZARC-ASR-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-024",
+      "needs": [
+        "N20"
+      ],
+      "verification_id": "V-ZARC-ADOPT-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-025",
+      "needs": [
+        "N20",
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-025",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-026",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-026",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-029",
+      "needs": [
+        "N25"
+      ],
+      "verification_id": "V-ZARC-ADOPT-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-030",
+      "needs": [
+        "N24",
+        "N30",
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-031",
+      "needs": [
+        "N19"
+      ],
+      "verification_id": "V-ZARC-ADOPT-031",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-033",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-033",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ASR-029",
+      "needs": [
+        "N24",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-ASR-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-036",
+      "needs": [
+        "N52",
+        "N20",
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ENG-036",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-006",
+      "needs": [
+        "N37",
+        "N13"
+      ],
+      "verification_id": "V-ZARC-SUP-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-019",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-VER-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-054",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-054",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-056",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-056",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-057",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-057",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-058",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-058",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-059",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-059",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-061",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-061",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-062",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-062",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-063",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-063",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-064",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-064",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-065",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-065",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-067",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-067",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-068",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-068",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-069",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-069",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-070",
+      "needs": [
+        "N31"
+      ],
+      "verification_id": "V-ZARC-ADOPT-070",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-023",
+      "needs": [
+        "N46",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-ENG-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-024",
+      "needs": [
+        "N46",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-ENG-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-005",
+      "needs": [
+        "N31",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-TEC-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-003",
+      "needs": [
+        "N13",
+        "N29"
+      ],
+      "verification_id": "V-ZARC-INT-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-EVD-003",
+      "needs": [
+        "N20",
+        "N19"
+      ],
+      "verification_id": "V-ZARC-EVD-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SAF-001",
+      "needs": [
+        "N20",
+        "N52"
+      ],
+      "verification_id": "V-ZARC-SAF-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SEC-001",
+      "needs": [
+        "N19",
+        "N21"
+      ],
+      "verification_id": "V-ZARC-SEC-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-023",
+      "needs": [
+        "N14",
+        "N24",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-023",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-024",
+      "needs": [
+        "N16",
+        "N17",
+        "N54"
+      ],
+      "verification_id": "V-ZARC-STD-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-048",
+      "needs": [
+        "N20",
+        "N31",
+        "N46",
+        "N52"
+      ],
+      "verification_id": "V-ZARC-STD-048",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-001",
+      "needs": [
+        "N01",
+        "N32",
+        "N35"
+      ],
+      "verification_id": "V-ZARC-OUT-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-010",
+      "needs": [
+        "N01",
+        "N04"
+      ],
+      "verification_id": "V-ZARC-SYS-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-002",
+      "needs": [
+        "N02",
+        "N18",
+        "N27"
+      ],
+      "verification_id": "V-ZARC-OUT-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-006",
+      "needs": [
+        "N02"
+      ],
+      "verification_id": "V-ZARC-PL-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-003",
+      "needs": [
+        "N03",
+        "N05",
+        "N06",
+        "N10",
+        "N13",
+        "N38",
+        "N40",
+        "N53"
+      ],
+      "verification_id": "V-ZARC-OUT-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-004",
+      "needs": [
+        "N04",
+        "N15",
+        "N16",
+        "N17",
+        "N28",
+        "N53",
+        "N54"
+      ],
+      "verification_id": "V-ZARC-OUT-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-005",
+      "needs": [
+        "N13",
+        "N14",
+        "N24",
+        "N29",
+        "N37",
+        "N54"
+      ],
+      "verification_id": "V-ZARC-OUT-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-006",
+      "needs": [
+        "N06",
+        "N11",
+        "N38",
+        "N40",
+        "N44"
+      ],
+      "verification_id": "V-ZARC-OUT-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-014",
+      "needs": [
+        "N11",
+        "N44"
+      ],
+      "verification_id": "V-ZARC-SUP-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-007",
+      "needs": [
+        "N08",
+        "N09",
+        "N41"
+      ],
+      "verification_id": "V-ZARC-OUT-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-008",
+      "needs": [
+        "N09",
+        "N10",
+        "N20",
+        "N39",
+        "N43",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-OUT-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-005",
+      "needs": [
+        "N39",
+        "N43"
+      ],
+      "verification_id": "V-ZARC-ENG-005",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-009",
+      "needs": [
+        "N07",
+        "N24",
+        "N42",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-OUT-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-010",
+      "needs": [
+        "N21",
+        "N22",
+        "N23",
+        "N27",
+        "N30",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-OUT-010",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-034",
+      "needs": [
+        "N22"
+      ],
+      "verification_id": "V-ZARC-ADOPT-034",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-011",
+      "needs": [
+        "N19",
+        "N20",
+        "N25",
+        "N34",
+        "N46",
+        "N49",
+        "N52"
+      ],
+      "verification_id": "V-ZARC-OUT-011",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-012",
+      "needs": [
+        "N05",
+        "N12",
+        "N32",
+        "N33",
+        "N37",
+        "N39",
+        "N45",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-OUT-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-001",
+      "needs": [
+        "N33"
+      ],
+      "verification_id": "V-ZARC-SUP-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-017",
+      "needs": [
+        "N45",
+        "N32"
+      ],
+      "verification_id": "V-ZARC-ENG-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-019",
+      "needs": [
+        "N47",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-ENG-019",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-020",
+      "needs": [
+        "N47",
+        "N33"
+      ],
+      "verification_id": "V-ZARC-ENG-020",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-013",
+      "needs": [
+        "N24",
+        "N26",
+        "N27",
+        "N29",
+        "N30",
+        "N38",
+        "N51"
+      ],
+      "verification_id": "V-ZARC-OUT-013",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-014",
+      "needs": [
+        "N31",
+        "N46"
+      ],
+      "verification_id": "V-ZARC-OUT-014",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-OUT-016",
+      "needs": [
+        "N29",
+        "N30",
+        "N33",
+        "N34",
+        "N35",
+        "N36",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-OUT-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-003",
+      "needs": [
+        "N22",
+        "N27"
+      ],
+      "verification_id": "V-ZARC-SUP-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-032",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-ADOPT-032",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-017",
+      "needs": [
+        "N05",
+        "N30",
+        "N34",
+        "N37"
+      ],
+      "verification_id": "V-ZARC-SUP-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-009",
+      "needs": [
+        "N26",
+        "N38"
+      ],
+      "verification_id": "V-ZARC-ADOPT-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-077",
+      "needs": [
+        "N24"
+      ],
+      "verification_id": "V-ZARC-ADOPT-077",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-007",
+      "needs": [
+        "N24",
+        "N30",
+        "N34"
+      ],
+      "verification_id": "V-ZARC-TEC-007",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-008",
+      "needs": [
+        "N24",
+        "N30",
+        "N25"
+      ],
+      "verification_id": "V-ZARC-TEC-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-035",
+      "needs": [
+        "N51",
+        "N24",
+        "N42"
+      ],
+      "verification_id": "V-ZARC-ENG-035",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-042",
+      "needs": [
+        "N09",
+        "N32"
+      ],
+      "verification_id": "V-ZARC-ADOPT-042",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-081",
+      "needs": [
+        "N12"
+      ],
+      "verification_id": "V-ZARC-ADOPT-081",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-027",
+      "needs": [
+        "N50",
+        "N07"
+      ],
+      "verification_id": "V-ZARC-ENG-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-028",
+      "needs": [
+        "N28",
+        "N04"
+      ],
+      "verification_id": "V-ZARC-ENG-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-006",
+      "needs": [
+        "N07",
+        "N09",
+        "N43",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-TEC-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-009",
+      "needs": [
+        "N02",
+        "N12",
+        "N50"
+      ],
+      "verification_id": "V-ZARC-TEC-009",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-003",
+      "needs": [
+        "N34"
+      ],
+      "verification_id": "V-ZARC-GOV-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADP-001",
+      "needs": [
+        "N36",
+        "N39"
+      ],
+      "verification_id": "V-ZARC-ADP-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-008",
+      "needs": [
+        "N33",
+        "N35",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-008",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-039",
+      "needs": [
+        "N33",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-039",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-062",
+      "needs": [
+        "N33",
+        "N36",
+        "N47"
+      ],
+      "verification_id": "V-ZARC-STD-062",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-063",
+      "needs": [
+        "N33",
+        "N35",
+        "N48"
+      ],
+      "verification_id": "V-ZARC-STD-063",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-STD-064",
+      "needs": [
+        "N34",
+        "N47",
+        "N49"
+      ],
+      "verification_id": "V-ZARC-STD-064",
+      "semantic_review": "PENDING"
+    }
+  ],
+  "clause_review_queue": [
+    {
+      "id": "ZARC-VER-003.1",
+      "parent": "ZARC-VER-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-021.1",
+      "parent": "ZARC-VER-021",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-01.1",
+      "parent": "ZARC-R3-AD-01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-05.1",
+      "parent": "ZARC-R3-GV-05",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-06.1",
+      "parent": "ZARC-R3-GV-06",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-GV-07.1",
+      "parent": "ZARC-R3-GV-07",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PRF-003.1",
+      "parent": "ZARC-PRF-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-002.1",
+      "parent": "ZARC-INT-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CO-02.1",
+      "parent": "ZARC-R3-CO-02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-022.1",
+      "parent": "ZARC-VER-022",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-006.1",
+      "parent": "ZARC-ENG-006",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SUP-004.1",
+      "parent": "ZARC-SUP-004",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-03.1",
+      "parent": "ZARC-R3-AD-03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-AD-04.1",
+      "parent": "ZARC-R3-AD-04",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-EC-01.1",
+      "parent": "ZARC-R3-EC-01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-001.1",
+      "parent": "ZARC-INT-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-002.1",
+      "parent": "ZARC-TEC-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-CO-05.1",
+      "parent": "ZARC-R3-CO-05",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-VER-012.1",
+      "parent": "ZARC-VER-012",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-041.1",
+      "parent": "ZARC-ADOPT-041",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-080.1",
+      "parent": "ZARC-ADOPT-080",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-R3-EC-03.1",
+      "parent": "ZARC-R3-EC-03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-039.1",
+      "parent": "ZARC-ADOPT-039",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-043.1",
+      "parent": "ZARC-ADOPT-043",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-029.1",
+      "parent": "ZARC-ENG-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-030.1",
+      "parent": "ZARC-ENG-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PRF-001.1",
+      "parent": "ZARC-PRF-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-EVD-001.1",
+      "parent": "ZARC-EVD-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-001.1",
+      "parent": "ZARC-GOV-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-002.1",
+      "parent": "ZARC-GOV-002",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-TEC-001.1",
+      "parent": "ZARC-TEC-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-003.1",
+      "parent": "ZARC-SYS-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SYS-017.1",
+      "parent": "ZARC-SYS-017",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-001.1",
+      "parent": "ZARC-PL-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-PL-024.1",
+      "parent": "ZARC-PL-024",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ENG-016.1",
+      "parent": "ZARC-ENG-016",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-052.1",
+      "parent": "ZARC-ADOPT-052",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-027.1",
+      "parent": "ZARC-ADOPT-027",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-028.1",
+      "parent": "ZARC-ADOPT-028",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-029.1",
+      "parent": "ZARC-ADOPT-029",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-030.1",
+      "parent": "ZARC-ADOPT-030",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-INT-003.1",
+      "parent": "ZARC-INT-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-EVD-003.1",
+      "parent": "ZARC-EVD-003",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-SEC-001.1",
+      "parent": "ZARC-SEC-001",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-ADOPT-077.1",
+      "parent": "ZARC-ADOPT-077",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "ZARC-GOV-003.1",
+      "parent": "ZARC-GOV-003",
+      "semantic_review": "PENDING"
+    }
+  ],
+  "need_review_queue": [
+    {
+      "id": "N01",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N02",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N03",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N04",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N05",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N06",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N07",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N08",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N09",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N10",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N11",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N12",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N13",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N14",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N15",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N16",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N17",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N18",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N19",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N20",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N21",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N22",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N23",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N24",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N25",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N26",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N27",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N28",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N29",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N30",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N31",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N32",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N33",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N34",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N35",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N36",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N37",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N38",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N39",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N40",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N41",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N42",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N43",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N44",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N45",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N46",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N47",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N48",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N49",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N50",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N51",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N52",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N53",
+      "semantic_review": "PENDING"
+    },
+    {
+      "id": "N54",
+      "semantic_review": "PENDING"
+    }
+  ],
+  "change_request_review_queue": [
+    {
+      "id": "CR-001",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-002",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-003",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-004",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-005",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-006",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-007",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-008",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-009",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-010",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-011",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-012",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-013",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-014",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-015",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-016",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    },
+    {
+      "id": "CR-017",
+      "owner_direction": "CONFIRMED",
+      "technical_disposition": "OPEN",
+      "normative_review": "PENDING"
+    }
+  ],
+  "priority_gaps": [
+    {
+      "id": "CR-016",
+      "action": "Draft explicit monitoring obligation and acceptance criteria under controlled amendment."
+    },
+    {
+      "id": "CR-017",
+      "action": "Draft explicit applicability and allocated work-product obligation under controlled amendment."
+    }
+  ],
+  "closure_rules": [
+    "Preserve all existing valid obligations and IDs; merge only proven semantic duplicates with successor mapping and reviewed impact.",
+    "Review every requirement, clause and need for semantic completeness, scope, measurable acceptance, ownership and traceability. Structural validation alone is not semantic approval.",
+    "Assess Studio applicability per upstream requirement and separate clause; linked features are candidate references, not acceptance.",
+    "Regenerate controlled publications and manifest using existing verifiers after approved amendments; no historical tags rewritten.",
+    "Require authenticated owner approval and exact-revision verification before freeze. Product acceptance remains separate."
+  ],
+  "limitations": [
+    "No publication binary comparison or full verifier execution performed here.",
+    "No semantic disposition, normative amendment or evidence verdict claimed."
+  ],
+  "acceptance": "NOT RUN"
+}
