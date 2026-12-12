@@ -1,0 +1,65 @@
+{
+  "schema": "zarc.engineering-delegation/1",
+  "date": "2026-12-12",
+  "step": "4.4",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Maximum routine engineering autonomy within approved scope, existing safety boundaries, repository permissions and protections. Preserve human authority for formal decisions, independent assessment, significant scope and risk decisions, spending and legally binding commitments.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "2a4ad4a0bc83c2bbbf83d10a6864bdb11e8574c7",
+    "files": {
+      "docs/governance/owner-directions-2026-12-12.json": "cf575b6994e183bb322dde55dba71980ef391716",
+      "docs/governance/formal-approval-mechanism-2026-12-12.json": "fcc97e96b63a939f0ea16477fe804c51ab50905b",
+      "docs/governance/signing-enrollment-timing-2026-12-12.json": "912dea095d94c9cd49a7ff29c2fa6598e4cfcd70"
+    },
+    "existing_decisions": [
+      "ZARC-XDEC-05",
+      "ZARC-XDEC-06",
+      "ZARC-XDEC-10",
+      "ZARC-XDEC-11",
+      "ZARC-XDEC-12",
+      "ZARC-XDEC-14"
+    ]
+  },
+  "delegated": [
+    "Source-led requirements and architecture analysis",
+    "Technical research and alternatives comparison",
+    "Detailed design and scoped implementation",
+    "Code review and repair",
+    "Automated testing and debugging",
+    "Traceability and candidate evidence preparation",
+    "Focused PR creation and merges permitted by repository protections",
+    "Documentation and release candidate preparation",
+    "Risk identification and mitigation within existing authority",
+    "Routine technical choices within approved scope"
+  ],
+  "reserved": [
+    {
+      "act": "Formal requirements and architecture approval, stable release authorization",
+      "authority": "Project owner; other human authority only if explicitly appointed and within documented scope"
+    },
+    {
+      "act": "Independent assessment and applicable safety/security risk acceptance",
+      "authority": "Qualified, authorized human with required independence; escalate significant unresolved risks to owner"
+    },
+    {
+      "act": "Product acceptance",
+      "authority": "Named authorized human after applicable gates"
+    },
+    {
+      "act": "Purchases, paid engagements, contracts, equity, legally binding decisions, material scope changes",
+      "authority": "Project owner; explicit authorization required"
+    }
+  ],
+  "rules": [
+    "This confirms existing authority; does not expand permissions or override controls.",
+    "Inspect existing source, interfaces, callers and tests before implementation; avoid duplicating valid functionality.",
+    "Preserve controlled baselines, published tags, historic evidence and genuine execution results; do not silently change normative requirements.",
+    "Use focused, non-overlapping changes, check current remote main, and merge only when repository permissions and protections permit; investigate later CI failures without weakening gates.",
+    "No agent-generated real approval signature, independent assessment, acceptance verdict, or legal commitment. Keep key enrollment deferred.",
+    "Escalate only material decisions requiring reserved authority; report blockers, unverified results and engineering choices explicitly. No inference of background execution or guaranteed completion."
+  ],
+  "approval_signature": "NOT RECORDED",
+  "product_acceptance": "NOT RUN"
+}
