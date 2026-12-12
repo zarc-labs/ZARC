@@ -159,6 +159,17 @@ class P01Demo:
             self._thread.start()
             return f"http://127.0.0.1:{self._server.server_port}/p01/"
 
+    def viewer_url(self):
+        with self._lock:
+            server = self._server
+        if server is not None:
+            return f"http://127.0.0.1:{server.server_port}/p01/"
+        return self.open_viewer()
+
+    def report(self):
+        with self._lock:
+            return deepcopy(self._report)
+
     def close_viewer(self):
         with self._lock:
             server, thread = self._server, self._thread
@@ -242,6 +253,7 @@ class P01Demo:
 
 
 def compare(first, second):
+    require(type(first) is dict and type(second) is dict, "two completed native reports required")
     require(first["state"] == second["state"] == "COMPLETED"
             and first["run_id"] != second["run_id"]
             and first["source_commit"] == second["source_commit"]
