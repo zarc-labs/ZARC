@@ -7,6 +7,8 @@ on:
       - 'docs/requirements/5.0.0/**'
       - 'src/engineering/tooling/verification/verify_requirement_review.py'
       - 'tests/test_requirement_review_basis.py'
+      - 'src/engineering/tooling/verification/requirements_quality.py'
+      - 'tests/test_requirements_quality.py'
       - '.github/workflows/verify-requirement-review.yml'
   push:
     branches: [main]
@@ -30,3 +32,8 @@ jobs:
         run: python3 -m engineering verification verify-requirement-review
       - name: Exercise stale review and malformed inventory refusal
         run: python3 -m unittest tests.test_requirement_review_basis -v
+
+      - name: Screen exact duplicates and generate quality review signals
+        run: python3 -m engineering.tooling.verification.requirements_quality
+      - name: Test quality screening refusal and evidence boundaries
+        run: python3 -m unittest tests.test_requirements_quality -v
