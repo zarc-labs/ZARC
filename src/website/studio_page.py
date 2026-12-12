@@ -12,7 +12,7 @@ def studio(site):
         'The engineering workspace is maintained separately.</p>'
         '<p><a class="tool" href="https://github.com/zarc-labs/ZARC-Studio">ZARC-Studio repository and local setup</a></p>'
         '<p>For projects using the previous browser editor schemas, see the '
-        '<a href="https://github.com/zarc-labs/ZARC-Studio/tree/03bda14fbb2f0e8e0d19e0199b41e6ed8c8ab777/legacy/portal">legacy authoring compatibility editor</a>. '
+        '<a href="https://github.com/zarc-labs/ZARC-Studio/tree/9ba97ed85997a7c002fce5f4be40e25dc737a5fb/legacy/portal">legacy authoring compatibility editor</a>. '
         'Native project execution requires a provisioned local runner. No hardware or product acceptance is asserted.</p>',
         anchor="studio")
     return page(site, title="Engineering Studio",

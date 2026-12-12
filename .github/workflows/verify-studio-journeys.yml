@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      STUDIO_COMMIT: 03bda14fbb2f0e8e0d19e0199b41e6ed8c8ab777
+      STUDIO_COMMIT: 9ba97ed85997a7c002fce5f4be40e25dc737a5fb
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: zarc-labs/ZARC-Studio
-          ref: 03bda14fbb2f0e8e0d19e0199b41e6ed8c8ab777
+          ref: 9ba97ed85997a7c002fce5f4be40e25dc737a5fb
           path: studio
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
