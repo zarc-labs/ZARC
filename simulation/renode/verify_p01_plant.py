@@ -15,7 +15,8 @@ sys.modules[_spec.name]=model
 _spec.loader.exec_module(model)
 
 def verify(trace, log, scenario=None):
-    if len(trace)>65536 or len(log)>16*1024*1024:
+    limit = 4*1024*1024 if scenario is not None and scenario.get('schema') == model.SUSTAINED_SCHEMA else 65536
+    if len(trace.encode('utf-8'))>limit or len(log.encode('utf-8'))>16*1024*1024:
         raise ValueError("capture exceeds bounds")
     rows=[json.loads(line) for line in trace.splitlines()]
     grants=model.expected_grants() if scenario is None else model.scenario_grants(scenario)
