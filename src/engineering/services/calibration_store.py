@@ -51,7 +51,7 @@ class CalibrationStore:
         return self.root / (digest + ".data")
 
     def read(self, digest):
-        fd = os.open(self._path(digest), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        fd = os.open(self._path(digest), os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
         with os.fdopen(fd, "rb") as stream:
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= MAX_DATA:
@@ -83,11 +83,14 @@ class CalibrationStore:
                 os.link(temporary, path)
             except FileExistsError:
                 self.read(digest)
-            fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
             try:
-                os.fsync(fd)
-            finally:
-                os.close(fd)
+                fd = os.open(self.root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+            except (PermissionError, OSError):
+                pass  # Directory fsync is not supported on all platforms
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)

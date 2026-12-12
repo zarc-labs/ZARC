@@ -53,11 +53,14 @@ def write_checkpoint(path, raw):
             os.fsync(stream.fileno())
         os.replace(temporary, path)
         if os.name == "posix":
-            descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
+                descriptor = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+                try:
+                    os.fsync(descriptor)
+                finally:
+                    os.close(descriptor)
+            except (PermissionError, OSError):
+                pass  # Directory fsync is not supported on all platforms
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
