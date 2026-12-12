@@ -1,0 +1,139 @@
+{
+  "schema": "zarc.reuse-first-technology-selection/1",
+  "date": "2026-12-12",
+  "step": "3.8",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Prefer maintained native and open-source technologies where fit is demonstrated. Own custom implementations only for demonstrated gaps with measurable justification; avoid duplicate architectures.",
+  "basis": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "commit": "ab607bb236871f31aa5851f19e4abd6c03af656a",
+      "files": {
+        "docs/architecture/5.0.0/16-technology-evaluation.md": "cfbb6c5ef24c74328e6672ab395bea2a7006dde0",
+        "docs/architecture/5.0.0/17-alternatives.md": "b4f01233e66790a488ad267eba0833c63fb7d8b2",
+        "docs/architecture/5.0.0/25-dependencies-licensing.md": "a967dfd568bf661858a81e111546b2398bf28f4c",
+        "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+        "docs/design/local-engineering/dependency-evidence-policy.md": "ff0e39b98946d02a34eaaf4d8438b3b346e031ed",
+        "docs/verification/dependency-exact-main-closure.md": "640660a70290ace79bb0ce61cc30b622be407e97",
+        "src/engineering/platform/dependency_inventory.py": "69f45172a0742f14ab72d181b31cf58b3ad8e62c",
+        "pyproject.toml": "9d216bc654c4c67ee7121f013ff7972919a5f898"
+      }
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "commit": "051d2f41cc51ea6a4dc7105d0cf3797c9be17d64",
+      "files": {
+        "architecture/platform-stack.json": "3d938e3fbedf95e6f5c4e228690fccd47fddbbb1",
+        "docs/platform-stack.md": "a6cdd7f8fc5f0146747b91b6bd9ded6d9063b6e1",
+        "tools/platform-stack.py": "3371a35054ce27e11742d0e0724b5ece45026425",
+        "package.json": "ca5bc3cb87bf2299d692bd77c14632ceee0f1be5",
+        "package-lock.json": "756371f9ba410bb6a13ca90f193a8005a57bdbb5",
+        "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0"
+      }
+    }
+  ],
+  "requirements": {
+    "ZARC": [
+      "ZARC-TEC-001",
+      "ZARC-TEC-002",
+      "ZARC-TEC-010",
+      "ZARC-TEC-011",
+      "ZARC-VER-003",
+      "ZARC-PRF-003"
+    ],
+    "Studio": [
+      "STU-GOV-005",
+      "STU-ARC-003",
+      "STU-EXT-007",
+      "STU-PERF-003"
+    ]
+  },
+  "criteria": {
+    "mandatory": [
+      "Applicable functional, timing, resource, authority, safety and security obligations",
+      "Lawful access, exact distribution rights and license compatibility",
+      "Vendor-neutral contract boundaries and applicable offline scope",
+      "Pinned reproducible dependency artifacts and build provenance",
+      "Accountable maintenance, replacement and migration plan",
+      "Reproducible comparison with maintained alternatives"
+    ],
+    "tradeoffs": [
+      "Total lifecycle cost",
+      "Memory and CPU footprint",
+      "Portability and toolchain burden",
+      "Community and maintenance maturity",
+      "Implementation and integration effort",
+      "Transitive dependency burden"
+    ]
+  },
+  "existing_routes": {
+    "ZARC": [
+      "ARC-016 technology evaluation",
+      "ARC-017 alternatives",
+      "ARC-025 licensing register",
+      "src/engineering/platform/dependency_inventory.py",
+      "docs/verification/dependency-exact-main-closure.md"
+    ],
+    "Studio": [
+      "architecture/platform-stack.json",
+      "tools/platform-stack.py"
+    ]
+  },
+  "observations": {
+    "zarc_native_reference": "Zephyr; retain alternative provider admission under TEC-010",
+    "studio_stack": "browser-node-loopback",
+    "studio_runtime_dependencies": {
+      "babylonjs": "7.54.3"
+    },
+    "studio_locked_nonroot_packages": [
+      "node_modules/babylonjs"
+    ],
+    "studio_deferred_frameworks": [
+      "electron",
+      "tauri"
+    ],
+    "scope": "Static source and manifest inspection only; no installed dependency inventory or comparative benchmark executed."
+  },
+  "review_record_template": {
+    "work_package": null,
+    "requirement_ids": [],
+    "configuration": null,
+    "existing_source_refs": [],
+    "alternatives": [
+      {
+        "name": null,
+        "version": null,
+        "source_ref": null,
+        "maintainer": null,
+        "license_ref": null,
+        "workflow": null,
+        "limitations": [],
+        "measured_results": [],
+        "distribution_disposition": "NOT REVIEWED"
+      }
+    ],
+    "gap": null,
+    "decision": "PENDING",
+    "rationale": null,
+    "accountable_owner": null,
+    "independent_reviewer": null,
+    "replacement_plan": null,
+    "execution": "NOT RUN"
+  },
+  "rules": [
+    "Inspect real implementations, callers and tests before declaring a capability missing.",
+    "Reuse existing alternatives and dependency registers, adding exact version and comparison evidence rather than introducing a competing source of truth.",
+    "An unresolved comparison blocks new ownership under TEC-002; document real alternative or substantiate absence. A cheaper technology may not waive applicable mandatory requirements.",
+    "Keep native runtime, host tooling, guest, optional provider and specification roles separate. Do not equate open-source access with redistribution permission.",
+    "Preserve existing licenses, LC-01 migration and CR-013 legal holds; no spending or proprietary commitments authorized.",
+    "No framework migration or dependency changes are authorized by this policy alone; assess scoped benefit and impact first. No support or qualification verdict follows."
+  ],
+  "remaining": [
+    "Complete per-work-package alternative comparisons and independent review.",
+    "Measure comparative performance, footprint and lifecycle costs for selected configurations.",
+    "Reconcile resolved and transitive inventories, rights, exact build environment and evidence at selected release revision.",
+    "Verify existing qualification and dependency checks and close outstanding host and distribution gates."
+  ],
+  "acceptance": "NOT RUN"
+}
