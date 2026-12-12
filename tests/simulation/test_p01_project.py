@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from engineering.simulation import p01_demo
+from engineering.simulation.lockstep_native_campaign import digest
 
 from engineering.simulation import p01_project as project
 
@@ -31,6 +34,33 @@ class NativeProjectTests(unittest.TestCase):
             changed[field].pop()
             with self.assertRaises(ValueError):
                 project.validate(changed, ROOT, REVISION)
+
+    def test_exact_project_build_inventory_and_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for folder, paths in p01_demo.build_inventory().items():
+                evidence = source / "build" / folder
+                evidence.mkdir(parents=True)
+                (evidence / "source-commit.txt").write_text(REVISION)
+                rows = []
+                for relative in sorted(paths):
+                    path = source / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    raw = relative.encode()
+                    path.write_bytes(raw)
+                    rows.append(digest(raw) + "  " + relative)
+                (evidence / "images.sha256").write_text("\n".join(rows) + "\n")
+            selected = project.create(ROOT, REVISION, "Build inspection")
+            with patch("engineering.simulation.lockstep_native_campaign.check_source"):
+                result = project.inspect_build(selected, source, REVISION)
+                self.assertEqual(len(result["nodes"]), 5)
+                self.assertEqual(result["build_inventory"], "MATCH_SCOPED")
+                self.assertEqual(result["acceptance"], "NOT RUN")
+                self.assertEqual(result["nodes"][0]["artifacts"]["firmware"]["sha256"],
+                                 digest(selected["nodes"][0]["firmware"].encode()))
+                (source / selected["nodes"][0]["firmware"]).write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "native image digest mismatch"):
+                    project.inspect_build(selected, source, REVISION)
 
     def test_inline_scenario_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
