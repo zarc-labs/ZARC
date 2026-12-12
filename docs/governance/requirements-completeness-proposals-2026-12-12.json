@@ -1,0 +1,238 @@
+{
+  "schema": "zarc.requirements-completeness-proposals/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "PROPOSAL_ONLY",
+  "direction": "Completeness determines final requirement count; no artificial cap. Preserve valid obligations and review semantic duplication before consolidation.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "418e06eca8d6ac66194e33871283b8ebcb8e8615",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/governance/requirements-consolidation-audit-2026-12-12.json": "b7efadc69ca247c2e8cd47087dc50b12b8b47307",
+      "docs/governance/cr-016-security-monitoring-direction.json": "09faf86b7acaa4cf95aee697cd1f19479ca2f328",
+      "docs/governance/cr-017-sotif-applicability-direction.json": "681dcb15e83bf1faae3bb0a727dbaf58c0079da0"
+    }
+  },
+  "cr_review_routes": [
+    {
+      "id": "CR-001",
+      "route": "CHECKLIST",
+      "affected": "ZARC-SAF-001",
+      "action": "Preserve requirement; review readiness work-product checklist against exact allocations.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-002",
+      "route": "CONFIGURATION_ALLOCATION",
+      "affected": "ZARC-RT-010;ZARC-RT-011",
+      "action": "Preserve timing boundaries and fixed reference limits; pin workloads and approval authority.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-003",
+      "route": "PROFILE_ALLOCATION",
+      "affected": "ZARC-CON-001..023",
+      "action": "Review bounded semantic schema and selected binding encoding profiles; no universal wire encoding.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-004",
+      "route": "PROFILE_ALLOCATION",
+      "affected": "ZARC-CON-021;ZARC-HOST-006",
+      "action": "Allocate exact SOME/IP revision, identity ranges and mapping authority per deployment.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-005",
+      "route": "PROFILE_ALLOCATION",
+      "affected": "ZARC-CON-019;ZARC-CON-020",
+      "action": "Review diagnostic selection/coexistence, aggregate budgets and transition authority.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-006",
+      "route": "POLICY_ALLOCATION",
+      "affected": "ZARC-VER-004;ZARC-HOST-014;ZARC-EVD-002",
+      "action": "Pin class-specific retention and disposal authority; do not invent universal durations.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-007",
+      "route": "PROFILE_ALLOCATION",
+      "affected": "ZARC-ASR-005",
+      "action": "Select exact device-attestation profile and evidence schema without downgrading allocated trust.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-008",
+      "route": "POLICY_ALLOCATION",
+      "affected": "ZARC-ADOPT-054;ZARC-OUT-014",
+      "action": "Review typed gate predicates and configuration bounds; no direct AI authority.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-009",
+      "route": "CLARIFICATION",
+      "affected": "ZARC-EVD-003",
+      "action": "Preserve independently selectable domains and all allocated work products; review platform/product distinction.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-010",
+      "route": "COMMERCIAL_ALLOCATION",
+      "affected": "ZARC-ADP-001",
+      "action": "Preserve three paid pilots; individual signed terms and outcome criteria required.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-011",
+      "route": "HOST_ALLOCATION",
+      "affected": "ZARC-DX-001",
+      "action": "Publish qualified host matrix; preserve 30-minute clean-machine target.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-012",
+      "route": "VERIFICATION_ALLOCATION",
+      "affected": "ZARC-NET-001",
+      "action": "Record peer provenance and independence separately from physical or assessor evidence.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-013",
+      "route": "REVIEW_RECORD",
+      "affected": "ZARC-R3-GV-04",
+      "action": "Dated interface access and independent stakeholder evidence per selected scope.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-014",
+      "route": "TARGET_ALLOCATION",
+      "affected": "ZARC-CON-017",
+      "action": "Verify single-owner UART and logical console separation; no waived timing.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-015",
+      "route": "PROFILE_ALLOCATION",
+      "affected": "ZARC-VER-014",
+      "action": "Pin FMI version and features; retain applicable tool-confidence review.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-016",
+      "route": "CANDIDATE_ADDITION",
+      "affected": "ZARC-ASR-003;ZARC-SEC-001",
+      "action": "Draft explicit selected monitoring obligation, with risk-derived selection and review.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    },
+    {
+      "id": "CR-017",
+      "route": "CANDIDATE_ADDITION",
+      "affected": "ZARC-ADOPT-069;ZARC-SAF-001;ZARC-ENG-036",
+      "action": "Draft explicit applicability and allocated work-product obligation; AI presence alone does not determine scope.",
+      "semantic_review": "PENDING",
+      "formal_disposition": "OPEN"
+    }
+  ],
+  "proposed_requirements": [
+    {
+      "id": "ZARC-SEC-002",
+      "change_request": "CR-016",
+      "operation": "ADD_CANDIDATE",
+      "parent": "N19",
+      "stakeholder_needs": [
+        "N19",
+        "N25",
+        "N49"
+      ],
+      "scope": "P",
+      "gate": "G4",
+      "owner": "Security Owner",
+      "profile": "P-SECURITY",
+      "applicability_candidate": "SELECTED:SECURITY_MONITORING / CONFIGURATION",
+      "claim_scope": "Profile configuration",
+      "statement": "For each configuration with monitoring allocated by the approved cybersecurity risk assessment, ZARC shall provide a versioned, bounded security-event interface and accountable incident-review path, with approved event scope, data minimization, retention, loss reporting, and response authority. Monitoring shall not bypass existing control authority or impair independently allocated critical execution.",
+      "acceptance": "Review the risk/control allocation and selected provider, event contract, retention and resource budgets. Execute benign normal, overload, unavailable-provider, and unauthorized-disclosure/response fixtures in an isolated environment. Reconcile generated, retained, dropped and refused event counts against the fixture, verify allocated timing and resource limits, and demonstrate that required evidence remains protected. Accountable security review records unresolved findings and selected response responsibilities.",
+      "verification_method": "Analysis and Test",
+      "verification_id": "V-ZARC-SEC-002",
+      "related": [
+        "ZARC-ASR-003",
+        "ZARC-SEC-001",
+        "ZARC-SVC-009",
+        "ZARC-EVD-002",
+        "ZARC-HOST-014"
+      ],
+      "status": "PROPOSED",
+      "evidence": "NOT RUN"
+    },
+    {
+      "id": "ZARC-SAF-002",
+      "change_request": "CR-017",
+      "operation": "ADD_CANDIDATE",
+      "parent": "N52",
+      "stakeholder_needs": [
+        "N52",
+        "N20",
+        "N31",
+        "N34"
+      ],
+      "scope": "P",
+      "gate": "G4",
+      "owner": "Safety Owner",
+      "profile": "P-SAFETY",
+      "applicability_candidate": "SELECTED:SAFETY_SCOPE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+      "claim_scope": "Profile configuration",
+      "statement": "For each selected safety scope, ZARC shall record the product owner's reviewed intended-functionality safety applicability decision for the allocated functions and shall supply all applicable allocated work products, including assumptions, insufficiencies, scenario and validation boundaries and traceable unresolved risks. A decision shall not infer non-applicability from AI being disabled.",
+      "acceptance": "Review the exact configuration, function inventory, selected standard scope and edition, and documented applicability rationale. Exercise applicable, justified non-applicable and unresolved review cases; unresolved scope shall remain open. For applicable functions, review allocated operating-domain limits, triggering conditions, foreseeable misuse where applicable, uncertainty, mitigation, scenario coverage and unresolved risk. Verify retained scenario evidence against approved limits, applicable tool-confidence and physical-correlation requirements; obtain qualified independent review of the declared contribution. No vehicle-level approval follows from the platform record.",
+      "verification_method": "Analysis, Test and HIL",
+      "verification_id": "V-ZARC-SAF-002",
+      "related": [
+        "ZARC-ENG-036",
+        "ZARC-ADOPT-069",
+        "ZARC-SAF-001",
+        "ZARC-ADOPT-064",
+        "ZARC-VER-005",
+        "ZARC-ENG-012",
+        "ZARC-ADOPT-033"
+      ],
+      "status": "PROPOSED",
+      "evidence": "NOT RUN"
+    }
+  ],
+  "proposed_vocabulary": [
+    {
+      "condition": "SELECTED:SECURITY_MONITORING",
+      "meaning": "Monitoring selected or required by approved cybersecurity risk/control allocation for the exact configuration; unresolved allocation remains open.",
+      "kind": "activation",
+      "status": "PROPOSED"
+    }
+  ],
+  "control_boundary": "Candidate identities and wording require full impact review and controlled publication. Do not treat them as active requirements. No change to active CSVs, manifests, approval or historical tags.",
+  "remaining": [
+    "Review all 380 current requirements, 46 clauses and 54 needs for semantic completeness and overlaps; add justified gaps beyond the initial two candidates.",
+    "Review proposed records for atomicity, selector semantics, acceptance measurability and evidence allocation; reconcile with related requirements and Studio applicability.",
+    "Update generators, validators, trace and publications under the existing controlled revision process and prepare authenticated approval package."
+  ],
+  "acceptance": "NOT RUN"
+}
