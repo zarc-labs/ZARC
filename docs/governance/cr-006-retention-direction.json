@@ -1,0 +1,46 @@
+{
+  "schema": "zarc.retention-owner-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-006",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Local-first storage, class- and deployment-configurable retention periods, external transmission denied by default, automatic expiry disposal only for eligible non-required data, and protected retention of required verification evidence.",
+  "source": "Owner response A to step 2.1",
+  "requirements": {
+    "ZARC": [
+      "ZARC-VER-004",
+      "ZARC-HOST-014",
+      "ZARC-EVD-002",
+      "ZARC-SVC-009",
+      "ZARC-ADOPT-029",
+      "ZARC-ASR-027"
+    ],
+    "ZARC-Studio": [
+      "STU-DATA-002",
+      "STU-DATA-003"
+    ]
+  },
+  "data_classes": [
+    "engineering-facts",
+    "configuration-records",
+    "runtime-observations",
+    "evidence-records",
+    "model-ai-data",
+    "calibration-policy",
+    "provenance-licence"
+  ],
+  "policy_constraints": [
+    "Deployment policy specifies minimum, maximum and selected duration per class, with named data/legal authority and retention-clock basis; no global legal durations are asserted.",
+    "Default-deny external transmission; a separate authorized disclosure decision is required.",
+    "No automatic disposal of active data, required evidence, legal holds or records with unresolved classification or approval.",
+    "Expiry decision is only a candidate; trusted storage must recheck exact identity, current hold and authority, record disposition and handle backups or recovery copies under approved policy.",
+    "Required evidence integrity and recipient acceptance records remain separate; no product acceptance is inferred."
+  ],
+  "remaining": [
+    "Approve actual deployment-specific data classes, durations and permitted storage locations.",
+    "Integrate expiry candidate with trusted storage and exact-identity disposal workflow; exercise synthetic positive and refusal cases.",
+    "Obtain applicable data/legal disposition and actual execution evidence."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}

@@ -46,6 +46,10 @@ Recipient acceptance is a separate record, never merged into the source evidence
 - Personal/sensitive data follows purpose, minimisation, retention, access and deletion policy where selected (ZARC-ADOPT-029).
 - Replacement/decommissioning disposes of retained data, credentials and identity bindings per approved policy (ZARC-ASR-027).
 
+### CR-006 owner direction and candidate rule
+
+The [owner direction](../../governance/cr-006-retention-direction.json) confirms local-first data, default-deny external transmission, deployment-configured class durations and expiry disposal only for eligible non-required records. Required evidence, active records and legal holds are protected. The pure candidate evaluator `engineering.services.retention.assess_expiry` does not delete or disclose; trusted storage must recheck approved policy, exact identity and holds before any mutation. No universal legal duration or completed CR disposition is asserted.
+
 ## 5. Data exchange and portability
 
 - Exchange packages bind identity, scope, content digests, decisions and exit records (INT-021); they are self-contained and offline-verifiable.
