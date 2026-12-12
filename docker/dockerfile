@@ -11,7 +11,7 @@
 #
 # The repository itself is copied in at the build revision so the lab's
 # "clean tracked tree" precondition is real inside the container.
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
