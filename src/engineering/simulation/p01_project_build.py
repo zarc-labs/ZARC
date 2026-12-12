@@ -19,6 +19,7 @@ BUILDROOT_REVISION = "ffbffaea9f3fa08a5bdbad772441ee8e0e506401"
 
 def execute(source, revision, project, project_sha256, buildroot, timeout=10800):
     """Trusted operator CLI, fixed topology only; no renderer commands or paths."""
+    require(not Path(project).is_symlink(), "project must not be a symlink")
     source, project, buildroot = map(lambda x: Path(x).resolve(strict=True),
                                      (source, project, buildroot))
     require(re.fullmatch(r"[a-f0-9]{40}", revision) is not None
@@ -28,7 +29,10 @@ def execute(source, revision, project, project_sha256, buildroot, timeout=10800)
     require(project.is_file() and 0 < project.stat().st_size <= 294912,
             "invalid project size")
     def admitted():
-        require(hashlib.sha256(project.read_bytes()).hexdigest() == project_sha256,
+        require(not project.is_symlink() and project.is_file(), "invalid project input")
+        with project.open("rb") as stream:
+            raw = stream.read(294913)
+        require(0 < len(raw) <= 294912 and hashlib.sha256(raw).hexdigest() == project_sha256,
                 "project input digest changed")
         return read(project, source, revision)
     selected = admitted()
