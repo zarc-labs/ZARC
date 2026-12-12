@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+name: ZARC Studio paired native verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      STUDIO_COMMIT: 75bb04ce534efb850601475d0e1d2d6c82573cad
+    steps:
+      - name: Checkout candidate ZARC revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: zarc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout reviewed Studio verification implementation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: zarc-labs/ZARC-Studio
+          ref: 75bb04ce534efb850601475d0e1d2d6c82573cad
+          path: studio
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify the exact candidate using Studio
+        run: |
+          set -euo pipefail
+          test "$(git -C studio rev-parse HEAD)" = "$STUDIO_COMMIT"
+          ZARC_COMMIT="$(git -C zarc rev-parse HEAD)"
+          test "$ZARC_COMMIT" = "$GITHUB_SHA"
+          python3 -B studio/tools/paired_native.py --source "$GITHUB_WORKSPACE/zarc" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/studio-paired-evidence"
+      - name: Retain revision-bound integration evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: zarc-studio-paired-native-evidence
+          path: ${{ runner.temp }}/studio-paired-evidence/
+          if-no-files-found: warn
