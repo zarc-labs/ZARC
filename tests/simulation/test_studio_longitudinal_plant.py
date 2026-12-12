@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+import unittest
+from engineering.simulation.studio_longitudinal_plant import Parameters, State, step, G
+
+
+class PlantTests(unittest.TestCase):
+    def test_analytic_constant_force(self):
+        p=Parameters(1000,0,0)
+        s=State()
+        for _ in range(100):
+            s=step(p,s,drive_n=2000,brake_n=0,grade_rad=0,dt_s=.1)
+        self.assertAlmostEqual(s.speed_m_s,20)
+        self.assertAlmostEqual(s.position_m,100)
+
+    def test_exact_stop_and_no_reverse(self):
+        p=Parameters(1000,0,0)
+        s=step(p,State(.1,2),drive_n=0,brake_n=2000,grade_rad=0,dt_s=.1)
+        self.assertEqual(s.speed_m_s,0)
+        self.assertAlmostEqual(s.position_m,2.0025)
+        self.assertEqual(step(p,s,drive_n=0,brake_n=2000,grade_rad=0,dt_s=.1),s)
+
+    def test_resistance_and_grade(self):
+        p=Parameters(1000,.01,0)
+        s=step(p,State(10),drive_n=0,brake_n=0,grade_rad=0,dt_s=.1)
+        self.assertAlmostEqual(s.speed_m_s,10-.01*G*.1)
+        with self.assertRaises(ValueError):
+            step(p,s,drive_n=float("nan"),brake_n=0,grade_rad=0,dt_s=.1)
