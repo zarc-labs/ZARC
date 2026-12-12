@@ -104,3 +104,22 @@ Host-only DAC model tests passed locally on the exact model and test blob IDs
 e3ddea0ec530463d75fe072ca82d98d22278d6f0 (2 tests). Native firmware/model behavior
 is not verified by those tests. The dedicated WP04 workflow builds and runs
 GPIO, ADC, DAC, PWM and watchdog cases, retaining per-case outputs even on failure.
+
+## Configurable integrated native IO scenario
+
+The `io-control` Renode case binds six channels (GPIO button/LED, ADC1 input,
+DAC1 output, PWM LED and guest timer) to a single Cortex-M7 firmware image.
+A caller can supply 1–16 ordered JSON steps using `--scenario` with run-renode.py.
+Each step contains exactly `button` (0/1), `adc_uv` (0/1650000/3300000),
+`dac_code` (0–4095), `pwm_bp` (0/2500/5000/7500), and `timer_ms` (10–500).
+These are scoped supported model domains, not unrestricted hardware ranges.
+Renode injects GPIO and ADC stimuli, passes numeric DAC/PWM/timer commands over
+UART, and independently checks modeled GPIO, DAC output register and PWM LED.
+The guest executes the Zephyr GPIO/ADC/DAC/PWM drivers and kernel timer, reports
+actual ADC counts, elapsed guest milliseconds and available unused stack space.
+The host checks ordered raw UART against the immutable plan, retains both hashes,
+and distinguishes commanded PWM with waveform assertions from a measured duty.
+A reset and new run may use the same firmware with a newly constructed ECU
+configuration; no recompilation is needed for different admitted scenarios.
+Run the pinned WP04 native workflow to establish actual execution. Host tests use
+synthetic UART markers only; physical equivalence and acceptance remain NOT RUN.
