@@ -51,3 +51,7 @@ The platform enforces allocated security, privacy and assurance boundaries for s
 - Security monitoring scope, retention and response: open, tracked as CR-016.
 - Secure debug policy: product-allocated, with review record required.
 - Threat analysis ownership: product safety/security team; ZARC supplies allocation structure only.
+
+## 12. CR-007 owner direction
+
+The [device trust direction](../../governance/cr-007-device-trust-direction.json) records the approved vendor-neutral provider approach, separating virtual development, software development and hardware-backed candidate evidence. The product security owner must select the exact scheme, evidence format and approved configuration. Existing artifact signature verification does not establish device attestation. No silent policy downgrade or inferred qualification is permitted; CR-007 remains open.
