@@ -22,7 +22,7 @@ int main(void)
             (got.flags & CAN_FRAME_FDF) && !memcmp(got.data,tx.data,64)) {
             printk("ZARC-FDPEER RX64 OK\n");
         } else if (!received) { printk("ZARC-FDPEER FAIL payload\n"); return 1; }
-        if (sent) { printk("ZARC-FDPEER TX STATUS %d\n",sent); }
+        if (sent) { printk("ZARC-FDPEER TX STATUS %d\n",sent); return 1; }
         k_msleep(100);
     }
 }
