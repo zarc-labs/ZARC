@@ -13,6 +13,7 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
+from .studio_review import dependency_view, trace_view
 from .engineering_studio import build_preview
 from .serialization import canonical_bytes
 from .one_to_many import FIXTURES, PROFILES, verify_record
@@ -186,6 +187,7 @@ class Desktop:
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
         self.twin_tab = self.tab(tabs, "Recorded digital twin")
         self.exchange_tab = self.tab(tabs, "Supplier exchange")
+        self.trace_tab = self.tab(tabs, "Requirements trace")
         results = self.tab(tabs, "Evidence")
         self.results = tk.Text(results, wrap="word", state="disabled")
         scroll = ttk.Scrollbar(results, command=self.results.yview)
@@ -205,6 +207,7 @@ class Desktop:
         self.make_diagnostic()
         self.make_twin()
         self.make_exchange()
+        self.make_trace()
         self.tabs.select(self.architecture_tab)
 
     def tab(self, tabs, label):
@@ -931,6 +934,13 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.repeats = self.field(frame, "Synthetic repetitions", "3")
         self.button(frame, "Run synthetic exchange overview", self.run_exchange)
+        self.ttk.Separator(frame).pack(fill="x", pady=12)
+        self.ttk.Label(frame, text="Local declared dependency comparison — no supplier approval or reuse authorization.",
+                       wraplength=850).pack(anchor="w")
+        self.baseline_dependencies = self.field(frame, "Baseline dependency JSON", picker="file")
+        self.active_dependencies = self.field(frame, "Active dependency JSON", picker="file")
+        self.dependency_checks = self.field(frame, "Check inventory JSON", picker="file")
+        self.button(frame, "Assess declared changes", self.run_dependency_review)
 
     def run_exchange(self):
         try:
@@ -941,6 +951,25 @@ class Desktop:
             self.message.showerror("Studio", str(exc))
             return
         self.background(lambda: exchange_view(repeats))
+
+    def run_dependency_review(self):
+        project = self.current_project()
+        baseline, active, checks = self.required(
+            self.baseline_dependencies, self.active_dependencies, self.dependency_checks)
+        self.background(lambda: dependency_view(project, baseline, active, checks))
+
+    def make_trace(self):
+        frame = self.trace_tab
+        self.ttk.Label(frame, text="Navigate the controlled register and partial source/test links. "
+                       "Execution is not joined; acceptance remains NOT RUN.",
+                       wraplength=850).pack(anchor="w")
+        self.trace_identity = self.field(frame, "Requirement / clause / need / verification ID", "ZARC-VER-001")
+        self.button(frame, "Inspect trace", self.run_trace_review)
+
+    def run_trace_review(self):
+        project = self.current_project()
+        identity, = self.required(self.trace_identity)
+        self.background(lambda: trace_view(project, self.root, identity))
 
     def close(self):
         if self.busy:
