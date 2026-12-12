@@ -10,6 +10,9 @@ from dataclasses import dataclass
 STEP_MS = 1000
 MAX_MV = 3300
 ADC_FULL_SCALE = 65535
+SUSTAINED_SCHEMA = "zarc.p01-sustained-demand/1"
+MAX_SUSTAINED_GRANTS = 3600
+MAX_SUSTAINED_SCENARIO_BYTES = 256 * 1024
 # Observed enable states of the selected plant campaign, one grant per tick.
 GRANT_OUTPUTS = (1, 1, 1, 0, 0, 0, 1)
 @dataclass
@@ -53,11 +56,12 @@ def expected_grants(outputs=GRANT_OUTPUTS):
 
 def validate_scenario(value):
     """Bounded pre-run demand schedule for the selected two-zone plant."""
-    if type(value) is not dict or set(value) != {"schema", "demands"} or value["schema"] != "zarc.p01-demand/1":
+    if type(value) is not dict or set(value) != {"schema", "demands"} or value["schema"] not in ("zarc.p01-demand/1", SUSTAINED_SCHEMA):
         raise ValueError("invalid P01 demand scenario")
     demands = value["demands"]
-    if type(demands) is not list or not 1 <= len(demands) <= 32:
-        raise ValueError("scenario requires 1–32 grants")
+    maximum = 32 if value["schema"] == "zarc.p01-demand/1" else MAX_SUSTAINED_GRANTS
+    if type(demands) is not list or not 1 <= len(demands) <= maximum:
+        raise ValueError(f"scenario requires 1–{maximum} grants")
     for row in demands:
         if (type(row) is not dict or set(row) != {"front", "rear"}
                 or any(type(v) is not int or v not in (0, 1) for v in row.values())):
@@ -76,9 +80,15 @@ def read_scenario(path):
             result[key] = value
         return result
     path = Path(path)
-    if not path.is_file() or path.is_symlink() or not 0 < path.stat().st_size <= 8192:
+    if not path.is_file() or path.is_symlink() or not 0 < path.stat().st_size <= MAX_SUSTAINED_SCENARIO_BYTES:
         raise ValueError("invalid scenario file")
-    return validate_scenario(json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique))
+    raw = path.read_bytes()
+    if len(raw) > MAX_SUSTAINED_SCENARIO_BYTES:
+        raise ValueError("scenario file exceeds bound")
+    value = validate_scenario(json.loads(raw, object_pairs_hook=unique))
+    if value["schema"] == "zarc.p01-demand/1" and len(raw) > 8192:
+        raise ValueError("short scenario file exceeds bound")
+    return value
 
 
 def scenario_grants(value):

@@ -7,18 +7,43 @@ import time
 from . import studio_recording as rec
 
 
+def frame_rows(frame, source_id="p01"):
+    """Project only observed native scalars; never fill missing edge data."""
+    inventory = (("front", ("adc", "demand", "output", "seq")),
+                 ("rear", ("adc", "demand", "output", "seq")),
+                 ("hpc", ("front_seq", "rear_seq", "bits")),
+                 ("body", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq")),
+                 ("power", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq")))
+    units = {"adc": "raw", "demand": "boolean", "output": "boolean",
+             "seq": "count", "front_seq": "count", "rear_seq": "count", "bits": "bitmask",
+             "epoch": "count", "tx_seq": "count", "matched_zone_rx_seq": "count"}
+    for role, signals in inventory:
+        values = frame["outputs"].get(role)
+        if role in ("body", "power") and not values:
+            continue
+        for signal in signals:
+            value = values[signal]
+            unit = units[signal]
+            yield {"source": source_id, "provider": "P01_GRANT_CAPTURE",
+                   "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
+                   "tick": frame["end_ms"], "signal": signal, "unit": unit,
+                   "value": bool(value) if unit == "boolean" else value,
+                   "quality": "NATIVE_CAPTURE_MATCHED"}
+
+
 def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
-           duration_limit=3600, poll_interval=0.1):
+           duration_limit=3600, poll_interval=1.0, cancelled=None):
     """Emit cross-checked native scalars as grants become available.
 
     Logical application grants are not device timestamps. A caller-declared
     finite window is required; completion is not native campaign acceptance.
     """
-    from engineering.simulation.p01_vehicle_view import capture_frames
+    from engineering.simulation.p01_vehicle_view import capture_frames, MAX_GRANTS, PendingCapture
 
-    rec.require(type(expected_steps) is int and 1 <= expected_steps <= 1024,
+    rec.require(type(expected_steps) is int and 1 <= expected_steps <= MAX_GRANTS,
                 "Invalid P01 capture window")
     rec.require(type(follow) is bool, "Explicit follow mode required")
+    rec.require(cancelled is None or callable(cancelled), "Invalid cancellation callback")
     for value, maximum in ((idle_timeout, 300), (duration_limit, 86400), (poll_interval, 5)):
         rec.require(type(value) in (float, int) and math.isfinite(value) and 0 < value <= maximum,
                     "Invalid P01 acquisition timing")
@@ -29,12 +54,22 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
     idle = time.monotonic() + idle_timeout
 
     while True:
+        rec.require(cancelled is None or not cancelled(), "P01 acquisition cancelled")
         rec.require(time.monotonic() < deadline, "P01 acquisition duration exceeded")
-        frames, _ = capture_frames(directory, guest)
+        try:
+            frames, _ = capture_frames(directory, guest)
+        except PendingCapture:
+            if not follow or time.monotonic() >= idle:
+                raise
+            time.sleep(min(poll_interval, max(0, deadline - time.monotonic()),
+                           max(0, idle - time.monotonic())))
+            continue
         rec.require(len(previous) <= len(frames) <= expected_steps, "P01 grant inventory changed or exceeded")
         rec.require(frames[:len(previous)] == previous, "Previously observed P01 grant changed")
         if len(frames) > len(previous):
             for frame in frames[len(previous):]:
+                rec.require(cancelled is None or not cancelled(), "P01 acquisition cancelled")
+                rec.require(time.monotonic() < deadline, "P01 acquisition duration exceeded")
                 yield from frame_rows(frame)
             previous = frames
             idle = time.monotonic() + idle_timeout
@@ -46,28 +81,6 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
         rec.require(follow and time.monotonic() < idle, "Incomplete P01 capture")
         time.sleep(min(poll_interval, max(0, deadline - time.monotonic()),
                        max(0, idle - time.monotonic())))
-
-
-def frame_rows(frame, source_id="p01"):
-    """Export observed values only, retaining the application-grant clock label."""
-    units = {"adc": "raw", "demand": "boolean", "output": "boolean", "seq": "count",
-             "front_seq": "count", "rear_seq": "count", "bits": "bitmask",
-             "epoch": "count", "tx_seq": "count", "matched_zone_rx_seq": "count"}
-    for role, signals in (("front", ("adc", "demand", "output", "seq")),
-                          ("rear", ("adc", "demand", "output", "seq")),
-                          ("hpc", ("front_seq", "rear_seq", "bits")),
-                          ("body", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq")),
-                          ("power", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq"))):
-        values = frame["outputs"][role]
-        if role in ("body", "power") and not values:
-            continue
-        for signal in signals:
-            value, unit = values[signal], units[signal]
-            yield {"source": source_id, "provider": "P01_GRANT_CAPTURE",
-                   "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
-                   "tick": frame["end_ms"], "signal": signal, "unit": unit,
-                   "value": bool(value) if unit == "boolean" else value,
-                   "quality": "NATIVE_CAPTURE_MATCHED"}
 
 
 def completed_run(report):

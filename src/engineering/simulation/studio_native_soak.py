@@ -1,0 +1,144 @@
+"""Run a bounded native P01 campaign and record its actual application grants."""
+# SPDX-License-Identifier: MIT
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import threading
+import time
+
+from engineering.local_exchange import studio_recording as rec
+from engineering.local_exchange import studio_native_recording as native
+from .p01_demo import P01Demo, configuration
+from .p01_vehicle_view import MAX_GRANTS
+
+SCHEMA = "zarc.p01-sustained-demand/1"
+
+
+def scenario(count):
+    rec.require(type(count) is int and 1 <= count <= MAX_GRANTS, "Invalid native grant count")
+    # Repeat independent demand phases with heating, inhibition and recovery.
+    return {"schema": SCHEMA, "demands": [
+        {"front": int(index % 20 < 12), "rear": int((index + 5) % 20 < 12)}
+        for index in range(count)]}
+
+
+def write_new(path, value):
+    with Path(path).open("x", encoding="utf-8") as stream:
+        json.dump(value, stream, sort_keys=True, indent=2)
+        stream.write("\n")
+
+
+def verify_recording(path, frames, revision, replay_path):
+    """Compare live recording with a deterministic projection of final native evidence."""
+    rec.require(frames and len(frames) <= MAX_GRANTS, "Invalid final native frame inventory")
+    rec.require(all(frame["sequence"] == index and frame["end_ms"] == index * 1000 and
+                    frame["outputs"].get("body") and frame["outputs"].get("power")
+                    for index, frame in enumerate(frames, 1)), "Incomplete five-role native capture")
+    actual = rec.query(path, limit=1)["recording"]
+    rec.require(actual["source_commit"] == revision and actual["rows"] == len(frames) * 19,
+                "Native recording identity or sample count mismatch")
+    replay = rec.record(replay_path, [(row for frame in frames for row in native.frame_rows(frame))], revision)
+    rec.require(actual["sha256"] == replay["sha256"] and actual["rows"] == replay["rows"],
+                "Live recording differs from final validated native evidence")
+    return {"recording_sha256": actual["sha256"], "replay_sha256": replay["sha256"],
+            "rows": actual["rows"], "recording_bytes": Path(path).stat().st_size,
+            "integrity": "PASS_SCOPED"}
+
+
+def run(root, revision, output, count=3600, timeout=10800):
+    """Use the existing isolated native runner; no substitute firmware or host oracle output."""
+    plan = scenario(count)
+    root, revision, output, timeout = configuration(root, revision, output, timeout, extended=True)
+    output.mkdir(mode=0o700, exist_ok=False)
+    plan_path = output / "scenario.json"
+    write_new(plan_path, plan)
+    demo = P01Demo(root, revision, output / "run", timeout, scenario=plan_path)
+    captures = demo.native / "plant-evidence/hpc"
+    guest = demo.native / "hpc-evidence/plant-hpc-uart.log"
+    trace = captures / "grants.jsonl"
+    finished = threading.Event()
+    result = {}
+    report = {"schema": "zarc.studio-native-soak/1", "source_commit": revision,
+              "requested_grants": count, "requested_application_ms": count * 1000,
+              "native_execution": "NOT RUN", "integrity": "NOT RUN", "acceptance": "NOT RUN",
+              "physical_timing": "NOT ASSERTED", "cross_clock_order": "NOT ASSERTED"}
+    started = time.monotonic()
+    deadline = started + timeout + 60
+
+    def execute():
+        try:
+            result["campaign"] = demo.run()
+        except BaseException as error:
+            result["error"] = str(error) or type(error).__name__
+        finally:
+            finished.set()
+
+    def failed():
+        return (finished.is_set() and result.get("campaign", {}).get("state") != "COMPLETED"
+                or time.monotonic() >= deadline)
+
+    def acquisition():
+        # Network setup and boot precede the plant trace; do not charge that time
+        # to a grant idle timeout. No row is fabricated during startup.
+        while not trace.is_file() or trace.stat().st_size == 0:
+            rec.require(not failed() and not finished.is_set(), "Native producer failed before the first grant")
+            finished.wait(.2)
+        # A writer may have created only part of the first row; the adapter waits
+        # for complete, cross-checked native evidence.
+        yield from native.source(captures, guest, count, follow=True, idle_timeout=300,
+                                 duration_limit=max(.001, deadline - time.monotonic()),
+                                 poll_interval=1, cancelled=failed)
+        # Do not publish a sealed recording unless the existing runner has
+        # passed its independent native oracles and post-run cleanup.
+        while not finished.wait(.2):
+            rec.require(time.monotonic() < deadline, "Native completion timeout")
+        rec.require(not failed(), "Native producer or final oracle failed")
+
+    thread = threading.Thread(target=execute, name="p01-native-soak")
+    thread.start()
+    try:
+        path = output / "recording.jsonl"
+        rec.record(path, [acquisition()], revision)
+        campaign = result["campaign"]
+        rec.require(campaign["native_execution"] == "PASS_SCOPED", "Native campaign did not pass")
+        frames = campaign["observations"]["projection"]["frames"]
+        rec.require(len(frames) == count, "Final native grant count differs")
+        report.update(verify_recording(path, frames, revision, output / "replay.jsonl"))
+        raw = (demo.output / "campaign.json").read_bytes()
+        rec.require(json.loads(raw) == campaign, "Native campaign report changed")
+        report.update(native_execution="PASS_SCOPED", observed_grants=len(frames),
+                      observed_application_ms=frames[-1]["end_ms"],
+                      campaign_sha256=hashlib.sha256(raw).hexdigest())
+    except (Exception, KeyboardInterrupt) as error:
+        demo.cancel()
+        report.update(error=str(error) or type(error).__name__, native_execution="FAILED",
+                      integrity="FAILED")
+    finally:
+        thread.join(timeout=60)
+        if thread.is_alive():
+            demo.cancel()
+            report.update(error="Native runner did not terminate within cleanup window",
+                          native_execution="FAILED", integrity="FAILED")
+        report["host_elapsed_s"] = time.monotonic() - started
+        report["host_rate_samples_s"] = (report.get("rows", 0) / report["host_elapsed_s"]
+                                          if report["host_elapsed_s"] else 0)
+        write_new(output / "soak-report.json", report)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--grants", type=int, default=3600)
+    parser.add_argument("--timeout", type=int, default=10800)
+    args = parser.parse_args()
+    result = run(args.source, args.commit, args.output, args.grants, args.timeout)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["integrity"] == result["native_execution"] == "PASS_SCOPED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

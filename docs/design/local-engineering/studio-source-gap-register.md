@@ -75,3 +75,15 @@ The five-node P01 execution-to-renderer workflow remains the critical gap.
 The capability, replay, and capture improvements are reflected in candidate
 links and scoped assessments for ENG-010, ENG-013, ADOPT-046, ADOPT-047 and
 ADOPT-052; no whole requirement is recorded as fully implemented or accepted.
+
+## Studio topology and guided authoring increment (PR 961)
+
+Candidate source changes add an accessible declared ECU/network inventory derived
+from the same architecture layout as the 3D view, plus guided functional stimulus
+creation and removal using the existing revision-bound workspace validation.
+Contract tests cover membership projection, invalid input refusal, bounds and
+non-mutating edits. This is source-level candidate evidence for ZARC-VER-024
+and the stimulus-authoring portion of ZARC-ADOPT-052. Runtime/browser checks
+remain pending; no acceptance, native network editing, target execution, wire
+qualification, physical correlation, or independent review is asserted. The
+frozen requirements and their acceptance records are unchanged.

@@ -60,7 +60,7 @@ def create(source, revision, name, scenario_path=None):
 
 def read(path, source, revision):
     path = Path(path)
-    require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 32768,
+    require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 256 * 1024 + 32768,
             "invalid native project file")
     def unique(pairs):
         result = {}
@@ -68,4 +68,9 @@ def read(path, source, revision):
             require(key not in result, "duplicate native project key")
             result[key] = value
         return result
-    return validate(json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique), source, revision)
+    raw = path.read_bytes()
+    require(len(raw) <= 256 * 1024 + 32768, "native project exceeds bound")
+    value = validate(json.loads(raw, object_pairs_hook=unique), source, revision)
+    if (value["scenario"] or {}).get("schema") != "zarc.p01-sustained-demand/1":
+        require(len(raw) <= 32768, "short native project exceeds bound")
+    return value

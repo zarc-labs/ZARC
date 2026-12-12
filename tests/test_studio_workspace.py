@@ -14,9 +14,20 @@ class StudioWorkspaceTests(unittest.TestCase):
         script = """
 const assert=require('node:assert/strict');
 const api=require('./website/studio-workspace.js');
-const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows}=api;
+const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent}=api;
 const sha='a'.repeat(40), p=fresh(sha);
 assert.deepEqual(validate(p,sha),p);
+const event={tick:2,ecu:'body',port:'lamp',value:0};
+const edited=addEvent(p,sha,event);
+assert.deepEqual(edited.events,[p.events[0],event]);
+assert.equal(p.events.length,1);
+assert.deepEqual(removeEvent(edited,sha,1),p);
+assert.throws(()=>removeEvent(p,sha,1));
+assert.throws(()=>removeEvent(p,sha,-1));
+assert.throws(()=>addEvent(p,sha,{...event,value:2}));
+assert.throws(()=>addEvent(p,sha,{...event,port:'missing'}));
+assert.throws(()=>addEvent(p,sha,{...event,tick:0}));
+assert.throws(()=>addEvent({...p,events:Array(1024).fill(event)},sha,event));
 assert.throws(()=>validate(p,'b'.repeat(40)));
 assert.throws(()=>validate({...p,events:[{tick:0,ecu:'body',port:'lamp',value:0}]},sha));
 assert.throws(()=>validate({...p,events:[{tick:2**53,ecu:'body',port:'lamp',value:0}]},sha));

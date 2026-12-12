@@ -85,6 +85,17 @@
     const p=validate(value,revision);
     return {nodes:p.configuration.map(x=>({id:x.id,label:x.isa,detail:x})),links:[],buses:[]};
   }
+  function addEvent(value,revision,event){
+    const next=validate(value,revision);
+    next.events.push(event);
+    return validate(next,revision);
+  }
+  function removeEvent(value,revision,index){
+    const next=validate(value,revision);
+    require(integer(index,0,next.events.length-1),'Unknown stimulus index');
+    next.events.splice(index,1);
+    return validate(next,revision);
+  }
   // Derive the accessible topology inventory from exactly the same model as 3D.
   function architectureRows(layout) {
     const rows=[];
@@ -98,7 +109,7 @@
     }
     return rows;
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture,architectureRows};
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent};
   if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);
   const root=$('workspace-editor');
@@ -132,6 +143,55 @@
     inventoryStatus.textContent=layout.nodes.length+' ECUs · '+layout.buses.length+
       ' networks · '+layout.links.length+' declared memberships. Execution NOT RUN.';
     inventory.hidden=false;
+  }
+  const eventEcu=$('workspace-event-ecu'), eventPort=$('workspace-event-port');
+  const eventTick=$('workspace-event-tick'), eventValue=$('workspace-event-value');
+  const eventAdd=$('workspace-event-add'), eventRows=$('workspace-event-rows');
+  const eventList=$('workspace-event-list'), eventRange=$('workspace-event-range');
+  let authored=null;
+  function setOptions(select,items){
+    const prior=select.value;
+    select.replaceChildren();
+    for(const item of items){
+      const option=document.createElement('option');option.value=item;option.textContent=item;
+      select.appendChild(option);
+    }
+    if(items.includes(prior))select.value=prior;
+  }
+  function clearEvents(){
+    authored=null;eventRows.replaceChildren();eventList.hidden=true;eventAdd.disabled=true;
+    eventEcu.replaceChildren();eventPort.replaceChildren();
+    eventRange.textContent='Validate a functional workspace to edit stimuli.';
+  }
+  function eventPorts(){
+    const ecu=authored&&authored.configuration.find(x=>x.id===eventEcu.value);
+    setOptions(eventPort,ecu?Object.keys(ecu.peripherals):[]);
+    eventBounds();
+  }
+  function eventBounds(){
+    const ecu=authored&&authored.configuration.find(x=>x.id===eventEcu.value);
+    const kind=ecu&&Object.hasOwn(ecu.peripherals,eventPort.value)?ecu.peripherals[eventPort.value]:null;
+    eventAdd.disabled=!kind||mode.value!=='functional'||authored.events.length>=1024;
+    if(kind){eventValue.max=String(limits[kind]);eventRange.textContent=kind+' raw range: 0–'+limits[kind]+'.';}
+    else{eventValue.removeAttribute('max');eventRange.textContent='No allocated peripheral selected.';}
+  }
+  function showEvents(value){
+    if(mode.value!=='functional'){clearEvents();eventRange.textContent='Native fixture is read-only in this editor.';return;}
+    authored=value;
+    setOptions(eventEcu,value.configuration.map(x=>x.id));eventPorts();
+    eventRows.replaceChildren();
+    for(const [index,event] of value.events.entries()){
+      const row=document.createElement('tr');
+      for(const field of [event.tick,event.ecu,event.port,event.value]){
+        const cell=document.createElement('td');cell.textContent=String(field);row.appendChild(cell);
+      }
+      const cell=document.createElement('td'), button=document.createElement('button');
+      button.type='button';button.className='tool';button.textContent='Remove';
+      button.setAttribute('aria-label','Remove stimulus '+(index+1));
+      button.addEventListener('click',()=>action(()=>apply(removeEvent(current(),revision,index))));
+      cell.appendChild(button);row.appendChild(cell);eventRows.appendChild(row);
+    }
+    eventList.hidden=false;
   }
   let renderer=null, scene=null, camera=null, meshes=[], layout=null, contextLost=false;
   function current(){
@@ -221,9 +281,10 @@
       }
       if([...selection.options].some(x=>x.value===previous))selection.value=previous;
       showInventory();
+      showEvents(value);
       inspect();
     }catch(error){
-      clearInventory();
+      clearInventory();clearEvents();
       status.textContent=error.message;exportButton.disabled=true;
       layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
       viewStatus.textContent='Correct workspace input to update the view.';
@@ -237,7 +298,7 @@
   root.addEventListener('submit',event=>event.preventDefault());
   for(const field of [configuration,events])field.addEventListener('input',()=>{
     exportButton.disabled=true;layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
-    clearInventory();
+    clearInventory();clearEvents();
     status.textContent='Edited — validate and update architecture before export.';
     viewStatus.textContent='Architecture needs validation.';
   });
@@ -248,6 +309,14 @@
   $('workspace-remove').addEventListener('click',()=>action(()=>{
     require(mode.value==='functional'&&selection.value.startsWith('ecu:'),'Select a functional ECU');
     apply(removeEcu(current(),revision,selection.value.slice(4)));
+  }));
+  eventEcu.addEventListener('change',eventPorts);
+  eventPort.addEventListener('change',eventBounds);
+  eventAdd.addEventListener('click',()=>action(()=>{
+    require(mode.value==='functional'&&authored,'Validate a functional workspace first');
+    require(eventTick.value!==''&&eventValue.value!=='','Enter a tick and raw value');
+    apply(addEvent(current(),revision,{tick:Number(eventTick.value),ecu:eventEcu.value,
+      port:eventPort.value,value:Number(eventValue.value)}));
   }));
   mode.addEventListener('change',update);
   selection.addEventListener('change',inspect);

@@ -240,3 +240,15 @@ workflow and native per-file definition-anchor review. A missing definition
 anchor is a review task, not proof of missing functionality; source-only
 links do not change the assessment or acceptance state. A declared primary
 workflow also remains execution-not-joined when no workflow selector exists.
+
+### Revision-bound trace refresh at 7313f483
+
+The [obligation ledger](traceability-audit-7313f483.csv), [reverse artifact ledger](traceability-reverse-audit-7313f483.csv) and [summary](traceability-audit-7313f483-summary.json) record the exact pre-change main tree, 7313f483f1a0d4260bbe9ab1faddca5fc875d755. This is a structural screen of all 426 obligations and 2125 tracked artifacts, not completed semantic source review. It preserves historical assessments and does not change controlled acceptance. The audit branch additionally links CON-033 to the scoped Studio MDF 4.10 writer and separately pinned reader, with the two exact mdf-peer fixture selectors; no execution is joined. General interchange, loss mapping and independent acceptance remain open. Use the existing generators on the actual merge revision; these snapshots are historical and must not be used as live status.
+
+### Follow-on review at e21dfb9b
+
+The main branch advanced by two commits after the pinned 7313f483 audit. Those commits changed five files in the native recording, desktop and demonstration documentation scope; the historical ledgers remain pinned to their original tree. ADOPT-046 now includes the run-bound scalar recorder, desktop owner lifecycle and six exact additional unit selectors, including observed edge roles, missing legacy edge samples, rewritten/incomplete grant refusal and the distinction between declared network membership and observed endpoint evidence. Corrected the obsolete Studio body/power label. The completed-run fixture is synthetic; it does not demonstrate a live native run, raw bus capture, synchronized clocks or physical validation. Source identities and execution outcomes must be reconciled in the current generated register. CON-033's scoped MDF workflow is push/dispatch only, so the associated peer jobs are not established on this draft PR. No acceptance or historical review record was promoted.
+
+### Follow-on review at 4420bdb5
+
+Reconciled the audit branch with main at `4420bdb5e800edf3568874dd7a6fc5fe5d5805ef`. Retained main's more precise Studio label and the parallel sustained-acquisition implementation. ADOPT-046 and ADOPT-047 now explicitly trace the new sustained acquisition, recording, deterministic replay and host-only refusal fixtures. The `p01-host` workflow invokes the fixture module; the actual optional sustained native campaign is a separate manual workflow input. No actual execution is inferred. All 426 candidate IDs and their referenced paths were structurally checked against this main tree; no missing paths were found. 63 obligations still lack test artifacts, 66 lack primary workflow assignments and 66 lack selectors. The earlier full inventory remains a historical snapshot, not a current semantic review. No historical assessment or controlled acceptance is promoted.
