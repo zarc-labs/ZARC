@@ -74,3 +74,51 @@ def read(path, source, revision):
     if (value["scenario"] or {}).get("schema") != "zarc.p01-sustained-demand/1":
         require(len(raw) <= 32768, "short native project exceeds bound")
     return value
+
+
+def inspect_build(value, source, revision):
+    """Bind the admitted project topology to the existing native build inventory.
+
+    Read-only build preparation/admission, not compilation or evidence
+    that the supplied image was produced by a particular compiler invocation.
+    """
+    from .p01_demo import build_inventory, verify_build_inventory
+    from .lockstep_native_campaign import canonical, check_source, digest
+    source = Path(source).resolve()
+    check_source(source, revision)
+    selected = validate(value, source, revision)
+    identities = verify_build_inventory(source, revision)
+    inventory = {folder: sorted(paths) for folder, paths in build_inventory().items()}
+    nodes = []
+    for node in selected["nodes"]:
+        artifacts = {field: {"path": node[field], "sha256": identities[node[field]]}
+                     for field in ("firmware", "rootfs") if field in node}
+        nodes.append({"role": node["role"], "provider": node["provider"], "board": node["board"], "artifacts": artifacts})
+    check_source(source, revision)
+    return {"schema": "zarc.p01-project-build/1", "source_commit": revision,
+            "project_sha256": digest(canonical(selected) + b"\n"), "nodes": nodes,
+            "required_inventory": inventory, "artifact_sha256": identities,
+            "build_inventory": "MATCH_SCOPED", "build_origin": "NOT VERIFIED",
+            "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
+
+
+def main(argv=None):
+    import argparse
+    import sys
+    import subprocess
+    parser = argparse.ArgumentParser(description="Inspect an exact native P01 project and its provisioned build inventory")
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--project", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        value = read(args.project, args.source, args.commit)
+        print(json.dumps(inspect_build(value, args.source, args.commit), sort_keys=True, indent=2))
+        return 0
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print("P01 build inspection refused: " + str(error), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
