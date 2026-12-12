@@ -1,20 +1,13 @@
 # SPDX-License-Identifier: MIT
-"""Read-only loopback observer for native-role and model-level vehicle traces."""
+"""Product evidence: read retained native-role and model-level observations."""
 import argparse
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import json
 from pathlib import Path
 
-from vehicle_live_view import LiveView, signals, LINKS, WINDOWS, LIGHTS
+from vehicle_live_view import signals
 
 ROLES=("body","power","safety")
 MAX_TRACE=32*1024*1024
-ROOT=Path(__file__).resolve().parents[3]
-# Served from the single vendored copy; the viewer never fetches from a network.
-VENDOR={"three.min.js":"text/javascript; charset=utf-8",
-        "three-license.txt":"text/plain; charset=utf-8"}
-POLICY="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-
 
 def snapshot(trace):
     empty={"scope":"NATIVE_ROLE_AND_REFERENCE_MODEL_OBSERVATIONS",
@@ -109,68 +102,15 @@ class TraceProvider:
         return trace_view_payload(records, capture, self.geometry)
 
 
-def make_server(trace,port=0):
-    page=Path(__file__).with_name("vehicle-studio.html").read_bytes()
-    live=Path(__file__).with_name("vehicle-live-3d.html").read_bytes()
-    view=LiveView()
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self,*args):
-            pass
-        def do_GET(self):
-            try:
-                if self.headers.get("Host")!="127.0.0.1:"+str(self.server.server_port):
-                    self.send_error(403)
-                    return
-                if self.path=="/":
-                    content,kind=page,"text/html; charset=utf-8"
-                elif self.path=="/live":
-                    content,kind=live,"text/html; charset=utf-8"
-                elif self.path=="/api/state":
-                    content,kind=json.dumps(snapshot(trace)).encode(),"application/json"
-                elif self.path=="/api/live":
-                    content,kind=json.dumps(view.observe(snapshot(trace))).encode(),"application/json"
-                elif self.path.startswith("/vendor/"):
-                    name=self.path[len("/vendor/"):]
-                    if name not in VENDOR:
-                        self.send_error(404)
-                        return
-                    content,kind=(ROOT/"website/vendor"/name).read_bytes(),VENDOR[name]
-                else:
-                    self.send_error(404)
-                    return
-            except OSError:
-                self.send_error(404)
-                return
-            self.send_response(200)
-            self.send_header("Content-Type",kind)
-            self.send_header("Content-Length",str(len(content)))
-            self.send_header("Cache-Control","no-store")
-            self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Content-Security-Policy",POLICY)
-            self.end_headers()
-            self.wfile.write(content)
-    return ThreadingHTTPServer(("127.0.0.1",port),Handler)
-
-
-def serve(trace,port):
-    with make_server(trace,port) as server:
-        print(f"Read-only virtual vehicle: http://127.0.0.1:{server.server_port}/live",flush=True)
-        server.serve_forever()
-
-
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--trace",type=Path,required=True)
-    parser.add_argument("--snapshot",type=Path)
-    parser.add_argument("--port",type=int,default=8767)
-    args=parser.parse_args()
-    if args.snapshot:
-        args.snapshot.parent.mkdir(parents=True,exist_ok=True)
-        args.snapshot.write_text(json.dumps(snapshot(args.trace),indent=2)+"\n",encoding="utf-8")
-    else:
-        serve(args.trace,args.port)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace", type=Path, required=True)
+    parser.add_argument("--snapshot", type=Path, required=True)
+    args = parser.parse_args()
+    args.snapshot.parent.mkdir(parents=True, exist_ok=True)
+    args.snapshot.write_text(json.dumps(snapshot(args.trace), indent=2)+"\n", encoding="utf-8")
     return 0
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     raise SystemExit(main())

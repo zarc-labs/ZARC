@@ -113,6 +113,6 @@ ENV PYTHONPATH="${LAB_REPO}/src:${LAB_REPO}"
 WORKDIR "${LAB_REPO}"
 RUN mkdir -p "${LAB_OUT}" "${LAB_PUBLISH}"
 
-EXPOSE 8080 8767
+EXPOSE 8080
 ENTRYPOINT ["/lab/entrypoint.sh"]
 CMD ["all"]

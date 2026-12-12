@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Checks for the live 3D view derived from a running virtual vehicle trace.
+"""Checks for product observations derived from a running virtual vehicle trace.
 
 The fixture is a real reference-model trajectory, not a hand-authored shape:
 the plant, auxiliary and network observations come from VehicleLab, so a model
@@ -27,10 +27,9 @@ from p01_power import PowerSpec, Request  # noqa: E402
 from p01_vehicle_lab import VehicleLab  # noqa: E402
 from p01_vehicle_networks import LIN  # noqa: E402
 from vehicle_live_view import LiveView, ViewError, events, signals  # noqa: E402
-from vehicle_studio import make_server, snapshot, trace_inventory, TraceProvider  # noqa: E402
+from vehicle_observations import snapshot, trace_inventory, TraceProvider  # noqa: E402
 
 ROLES = ("body", "power", "safety")
-PAGE = HERE / "vehicle-live-3d.html"
 
 
 def trajectory():
@@ -58,7 +57,7 @@ def trajectory():
 
 
 def display(model, grant):
-    """The AVAILABLE snapshot shape that vehicle_studio.snapshot returns."""
+    """The AVAILABLE snapshot shape that vehicle_observations.snapshot returns."""
     return {"scope": "NATIVE_ROLE_AND_REFERENCE_MODEL_OBSERVATIONS", "capture": "AVAILABLE",
             "last_grant": grant, "native_roles": {
                 role: {"mode": "READY", "request": False, "eligible": True,
@@ -220,96 +219,6 @@ class SignalTests(unittest.TestCase):
             result = signals(snapshot(path))
             self.assertEqual(result["grant"], 6)
             self.assertEqual(result["windows"]["window_fl"], 320)
-
-
-class RouteTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.holder = tempfile.TemporaryDirectory()
-        cls.trace = trace_file(cls.holder.name, trajectory())
-        cls.server = make_server(cls.trace, 0)
-        cls.thread = Thread(target=cls.server.serve_forever, daemon=True)
-        cls.thread.start()
-        cls.port = cls.server.server_port
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.server.shutdown()
-        cls.server.server_close()
-        cls.thread.join(5)
-        cls.holder.cleanup()
-
-    def test_live_page_is_served_with_its_channel(self):
-        status, kind, body = fetch(self.port, "/live")
-        self.assertEqual(status, 200)
-        self.assertIn("text/html", kind)
-        text = body.decode("utf-8")
-        self.assertIn("/api/live", text)
-        self.assertIn("/vendor/three.min.js", text)
-        self.assertIn("MODEL_ONLY", text)
-        self.assertIn("NOT RUN", text)
-        self.assertIn('id="live-canvas"', text)
-
-    def test_three_is_served_from_the_vendored_copy(self):
-        status, kind, body = fetch(self.port, "/vendor/three.min.js")
-        self.assertEqual(status, 200)
-        self.assertIn("javascript", kind)
-        self.assertEqual(body, (ROOT / "website/vendor/three.min.js").read_bytes())
-        status, _, license_text = fetch(self.port, "/vendor/three-license.txt")
-        self.assertEqual(status, 200)
-        self.assertIn(b"MIT License", license_text)
-        self.assertEqual(fetch(self.port, "/vendor/other.js")[0], 404)
-        self.assertEqual(fetch(self.port, "/vendor/../pyproject.toml")[0], 404)
-
-    def test_live_api_returns_signals_and_events(self):
-        status, kind, body = fetch(self.port, "/api/live")
-        self.assertEqual(status, 200)
-        self.assertIn("application/json", kind)
-        payload = json.loads(body)
-        self.assertTrue(payload["signals"]["available"])
-        self.assertEqual(payload["signals"]["grant"], 6)
-        self.assertEqual(payload["signals"]["scope"], "MODEL_ONLY")
-        self.assertEqual([entry["kind"] for entry in payload["events"]], ["capture"])
-
-    def test_existing_table_view_and_state_survive(self):
-        status, kind, _ = fetch(self.port, "/")
-        self.assertEqual(status, 200)
-        self.assertIn("text/html", kind)
-        status, _, body = fetch(self.port, "/api/state")
-        self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body)["capture"], "AVAILABLE")
-
-    def test_only_the_loopback_host_is_answered(self):
-        self.assertEqual(fetch(self.port, "/", {"Host": "example.com"})[0], 403)
-        self.assertEqual(fetch(self.port, "/unknown")[0], 404)
-
-
-class PageContractTests(unittest.TestCase):
-    def test_page_reacts_to_each_declared_signal(self):
-        text = PAGE.read_text(encoding="utf-8")
-        for token in ("speed_mm_s", "windows[name]", "lights[name]", "brake_permille",
-                      "traction_admitted", "auxiliary_powered", "supply_available",
-                      "soc_permille", "links[link]", "roles"):
-            self.assertIn(token, text)
-        self.assertNotIn("http://", text)
-        self.assertNotIn("https://", text)
-        self.assertIn("prefers-reduced-motion", text)
-        self.assertIn('id="raw"', text)
-        self.assertIn("JSON.stringify", text)
-
-    def test_canvas_cannot_feed_its_own_height(self):
-        # A canvas sized from clientHeight, inside a container sized from the
-        # canvas, grows without bound and renders nothing legible.
-        text = PAGE.read_text(encoding="utf-8")
-        self.assertIn("#live-canvas{position:absolute;inset:0", text)
-        self.assertIn("stage.clientHeight", text)
-        self.assertNotIn("canvas.clientHeight", text)
-
-    def test_hidden_overlays_stay_hidden(self):
-        # A display rule on the same element defeats the hidden attribute.
-        text = PAGE.read_text(encoding="utf-8")
-        self.assertIn(".fallback[hidden]{display:none}", text)
-        self.assertIn("#live-canvas[hidden]{display:none}", text)
 
 
 class SharedTwinProviderTests(unittest.TestCase):

@@ -24,8 +24,6 @@ WS=${ZEPHYR_WORKSPACE:-/opt/zephyr-workspace}
 SDK=${ZEPHYR_SDK_INSTALL_DIR:-/opt/zephyr-sdk}
 RENODE=${RENODE_HOME:-/opt/renode}
 PORTAL_PORT=${LAB_PORTAL_PORT:-8080}
-STUDIO_PORT=${LAB_STUDIO_PORT:-8767}
-STUDIO_INTERNAL=${LAB_STUDIO_INTERNAL:-8787}
 
 PERIPHERALS=(gpio pwm watchdog can adc ethernet can-network canfd flash i2c spi
              adc-voltage pwm-duty canfd-peer integrated)
@@ -241,7 +239,7 @@ step_vhl_host() {
     python3 simulation/virtual-lab/models/vehicle-plant/test_p01_shared_auxiliary.py &&
     python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_networks.py &&
     python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_lab.py &&
-    python3 simulation/virtual-lab/visualization/test_vehicle_studio.py &&
+    python3 simulation/virtual-lab/visualization/test_vehicle_observations.py &&
     python3 simulation/virtual-lab/verification/test_p01_images.py
 }
 
@@ -349,7 +347,7 @@ step_vehicle_campaign() {
 
 step_studio() {
     reset_dir "$RUN/studio"
-    python3 simulation/virtual-lab/visualization/vehicle_studio.py \
+    python3 simulation/virtual-lab/visualization/vehicle_observations.py \
         --trace "$RUN/vehicle-campaign/vehicle.jsonl" \
         --snapshot "$RUN/studio/studio.json"
 }
@@ -420,7 +418,7 @@ finish() {
     say "dashboard       ${RUN}/index.html"
     say "published copy  ${PUBLISH}"
     say ""
-    say "Need the dashboard and the vehicle studio?  lab serve"
+    say "Need the dashboard?  lab serve; open retained traces with ZARC-Studio."
     say "Steps run: ${total}, failed: ${failed}, observed: ${observed}"
     [[ "$failed" == 0 ]]
 }
@@ -439,12 +437,7 @@ publish_run() {
 serve() {
     mkdir -p -- "$RUN"
     [[ -f "$RUN/index.html" ]] || step_report
-    local trace=${RUN}/vehicle-campaign/vehicle.jsonl
-    say "vehicle studio  http://localhost:${STUDIO_PORT}/  (trace ${trace})"
-    python3 simulation/virtual-lab/visualization/vehicle_studio.py \
-        --trace "$trace" --port "$STUDIO_INTERNAL" &
-    socat -d -d "TCP-LISTEN:${STUDIO_PORT},fork,reuseaddr" \
-        "TCP:127.0.0.1:${STUDIO_INTERNAL}" &
+    say "Vehicle observation UI is maintained in ZARC-Studio; open the retained trace with its viewer on the host."
     say "dashboard       http://localhost:${PORTAL_PORT}/"
     say "portal          http://localhost:${PORTAL_PORT}/site/"
     exec python3 -m http.server "$PORTAL_PORT" --bind 0.0.0.0 --directory "$RUN"
@@ -471,7 +464,7 @@ ZARC virtual hardware lab.
   lab report         render index.html from the retained run
   lab quick          fast campaign (no peripheral matrix)
   lab all            complete campaign (everything)
-  lab serve          serve dashboard on 8080 and studio on 8767
+  lab serve          serve the product dashboard on 8080
   lab shell          interactive shell in the lab image
 USAGE
 }

@@ -473,7 +473,7 @@ def main():
         lab = Path(__file__).resolve().parents[3] / "simulation/virtual-lab/visualization"
         sys.path.insert(0, str(lab))
         try:
-            from vehicle_studio import TraceProvider
+            from vehicle_observations import TraceProvider
         finally:
             sys.path.pop(0)
         trace_geometry = read_geometry(args.trace_geometry, trace_geometry_profiles(("body", "power", "safety"))[0]) if args.trace_geometry else None

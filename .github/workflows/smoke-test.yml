@@ -60,7 +60,7 @@ jobs:
           done
           exit "$status"
 
-      - name: Verify the live 3D vehicle view
+      - name: Verify vehicle signal derivation and shared trace provider
         run: python3 simulation/virtual-lab/visualization/test_vehicle_live_view.py
 
       - name: Check unified CLI discovery

@@ -11,7 +11,7 @@ on:
       - 'simulation/virtual-lab/verification/test_p01_images.py'
       - 'simulation/virtual-lab/scenarios/**'
       - 'simulation/virtual-lab/visualization/vehicle*'
-      - 'simulation/virtual-lab/visualization/test_vehicle_studio.py'
+      - 'simulation/virtual-lab/visualization/test_vehicle_observations.py'
       - 'simulation/virtual-lab/visualization/test_vehicle_live_view.py'
       - 'src/engineering/simulation/**'
       - '.github/workflows/verify-vhl-target-boot.yml'
@@ -48,8 +48,8 @@ jobs:
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_networks.py
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_lab.py
       - name: Verify read-only vehicle observation adapter
-        run: python3 simulation/virtual-lab/visualization/test_vehicle_studio.py
-      - name: Verify the live 3D vehicle view
+        run: python3 simulation/virtual-lab/visualization/test_vehicle_observations.py
+      - name: Verify vehicle signal derivation and shared trace provider
         run: python3 simulation/virtual-lab/visualization/test_vehicle_live_view.py
       - name: Verify recovered STM32 firmware image parser
         run: python3 simulation/virtual-lab/verification/test_p01_images.py
@@ -116,7 +116,7 @@ jobs:
       - name: Export retained vehicle observation snapshot
         if: always()
         run: |
-          python3 simulation/virtual-lab/visualization/vehicle_studio.py --trace "$RUNNER_TEMP/vhl-vehicle/vehicle.jsonl" --snapshot "$RUNNER_TEMP/vhl-vehicle/studio.json"
+          python3 simulation/virtual-lab/visualization/vehicle_observations.py --trace "$RUNNER_TEMP/vhl-vehicle/vehicle.jsonl" --snapshot "$RUNNER_TEMP/vhl-vehicle/studio.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

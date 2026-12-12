@@ -482,9 +482,9 @@ def section_vehicle(run, vehicle, studio):
                 'studio/studio.json</a></p>')
         parts.append(
             '<h3>Vehicle studio</h3>'
-            '<p class="sub">Live read-only observer. While <code>lab serve</code> is '
-            'running the same viewer is published on port 8767.</p>'
-            '<iframe src="http://localhost:8767/" title="vehicle studio"></iframe>')
+            '<p class="sub">Open the retained trace in the separate '
+            '<a href="https://github.com/zarc-labs/ZARC-Studio">ZARC-Studio</a> '
+            'read-only vehicle viewer. This report does not launch a viewer.</p>')
     return "".join(parts)
 
 

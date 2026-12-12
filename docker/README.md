@@ -30,8 +30,7 @@ docker compose -f docker/compose.yaml run --rm lab quick
 docker compose -f docker/compose.yaml run --rm --service-ports lab serve
 ```
 
-Then open <http://localhost:8080/> for the run report and
-<http://localhost:8767/> for the vehicle studio.
+Then open <http://localhost:8080/> for the run report. Open the retained trace on the host with the separate [ZARC-Studio vehicle viewer](https://github.com/zarc-labs/ZARC-Studio/pull/141). See the exact-revision viewer instructions in that repository.
 
 ## What is inside the image
 
@@ -68,7 +67,7 @@ working directory.
 | `report` | render `index.html` from whatever the run retained |
 | `quick` | fast campaign: no peripheral matrix, no Renode vehicle variants |
 | `all` | complete campaign: every command above |
-| `serve` | dashboard on 8080, vehicle studio on 8767, logs on 8080 |
+| `serve` | dashboard and logs on 8080; vehicle UI is a separate Studio tool |
 | `shell` | interactive bash inside the image |
 
 ## Where the output goes
@@ -133,9 +132,7 @@ ARM64 Linux HPC guest needs a Buildroot image and a TAP bridge; it runs only in
   retained in `completion/` and the raw code stays in `steps.tsv`. A dashboard
   that cannot measure at all (exit 2 or worse) still fails the campaign.
 - `/lab/out/run/index.html` is self-contained and can be archived.
-- `serve` publishes the report on 8080 and the read-only vehicle studio on
-  8767. The studio binds loopback inside the image; `socat` bridges the
-  published port to it, which is why `socat` is part of the image.
+- `serve` publishes the product report on 8080. The viewer is no longer embedded in the ZARC container; the retained `build/local-lab/vehicle-campaign/vehicle.jsonl` can be opened by the separate Studio viewer using the exact built ZARC revision. The offline snapshot and all campaign outputs remain available.
 
 ## Scope: what a green run means
 
@@ -195,9 +192,7 @@ These are boundaries of the local image, recorded rather than hidden:
 - `p01-network` reports a Robot failure: read
   `/lab/out/run/logs/p01-network.log` for the full console, then
   `/lab/out/run/p01-network/console.log` for the retained Robot run.
-- `serve` shows an empty studio: the studio needs a retained
-  `vehicle-campaign/vehicle.jsonl`. Run `lab vehicle-campaign` first, or start
-  `serve` after `lab quick` / `lab all`.
+- The separate viewer needs a retained `vehicle-campaign/vehicle.jsonl`. Run `lab vehicle-campaign`, `lab quick` or `lab all` first and inspect the published trace.
 
 ## Why the files are named this way
 

@@ -100,12 +100,8 @@ TIMEOUT. The M3 and M4 profiles are launched directly without icount and
 need no correction. This is emulated clock fidelity, nothing more: the
 lab still makes no real-time, jitter or deadline claim.
 
-## Read-only vehicle observation Studio
+## Retained vehicle observations
 
-    python simulation/virtual-lab/visualization/vehicle_studio.py --trace /tmp/zarc-vehicle-session/vehicle.jsonl
+    python3 simulation/virtual-lab/visualization/vehicle_observations.py --trace /tmp/zarc-vehicle-session/vehicle.jsonl --snapshot /tmp/studio.json
 
-Open http://127.0.0.1:8767 to view native role status, local guest timing and
-stack observations, model battery/load state and the reference network
-observations. The viewer distinguishes native and model provenance; no
-actuation or remote command interface is provided. Use --snapshot PATH for
-an offline JSON export. Missing/incomplete captures are not success evidence.
+The read-only table and 3D browser viewer are maintained in [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio/pull/141). Use the exact source revision and retained trace with the viewer. Native role observations and model provenance remain distinct; no actuator commands are sent. Missing/incomplete captures are not success evidence.
