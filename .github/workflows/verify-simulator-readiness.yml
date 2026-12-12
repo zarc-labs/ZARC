@@ -7,7 +7,7 @@ on:
       - '.github/scripts/verify-dependency-source.sh'
       - 'simulation/providers/**'
       - 'simulation/virtual-lab/native-ecu/**'
-      - 'src/engineering/simulation/native_ecu.py'
+      - 'src/engineering/simulation/native_ecu*.py'
       - 'simulation/vehicle/firmware/**'
       - 'src/engineering/simulation/vss.py'
       - 'src/engineering/simulation/vss_release_pair.py'
@@ -103,12 +103,14 @@ jobs:
           python -B -m engineering.simulation.qemu_native_campaign --source-root "$GITHUB_WORKSPACE" --source-commit "$(git rev-parse HEAD)" --zephyr-workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$ZEPHYR_SDK_INSTALL_DIR" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu" --output "$RUNNER_TEMP/zarc-qemu-native-campaign" --repeats 2
           sha256sum "$RUNNER_TEMP/zarc-qemu-native-campaign/campaign.json" > build/qemu-evidence/campaign.sha256
           python -B simulation/virtual-lab/native-ecu/run.py --campaign "$RUNNER_TEMP/zarc-qemu-native-campaign" --output "$RUNNER_TEMP/zarc-wp04-native-ecu" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu"
+          python -B simulation/virtual-lab/native-ecu/run-live.py --campaign "$RUNNER_TEMP/zarc-qemu-native-campaign" --output "$RUNNER_TEMP/zarc-wp04-live-ecu" --arm-qemu "$arm_qemu" --riscv-qemu "$riscv_qemu"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: qemu-repeated-native-campaign
           path: |
             ${{ runner.temp }}/zarc-wp04-native-ecu/
+            ${{ runner.temp }}/zarc-wp04-live-ecu/
             ${{ runner.temp }}/zarc-qemu-native-campaign/campaign.json
             ${{ runner.temp }}/zarc-qemu-native-campaign/*/qemu-provider.json
             ${{ runner.temp }}/zarc-qemu-native-campaign/*/uart.txt

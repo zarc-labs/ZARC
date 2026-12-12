@@ -43,3 +43,37 @@ Host test: PYTHONPATH=src:. python3 simulation/virtual-lab/tests/test_native_ecu
 Native test: after the existing QEMU repeated campaign, use its retained ARM and
 RV32 build evidence and emulator executables to run the WP04 integration script.
 Host fixture tests cannot replace emulator runs.
+
+## Expanded native management
+
+The fixture API above remains compatible. The live QEMU API in
+`engineering.simulation.native_ecu_live` admits trusted compatible ELF32/ELF64
+images with caller-pinned build and emulator metadata, without requiring the
+fixture UART oracle. ARM Cortex-M3/M4 and RV32/RV64 machine candidates are
+explicitly selected. RISC-V RAM is actually configured at launch (32/64/128/256
+MiB); ARM maps remain fixed. ELF admission does not establish ISA-extension or
+board compatibility by itself. M4 and RV64 profiles require native execution
+qualification. Use LiveECULab for distinct identities and LiveECU as a context
+manager: assign, open (paused), resume, pause, sample_ram, reset, resume, close.
+Each instance has its own local QMP endpoint and bounded UART capture; reset is
+an acknowledged emulator system reset, not proof of guest recovery. Samples are
+actual paused virtual physical RAM snapshots, not total memory usage or physical
+observations. The provider does not expose arbitrary monitor commands or external
+networks. No time synchronization or live peripheral-equivalence claim.
+
+`engineering.simulation.native_ecu_renode.RenodeECU` assigns a pinned compatible
+STM32H743 ELF to an explicit native GPIO, ADC voltage, PWM duty, watchdog or timer
+smoke case. It stages the unchanged image, exact source-commit board description
+and Robot suite in a new directory and checks upstream platform model identities
+and the exact native Robot report. Port mappings identify which existing case
+oracle is relevant, not a generic continuous interface. DAC is explicitly
+unavailable. The adapter does not replace the existing Renode build or matrix
+workflows. All new code remains development SIL; no physical, production or
+independent acceptance claim. QEMU QMP reference:
+https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html .
+
+Host regressions: `PYTHONPATH=src:. python3 simulation/virtual-lab/tests/test_native_ecu_live.py`.
+The existing QEMU campaign workflow additionally starts two independent live
+sessions and exercises pause, resume, reset, RAM sampling and cleanup. The
+Renode workflow additionally exercises the new case adapter with the unchanged
+smoke image. All new execution results remain unverified until observed.
