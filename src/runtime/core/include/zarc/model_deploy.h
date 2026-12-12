@@ -31,7 +31,9 @@ extern "C" {
  * recovery point at all the deploy settles into the explicit disabled state,
  * which is itself a recoverable, reportable outcome. An interrupted activation
  * or a device restart drops the staged candidate and keeps the previous active
- * model — that is the fallback state a fixture verifies. No I/O. */
+ * model — that is the fallback state a fixture verifies. An admitted retarget
+ * disables the old model and discards staged work; no old model becomes
+ * active under the new target. No I/O or durable power-loss recovery. */
 
 enum zarc_deploy_reason {
     ZARC_DEPLOY_NONE = 0,
@@ -94,7 +96,8 @@ struct zarc_deploy {
 enum zarc_result zarc_deploy_configure(struct zarc_deploy *deploy,
     const struct zarc_deploy_target *target);
 /* Advances the target. Firmware only moves forward and the security policy
- * never weakens, so an approved downgrade cannot be smuggled in as a retarget. */
+ * never weakens. A successful retarget disables the old model and cancels
+ * staged work; a refused retarget leaves both unchanged. */
 enum zarc_result zarc_deploy_retarget(struct zarc_deploy *deploy,
     const struct zarc_deploy_target *target);
 /* Stages one candidate without activating it. One candidate at a time. */

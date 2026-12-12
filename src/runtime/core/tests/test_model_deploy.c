@@ -65,6 +65,7 @@ static void test_configure(void)
     target(&spec);
     CHECK(zarc_deploy_configure(&deploy, &spec) == ZARC_OK);
     CHECK(deploy.configured == true);
+    CHECK(deploy.disabled && deploy.active == 0u);
     CHECK(zarc_deploy_configure(&deploy, &spec) == ZARC_CONFLICT);
 }
 
@@ -198,19 +199,28 @@ static void test_recovery(void)
     CHECK(deploy.rollbacks == 2u);
 
     /* A retarget moves the target forward and invalidates the recovery point. */
+    candidate(&next, 9u);
+    CHECK(zarc_deploy_stage(&deploy, &next) == ZARC_OK);
     target(&spec);
     spec.firmware = 9u;
     CHECK(zarc_deploy_retarget(&deploy, &spec) == ZARC_CONFLICT);
+    CHECK(deploy.active == 1u && deploy.staged);
     target(&spec);
     spec.firmware = 11u;
     spec.security = 6u;
     CHECK(zarc_deploy_retarget(&deploy, &spec) == ZARC_DENIED);
+    CHECK(deploy.active == 1u && deploy.staged);
     target(&spec);
     spec.firmware = 11u;
     CHECK(zarc_deploy_retarget(&deploy, &spec) == ZARC_OK);
+    CHECK(deploy.active == 0u && deploy.disabled && !deploy.staged);
+    CHECK(deploy.active_firmware == 0u && deploy.active_security == 0u);
+    CHECK(deploy.active_runtime == 0u && deploy.active_schema == 0u);
+    CHECK(zarc_deploy_restart(&deploy) == ZARC_OK);
+    CHECK(deploy.active == 0u && deploy.disabled);
     CHECK(zarc_deploy_rollback(&deploy, &reason) == ZARC_INCOMPATIBLE);
     CHECK(reason == ZARC_DEPLOY_COMPATIBILITY);
-    CHECK(deploy.active == 1u);
+    CHECK(deploy.active == 0u && deploy.disabled);
     /* The new firmware only accepts a model built for it. */
     candidate(&next, 3u);
     CHECK(zarc_deploy_stage(&deploy, &next) == ZARC_OK);
