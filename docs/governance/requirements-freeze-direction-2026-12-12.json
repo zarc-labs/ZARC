@@ -1,0 +1,141 @@
+{
+  "schema": "zarc.requirements-freeze-direction/1",
+  "date": "2026-12-12",
+  "step": "3.10",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "freeze_readiness": "HOLD",
+  "direction": "Evidence-based requirements freeze after complete semantic review, approved technical CR disposition, measurable acceptance criteria and applicable lifecycle traceability. Keep requirements approval separate from implementation and product acceptance.",
+  "basis": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "commit": "927fdbc475a0560980148e0b83eef66373769d52",
+      "files": {
+        "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
+        "docs/requirements/5.0.0/manifest.json": "c65474ec631c24de0965c477aeeeff53bb473060",
+        "docs/governance/requirements-completeness-proposals-2026-12-12.json": "06b676455a71a40a99f3ece00f83f3b43f26401e",
+        "docs/governance/requirements-quality-review-2026-12-12.json": "fdbcf0918d059e0ce290d3c7beeef4840d8c3a0e",
+        "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+        "docs/governance/requirements-consolidation-audit-2026-12-12.json": "b7efadc69ca247c2e8cd47087dc50b12b8b47307",
+        "docs/architecture/5.0.0/28-architecture-finalization.md": "12904d9dab844f5078f0036be3e88cc12aaa96a3"
+      }
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "commit": "4782dfff0d336f9c5f2b450910d0a9de32788c00",
+      "files": {
+        "requirements/authority.json": "5fd4bb3f16ab49b73693ca74c36857d033f8a4c2",
+        "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+        "requirements/upstream-applicability.json": "f816680f3e4679281d50b4f2ad4e9ecddbeb952a",
+        "docs/governance/requirements-completeness-proposals-2026-12-12.json": "abf2023ccd2e81dffa2748cadfc60c20fad060c1",
+        "docs/governance/requirements-quality-review-2026-12-12.json": "15320642ed6c258dc51e18741ffe3de910acc40b",
+        "docs/governance/requirements-consolidation-audit-2026-12-12.json": "234294ded38e4de75d3ef404f2212f4a18e215bd",
+        "requirements/upstream-baseline.json": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5"
+      }
+    }
+  ],
+  "observed": {
+    "zarc_requirements": 380,
+    "clauses": 46,
+    "needs": 54,
+    "studio_requirements": 71,
+    "cr_owner_directions": 17,
+    "cr_proposed": 17,
+    "candidate_additions": [
+      "ZARC-SEC-002",
+      "ZARC-SAF-002",
+      "STU-GOV-006",
+      "STU-SAFE-006",
+      "STU-SAFE-007"
+    ],
+    "applicability": {
+      "pending": 421,
+      "partial_candidate": 5
+    },
+    "approval": {
+      "ZARC": "PENDING",
+      "Studio": "DRAFT"
+    }
+  },
+  "gates": [
+    {
+      "id": "F01",
+      "gate": "Individual semantic review",
+      "state": "PARTIAL",
+      "next": "Existing candidate reviews and structural screening; reconcile every finding and obtain required review."
+    },
+    {
+      "id": "F02",
+      "gate": "Technical CR disposition",
+      "state": "OPEN",
+      "next": "All 17 entries remain Proposed in ARC-024. Record reviewed technical and owner dispositions, including normative amendments where necessary."
+    },
+    {
+      "id": "F03",
+      "gate": "Completeness",
+      "state": "OPEN",
+      "next": "Assess five additions and other justified gaps; controlled amendment required for approved new obligations."
+    },
+    {
+      "id": "F04",
+      "gate": "Ambiguity and contradiction closure",
+      "state": "OPEN",
+      "next": "Quality disposition pending; resolve findings, not simply lexical flags."
+    },
+    {
+      "id": "F05",
+      "gate": "Stakeholder need reconciliation",
+      "state": "PARTIAL",
+      "next": "Structural links exist; semantic reconciliation and applicable corroboration outstanding."
+    },
+    {
+      "id": "F06",
+      "gate": "Measurable acceptance",
+      "state": "OPEN",
+      "next": "Review exact criteria and configuration allocations without inventing arbitrary limits."
+    },
+    {
+      "id": "F07",
+      "gate": "Cross-repository applicability",
+      "state": "OPEN",
+      "next": "421 pending and five partial candidate dispositions; review independently scoped clauses."
+    },
+    {
+      "id": "F08",
+      "gate": "Architecture feasibility",
+      "state": "PARTIAL",
+      "next": "ARC-028 remains draft and requires required reviews and allocations."
+    },
+    {
+      "id": "F09",
+      "gate": "Accountable ownership",
+      "state": "PARTIAL",
+      "next": "Existing roles do not by themselves establish named accountability for every obligation."
+    },
+    {
+      "id": "F10",
+      "gate": "Synchronized controlled publications",
+      "state": "NOT VERIFIED",
+      "next": "Regenerate changed publications and run exact-version validators; preserve historic releases."
+    },
+    {
+      "id": "F11",
+      "gate": "Exact-version approval package",
+      "state": "OPEN",
+      "next": "Prepare new revision manifest, trace, publication digests and approval scope after prior gates."
+    },
+    {
+      "id": "F12",
+      "gate": "Authenticated owner approval",
+      "state": "PENDING",
+      "next": "Owner direction is not an authenticated signature; preserve current unsigned records."
+    }
+  ],
+  "rules": [
+    "All applicable readiness gates must be satisfied with recorded evidence and required authority before freeze.",
+    "Requirements freeze does not require every implementation test or physical qualification to have passed; allocated verification and acceptance obligations must be explicit and preserved.",
+    "Do not overwrite historical approved tags, fabricate signatures, suppress evidence or promote product acceptance.",
+    "Reuse existing review, trace, publication and verification mechanisms; retain distinct product baseline versions and compatibility mapping."
+  ],
+  "acceptance": "NOT RUN"
+}
