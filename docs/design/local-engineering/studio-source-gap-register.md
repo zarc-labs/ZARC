@@ -102,3 +102,15 @@ pending JSON edits. Native execution and physical wiring are not established
 by these configuration operations. Unit and browser journey definitions are
 extended; actual execution and independent acceptance remain open. Candidate
 links for ZARC-ADOPT-052, ZARC-VER-024 and ZARC-SYS-014 retain these limits.
+
+## Host closed-loop motion integration
+
+The Studio Scenario tab connects a selected functional proportional speed
+controller and low-slip planar/longitudinal plant via the existing GraphMaster.
+The host graph advances in fixed 50 ms grants, routes prior controller outputs
+to the plant and prior plant speed to the controller, and retains unit-labelled
+signals, exact commands, model limits and digest-bound completed results.
+The UI plots only completed plant outputs. A failed or edited run clears its
+motion display. This is not native ECU firmware, a native bus, tire/suspension
+force modelling, physical correlation, FMI conformance, or product acceptance.
+Candidate links ENG-013 and VER-014 record the scoped source/test contribution.
