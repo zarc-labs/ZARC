@@ -32,3 +32,13 @@ status is added. Selection and visual configuration do not change the campaign.
 Candidate tests are in tests/simulation/test_reference_live_scene.py; the
 Playwright/Chromium case requires optional locally provisioned tools. Do not
 claim a test pass or close a story without actual execution evidence.
+
+
+Second slice: a bounded JSON box-geometry import/export profile preserves
+observation bindings; optional --recording plus --recording-sha256 uses
+checked_frames before a recording can enter the source selector. Live and
+verified recorded sources retain separate snapshots. Playback uses actual
+selected frame timestamps. Normalized fixture motion shifts the illustrative
+grid and turns wheels, and the obstacle input is displayed without inventing
+an obstacle position. Physical dynamics, actual CAD and arbitrary glTF/GLB
+import are still outside this fixture's evidence scope.

@@ -10,15 +10,18 @@ from .reference_host_campaign import run_host_campaign
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
 from .reference_live_scene import project_scene
-from .reference_vehicle_view import VIEW_HTML, VIEW_SCRIPT, view_payload
+from .reference_vehicle_view import VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry, geometry_document
+from .reference_twin import checked_frames
 from .reference_socket_campaign import run_socket_campaign, verify_delivery
 
 
 class StudioRun:
-    def __init__(self, *, socket_transport=False):
+    def __init__(self, *, socket_transport=False, geometry=None):
         if type(socket_transport) is not bool:
             raise ValueError("socket_transport must be boolean")
         self._socket_transport = socket_transport
+        self._geometry = geometry
+        self._recorded = False
         self._transport_evidence = None
         self._delivery = None
         topology, _, campaign, _, _ = build_demo()
@@ -31,6 +34,19 @@ class StudioRun:
         self._state = "READY"
         self._evidence = None
 
+    @classmethod
+    def from_recording(cls, path, expected_sha256, *, geometry=None):
+        path = Path(path)
+        if not path.is_file() or path.is_symlink() or path.stat().st_size > 2 * 1024 * 1024:
+            raise ValueError("recording unavailable or oversized")
+        frames, topology = checked_frames(json.loads(path.read_text(encoding="utf-8")), expected_sha256)
+        session = cls(geometry=geometry)
+        session._frames, session._topology = frames, topology
+        session._evidence = expected_sha256
+        session._state = "COMPLETED"
+        session._recorded = True
+        return session
+
     def snapshot(self):
         with self._lock:
             record = {"schema": "zarc.reference-studio/1", "state": self._state,
@@ -38,13 +54,13 @@ class StudioRun:
                       "topology_basis": "HOST_RUN_DIGEST_MATCHED" if self._state == "COMPLETED" else "REFERENCE_ALLOCATION",
                       "steps": self._steps, "frames": self._frames,
                       "evidence_sha256": self._evidence,
-                      "transport_mode": "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR" if self._socket_transport else "IN_MEMORY",
+                      "transport_mode": "RECORDED_HOST_EVIDENCE" if self._recorded else ("AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR" if self._socket_transport else "IN_MEMORY"),
                       "transport_evidence_sha256": self._transport_evidence,
                       "delivery": self._delivery,
                       "quality": "MATCHED_HOST_FIXTURE" if self._state == "COMPLETED" else "PROVISIONAL_HOST_FIXTURE",
                       "target_execution": "NOT RUN", "wire_execution": "NOT RUN",
                       "reverse_authority": False, "acceptance": "NOT RUN", "conformance": "C0"}
-            record["vehicle_view"] = view_payload(self._frames, self._expected)
+            record["vehicle_view"] = view_payload(self._frames, self._expected, self._geometry)
             return deepcopy(record)
 
     def _observe(self, frame):
@@ -103,7 +119,7 @@ class StudioRun:
             raise
 
 
-def make_server(session, port=0):
+def make_server(session, port=0, *, recording=None):
     """Loopback only; fixed read routes, no execution/control request."""
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -117,21 +133,42 @@ def make_server(session, port=0):
             if self.headers.get("Host") != "127.0.0.1:" + str(self.server.server_port):
                 self.send_error(403)
                 return
-            if self.path == "/":
+            path = self.path
+            selected = session
+            prefix = ""
+            if path.startswith("/recorded/"):
+                if recording is None:
+                    self.send_error(404)
+                    return
+                selected, prefix = recording, "/recorded"
+                path = path[len(prefix):]
+            if path == "/":
                 raw, kind = PAGE.encode(), "text/html; charset=utf-8"
-            elif self.path == "/state":
-                raw = json.dumps(session.snapshot(), sort_keys=True, allow_nan=False).encode()
+            elif path == "/state":
+                state = selected.snapshot()
+                if recording is not None:
+                    state.update(recording_available=True, route_prefix=prefix)
+                raw = json.dumps(state, sort_keys=True, allow_nan=False).encode()
                 kind = "application/json; charset=utf-8"
-            elif self.path == "/vendor/three.min.js":
+            elif path in ("/vendor/three.min.js", "/vendor/three-license.txt"):
+                name = path.rsplit("/", 1)[-1]
                 try:
-                    raw = (Path(__file__).resolve().parents[3] / "website/vendor/three.min.js").read_bytes()
+                    raw = (Path(__file__).resolve().parents[3] / "website/vendor" / name).read_bytes()
                 except OSError:
                     self.send_error(404)
                     return
-                kind = "application/javascript; charset=utf-8"
-            elif self.path.startswith("/scene/"):
-                index = self.path[len("/scene/"):]
-                frames = session.snapshot()["frames"]
+                kind = "application/javascript; charset=utf-8" if name.endswith(".js") else "text/plain; charset=utf-8"
+            elif path.startswith("/geometry/"):
+                name = path[len("/geometry/"):]
+                profile = next((p for p in selected.snapshot()["vehicle_view"]["models"] if p["id"] == name), None)
+                if profile is None:
+                    self.send_error(404)
+                    return
+                raw = json.dumps(geometry_document(profile), allow_nan=False).encode()
+                kind = "application/json; charset=utf-8"
+            elif path.startswith("/scene/"):
+                index = path[len("/scene/"):]
+                frames = selected.snapshot()["frames"]
                 if not index.isascii() or not index.isdecimal() or len(index) > 4 or int(index) >= len(frames):
                     self.send_error(404)
                     return
@@ -156,10 +193,10 @@ def make_server(session, port=0):
 
 PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZARC Reference Studio</title>
 <style>body{margin:0;background:#101a28;color:#e5eff9;font:15px system-ui}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:30px}h2{font-size:19px}section{border:1px solid #53677d;border-radius:10px;padding:16px;margin:12px 0;background:#18283b}label{display:block;margin:10px 0}input{width:100%;accent-color:#6edecb}select{font:inherit;padding:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid #53677d}svg{width:100%;max-height:250px}small{color:#bed0e3}</style>
-<main><h1>ZARC Reference Studio</h1><p>Live observation of the isolated host C fixture. Logical quantities only. No target firmware, wire traffic or control authority.</p><section><strong id="status">Connecting</strong><p id="evidence"></p><pre id="delivery">Local transport evidence not yet verified</pre><label><input id="follow" type="checkbox" checked style="width:auto"> Follow newest completed frame</label><label>Frame <span id="index">–</span><input id="slider" type="range" min="0" max="0" value="0"></label></section>
+<main><h1>ZARC Reference Studio</h1><p>Live observation of the isolated host C fixture. Logical quantities only. No target firmware, wire traffic or control authority.</p><section><strong id="status">Connecting</strong><p id="evidence"></p><label>Observation source <select id="observationSource"><option value="">Current session</option><option value="/recorded" disabled>Verified recorded host evidence</option></select></label><button id="replay" type="button">Play captured frames</button><pre id="delivery">Local transport evidence not yet verified</pre><label><input id="follow" type="checkbox" checked style="width:auto"> Follow newest completed frame</label><label>Frame <span id="index">–</span><input id="slider" type="range" min="0" max="0" value="0"></label></section>
 <section><h2>Vehicle observations</h2><svg viewBox="0 0 360 200" aria-label="Illustrative vehicle"><rect x="110" y="8" width="140" height="184" rx="33" fill="#31516b" stroke="#bed0e3"/><rect x="135" y="58" width="90" height="75" rx="12" fill="#101a28"/><rect id="frontL" x="121" y="17" width="32" height="12" rx="3" fill="#53677d"/><rect id="frontR" x="207" y="17" width="32" height="12" rx="3" fill="#53677d"/><rect id="rearL" x="121" y="171" width="32" height="12" rx="3" fill="#53677d"/><rect id="rearR" x="207" y="171" width="32" height="12" rx="3" fill="#53677d"/><text x="180" y="97" text-anchor="middle" fill="#e5eff9">FIXTURE</text></svg><pre id="metrics">No observations yet</pre></section>
 @@INTERACTIVE_VEHICLE@@<section><h2>ECU inspector</h2><label>Role <select id="role"></select></label><pre id="signals"></pre></section><section><h2>Declared network domains</h2><table><thead><tr><th>Network</th><th>Protocol label</th><th>Members</th></tr></thead><tbody id="networks"></tbody></table><h2>Declared routes</h2><label>Route <select id="route"></select></label><pre id="routeDetail"></pre><small>These allocations are not observed bus traffic.</small></section></main>
-@@INTERACTIVE_SCRIPT@@<script>"use strict";const $=id=>document.getElementById(id);let state=null;function options(id,values){const e=$(id);if(e.options.length)return;for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;e.append(o)}}function draw(){if(!state)return;const frames=state.frames;const last=frames.length-1;$('slider').max=Math.max(0,last);if($('follow').checked)$('slider').value=Math.max(0,last);const f=frames[Number($('slider').value)];$('index').textContent=f?(Number($('slider').value)+1)+'/'+frames.length+' captured · '+f.end_ms+' logical ms':'–';$('status').textContent=state.state+' · '+state.quality+' · '+frames.length+'/'+state.steps+' frames';$('evidence').textContent=state.evidence_sha256?'Matched evidence SHA-256: '+state.evidence_sha256:'Final comparison not yet verified';$('delivery').textContent=JSON.stringify({transport:state.transport_mode,delivery:state.delivery,evidence:state.transport_evidence_sha256},null,2);if(f){const img=$('scene3d');const url='/scene/'+f.sequence;if(img.getAttribute('src')!==url){img.src=url}img.hidden=false;const o=f.outputs.observer;$('metrics').textContent=JSON.stringify(o,null,2);for(const id of ['frontL','frontR'])$(id).setAttribute('fill',o.lamp?'#f8f2c5':'#53677d');for(const id of ['rearL','rearR'])$(id).setAttribute('fill',o.brake_lamp?'#f07171':'#53677d');const r=$('role').value;$('signals').textContent=JSON.stringify({input:f.inputs[r],output:f.outputs[r],units:state.components[r]},null,2);window.referenceVehicle.render(state,f,r,$('follow').checked)}else{window.referenceVehicle.clear();$('metrics').textContent='No observations yet';$('signals').textContent='No observations yet'}const route=state.topology.routes.find(r=>r.id===$('route').value);$('routeDetail').textContent=JSON.stringify(route,null,2)}async function refresh(){try{const response=await fetch('/state',{cache:'no-store'});if(!response.ok)throw Error('state');state=await response.json();options('role',Object.keys(state.components).sort());options('route',state.topology.routes.map(r=>r.id));if(!$('networks').children.length)for(const n of state.topology.networks){const tr=document.createElement('tr');for(const v of [n.id,n.protocol,n.members.join(', ')]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('networks').append(tr)}draw()}catch(e){$('status').textContent='Observation unavailable';state=null;window.referenceVehicle.clear();$('metrics').textContent='Observation unavailable';$('signals').textContent='Observation unavailable';$('slider').max=0;$('index').textContent='–'}finally{if(!state||!['COMPLETED','FAILED'].includes(state.state))setTimeout(refresh,100)}}for(const id of ['follow','slider','role','route'])$(id).addEventListener('input',()=>{if(id==='slider')$('follow').checked=false;draw()});refresh();</script></html>'''
+@@INTERACTIVE_SCRIPT@@<script>"use strict";const $=id=>document.getElementById(id);let state=null,source='',generation=0,playTimer=null,pollTimer=null;function options(id,values){const e=$(id);if(e.options.length)return;for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;e.append(o)}}function draw(){if(!state)return;const frames=state.frames;const last=frames.length-1;$('slider').max=Math.max(0,last);if($('follow').checked)$('slider').value=Math.max(0,last);const f=frames[Number($('slider').value)];$('index').textContent=f?(Number($('slider').value)+1)+'/'+frames.length+' captured · '+f.end_ms+' logical ms':'–';$('status').textContent=state.state+' · '+state.quality+' · '+frames.length+'/'+state.steps+' frames';$('evidence').textContent=state.evidence_sha256?'Matched evidence SHA-256: '+state.evidence_sha256:'Final comparison not yet verified';$('delivery').textContent=JSON.stringify({transport:state.transport_mode,delivery:state.delivery,evidence:state.transport_evidence_sha256},null,2);if(f){const img=$('scene3d');const url=source+'/scene/'+f.sequence;if(img.getAttribute('src')!==url){img.src=url}img.hidden=false;const o=f.outputs.observer||f.outputs.plant||{};$('metrics').textContent=JSON.stringify(o,null,2);for(const id of ['frontL','frontR'])$(id).setAttribute('fill',o.lamp?'#f8f2c5':'#53677d');for(const id of ['rearL','rearR'])$(id).setAttribute('fill',o.brake_lamp?'#f07171':'#53677d');const r=$('role').value;$('signals').textContent=JSON.stringify({input:f.inputs[r],output:f.outputs[r],units:state.components[r]},null,2);window.referenceVehicle.render(state,f,r,$('follow').checked)}else{window.referenceVehicle.clear();$('metrics').textContent='No observations yet';$('signals').textContent='No observations yet'}const route=state.topology.routes.find(r=>r.id===$('route').value);$('routeDetail').textContent=JSON.stringify(route,null,2)}async function refresh(){const requested=generation;try{const response=await fetch(source+'/state',{cache:'no-store'});if(!response.ok)throw Error('state');const next=await response.json();if(requested!==generation)return;state=next;$('observationSource').options[1].disabled=!state.recording_available;options('role',Object.keys(state.components).sort());options('route',state.topology.routes.map(r=>r.id));if(!$('networks').children.length)for(const n of state.topology.networks){const tr=document.createElement('tr');for(const v of [n.id,n.protocol,n.members.join(', ')]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('networks').append(tr)}draw()}catch(e){if(requested!==generation)return;$('status').textContent='Observation unavailable';state=null;window.referenceVehicle.clear();$('metrics').textContent='Observation unavailable';$('signals').textContent='Observation unavailable';$('slider').max=0;$('index').textContent='–';$('evidence').textContent='Observation unavailable';for(const id of ['frontL','frontR','rearL','rearR'])$(id).setAttribute('fill','#53677d')}finally{if(requested===generation&&(!state||!['COMPLETED','FAILED'].includes(state.state)))pollTimer=setTimeout(refresh,100)}}function stopPlay(){clearTimeout(playTimer);playTimer=null;$('replay').textContent='Play captured frames'}function advance(){if(!state||Number($('slider').value)>=state.frames.length-1){stopPlay();return}const i=Number($('slider').value);playTimer=setTimeout(()=>{$('slider').value=i+1;draw();advance()},Math.max(20,Math.min(2000,state.frames[i+1].end_ms-state.frames[i].end_ms)))}$('replay').addEventListener('click',()=>{if(playTimer!==null){stopPlay();return}if(!state||!state.frames.length)return;$('follow').checked=false;if(Number($('slider').value)>=state.frames.length-1)$('slider').value=0;$('replay').textContent='Pause';draw();advance()});$('observationSource').addEventListener('change',()=>{generation++;clearTimeout(pollTimer);stopPlay();source=$('observationSource').value;state=null;window.referenceVehicle.clear();$('role').replaceChildren();$('route').replaceChildren();$('networks').replaceChildren();$('slider').value=0;$('follow').checked=true;refresh()});for(const id of ['follow','slider','role','route'])$(id).addEventListener('input',()=>{if(id==='slider'){$('follow').checked=false;stopPlay()}if(id==='follow')stopPlay();draw()});refresh();</script></html>'''
 PAGE = PAGE.replace("@@INTERACTIVE_VEHICLE@@", VIEW_HTML).replace(
     "@@INTERACTIVE_SCRIPT@@", '<script src="/vendor/three.min.js"></script><script>' + VIEW_SCRIPT + '</script>')
 
@@ -169,9 +206,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--in-memory", action="store_true", help="Use the functional in-memory transport instead of local datagrams")
+    parser.add_argument("--geometry", type=Path, help="Validated box geometry JSON")
+    parser.add_argument("--recording", type=Path, help="Verified host recording to compare/replay")
+    parser.add_argument("--recording-sha256", help="Externally supplied host record digest")
     args = parser.parse_args()
-    session = StudioRun(socket_transport=not args.in_memory)
-    server = make_server(session, args.port)
+    if bool(args.recording) != bool(args.recording_sha256):
+        parser.error("--recording and --recording-sha256 must be used together")
+    geometry = read_geometry(args.geometry) if args.geometry else None
+    if geometry and geometry["id"] in ("reference", "extended"):
+        parser.error("custom geometry ID must differ from built-in profiles")
+    recording = StudioRun.from_recording(args.recording, args.recording_sha256, geometry=geometry) if args.recording else None
+    session = StudioRun(socket_transport=not args.in_memory, geometry=geometry)
+    server = make_server(session, args.port, recording=recording)
     def execute():
         try:
             session.run()

@@ -152,3 +152,61 @@ class InteractiveReferenceVehicleTests(unittest.TestCase):
                     browser.close()
         finally:
             server.shutdown(); server.server_close(); thread.join()
+
+
+class ReferenceVehicleInterchangeTests(unittest.TestCase):
+    def test_geometry_round_trip_and_refusal(self):
+        from copy import deepcopy
+        from engineering.simulation.reference_vehicle_view import geometry_profiles, geometry_document, validate_geometry
+        document = geometry_document(geometry_profiles()[0])
+        self.assertEqual(validate_geometry(document), document["model"])
+        for key, value in (("role", "sensor"), ("size", [1, 0, 1]),
+                           ("center", [0, float("nan"), 0])):
+            wrong = deepcopy(document)
+            wrong["model"]["components"][0][key] = value
+            with self.assertRaises(ValueError):
+                validate_geometry(wrong)
+
+    def test_motion_uses_observations_and_actual_frame_times(self):
+        from engineering.simulation.reference_vehicle_view import fixture_motion
+        frames = run_demo()["record"]["graph_run"]["record"]["frames"]
+        self.assertEqual(fixture_motion([]), [])
+        motion = fixture_motion(frames)
+        self.assertEqual(len(motion), len(frames))
+        self.assertEqual(motion[0]["displacement"], 0)
+        self.assertTrue(all(b["displacement"] >= a["displacement"] for a, b in zip(motion, motion[1:])))
+        self.assertEqual([m["obstacle_input"] for m in motion], [f["inputs"]["adas"]["obstacle"] for f in frames])
+
+    def test_verified_recording_and_separate_read_routes(self):
+        import json
+        import shutil
+        import tempfile
+        from pathlib import Path
+        from engineering.simulation.reference_host_campaign import run_host_campaign
+        if not shutil.which("cc"):
+            self.skipTest("host compiler unavailable")
+        report = run_host_campaign()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "host.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                StudioRun.from_recording(path, "0" * 64)
+            recorded = StudioRun.from_recording(path, report["record_sha256"])
+            self.assertEqual(recorded.snapshot()["state"], "COMPLETED")
+            self.assertEqual(recorded.snapshot()["transport_mode"], "RECORDED_HOST_EVIDENCE")
+            live = StudioRun()
+            server = make_server(live, recording=recorded)
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(base + "/state", timeout=3) as response:
+                    self.assertEqual(json.load(response)["frames"], [])
+                with urlopen(base + "/recorded/state", timeout=3) as response:
+                    state = json.load(response)
+                    self.assertEqual(state["evidence_sha256"], report["record_sha256"])
+                    self.assertEqual(len(state["frames"]), 24)
+                with urlopen(base + "/recorded/geometry/reference", timeout=3) as response:
+                    self.assertEqual(json.load(response)["schema"], "zarc.vehicle-box-geometry/1")
+            finally:
+                server.shutdown(); server.server_close(); thread.join()

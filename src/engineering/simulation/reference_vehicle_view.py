@@ -1,6 +1,10 @@
 """Observation-only interactive reference vehicle data and browser view."""
 # SPDX-License-Identifier: MIT
 from copy import deepcopy
+import json
+import math
+import re
+from pathlib import Path
 
 from .reference_twin import POSITIONS
 
@@ -60,7 +64,74 @@ def frame_comparisons(frames, expected):
     return result
 
 
-def view_payload(frames, expected):
+def geometry_document(profile):
+    return {"schema": "zarc.vehicle-box-geometry/1", "model": deepcopy(profile)}
+
+
+def validate_geometry(document, baseline=None):
+    """Bounded editable box geometry, with immutable observation bindings."""
+    baseline = geometry_profiles()[0] if baseline is None else baseline
+    if (type(document) is not dict or set(document) != {"schema", "model"}
+            or document["schema"] != "zarc.vehicle-box-geometry/1"):
+        raise ValueError("unsupported geometry document")
+    profile = document["model"]
+    if (type(profile) is not dict or set(profile) != {"id", "label", "components"}
+            or type(profile["id"]) is not str
+            or not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", profile["id"])
+            or type(profile["label"]) is not str or not 1 <= len(profile["label"]) <= 100
+            or type(profile["components"]) is not list):
+        raise ValueError("invalid geometry profile")
+    original = {part["id"]: part for part in baseline["components"]}
+    if len(profile["components"]) != len(original):
+        raise ValueError("geometry component inventory mismatch")
+    seen = set()
+    for part in profile["components"]:
+        if (type(part) is not dict or set(part) != {"id", "label", "center", "size",
+                                                   "color", "role", "output_field"}
+                or type(part["id"]) is not str or part["id"] not in original
+                or part["id"] in seen):
+            raise ValueError("invalid geometry component")
+        seen.add(part["id"])
+        for key in ("role", "output_field"):
+            if part[key] != original[part["id"]][key]:
+                raise ValueError("geometry cannot change observation bindings")
+        if (type(part["label"]) is not str or not 1 <= len(part["label"]) <= 100
+                or type(part["color"]) is not str
+                or not re.fullmatch(r"#[0-9a-fA-F]{6}", part["color"])):
+            raise ValueError("invalid component appearance")
+        for key in ("center", "size"):
+            vector = part[key]
+            if (type(vector) is not list or len(vector) != 3 or
+                    any(type(v) not in (int, float) or not -10 <= v <= 10
+                        or not math.isfinite(v) or (key == "size" and v < .001)
+                        for v in vector)):
+                raise ValueError("invalid geometry vector")
+    return deepcopy(profile)
+
+
+def read_geometry(path):
+    path = Path(path)
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > 128 * 1024:
+        raise ValueError("geometry unavailable or oversized")
+    return validate_geometry(json.loads(path.read_text(encoding="utf-8")))
+
+
+def fixture_motion(frames):
+    """Normalized displacement only, not a physical position or spatial sensor."""
+    distance, previous = 0.0, None
+    result = []
+    for frame in frames:
+        end = frame["end_ms"]
+        if previous is not None:
+            distance += frame["outputs"]["observer"]["speed"] / 4000 * (end - previous) / 1000
+        result.append({"sequence": frame["sequence"], "displacement": distance,
+                       "unit": "normalized fixture distance",
+                       "obstacle_input": frame["inputs"]["adas"].get("obstacle")})
+        previous = end
+    return result
+
+
+def view_payload(frames, expected, custom=None):
     return {"schema": "zarc.reference-interactive-vehicle/1",
             "source": "HOST_FIXTURE_OBSERVATIONS",
             "reverse_authority": False,
@@ -69,7 +140,8 @@ def view_payload(frames, expected):
                          "physics": "NOT VALIDATED",
                          "environment": "NO SPATIAL ENVIRONMENT MODEL",
                          "acceptance": "NOT RUN"},
-            "models": geometry_profiles(),
+            "models": geometry_profiles() + ([custom] if custom else []),
+            "motion": fixture_motion(frames),
             "comparisons": frame_comparisons(frames, expected)}
 
 
@@ -77,6 +149,8 @@ VIEW_HTML = '''<section><h2>Interactive reference vehicle</h2>
 <p id="vehicleMode" aria-live="polite">No captured frame</p>
 <p>Illustrative geometry; logical fixture units only. No physical correlation, spatial environment model, or control authority.</p>
 <label>Vehicle model <select id="vehicleModel"></select></label>
+<a id="vehicleGeometry" href="/geometry/reference" download="vehicle-geometry.json">Export selected box geometry</a>
+<pre id="vehicleMotion">No motion observation</pre>
 <label>Rotation <input id="vehicleYaw" type="range" min="-180" max="180" value="35"></label>
 <label>Elevation <input id="vehiclePitch" type="range" min="10" max="80" value="35"></label>
 <label>Zoom <input id="vehicleZoom" type="range" min="0.7" max="2" step="0.1" value="1"></label>
@@ -94,7 +168,7 @@ VIEW_SCRIPT = r"""
     "use strict";
     const $ = id => document.getElementById(id);
     const canvas = $("vehicleCanvas"), model = $("vehicleModel"), component = $("vehicleComponent");
-    let renderer, scene, camera, selectedOutline, loadedModel, lastRole, current, frame, follow;
+    let renderer, scene, camera, selectedOutline, grid, loadedModel, lastRole, current, frame, follow;
     let meshes = [], contextLost = false;
 
     function options(select, values) {
@@ -111,7 +185,7 @@ VIEW_SCRIPT = r"""
 
     function hide3d(message) {
         canvas.hidden = true;
-        $("scene3d").hidden = !frame;
+        $("scene3d").hidden = !frame || current?.vehicle_view?.source !== "HOST_FIXTURE_OBSERVATIONS";
         $("vehicleRenderStatus").textContent = message;
         canvas.removeAttribute("data-rendered-sequence");
     }
@@ -123,6 +197,8 @@ VIEW_SCRIPT = r"""
         $("vehicleComponentDetail").textContent = "No current observation";
         $("vehicleComparison").textContent = "No current observation";
         $("vehicleFidelity").textContent = "";
+        $("vehicleMotion").textContent = "No motion observation";
+        lastRole = null;
     }
 
     function dispose(object) {
@@ -139,8 +215,12 @@ VIEW_SCRIPT = r"""
             scene = new T.Scene();
             scene.background = new T.Color(0x142436);
             camera = new T.PerspectiveCamera(42, 1, .1, 100);
+            grid = new T.GridHelper(40, 40, 0x426582, 0x263445);
+            grid.position.y = -.1;
+            scene.add(grid);
         }
-        if (loadedModel === profile.id) return;
+        const geometryKey = JSON.stringify(profile);
+        if (loadedModel === geometryKey) return;
         dispose(selectedOutline);
         selectedOutline = null;
         for (const mesh of meshes) dispose(mesh);
@@ -154,7 +234,7 @@ VIEW_SCRIPT = r"""
             scene.add(mesh);
             meshes.push(mesh);
         }
-        loadedModel = profile.id;
+        loadedModel = geometryKey;
     }
 
     function value(part) {
@@ -164,13 +244,15 @@ VIEW_SCRIPT = r"""
 
     function color(part) {
         const observed = value(part);
-        if (part.id.startsWith("headlamp:")) return observed === 1 ? "#fff4b0" : part.color;
-        if (part.id.startsWith("brakelamp:")) return observed === 1 ? "#fb5757" : part.color;
+        if (part.id.startsWith("headlamp:")) return observed > 0 ? "#fff4b0" : part.color;
+        if (part.id.startsWith("brakelamp:")) return observed > 0 ? "#fb5757" : part.color;
         if (part.role === "sensor") return observed === 1 ? "#42b9a2" : observed === 0 ? "#fb5757" : "#526273";
         if (part.role === "brake") return observed === 1 ? "#fb5757" : observed === 0 ? part.color : "#526273";
-        if (part.output_field && !Number.isFinite(observed)) return "#526273";
+        if (part.output_field && !Number.isFinite(observed) && typeof observed !== "boolean") return "#526273";
+        if (part.output_field && typeof observed === "boolean") return observed ? "#42b9a2" : "#526273";
         if (["steering", "motor", "vcu", "bms"].includes(part.role))
             return observed !== 0 ? "#f0b95d" : part.color;
+        if (part.output_field && Number.isFinite(observed)) return observed !== 0 ? "#f0b95d" : part.color;
         return part.color;
     }
 
@@ -181,7 +263,14 @@ VIEW_SCRIPT = r"""
         }
         try {
             createScene(profile);
-            for (const mesh of meshes) mesh.material.color.set(color(mesh.userData.part));
+            const motion = current.vehicle_view.motion?.find(item => item.sequence === frame.sequence);
+            grid.position.x = Number.isFinite(motion?.displacement) ? -(motion.displacement % 1) : 0;
+            for (const mesh of meshes) {
+                const part = mesh.userData.part;
+                mesh.material.color.set(color(part));
+                if (part.id.startsWith("wheel:") && Number.isFinite(motion?.displacement))
+                    mesh.rotation.z = motion.displacement % (2 * Math.PI);
+            }
             dispose(selectedOutline);
             selectedOutline = null;
             const target = meshes.find(mesh => mesh.userData.part.id === selected.id);
@@ -196,7 +285,8 @@ VIEW_SCRIPT = r"""
             camera.updateProjectionMatrix();
             const yaw = Number($("vehicleYaw").value) * Math.PI / 180;
             const pitch = Number($("vehiclePitch").value) * Math.PI / 180;
-            const radius = (profile.id === "extended" ? 9 : 8) / Number($("vehicleZoom").value);
+            const extent = Math.max(4, ...profile.components.flatMap(p => p.center.map((v, i) => Math.abs(v) + p.size[i] / 2)));
+            const radius = extent * 2 / Number($("vehicleZoom").value);
             camera.position.set(radius * Math.cos(pitch) * Math.sin(yaw),
                 .5 + radius * Math.sin(pitch), radius * Math.cos(pitch) * Math.cos(yaw));
             camera.lookAt(0, .5, 0);
@@ -216,11 +306,16 @@ VIEW_SCRIPT = r"""
         follow = following;
         if (!frame || !state.vehicle_view) { clear(); return; }
         const data = state.vehicle_view;
-        if (!model.options.length) options(model, data.models.map(p => [p.id, p.label]));
+        const modelKey = JSON.stringify(data.models.map(p => [p.id, p.label]));
+        if (model.dataset.inventory !== modelKey) {
+            options(model, data.models.map(p => [p.id, p.label]));
+            model.dataset.inventory = modelKey;
+        }
         const profile = data.models.find(p => p.id === model.value) || data.models[0];
-        if (!component.options.length || component.dataset.model !== profile.id) {
+        const partKey = JSON.stringify(profile.components.map(p => [p.id, p.label]));
+        if (!component.options.length || component.dataset.model !== partKey) {
             options(component, profile.components.map(p => [p.id, p.label]));
-            component.dataset.model = profile.id;
+            component.dataset.model = partKey;
         }
         if (lastRole !== role) {
             const selectedPart = profile.components.find(p => p.id === component.value);
@@ -231,7 +326,10 @@ VIEW_SCRIPT = r"""
         const matched = state.state === "COMPLETED" && state.quality === "MATCHED_HOST_FIXTURE" &&
             typeof state.evidence_sha256 === "string" && /^[0-9a-f]{64}$/.test(state.evidence_sha256);
         $("vehicleMode").textContent = matched ? "RECORDED_HOST_MATCHED — not live" :
-            state.state === "RUNNING" && following ? "LIVE_HOST_PROVISIONAL" : "CAPTURED_UNVERIFIED — not live";
+            state.state === "RUNNING" && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
+                "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
+        $("vehicleGeometry").href = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
+        $("vehicleMotion").textContent = JSON.stringify(data.motion?.find(m => m.sequence === frame.sequence) || {status: "UNAVAILABLE"}, null, 2);
         $("vehicleComponentDetail").textContent = JSON.stringify({
             component: selected.id, role: selected.role, output_field: selected.output_field,
             observed_value: value(selected) ?? null, sequence: frame.sequence,
