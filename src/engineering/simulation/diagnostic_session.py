@@ -35,7 +35,7 @@ class DiagnosticSessions:
 
     def __init__(self, topology, coverage, capture, variant, expected_digests,
                  *, grants, max_sessions, idle_ms, lifetime_ms,
-                 clock=lambda: monotonic_ns() // 1_000_000):
+                 clock=lambda: monotonic_ns() // 1_000_000, journal=None):
         require(type(max_sessions) is int and 1 <= max_sessions <= MAX_SESSIONS,
                 "INVALID_LIMIT")
         require(type(idle_ms) is int and type(lifetime_ms) is int
@@ -66,6 +66,7 @@ class DiagnosticSessions:
         self._clock = clock
         self._last_time = None
         self._sessions = {}
+        self._journal = journal
 
     def _time(self):
         now = self._clock()
@@ -74,6 +75,7 @@ class DiagnosticSessions:
         self._last_time = now
         for token, session in list(self._sessions.items()):
             if now >= session["deadline"] or now >= session["idle_deadline"]:
+                self._retain(session, "EXPIRED")
                 del self._sessions[token]
         return now
 
@@ -91,7 +93,7 @@ class DiagnosticSessions:
         self._sessions[token] = {"principal": principal, "role": role,
                                  "deadline": now + self._limits[2],
                                  "idle_deadline": now + self._limits[1],
-                                 "audit": []}
+                                 "audit": [], "journal_id": secrets.token_hex(16)}
         return token
 
     def _session(self, principal, token):
@@ -105,9 +107,20 @@ class DiagnosticSessions:
     def close(self, principal, token):
         """Close and discard the volatile audit; export first to retain evidence."""
         self._time()
-        self._session(principal, token)
+        session = self._session(principal, token)
+        self._retain(session, "CLOSED")
         del self._sessions[token]
         return {"status": "CLOSED"}
+
+    def _retain(self, session, reason):
+        if self._journal is not None:
+            self._journal.retain(session["journal_id"], {
+                "schema": "zarc.diagnostic-journal-entry/1",
+                "identity": dict(self._identity, source=session["role"],
+                    capture_sha256=self._nodes[session["role"]]["sha256"]),
+                "principal": session["principal"], "reason": reason,
+                "audit": deepcopy(session["audit"]), "mode": "RECORDED_REPLAY",
+                "acceptance": "NOT RUN"})
 
     def _records(self, role):
         node = self._nodes[role]
