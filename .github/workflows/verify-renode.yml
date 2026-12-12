@@ -56,7 +56,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_vhl_observation.py -v
           python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
           bash -n simulation/renode/run-p01-hpc.sh
-          python3 -m unittest tests.simulation.test_p01_demo tests.simulation.test_p01_vehicle_view -v
+          python3 -m unittest tests.simulation.test_p01_demo tests.simulation.test_p01_vehicle_view tests.simulation.test_p01_project -v
           python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
           python3 -m engineering.tooling.simulation.trace_vhl_verification --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
       - name: Preserve scenario context trace
@@ -323,6 +323,28 @@ jobs:
             user="$1"; shift
             exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.p01_demo --source "$2" --commit "$4" --output "$5" --second-output "$6"
           ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-demo-first" "$RUNNER_TEMP/zarc-p01-demo-second"
+      - name: Execute configured native P01 vehicle project
+        timeout-minutes: 20
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from engineering.simulation.p01_project import create
+          root = Path.cwd()
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          scenario = tmp / "zarc-p01-configured-demand.json"
+          scenario.write_text(json.dumps({"schema":"zarc.p01-demand/1",
+              "demands":[{"front":1,"rear":0},{"front":0,"rear":1},{"front":1,"rear":1}]}))
+          revision = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          project = create(root, revision, "CI configured native P01", scenario)
+          (tmp / "zarc-p01-configured-project.json").write_text(json.dumps(project))
+          PY
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.p01_demo --source "$2" --commit "$4" --output "$5" --project "$6"
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-configured-run" "$RUNNER_TEMP/zarc-p01-configured-project.json"
       - name: Retain Studio-owned native runs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -331,6 +353,7 @@ jobs:
           path: |
             ${{ runner.temp }}/zarc-p01-demo-first/
             ${{ runner.temp }}/zarc-p01-demo-second/
+            ${{ runner.temp }}/zarc-p01-configured-run/
           if-no-files-found: warn
       - name: Export Engineering Studio observations
         if: always()
