@@ -100,9 +100,28 @@ def verify_campaign_inputs(output, campaign, plan, selected):
             rec.require(stream.read(len(expected) + 1) == expected, "Retained native input differs: " + name)
 
 
-def run(root, revision, output, count=None, timeout=10800, *, project=None, project_sha256=None):
+def with_progress(rows, total, callback):
+    """Report only complete nineteen-scalar matched grants, not a seal or verdict."""
+    rec.require(callback is None or callable(callback), "Invalid progress callback")
+    for ordinal, row in enumerate(rows, 1):
+        yield row
+        if ordinal % 19 == 0:
+            grant = ordinal // 19
+            rec.require(grant <= total and row["tick"] == grant * 1000,
+                        "Native recording progress differs from grant window")
+            if callback is not None:
+                try:
+                    callback(grant, total)
+                except (OSError, ValueError):
+                    # Observation transport failure cannot create a seal or a verdict.
+                    pass
+
+
+def run(root, revision, output, count=None, timeout=10800, *, project=None,
+        project_sha256=None, on_progress=None):
     """Use the existing isolated native runner; no substitute firmware or host oracle output."""
     root, revision, output, timeout = configuration(root, revision, output, timeout, extended=True)
+    rec.require(on_progress is None or callable(on_progress), "Invalid progress callback")
     plan, selected = select_campaign(root, revision, count, timeout, project, project_sha256)
     count = len(plan["demands"])
     output.mkdir(mode=0o700, exist_ok=False)
@@ -152,9 +171,10 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None, proj
             finished.wait(.2)
         # A writer may have created only part of the first row; the adapter waits
         # for complete, cross-checked native evidence.
-        yield from native.source(captures, guest, count, follow=True, idle_timeout=300,
-                                 duration_limit=max(.001, deadline - time.monotonic()),
-                                 poll_interval=1, cancelled=failed)
+        rows = native.source(captures, guest, count, follow=True, idle_timeout=300,
+                             duration_limit=max(.001, deadline - time.monotonic()),
+                             poll_interval=1, cancelled=failed)
+        yield from with_progress(rows, count, on_progress)
         # Do not publish a sealed recording unless the existing runner has
         # passed its independent native oracles and post-run cleanup.
         while not finished.wait(.2):

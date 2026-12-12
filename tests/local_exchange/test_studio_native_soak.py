@@ -50,6 +50,20 @@ class SustainedNativeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.model = runpy.run_path(str(ROOT / "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"))
 
+    def test_progress_only_after_complete_grants(self):
+        seen = []
+        rows = [{"tick": (i // 19 + 1) * 1000} for i in range(38)]
+        iterator = soak.with_progress(iter(rows), 2, lambda n, total: seen.append((n, total)))
+        for _ in range(19):
+            next(iterator)
+        self.assertEqual(seen, [])
+        next(iterator)
+        self.assertEqual(seen, [(1, 2)])
+        list(iterator)
+        self.assertEqual(seen, [(1, 2), (2, 2)])
+        with self.assertRaises(ValueError):
+            list(soak.with_progress(iter(rows), 1, None))
+
     def test_sustained_scenario_bounds_and_original_short_limit(self):
         plan = soak.scenario(MAX_GRANTS)
         self.assertEqual(self.model["validate_scenario"](plan), plan)
