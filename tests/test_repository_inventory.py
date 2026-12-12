@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from engineering.tooling.verification.repository_inventory import inventory
+from engineering.tooling.verification.repository_inventory import inventory, relative_links
 
 
 class RepositoryInventoryTests(unittest.TestCase):
@@ -31,6 +31,38 @@ class RepositoryInventoryTests(unittest.TestCase):
             (root / "good.py").write_text("value = 2\n")
             with self.assertRaises(ValueError):
                 inventory(root, rev)
+
+
+    def test_local_image_and_angle_destination_review(self):
+        text = ("![retained](../images/ok.svg)\n"
+                "![missing](../images/missing.svg)\n"
+                "[existing](<space name.md>)\n"
+                "[missing](<missing name.md>)\n"
+                "[encoded](space%20name.md#heading)\n"
+                "[directory](../images/)\n"
+                "![external](https://example.invalid/image.svg)\n")
+        tracked = {"images/ok.svg", "docs/space name.md"}
+        self.assertEqual([(row["line"], row["target"]) for row in
+                          relative_links("docs/README.md", text, tracked)],
+                         [(2, "../images/missing.svg"), (4, "missing name.md")])
+
+    def test_fence_requires_matching_marker_length_and_empty_suffix(self):
+        text = ("````markdown\n"
+                "~~~\n"
+                "[not a link](first.md)\n"
+                "```\n"
+                "[not a link](second.md)\n"
+                "````still code\n"
+                "[not a link](third.md)\n"
+                "`````\n"
+                "[real](missing.md)\n"
+                "~~~text\n"
+                "[not a link](fourth.md)\n"
+                "~~~\n"
+                "![real](missing.svg)\n")
+        self.assertEqual([(row["line"], row["target"]) for row in
+                          relative_links("README.md", text, set())],
+                         [(9, "missing.md"), (13, "missing.svg")])
 
 
 if __name__ == "__main__":
