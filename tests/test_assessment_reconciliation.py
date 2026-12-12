@@ -107,6 +107,8 @@ class AssessmentReconciliationTests(unittest.TestCase):
         report = json.loads((self.root / "build/recon/reconciliation-report.json").read_text(encoding="utf-8"))
         self.assertEqual(report["mode"], "dry-run")
         self.assertEqual(report["controlled_writes"], [])
+        self.assertEqual(report["mapping_drift"]["records"], 3)
+        self.assertEqual(report["mapping_drift"]["records_with_structural_gaps"], 3)
 
     def test_dry_run_outside_build_is_rejected(self):
         before = self.controlled_state()
@@ -250,6 +252,50 @@ class AssessmentReconciliationTests(unittest.TestCase):
         from engineering.tooling.pipeline.assess_implementation import tracked_blobs
         root = Path(tool.__file__).resolve().parents[4]
         self.assertEqual(tool.committed_blob_identities(root), tracked_blobs(root))
+
+
+class MappingDriftTests(unittest.TestCase):
+    def test_historical_paths_and_unpinned_current_artifacts(self):
+        old = {"requirement_id": "R1", "design": "d", "source_paths": ["old/a.py"],
+               "test_paths": [], "workflow": "old.yml", "scope": "old"}
+        new = {**old, "source_paths": ["new/a.py"], "test_paths": ["t"],
+               "workflow": "new.yml", "scope": "new"}
+        records = [{"requirement_id": "R1", "candidate_link": old,
+                    "reviewed_files": {"d": "1", "old/a.py": "2"}}]
+        links = [new]
+        blobs = dict.fromkeys(["d", "new/a.py", "other/a.py", "t", "new.yml"], "x")
+        before = copy.deepcopy((records, links, blobs))
+        result = tool.compare_candidate_mappings(records, links, blobs)
+        self.assertEqual((records, links, blobs), before)
+        self.assertEqual(result["records_with_structural_gaps"], 1)
+        row = result["details"][0]
+        self.assertEqual(row["changed_fields"], ["source_paths", "test_paths", "workflow", "scope"])
+        self.assertEqual(row["missing_reviewed_paths"], ["old/a.py"])
+        self.assertEqual(row["missing_historical_link_paths"], ["old.yml", "old/a.py"])
+        self.assertEqual(row["current_artifacts_without_review_pins"], ["new/a.py", "t"])
+        self.assertEqual(row["relocation_hints"]["old/a.py"], ["new/a.py", "other/a.py"])
+        self.assertEqual(row["missing_current_link_paths"], [])
+
+    def test_order_only_change_is_not_drift(self):
+        link = {"requirement_id": "R1", "design": "d", "source_paths": ["a", "b"],
+                "test_paths": [], "workflow": None, "scope": "same"}
+        record = {"requirement_id": "R1", "candidate_link": link,
+                  "reviewed_files": dict.fromkeys(["d", "a", "b"], "x")}
+        result = tool.compare_candidate_mappings([record], [{**link, "source_paths": ["b", "a"]}],
+                                                record["reviewed_files"])
+        self.assertEqual(result["records_with_structural_gaps"], 0)
+
+    def test_missing_links_are_explicit(self):
+        records = [{"requirement_id": "R1", "candidate_link": None, "reviewed_files": {}}]
+        result = tool.compare_candidate_mappings(records, [], {})
+        self.assertEqual(result["gap_counts"], {"CURRENT_LINK_ABSENT": 1, "HISTORICAL_LINK_ABSENT": 1})
+
+    def test_duplicate_identity_refused(self):
+        records = [{"requirement_id": "R1"}]
+        with self.assertRaises(ValueError):
+            tool.compare_candidate_mappings(records * 2, [], {})
+        with self.assertRaises(ValueError):
+            tool.compare_candidate_mappings([], [{"requirement_id": "R1"}] * 2, {})
 
 
 if __name__ == "__main__":
