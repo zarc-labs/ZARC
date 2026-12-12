@@ -11,7 +11,7 @@ from engineering.simulation.provider_session import ProviderSession
 from engineering.simulation.multi_telemetry import stream
 from engineering.simulation.diagnostic_session import DiagnosticSessions
 from engineering.simulation import diagnostic_dashboard
-from engineering.simulation.twin_viewer import render_viewer, functional_viewer
+from engineering.simulation.twin_viewer import render_viewer, functional_viewer, recorded_frames
 from engineering.simulation.interchange import inspect_gltf, MAX_BYTES
 from engineering.simulation.twin_assets import to_glb
 
@@ -84,10 +84,7 @@ def dashboard(root, capture, variant, pins, policy, principal, role, output):
 
 def write_replay(output, scene):
     """Only call with a scene generated from the existing verified twin path."""
-    records = scene["extras"]["observations"]
-    frames = [{"sequence": index, "signals": [row for row in records
-               if row["sequence"] == index]} for index in range(3)]
-    page = render_viewer(scene, frames)
+    page = render_viewer(scene, recorded_frames(scene))
     with Path(output).open("x", encoding="utf-8") as file:
         file.write(page)
 
