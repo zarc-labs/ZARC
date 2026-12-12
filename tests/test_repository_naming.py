@@ -39,7 +39,7 @@ class RepositoryNamingTests(unittest.TestCase):
         self.assertTrue(valid_filename("src/CMakeLists.txt"))
         self.assertTrue(valid_filename("LICENSES/MIT.txt"))
         self.assertTrue(valid_filename(".github/PULL_REQUEST_TEMPLATE.md"))
-        self.assertTrue(valid_filename(".github/ISSUE_TEMPLATE.md"))
+        self.assertTrue(valid_filename(".github/ISSUE_TEMPLATE/"))
         self.assertFalse(valid_filename("docs/PULL_REQUEST_TEMPLATE.md"))
         self.assertTrue(valid_filename("simulation/renode/nucleo_h743zi.repl"))
         self.assertFalse(valid_filename("docs/nucleo_h743zi.repl"))

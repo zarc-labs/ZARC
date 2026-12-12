@@ -41,7 +41,7 @@ Prefer clear website navigation such as Getting Started, Architecture, Documenta
 
 Review every changed name together with the definition, usage, tests, documentation and any generated output. Do not rename external standard tokens or use a global text replacement where a name has multiple meanings.
 
-GitHub's recognized `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE.md` filenames follow the platform convention; their contents remain subject to every terminology and review rule.
+GitHub's recognized `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE/` filenames follow the platform convention; their contents remain subject to every terminology and review rule.
 
 ### Native toolchain path conventions
 
