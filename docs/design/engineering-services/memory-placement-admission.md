@@ -73,3 +73,26 @@ require an applicable reviewed profile and separate observations. Existing
 runtime, physical and acceptance states are not promoted.
 
 Run `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_image_evidence -v`.
+
+## Selected runtime memory watermark reconciliation
+
+The new `engineering.platform.memory_runtime_evidence.reconcile_memory_runtime`
+reuses the exact pinned ARM ELF, linker and memory-bank reconciliation. Its
+independently pinned `zarc.memory-runtime-review/1` binds a run ID, the
+image review, selected stack/heap/pool reservations and the retained capture
+SHA-256. A `zarc.memory-watermark-capture/1` document names the same source,
+image digest, target/profile/image, run ID and reservation-list digest.
+Each admitted region contains its reserved byte count and 1–4096 retained
+used-byte samples; peaks are derived, not inferred from allocation size.
+
+Reservations must be disjoint, within declared available writable memory,
+and either fully covered by writable ELF VMA ranges (no double count) or
+additional and disjoint from static load ranges. The report retains per-bank
+selected occupancy and a candidate 20% free-space check, missing-region
+status, observed peaks and reservation exceedances. Missing observations or
+an exceedance cannot yield a selected budget match. The supplied capture
+and reservation list do not establish completeness of all runtime allocation,
+actual measurement collection, producer authenticity, approved headroom,
+physical qualification or product acceptance. Target-side collection and
+independent qualification remain separate. Run the fixture regression with
+`PYTHONPATH=src:. python -m unittest tests.platform.test_memory_runtime_evidence -v`.
