@@ -73,7 +73,14 @@ class NativeRecordingTests(unittest.TestCase):
 
 class PeerTests(unittest.TestCase):
     def test_peer_channel_contract(self):
-        import numpy as np
+        from types import SimpleNamespace
+
+        class Vector(list):
+            ndim = 1
+
+            def __init__(self, items, kind):
+                super().__init__(items)
+                self.dtype = SimpleNamespace(kind=kind)
 
         class Reader(dict):
             masterChannelList = {"time": ["time", "duty"]}
@@ -81,8 +88,8 @@ class PeerTests(unittest.TestCase):
             def get_channel_data(self, key):
                 return self[key]["data"]
 
-        reader = Reader(time={"unit": "s", "masterType": 1, "data": np.array([.001, .002])},
-                        duty={"master": "time", "unit": "%", "data": np.array([50, 50], dtype=np.int64)})
+        reader = Reader(time={"unit": "s", "masterType": 1, "data": Vector([.001, .002], "f")},
+                        duty={"master": "time", "unit": "%", "data": Vector([50, 50], "i")})
         expected = {"duty": [scalar(1), scalar(2)]}
         self.assertEqual(peer.check_channels(expected, reader)["duty"]["samples"], 2)
         reader["duty"]["data"][0] = 51
