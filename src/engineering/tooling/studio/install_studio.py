@@ -14,6 +14,7 @@ REQUIRED = (
     "src/engineering/local_exchange/studio_project.py",
     "src/engineering/local_exchange/studio_sessions.py",
     "src/engineering/local_exchange/studio_capture_view.py",
+    "src/engineering/local_exchange/studio_review.py",
     "src/engineering/simulation/provider_session.py",
     "src/engineering/simulation/virtual_lab.py",
     "src/engineering/simulation/multi_telemetry.py",
@@ -41,6 +42,10 @@ def install(root, destination):
     if any(not (root / path).is_file() for path in REQUIRED):
         raise ValueError("Incomplete Engineering Studio source checkout")
     commit = head(root)
+    tracked = set(subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", commit],
+                                          cwd=root, text=True).split("\0"))
+    if not set(REQUIRED) <= tracked:
+        raise ValueError("Incomplete committed Engineering Studio source inventory")
     if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
                                cwd=root, text=True).strip():
         raise ValueError("Commit or remove tracked edits before installation")

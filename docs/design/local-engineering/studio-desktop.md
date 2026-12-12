@@ -83,3 +83,35 @@ runtime resource budgets, physical measurements, or additional native profiles.
 ## Expanded Studio workflow
 
 The Architecture tab opens the validated fixed native topology and observation monitor. Functional workspaces can be prepared in the browser or desktop and configured in the step-wise provider facade. The local Scenario, Local tools, and Recorded digital twin tabs expose the selected host comparison, QEMU batch, dependency discovery, verified offline replay and glTF/GLB workflows. See `studio-session-workflow.md` for limits and regression selectors. `python PATH_OUTSIDE_CHECKOUT/launch.py --check` checks the recorded interpreter's Tk import; graphical display and native environment remain separate prerequisites.
+
+## Local trace and declared change review
+
+The Requirements trace tab uses the existing implementation register generator
+and bidirectional trace builder against a clean tracked checkout matching the
+project revision. Search by requirement, clause, verification or stakeholder
+need ID; a parent requirement query includes its separately scoped clauses.
+The resulting sealed JSON can be exported through Evidence. Candidate source,
+test selectors and acceptance criteria are not observed execution or approval.
+A complete checkout with the documented historical baseline tags is required
+where the register generator needs them; a single-revision portable snapshot
+is not sufficient for that review.
+
+The Supplier exchange tab also accepts three explicitly selected local JSON
+documents: baseline dependency snapshot, active dependency snapshot and check
+inventory, in the existing evidence validity service format. See
+[dependency evidence policy](dependency-evidence-policy.md). The comparison
+identifies invalidated, held and candidate-unchanged evidence based on the
+declared pins. All mandatory and full-reference checks remain required; no
+recipient decision, actual evidence authentication, execution reduction or
+reuse authorization is granted. Do not select private customer records.
+
+Launcher installation requires the review source to be present in the
+committed source inventory; untracked files cannot substitute for required
+source. This remains a source launcher and portable source snapshot rather
+than an independently qualified OS-native installer.
+
+Regression selectors:
+`python -m unittest tests.local_exchange.test_studio_review tests.test_studio_install tests.test_studio_portable -v`.
+These tests cover local review boundaries; native execution, independent
+supplier pilot, GUI qualification, packaging and product acceptance remain
+open.
