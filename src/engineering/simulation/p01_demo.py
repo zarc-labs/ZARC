@@ -47,8 +47,16 @@ def preflight(source, commit):
     tools = {name: shutil.which(name) for name in TOOLS}
     require(all(tools.values()), "selected native tools unavailable: "
             + ", ".join(name for name, path in tools.items() if not path))
-    identities = {}
-    inventories = {
+    identities = verify_build_inventory(source, commit)
+    identities[RUNNER] = hash_file(source / RUNNER)
+    identities["simulation/renode/p01-network.robot"] = hash_file(source / "simulation/renode/p01-network.robot")
+    return {"inputs": identities, "tools": {name: {"path": str(Path(path).resolve()),
+                    "sha256": hash_file(Path(path).resolve())} for name, path in tools.items()}}
+
+
+def build_inventory():
+    """Exact fixture build inventory, including required role variants."""
+    return {
         "p01-network-evidence": {f"build/p01-network/{role}/zephyr/zephyr.{ext}"
                                  for role in (*ROLES, "front-variant", "front-supply", "front-position")
                                  for ext in ("elf", "bin", "hex")},
@@ -56,7 +64,12 @@ def preflight(source, commit):
                              "build/p01-hpc/buildroot/images/Image",
                              "build/p01-hpc/buildroot/images/rootfs.ext4"},
     }
-    for folder, expected in inventories.items():
+
+
+def verify_build_inventory(source, commit):
+    """Check provisioned build bytes; no compiler or simulator execution."""
+    identities = {}
+    for folder, expected in build_inventory().items():
         directory = source / "build" / folder
         identity = directory / "source-commit.txt"
         manifest = directory / "images.sha256"
@@ -75,10 +88,7 @@ def preflight(source, commit):
             seen.add(relative)
         require(seen == expected, "incomplete native image inventory")
         identities[str(manifest.relative_to(source))] = hash_file(manifest)
-    identities[RUNNER] = hash_file(source / RUNNER)
-    identities["simulation/renode/p01-network.robot"] = hash_file(source / "simulation/renode/p01-network.robot")
-    return {"inputs": identities, "tools": {name: {"path": str(Path(path).resolve()),
-                    "sha256": hash_file(Path(path).resolve())} for name, path in tools.items()}}
+    return identities
 
 
 def stop_process(process):
