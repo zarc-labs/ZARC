@@ -15,7 +15,7 @@ from tests.simulation.test_provider import synthetic
 
 class VirtualLabTests(unittest.TestCase):
     def test_inventory_and_native_images(self):
-        self.assertEqual(len(CASES), 18)
+        self.assertEqual(len(CASES), 19)
         self.assertEqual(len(CASES), len(set(CASES)))
         for case in CASES:
             with self.subTest(case=case):

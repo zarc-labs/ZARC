@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PERIPHERALS = (
     "gpio", "pwm", "watchdog", "can", "adc", "ethernet", "can-network",
     "canfd", "flash", "i2c", "spi", "adc-voltage", "pwm-duty", "canfd-peer",
-    "integrated",
+    "integrated", "dac",
 )
 CASES = ("smoke", *PERIPHERALS, "vehicle-baseline", "vehicle-revised")
 
@@ -157,8 +157,8 @@ def run_case(case, checkout, workspace, renode, sdk, commit, timeout):
         models = [checkout / "simulation/renode/nucleo_h743zi.repl",
                   renode / "platforms/cpus/stm32h743.repl",
                   renode / "platforms/cpus/stm32h7.repl"]
-        if case == "spi":
-            models.append(checkout / "simulation/renode/peripherals/spi-extension.repl")
+        if case in ("spi", "dac"):
+            models.append(checkout / f"simulation/renode/peripherals/{case}-extension.repl")
         result["model_sha256"] = {path.name: digest(path) for path in models}
         result["suite_sha256"] = digest(checkout / suite)
         result["compiler_version"] = subprocess.check_output(

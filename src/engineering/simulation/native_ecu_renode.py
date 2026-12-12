@@ -19,6 +19,7 @@ _PROFILE = {"isa": "arm", "cpu": "cortex-m7", "board": "nucleo_h743zi",
             "sram1": [0x30000000, 288 * 1024], "sram4": [0x38000000, 64 * 1024]}}
 _CASES = {"gpio": {"button": "gpio", "led": "gpio"},
           "adc-voltage": {"adc15": "adc"},
+          "dac": {"dac1": "dac"},
           "pwm-duty": {"pwm-led": "pwm"},
           "watchdog": {"watchdog": "timer"},
           "smoke": {"wake": "timer"}}
@@ -28,7 +29,7 @@ _UPSTREAM = ("platforms/cpus/stm32h743.repl", "platforms/cpus/stm32h7.repl")
 
 def renode_profile():
     return {**deepcopy(_PROFILE), "cases": deepcopy(_CASES),
-            "dac": "UNAVAILABLE", "physical_equivalence": "NOT ASSERTED"}
+            "dac": "12-bit channel 1 output register only", "physical_equivalence": "NOT ASSERTED"}
 
 
 def _suite(case):
@@ -46,6 +47,34 @@ def _source(root, commit, relative):
                                    timeout=15)
     require(0 < len(data) <= 1024**2, "invalid pinned fixture source")
     return data
+
+
+def _case_samples(case, root):
+    """Distinguish retained assertions from nominal values and unobserved metrics."""
+    if case == "gpio":
+        path = root / "build/matrix-evidence/gpio-observed.tsv"
+        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
+                ["0\t0\t0", "1\t1\t1", "2\t0\t0"], "GPIO observations do not match oracle")
+        return {"button": {"samples": [0, 1, 0], "origin": "RENODE_GPIO_UART"},
+                "led": {"samples": [0, 1, 0], "origin": "RENODE_LED_ASSERTION"}}
+    if case == "dac":
+        path = root / "build/matrix-evidence/dac-observed.tsv"
+        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
+                ["0\t0", "1\t2048", "2\t4095"], "DAC observations do not match oracle")
+        codes = [0, 2048, 4095]
+        return {"dac1": {"raw_codes": codes, "resolution_bits": 12,
+                         "samples": [(value * 65535 + 2047) // 4095 for value in codes],
+                         "origin": "RENODE_DAC_OUTPUT_REGISTER_ASSERTION"}}
+    if case == "adc-voltage":
+        return {"adc15": {"samples": [0, 32768, 65535], "origin": "GUEST_UART_ASSERTION"}}
+    if case == "pwm-duty":
+        return {"pwm-led": {"samples": None, "asserted_duty_basis_points": 5000,
+                            "origin": "RENODE_LED_TIMING_ASSERTION"}}
+    if case == "smoke":
+        return {"wake": {"samples": None, "asserted_wake_sequence": [1, 2, 3],
+                         "origin": "GUEST_UART_ASSERTION"}}
+    return {"watchdog": {"samples": None, "reset_event": "OBSERVED",
+                         "origin": "RENODE_LOG_AND_UART_ASSERTION"}}
 
 
 class RenodeECU:
@@ -108,7 +137,10 @@ class RenodeECU:
             require(file_identity(runner.parent / model, MAX_ELF)[0] == models[model],
                     "Renode upstream model mismatch")
         case = self.configuration["case"]
-        sources = {p: _source(root, metadata["source_commit"], p) for p in (_MODEL, _suite(case))}
+        paths = (_MODEL, _suite(case))
+        if case == "dac":
+            paths += ("simulation/renode/peripherals/dac-extension.repl",)
+        sources = {p: _source(root, metadata["source_commit"], p) for p in paths}
         self._assignment = (image, runner, static, deepcopy(metadata), sources)
         self._state, self._report = "LOADED", None
         return self.observe()
@@ -153,13 +185,15 @@ class RenodeECU:
             identities()
             report = output / "robot_output.xml"
             tests = robot_result(report, robot_case_names(suite))
+            samples = _case_samples(case, output)
             self._report = {"schema": "zarc.renode-ecu-run/1", "configuration": self.configuration,
                             "generation": self._generation, "build": metadata, "image": static,
                             "source_sha256": {p: hashlib.sha256(d).hexdigest() for p, d in sources.items()},
                             "robot_sha256": file_identity(report, 32 * 1024**2)[0], "tests": tests,
-                            "mapped_ports": {name: {"channel": channel, "status": "CASE_ORACLE_PASS"
-                                                    if channel is not None else "UNAVAILABLE",
-                                                    "origin": "RENODE_ROBOT" if channel is not None else None}
+                            "mapped_ports": {name: {"channel": channel, "status": "CASE_ORACLE_PASS",
+                                                    **deepcopy(samples[channel])} if channel is not None else
+                                             {"channel": None, "status": "UNAVAILABLE",
+                                              "origin": None, "samples": None}
                                              for name, channel in self.configuration["port_map"].items()},
                             "runtime_memory": "NOT MEASURED", "native_result": "PASS",
                             "acceptance": "NOT RUN"}
