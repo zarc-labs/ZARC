@@ -32,6 +32,12 @@ class IntegratedStudioTests(unittest.TestCase):
         self.assertEqual(state["delivery"]["hop_deliveries"], 1704)
         self.assertEqual(state["evidence_sha256"], host["record_sha256"])
         self.assertEqual(len(state["transport_evidence_sha256"]), 64)
+        report = state["communication"]
+        self.assertEqual(report["sha256"], fingerprint(report["report"]))
+        self.assertEqual(len(report["report"]["observations"]), 1704)
+        self.assertTrue(all(e["verification"] == "MATCHED_HOST_DATAGRAM_ONLY"
+                            for e in report["report"]["observations"]))
+        self.assertEqual(report["report"]["wire_execution"], "NOT RUN")
         self.assertEqual(state["acceptance"], "NOT RUN")
         self.assertFalse(state["reverse_authority"])
         server = make_server(session)
@@ -41,6 +47,8 @@ class IntegratedStudioTests(unittest.TestCase):
             base = f"http://127.0.0.1:{server.server_port}"
             with urlopen(base+"/state", timeout=3) as response:
                 self.assertEqual(json.load(response), state)
+            with urlopen(base+"/communication", timeout=3) as response:
+                self.assertEqual(json.load(response), report)
             for i in range(24):
                 with urlopen(base+f"/scene/{i}", timeout=3) as response:
                     self.assertIn(b'data-role="observer"', response.read())
