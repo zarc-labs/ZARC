@@ -14,7 +14,7 @@ class StudioWorkspaceTests(unittest.TestCase):
         script = """
 const assert=require('node:assert/strict');
 const api=require('./website/studio-workspace.js');
-const {validate,fresh,addEcu,removeEcu,store,architecture}=api;
+const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows}=api;
 const sha='a'.repeat(40), p=fresh(sha);
 assert.deepEqual(validate(p,sha),p);
 assert.throws(()=>validate(p,'b'.repeat(40)));
@@ -43,6 +43,12 @@ networks:[{id:'can',protocol:'canfd',members:['sensor','body']}]};
 const n=architecture(p,sha,native);
 assert.equal(n.links.length,2);assert.equal(n.buses[0].id,'can');
 assert.equal(n.nodes[0].id,'sensor');
+assert.deepEqual(architectureRows(f).map(x=>x.connections),[[],[]]);
+assert.deepEqual(architectureRows(n),[
+  {key:'ecu:sensor',kind:'ECU',name:'sensor',label:'board',connections:['can']},
+  {key:'ecu:body',kind:'ECU',name:'body',label:'board',connections:['can']},
+  {key:'bus:can',kind:'Network',name:'can',label:'canfd',connections:['sensor','body']}
+]);
 """
         result = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True,
                                 text=True, timeout=20)

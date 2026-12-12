@@ -85,7 +85,20 @@
     const p=validate(value,revision);
     return {nodes:p.configuration.map(x=>({id:x.id,label:x.isa,detail:x})),links:[],buses:[]};
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture};
+  // Derive the accessible topology inventory from exactly the same model as 3D.
+  function architectureRows(layout) {
+    const rows=[];
+    for(const node of layout.nodes) {
+      rows.push({key:'ecu:'+node.id,kind:'ECU',name:node.id,label:node.label,
+        connections:layout.links.filter(x=>x.member===node.id).map(x=>x.id)});
+    }
+    for(const bus of layout.buses) {
+      rows.push({key:'bus:'+bus.id,kind:'Network',name:bus.id,label:bus.label,
+        connections:layout.links.filter(x=>x.id===bus.id).map(x=>x.member)});
+    }
+    return rows;
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture,architectureRows};
   if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);
   const root=$('workspace-editor');
@@ -97,6 +110,29 @@
   const mode=$('workspace-view-mode'), selection=$('workspace-selection'), details=$('workspace-details');
   const canvas=$('workspace-canvas'), exportButton=$('workspace-export');
   const yaw=$('workspace-yaw'), zoom=$('workspace-zoom');
+  const inventory=$('workspace-inventory'), inventoryRows=$('workspace-inventory-rows');
+  const inventoryStatus=$('workspace-inventory-status');
+  function clearInventory(){
+    inventory.hidden=true;inventoryRows.replaceChildren();
+    inventoryStatus.textContent='Topology inventory unavailable until validation succeeds.';
+  }
+  function showInventory(){
+    inventoryRows.replaceChildren();
+    for(const item of architectureRows(layout)){
+      const row=document.createElement('tr');
+      for(const value of [item.kind,item.name,item.label,item.connections.join(', ')||'None declared']){
+        const cell=document.createElement('td');cell.textContent=value;row.appendChild(cell);
+      }
+      const cell=document.createElement('td'), button=document.createElement('button');
+      button.type='button';button.className='tool';button.textContent='Inspect';
+      button.setAttribute('aria-label','Inspect '+item.kind+' '+item.name);
+      button.addEventListener('click',()=>{selection.value=item.key;inspect();});
+      cell.appendChild(button);row.appendChild(cell);inventoryRows.appendChild(row);
+    }
+    inventoryStatus.textContent=layout.nodes.length+' ECUs · '+layout.buses.length+
+      ' networks · '+layout.links.length+' declared memberships. Execution NOT RUN.';
+    inventory.hidden=false;
+  }
   let renderer=null, scene=null, camera=null, meshes=[], layout=null, contextLost=false;
   function current(){
     return validate({schema,source_commit:revision,configuration:JSON.parse(configuration.value),
@@ -184,8 +220,10 @@
         }
       }
       if([...selection.options].some(x=>x.value===previous))selection.value=previous;
+      showInventory();
       inspect();
     }catch(error){
+      clearInventory();
       status.textContent=error.message;exportButton.disabled=true;
       layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
       viewStatus.textContent='Correct workspace input to update the view.';
@@ -199,6 +237,7 @@
   root.addEventListener('submit',event=>event.preventDefault());
   for(const field of [configuration,events])field.addEventListener('input',()=>{
     exportButton.disabled=true;layout=null;canvas.hidden=true;selection.replaceChildren();details.textContent='';
+    clearInventory();
     status.textContent='Edited — validate and update architecture before export.';
     viewStatus.textContent='Architecture needs validation.';
   });
