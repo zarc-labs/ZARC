@@ -1,0 +1,162 @@
+{
+  "schema": "zarc.host-support-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-011",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Cross-platform offline-first development, automated installation, reproducible pinned environments, minimal dependencies and an evidence-qualified host support matrix.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "2d59a8366fdf21a1a8f4dc9ea864c20939725324",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/verification/dependency-host-qualification.md": "a83f540ea3ccb93a9b966785c2075cd6096eb89d",
+      "docs/architecture/5.0.0/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
+      "README.md": "171fe09434e26b7b40b0805eadba38c175341d8a",
+      "docs/design/local-engineering/DD-008-development-environment.md": "d2eb7c2e646fec5628d0358a2e0470ceeb0e04b8"
+    }
+  },
+  "requirements": [
+    "ZARC-DX-001",
+    "ZARC-TEC-011",
+    "ZARC-ADOPT-035"
+  ],
+  "architecture": [
+    "ARC-016",
+    "ARC-020",
+    "NFR-023"
+  ],
+  "candidate_host_matrix": [
+    {
+      "id": "HOST-1",
+      "os": "Linux",
+      "architecture": "x86-64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": "Ubuntu 24.04 candidate reference",
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "HOST-2",
+      "os": "Linux",
+      "architecture": "ARM64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": null,
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "HOST-3",
+      "os": "Windows",
+      "architecture": "x86-64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": null,
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "HOST-4",
+      "os": "Windows",
+      "architecture": "ARM64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": null,
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "HOST-5",
+      "os": "macOS",
+      "architecture": "x86-64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": null,
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    },
+    {
+      "id": "HOST-6",
+      "os": "macOS",
+      "architecture": "ARM64",
+      "candidate_scope": "Portable engineering workflow and Studio browser/Node candidate; native providers separately allocated.",
+      "os_release": null,
+      "minimum_cpu": null,
+      "minimum_ram_bytes": null,
+      "minimum_storage_bytes": null,
+      "gpu_browser_requirements": null,
+      "toolchain_manifest_sha256": null,
+      "network_cache_policy": null,
+      "configuration_sha256": null,
+      "qualification": "NOT ASSESSED",
+      "timed_onboarding": "NOT RUN",
+      "evidence": null
+    }
+  ],
+  "policy": [
+    "Host entries are candidate targets, not supported-platform declarations. Exact OS release, CPU architecture, hardware minima, storage, network assumptions, dependency/cache rights and toolchain versions must be allocated and measured before qualification.",
+    "Keep portable engineering workflows distinct from Linux-only native networking, target SDK, simulation and provider-specific requirements. Container and cloud use are optional; no mandatory paid tools or private credentials for the selected onboarding workflow.",
+    "Preserve the 30-minute clean-machine verified-build requirement. Agree initial state and clock boundaries before running; capture installation, tutorial execution, verification result, elapsed time and unavailable prerequisites; do not silently substitute prepared-environment measurements.",
+    "Record exact source revision, configuration, dependency artifacts and hashes, OS/tool identities, elapsed time and pass/fail/skip results. Missing evidence or required dependencies do not count as passing; justify excluded features per profile.",
+    "Use lawful offline caches only; record any initial acquisition/network dependency and test the declared offline scope separately. Retain all licensing and release distribution gates."
+  ],
+  "observed_zarc": "Existing host qualification document identifies Ubuntu 24.04 as reference CI feasibility and Windows/macOS as not run. README requires a full tagged checkout, Python 3.10+, OpenSSH and Poppler; exact environment and supported configuration remain to be qualified.",
+  "studio": {
+    "requirements": [
+      "STU-PERF-003",
+      "STU-EXT-007"
+    ],
+    "direction": "Retain existing browser/Node workspace and separately qualify native desktop distribution; pin browser/GPU capability, Node/Python and dependencies, installer behavior and offline scope before claims.",
+    "existing_paths": [
+      "architecture/platform-stack.json",
+      "docs/platform-stack.md",
+      "package.json",
+      ".github/workflows/verify.yml"
+    ],
+    "allocation": "CANDIDATE; not qualified"
+  },
+  "remaining": [
+    "Allocate exact OS versions and hardware/network minima for each candidate profile; determine applicable exclusions.",
+    "Prepare reproducible setup and clean-machine timing protocol with independent reviewer.",
+    "Execute and retain qualification evidence per selected OS/architecture and workflow; publish only verified support matrix."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
