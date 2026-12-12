@@ -93,7 +93,13 @@ on a retained campaign. Its grant timeline is kept distinct from host elapsed
 durations and physical timing. Per-route summaries include min, max and p95
 host elapsed durations only when measured.
 
---communication-report PATH runs a selected Studio campaign once without
-serving HTTP, creates a new JSON file, and returns nonzero for incomplete
-provider campaigns. Tests are authored; execution and physical qualification
-are not asserted.
+--communication-report PATH runs a new selected Studio campaign once without
+serving HTTP. It rejects interactive replay-source options before any
+provider fixture executes; pinned supplemental observations remain supported.
+All companion arguments and output-directory admission are checked up front.
+A complete digest-matched JSON report is published atomically as a new file
+on a filesystem supporting same-directory hard links. Existing destinations
+are never replaced; interrupted serialization or failed publication does not
+leave a partial destination report. The command returns nonzero for incomplete
+provider campaigns, retaining the completed report with its explicit verdict.
+Tests are authored; execution and physical qualification are not asserted.
