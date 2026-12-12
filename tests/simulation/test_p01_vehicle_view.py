@@ -84,6 +84,15 @@ class P01NativeViewTests(unittest.TestCase):
         self.assertEqual({(p["role"], p["output_field"]) for p in parts if p["id"].startswith("actuator:")},
                          {("front", "output"), ("rear", "output")})
 
+    def test_declared_network_membership_not_wire_evidence(self):
+        state = self.view.snapshot()
+        networks = {n["id"]: n for n in state["topology"]["networks"]}
+        self.assertEqual(networks["frontbus"]["members"], ["front", "body"])
+        self.assertEqual(networks["rearbus"]["members"], ["rear", "power"])
+        self.assertEqual(networks["p01switch"]["members"], ["front", "rear", "hpc"])
+        self.assertEqual(state["wire_execution"], "NOT RUN")
+        self.assertIsNone(state["communication"])
+
     def test_geometry_configuration_and_roundtrip(self):
         from engineering.simulation.p01_vehicle_view import p01_geometry
         from engineering.simulation.reference_vehicle_geometry import export_geometry, import_geometry
