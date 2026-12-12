@@ -115,3 +115,31 @@ Regression selectors:
 These tests cover local review boundaries; native execution, independent
 supplier pilot, GUI qualification, packaging and product acceptance remain
 open.
+
+## Multi-recipient local comparison
+
+The Supplier exchange tab accepts a `zarc.studio-recipient-campaign/1` JSON
+document with the current `source_commit` and a `recipients` array. Each entry
+contains exactly `supplier_id`, `recipient_id`, `configuration_id`, `baseline`,
+`active` and `checks`. The latter three values use the existing
+[dependency evidence policy](dependency-evidence-policy.md) snapshot and check
+inventory formats. Each triple of identities must be unique. At most 32
+recipient configurations and 10,000 total declared checks are admitted;
+local input and output JSON limits also apply.
+
+Select the campaign and assess all configurations. Each assessment is
+sealed separately; the aggregate report binds the current project, source
+revision and exact canonical input. Export the displayed report via Evidence.
+To review it again, select the same campaign, retained report and independently
+obtained `record_sha256` pin, then recompute. A match means local declared
+inputs and calculations agree; it does not authenticate a supplier, authorize
+reuse or establish a recipient decision. All full-reference and mandatory
+checks remain required, and no data is sent to another party.
+
+The source launcher also generates `launch.cmd` for Windows and `launch.sh`
+for Linux/macOS, alongside the existing `launch.py`. Use Python 3 on PATH
+for the convenience entry points; the launcher invokes the recorded
+interpreter. For a revision change, retain the previous clean checkout and
+its launcher, install the new revision into a new directory and choose the
+desired launcher explicitly. No existing installation is overwritten.
+This is not a self-contained native OS installer or clean-host qualification.

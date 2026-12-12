@@ -13,7 +13,8 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
-from .studio_review import dependency_view, trace_view
+from .studio_review import (dependency_view, trace_view, recipient_campaign_view,
+                            verify_recipient_campaign)
 from . import studio_recording as recordings
 from . import studio_native_recording as native_recordings
 from . import studio_mdf_peer as mdf_peer
@@ -88,17 +89,19 @@ def functional_workspace(value, revision):
     return json.loads(canonical_bytes(value))
 
 
-def diagnostic_view(root, capture, variant, pins, policy, principal, role):
+def diagnostic_view(root, capture, variant, pins, policy, principal, role, journal_directory=None):
     """Trusted local caller selects a pre-existing policy and digest pins."""
     policy_data = studio.read(policy)
     if type(policy_data) is not dict or set(policy_data) != {
             "grants", "max_sessions", "idle_ms", "lifetime_ms"}:
         raise ValueError("Invalid trusted local policy fields")
     root = Path(root)
+    from engineering.simulation.studio_diagnostic_journal import DiagnosticJournal
+    journal = DiagnosticJournal(journal_directory) if journal_directory else None
     api = DiagnosticSessions(
         studio.read(root / "simulation/vehicle/topology-reference.json"),
         studio.read(root / "simulation/vehicle/coverage-matrix.json"),
-        Path(capture), variant, studio.read(pins), **policy_data)
+        Path(capture), variant, studio.read(pins), journal=journal, **policy_data)
     token = api.open(principal, role)
     try:
         for operation in ("catalog", "inventory", "observations", "events", "availability"):
@@ -366,6 +369,7 @@ class Desktop:
 
     def make_architecture(self):
         frame = self.architecture_tab
+        self.button(frame, "Edit native topology and firmware allocations", self.open_topology_editor)
         self.architecture_status = self.tk.StringVar(value="Loading reference architecture...")
         self.ttk.Label(frame, textvariable=self.architecture_status, wraplength=850).pack(anchor="w")
         self.capture_topology = None
@@ -400,6 +404,29 @@ class Desktop:
         self.ttk.Label(frame, text="Schematic placement; per-role device clocks; no physical timing or raw bus frame claim.",
                        wraplength=850).pack(anchor="w")
         self.draw_architecture()
+
+    def open_topology_editor(self):
+        from tkinter import simpledialog
+        from engineering.simulation.studio_topology_editor import TopologyEditor
+        from engineering.simulation.studio_topology_window import TopologyWindow
+        topology_path = self.dialog.askopenfilename(title="Select native topology JSON")
+        if not topology_path:
+            return
+        catalog_path = self.dialog.askopenfilename(title="Select trusted firmware profile catalog JSON")
+        if not catalog_path:
+            return
+        catalog_pin = simpledialog.askstring("Catalog identity", "Expected catalog SHA-256:")
+        if catalog_pin is None:
+            return
+        topology_pin = simpledialog.askstring("Topology identity", "Expected topology SHA-256:")
+        if topology_pin is None:
+            return
+        catalog = studio.read(catalog_path)
+        editor = TopologyEditor(studio.read(topology_path), catalog,
+                                expected_topology_sha256=topology_pin,
+                                expected_catalog_sha256=catalog_pin)
+        window = self.tk.Toplevel(self.architecture_tab)
+        TopologyWindow(window, editor, catalog)
 
     def draw_architecture(self):
         if not hasattr(self, "capture_chart") or not hasattr(self, "capture_table"):
@@ -556,7 +583,8 @@ class Desktop:
                       "provider_config", "replay_config", "sync_root", "sync_digest", "combined_config",
                       "scenario_file", "check_file", "scenario_output", "qemu_output", "capture",
                       "pins", "policy", "principal", "dashboard_output", "bundle", "pin", "twin_output",
-                      "baseline_dependencies", "active_dependencies", "dependency_checks"):
+                      "baseline_dependencies", "active_dependencies", "dependency_checks",
+                      "recipient_campaign_file", "recipient_report_file", "recipient_report_pin"):
             getattr(self, field).set("")
         self.demo_timeout.set("900")
         self.provider_id.set("session-1")
@@ -783,6 +811,11 @@ class Desktop:
         self.session_state = self.tk.StringVar(value="No session configured")
         self.ttk.Label(frame, textvariable=self.session_state, wraplength=850).pack(anchor="w")
         self.button(frame, "Open current session observation", self.show_session)
+        self.ttk.Label(frame, text="Live functional input — applies at the next logical tick, not to native firmware.").pack(anchor="w")
+        self.live_ecu = self.field(frame, "Stimulus ECU", "body")
+        self.live_port = self.field(frame, "Stimulus port", "lamp")
+        self.live_value = self.field(frame, "Stimulus integer value", "1")
+        self.button(frame, "Apply live functional stimulus", self.apply_live_stimulus)
         self.ttk.Label(frame, text="Read-only capture monitor: stable complete UART records, "
                        "unverified provenance; host order is not synchronized device time.",
                        wraplength=850).pack(anchor="w")
@@ -983,6 +1016,14 @@ class Desktop:
         getattr(self.session, operation)()
         self.update_session_state()
 
+    def apply_live_stimulus(self):
+        self.current_project()
+        if self.session is None:
+            raise ValueError("Configure a functional session first")
+        ecu, port, value = self.required(self.live_ecu, self.live_port, self.live_value)
+        self.session.live_stimulus(ecu, port, int(value))
+        self.display(self.update_session_state())
+
     def show_session(self):
         self.current_project()
         if self.session is None:
@@ -1172,6 +1213,7 @@ class Desktop:
         self.principal = self.field(frame, "Local principal")
         self.role = self.field(frame, "ECU role", ROLES[0], ROLES)
         self.diag_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
+        self.diag_journal = self.field(frame, "Optional private journal folder", picker="dir")
         self.button(frame, "Read scoped diagnostic evidence", self.run_diagnostic)
         self.dashboard_output = self.field(frame, "New dashboard folder")
         self.button(frame, "Export interactive diagnostic dashboard", self.run_dashboard)
@@ -1180,7 +1222,9 @@ class Desktop:
         self.current_project()
         capture, variant, pins, policy, principal, role = self.required(
             self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
-        self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
+        journal_directory = self.diag_journal.get().strip() or None
+        self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role,
+                                                journal_directory=journal_directory))
 
     def run_dashboard(self):
         self.current_project()
@@ -1276,6 +1320,15 @@ class Desktop:
         self.active_dependencies = self.field(frame, "Active dependency JSON", picker="file")
         self.dependency_checks = self.field(frame, "Check inventory JSON", picker="file")
         self.button(frame, "Assess declared changes", self.run_dependency_review)
+        self.ttk.Separator(frame).pack(fill="x", pady=12)
+        self.ttk.Label(frame, text="Multi-recipient local campaign: assess separate declared configurations, "
+                       "then export or recompute the report. No external delivery or approval.",
+                       wraplength=850).pack(anchor="w")
+        self.recipient_campaign_file = self.field(frame, "Campaign JSON", picker="file")
+        self.button(frame, "Assess all recipient configurations", self.run_recipient_campaign)
+        self.recipient_report_file = self.field(frame, "Retained report JSON", picker="file")
+        self.recipient_report_pin = self.field(frame, "Expected report SHA-256")
+        self.button(frame, "Recompute and verify retained report", self.run_recipient_verification)
 
     def run_exchange(self):
         try:
@@ -1292,6 +1345,17 @@ class Desktop:
         baseline, active, checks = self.required(
             self.baseline_dependencies, self.active_dependencies, self.dependency_checks)
         self.background(lambda: dependency_view(project, baseline, active, checks))
+
+    def run_recipient_campaign(self):
+        project = self.current_project()
+        path, = self.required(self.recipient_campaign_file)
+        self.background(lambda: recipient_campaign_view(project, path))
+
+    def run_recipient_verification(self):
+        project = self.current_project()
+        campaign, report, pin = self.required(self.recipient_campaign_file,
+                                              self.recipient_report_file, self.recipient_report_pin)
+        self.background(lambda: verify_recipient_campaign(project, campaign, report, pin))
 
     def make_trace(self):
         frame = self.trace_tab

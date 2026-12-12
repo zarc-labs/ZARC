@@ -63,8 +63,10 @@ def virtual_interface():
     return records[0]['ifindex']
 
 
-def exchange():
+def exchange(*, observer=None):
     """Two independent kernel sockets; fixed benign data on an isolated vcan only."""
+    if observer is not None and not callable(observer):
+        raise ValueError('invalid fixture observer')
     index = virtual_interface()
     with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as sender, \
             socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as receiver:
@@ -81,8 +83,14 @@ def exchange():
             frame = encode(payload, fd=fd)
             if sender.send(frame) != len(frame):
                 raise RuntimeError('incomplete fixture send')
-            if decode(receiver.recv(FD.size)) != (fd, payload):
+            observed = receiver.recv(FD.size + 1)
+            if decode(observed) != (fd, payload):
                 raise RuntimeError('unexpected fixture observation')
             observations.append({'fd': fd, 'payload_hex': payload.hex()})
+            if observer is not None:
+                observer({'protocol': 'canfd' if fd else 'can',
+                          'identifier': FIXTURE_ID, 'abi_hex': observed.hex(),
+                          'payload_hex': payload.hex(), 'sequence': len(observations)-1,
+                          'scope': 'DEDICATED_LINUX_VCAN_FIXTURE'})
     return {'transport': 'LINUX_VCAN', 'observations': observations,
             'physical_timing': 'NOT ASSERTED', 'acceptance': 'NOT RUN'}

@@ -87,3 +87,7 @@ and the stimulus-authoring portion of ZARC-ADOPT-052. Runtime/browser checks
 remain pending; no acceptance, native network editing, target execution, wire
 qualification, physical correlation, or independent review is asserted. The
 frozen requirements and their acceptance records are unchanged.
+
+The existing browser journey now exercises inventory updates, guided stimulus
+addition/removal, native-mode refusal and stale display invalidation. The
+journey is a test definition, not an observed browser pass.

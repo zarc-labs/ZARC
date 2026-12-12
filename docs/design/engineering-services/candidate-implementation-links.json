@@ -11249,24 +11249,23 @@
     },
     {
       "requirement_id": "ZARC-EVD-003",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/profile-evidence-packs.md",
       "source_paths": [
-        "src/engineering/services/evidence.py",
-        "src/engineering/services/signed_evidence.py",
-        "src/engineering/simulation/verification_package.py"
+        "src/engineering/services/profile_evidence.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-EVD-003 allocated to CMP-012; interfaces INT-008; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_profile_evidence.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Configuration-digest and source-revision-bound safety/security checklist builder, distinct domain allocations and findings, complete required work-product inventory, missing owner/gate tracking, bounded artifact digest resolution, shared bytes with distinct conclusions; source failure holds and PASS remains REVIEW_REQUIRED. Four focused local synthetic regression tests passed on identical source and test Git blobs. Actual selected product evidence, substantive work products, assessor and approval remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/evidence.py": "5d6e0d5f8d4cd90d4139fad9df8af715034d3ca5cc7836db861b8080d0835ff3",
-        "src/engineering/services/signed_evidence.py": "c89b60298a763d413c12a91d9ce3908638a3da54a8073df88c97761d735a82ab",
-        "src/engineering/simulation/verification_package.py": "e2012e518e72370f7fb000be12bb788f9062ca54bdf34419ba6f709e77d5c417"
-      },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_shared_artifact_requires_separate_domain_conclusions",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_complete_inventory_never_approves",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_refuses_scope_identity_inventory_and_conclusion_errors"
+      ]
     },
     {
       "requirement_id": "ZARC-ENG-035",
@@ -11302,24 +11301,22 @@
     },
     {
       "requirement_id": "ZARC-EVD-003.1",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/profile-evidence-packs.md",
       "source_paths": [
-        "src/engineering/services/evidence.py",
-        "src/engineering/services/signed_evidence.py",
-        "src/engineering/simulation/verification_package.py"
+        "src/engineering/services/profile_evidence.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-EVD-003.1 allocated to CMP-012; interfaces INT-008; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_profile_evidence.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected safety/security work-product inventories, separate owner/gate allocations and findings, no cross-domain inheritance; synthetic host fixture covers no domain, safety only, security only and combined selection. No certification, actual independent review or product admission.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/evidence.py": "5d6e0d5f8d4cd90d4139fad9df8af715034d3ca5cc7836db861b8080d0835ff3",
-        "src/engineering/services/signed_evidence.py": "c89b60298a763d413c12a91d9ce3908638a3da54a8073df88c97761d735a82ab",
-        "src/engineering/simulation/verification_package.py": "e2012e518e72370f7fb000be12bb788f9062ca54bdf34419ba6f709e77d5c417"
-      },
-      "retired_workflow": ".github/workflows/verify-signed-records.yml"
+      "retired_workflow": ".github/workflows/verify-signed-records.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_shared_artifact_requires_separate_domain_conclusions",
+        "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_refuses_scope_identity_inventory_and_conclusion_errors"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-041",
