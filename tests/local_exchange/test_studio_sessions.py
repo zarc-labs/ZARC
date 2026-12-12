@@ -76,14 +76,24 @@ class StudioSessionTests(unittest.TestCase):
         self.assertEqual(result["record"]["source_authentication"], "NOT VERIFIED")
         self.assertEqual(result["record"]["native_execution"], "NOT RUN")
 
+    def test_recorded_frames_reject_invalid_sequences(self):
+        for records in ([], [{"sequence": 1}], [{"sequence": 0}, {"sequence": 2}],
+                        [{"sequence": True}], [{"sequence": -1}]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                sessions.recorded_frames({"extras": {"observations": records}})
+
     @patch.object(sessions, "render_viewer", return_value="<html>replay</html>")
     def test_replay_new_only(self, render):
-        scene = {"extras": {"observations": [{"sequence": 1, "value": 2}]}}
+        scene = {"extras": {"observations": [{"sequence": 0, "value": 1},
+                                               {"sequence": 1, "value": 2},
+                                               {"sequence": 2, "value": 3},
+                                               {"sequence": 3, "value": 4}]}}
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "view.html"
             sessions.write_replay(output, scene)
             self.assertEqual(output.read_text(), "<html>replay</html>")
             self.assertEqual(render.call_args.args[1][1]["signals"], [{"sequence": 1, "value": 2}])
+            self.assertEqual(len(render.call_args.args[1]), 4)
             with self.assertRaises(FileExistsError):
                 sessions.write_replay(output, scene)
 
