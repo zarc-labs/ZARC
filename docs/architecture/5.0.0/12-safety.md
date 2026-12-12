@@ -63,6 +63,10 @@ Tool confidence and qualification needs are assessed for every safety-relevant t
 
 The safety profile defines required work products, responsibilities and independence, plus change-impact review for safety-related configuration changes (ZARC-ADOPT-025). The certification evidence pack contains all evidence allocated to the selected profile, including its plan, hazard analysis and safety case; a selected security profile separately includes TARA, controls and residual risk. Shared records retain separately reviewable conclusions (ZARC-EVD-003 and its clause). Product ownership of the vehicle-level case does not remove allocated platform work products. Independent review is a role, not a claim: this architecture package states which reviews have occurred and never asserts an approval that has not happened.
 
+### CR-001 owner direction and work-product checklist
+
+The [configuration-specific candidate checklist](../../governance/cr-001-safety-qualification-direction.json) records the approved virtual-first direction for configurable QM and ASIL A–D target architectures. The nine checklist entries trace to existing obligations, identify the required evidence, responsible role and due gate, and remain pending configuration allocation and independent assessment. Virtual demonstrations carry no ASIL claim. This checklist does not amend the active SRS or close CR-001.
+
 ## 10. Verification linkage
 
 Every safety mechanism maps to requirements and to a verification strategy in the traceability register (ARC-019). Safety-related requirements are verified at the level the product allocates (unit, integration, HIL, analysis). Simulated results are labelled simulated and never promoted to physical evidence without a physical run.
