@@ -125,6 +125,29 @@ class BidirectionalTraceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid discovery-only identity"):
             self.build()
 
+    def test_reverse_context_and_primary_workflow_without_selector(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["workflow_test_refs"] = []
+        report = self.build()
+        reverse = report["reverse"]
+        self.assertEqual(reverse["primary_workflows"], {link["workflow"]: ["R1"]})
+        self.assertEqual(reverse["workflow_paths"], {link["workflow"]: ["R1"]})
+        self.assertEqual(report["workflow_reverse"], [])
+        self.assertEqual(reverse["scopes"], {"LAB": ["R1"], "P": ["R1.1"]})
+        self.assertEqual(reverse["gates"], {"G2": ["R1"]})
+        self.assertEqual(reverse["verification_methods"], {"Test": ["R1", "R1.1"]})
+        self.assertEqual(reverse["parent_need_context"], {"N1": ["R1.1"], "N2": ["R1.1"]})
+        self.assertEqual(reverse["parent_verification_context"], {"V-R1": ["R1.1"]})
+        self.assertEqual(reverse["parent_owner_context"], {"Quality": ["R1.1"]})
+        self.assertEqual(reverse["parent_profile_context"], {"Core": ["R1.1"]})
+        self.assertEqual(reverse["verification_ids"], {"V-R1": ["R1"]})
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_selector_without_workflow_is_rejected(self):
+        self.register["rows"][0]["candidate"]["additional_links"]["workflow"] = None
+        with self.assertRaisesRegex(ValueError, "selector without workflow"):
+            self.build()
+
     def test_multiple_workflows_preserve_reverse_identity(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]
         link["workflow_test_refs"].append(dict(link["workflow_test_refs"][0],
@@ -133,6 +156,7 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.assertEqual({row["workflow"] for row in report["workflow_reverse"]},
                          {".github/workflows/test.yml", ".github/workflows/target.yml"})
         self.assertTrue(all(row["requirement_ids"] == ["R1"] for row in report["workflow_reverse"]))
+        self.assertEqual(report["reverse"]["workflow_paths"], {".github/workflows/test.yml": ["R1"], ".github/workflows/target.yml": ["R1"]})
         self.assertEqual(report["acceptance"], "NOT RUN")
 
 

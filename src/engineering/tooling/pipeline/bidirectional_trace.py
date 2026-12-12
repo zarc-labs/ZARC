@@ -17,7 +17,10 @@ def build_trace(register, needs, requirements, clauses, verification):
     reverse = {key: defaultdict(set) for key in (
         "needs", "components", "interfaces", "design_paths", "source_paths",
         "test_paths", "unit_tests", "verification_ids", "native_symbols",
-        "adrs", "owners", "profiles", "clauses")}
+        "adrs", "owners", "profiles", "clauses", "scopes", "gates",
+        "primary_workflows", "workflow_paths", "verification_methods",
+        "parent_need_context", "parent_verification_context",
+        "parent_owner_context", "parent_profile_context")}
     # Discovery links are traceable without promoting them to source/test implementation.
     discovery = {}
     for entry in register.get("discovery_only", []):
@@ -100,8 +103,20 @@ def build_trace(register, needs, requirements, clauses, verification):
         for key, value in (("owners", row["owner"]), ("profiles", row["profile"])):
             if value:
                 reverse[key][value].add(rid)
+        for key, value in (("scopes", row["scope"]), ("gates", row["gate"]),
+                           ("verification_methods", row["verification_method"]),
+                           ("primary_workflows", row["workflow"])):
+            if value:
+                reverse[key][value].add(rid)
+        if row["workflow"]:
+            reverse["workflow_paths"][row["workflow"]].add(rid)
         if is_clause:
             reverse["clauses"][parent].add(rid)
+            for need in row["parent_need_context"]:
+                reverse["parent_need_context"][need].add(rid)
+            for key in ("parent_verification_context", "parent_owner_context", "parent_profile_context"):
+                if row[key]:
+                    reverse[key][row[key]].add(rid)
         if rid in discovery:
             entry = discovery[rid]
             for key, values in (
@@ -125,6 +140,9 @@ def build_trace(register, needs, requirements, clauses, verification):
             reverse["verification_ids"][row["verification_id"]].add(rid)
         for ref in workflow_refs:
             workflow = ref.get("workflow", row["workflow"])
+            if not workflow:
+                raise ValueError("workflow selector without workflow: " + rid)
+            reverse["workflow_paths"][workflow].add(rid)
             workflow_reverse[(workflow, ref["job"], ref["test_path"], ref["selector"])].add(rid)
     for need in needs:
         reverse["needs"][need]
