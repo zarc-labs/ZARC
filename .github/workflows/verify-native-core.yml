@@ -10,6 +10,7 @@ on:
       - 'tests/simulation/test_portable_topology_build.py'
       - 'src/engineering/simulation/distributed_topology_build.py'
       - 'tests/simulation/test_distributed_topology_build.py'
+      - 'simulation/renode/distributed-composition.robot'
       - 'simulation/renode/core.robot'
       - '.github/workflows/verify-native-core.yml'
   push:
@@ -90,7 +91,7 @@ jobs:
           path: build/core-evidence/
   native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -149,7 +150,7 @@ jobs:
           project = out / "distributed-topology.json"
           project.write_bytes(raw)
           execute(Path.cwd(), os.environ["GITHUB_SHA"], project, hashlib.sha256(raw).hexdigest(),
-                  out / "distributed-topology-build", zephyr_workspace=out / "zephyr-workspace")
+                  out / "distributed-topology-build", zephyr_workspace=out / "zephyr-workspace", renode=True)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

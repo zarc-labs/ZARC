@@ -19,7 +19,7 @@ def studio(site):
         "Selected native engineering candidates",
         '<p>The trusted local Studio workspace supports source-level integration of provisional P01 native grants in a 3D viewport, '
         'dedicated pinned project switching, and sustained recording progress with retained evidence. '
-        'Upstream compilation remains restricted to the admitted five-node topology. '
+        'An additional candidate builder generates per-ECU compositions from editable architectures and offers independent target emulation. '
         'Pinned-source clangd, compiler and opt-in fixed GDB actions are available through the separate trusted host.</p>'
         '<p><a class="tool" href="https://github.com/zarc-labs/ZARC-Studio/blob/main/desktop/README.md">Local workspace setup</a> '
         '<a class="tool" href="https://github.com/zarc-labs/ZARC/blob/main/simulation/virtual-lab/native-project-execution.md">Native build and observation setup</a></p>'

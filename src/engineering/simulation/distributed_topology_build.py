@@ -15,11 +15,14 @@ import sys
 import time
 
 from . import portable_topology_build as portable
-from .lockstep_native_campaign import canonical, check_source, hash_file, require
+from .lockstep_native_campaign import canonical, check_source, hash_file, require, robot_pass, stop_group
 
 BOARD = "nucleo_h743zi"
 ZEPHYR = "413b789deb391d3a37d06b463288a5fe765ee57e"
 SCOPE = "PER_ECU_CANDIDATE_COMPOSITION_WITHOUT_REMOTE_SERVICE_TRANSPORT"
+ROBOT = "simulation/renode/distributed-composition.robot"
+MODEL = "simulation/renode/nucleo_h743zi.repl"
+CASE = "Generated ECU composition matches local expected result"
 
 
 def plan(value, revision):
@@ -74,7 +77,30 @@ def validate_observation(node, actual):
             "ECU composition observation differs from plan")
 
 
-def execute(source, revision, project, pin, output, *, zephyr_workspace=None):
+def execute_renode(source, directory, actual, runner):
+    """Observe generated target composition in the fixed board emulator."""
+    expected = json.dumps({key: actual[key] for key in ("start", "ready", "states", "stopped")},
+                          separators=(",", ":"), allow_nan=False)
+    results = directory / "renode-results"
+    results.mkdir()
+    args = [str(runner), "--results-dir", str(results),
+            "--variable", "ELF:" + str(directory / "target/zephyr/zephyr.elf"),
+            "--variable", "BOARD:" + str(source / MODEL),
+            "--variable", "EXPECTED:" + expected, str(source / ROBOT)]
+    with (directory / "renode.log").open("xb") as log:
+        process = subprocess.Popen(args, cwd=directory, stdin=subprocess.DEVNULL,
+                                   stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            require(process.wait(timeout=180) == 0, "Generated ECU emulator failed")
+        finally:
+            stop_group(process)
+    report = directory / "robot_output.xml"
+    require(report.is_file(), "Missing ECU Robot result")
+    robot_pass(report, CASE)
+    return ["renode.log", "robot_output.xml"]
+
+
+def execute(source, revision, project, pin, output, *, zephyr_workspace=None, renode=False):
     source, output = Path(source).resolve(strict=True), Path(output).resolve()
     require(source != output and source not in output.parents and output not in source.parents
             and not output.exists() and output.parent.is_dir(), "New output outside source required")
@@ -86,6 +112,14 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None):
     compiler = Path(compiler).resolve()
     compiler_pin = hash_file(compiler)
     inputs = {name: hash_file(source / name) for name in (portable.SOURCE, portable.HEADER)}
+    require(type(renode) is bool and (not renode or zephyr_workspace is not None),
+            "Renode execution requires a provisioned Zephyr build")
+    runner = None
+    if renode:
+        command = shutil.which("renode-test")
+        require(command is not None, "Provisioned renode-test required")
+        runner = Path(command).resolve()
+        inputs.update({name: hash_file(source / name) for name in (ROBOT, MODEL)})
     workspace = None
     if zephyr_workspace is not None:
         workspace = Path(zephyr_workspace).resolve(strict=True)
@@ -133,6 +167,9 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None):
                            cwd=workspace, stdin=subprocess.DEVNULL, check=True, timeout=600)
             paths += ["target/zephyr/zephyr.elf", "target/zephyr/zephyr.hex", "target/zephyr/zephyr.bin"]
             firmware = "BUILT_NOT_EXECUTED"
+            if runner is not None:
+                paths += execute_renode(source, directory, actual, runner)
+                firmware = "EMULATED_PASS_SCOPED"
         evidence.append({"id": node["id"], "directory": node["directory"], "observed": actual,
                          "external_dependencies": node["external_dependencies"], "firmware": firmware,
                          "artifacts": {path: hash_file(directory / path) for path in paths}})
@@ -149,7 +186,8 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None):
               "source_sha256": inputs, "compiler_sha256": compiler_pin, "nodes": evidence,
               "host_elapsed_s": time.monotonic() - began, "board": BOARD,
               "zephyr_commit": ZEPHYR if workspace is not None else None,
-              "native_host_execution": "PASS_SCOPED", "scope": SCOPE, "network_execution": "NOT RUN",
+              "native_host_execution": "PASS_SCOPED", "target_emulation": "PASS_SCOPED" if renode else "NOT RUN",
+              "scope": SCOPE, "network_execution": "NOT RUN",
               "deployment": "NOT RUN", "physical_hardware": "NOT RUN", "acceptance": "NOT RUN"}
     (output / "report.json").write_bytes(canonical(report) + b"\n")
     return report
@@ -163,10 +201,11 @@ def main():
     parser.add_argument("--project-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--zephyr-workspace", type=Path)
+    parser.add_argument("--renode", action="store_true")
     args = parser.parse_args()
     try:
         print(json.dumps(execute(args.source, args.commit, args.project, args.project_sha256,
-                                 args.output, zephyr_workspace=args.zephyr_workspace), sort_keys=True))
+                                 args.output, zephyr_workspace=args.zephyr_workspace, renode=args.renode), sort_keys=True))
     except (ValueError, OSError, TypeError, KeyError, subprocess.SubprocessError) as error:
         print("Distributed candidate build refused or failed: " + str(error), file=sys.stderr)
         return 2
