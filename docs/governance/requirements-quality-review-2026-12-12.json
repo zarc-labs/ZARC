@@ -1,0 +1,3243 @@
+{
+  "schema": "zarc.requirements-quality-review/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "TRIAGE_COMPLETED_QUALITY_DISPOSITION_PENDING",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "989a4ba3d8c930b41c3667b4dd08a92eda13a72e",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/design/engineering-services/need-review-candidate.json": "a2078768ce99ae1205acc4cfc221d7f475aac0ae"
+    }
+  },
+  "existing_review": {
+    "candidate_requirement_review_files": [
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-adopt-a.csv",
+        "blob": "2b60ff080790d31efabbdcf9e91f407658049bc6"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-adopt-b.csv",
+        "blob": "345b1ee713f90c711081c22fd37d76c423950757"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-asr-host-saf-sec.csv",
+        "blob": "d5d3f892c1bfbe1dbb96a5962ccb4c03f94c1723"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-con-net.csv",
+        "blob": "eaf0261be5f32e63661d73dde2e61bd2de2d5993"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-eng-ver.csv",
+        "blob": "95eb01bfbf18c0c3ca5ee392dfa5379560fe3df4"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-gov-std-dx-adp.csv",
+        "blob": "0ee503ee30a765468321437f2d07b57d0cc0a2c9"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-r3-prf-int-sup-evd.csv",
+        "blob": "3fe4a05583e3f43ad39c71e051867917d50e4d79"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-rt-pl.csv",
+        "blob": "d35c1301064299d7bf50a8fc6c59e20fe12a2294"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-sys-svc.csv",
+        "blob": "6b944bc01b96417e4001f820950520a49a84921d"
+      },
+      {
+        "path": "docs/architecture/5.0.0/review/requirements-tec-out.csv",
+        "blob": "7459a31db48a94e75b1819cdf6dbcc25986841f3"
+      }
+    ],
+    "observed_previous_inventory_count": 380,
+    "need_review_count": 54,
+    "verification": "Existing verify-requirement-review workflow and need-review verifier retained; prior candidate findings are not new independent approval."
+  },
+  "quality_criteria": [
+    "Unique stable ID",
+    "Stakeholder need and owner",
+    "Explicit applicability and claim scope",
+    "Atomic or independently scoped obligations",
+    "Measurable acceptance or documented reviewed allocation",
+    "Controlled terminology",
+    "Bidirectional trace",
+    "No unjustified duplication or contradiction",
+    "No unsupported acceptance or arbitrary restriction"
+  ],
+  "triage": {
+    "counts": {
+      "CONTEXT_QUALIFIER": 13,
+      "CONFIGURATION_OR_AUTHORITY_REFERENCE": 223,
+      "SHORT_ACCEPTANCE": 74
+    },
+    "meaning": "Lexical review signals, not defects. No flag does not imply semantic quality. Legitimate configuration-specific terms must not be mechanically removed.",
+    "records": [
+      {
+        "id": "ZARC-ENG-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-003",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-021",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-007",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-008",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-01",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-05",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-06",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-07",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PRF-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-034",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CO-01",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CO-02",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-022",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-006",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CH-03",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-SU-02",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-03",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-017",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-04",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-EC-01",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-EC-02",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-04",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-EVD-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-001",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CO-05",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-016",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-018",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-041",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-080",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-EC-03",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-039",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-043",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-082",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-029",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-030",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PRF-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-EVD-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-003",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-004",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-005",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-012",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-028",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-031",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-036",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-038",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-059",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-011",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-009",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-032",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-008",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-005",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-014",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-015",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-016",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-017",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-019",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-020",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-021",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-023",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-024",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-025",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-026",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-019",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-003",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-005",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-012",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-017",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-021",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-003",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-008",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-009",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-012",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-013",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-014",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-015",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-016",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-017",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-018",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-022",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-023",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-028",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-001",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-008",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-018",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-024",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-033",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-004",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-009",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-016",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-023",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-VE-04",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-028",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-029",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-032",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-016",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-025",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-021",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-022",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-033",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-018",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-025",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-033",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-010",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-024",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-035",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-037",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-040",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-02",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PRF-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-DX-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-DX-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-034",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-009",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-029",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-018",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-023",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-012",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-022",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-036",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-044",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-074",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-037",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-018",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-RT-022",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-018",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-019",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-023",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-025",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-026",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-027",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-007",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-008",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-011",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-004",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-008",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-023",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-048",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-049",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-050",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-053",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-038",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-016",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-019",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-020",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-021",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-027",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-029",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-030",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-CON-031",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-005",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-002",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-006",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-012",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-016",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-017",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-018",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-019",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-020",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-021",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-013",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-005",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-045",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-046",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-047",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-052",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-011",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-014",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-051",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SVC-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-017",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-019",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-026",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-027",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-005",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-027",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-028",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-038",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-030",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-015",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-010",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-HOST-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-NET-011",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-001",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-002",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-004",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-005",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-010",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-011",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-012",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-014",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-028",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-024",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-025",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-026",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-029",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-030",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-031",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-033",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE",
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ASR-029",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-036",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-006",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-019",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-054",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-056",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-057",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-058",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-059",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-061",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-062",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-063",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-064",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-065",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-067",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-068",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-069",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-070",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-023",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-024",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-005",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-003",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-EVD-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SAF-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SEC-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-023",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-024",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-048",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-002",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-006",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-004",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-005",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-006",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-014",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-005",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-009",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-010",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-034",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-011",
+        "kind": "requirement",
+        "signals": [
+          "CONTEXT_QUALIFIER",
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-012",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-001",
+        "kind": "requirement",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-017",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-019",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-020",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-013",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-014",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-OUT-016",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-032",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-017",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-009",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-077",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-007",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-035",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-042",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-081",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-027",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-028",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-006",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-009",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-003",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADP-001",
+        "kind": "requirement",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-008",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-039",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-062",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-063",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-STD-064",
+        "kind": "requirement",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-003.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-021.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-01.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-05.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-06.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-GV-07.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PRF-003.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-002.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CO-02.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-022.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-006.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SUP-004.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-03.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-AD-04.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-EC-01.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-001.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-002.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-CO-05.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-VER-012.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-041.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-080.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-R3-EC-03.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-039.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-043.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-029.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-030.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PRF-001.1",
+        "kind": "clause",
+        "signals": [
+          "SHORT_ACCEPTANCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-EVD-001.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-001.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-002.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-TEC-001.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-003.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SYS-017.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-001.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-PL-024.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ENG-016.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-052.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-027.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-028.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-029.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-030.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-INT-003.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-EVD-003.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-SEC-001.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-ADOPT-077.1",
+        "kind": "clause",
+        "signals": [
+          "CONFIGURATION_OR_AUTHORITY_REFERENCE"
+        ],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      },
+      {
+        "id": "ZARC-GOV-003.1",
+        "kind": "clause",
+        "signals": [],
+        "review": "PENDING_QUALITY_DISPOSITION"
+      }
+    ]
+  },
+  "priority_reviews": [
+    {
+      "id": "ZARC-ASR-003",
+      "finding": "Acceptance is a reviewed TARA/control/residual-risk record; CR-016 adds the missing selected monitoring obligation, not a rewrite of general risk allocation."
+    },
+    {
+      "id": "ZARC-ENG-036",
+      "finding": "Selected scope already includes operating-domain and insufficiency assumptions; CR-017 proposal must add the applicability decision and allocated work-product requirement without duplicating this trace obligation."
+    },
+    {
+      "id": "ZARC-DX-001",
+      "finding": "Keep the fixed 30-minute threshold; exact host matrix and initial conditions are review allocations, not arbitrary new hardware limits."
+    },
+    {
+      "id": "ZARC-RT-011",
+      "finding": "Preserve start/stop boundaries, all-request classification and measurement uncertainty; do not simplify the detailed acceptance criterion."
+    }
+  ],
+  "remaining": [
+    "Disposition every quality criterion against exact text and current candidate findings; review all clauses separately and reuse existing need review.",
+    "Resolve actual findings through controlled amendment or approved allocation; no automatic deletion or rewriting based on lexical signals.",
+    "Run existing normative validators and new lexical checker; verify publication and trace consistency before approval."
+  ],
+  "acceptance": "NOT RUN"
+}
