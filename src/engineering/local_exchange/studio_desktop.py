@@ -173,6 +173,7 @@ class Desktop:
         self.capture_view = None
         self.capture_active = False
         self.busy = False
+        self.progress_error = None
         self.last = None
         window.title("ZARC Engineering Studio — local virtual development")
         window.geometry("1050x780")
@@ -259,7 +260,15 @@ class Desktop:
             self.status.set("Refused or failed — no new passing evidence")
             self.message.showerror("Studio", str(error))
 
+    def clear_displayed_evidence(self):
+        self.last = None
+        self.results.configure(state="normal")
+        self.results.delete("1.0", "end")
+        self.results.configure(state="disabled")
+
     def background(self, task):
+        self.clear_displayed_evidence()
+        self.progress_error = None
         self.busy = True
         self.status.set("Local operation running — wait for actual results")
         def worker():
@@ -277,22 +286,34 @@ class Desktop:
                 row = self.progress.get_nowait()
             except queue.Empty:
                 break
-            if self.capture_view is not None:
-                self.capture_view.append(row)
-                changed = True
-            self.status.set("Provisional capture: " + str(row.get("role")) + " | "
-                            + str(row.get("lifecycle") or "observation") + " | UNVERIFIED")
-            self.results.configure(state="normal")
-            self.results.insert("end", json.dumps(row, ensure_ascii=True) + "\n")
-            self.results.see("end")
-            self.results.configure(state="disabled")
+            if self.progress_error is not None:
+                continue
+            try:
+                if self.capture_view is not None:
+                    self.capture_view.append(row)
+                    changed = True
+                self.status.set("Provisional capture: " + str(row.get("role")) + " | "
+                                + str(row.get("lifecycle") or "observation") + " | UNVERIFIED")
+                self.results.configure(state="normal")
+                self.results.insert("end", json.dumps(row, ensure_ascii=True, allow_nan=False) + "\n")
+                self.results.see("end")
+            except Exception as error:
+                self.progress_error = str(error)
+            finally:
+                self.results.configure(state="disabled")
         if changed:
-            self.draw_architecture()
+            try:
+                self.draw_architecture()
+            except Exception as error:
+                self.progress_error = str(error)
 
     def poll(self):
         self.drain_progress()
         if self.active_provider is not None:
-            self.update_provider_progress()
+            try:
+                self.update_provider_progress()
+            except Exception as error:
+                self.progress_error = str(error)
         try:
             ok, value = self.pending.get_nowait()
         except queue.Empty:
@@ -302,15 +323,24 @@ class Desktop:
         self.busy = False
         self.active_provider = None
         capture = self.capture_active
+        if self.progress_error is not None:
+            ok, value = False, "Observation projection failed: " + self.progress_error
         if capture:
             self.capture_active = False
-            self.capture_view.finish(ok)
-            self.draw_architecture()
+            try:
+                self.capture_view.finish(ok)
+                self.draw_architecture()
+            except Exception as error:
+                ok, value = False, str(error)
         if ok:
-            self.display(value, select=not capture)
-        else:
-            self.status.set("Refused or failed — no new passing evidence")
-            self.message.showerror("Studio", value)
+            try:
+                self.display(value, select=not capture)
+                return
+            except Exception as error:
+                value = str(error)
+        self.clear_displayed_evidence()
+        self.status.set("Refused or failed — no new passing evidence")
+        self.message.showerror("Studio", value)
 
     def display(self, value, select=True):
         snapshot = json.loads(canonical_bytes(value))
@@ -501,9 +531,51 @@ class Desktop:
                                "source_commit": self.head, "timeout": int(self.timeout.get()),
                                "cases": [self.cases.get(i) for i in self.cases.curselection()]})
 
+    def reset_project_context(self):
+        if self.busy:
+            raise ValueError("Finish or cancel the current operation before switching projects")
+        # Close native processes before discarding their identity and controls.
+        self.providers.close()
+        if self.demo is not None:
+            self.demo.close_viewer()
+        if self.session is not None and self.session.observe()["state"] == "RUNNING":
+            self.session.stop()
+        self.providers = sessions.provider_coordinator()
+        self.session = self.demo = self.demo_previous = self.active_provider = None
+        self.capture_view = None
+        self.capture_active = False
+        self.progress_error = None
+        self.progress = queue.Queue()
+        self.pending = queue.Queue()
+        self.clear_displayed_evidence()
+        # Toolchain paths remain machine-local preferences, not project evidence.
+        for field in ("output", "demo_output", "demo_scenario", "demo_project", "session_capture",
+                      "session_pins", "rec_first", "rec_second", "rec_source", "rec_domain",
+                      "rec_signal", "rec_search", "rec_start", "rec_end", "rec_mdf_folder",
+                      "p01_rec_directory", "p01_rec_guest", "peer_recording", "peer_folder",
+                      "provider_config", "replay_config", "sync_root", "sync_digest", "combined_config",
+                      "scenario_file", "check_file", "scenario_output", "qemu_output", "capture",
+                      "pins", "policy", "principal", "dashboard_output", "bundle", "pin", "twin_output",
+                      "baseline_dependencies", "active_dependencies", "dependency_checks"):
+            getattr(self, field).set("")
+        self.demo_timeout.set("900")
+        self.provider_id.set("session-1")
+        self.provider_args.set("{}")
+        self.rec_offset.set("0")
+        self.session_state.set("No session configured")
+        self.provider_status.set("No active native batch")
+        self.demo_url.set("No observation viewer")
+        for widget, value in ((self.configuration, [{"id": "body", "isa": "arm",
+                            "memory_bytes": 65536, "peripherals": {"lamp": "gpio"}}]),
+                              (self.events, [{"tick": 1, "ecu": "body", "port": "lamp", "value": 1}])):
+            widget.delete("1.0", "end")
+            widget.insert("1.0", json.dumps(value, indent=2))
+        self.draw_architecture()
+
     def new_project(self):
         if not self.message.askyesno("New project", "Reset editor fields? Unsaved edits will be lost."):
             return
+        self.reset_project_context()
         self.name.set("Vehicle lab")
         self.timeout.set("1800")
         self.cases.selection_clear(0, "end")
@@ -522,6 +594,7 @@ class Desktop:
         ordered = [case for case in studio.CASES if case in p["cases"]]
         if ordered != p["cases"]:
             raise ValueError("Desktop supports projects in catalog order; use CLI for custom order")
+        self.reset_project_context()
         self.name.set(p["name"])
         self.timeout.set(str(p["timeout"]))
         self.cases.selection_clear(0, "end")
@@ -576,6 +649,7 @@ class Desktop:
         self.ttk.Button(frame, text="Cancel native demonstration",
                         command=self.cancel_demo).pack(anchor="w", pady=3)
         self.button(frame, "Compare last two completed native runs", self.compare_demo)
+        self.button(frame, "Record completed native run signals", self.record_demo_signals)
 
     def save_demo_project(self):
         from engineering.simulation.p01_project import create
@@ -632,6 +706,17 @@ class Desktop:
         if self.demo is None or self.demo_previous is None:
             raise ValueError("Two completed native demonstrations are required")
         self.display(compare(self.demo_previous, self.demo.report()))
+
+    def record_demo_signals(self):
+        from . import studio_native_recording as native
+        self.current_project()
+        report = self.demo.report() if self.demo is not None else None
+        if report is None or report.get("state") != "COMPLETED":
+            raise ValueError("A completed native vehicle run is required")
+        filename = self.dialog.asksaveasfilename(defaultextension=".jsonl")
+        if filename:
+            self.rec_first.set(filename)
+            self.background(lambda: recordings.record(filename, [native.completed_run(report)], self.head))
 
     def make_functional(self):
         frame = self.functional_tab
@@ -748,7 +833,7 @@ class Desktop:
         self.p01_rec_duration = self.field(frame, "Maximum duration (seconds)", "3600")
         self.button(frame, "Record native application grants", self.acquire_native_recording)
         self.ttk.Label(frame, text="The result becomes Recording A. Use Recordings to search and plot. "
-                       "Body and power have no admitted per-grant scalar samples.",
+                       "Body and power appear when matched endpoint observations are available.",
                        wraplength=850).pack(anchor="w")
         self.peer_recording = self.field(frame, "Sealed UART recording", picker="file")
         self.peer_folder = self.field(frame, "Existing MDF export folder", picker="dir")
@@ -899,6 +984,7 @@ class Desktop:
         self.update_session_state()
 
     def show_session(self):
+        self.current_project()
         if self.session is None:
             raise ValueError("Configure a session first")
         self.display(self.update_session_state())

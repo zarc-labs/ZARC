@@ -974,7 +974,10 @@
         "src/engineering/simulation/reference_studio.py",
         "src/engineering/simulation/reference_vehicle_view.py",
         "src/engineering/local_exchange/studio_capture_view.py",
-        "src/engineering/simulation/reference_view_context.py"
+        "src/engineering/simulation/reference_view_context.py",
+        "src/engineering/local_exchange/studio_native_recording.py",
+        "src/engineering/local_exchange/studio_recording.py",
+        "src/engineering/local_exchange/studio_desktop.py"
       ],
       "test_paths": [
         "tests/simulation/test_multi_telemetry.py",
@@ -982,10 +985,12 @@
         "simulation/vehicle/verify_multi_stream.py",
         "simulation/vehicle/verify_stream.py",
         "tests/simulation/test_p01_vehicle_view.py",
-        "tests/local_exchange/test_studio_capture_projection.py"
+        "tests/local_exchange/test_studio_capture_projection.py",
+        "tests/local_exchange/test_studio_native_recording.py",
+        "tests/local_exchange/test_studio_desktop.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities without inventing body/power per-grant values, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open. Follow-on source adds bounded per-device capture timelines and same-clock signal series, P01 mapped geometry and digest-pinned supplied simulation spatial/expected context. The source does not establish synchronized clocks, live producer identity or full native observation coverage.",
+      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities with legacy body/power observations explicitly unsampled, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open. Follow-on source adds bounded per-device capture timelines and same-clock signal series, P01 mapped geometry and digest-pinned supplied simulation spatial/expected context. The source does not establish synchronized clocks, live producer identity or full native observation coverage. Latest P01 endpoint matching exposes observed body/power demand, epoch, sender sequence and matched receiver sequence for complete grants; run-bound recording preserves application-logical clock, run identity and observed scalar quality for all available roles, with rewrite/incomplete refusal. Desktop project-switch cleanup is a scoped ownership fixture. Native endpoint observations are not raw wire capture, synchronization, authenticated production telemetry, or full topology/physical acceptance. See docs/design/local-engineering/studio-native-vehicle-demo.md.",
       "unit_test_ids": [
         "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
         "tests.simulation.test_multi_telemetry.MultiTests.test_wrong_variant_or_missing_role_fails",
@@ -998,7 +1003,13 @@
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_role_signal_and_clock_filter",
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_simultaneous_signals_keep_units",
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_invalid_and_stale_observations",
-        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_fixture_bound_rejects_excess_before_completion"
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_fixture_bound_rejects_excess_before_completion",
+        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_matched_native_edge_endpoint_observations",
+        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_declared_network_membership_not_wire_evidence",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_completed_run_records_all_observed_roles",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_follow_and_seal",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_rewritten_grant_or_incomplete_cannot_seal",
+        "tests.local_exchange.test_studio_desktop.StudioDesktopTests.test_project_context_closes_previous_native_owners"
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
       "workflow_test_refs": []

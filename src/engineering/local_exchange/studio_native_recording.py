@@ -35,19 +35,7 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
         rec.require(frames[:len(previous)] == previous, "Previously observed P01 grant changed")
         if len(frames) > len(previous):
             for frame in frames[len(previous):]:
-                for role, signals in (("front", ("adc", "demand", "output", "seq")),
-                                      ("rear", ("adc", "demand", "output", "seq")),
-                                      ("hpc", ("front_seq", "rear_seq", "bits"))):
-                    for signal in signals:
-                        value = frame["outputs"][role][signal]
-                        unit = {"adc": "raw", "demand": "boolean", "output": "boolean",
-                                "seq": "count", "front_seq": "count", "rear_seq": "count",
-                                "bits": "bitmask"}[signal]
-                        yield {"source": "p01", "provider": "P01_GRANT_CAPTURE",
-                               "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
-                               "tick": frame["end_ms"], "signal": signal, "unit": unit,
-                               "value": bool(value) if unit == "boolean" else value,
-                               "quality": "NATIVE_CAPTURE_MATCHED"}
+                yield from frame_rows(frame)
             previous = frames
             idle = time.monotonic() + idle_timeout
         if len(previous) == expected_steps:
@@ -58,3 +46,44 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
         rec.require(follow and time.monotonic() < idle, "Incomplete P01 capture")
         time.sleep(min(poll_interval, max(0, deadline - time.monotonic()),
                        max(0, idle - time.monotonic())))
+
+
+def frame_rows(frame, source_id="p01"):
+    """Export observed values only, retaining the application-grant clock label."""
+    units = {"adc": "raw", "demand": "boolean", "output": "boolean", "seq": "count",
+             "front_seq": "count", "rear_seq": "count", "bits": "bitmask",
+             "epoch": "count", "tx_seq": "count", "matched_zone_rx_seq": "count"}
+    for role, signals in (("front", ("adc", "demand", "output", "seq")),
+                          ("rear", ("adc", "demand", "output", "seq")),
+                          ("hpc", ("front_seq", "rear_seq", "bits")),
+                          ("body", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq")),
+                          ("power", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq"))):
+        values = frame["outputs"][role]
+        if role in ("body", "power") and not values:
+            continue
+        for signal in signals:
+            value, unit = values[signal], units[signal]
+            yield {"source": source_id, "provider": "P01_GRANT_CAPTURE",
+                   "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
+                   "tick": frame["end_ms"], "signal": signal, "unit": unit,
+                   "value": bool(value) if unit == "boolean" else value,
+                   "quality": "NATIVE_CAPTURE_MATCHED"}
+
+
+def completed_run(report):
+    """Project the immutable in-process completed report; not admission of arbitrary files."""
+    from copy import deepcopy
+    import re
+    report = deepcopy(report)
+    rec.require(type(report) is dict and report.get("state") == "COMPLETED"
+                and report.get("native_execution") == "PASS_SCOPED"
+                and report.get("acceptance") == "NOT RUN"
+                and isinstance(report.get("run_id"), str)
+                and re.fullmatch(r"[a-f0-9]{32}", report["run_id"]), "completed P01 report required")
+    projection = report["observations"]["projection"]
+    frames = projection["frames"]
+    rec.require(projection["quality"] == "NATIVE_CAPTURE_MATCHED"
+                and len(frames) == report["observations"]["frame_count"] > 0,
+                "incomplete P01 projection")
+    for frame in frames:
+        yield from frame_rows(frame, "p01-" + report["run_id"])
