@@ -33,3 +33,13 @@ At the inspected revisions, both repositories reported zero open pull requests. 
 | WP-10 | Successful exact-revision CI, complete trace/evidence review, dependency/license review, defect closure and published documentation verification |
 
 See ZARC [#824](https://github.com/zarc-labs/ZARC/issues/824), [#826](https://github.com/zarc-labs/ZARC/issues/826), [#802](https://github.com/zarc-labs/ZARC/issues/802) and Studio [#72](https://github.com/zarc-labs/ZARC-Studio/issues/72) for tracked verification/review gaps. External physical, funding, legal and independent approval issues must not be closed merely because a PR has merged. Check the live issue and Actions records for later changes. Product acceptance remains NOT RUN.
+
+## Subsequent scoped reconciliation — 2026-12-12
+
+This increment does not replace the historical snapshot above. Source basis: ZARC `550d461dcca88b7684e33b79c7e2cf0a5306921a`; Studio offline-install implementation merged at `f2b17734567c4809b4ef572d471d836e859b112a`.
+
+- ZARC [#1100](https://github.com/zarc-labs/ZARC/pull/1100) adds bounded normalized profiling capture verification. The two candidate-link records for RT-033 and ADOPT-048 now reference its actual source, test file and four exact test selectors; the existing native selectors and other 424 records are unchanged. Nine scoped profiling/comparison unittest methods were rerun successfully in an isolated reconstruction of the relevant sources. Native provider execution, physical calibration, independent review and acceptance remain open.
+- An exact remote tree/path inventory for the candidate links found 426 unique records and no absent declared current source, test, design or workflow paths. 53 records have no test paths; 55 have no current primary workflow; 55 have neither a unit selector nor a native workflow selector. These are structural findings, not a complete semantic audit, and the historical assessment pins are retained rather than refreshed without review.
+- Studio [#294](https://github.com/zarc-labs/ZARC-Studio/pull/294) implements a fresh npm cache restoration exercise and retains installation evidence in the existing Foundation gate. Three actual local synthetic package tests passed with Node 22.16.0 and npm 10.9.2; the real locked dependency installation, browser/native/OS installation qualification, independent reproduction and performance campaign remain outstanding. See the [Studio verification guide at the merged revision](https://github.com/zarc-labs/ZARC-Studio/blob/f2b17734567c4809b4ef572d471d836e859b112a/docs/verification.md).
+
+Local full checkout remains blocked by DNS. Do not equate these scoped tests or a merged PR with an exact-main integrated pass. No controlled verdicts or formal approval records were changed.
