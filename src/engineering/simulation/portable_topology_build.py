@@ -35,7 +35,7 @@ def identities(rows, limit, fields):
     return out
 
 
-def plan(value, revision):
+def plan(value, revision, *, service_limit=8):
     """Independently validate a declared graph, not an arbitrary firmware project."""
     shape(value, ("schema", "source_commit", "architecture", "kind", "nodes", "services", "links"))
     require(value["schema"] == SCHEMA and type(revision) is str and
@@ -44,7 +44,8 @@ def plan(value, revision):
     require(value["architecture"] in ARCHITECTURES and value["kind"] in ("EV", "ICE", "Hybrid", "Commercial"),
             "Unsupported declared architecture")
     nodes = identities(value["nodes"], 128, ("id", "enabled"))
-    services = identities(value["services"], 8, ("id", "ecu", "requires"))
+    require(type(service_limit) is int and 1 <= service_limit <= 256, "Invalid service inventory limit")
+    services = identities(value["services"], service_limit, ("id", "ecu", "requires"))
     require(all(type(row["enabled"]) is bool for row in nodes.values()), "Invalid node enabled state")
     graph = {key: set() for key, row in nodes.items() if row["enabled"]}
     links = value["links"]
@@ -64,7 +65,7 @@ def plan(value, revision):
     for service in services.values():
         deps = service["requires"]
         require(type(service["ecu"]) is str and service["ecu"] in nodes
-                and type(deps) is list and len(deps) <= 7
+                and type(deps) is list and len(deps) < service_limit
                 and all(type(dep) is str and dep in services and dep != service["id"] for dep in deps)
                 and len(set(deps)) == len(deps), "Invalid service allocation or dependencies")
     done = set()
