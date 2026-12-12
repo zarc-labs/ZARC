@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import zipfile
 
-from engineering.tooling.studio.studio_portable import REQUIRED, build, digest, git, output, restore
+from engineering.tooling.studio.studio_portable import REQUIRED, build, digest, git, output, restore, install_package
 
 
 class StudioPortableTests(unittest.TestCase):
@@ -38,6 +38,18 @@ class StudioPortableTests(unittest.TestCase):
             self.assertEqual(restored["acceptance"], "NOT RUN")
             with self.assertRaises(ValueError):
                 restore(archive, record["archive_sha256"], target)
+
+    def test_install_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            archive = base / "studio.zip"
+            record = build(self.fixture(base), archive)
+            result = install_package(archive, record["archive_sha256"], base / "installed")
+            self.assertTrue(Path(result["launcher"]).is_file())
+            self.assertEqual(result["source_commit"], record["source_commit"])
+            with self.assertRaises(ValueError):
+                install_package(archive, "0"*64, base / "bad")
+            self.assertFalse((base / "bad").exists())
 
     def test_wrong_pin_and_extra_entry_refused(self):
         with tempfile.TemporaryDirectory() as temp:
