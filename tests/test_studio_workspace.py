@@ -14,9 +14,20 @@ class StudioWorkspaceTests(unittest.TestCase):
         script = """
 const assert=require('node:assert/strict');
 const api=require('./website/studio-workspace.js');
-const {validate,fresh,addEcu,removeEcu,store,architecture}=api;
+const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent}=api;
 const sha='a'.repeat(40), p=fresh(sha);
 assert.deepEqual(validate(p,sha),p);
+const event={tick:2,ecu:'body',port:'lamp',value:0};
+const edited=addEvent(p,sha,event);
+assert.deepEqual(edited.events,[p.events[0],event]);
+assert.equal(p.events.length,1);
+assert.deepEqual(removeEvent(edited,sha,1),p);
+assert.throws(()=>removeEvent(p,sha,1));
+assert.throws(()=>removeEvent(p,sha,-1));
+assert.throws(()=>addEvent(p,sha,{...event,value:2}));
+assert.throws(()=>addEvent(p,sha,{...event,port:'missing'}));
+assert.throws(()=>addEvent(p,sha,{...event,tick:0}));
+assert.throws(()=>addEvent({...p,events:Array(1024).fill(event)},sha,event));
 assert.throws(()=>validate(p,'b'.repeat(40)));
 assert.throws(()=>validate({...p,events:[{tick:0,ecu:'body',port:'lamp',value:0}]},sha));
 assert.throws(()=>validate({...p,events:[{tick:2**53,ecu:'body',port:'lamp',value:0}]},sha));
@@ -43,6 +54,12 @@ networks:[{id:'can',protocol:'canfd',members:['sensor','body']}]};
 const n=architecture(p,sha,native);
 assert.equal(n.links.length,2);assert.equal(n.buses[0].id,'can');
 assert.equal(n.nodes[0].id,'sensor');
+assert.deepEqual(architectureRows(f).map(x=>x.connections),[[],[]]);
+assert.deepEqual(architectureRows(n),[
+  {key:'ecu:sensor',kind:'ECU',name:'sensor',label:'board',connections:['can']},
+  {key:'ecu:body',kind:'ECU',name:'body',label:'board',connections:['can']},
+  {key:'bus:can',kind:'Network',name:'can',label:'canfd',connections:['sensor','body']}
+]);
 """
         result = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True,
                                 text=True, timeout=20)
