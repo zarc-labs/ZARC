@@ -4278,21 +4278,27 @@
       "design": "docs/design/engineering-services/rt-033-profiling-comparison.md",
       "source_paths": [
         "src/engineering/platform/profiling_comparison.py",
-        "src/runtime/core/include/zarc/rt_measurement.h"
+        "src/runtime/core/include/zarc/rt_measurement.h",
+        "src/engineering/platform/profiling_trace.py"
       ],
       "test_paths": [
         "tests/platform/test_profiling_comparison.py",
         "src/runtime/core/tests/test_rt_native_gaps.h",
-        "src/runtime/core/tests/test_core.c"
+        "src/runtime/core/tests/test_core.c",
+        "tests/platform/test_profiling_trace.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Matched profiling-on/off observation comparison; actual native instrumentation, independent build-diff review and measured uncertainty remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable profiling comparison rejects incompatible samples; measured matched build evidence remains open.",
+      "scope": "Matched profiling-on/off observation comparison; actual native instrumentation, independent build-diff review and measured uncertainty remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Portable profiling comparison rejects incompatible samples; measured matched build evidence remains open. Normalized profiling capture candidate checks raw-byte digest, declared provider/version, image/configuration/workload and clock, expected sample inventory, loss/overflow, event order and endpoint uncertainty. No raw translation fidelity, calibrated instrument, independent execution or physical acceptance established.",
       "unit_test_ids": [
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_matched_deltas_and_bandwidth",
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_incompatible_images_and_configuration",
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_missing_and_duplicate_samples",
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_wrong_clock_and_workload",
-        "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_invalid_values_and_no_mutation"
+        "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_invalid_values_and_no_mutation",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_matched_capture",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_loss_overflow_and_missing_event",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_discontinuous_duplicate_and_invalid_events",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_identity_mismatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -10696,21 +10702,27 @@
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
         "src/engineering/platform/physical_campaign.py",
-        "src/engineering/platform/profiling_comparison.py"
+        "src/engineering/platform/profiling_comparison.py",
+        "src/engineering/platform/profiling_trace.py"
       ],
       "test_paths": [
         "tests/platform/test_physical_campaign.py",
-        "tests/platform/test_profiling_comparison.py"
+        "tests/platform/test_profiling_comparison.py",
+        "tests/platform/test_profiling_trace.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate exact workload timing/memory/queue and indicator evidence assessment plus matched profiling delta calculation. Synthetic assessment fixtures do not measure physical hardware. Per-profile boot, latency distribution, jitter, CPU, power/energy, sleep/wake, calibrated bench observations and publication remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Candidate exact workload timing/memory/queue and indicator evidence assessment plus matched profiling delta calculation. Synthetic assessment fixtures do not measure physical hardware. Per-profile boot, latency distribution, jitter, CPU, power/energy, sleep/wake, calibrated bench observations and publication remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Normalized profiling capture candidate checks raw-byte digest, declared provider/version, image/configuration/workload and clock, expected sample inventory, loss/overflow, event order and endpoint uncertainty. No raw translation fidelity, calibrated instrument, independent execution or physical acceptance established.",
       "unit_test_ids": [
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_missing_release_and_simulation",
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_unavailable_indicator",
         "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_matched_deltas_and_bandwidth",
-        "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_wrong_clock_and_workload"
+        "tests.platform.test_profiling_comparison.ProfilingComparisonTests.test_wrong_clock_and_workload",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_matched_capture",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_loss_overflow_and_missing_event",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_discontinuous_duplicate_and_invalid_events",
+        "tests.platform.test_profiling_trace.ProfilingTraceTests.test_identity_mismatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []

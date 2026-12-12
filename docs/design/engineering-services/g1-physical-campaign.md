@@ -41,6 +41,10 @@ Run candidate unit tests with PYTHONPATH=src:. python -m unittest
 tests.platform.test_physical_campaign -v (on one shell line).
 Fixtures are synthetic and never physical qualification evidence.
 
+## Scoped profiling capture review (ADOPT-048 / RT-033)
+
+The [matched profiling and normalized capture design](rt-033-profiling-comparison.md) documents the separate bounded development checker. It verifies declared trace identity, raw-byte digest, sample inventory, event order, loss/overflow and declared timestamp uncertainty. The four exact test selectors are linked under both ADOPT-048 and RT-033 in the [candidate implementation register](candidate-implementation-links.json). These fixtures do not replace the independently acquired full-window timing or physical resource evidence required above, and do not establish native provider translation fidelity, calibrated energy measurements or acceptance.
+
 ## Native capture and analysis tooling
 
 The optional capture attached to zarc_zephyr_periodic records native release
