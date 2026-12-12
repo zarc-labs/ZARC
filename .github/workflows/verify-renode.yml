@@ -9,6 +9,10 @@ on:
         description: 'Optional sustained native acquisition grants (0=off, 1–3600)'
         type: number
         default: 3600
+      studio_native_browser:
+        description: 'Run paired native Studio browser observation gate'
+        type: boolean
+        default: false
 concurrency:
   group: renode-smoke-${{ github.sha }}
   cancel-in-progress: false
@@ -372,6 +376,207 @@ jobs:
           report = verify_recording(path, frames, revision, output / "studio-recording-replay.jsonl")
           (output / "studio-recording-report.json").write_text(json.dumps(report, indent=2) + "\n")
           PY
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_browser
+        with:
+          node-version: '22'
+      - name: Execute actual paired Studio P01 live viewport gate
+        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_browser
+        timeout-minutes: 35
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/native-studio"
+          git -C "$RUNNER_TEMP/native-studio" checkout --detach 16b8a9beb9fb71975a3219545c2cae2591d7d8c3
+          mkdir -p "$RUNNER_TEMP/studio-browser-evidence"
+          python3 -B - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from engineering.simulation.p01_project import create
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          scenario = tmp / 'studio-live-demand.json'
+          scenario.write_text(json.dumps({'schema':'zarc.p01-demand/1',
+              'demands':[{'front':int(i%8<4),'rear':int((i+2)%8<4)} for i in range(32)]}))
+          project = create(Path.cwd(), os.environ['GITHUB_SHA'], 'CI live viewport', scenario)
+          (tmp / 'studio-live-project.json').write_text(json.dumps(project))
+          PY
+          export ZARC_SOURCE="$GITHUB_WORKSPACE" ZARC_COMMIT="$GITHUB_SHA"
+          export ZARC_P01_PROJECT="$RUNNER_TEMP/studio-live-project.json"
+          export ZARC_P01_PROJECT_SHA256="$(sha256sum "$ZARC_P01_PROJECT" | cut -d' ' -f1)"
+          export ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/studio-browser-evidence" ZARC_NATIVE_P01=1
+          cd "$RUNNER_TEMP/native-studio"
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          python3 -B - <<'PY'
+          import os
+          from pathlib import Path
+          from runtime.bridge import Runner, namespace_ready, p01_namespace_device_ready
+          runner = Runner(30)
+          root = Path(os.environ['ZARC_SOURCE'])
+          if not namespace_ready(runner, root) or not p01_namespace_device_ready(runner, root):
+              raise SystemExit('Required isolated PID/network/TAP environment unavailable; no containment bypass')
+          PY
+          node --test --test-reporter=tap --test-name-pattern='^actual P01 provisional grants through modern 3D viewport
+        if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-soak]'))
+        timeout-minutes: 180
+        env:
+          SOAK_GRANTS: ${{ github.event_name == 'push' && 3600 || inputs.studio_native_soak_grants }}
+        run: |
+          set -euxo pipefail
+          [[ "$SOAK_GRANTS" =~ ^[0-9]+$ ]]
+          (( SOAK_GRANTS >= 1 && SOAK_GRANTS <= 3600 ))
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.studio_native_soak --source "$2" --commit "$4" --output "$5" --grants "$6" --timeout 10000
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-native-soak" "$SOAK_GRANTS"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ["RUNNER_TEMP"]) / "zarc-p01-native-soak/soak-report.json").read_text())
+          n = int(os.environ["SOAK_GRANTS"])
+          if not (r["source_commit"] == os.environ["GITHUB_SHA"] and
+                  r["requested_grants"] == r["observed_grants"] == n and
+                  r["rows"] == n * 19 and r["observed_application_ms"] == n * 1000 and
+                  r["integrity"] == r["native_execution"] == "PASS_SCOPED" and
+                  r["recording_sha256"] == r["replay_sha256"] and
+                  r["host_usage"]["scope"] == "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN" and
+                  r["acceptance"] == "NOT RUN"):
+              raise SystemExit("Sustained native qualification evidence incomplete")
+          PY
+      - name: Retain Studio-owned native runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-studio-native-runs
+          path: |
+            ${{ runner.temp }}/zarc-p01-demo-first/
+            ${{ runner.temp }}/zarc-p01-demo-second/
+            ${{ runner.temp }}/zarc-p01-configured-run/
+            ${{ runner.temp }}/zarc-p01-native-soak/
+            ${{ runner.temp }}/studio-browser-evidence/
+          if-no-files-found: warn
+      - name: Export Engineering Studio observations
+        if: always()
+        run: |
+          if test -f build/p01-hpc-evidence/selected-verdict.json; then
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
+          else
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
+          fi
+      - name: Bind P01 scenario steps to retained evidence
+        if: always()
+        run: |
+          set +e
+          if [ ! -d build ]; then
+            echo "No retained evidence tree exists; scenario observations NOT RUN"
+            exit 0
+          fi
+          python3 simulation/virtual-lab/scenarios/p01_scenario_runner.py --evidence build --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/scenario-observations.json
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "Every P01 scenario step observed from revision-stamped evidence; acceptance NOT RUN" ;;
+            1) echo "Scenario definitions are invalid"; exit 1 ;;
+            2) echo "Scenario observations recorded with unobserved steps; acceptance NOT RUN" ;;
+            *) echo "Scenario observation recorder exited $code"; exit "$code" ;;
+          esac
+      - name: Retain HPC artifacts and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-hpc-evidence
+          path: |
+            build/p01-hpc-evidence/
+            build/p01-hpc-results/
+            build/p01-plant-hpc-results/
+            build/p01-plant-evidence/hpc/
+            build/p01-hpc/overlay/p01-hpc
+            build/p01-hpc/buildroot/images/Image
+            build/p01-hpc/buildroot/images/rootfs.ext4
+          if-no-files-found: warn
+ tests/runtime-workspace.test.mjs | tee "$ZARC_RUNTIME_EVIDENCE/native-browser.tap"
+          grep -Eq '^ok [0-9]+ - actual P01 provisional grants through modern 3D viewport
+        if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-soak]'))
+        timeout-minutes: 180
+        env:
+          SOAK_GRANTS: ${{ github.event_name == 'push' && 3600 || inputs.studio_native_soak_grants }}
+        run: |
+          set -euxo pipefail
+          [[ "$SOAK_GRANTS" =~ ^[0-9]+$ ]]
+          (( SOAK_GRANTS >= 1 && SOAK_GRANTS <= 3600 ))
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.studio_native_soak --source "$2" --commit "$4" --output "$5" --grants "$6" --timeout 10000
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-native-soak" "$SOAK_GRANTS"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ["RUNNER_TEMP"]) / "zarc-p01-native-soak/soak-report.json").read_text())
+          n = int(os.environ["SOAK_GRANTS"])
+          if not (r["source_commit"] == os.environ["GITHUB_SHA"] and
+                  r["requested_grants"] == r["observed_grants"] == n and
+                  r["rows"] == n * 19 and r["observed_application_ms"] == n * 1000 and
+                  r["integrity"] == r["native_execution"] == "PASS_SCOPED" and
+                  r["recording_sha256"] == r["replay_sha256"] and
+                  r["host_usage"]["scope"] == "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN" and
+                  r["acceptance"] == "NOT RUN"):
+              raise SystemExit("Sustained native qualification evidence incomplete")
+          PY
+      - name: Retain Studio-owned native runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-studio-native-runs
+          path: |
+            ${{ runner.temp }}/zarc-p01-demo-first/
+            ${{ runner.temp }}/zarc-p01-demo-second/
+            ${{ runner.temp }}/zarc-p01-configured-run/
+            ${{ runner.temp }}/zarc-p01-native-soak/
+          if-no-files-found: warn
+      - name: Export Engineering Studio observations
+        if: always()
+        run: |
+          if test -f build/p01-hpc-evidence/selected-verdict.json; then
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
+          else
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
+          fi
+      - name: Bind P01 scenario steps to retained evidence
+        if: always()
+        run: |
+          set +e
+          if [ ! -d build ]; then
+            echo "No retained evidence tree exists; scenario observations NOT RUN"
+            exit 0
+          fi
+          python3 simulation/virtual-lab/scenarios/p01_scenario_runner.py --evidence build --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/scenario-observations.json
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "Every P01 scenario step observed from revision-stamped evidence; acceptance NOT RUN" ;;
+            1) echo "Scenario definitions are invalid"; exit 1 ;;
+            2) echo "Scenario observations recorded with unobserved steps; acceptance NOT RUN" ;;
+            *) echo "Scenario observation recorder exited $code"; exit "$code" ;;
+          esac
+      - name: Retain HPC artifacts and execution evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-hpc-evidence
+          path: |
+            build/p01-hpc-evidence/
+            build/p01-hpc-results/
+            build/p01-plant-hpc-results/
+            build/p01-plant-evidence/hpc/
+            build/p01-hpc/overlay/p01-hpc
+            build/p01-hpc/buildroot/images/Image
+            build/p01-hpc/buildroot/images/rootfs.ext4
+          if-no-files-found: warn
+ "$ZARC_RUNTIME_EVIDENCE/native-browser.tap"
       - name: Execute requested sustained native recording campaign
         if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-soak]'))
         timeout-minutes: 180
