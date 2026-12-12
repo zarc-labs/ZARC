@@ -1,4 +1,5 @@
 """Cross-binding, actual library peer and refusal tests for the fixture."""
+# SPDX-License-Identifier: MIT
 import importlib.util
 import unittest
 from engineering.simulation import typed_observation as obs

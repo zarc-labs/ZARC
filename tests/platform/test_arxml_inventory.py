@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 from engineering.platform.arxml_inventory import inspect_arxml
 

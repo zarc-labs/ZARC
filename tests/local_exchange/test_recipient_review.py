@@ -1,4 +1,5 @@
 """Synthetic importer negative and positive checks."""
+# SPDX-License-Identifier: MIT
 import copy
 import shutil
 import tempfile

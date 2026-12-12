@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 from engineering.platform.vhal_observation import AOSP_TAG, inspect_observation
 

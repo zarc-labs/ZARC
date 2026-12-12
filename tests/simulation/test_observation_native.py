@@ -1,4 +1,5 @@
 """Compile the independent C implementation and compare exact host wire bytes."""
+# SPDX-License-Identifier: MIT
 import importlib.util
 from pathlib import Path
 import random

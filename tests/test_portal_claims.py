@@ -1,4 +1,5 @@
 """Regression checks for publication scope and state."""
+# SPDX-License-Identifier: MIT
 from pathlib import Path
 import unittest
 

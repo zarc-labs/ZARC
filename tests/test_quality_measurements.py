@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import copy
 import hashlib
 from pathlib import Path
