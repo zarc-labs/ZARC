@@ -313,3 +313,75 @@ class NativeSharedViewerTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, code)
         finally:
             server.shutdown(); server.server_close(); thread.join()
+
+
+class PinnedVehicleContextTests(unittest.TestCase):
+    def test_exact_join_and_field_comparison(self):
+        from copy import deepcopy
+        from engineering.simulation.reference_view_context import validate_context, attach_context
+        session = StudioRun()
+        session._state = "RUNNING"
+        frame = run_demo()["record"]["graph_run"]["record"]["frames"][0]
+        session._observe(frame)
+        original = session.snapshot()
+        env = {"position_m": [10, 0, 10], "heading_deg": 90, "metres_per_scene_unit": 1,
+               "objects": [{"id": "marker", "kind": "obstacle", "position_m": [10, .5, 15], "size_m": [1, 1, 1]}]}
+        reference = {"schema": "zarc.vehicle-view-context/1", "sources": {"host": {
+            "provider": "HOST_FIXTURE_OBSERVATIONS", "time_basis": "logical ms", "frames": [{
+                "sequence": 0, "end_ms": frame["end_ms"], "environment": env,
+                "expected_outputs": {"observer": {"lamp": frame["outputs"]["observer"]["lamp"]},
+                                     "sensor": {"valid": not bool(frame["outputs"]["sensor"]["valid"])}}}]}}}
+        pin = {"document": validate_context(reference), "sha256": "a" * 64}
+        result = attach_context(original, "host", pin)
+        view = result["vehicle_view"]
+        self.assertAlmostEqual(view["spatial_context"][0]["objects"][0]["center"][0], 5)
+        self.assertAlmostEqual(view["spatial_context"][0]["objects"][0]["center"][2], 0)
+        self.assertEqual(view["external_comparisons"][0]["roles"]["observer"]["result"], "MATCH")
+        self.assertEqual(view["external_comparisons"][0]["roles"]["sensor"]["result"], "MISMATCH")
+        self.assertEqual(result["frames"], original["frames"])
+        self.assertEqual(view["comparisons"], original["vehicle_view"]["comparisons"])
+        self.assertNotIn("context", original["vehicle_view"])
+        self.assertIs(attach_context(original, "recorded", pin), original)
+        wrong = deepcopy(pin)
+        wrong["document"]["sources"]["host"]["frames"][0]["end_ms"] += 1
+        mismatch = attach_context(original, "host", wrong)["vehicle_view"]
+        self.assertEqual(mismatch["spatial_context"], [])
+        self.assertEqual(mismatch["external_comparisons"][0]["result"], "TIME_MISMATCH")
+        wrong = deepcopy(pin)
+        wrong["document"]["sources"]["host"]["time_basis"] = "unrelated clock"
+        self.assertEqual(attach_context(original, "host", wrong)["vehicle_view"]["context"]["status"], "BASIS_MISMATCH")
+
+    def test_pinned_load_and_http_context(self):
+        from hashlib import sha256
+        from pathlib import Path
+        import json
+        import tempfile
+        from engineering.simulation.reference_view_context import load_context
+        session = StudioRun()
+        session._state = "RUNNING"
+        frame = run_demo()["record"]["graph_run"]["record"]["frames"][0]
+        session._observe(frame)
+        document = {"schema": "zarc.vehicle-view-context/1", "sources": {"host": {
+            "provider": "HOST_FIXTURE_OBSERVATIONS", "time_basis": "logical ms", "frames": [{
+                "sequence": 0, "end_ms": frame["end_ms"],
+                "expected_outputs": {"observer": {"missing": 1}}}]}}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "context.json"
+            raw = json.dumps(document).encode()
+            path.write_bytes(raw)
+            with self.assertRaises(ValueError):
+                load_context(path, "0" * 64)
+            pin = load_context(path, sha256(raw).hexdigest())
+            server = make_server(session, view_context=pin)
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(base + "/state", timeout=3) as response:
+                    state = json.load(response)
+                    self.assertEqual(state["vehicle_view"]["external_comparisons"][0]["result"], "UNAVAILABLE")
+                    self.assertEqual(state["acceptance"], "NOT RUN")
+                with urlopen(base, timeout=3) as response:
+                    self.assertIn(b'id="vehicleEnvironment"', response.read())
+            finally:
+                server.shutdown(); server.server_close(); thread.join()

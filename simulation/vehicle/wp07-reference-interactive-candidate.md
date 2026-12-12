@@ -16,14 +16,14 @@ standalone and offline viewers are retained for compatibility.
 | ST-072 | Two built-in profiles per provider plus configurable mapped JSON, glTF and GLB geometry. |
 | ST-073 | Observed sensor validity, recorded button, model temperatures and raw selected observations. |
 | ST-074 | Observed fixture lamps, drive/brake state, windows, model lights/fans and recorded duty command visualization. |
-| ST-075 | Normalized host fixture displacement, modeled trace distance, wheel/grid motion and observed obstacle flag; no invented spatial obstacle location. |
+| ST-075 | Normalized host fixture displacement, modeled trace distance, wheel/grid motion, observed obstacle flag, and optional pinned spatial scene coordinates. |
 | ST-076 | Explicit geometry, unit, provider, physical fidelity, clock and acceptance boundaries. |
 | ST-077 | Component and ECU selection synchronized on the same captured frame. |
 | ST-078 | Source selection binds only to that provider's observed fields and units. |
 | ST-079 | Live/provisional host, digest-checked host replay, retained trace (liveness unverified), and verified native replay (integrity only). |
 | ST-080 | Editable mapped JSON and static triangle glTF/GLB import, export and actual rendering; external resources and unbound components rejected. |
 | ST-081 | Actual captured inventory drives frame selection and timestamp-based playback; native display time is illustrative, not shared device time. |
-| ST-082 | Same-frame expected functional vs observed host comparison and native sequence command oracle; missing expected reference stays unavailable. |
+| ST-082 | Same-frame expected functional vs observed host comparison and native sequence command oracle; separately supplied pinned expected fields for every provider. Missing reference stays unavailable. |
 
 ## Run
 
@@ -56,7 +56,7 @@ the repository's existing PYTHONPATH convention and a provisioned compiler,
 Chromium and Playwright for browser cases.
 
 These implementation changes are not a declaration of requirement acceptance.
-No physical dynamics validation, spatial environment model, hardware
+No physical dynamics validation, independently validated spatial environment, hardware
 feedback, source producer authentication, arbitrary third-party provider
 integration or full acceptance is claimed. Native device times remain
 separate. Missing expected reference, spatial data and physical observations
@@ -101,3 +101,43 @@ This change does not launch the simulators or establish full P01 acceptance.
 ## Renderer recovery and profile consistency
 
 All providers use the same keyboard-selectable SVG component-bound plan when WebGL is unavailable. The P01 provider now supports two built-in layouts and mapped geometry overrides. Playback uses actual frame intervals, stops on lost/invalidated inventory, and clears stale geometry links and sensor/actuator observations. The front wheel illustration uses the observed fixture steering angle, explicitly not a physical steering measurement. These are software-only changes, not physical acceptance.
+
+
+## Optional spatial context and expected observations
+
+Use --view-context FILE --view-context-sha256 PIN (SHA-256 of exact file
+bytes). This read-only overlay is not generated telemetry and not a control
+input. Example context file, illustrative coordinates only:
+
+```json
+{
+  "schema": "zarc.vehicle-view-context/1",
+  "sources": {
+    "host": {
+      "provider": "HOST_FIXTURE_OBSERVATIONS",
+      "time_basis": "logical ms",
+      "frames": [{
+        "sequence": 0,
+        "end_ms": 100,
+        "environment": {
+          "position_m": [0, 0, 0],
+          "heading_deg": 0,
+          "metres_per_scene_unit": 1,
+          "objects": [{"id": "marker", "kind": "road_marker", "position_m": [4, 0.1, 0], "size_m": [1, 0.2, 1]}]
+        },
+        "expected_outputs": {"observer": {"lamp": 0}}
+      }]
+    }
+  }
+}
+```
+
+The source key is host, recorded, trace, p01, or native; the provider
+identifier and exact time basis must match that source snapshot. Position,
+size and heading are supplied simulation data; the display transforms
+them into local coordinates with +X forward, +Y up, +Z right. Objects
+outside the bounded display remain in the details panel, not fabricated
+at the vehicle. An absent observation, wrong timestamp or wrong time basis
+cannot produce a match. Supplied expected fields are compared separately
+from built-in oracles and do not authenticate the producer or establish
+independent verification. No environment data is invented for any fixture.
