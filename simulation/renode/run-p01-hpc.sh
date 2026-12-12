@@ -4,29 +4,47 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
-e=build/p01-hpc-evidence
+inputs=build/p01-hpc-evidence
+e="$root/$inputs"
+network_results="$root/build/p01-hpc-results"
+plant_results="$root/build/p01-plant-hpc-results"
+plant_out="$root/build/p01-plant-evidence"
+robot_cwd="$root"
+if [[ $# -ne 0 ]]; then
+  [[ $# -eq 2 && "$1" == --output && "$2" == /* && ! -e "$2" ]] || {
+    echo 'Expected --output with a new absolute directory' >&2; exit 2; }
+  # Studio supplies a dedicated, already isolated Linux runner.
+  mkdir -m 700 -- "$2"
+  e="$2/hpc-evidence"
+  network_results="$2/hpc-results"
+  plant_results="$2/plant-results"
+  plant_out="$2/plant-evidence"
+  robot_cwd="$2"
+fi
 mkdir -p "$e"
 sha256sum -c build/p01-network-evidence/images.sha256
-sha256sum -c "$e/images.sha256"
+sha256sum -c "$inputs/images.sha256"
 test "$(cat build/p01-network-evidence/source-commit.txt)" = "$(git rev-parse HEAD)"
-test "$(cat "$e/source-commit.txt")" = "$(git rev-parse HEAD)"
+test "$(cat "$inputs/source-commit.txt")" = "$(git rev-parse HEAD)"
 bridge="zpbr$$"; ren="zpren$$"; qtap="zpq$$"
 created=(); qpid=""
 cleanup() {
   if [[ -n "$qpid" ]]; then kill "$qpid" 2>/dev/null || true; wait "$qpid" 2>/dev/null || true; fi
-  for ((i=${#created[@]}-1;i>=0;i--)); do sudo ip link delete "${created[$i]}" || true; done
+  for ((i=${#created[@]}-1;i>=0;i--)); do sudo -n ip link delete "${created[$i]}" || true; done
 }
 trap cleanup EXIT
-sudo ip link add "$bridge" type bridge
+trap 'exit 143' TERM
+trap 'exit 130' INT
+sudo -n ip link add "$bridge" type bridge
 created+=("$bridge")
 for tap in "$ren" "$qtap"; do
-  sudo ip tuntap add dev "$tap" mode tap user "$(id -u)"
+  sudo -n ip tuntap add dev "$tap" mode tap user "$(id -u)"
   created+=("$tap")
-  sudo ip link set "$tap" master "$bridge"
-  sudo ip link set "$tap" up
+  sudo -n ip link set "$tap" master "$bridge"
+  sudo -n ip link set "$tap" up
 done
-sudo ip link set "$bridge" up
-sudo ip addr add 192.0.2.9/24 dev "$bridge"
+sudo -n ip link set "$bridge" up
+sudo -n ip addr add 192.0.2.9/24 dev "$bridge"
 # Only this isolated bridge has the grant master address; no gateway, uplink or NAT.
 qemu-system-aarch64 -machine virt -cpu cortex-a53 -m 512 -smp 1 \
   -nographic -monitor none -no-reboot \
@@ -44,18 +62,21 @@ for ((i=0;i<180;i++)); do
   sleep 1
 done
 grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/hpc-uart.log"
-rm -f robot_output.xml
-renode-test --results-dir build/p01-hpc-results --include hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/renode-console.log"
-mkdir -p build/p01-hpc-results
-test -s robot_output.xml
-mv robot_output.xml build/p01-hpc-results/robot_output.xml
+(
+  cd "$robot_cwd"
+  rm -f robot_output.xml
+  renode-test --results-dir "$network_results" --include hpc --variable "TAP:$ren" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/renode-console.log"
+  mkdir -p "$network_results"
+  test -s robot_output.xml
+  mv robot_output.xml "$network_results/robot_output.xml"
+)
 kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
 qpid=""
 python3 simulation/renode/verify_p01_hpc.py "$e/hpc-uart.log"
 sha256sum -c build/p01-network-evidence/images.sha256
-sha256sum -c "$e/images.sha256"
+sha256sum -c "$inputs/images.sha256"
 sha256sum "$e/hpc-uart.log" "$e/renode-console.log" > "$e/capture.sha256"
 # Start a fresh guest for the separate plant scenario: sequence identities
 # are not transferable across simulator restarts.
@@ -75,17 +96,20 @@ for ((i=0;i<180;i++)); do
   sleep 1
 done
 grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"
-rm -f robot_output.xml
-renode-test --results-dir build/p01-plant-hpc-results --include plant-hpc --variable "TAP:$ren" simulation/renode/p01-network.robot 2>&1 | tee "$e/plant-console.log"
-mkdir -p build/p01-plant-hpc-results
-test -s robot_output.xml
-mv robot_output.xml build/p01-plant-hpc-results/robot_output.xml
+(
+  cd "$robot_cwd"
+  rm -f robot_output.xml
+  renode-test --results-dir "$plant_results" --include plant-hpc --variable "TAP:$ren" --variable "PLANT_OUT:$plant_out" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/plant-console.log"
+  mkdir -p "$plant_results"
+  test -s robot_output.xml
+  mv robot_output.xml "$plant_results/robot_output.xml"
+)
 kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
 qpid=""
-python3 simulation/renode/verify_p01_plant.py build/p01-plant-evidence/hpc/grants.jsonl "$e/plant-hpc-uart.log"
+python3 simulation/renode/verify_p01_plant.py "$plant_out/hpc/grants.jsonl" "$e/plant-hpc-uart.log"
 sha256sum -c build/p01-network-evidence/images.sha256
-sha256sum -c "$e/images.sha256"
-sha256sum "$e/plant-hpc-uart.log" "$e/plant-console.log" build/p01-plant-evidence/hpc/grants.jsonl > "$e/plant-capture.sha256"
+sha256sum -c "$inputs/images.sha256"
+sha256sum "$e/plant-hpc-uart.log" "$e/plant-console.log" "$plant_out/hpc/grants.jsonl" > "$e/plant-capture.sha256"
 printf 'PASS: selected five-node virtual telemetry integration; physical acceptance NOT RUN\n' > "$e/scope.txt"
