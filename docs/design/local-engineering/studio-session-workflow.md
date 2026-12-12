@@ -241,3 +241,29 @@ The generated 3600-grant default remains unchanged. This allows a Studio
 authored native P01 export to drive the existing recording workflow without
 an independent topology or scenario substitution. Full native execution and
 acceptance remain unverified.
+
+
+### Offline retained P01 campaign reconciliation
+The separate read-only verifier can re-derive the selected native projection
+from retained artifacts without starting any simulator:
+
+    PYTHONPATH=src:. python -m engineering.simulation.p01_retained --campaign RUN_DIRECTORY --source CHECKOUT --commit COMMIT --sha256 CAMPAIGN_SHA256
+
+The campaign directory is the directory containing the canonical
+`campaign.json` and the existing `native/` artifact tree (for the sustained
+recorder use its `run/` subdirectory). Obtain the expected SHA-256 and exact
+source commit independently of the files under review. The selected clean
+checkout supplies the existing project/scenario admission and must match
+the recorded source commit. The verifier checks the report identity,
+terminal state, project/scenario digests and binding, fixed capture and
+Robot XML inventory, and grant count. It invokes the existing
+`verify_output` projection and compares its full canonical result with the
+retained report, checking the artifact identities again afterwards.
+It reads only the known retained paths, rejects linked components and
+requires a trusted quiescent evidence directory. This is scoped historical
+artifact reconciliation, not a new native execution, a re-run of the
+original independent guest/plant oracles, tool/image revalidation, producer
+authentication or physical acceptance. The historical Studio replay can
+use the same independently retained campaign digest. The new host tests
+exercise pin, input and projection boundaries with explicit fixture
+dependencies; full native verification remains separate.
