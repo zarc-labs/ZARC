@@ -55,6 +55,15 @@ class DistributedBuildTests(unittest.TestCase):
             self.assertTrue(all(n["firmware"] == "GENERATED_NOT_BUILT" for n in report["nodes"]))
             self.assertEqual(report["deployment"], "NOT RUN")
             self.assertEqual(report["target_emulation"], "NOT RUN")
+            progress_path = directory / "output/build-progress.json"
+            progress = json.loads(progress_path.read_bytes())
+            self.assertEqual(progress["phase"], "VERIFYING")
+            self.assertEqual(progress["mode"], "HOST_COMPOSITION")
+            self.assertEqual(progress["sequence"], 11)
+            self.assertEqual(progress["total_nodes"], len(report["nodes"]))
+            self.assertEqual(progress["completed"], [{"id": n["id"], "firmware": n["firmware"],
+                                                      "start": n["observed"]["start"]} for n in report["nodes"]])
+            self.assertEqual(report["progress_sha256"], hashlib.sha256(progress_path.read_bytes()).hexdigest())
             with self.assertRaises(ValueError):
                 build.execute(ROOT, rev, project, hashlib.sha256(raw).hexdigest(), directory / "refused", renode=True)
             self.assertFalse((directory / "refused").exists())

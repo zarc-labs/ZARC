@@ -15,6 +15,7 @@ import sys
 import time
 
 from . import portable_topology_build as portable
+from .p01_live import publish
 from .lockstep_native_campaign import canonical, check_source, hash_file, require, robot_pass, stop_group
 
 BOARD = "nucleo_h743zi"
@@ -138,10 +139,28 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
     (output / "plan.json").write_bytes(canonical(selected) + b"\n")
     began = time.monotonic()
     evidence = []
+    progress_path = output / "build-progress.json"
+    sequence = 0
+
+    def progress(phase, node=None):
+        nonlocal sequence
+        sequence += 1
+        publish(progress_path, {
+            "schema": "zarc.distributed-build-progress/1", "source_commit": revision,
+            "topology_sha256": pin, "sequence": sequence,
+            "mode": "PER_ECU_RENODE" if renode else "ZEPHYR_BUILD" if workspace is not None else "HOST_COMPOSITION",
+            "total_nodes": len(selected["nodes"]), "phase": phase,
+            "current_node": node["id"] if node is not None else None,
+            "completed": [{"id": row["id"], "firmware": row["firmware"],
+                           "start": row["observed"]["start"]} for row in evidence],
+            "acceptance": "NOT RUN"})
+
+    progress("PREPARING")
     for node in selected["nodes"]:
         require(time.monotonic() - began < 7200, "Campaign deadline exceeded")
         directory = output / node["directory"]
         directory.mkdir(mode=0o700)
+        progress("GENERATING", node)
         generated = directory / "composition.c"
         generated.write_bytes(generate(node))
         binary = directory / "composition"
@@ -154,6 +173,7 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
         actual = json.loads(observed)
         validate_observation(node, actual)
         (directory / "observed.json").write_bytes(observed)
+        progress("HOST_VALIDATED", node)
         paths = ["composition.c", "composition", "observed.json"]
         app = directory / "zephyr-app"
         app.mkdir()
@@ -179,12 +199,16 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
                                check=True, timeout=600)
             paths += ["target/zephyr/zephyr.elf", "target/zephyr/zephyr.hex", "target/zephyr/zephyr.bin", "target-build.log"]
             firmware = "BUILT_NOT_EXECUTED"
+            progress("FIRMWARE_BUILT", node)
             if runner is not None:
                 paths += execute_renode(source, directory, actual, runner)
                 firmware = "EMULATED_PASS_SCOPED"
+                progress("TARGET_EMULATED", node)
         evidence.append({"id": node["id"], "directory": node["directory"], "observed": actual,
                          "external_dependencies": node["external_dependencies"], "firmware": firmware,
                          "artifacts": {path: hash_file(directory / path) for path in paths}})
+        progress("NODE_COMPLETED")
+    progress("VERIFYING")
     check_source(source, revision)
     if workspace is not None:
         check_source(workspace / "zephyr", ZEPHYR)
@@ -196,6 +220,7 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
                     for path, digest in node["artifacts"].items()), "Retained ECU artifact changed")
     report = {"schema": "zarc.distributed-topology-build/1", "source_commit": revision,
               "topology_sha256": pin, "plan_sha256": hash_file(output / "plan.json"),
+              "progress_sha256": hash_file(progress_path),
               "source_sha256": inputs, "compiler_sha256": compiler_pin,
               "tool_sha256": {name: digest for name, (_, digest) in tool_pins.items()}, "nodes": evidence,
               "host_elapsed_s": time.monotonic() - began, "board": BOARD,

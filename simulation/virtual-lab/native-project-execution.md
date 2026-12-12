@@ -54,3 +54,7 @@ Per-ECU target compilation now retains `target-build.log` separately from the st
 ### One-hour host observation window (WP-02)
 
 The P01 producer records a separate `grant-host-timing.json` using host monotonic nanoseconds, starting after the ECU readiness markers and ending at the last committed grant. The campaign validates and hashes the entire ordered timing series and reports its maximum grant interval. The 3,600-grant qualification workflow now also requires at least 3,600 seconds in that producer window. Boot, final oracle evaluation and recorder cleanup cannot inflate it. Logical grant time and wall-clock time remain distinct; this is a scoped observation window, not a physical real-time or uninterrupted processor-execution guarantee. An accelerated logical-hour run remains useful evidence but does not close the approved wall-clock qualification.
+
+### Per-ECU build progress and retained checkpoint
+
+The existing distributed builder atomically publishes `build-progress.json` at actual generation, host validation, firmware compilation, target emulation and node-completion boundaries. It binds the sorted completed ECU prefix to the exact topology digest, upstream revision and build mode. The terminal build report pins the last progress bytes, but a progress file alone is provisional and cannot establish successful execution or cleanup. Interrupted builds retain their last stage for inspection; automatic reuse of partial artifacts or resumption of target state is not admitted.
