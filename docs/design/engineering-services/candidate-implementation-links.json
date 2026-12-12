@@ -6005,19 +6005,37 @@
       "requirement_id": "ZARC-CON-033",
       "design": "simulation/vehicle/diagnostic-workflow.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_workflow.py"
+        "src/engineering/simulation/diagnostic_workflow.py",
+        "src/engineering/local_exchange/studio_recording.py",
+        "src/engineering/local_exchange/studio_mdf_peer.py"
       ],
       "test_paths": [
-        "tests/simulation/test_diagnostic_workflow.py"
+        "tests/simulation/test_diagnostic_workflow.py",
+        "tests/local_exchange/test_studio_native_recording.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected offline diagnostic description and exchange envelope; standard-compatible independent consumer, exact units/loss mapping and conformance admission remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected offline diagnostic description and exchange envelope; additionally scoped Studio MDF 4.10 scalar export from one UART device-uptime domain, manifest with units, sample counts, unsupported semantics and digest, optional pinned asammdf writer and separate pinned mdfreader implementation checking channel inventory, units, scalar values, timestamps and digest. See docs/design/local-engineering/studio-session-workflow.md. Host workflow schedules scoped candidate peer checks; no execution verdict joined. General MDF import, TDF/ODX, logical-clock and cross-domain exchange, full loss mapping, admitted configuration, independent human acceptance and conformance remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_description",
         "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_envelope_refusals"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-studio-recordings.yml",
+          "job": "mdf-peer",
+          "test_path": "tests/local_exchange/test_studio_native_recording.py",
+          "selector": "def test_peer_channel_contract(self):",
+          "scope": "Separate reader channel contract fixture checks values, sample count, units and time master; not general standard conformance."
+        },
+        {
+          "workflow": ".github/workflows/verify-studio-recordings.yml",
+          "job": "mdf-peer",
+          "test_path": "tests/local_exchange/test_studio_native_recording.py",
+          "selector": "def test_real_writer_and_separate_reader_when_pinned(self):",
+          "scope": "Selected real MDF writer and separate reader round-trip and changed-file rejection with pinned optional libraries; execution not joined."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-018",
