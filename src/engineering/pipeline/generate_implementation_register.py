@@ -11,7 +11,12 @@ from pathlib import Path
 from .generate_independent_review_pack import ARC, ROOT, pack, read
 from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
 from .workflow_test_refs import validate_native_source_anchors
-from engineering.tooling.pipeline.bidirectional_trace import build_trace
+from ..tooling.pipeline.bidirectional_trace import build_trace
+
+# Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
+_TOTAL_ROWS = 426
+_TOTAL_COMPONENTS = 30
+_TOTAL_INTERFACES = 28
 
 def split(value):
     return [v.strip() for v in value.split(";") if v.strip() and v.strip() != "-"]
@@ -112,7 +117,7 @@ def make(root):
     h0=read(root,Path("docs/design/local-engineering/DD-006-requirement-allocation.csv"),"requirement_id")
     known={i["id"] for i in source["requirements_and_clauses"]}
     if not set(h0)<=known: raise ValueError("unknown H0 requirement link")
-    scenario=json.loads((root/"simulation/vehicle/scenario.json").read_text())
+    scenario=json.loads((root/"simulation/vehicle/scenario.json").read_text(encoding="utf-8"))
     context=set(scenario["requirement_context"])
     if not context<=known: raise ValueError("unknown vehicle context")
     tracked=set(subprocess.check_output(["git","ls-files","-z"],cwd=root).decode().split("\0"))
@@ -209,7 +214,7 @@ def make(root):
             "required_icd_decisions":{"versioned_data_schema":None,"sequence_and_state":None,
              "timing_and_capacity":None,"negative_response_and_recovery":None,
              "authentication_and_authority":None,"compatibility_and_test_vectors":None}})
-    if len(rows)!=426 or len({r["id"] for r in rows})!=426:
+    if len(rows)!=_TOTAL_ROWS or len({r["id"] for r in rows})!=_TOTAL_ROWS:
         raise ValueError("incomplete register")
     return {"schema":"zarc.implementation-register/1","source_commit":source["source_commit"],
             "requirements_revision":source["requirements_revision"],"requirements_manifest_sha256":source["requirements_manifest_sha256"],"previous_requirements_tag":source["previous_requirements_tag"],"acceptance":"NOT RUN",
@@ -260,8 +265,8 @@ def main():
         encoding="utf-8")
     # Derive a deeper ledger from the same authoritative inputs, with exact
     # tracked blob identities and separately scoped clause work items.
-    from engineering.tooling.pipeline.deep_obligation_trace import audit
-    from engineering.tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH, review_trees
+    from ..tooling.pipeline.deep_obligation_trace import audit
+    from ..tooling.pipeline.assess_implementation import reviewed_rows, tracked_blobs, ASSESSMENT_PATH, review_trees
     allocations = {i["id"]: i["allocation"] for i in pack(ROOT)["requirements_and_clauses"]}
     blobs = tracked_blobs(ROOT)
     document = json.loads((ROOT / ASSESSMENT_PATH).read_text(encoding="utf-8"))

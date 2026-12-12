@@ -12,6 +12,9 @@ import unittest
 
 from .generate_implementation_register import make, make_test_trace
 
+# Controlled inventory constant (docs/requirements/5.0.0).
+_TOTAL_TRACE_ROWS = 426
+
 STATES = {"PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL", "EXPECTED_FAILURE",
           "UNEXPECTED_SUCCESS", "INCOMPLETE"}
 PRIORITY = {"PASS": 0, "SKIPPED": 1, "EXPECTED_FAILURE": 1, "PARTIAL": 2,
@@ -187,7 +190,7 @@ def run(root, output, linked_only=False):
     for identity in discovered:
         outcomes.setdefault(identity, "INCOMPLETE")
     joined = join_outcomes(trace, outcomes, revision)
-    if len(joined["rows"]) != 426:
+    if len(joined["rows"]) != _TOTAL_TRACE_ROWS:
         raise ValueError("incomplete requirement/section trace inventory")
     successful = result.wasSuccessful() and development_verdict(outcomes, joined["summary"]) == "PASS"
     report = {"schema": "zarc.unit-execution/1", "source_commit": revision,

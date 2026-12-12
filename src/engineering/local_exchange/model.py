@@ -112,7 +112,7 @@ def load_workspace(root: Path, registry: SchemaRegistry | None = None) -> Loaded
     except (OSError, ValueError) as exc:
         raise WorkspaceError("WORKSPACE_INVALID", f"cannot read workspace manifest: {exc}") from exc
 
-    registry = registry or SchemaRegistry()
+    registry = registry if registry is not None else SchemaRegistry()
     workspace = LoadedWorkspace(root=root, manifest=manifest)
     if not isinstance(manifest, dict):
         raise WorkspaceError("WORKSPACE_INVALID", "workspace manifest must be a JSON object")
