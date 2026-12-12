@@ -5,10 +5,11 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 inputs=build/p01-hpc-evidence
-e="$root/$inputs"
+e="$inputs"
 network_results="$root/build/p01-hpc-results"
 plant_results="$root/build/p01-plant-hpc-results"
-plant_out="$root/build/p01-plant-evidence"
+plant_out="build/p01-plant-evidence"
+plant_arg="$root/$plant_out"
 robot_cwd="$root"
 if [[ $# -ne 0 ]]; then
   [[ $# -eq 2 && "$1" == --output && "$2" == /* && ! -e "$2" ]] || {
@@ -19,6 +20,7 @@ if [[ $# -ne 0 ]]; then
   network_results="$2/hpc-results"
   plant_results="$2/plant-results"
   plant_out="$2/plant-evidence"
+  plant_arg="$plant_out"
   robot_cwd="$2"
 fi
 mkdir -p "$e"
@@ -99,7 +101,7 @@ grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"
 (
   cd "$robot_cwd"
   rm -f robot_output.xml
-  renode-test --results-dir "$plant_results" --include plant-hpc --variable "TAP:$ren" --variable "PLANT_OUT:$plant_out" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/plant-console.log"
+  renode-test --results-dir "$plant_results" --include plant-hpc --variable "TAP:$ren" --variable "PLANT_OUT:$plant_arg" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/plant-console.log"
   mkdir -p "$plant_results"
   test -s robot_output.xml
   mv robot_output.xml "$plant_results/robot_output.xml"
