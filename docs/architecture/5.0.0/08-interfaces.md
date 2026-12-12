@@ -86,3 +86,7 @@ Each ICD will be a controlled document at detailed design. The architecture fixe
 | Signature/key management format | Depends on product trust chain | ICD-008/013, security concept |
 | Security monitoring event and response interface | Scope not explicit in active SRS | INT-012, CR-016 |
 | Device attestation evidence format | Scheme not pinned | INT-012, CR-007 |
+
+## 6. CR-003 owner direction
+
+The [semantic contract direction](../../governance/cr-003-semantic-contract-direction.json) records the approved separation of a vendor-neutral semantic schema from versioned binding-specific encodings. JSON Schema draft 2020-12 and the existing JSON, bounded CBOR and proto2 fixture routes are candidate technology selections, not universal wire-format or conformance claims. Complete ICD-001 and selected binding profiles with exact schema, mapping and fixture identities before dispositioning CR-003.

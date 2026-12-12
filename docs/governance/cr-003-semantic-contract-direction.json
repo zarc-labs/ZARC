@@ -1,0 +1,109 @@
+{
+  "schema": "zarc.semantic-contract-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-003",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "One vendor-neutral semantic contract, standardized versioned schemas, reproducible code and mapping generation, interchangeable protocol-specific encodings and adapters.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "2de53bcb39a0598162b6d77aa160cdee100f75ae",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/08-interfaces.md": "3bc67f25ae42c31a27bf79634d92d84b986f8711",
+      "docs/architecture/5.0.0/adr/ADR-0003-typed-contracts.md": "a144fe0b9709c1616b6863a603dfd488a933d290",
+      "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md": "0913815f4eccdf948b9889ac9263b7f3a0bcf196",
+      "interfaces/schemas/local-engineering/workspace.schema.json": "7f7c893f3040c99983e8ecbc12007db19ba6262e",
+      "simulation/typed-observation-native/generated/observation.schema.json": "1fe0aeff2b0268981d698d91bf3d97bbca6df14b",
+      "simulation/vehicle/typed-cbor.md": "d7c94da474b6b84bddbeb812f0a9fe769a39f38d",
+      "src/engineering/simulation/observation_schema_export.py": "f3e2fe2a54a6090fd189f8d86d0cfcab94656498"
+    }
+  },
+  "requirements": [
+    "ZARC-CON-001",
+    "ZARC-CON-002",
+    "ZARC-CON-003",
+    "ZARC-CON-004",
+    "ZARC-CON-005",
+    "ZARC-CON-006",
+    "ZARC-CON-007",
+    "ZARC-CON-008",
+    "ZARC-CON-009",
+    "ZARC-CON-010",
+    "ZARC-CON-011",
+    "ZARC-CON-012",
+    "ZARC-CON-013",
+    "ZARC-CON-014",
+    "ZARC-CON-015",
+    "ZARC-CON-016",
+    "ZARC-CON-017",
+    "ZARC-CON-018",
+    "ZARC-CON-019",
+    "ZARC-CON-020",
+    "ZARC-CON-021",
+    "ZARC-CON-022",
+    "ZARC-CON-023"
+  ],
+  "architecture": [
+    "ARC-008",
+    "ADR-0003",
+    "ADR-0019",
+    "ICD-001",
+    "ICD-022",
+    "ICD-025",
+    "ICD-026"
+  ],
+  "candidate_technology_selection": {
+    "status": "ENGINEERING CANDIDATE; final ICD and conformance review pending",
+    "authoring_schema": "JSON Schema draft 2020-12 as already declared by the H0 workspace and generated observation fixtures; define and version a bounded ZARC semantic annotation profile for types, units, bounds, roles, responses and effects. Existing subset validator does not establish full dialect compliance.",
+    "binding_profiles": [
+      {
+        "scope": "H0 engineering exchange",
+        "encoding": "JSON",
+        "status": "Existing schema family; exact canonicalization and validation scope review required"
+      },
+      {
+        "scope": "Selected typed observation fixture",
+        "encoding": "Protocol Buffers proto2",
+        "status": "Existing closed generated fixture only; not a universal wire format"
+      },
+      {
+        "scope": "Selected bounded typed CBOR fixture",
+        "encoding": "RFC 8949 bounded deterministic CBOR subset",
+        "status": "Existing candidate; production semantic generation and native integration pending"
+      },
+      {
+        "scope": "Native CAN/CAN FD, UART and other selected transports",
+        "encoding": "Explicit versioned binding-specific layout",
+        "status": "Pin exact mapping, edition, capacity and semantic preservation per selected profile; no mandatory shared wire encoding"
+      }
+    ]
+  },
+  "rules": [
+    "Semantics authored once; transport mapping cannot redefine operation authority, units, validity, quality or effect.",
+    "Major-incompatible writes refuse; unknown mandatory values and over-bound inputs refuse without state mutation.",
+    "Generated artifacts are deterministic and versioned; explicit reviewed conversion for incompatible versions. Retain source schema and generated mapping identity.",
+    "Selected binding must pin schema profile, encoding family, edition, capacity, compatibility and independent conformance kit; unselected bindings are not product support claims.",
+    "Reuse existing validators and fixtures rather than replacing them solely to standardize syntax."
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIG-001",
+      "STU-SIG-008",
+      "STU-EXT-003",
+      "STU-EXT-008",
+      "STU-SIM-001",
+      "STU-TEST-003"
+    ],
+    "existing_registry": "core/schema.mjs",
+    "direction": "Preserve source identity and version; use explicit conversion and provider adapters. Do not equate local Studio document versions with upstream semantic contract versions."
+  },
+  "remaining": [
+    "Finalize versioned semantic annotation profile and canonicalization rules in ICD-001.",
+    "Reconcile existing encodings and exact selected mappings, complete generation and native integration where missing.",
+    "Define independently derived positive, malformed, incompatible and one-over-limit fixtures and run applicable conformance campaigns.",
+    "Review exact protocol editions and claims independently."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
