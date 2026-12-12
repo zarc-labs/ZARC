@@ -10,6 +10,11 @@ from pathlib import Path
 from .generate_implementation_register import make, make_test_trace
 from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
 
+# Controlled inventory constants (docs/requirements/5.0.0).
+_TOTAL_ROWS = 426
+_REQUIREMENT_ROWS = 380
+_CLAUSE_ROWS = 46
+
 
 def reconcile(register, execution):
     revision = register["source_commit"]
@@ -31,10 +36,10 @@ def reconcile(register, execution):
     verdict = development_verdict(outcomes, expected["summary"])
     if execution.get("development_verdict") != verdict:
         raise ValueError("development verdict contradicts recorded outcomes")
-    if len(register["rows"]) != 426 or len({r["id"] for r in register["rows"]}) != 426:
+    if len(register["rows"]) != _TOTAL_ROWS or len({r["id"] for r in register["rows"]}) != _TOTAL_ROWS:
         raise ValueError("incomplete or duplicate controlled inventory")
     counts = Counter(r["kind"] for r in register["rows"])
-    if counts != {"requirement": 380, "clause": 46}:
+    if counts != {"requirement": _REQUIREMENT_ROWS, "clause": _CLAUSE_ROWS}:
         raise ValueError("parent and clause inventory mismatch")
     states = {row["requirement_id"]: row for row in expected["rows"]}
     rows = []

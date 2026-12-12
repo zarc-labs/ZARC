@@ -12,6 +12,16 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+
+# Controlled inventory constants (docs/requirements/5.0.0 and docs/architecture/5.0.0).
+_TOTAL_REQUIREMENTS = 380
+_TOTAL_CLAUSES = 46
+_TOTAL_COMPONENTS = 30
+_TOTAL_INTERFACES = 28
+_TOTAL_DELIVERABLES = 30
+_RISK_COUNT = 23
+_CHANGE_REQUEST_COUNT = 17
+_SELF_REVIEW_COUNT = 20
 REQ = Path("docs/requirements/5.0.0")
 ARC = Path("docs/architecture/5.0.0")
 
@@ -75,7 +85,7 @@ def pack(root):
     clauses = read(root, REQ / "clauses.csv", "Clause_ID", sources=sources)
     trace = read(root, ARC / "traceability/requirements-traceability.csv", "Requirement_ID", sources=sources)
     clause_trace = read(root, ARC / "traceability/clause-traceability.csv", "Clause_ID", sources=sources)
-    if len(requirements)!=380 or len(clauses)!=46 or set(requirements)!=set(trace) or set(clauses)!=set(clause_trace):
+    if len(requirements)!=_TOTAL_REQUIREMENTS or len(clauses)!=_TOTAL_CLAUSES or set(requirements)!=set(trace) or set(clauses)!=set(clause_trace):
         raise ValueError("review coverage is incomplete")
     items=[]
     for req,row in requirements.items():
@@ -92,7 +102,7 @@ def pack(root):
                       "review":{"state":"NOT REVIEWED","reviewer":"","rationale":"","finding_id":"","evidence_reference":""}})
     readme=sources[ARC / "README.md"].decode("utf-8")
     deliverables=re.findall(r"^\| (ARC-\d{3}) \| ([^|]+) \| (.+?) \| Draft \|$",readme,re.M)
-    if len(deliverables)!=30 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,31)}:
+    if len(deliverables)!=_TOTAL_DELIVERABLES or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1, _TOTAL_DELIVERABLES + 1)}:
         raise ValueError("deliverable register incomplete")
     docs=[{"id":i,"title":t.strip(),"artifact_links":links,"state":"NOT REVIEWED",
            "reviewer":"","finding_id":"","rationale":""} for i,t,links in deliverables]
@@ -104,9 +114,9 @@ def pack(root):
         for key, (directory, pattern) in sections.items()
     }
     for key,file,pattern,expected in [
-        ("risks","23-risks.md",r"RISK-\d{3}",23),
-        ("change_requests","24-change-requests.md",r"CR-\d{3}",17),
-        ("self_review_findings","review-record.md",r"RF-\d{3}",20),
+        ("risks","23-risks.md",r"RISK-\d{3}",_RISK_COUNT),
+        ("change_requests","24-change-requests.md",r"CR-\d{3}",_CHANGE_REQUEST_COUNT),
+        ("self_review_findings","review-record.md",r"RF-\d{3}",_SELF_REVIEW_COUNT),
     ]:
         raw = sources[ARC / file].decode("utf-8")
         ids = sorted(re.findall(r"^\| (" + pattern + r") \|", raw, re.M))
