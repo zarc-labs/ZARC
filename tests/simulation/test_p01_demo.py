@@ -127,6 +127,20 @@ class P01DemoTests(unittest.TestCase):
                 self.assertFalse(candidate.cancel())
                 self.assertEqual(candidate.report()["state"], "CANCELLED")
 
+    def test_grant_host_timing_separate_from_logical_duration(self):
+        path = self.root / "grant-host-timing.json"
+        value = {"schema": "zarc.p01-grant-host-timing/1", "clock": "HOST_MONOTONIC_NS",
+                 "grant_elapsed_ns": [500000000, 900000000, 1500000000]}
+        path.write_text(json.dumps(value))
+        result = demo.read_grant_host_timing(path, 3)
+        self.assertEqual(result["elapsed_ns"], 1500000000)
+        self.assertEqual(result["max_grant_interval_ns"], 600000000)
+        self.assertEqual(result["physical_timing"], "NOT ASSERTED")
+        for bad in ([1, 1, 2], [1, True, 3], [1, 0, 3], [1, 2], [1, 2, 14400*10**9+1]):
+            path.write_text(json.dumps(dict(value, grant_elapsed_ns=bad)))
+            with self.assertRaises(ValueError):
+                demo.read_grant_host_timing(path, 3)
+
     def test_compare_requires_distinct_matching_native_runs(self):
         first = {"state": "COMPLETED", "run_id": "first", "source_commit": self.commit,
                  "native_execution": "PASS_SCOPED", "network_cleanup": "LOOPBACK_ONLY",
