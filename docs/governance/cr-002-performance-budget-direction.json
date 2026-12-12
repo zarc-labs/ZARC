@@ -1,0 +1,350 @@
+{
+  "schema": "zarc.performance-budget-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-002",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Configuration-specific resource budgets, standardized representative workloads, automated performance regression tests and minimum hardware cost consistent with all applicable requirements.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "2c43af95843d4b34573efc1dd1d71fa068551630",
+    "requirements_blob": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+    "nfr_allocation_blob": "c0dd2a2c58e54415c73766e7b44ef2920bb4d2c6"
+  },
+  "fixed_reference_obligations": [
+    {
+      "requirement": "ZARC-RT-010",
+      "scope": "G1-C-LAB physical approved workload",
+      "limit": "Initially 10 ms; zero observed deadline misses in 24 h; reapproval on workload change",
+      "evidence": "Independently timestamp every release and completion; sample count, maximum, uncertainty and separate accepted response-time analysis; not WCET proof."
+    },
+    {
+      "requirement": "ZARC-RT-011",
+      "scope": "Companion lab reference; each declared UART workload",
+      "limit": "100 ms including measurement uncertainty",
+      "evidence": "Pin framing, capacities, offered rate, acknowledgement mode and return path; first receiver ingress start bit to committed internal acknowledgement or final declared wire response bit; classify every offered request; report ring peak, maximum, agreed percentile and uncertainty."
+    },
+    {
+      "requirement": "ZARC-RT-012",
+      "scope": "Approved G1-C-LAB target",
+      "limit": "At least 20% each of flash and RAM headroom",
+      "evidence": "Separate available and used budgets including reservations, maximum allocated stack/pool use, linker map, runtime peaks and assumptions."
+    },
+    {
+      "requirement": "ZARC-RT-013",
+      "scope": "Each allocated nominal queue in approved G1-C-LAB workload",
+      "limit": "Strictly below 80% of usable capacity",
+      "evidence": "High-water occupancy; saturation separately tested under RT-005."
+    }
+  ],
+  "nfr_worklist": [
+    {
+      "id": "NFR-001",
+      "attribute": "G1 local task deadline",
+      "source": "ZARC-RT-010",
+      "allocation": "10 ms for G1-C-LAB, re-approved on workload change",
+      "measurement": "Monotonic release-to-completion measurement with evidence record",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-002",
+      "attribute": "UART companion admission/refusal",
+      "source": "ZARC-RT-011",
+      "allocation": "Acknowledge or refuse within 100 ms for the lab reference",
+      "measurement": "Request-to-response timestamp per workload",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-003",
+      "attribute": "Flash and RAM headroom",
+      "source": "ZARC-RT-012",
+      "allocation": "At least 20 percent headroom in the laboratory reference",
+      "measurement": "Build-size and linker report per configuration",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-004",
+      "attribute": "Queue occupancy",
+      "source": "ZARC-RT-013",
+      "allocation": "Nominal occupancy below 80 percent",
+      "measurement": "Runtime high-water marks per queue",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-005",
+      "attribute": "Startup time",
+      "source": "ZARC-PL-025, ZARC-ADOPT-053",
+      "allocation": "Product-allocated per deployment unit",
+      "measurement": "Boot phase timestamps",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-006",
+      "attribute": "End-to-end path latency",
+      "source": "ZARC-CON-013, ZARC-CON-014, ZARC-NET-007",
+      "allocation": "Product-allocated per selected path, carried in manifest",
+      "measurement": "Timestamped producer/consumer records",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-007",
+      "attribute": "Jitter",
+      "source": "ZARC-RT-008, ZARC-RT-009",
+      "allocation": "Product-allocated per periodic context",
+      "measurement": "Release/deadline delta statistics",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-008",
+      "attribute": "Detection-to-response time",
+      "source": "ZARC-ASR-028",
+      "allocation": "Derived from the product FTTI; allocated per fault reaction",
+      "measurement": "Fault injection timing on target",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-009",
+      "attribute": "CPU budget",
+      "source": "ZARC-RT-026",
+      "allocation": "Product-allocated per consolidated application",
+      "measurement": "Runtime utilization counters, profiling",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-010",
+      "attribute": "Stack and heap budget",
+      "source": "ZARC-RT-026, ZARC-RT-005",
+      "allocation": "Product-allocated; static allocation or finite bound required",
+      "measurement": "Linker map, high-water marks",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-011",
+      "attribute": "Energy per inference",
+      "source": "ZARC-ADOPT-057, ZARC-ADOPT-070",
+      "allocation": "Product-allocated per model; benchmark under pinned workload",
+      "measurement": "Energy measurement per inference",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-012",
+      "attribute": "Model execution deadline",
+      "source": "ZARC-ADOPT-057",
+      "allocation": "Product-allocated per model and target",
+      "measurement": "Inference timing",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-013",
+      "attribute": "Model working memory",
+      "source": "ZARC-ADOPT-057",
+      "allocation": "Product-allocated peak limit per model",
+      "measurement": "Allocation tracing",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-014",
+      "attribute": "Link capacity and queues",
+      "source": "ZARC-CON-013, ZARC-CON-016",
+      "allocation": "Product-allocated per transport",
+      "measurement": "Overflow/drop counters and bounded queue evidence",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-015",
+      "attribute": "Decoder resource bounds",
+      "source": "ZARC-CON-023",
+      "allocation": "Schema maximum encoded size, collection length and nesting depth",
+      "measurement": "Fuzz and boundary tests",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-016",
+      "attribute": "Broker quotas",
+      "source": "ZARC-HOST-003",
+      "allocation": "Product-allocated quotas with reserved capacity",
+      "measurement": "Broker quota accounting",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-017",
+      "attribute": "Telemetry buffering",
+      "source": "ZARC-HOST-014",
+      "allocation": "Product-allocated bounded buffer",
+      "measurement": "Buffer occupancy and drop accounting",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-018",
+      "attribute": "Watchdog service interval",
+      "source": "ZARC-RT-016",
+      "allocation": "Product-allocated per watchdog",
+      "measurement": "Progress-rule trace per watchdog",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-019",
+      "attribute": "Profiling overhead",
+      "source": "ZARC-RT-033",
+      "allocation": "Quantified per reference configuration before enablement",
+      "measurement": "A/B measurement with profiling on/off",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-020",
+      "attribute": "Interrupt and critical section bounds",
+      "source": "ZARC-RT-003, ZARC-RT-007",
+      "allocation": "Product-allocated maximum hold time",
+      "measurement": "Instrumented measurement",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-021",
+      "attribute": "Restart and recovery time",
+      "source": "ZARC-HOST-013, ZARC-TEC-004",
+      "allocation": "Product-allocated per configuration",
+      "measurement": "Recovery timing on target",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-022",
+      "attribute": "Evidence verification time",
+      "source": "ZARC-EVD-001, ZARC-VER-004",
+      "allocation": "Must complete within the recipient's acceptance window",
+      "measurement": "Verifier timing record",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-023",
+      "attribute": "Developer time-to-first-verified-build",
+      "source": "ZARC-DX-001",
+      "allocation": "30 minutes on a supported host",
+      "measurement": "Timed onboarding run, published",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-024",
+      "attribute": "Interoperability conformance coverage",
+      "source": "ZARC-PRF-001, ZARC-INT-001",
+      "allocation": "All admitted bindings exercised by the conformance kit",
+      "measurement": "Kit result matrix",
+      "allocation_kind": "Parameter (scope)",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-025",
+      "attribute": "Data freshness validity",
+      "source": "ZARC-CON-014, ZARC-CON-030",
+      "allocation": "Product-allocated receive deadline per cyclic exchange",
+      "measurement": "Deadline monitoring records",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-026",
+      "attribute": "Time uncertainty",
+      "source": "ZARC-CON-014, ZARC-CON-032",
+      "allocation": "Product-allocated per path; correlation never implies synchronisation",
+      "measurement": "Uncertainty fields in records",
+      "allocation_kind": "Parameter",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    },
+    {
+      "id": "NFR-027",
+      "attribute": "Profile evidence coverage",
+      "source": "ZARC-VER-021, ZARC-PRF-003",
+      "allocation": "Every published profile claim names configuration, binding edition and evidence set",
+      "measurement": "Claim audit against ARC-030 and the conformance kit result",
+      "allocation_kind": "Fixed",
+      "execution": "NOT RUN",
+      "approval": "NOT RECORDED"
+    }
+  ],
+  "budget_policy": [
+    "Every selected workload binds source, exact configuration, target, workload digest, toolchain, measurement method, uncertainty and responsible authority. Changes trigger impact assessment and applicable reapproval.",
+    "Product-allocated CPU, stack, heap, jitter, startup, power and accelerator limits must not be invented or treated as global thresholds.",
+    "Measure tradeoffs and compare only compatible configurations. Keep failures, missing measurements and exclusions visible. Virtual evidence is not physical qualification.",
+    "Reuse existing budget admission, resource-peak reconciliation, independent timing capture and physical campaign approval mechanisms."
+  ],
+  "existing_candidate_routes": [
+    "src/engineering/platform/profile_budget.py",
+    "src/engineering/platform/physical_approval.py",
+    "src/engineering/platform/physical_campaign.py",
+    "src/engineering/platform/independent_timing_capture.py",
+    "src/engineering/platform/resource_high_water.py",
+    "tests/engineering_services/test_profile_budget.py",
+    "tests/platform/test_physical_campaign.py",
+    "tests/platform/test_physical_approval.py",
+    "tests/platform/test_independent_timing_capture.py",
+    "tests/platform/test_resource_high_water.py",
+    "src/engineering/simulation/communication_uart.py",
+    "tests/simulation/test_communication_uart.py"
+  ],
+  "studio": {
+    "requirements": [
+      "STU-PERF-001",
+      "STU-PERF-002",
+      "STU-PERF-003"
+    ],
+    "target": "Preserve 60 FPS target on a qualified host and publish actual frame-time percentiles; agree interaction limits, admitted workloads, host matrix and report dropped samples.",
+    "candidate_only": "Existing proposed 1080p and p95 interaction latency <=100 ms remain proposals, not measured or approved universal limits.",
+    "existing_review": "docs/performance-review-phase-p.md"
+  },
+  "remaining": [
+    "Nominate qualified workload approval authority and pin actual workloads and configurations.",
+    "Close exact UART physical measurement route and actual target instrumentation gaps.",
+    "Define Studio reference host, representative workloads, measurement protocol and regression gate; run qualified measurements.",
+    "Execute physical G1 campaign and obtain separate accepted response-time analysis; retain actual test evidence."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}

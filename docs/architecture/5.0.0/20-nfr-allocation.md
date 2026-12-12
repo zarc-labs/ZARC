@@ -58,3 +58,7 @@ Budgets interact. A decision that satisfies a deadline by raising energy, or a m
 ## 5. Verification
 
 Every NFR row names a measurement. A row whose measurement cannot be executed in the current environment is verified in simulation only and labelled simulated (ARC-021). No NFR is marked verified in this phase: the architecture is a draft and no acceptance run has occurred.
+
+## 6. CR-002 owner direction
+
+The [configuration-specific budget worklist](../../governance/cr-002-performance-budget-direction.json) records the approved performance strategy, all 27 NFR allocations, and the unchanged laboratory reference obligations. Existing budget and campaign tools remain the implementation routes; no configuration, workload, physical measurement or performance verdict is inferred from this direction. CR-002 remains open pending applicable approvals and evidence.
