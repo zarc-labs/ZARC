@@ -4,7 +4,7 @@ version = 1
 path = [
   ".gitattributes",
   ".gitignore",
-  ".github/ISSUE_TEMPLATE.md",
+  ".github/ISSUE_TEMPLATE/**",
   ".github/PULL_REQUEST_TEMPLATE.md",
   ".github/allowed-signers/requirements-v5.0.0",
   ".github/workflows/**",
@@ -13,6 +13,7 @@ path = [
   "AUTHORS.md",
   "CHANGELOG.md",
   "CODE_OF_CONDUCT.md",
+  "CODEOWNERS",
   "CONTRIBUTING.md",
   "GOVERNANCE.md",
   "README.md",

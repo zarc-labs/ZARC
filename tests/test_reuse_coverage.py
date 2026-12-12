@@ -10,11 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 # through an annotation; a file that is neither annotated nor headed with an
 # SPDX identifier is unlicensed as far as REUSE can tell.
 REQUIRED = (
-    ".github/ISSUE_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
     "AUTHORS.md",
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",
+    "CODEOWNERS",
     "CONTRIBUTING.md",
     "GOVERNANCE.md",
     "README.md",
