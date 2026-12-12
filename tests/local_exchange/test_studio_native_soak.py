@@ -5,6 +5,8 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest.mock import patch
+from engineering.simulation import p01_project
 
 from engineering.local_exchange import studio_recording as rec
 from engineering.local_exchange import studio_native_recording as native
@@ -60,6 +62,41 @@ class SustainedNativeTests(unittest.TestCase):
             soak.scenario(MAX_GRANTS + 1)
         with self.assertRaises(ValueError):
             self.model["validate_scenario"](dict(plan, schema="zarc.p01-demand/1"))
+
+    def test_select_campaign_reuses_revision_bound_native_project(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "project.json"
+            selected = p01_project.create(ROOT, REVISION, "Exported P01")
+            selected["scenario"] = {"schema": soak.SCHEMA, "demands": [{"front": 0, "rear": 1}]}
+            path.write_text(json.dumps(selected))
+            with patch.object(soak, "check_source") as check:
+                plan, actual = soak.select_campaign(ROOT, REVISION, None, 10800, path)
+                check.assert_called_once_with(ROOT, REVISION)
+                self.assertEqual(actual, selected)
+                self.assertEqual(plan, selected["scenario"])
+                self.assertEqual(len(plan["demands"]), 1)
+                with self.assertRaisesRegex(ValueError, "not both"):
+                    soak.select_campaign(ROOT, REVISION, 1, 10800, path)
+                with self.assertRaisesRegex(ValueError, "revision mismatch"):
+                    soak.select_campaign(ROOT, "b" * 40, None, 10800, path)
+                selected["scenario"]["schema"] = "zarc.p01-demand/1"
+                path.write_text(json.dumps(selected))
+                with self.assertRaisesRegex(ValueError, "Extended timeout"):
+                    soak.select_campaign(ROOT, REVISION, None, 10800, path)
+                self.assertEqual(soak.select_campaign(ROOT, REVISION, None, 900, path)[0],
+                                 selected["scenario"])
+                selected["scenario"] = None
+                path.write_text(json.dumps(selected))
+                with self.assertRaisesRegex(ValueError, "explicit project demand"):
+                    soak.select_campaign(ROOT, REVISION, None, 900, path)
+
+    def test_generated_schedule_preserves_default_and_explicit_count(self):
+        for count, expected in ((None, 3600), (1, 1), (32, 32)):
+            plan, selected = soak.select_campaign(ROOT, REVISION, count, 10800, None)
+            self.assertIsNone(selected)
+            self.assertEqual(plan, soak.scenario(expected))
+        with self.assertRaises(ValueError):
+            soak.select_campaign(ROOT, REVISION, 0, 10800, None)
 
     def test_full_hour_logical_fixture_and_recording_integrity(self):
         with tempfile.TemporaryDirectory() as temp:
