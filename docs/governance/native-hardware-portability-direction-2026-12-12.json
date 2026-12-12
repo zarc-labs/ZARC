@@ -1,0 +1,99 @@
+{
+  "schema": "zarc.native-hardware-portability-direction/1",
+  "date": "2026-12-12",
+  "step": "5.4",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Vendor-neutral portable contracts, native drivers and configuration-bound hardware capability descriptors; introduce custom drivers and adapters only for demonstrated gaps with measurable justification.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "f8e83031b483fe2205bd04d7921c01c92aa56d21",
+    "files": {
+      "docs/architecture/5.0.0/07-hardware-architecture.md": "c7d980336d2072b6d40ef94a5fc596272aab804e",
+      "docs/architecture/5.0.0/adr/ADR-0005-resource-ownership.md": "edc9cdc854600087ad4b70b197ec4757ca66dddd",
+      "docs/governance/cr-014-uart-ownership-direction.json": "473013902a930c3be0bb737e8eac4f67a5d38641",
+      "src/engineering/platform/capability_maturity.py": "7c9023e2c92a785b12726f2ddf8c3bb1fa71d6a1",
+      "src/engineering/platform/hardware_lifecycle.py": "e027820ed6c335c1896c9161b38e46e36e5f921c",
+      "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665",
+      "src/runtime/core/include/zarc/zephyr_device_ownership.h": "7491cafb21e86c9e14d98432117f706917db886d",
+      "src/runtime/core/include/zarc/resource_provider.h": "e03e342a1c5a0287fd50f0642669e508030d8aa9",
+      "docs/design/engineering-services/pl-010-capability-maturity.md": "dd8b28c76a12fa52d25f507055a24e3a1ff67a1e"
+    }
+  },
+  "existing_routes": [
+    {
+      "scope": "Bounded native resource provider and ownership",
+      "files": [
+        "src/runtime/core/include/zarc/resource_provider.h",
+        "src/runtime/core/include/zarc/zephyr_device_ownership.h"
+      ],
+      "observation": "Existing ABI and selected resource bank refuse conflicting logical and declared physical identities; native writer and snapshot roles remain distinct. Declaration does not prove hardware discovery or full enforcement."
+    },
+    {
+      "scope": "Configuration-specific capability maturity",
+      "files": [
+        "src/engineering/platform/capability_maturity.py",
+        "docs/design/engineering-services/pl-010-capability-maturity.md"
+      ],
+      "observation": "Existing identity fields and software, simulation, physical and independent gates already provide the basis for capability evidence; no new parallel support registry."
+    },
+    {
+      "scope": "Hardware lifecycle and substitutions",
+      "files": [
+        "src/engineering/platform/hardware_lifecycle.py"
+      ],
+      "observation": "Existing board/revision, component/stepping, errata and change assessment route; declared inputs do not authenticate vendor claims."
+    },
+    {
+      "scope": "Resource budget admission",
+      "files": [
+        "src/engineering/platform/profile_budget.py"
+      ],
+      "observation": "Existing configuration/workload-bound resource and timing evaluation; acceptance separate."
+    }
+  ],
+  "candidate_classes": [
+    "Automotive MCU",
+    "Resource-constrained MCU",
+    "Heterogeneous SoC",
+    "Zonal controller",
+    "HPC/hypervisor host",
+    "SIL/HIL host"
+  ],
+  "candidate_isa_scope": [
+    "ARM Cortex-M/A/R",
+    "RISC-V",
+    "x86/x86-64"
+  ],
+  "candidate_optional_acceleration": [
+    "GPU",
+    "NPU",
+    "DSP"
+  ],
+  "rules": [
+    "Preserve ARC-007, ADR-0005 and CR-014, native Zephyr reference and separate admission of alternative providers.",
+    "Do not equate ISA membership with support of a board, SDK, OS, compiler, driver or hardware feature.",
+    "Use existing configuration-bound capability and lifecycle descriptors; review exact board, revision, stepping, native SDK/driver, toolchain, build, wiring, memory/interrupt/DMA and authority allocations.",
+    "Allocate only required hardware features and measure overhead; no blanket universal HAL or product fork.",
+    "Retain exclusive resource owner or explicitly approved arbitration; no uncontrolled remote write authority. Preserve command/observation distinction.",
+    "Reject unsupported configurations; preserve applicable resource, isolation, timing, physical and independent verification gates. HSM admission and acceleration remain profile-specific.",
+    "Virtual models and declared hardware capabilities do not imply physical qualification. No purchases or vendor commitments authorized."
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "10fd9ac129ded3d3c415e5be62e004dfa08e9342",
+    "files": {
+      "lab/virtual-hardware.mjs": "340d7ab3a15d0e8d6327cd29106fe2049ed61ca1",
+      "lab/architecture-model.mjs": "5871e1b6480f4032372a362aa28494e1a1ec456b"
+    },
+    "scope": "Existing synthetic behavioral fixtures and declared logical topology; preserve distinct model, physical and native evidence scope. Reuse existing model interfaces and extend only justified missing capability descriptors."
+  },
+  "remaining": [
+    "Reconcile exact board and provider configurations with the existing capability maturity, hardware lifecycle and ownership checks.",
+    "Audit target-specific native drivers, configurations, resource allocations and measured overhead.",
+    "Verify exact build and runtime evidence per selected capability, including physical and independent gates where applicable.",
+    "Review hardware model-to-source allocation and Studio applicability; no product qualification implied."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
