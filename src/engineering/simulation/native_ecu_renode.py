@@ -12,6 +12,7 @@ from ._utilities import require
 from .native_ecu import inspect_image, _windows, MAX_ELF
 from .qemu_native_evidence import file_identity, hex_value
 from .virtual_lab import FunctionalVehicleLab
+from .native_ecu_scenario import default_scenario, validate_scenario, plan_tsv, observations
 
 _PROFILE = {"isa": "arm", "cpu": "cortex-m7", "board": "nucleo_h743zi",
             "elf_machine": 40, "memory": {"flash": [0x08000000, 2 * 1024**2],
@@ -22,7 +23,9 @@ _CASES = {"gpio": {"button": "gpio", "led": "gpio"},
           "dac": {"dac1": "dac"},
           "pwm-duty": {"pwm-led": "pwm"},
           "watchdog": {"watchdog": "timer"},
-          "smoke": {"wake": "timer"}}
+          "smoke": {"wake": "timer"},
+          "io-control": {"button": "gpio", "led": "gpio", "adc15": "adc",
+                         "dac1": "dac", "pwm-led": "pwm", "wake": "timer"}}
 _MODEL = "simulation/renode/nucleo_h743zi.repl"
 _UPSTREAM = ("platforms/cpus/stm32h743.repl", "platforms/cpus/stm32h7.repl")
 
@@ -85,12 +88,17 @@ class RenodeECU:
     """
 
     def __init__(self, configuration):
-        require(type(configuration) is dict and set(configuration) ==
-                {"cpu", "board", "case", "functional", "memory", "port_map"},
+        fields = {"cpu", "board", "case", "functional", "memory", "port_map"}
+        require(type(configuration) is dict and set(configuration) in (fields, fields | {"scenario"}),
                 "invalid Renode ECU configuration")
+        configuration = deepcopy(configuration)
         case = configuration["case"]
         require(type(case) is str and case in _CASES and configuration["cpu"] == _PROFILE["cpu"]
                 and configuration["board"] == _PROFILE["board"], "unsupported Renode target or case")
+        if case == "io-control":
+            configuration["scenario"] = validate_scenario(configuration.get("scenario", default_scenario()))
+        else:
+            require("scenario" not in configuration, "scenario only admitted for io-control")
         lab = FunctionalVehicleLab()
         lab.configure([configuration["functional"]])
         self.windows = _windows(_PROFILE, configuration["memory"])
@@ -138,7 +146,7 @@ class RenodeECU:
                     "Renode upstream model mismatch")
         case = self.configuration["case"]
         paths = (_MODEL, _suite(case))
-        if case == "dac":
+        if case in ("dac", "io-control"):
             paths += ("simulation/renode/peripherals/dac-extension.repl",)
         sources = {p: _source(root, metadata["source_commit"], p) for p in paths}
         self._assignment = (image, runner, static, deepcopy(metadata), sources)
@@ -164,7 +172,12 @@ class RenodeECU:
                 target = output / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
-            (output / "build/matrix-evidence").mkdir(parents=True, exist_ok=True)
+            evidence = output / "build/matrix-evidence"
+            evidence.mkdir(parents=True, exist_ok=True)
+            plan = None
+            if case == "io-control":
+                plan = plan_tsv(self.configuration["scenario"])
+                (evidence / "io-plan.tsv").write_bytes(plan)
             from simulation.renode.lab import run_command, robot_result, robot_case_names
 
             def identities():
@@ -185,7 +198,16 @@ class RenodeECU:
             identities()
             report = output / "robot_output.xml"
             tests = robot_result(report, robot_case_names(suite))
-            samples = _case_samples(case, output)
+            scenario_report = None
+            if case == "io-control":
+                require((evidence / "io-plan.tsv").read_bytes() == plan, "scenario plan changed during run")
+                capture = evidence / "io-native.uart"
+                captured_hash = file_identity(capture, 1024**2)[0]
+                scenario_report = observations(self.configuration["scenario"], capture.read_bytes())
+                require(captured_hash == scenario_report["uart_sha256"], "scenario capture changed")
+                samples = scenario_report["ports"]
+            else:
+                samples = _case_samples(case, output)
             self._report = {"schema": "zarc.renode-ecu-run/1", "configuration": self.configuration,
                             "generation": self._generation, "build": metadata, "image": static,
                             "source_sha256": {p: hashlib.sha256(d).hexdigest() for p, d in sources.items()},
@@ -195,8 +217,10 @@ class RenodeECU:
                                              {"channel": None, "status": "UNAVAILABLE",
                                               "origin": None, "samples": None}
                                              for name, channel in self.configuration["port_map"].items()},
-                            "runtime_memory": "NOT MEASURED", "native_result": "PASS",
-                            "acceptance": "NOT RUN"}
+                            "runtime_memory": scenario_report["runtime_memory"] if scenario_report else "NOT MEASURED",
+                            "native_result": "PASS", "acceptance": "NOT RUN"}
+            if scenario_report is not None:
+                self._report["scenario_evidence"] = scenario_report
             with (output / "native-ecu.json").open("x", encoding="utf-8") as target:
                 json.dump(self._report, target, indent=2, sort_keys=True)
                 target.write("\n")

@@ -170,9 +170,9 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
     labels = database_mapping(database, components)
     if type(recorded) is not bool or type(virtual_graph) is not bool:
         raise ValueError("invalid observation mode")
-    if recorded and (profile != "host-only" or transcript is not None or virtual_graph or supplemental):
-        raise ValueError("recorded host evidence cannot execute providers or claim separate transport evidence")
-    if virtual_graph != (profile in GRAPH_PROFILES) or (virtual_graph and transcript is None):
+    if recorded and (profile != "host-only" or supplemental):
+        raise ValueError("recorded evidence cannot execute providers or claim supplemental execution")
+    if (not recorded and virtual_graph != (profile in GRAPH_PROFILES)) or (virtual_graph and transcript is None):
         raise ValueError("virtual graph profile requires its verified transcript")
     if (frames or recorded or transcript is not None or host_digest is not None) and not digest(host_digest):
         raise ValueError("host evidence digest required for captured observations")
@@ -215,7 +215,8 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                 "gateways": route["gateways"],
                 "declared_protocol": network["protocol"],
                 "actual_transport": row["transport"] if virtual_graph else "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
-                "verification": "MATCHED_VIRTUAL_GRAPH_PAYLOAD" if virtual_graph else "MATCHED_HOST_DATAGRAM_ONLY",
+                "verification": (("RECORDED_MATCHED_VIRTUAL_GRAPH_PAYLOAD" if virtual_graph else "RECORDED_MATCHED_HOST_DATAGRAM_ONLY")
+                                 if recorded else ("MATCHED_VIRTUAL_GRAPH_PAYLOAD" if virtual_graph else "MATCHED_HOST_DATAGRAM_ONLY")),
                 **({"payload_hex": row["payload_hex"], "host_elapsed_ns": row["host_elapsed_ns"]}
                    if virtual_graph else {"datagram_sha256": row["datagram_sha256"]}),
             })
@@ -247,7 +248,7 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                           "observations": graph_dbc_observations(records, {int(k): v for k, v in dbc["messages"].items()})}
     timing = summarize_routes(records)
     # Complete evidence admission before executing any separately selected fixture.
-    provider_results = execute_providers(profile)
+    provider_results = {} if recorded else execute_providers(profile)
     for p in providers:
         if p["protocol"] in provider_results:
             p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
@@ -260,7 +261,9 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         "topology_sha256": fingerprint(topology),
         "host_evidence_sha256": host_digest,
         "transport_evidence_sha256": transport_digest,
-        "source": ("MATCHED_VIRTUAL_GRAPH_TRANSCRIPT" if virtual_graph else "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT") if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "source": (("RECORDED_" if recorded else "") + ("MATCHED_VIRTUAL_GRAPH_TRANSCRIPT" if virtual_graph else "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT")) if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "freshness": "HISTORICAL" if recorded else "CURRENT_SESSION",
+        "source_authentication": "NOT ASSERTED",
         "supplemental_provider_evidence": supplemental or {},
         "graph_database": graph_database,
         "route_timing": timing,

@@ -972,17 +972,20 @@
         "src/engineering/simulation/p01_vehicle_view.py",
         "src/engineering/simulation/reference_native_view.py",
         "src/engineering/simulation/reference_studio.py",
-        "src/engineering/simulation/reference_vehicle_view.py"
+        "src/engineering/simulation/reference_vehicle_view.py",
+        "src/engineering/local_exchange/studio_capture_view.py",
+        "src/engineering/simulation/reference_view_context.py"
       ],
       "test_paths": [
         "tests/simulation/test_multi_telemetry.py",
         "tests/simulation/test_telemetry.py",
         "simulation/vehicle/verify_multi_stream.py",
         "simulation/vehicle/verify_stream.py",
-        "tests/simulation/test_p01_vehicle_view.py"
+        "tests/simulation/test_p01_vehicle_view.py",
+        "tests/local_exchange/test_studio_capture_projection.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities without inventing body/power per-grant values, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open.",
+      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities without inventing body/power per-grant values, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open. Follow-on source adds bounded per-device capture timelines and same-clock signal series, P01 mapped geometry and digest-pinned supplied simulation spatial/expected context. The source does not establish synchronized clocks, live producer identity or full native observation coverage.",
       "unit_test_ids": [
         "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
         "tests.simulation.test_multi_telemetry.MultiTests.test_wrong_variant_or_missing_role_fails",
@@ -991,7 +994,11 @@
         "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_live_follow_and_source_scope",
         "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_disagreeing_native_observations_invalidate",
         "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_wrong_hpc_marker_and_missing_boot_inventory",
-        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_read_only_source_routes"
+        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_read_only_source_routes",
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_role_signal_and_clock_filter",
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_simultaneous_signals_keep_units",
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_invalid_and_stale_observations",
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_fixture_bound_rejects_excess_before_completion"
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
       "workflow_test_refs": []
@@ -1861,19 +1868,31 @@
       "source_paths": [
         "src/engineering/simulation/provider.py",
         "src/engineering/simulation/replay_session.py",
-        "simulation/vehicle/scenario.json"
+        "simulation/vehicle/scenario.json",
+        "src/engineering/simulation/provider_coordinator.py",
+        "src/engineering/simulation/combined_native_campaign.py",
+        "src/engineering/simulation/studio_transport_recording.py",
+        "src/engineering/local_exchange/studio_capture_view.py"
       ],
       "test_paths": [
         "tests/simulation/test_provider.py",
         "tests/simulation/test_replay_session.py",
-        "simulation/vehicle/vehicle.robot"
+        "simulation/vehicle/vehicle.robot",
+        "tests/simulation/test_provider_coordinator.py",
+        "tests/local_exchange/test_studio_capture_projection.py",
+        "tests/simulation/test_studio_communication.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded logical replay, malformed-capture refusal and repeated native fixture scenarios. Controlled random seed, arbitrary scenario execution, exact time replay and model correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Bounded logical replay, malformed-capture refusal and repeated native fixture scenarios. Controlled random seed, arbitrary scenario execution, exact time replay and model correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged repeatable fixed native logical grants and retained host transport replay with digest and scope validation; recording comparison explicitly does not align unrelated clocks. Full controlled seed, scenario and independent model/physical correlation remain open.",
       "unit_test_ids": [
         "tests.simulation.test_provider.ProviderTests.test_synthetic_parser_and_replay",
         "tests.simulation.test_provider.ProviderTests.test_negative_inputs",
-        "tests.simulation.test_replay_session.ReplaySessionTests.test_campaign_digest_and_reproducibility"
+        "tests.simulation.test_replay_session.ReplaySessionTests.test_campaign_digest_and_reproducibility",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_logical_replay",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_native_replay_identity_and_fresh_outputs",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset",
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_comparison_does_not_align_recordings",
+        "tests.simulation.test_studio_communication.StudioCommunicationTests.test_recorded_projection_is_bound_to_host_evidence"
       ],
       "workflow_test_refs": [],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
@@ -5300,7 +5319,8 @@
         "src/runtime/core/include/zarc/execution_wire.hpp",
         "src/runtime/core/src/execution_c.cpp",
         "src/engineering/simulation/combined_native_campaign.py",
-        "src/engineering/simulation/provider_coordinator.py"
+        "src/engineering/simulation/provider_coordinator.py",
+        "src/engineering/simulation/coordinated_ecu.py"
       ],
       "test_paths": [
         "tests/simulation/test_cosim_master.py",
@@ -5308,14 +5328,16 @@
         "tests/simulation/test_provider_coordinator.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Merged combined-native session admits the fixed Renode/SIL Kit/QEMU scalar exchange, requires fresh outputs and repeated matching logical grant records, and labels emulator, coordinated grant and guest application clocks separately. It is not a shared native emulator clock or arbitrary vehicle co-simulation. Exact-revision native execution and independent participant evidence remain open.",
+      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Merged combined-native session admits the fixed Renode/SIL Kit/QEMU scalar exchange, requires fresh outputs and repeated matching logical grant records, and labels emulator, coordinated grant and guest application clocks separately. It is not a shared native emulator clock or arbitrary vehicle co-simulation. Exact-revision native execution and independent participant evidence remain open. Follow-on lifecycle controls admit a pinned QEMU live image and selected Renode GPIO/ADC cases; these remain independent native sessions rather than a common vehicle clock.",
       "unit_test_ids": [
         "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
         "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
         "tests.simulation.test_cosim_master.GraphMasterTests.test_failed_grant_invalidates",
         "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission",
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_configuration_refuses_unbounded_or_unknown_fields",
-        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_live_ecu_control_reset_and_expiry",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -5381,17 +5403,27 @@
       "requirement_id": "ZARC-ENG-010",
       "design": "simulation/vehicle/closed-loop-scenario.md",
       "source_paths": [
-        "src/engineering/simulation/closed_loop_scenario.py"
+        "src/engineering/simulation/closed_loop_scenario.py",
+        "src/engineering/simulation/provider_coordinator.py",
+        "src/engineering/simulation/coordinated_ecu.py",
+        "src/engineering/simulation/native_ecu_live.py",
+        "src/engineering/simulation/native_ecu_renode.py",
+        "src/engineering/simulation/combined_native_campaign.py"
       ],
       "test_paths": [
-        "tests/simulation/test_closed_loop_scenario.py"
+        "tests/simulation/test_closed_loop_scenario.py",
+        "tests/simulation/test_provider_coordinator.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected logical execution capability and scenario limits; independent provider capability contract and measured coverage remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected logical execution capability and scenario limits; independent provider capability contract and measured coverage remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged coordinator separates logical, recorded, fixed native batch, combined grant and selected live native capabilities. Private local QMP lifecycle and pinned Renode GPIO/ADC cases expose explicit admission and refusal; arbitrary device stimulus, cross-clock and physical timing remain unsupported. Measured independent capability coverage remains open.",
       "unit_test_ids": [
         "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_closed_loop_and_fault",
         "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_lifecycle_and_read_only_projection",
-        "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_boundaries_and_acceptance"
+        "tests.simulation.test_closed_loop_scenario.ClosedLoopScenarioTests.test_boundaries_and_acceptance",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_negotiation_is_explicit",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_live_ecu_control_reset_and_expiry",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
@@ -7919,14 +7951,18 @@
         "src/engineering/simulation/provider_session.py",
         "src/engineering/simulation/provider_coordinator.py",
         "src/engineering/simulation/combined_native_campaign.py",
-        "src/engineering/simulation/native_ecu_fleet.py"
+        "src/engineering/simulation/native_ecu_fleet.py",
+        "src/engineering/simulation/coordinated_ecu.py",
+        "src/engineering/simulation/native_ecu_scenario.py",
+        "src/engineering/simulation/native_ecu_renode.py"
       ],
       "test_paths": [
         "tests/simulation/test_provider_session_contract.py",
-        "tests/simulation/test_provider_coordinator.py"
+        "tests/simulation/test_provider_coordinator.py",
+        "simulation/virtual-lab/tests/test_native_ecu_scenario.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged capability negotiation, independent native fleet/batch management, explicit selected three-provider logical replay and fresh output admission extend the SIL orchestration candidate. Whole-vehicle P01 Studio launch, independent replay, admitted calibration and physical fixture evidence remain open.",
+      "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged capability negotiation, independent native fleet/batch management, explicit selected three-provider logical replay and fresh output admission extend the SIL orchestration candidate. Whole-vehicle P01 Studio launch, independent replay, admitted calibration and physical fixture evidence remain open. Follow-on bounded native GPIO/ADC/DAC/PWM/timer scenario authoring and capture checks extend selected Renode fixture coverage. Live QEMU controls and pinned Renode cases are exposed by the coordinator. Complete five-node integration and independent SIL/HIL reproduction remain open.",
       "unit_test_ids": [
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_capability_scope_and_isolated_snapshots",
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_functional_order_boundaries_and_reset",
@@ -7935,7 +7971,9 @@
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_negotiation_is_explicit",
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_native_failure_and_fresh_restart",
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_native_replay_identity_and_fresh_outputs",
-        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_live_ecu_control_reset_and_expiry",
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []

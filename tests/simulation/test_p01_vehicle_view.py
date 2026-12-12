@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 import json
 from pathlib import Path
+from copy import deepcopy
 import tempfile
 from threading import Thread
 import unittest
@@ -82,6 +83,19 @@ class P01NativeViewTests(unittest.TestCase):
                          {"front", "rear", "body", "power", "hpc"})
         self.assertEqual({(p["role"], p["output_field"]) for p in parts if p["id"].startswith("actuator:")},
                          {("front", "output"), ("rear", "output")})
+
+    def test_geometry_configuration_and_roundtrip(self):
+        from engineering.simulation.p01_vehicle_view import p01_geometry
+        from engineering.simulation.reference_vehicle_geometry import export_geometry, import_geometry
+        reference, extended = p01_geometry()
+        self.assertNotEqual(reference["components"][0]["size"], extended["components"][0]["size"])
+        custom = deepcopy(extended)
+        custom["id"] = "custom-p01"
+        custom["components"][0]["color"] = "#123456"
+        restored = import_geometry(export_geometry(custom, "glb"), "glb", reference)
+        self.assertEqual(custom, restored)
+        provider = P01NativeView(self.directory, self.guest, geometry=restored)
+        self.assertEqual(provider.snapshot()["vehicle_view"]["models"][-1], custom)
 
     def test_disagreeing_native_observations_invalidate(self):
         self.start_capture()

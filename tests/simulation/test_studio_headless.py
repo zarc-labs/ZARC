@@ -57,6 +57,7 @@ class HeadlessReportTests(unittest.TestCase):
             ["--can-capture", "capture.json", "--can-capture-sha256", "b" * 64],
             ["--synchronized-capture", "campaign"],
             ["--communication-profile", "graph-virtual"],
+            ["--communication-profile", "graph-regression"],
         )
         for options in bad_options:
             with self.subTest(options=options), patch("sys.argv", base + options), \

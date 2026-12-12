@@ -344,6 +344,8 @@ class Desktop:
         self.capture_table.pack(fill="x")
         self.capture_role = self.field(frame, "Per-ECU signal chart", ROLES[2], ROLES)
         self.capture_role.trace_add("write", lambda *_: self.draw_architecture())
+        self.capture_signal = self.field(frame, "Signals", "Both", ("Both", "PWM command", "Button"))
+        self.capture_signal.trace_add("write", lambda *_: self.draw_architecture())
         self.capture_chart = self.tk.Canvas(frame, height=125, background="#17283c", highlightthickness=0)
         self.capture_chart.pack(fill="x")
         self.capture_chart.bind("<Configure>", lambda event: self.draw_architecture())
@@ -406,21 +408,47 @@ class Desktop:
                 event.get("sequence", "—"), event.get("device_uptime_ms", "—"),
                 event.get("button", "—"), event.get("duty", "—")))
         role = self.capture_role.get()
-        observations = nodes.get(role, {}).get("observations", [])
-        chart.create_text(12, 12, anchor="w", fill="white", text=role + " PWM command | " + freshness)
-        if not observations:
+        selection = self.capture_signal.get()
+        selected = {"Both": ("duty", "button"), "PWM command": ("duty",),
+                    "Button": ("button",)}.get(selection, ("duty", "button"))
+        chart.create_text(12, 12, anchor="w", fill="white", text=role + " | " + selection + " | " + freshness)
+        if self.capture_view is None:
+            chart.create_text(12, 40, anchor="w", fill="white", text="No observations")
+            return
+        projection = self.capture_view.signal_series(role, selected)
+        series = projection["series"]
+        if not series[0]["points"]:
             chart.create_text(12, 40, anchor="w", fill="white", text="No observations")
             return
         cw, ch = max(chart.winfo_width(), 280), max(chart.winfo_height(), 100)
-        t0, t1 = observations[0]["device_uptime_ms"], observations[-1]["device_uptime_ms"]
-        points = [(45 + (event["device_uptime_ms"]-t0)/max(1,t1-t0)*(cw-85),
-                   ch-25-event["duty"]*(ch-55)/100) for event in observations]
-        if len(points) > 1:
-            chart.create_line(*[v for point in points for v in point], fill="#74d9d4", width=2)
-        for (x,y), event in zip(points, observations):
-            chart.create_oval(x-3,y-3,x+3,y+3,fill="#74d9d4",outline="")
-            chart.create_text(x,y-10,fill="white",text=str(event["duty"])+"%")
-        chart.create_text(12,ch-10,anchor="w",fill="white",
+        t0 = series[0]["points"][0]["device_uptime_ms"]
+        t1 = series[0]["points"][-1]["device_uptime_ms"]
+        for index, item in enumerate(series):
+            name, samples = item["signal"], item["points"]
+            color = "#74d9d4" if name == "duty" else "#edae49"
+            # Separate lanes when both are selected; use the same local uptime axis.
+            lane_height = (ch - 48) / len(series)
+            bottom = 25 + (index + 1) * lane_height
+            top = bottom - lane_height + 12
+            points = []
+            for sample in samples:
+                x = 70 + (sample["device_uptime_ms"] - t0) / max(1, t1 - t0) * (cw - 105)
+                fraction = sample["value"] / 100 if name == "duty" else int(sample["value"])
+                y = bottom - fraction * (bottom - top)
+                points.append((x, y))
+            chart.create_text(12, (top + bottom) / 2, anchor="w", fill=color,
+                              text="PWM %" if name == "duty" else "Button")
+            if len(points) > 1:
+                if name == "button":
+                    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+                        chart.create_line(x0, y0, x1, y0, x1, y1, fill=color, width=2)
+                else:
+                    chart.create_line(*[v for point in points for v in point], fill=color, width=2)
+            for (x, y), sample in zip(points, samples):
+                chart.create_oval(x-3, y-3, x+3, y+3, fill=color, outline="")
+                label = str(sample["value"]) + "%" if name == "duty" else str(int(sample["value"]))
+                chart.create_text(x, y-8, fill="white", text=label)
+        chart.create_text(12, ch-10, anchor="w", fill="white",
                           text=str(t0)+"–"+str(t1)+" ms, this ECU only")
 
     def make_project(self):
@@ -645,7 +673,7 @@ class Desktop:
         self.provider_args = self.field(frame, "Operation arguments JSON", "{}")
         self.provider_operation = self.field(frame, "Operation", "start", (
             "start", "stop", "step", "schedule", "reset", "restart", "run_batch",
-            "native_stimulus", "pause", "resume", "cross_provider_sync", "physical_timing"))
+            "native_stimulus", "pause", "resume", "cross_provider_sync", "sample_ram", "progress", "physical_timing"))
         row = self.ttk.Frame(frame)
         row.pack(fill="x")
         for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
@@ -674,7 +702,7 @@ class Desktop:
             raise ValueError("Checkout revision changed; restart Studio")
         if type(value) is not dict:
             raise ValueError("Invalid provider configuration")
-        if value.get("mode") in ("renode-native", "qemu-native", "combined-native"):
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native", "renode-case-native"):
             cfg = value.get("configuration")
             if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
                 raise ValueError("Native source root required")
@@ -682,6 +710,10 @@ class Desktop:
                 raise ValueError("Native source must be the current Studio checkout")
             if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
                 raise ValueError("Native source revision mismatch")
+        if value.get("mode") in ("qemu-live", "renode-case-native"):
+            cfg = value.get("configuration")
+            if type(cfg) is not dict or type(cfg.get("metadata")) is not dict or cfg["metadata"].get("source_commit") != self.head:
+                raise ValueError("Native firmware metadata must pin the current Studio revision")
         return value
 
     def configure_provider(self):
@@ -715,7 +747,8 @@ class Desktop:
                 raise ValueError("Restart requires a fresh configuration")
             self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
                                           "configuration": arguments["configuration"]})
-        if operation in ("run_batch", "cross_provider_sync"):
+        mode = observation["provider"]["provider_mode"]
+        if operation in ("run_batch", "cross_provider_sync") or (operation == "native_stimulus" and mode == "renode-case-native") or (operation == "start" and mode == "qemu-live"):
             if studio.git_head(self.root) != self.head:
                 raise ValueError("Checkout revision changed; restart Studio")
             if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
@@ -909,6 +942,11 @@ class Desktop:
         if self.busy:
             self.message.showinfo("Studio", "Local operation still running; closing is disabled.")
         else:
+            try:
+                self.providers.close()
+            except Exception as error:
+                self.message.showerror("Studio", str(error))
+                return
             self.window.destroy()
 
 

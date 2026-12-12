@@ -55,3 +55,23 @@ or clause is promoted to accepted; the frozen verification trace remains NOT RUN
 See the product closure register WP-06, WP-08, WP-09, WP-10, WP-11 and WP-12.
 The broad closure activities remain PARTIALLY IMPLEMENTED because their exit
 criteria are wider than the merged Studio slices.
+
+## Follow-up review of concurrent merges
+
+Main advanced to `3b21d9989fadb64d93ecd97aeda5c893f012c910` during this audit. The
+additional source inspection records the following merged increments, without
+claiming their test execution:
+
+| Merge | Source contribution | Remaining boundary |
+| --- | --- | --- |
+| 53a74552 | `coordinated_ecu.py` and `provider_coordinator.py`: live QEMU start/pause/resume/reset/stop, bounded RAM observations and pinned Renode case stimulus | Independent native sessions, not the integrated P01 vehicle lifecycle. |
+| 6b6e13e0 | `studio_transport_recording.py`: retained digest-checked host/graph transport replay and regression gates | Target and wire execution remain NOT RUN for the logical transport. |
+| 620eec2f | `src/engineering/platform/profile_budget.py`: configuration-bound metric budget evaluator | Candidate resource policy evaluation, not native workload measurements or integration into a Studio run. |
+| 2c292205 | `native_ecu_scenario.py` and Renode io-control fixture: bounded configurable GPIO/ADC/DAC/PWM/timer observations | Selected native fixture only; connect its admitted stimuli and evidence to the whole-vehicle demo if applicable. |
+| 601cb7c0 / b90c85e8 | P01 geometry, source-independent renderer and digest-pinned spatial/expected context | Supplied context is simulation data, not physical geometry, live producer proof or complete native telemetry. |
+| 3b21d998 | `studio_capture_view.py`: bounded retention, filters, same-device multi-signal charts and recording comparison | Cross-clock alignment and source authentication explicitly unverified; unified per-run acquisition remains open. |
+
+The five-node P01 execution-to-renderer workflow remains the critical gap.
+The capability, replay, and capture improvements are reflected in candidate
+links and scoped assessments for ENG-010, ENG-013, ADOPT-046, ADOPT-047 and
+ADOPT-052; no whole requirement is recorded as fully implemented or accepted.
