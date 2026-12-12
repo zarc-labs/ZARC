@@ -103,3 +103,7 @@ No inference runtime is mandated. The AI boundary (ARC-015) is runtime-agnostic 
 - Commercial terms for QNX, AUTOSAR documents, ASAM documents and CARLA's Unreal dependency must be validated for each target market before pricing claims.
 - AAOS guest use requires a licence decision covering AOSP, optional Google services and any bundled third-party application; SOAFEE and OCI container use require the same per-market check. None of these change the core runtime or the authority boundary.
 - Compatibility with an industry stack reference (ARC-029) is not a support statement; support requires a pinned version and a declared evidence set (ARC-030).
+
+## Owner direction — reuse-first technology selection
+
+The [approved direction](../../governance/reuse-first-technology-selection-2026-12-12.json) retains existing ARC-016/017/025 evaluation routes and requires reproducible comparison under ZARC-TEC-002 before new capability ownership. Reuse actual source implementations and native providers where admitted. Cost and footprint tradeoffs do not waive mandatory gates. No dependency, framework, licence or qualified support claim is changed by this direction.
