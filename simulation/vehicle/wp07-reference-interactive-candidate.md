@@ -38,8 +38,8 @@ Optional sources are enabled by:
 - --native-bundle DIRECTORY --native-sha256 PIN --native-variant revised --native-run first
 
 Use the source selector in Studio. Geometry imports accept --geometry for
-host, --trace-geometry for virtual lab, and --native-geometry for the native
-fixture. The selected model exports JSON, glTF or GLB through the same
+host, --trace-geometry for virtual lab, --p01-geometry for P01, and
+--native-geometry for the native fixture. The selected model exports JSON, glTF or GLB through the same
 read-only loopback server. A custom geometry must preserve component IDs and
 bindings. A built-in ID may be replaced by an imported profile with that ID.
 The mapped glTF profile is deliberately bounded, static and self-contained;
@@ -97,3 +97,7 @@ its optional browser case requires Playwright and Chromium. The existing
 P01 CI campaign additionally cross-checks the actual native captures and
 retains `studio-native-3d.json` after the selected evidence gate succeeds.
 This change does not launch the simulators or establish full P01 acceptance.
+
+## Renderer recovery and profile consistency
+
+All providers use the same keyboard-selectable SVG component-bound plan when WebGL is unavailable. The P01 provider now supports two built-in layouts and mapped geometry overrides. Playback uses actual frame intervals, stops on lost/invalidated inventory, and clears stale geometry links and sensor/actuator observations. The front wheel illustration uses the observed fixture steering angle, explicitly not a physical steering measurement. These are software-only changes, not physical acceptance.

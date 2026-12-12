@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import re
 
-from .reference_vehicle_view import geometry_profiles
+from copy import deepcopy
+from .reference_vehicle_view import geometry_profiles, configured_profiles, validate_geometry, geometry_document
 
 ROLES = ("front", "rear", "body", "power")
 MAX_LOG = 16 * 1024 * 1024
@@ -161,14 +162,22 @@ def p01_geometry():
              [x, .55, .55], [.2, .2, .3])
         part("sensor:" + role, role + " native ADC count", role, "adc",
              [x, .55, -.55], [.2, .2, .2])
-    return [{"id": "p01-native", "label": "P01 five-node illustrative vehicle", "components": parts}]
+    wide = deepcopy(parts)
+    for part in wide:
+        part["center"][0] *= 1.25
+        part["size"][0] *= 1.25
+        part["center"][2] *= 1.1
+        part["size"][2] *= 1.1
+    return [{"id": "p01-native", "label": "P01 five-node illustrative vehicle", "components": parts},
+            {"id": "p01-extended", "label": "P01 extended illustrative vehicle", "components": wide}]
 
 
 class P01NativeView:
     """Observe a running or retained five-node thermal campaign, never control it."""
 
-    def __init__(self, directory, guest):
+    def __init__(self, directory, guest, *, geometry=None):
         self.directory, self.guest = Path(directory), Path(guest)
+        self.geometry = validate_geometry(geometry_document(geometry), p01_geometry()[0]) if geometry is not None else None
 
     def snapshot(self):
         try:
@@ -203,4 +212,4 @@ class P01NativeView:
                                  "clock": "APPLICATION_LOGICAL_GRANT_NOT_SHARED_EMULATOR_CLOCK",
                                  "provenance": "NOT_AUTHENTICATED",
                                  "liveness": "NOT_ESTABLISHED", "acceptance": "NOT RUN"},
-                    "models": p01_geometry(), "motion": [], "comparisons": []}}
+                    "models": configured_profiles(p01_geometry(), self.geometry), "motion": [], "comparisons": []}}
