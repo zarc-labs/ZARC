@@ -18,7 +18,7 @@ MAX_PROJECT = MAX_SCENARIO + 32768
 ROBOT_PATHS = {"network": "hpc-results/robot_output.xml", "plant": "plant-results/robot_output.xml"}
 CAPTURES = ("hpc-evidence/hpc-uart.log", "hpc-evidence/plant-hpc-uart.log",
             "hpc-evidence/renode-console.log", "hpc-evidence/plant-console.log",
-            "plant-evidence/hpc/grants.jsonl",
+            "plant-evidence/hpc/grants.jsonl", "plant-evidence/hpc/grant-host-timing.json",
             *(f"plant-evidence/hpc/{role}.uart" for role in ROLES))
 
 
