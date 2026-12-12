@@ -256,3 +256,7 @@ Reconciled the audit branch with main at `4420bdb5e800edf3568874dd7a6fc5fe5d5805
 ### Configuration-bound assurance evidence packs
 
 EVD-003 and EVD-003.1 now have specific candidate source and independent clause test mappings, rather than broad discovery-only paths. Four isolated host regressions passed on source blob `a932d9adbccbe0d55eec24c0e8f9e0be01508a95` and test blob `23f44f394f06f18eeff491e906ee36cc6aa979d0`, confirmed identical to the committed files. The reviewed source commit is `8391e25982ab507b07a6d9f0c981090e80dca619`. This is a scoped partial disposition; the actual domain work products, selected product configuration, assessor, independent conclusions and integrated execution remain open. No acceptance or certification is inferred. See [design](../profile-evidence-packs.md).
+
+### Model recovery and hardware lifecycle trace increment
+
+ADOPT-062 now traces the corrected native model deployment source, exact definition anchors and three host fixture selectors. The selected C executable passed on GCC and Clang with strict warnings and UBSan; the tested source/header/test blobs were checked against commit `4981b2c0d6eeffaf2d4520cc732206100c8dd356`. No durable device or production approval claim. ADOPT-010 now traces the existing dedicated hardware change evaluator, design and nine scoped host regressions. Those hardware lifecycle tests were inspected, not executed in this session. Vendor and physical qualification gates remain open. Both dispositions are PARTIAL.
