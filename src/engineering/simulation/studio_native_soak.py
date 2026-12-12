@@ -62,6 +62,27 @@ def select_campaign(root, revision, count, timeout, project):
     return plan, selected
 
 
+def verify_campaign_inputs(output, campaign, plan, selected):
+    """Check exact canonical retained inputs before allowing recording seal."""
+    scenario_bytes = canonical(plan) + b"\n"
+    project_bytes = None if selected is None else canonical(selected) + b"\n"
+    rec.require(campaign.get("state") == "COMPLETED" and
+                campaign.get("native_execution") == "PASS_SCOPED" and
+                campaign.get("network_cleanup") == "LOOPBACK_ONLY" and
+                campaign.get("acceptance") == "NOT RUN", "Native campaign did not pass")
+    rec.require(campaign.get("scenario_sha256") == digest(scenario_bytes) and
+                campaign.get("project_sha256") == (digest(project_bytes) if project_bytes is not None else None),
+                "Native campaign input digest mismatch")
+    for name, expected in (("scenario.json", scenario_bytes), ("project.json", project_bytes)):
+        path = Path(output) / name
+        if expected is None:
+            rec.require(not path.exists() and not path.is_symlink(), "Unexpected retained native project")
+            continue
+        rec.require(path.is_file() and not path.is_symlink(), "Missing retained native input: " + name)
+        with path.open("rb") as stream:
+            rec.require(stream.read(len(expected) + 1) == expected, "Retained native input differs: " + name)
+
+
 def run(root, revision, output, count=None, timeout=10800, *, project=None):
     """Use the existing isolated native runner; no substitute firmware or host oracle output."""
     root, revision, output, timeout = configuration(root, revision, output, timeout, extended=True)
@@ -121,15 +142,7 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None):
         while not finished.wait(.2):
             rec.require(time.monotonic() < deadline, "Native completion timeout")
         rec.require(not failed(), "Native producer or final oracle failed")
-        campaign = result["campaign"]
-        rec.require(campaign.get("scenario_sha256") == expected_scenario and
-                    campaign.get("project_sha256") == expected_project,
-                    "Native campaign input digest mismatch")
-        rec.require(digest((demo.output / "scenario.json").read_bytes()) == expected_scenario,
-                    "Retained native scenario differs")
-        if expected_project is not None:
-            rec.require(digest((demo.output / "project.json").read_bytes()) == expected_project,
-                        "Retained native project differs")
+        verify_campaign_inputs(demo.output, result["campaign"], plan, selected)
 
     thread = threading.Thread(target=execute, name="p01-native-soak")
     thread.start()
