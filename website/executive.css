@@ -61,3 +61,6 @@
 [data-r35-view="exterior"] .lab-control-dock:has(#model-controls[hidden]){display:none}
 @media(max-width:800px){.r35-poster img{object-fit:contain}}
 @media(max-width:800px){.r35-poster img{object-fit:contain}}
+
+/* Project concept artwork; preserve the interactive architecture explorer. */
+.project-poster{margin:0 0 1.25rem;min-width:0}.project-poster img{display:block;width:100%;height:auto;border-radius:1rem;border:1px solid #2a4354}.project-poster figcaption{margin-top:.5rem;font-size:.8rem;color:var(--muted)}

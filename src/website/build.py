@@ -71,6 +71,7 @@ DOWNLOADS = [
     (ROOT / "website/style.css", "style.css"),
     (ROOT / "website/app.js", "app.js"),
     (ROOT / "website/executive.css", "executive.css"),
+    (ROOT / "website/assets/zarc-hero.webp", "assets/zarc-hero.webp"),
     (ROOT / "website/executive.js", "executive.js"),
     (ROOT / "website/experience.js", "experience.js"),
     (ROOT / "website/lab.js", "lab.js"),

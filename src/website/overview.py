@@ -165,6 +165,7 @@ def automotive_home(site: Site) -> str:
 <h1><em>ZARC</em> in a modern software-defined vehicle.</h1>
 <p class="lead">Different platforms. Shared contracts. Verifiable evidence.</p>
 </div>
+<figure class="project-poster"><img src="assets/zarc-hero.webp" alt="ZARC concept artwork: connected software-defined vehicle, engineering tools, traceability and verification" width="1672" height="941" decoding="async" fetchpriority="high"><figcaption>Concept artwork illustrating the ZARC vision; not a product screenshot or acceptance claim.</figcaption></figure>
 <figure class="hero-art lab-art" id="vehicle-scene" data-topology="zonal" data-zarc="on" data-lab-mode="architecture">
 <div class="lab-header"><div><p class="eyebrow"><span class="dot"></span> ZARC INNOVATION LAB</p><h2>SDV architecture explorer</h2></div><div class="lab-status"><span>CONCEPT SIMULATION</span><strong>NOT LIVE</strong></div></div>
 <div class="lab-toolbar scene-controls" id="lab-mode-controls" role="group" aria-label="Vehicle exploration mode">
