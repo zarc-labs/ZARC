@@ -44,6 +44,7 @@ jobs:
           build/p01-recovery-test
           python3 simulation/renode/test_p01_plant.py
           python3 simulation/renode/test_p01_plant_oracle.py
+          python3 simulation/renode/test_p01_configured_scenario.py
           python3 simulation/renode/test_p01_hpc_oracle.py
           python3 simulation/virtual-lab/verification/test_p01_gate.py
           python3 simulation/virtual-lab/verification/test_p01_metrics.py
