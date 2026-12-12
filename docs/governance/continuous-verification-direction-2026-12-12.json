@@ -1,0 +1,102 @@
+{
+  "schema": "zarc.continuous-verification-direction/1",
+  "date": "2026-12-12",
+  "step": "3.9",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Continuous requirements-based verification with automated positive, negative, boundary, integration and regression tests; virtual-first execution and independent physical verification where allocated.",
+  "target": "100 percent of applicable requirements and independently scoped clauses at their allocated verification and acceptance levels; not a claim of achieved coverage.",
+  "basis": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "commit": "da4acfd720bb9d4358ef723045fc21610d09aaaf",
+      "files": {
+        "docs/architecture/5.0.0/21-vv-strategy.md": "abaf8cdd148a63b29b5dce7439511cfe6286b666",
+        "src/engineering/tooling/pipeline/deep_obligation_trace.py": "e1aa068f7450a493563af0d22ca25ea1ef257dd5",
+        "src/engineering/tooling/verification/aggregate_verification.py": "967989a4fc2a2e3a04831cefc978616f3d336de7"
+      },
+      "observed": {
+        "workflow_files": 38,
+        "aggregate_gate_definitions": 27,
+        "missing_gate_definitions": 0,
+        "run_snapshot": {
+          "total": 36,
+          "queued": 35,
+          "pending": 1,
+          "successful": 0
+        }
+      }
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "commit": "8cb0f75aa33f138d028be35adee0f7669cb3f330",
+      "files": {
+        "docs/verification.md": "cffbf8a800923c63bc4e8e6fa73e7efd485da773",
+        "requirements/trace.json": "be295af42376dce69e0ba673caff1871118f63c7",
+        "requirements/evidence.json": "17b9055db405896d7e752df85e082c93fcd5598c",
+        "requirements/authority.json": "5fd4bb3f16ab49b73693ca74c36857d033f8a4c2"
+      },
+      "observed": {
+        "workflow_files": 23,
+        "trace_records": 71,
+        "evidence_records": 26,
+        "run_snapshot": {
+          "total": 5,
+          "queued": 4,
+          "pending": 1,
+          "successful": 0
+        }
+      }
+    }
+  ],
+  "requirements": [
+    "ZARC-VER-001",
+    "ZARC-VER-002",
+    "ZARC-VER-003",
+    "ZARC-VER-004",
+    "ZARC-VER-005",
+    "ZARC-VER-006",
+    "ZARC-VER-009",
+    "ZARC-VER-011",
+    "ZARC-VER-012",
+    "ZARC-VER-016",
+    "ZARC-VER-019",
+    "ZARC-VER-021",
+    "ZARC-VER-022",
+    "ZARC-VER-023",
+    "ZARC-EVD-002",
+    "ZARC-ENG-024"
+  ],
+  "rules": [
+    "Reuse the existing verification and evidence infrastructure; inspect actual test commands and source anchors before adding parallel mechanisms.",
+    "Derive applicability from controlled configuration, assess independently scoped clauses separately, and record unresolved or justified inapplicable cases explicitly.",
+    "Positive, negative and boundary verification is required wherever allocated; document and approve justified exclusions. Integration, regression and coverage expectations follow selected configurations and assurance scope.",
+    "Apply MIL, SIL, PIL, HIL, independent peer and physical verification only at the allocated level. Virtual results remain virtual; define correlation tolerances and limitations before claiming physical relevance.",
+    "Bind each result to exact source, configuration, build, environment, toolchain, input, test selector, raw observations, verdict, scope and reviewer. Preserve original failures and historical results.",
+    "Treat queued, pending, missing, failed, cancelled, skipped and stale results as distinct non-passing states for required gates. Reconcile workflow results against the selected commit and gate inventory; do not infer acceptance from green CI.",
+    "Use trace-based impact and evidence reuse controls; independently assess changed evidence scope and recipient acceptance.",
+    "Internal development evidence, independent assessment, physical evidence, requirements approval and final product acceptance remain distinct. AI cannot grant acceptance. No paid services, hardware purchase or contractual commitments authorized."
+  ],
+  "verification_work_item_template": {
+    "requirement_or_clause": null,
+    "configuration": null,
+    "applicability": "PENDING",
+    "method": null,
+    "test_categories": [],
+    "source_refs": [],
+    "test_selectors": [],
+    "expected": null,
+    "environment": null,
+    "revision": null,
+    "evidence_refs": [],
+    "execution": "NOT RUN",
+    "independent_review": "NOT RUN",
+    "acceptance": "NOT RUN"
+  },
+  "remaining": [
+    "Resolve source and test selector gaps and the pending cross-repository applicability assessments.",
+    "Reconcile exact-main CI completion and per-obligation execution evidence; run appropriate missing tests.",
+    "Complete profile-specific physical correlation, independent assessment, tool confidence and product approval where required."
+  ],
+  "acceptance": "NOT RUN"
+}
