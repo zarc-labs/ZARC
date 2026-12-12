@@ -39,7 +39,7 @@ class CaptureView:
                 node["lifecycle"] = marker
             else:
                 raise ValueError("Unexpected capture lifecycle")
-            self._timeline.append(deepcopy(row))
+            self._timeline.append(self._timeline_record(row))
             return
         expected = "REJECTED_MALFORMED_FIXTURE" if role == "gateway" else "READY"
         if (current != expected or type(event) is not dict or set(event) != {
@@ -53,7 +53,7 @@ class CaptureView:
                 or not 0 <= event["duty"] <= 100):
             raise ValueError("Invalid capture signal sequence or value")
         previous.append(deepcopy(event))
-        self._timeline.append(deepcopy(row))
+        self._timeline.append(self._timeline_record(row))
 
     def finish(self, success):
         if self.state != "PROVISIONAL" or type(success) is not bool:
@@ -69,6 +69,12 @@ class CaptureView:
                          "source_authentication": "NOT VERIFIED", "reverse_authority": False,
                          "cross_clock_order": "NOT ASSERTED", "acceptance": "NOT RUN"})
 
+
+    @staticmethod
+    def _timeline_record(row):
+        return {key: deepcopy(row.get(key)) for key in (
+            "schema", "mode", "variant", "role", "quality", "environment",
+            "acceptance", "reverse_authority", "clock_domain", "lifecycle", "observation")}
 
     def timeline(self, *, role=None, signal=None, start_ms=None, end_ms=None):
         """Return bounded, read-only observations in stream arrival order.
