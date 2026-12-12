@@ -366,6 +366,7 @@ class Desktop:
 
     def make_architecture(self):
         frame = self.architecture_tab
+        self.button(frame, "Edit native topology and firmware allocations", self.open_topology_editor)
         self.architecture_status = self.tk.StringVar(value="Loading reference architecture...")
         self.ttk.Label(frame, textvariable=self.architecture_status, wraplength=850).pack(anchor="w")
         self.capture_topology = None
@@ -400,6 +401,29 @@ class Desktop:
         self.ttk.Label(frame, text="Schematic placement; per-role device clocks; no physical timing or raw bus frame claim.",
                        wraplength=850).pack(anchor="w")
         self.draw_architecture()
+
+    def open_topology_editor(self):
+        from tkinter import simpledialog
+        from engineering.simulation.studio_topology_editor import TopologyEditor
+        from engineering.simulation.studio_topology_window import TopologyWindow
+        topology_path = self.dialog.askopenfilename(title="Select native topology JSON")
+        if not topology_path:
+            return
+        catalog_path = self.dialog.askopenfilename(title="Select trusted firmware profile catalog JSON")
+        if not catalog_path:
+            return
+        catalog_pin = simpledialog.askstring("Catalog identity", "Expected catalog SHA-256:")
+        if catalog_pin is None:
+            return
+        topology_pin = simpledialog.askstring("Topology identity", "Expected topology SHA-256:")
+        if topology_pin is None:
+            return
+        catalog = studio.read(catalog_path)
+        editor = TopologyEditor(studio.read(topology_path), catalog,
+                                expected_topology_sha256=topology_pin,
+                                expected_catalog_sha256=catalog_pin)
+        window = self.tk.Toplevel(self.architecture_tab)
+        TopologyWindow(window, editor, catalog)
 
     def draw_architecture(self):
         if not hasattr(self, "capture_chart") or not hasattr(self, "capture_table"):
