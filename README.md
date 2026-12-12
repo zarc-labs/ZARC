@@ -16,6 +16,10 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 
 This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
 
+## ZARC-Studio separation
+
+[ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio) is the intended home for the engineering UI, virtual vehicle and ECU orchestration, simulated environments, and integration campaigns. ZARC remains the source of product requirements, runtime, public interfaces, and product verification. The [migration boundary and retirement gates](docs/design/local-engineering/studio-separation.md) describe the staged cutover. Existing executable Studio-related paths remain available during migration until their replacement and regression evidence are established. No product acceptance status changes.
+
 ## Engineering standards
 
 All tracked content must follow the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md). The audit records unresolved terminology review items.
