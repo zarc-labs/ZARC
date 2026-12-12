@@ -82,6 +82,21 @@ class StudioInstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 install(root, base / "installed")
 
+    def test_refuses_required_file_not_in_committed_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = self.fixture(base)
+            name = "src/engineering/local_exchange/studio_review.py"
+            subprocess.run(["git", "rm", "--cached", name], cwd=root, check=True,
+                           capture_output=True)
+            subprocess.run(["git", "-c", "user.name=Studio Test", "-c",
+                            "user.email=test@example.invalid", "commit", "-qm", "remove review"],
+                           cwd=root, check=True)
+            self.assertTrue((root / name).is_file())
+            with self.assertRaisesRegex(ValueError, "Incomplete committed"):
+                install(root, base / "installed")
+            self.assertFalse((base / "installed").exists())
+
     def test_refuses_inside_checkout_and_dirty_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

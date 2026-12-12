@@ -13,6 +13,7 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
+from .studio_review import dependency_view, trace_view
 from . import studio_recording as recordings
 from .engineering_studio import build_preview
 from .serialization import canonical_bytes
@@ -165,6 +166,8 @@ class Desktop:
         self.session = None
         self.providers = sessions.provider_coordinator()
         self.active_provider = None
+        self.demo = None
+        self.demo_previous = None
         self.capture_view = None
         self.capture_active = False
         self.busy = False
@@ -179,6 +182,7 @@ class Desktop:
         tabs.pack(fill="both", expand=True, padx=10, pady=8)
         self.architecture_tab = self.tab(tabs, "Architecture")
         self.project_tab = self.tab(tabs, "Project")
+        self.demo_tab = self.tab(tabs, "Native vehicle demo")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
         self.recording_tab = self.tab(tabs, "Recordings")
@@ -188,6 +192,7 @@ class Desktop:
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
         self.twin_tab = self.tab(tabs, "Recorded digital twin")
         self.exchange_tab = self.tab(tabs, "Supplier exchange")
+        self.trace_tab = self.tab(tabs, "Requirements trace")
         results = self.tab(tabs, "Evidence")
         self.results = tk.Text(results, wrap="word", state="disabled")
         scroll = ttk.Scrollbar(results, command=self.results.yview)
@@ -199,6 +204,7 @@ class Desktop:
         self.results_tab = results
         self.make_architecture()
         self.make_project()
+        self.make_demo()
         self.make_functional()
         self.make_sessions()
         self.make_recordings()
@@ -208,6 +214,7 @@ class Desktop:
         self.make_diagnostic()
         self.make_twin()
         self.make_exchange()
+        self.make_trace()
         self.tabs.select(self.architecture_tab)
 
     def tab(self, tabs, label):
@@ -544,6 +551,61 @@ class Desktop:
         p = self.current_project()
         output, = self.required(self.output)
         self.background(lambda: studio.verify_native(p, output, self.root))
+
+    def make_demo(self):
+        frame = self.demo_tab
+        self.ttk.Label(frame, text="Selected five-node P01 native vehicle: CAN FD/Ethernet followed by "
+                       "thermal feedback. Requires an already provisioned isolated Linux runner, "
+                       "matching native builds and noninteractive network permissions. No physical "
+                       "hardware or shared emulator clock. Acceptance NOT RUN.", wraplength=850).pack(anchor="w")
+        self.demo_output = self.field(frame, "New output directory outside checkout")
+        self.demo_timeout = self.field(frame, "Campaign timeout (seconds)", "900")
+        self.demo_url = self.tk.StringVar(value="No observation viewer")
+        self.ttk.Label(frame, textvariable=self.demo_url, wraplength=850).pack(anchor="w")
+        self.button(frame, "Start fresh native vehicle demonstration", self.start_demo)
+        self.ttk.Button(frame, text="Open read-only 3D viewer",
+                        command=self.open_demo_view).pack(anchor="w", pady=3)
+        self.ttk.Button(frame, text="Cancel native demonstration",
+                        command=self.cancel_demo).pack(anchor="w", pady=3)
+        self.button(frame, "Compare last two completed native runs", self.compare_demo)
+
+    def start_demo(self):
+        from engineering.simulation.p01_demo import P01Demo
+        self.current_project()
+        output, = self.required(self.demo_output)
+        candidate = P01Demo(self.root, self.head, output, int(self.demo_timeout.get()))
+        if not self.message.askyesno("Native P01 SIL",
+                                    "Run selected five-node native fixtures in the isolated local runner?"):
+            return
+        if self.demo is not None:
+            self.demo_previous = self.demo.report()
+            self.demo.close_viewer()
+        self.demo = candidate
+        self.demo_url.set("Open read-only 3D viewer to observe this run")
+        self.background(candidate.run)
+
+    def open_demo_view(self):
+        try:
+            if self.demo is None:
+                raise ValueError("Start a native vehicle demo first")
+            url = self.demo.viewer_url()
+            self.demo_url.set(url)
+            webbrowser.open(url)
+        except Exception as error:
+            self.message.showerror("Native P01 viewer", str(error))
+
+    def cancel_demo(self):
+        if self.demo is None or self.demo.report() is not None:
+            self.message.showinfo("Native P01", "No active native demonstration")
+        elif self.message.askyesno("Native P01", "Cancel the active native demonstration?"):
+            self.demo.cancel()
+            self.status.set("Native cancellation requested; awaiting process cleanup")
+
+    def compare_demo(self):
+        from engineering.simulation.p01_demo import compare
+        if self.demo is None or self.demo_previous is None:
+            raise ValueError("Two completed native demonstrations are required")
+        self.display(compare(self.demo_previous, self.demo.report()))
 
     def make_functional(self):
         frame = self.functional_tab
@@ -1049,6 +1111,13 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.repeats = self.field(frame, "Synthetic repetitions", "3")
         self.button(frame, "Run synthetic exchange overview", self.run_exchange)
+        self.ttk.Separator(frame).pack(fill="x", pady=12)
+        self.ttk.Label(frame, text="Local declared dependency comparison — no supplier approval or reuse authorization.",
+                       wraplength=850).pack(anchor="w")
+        self.baseline_dependencies = self.field(frame, "Baseline dependency JSON", picker="file")
+        self.active_dependencies = self.field(frame, "Active dependency JSON", picker="file")
+        self.dependency_checks = self.field(frame, "Check inventory JSON", picker="file")
+        self.button(frame, "Assess declared changes", self.run_dependency_review)
 
     def run_exchange(self):
         try:
@@ -1060,12 +1129,33 @@ class Desktop:
             return
         self.background(lambda: exchange_view(repeats))
 
+    def run_dependency_review(self):
+        project = self.current_project()
+        baseline, active, checks = self.required(
+            self.baseline_dependencies, self.active_dependencies, self.dependency_checks)
+        self.background(lambda: dependency_view(project, baseline, active, checks))
+
+    def make_trace(self):
+        frame = self.trace_tab
+        self.ttk.Label(frame, text="Navigate the controlled register and partial source/test links. "
+                       "Execution is not joined; acceptance remains NOT RUN.",
+                       wraplength=850).pack(anchor="w")
+        self.trace_identity = self.field(frame, "Requirement / clause / need / verification ID", "ZARC-VER-001")
+        self.button(frame, "Inspect trace", self.run_trace_review)
+
+    def run_trace_review(self):
+        project = self.current_project()
+        identity, = self.required(self.trace_identity)
+        self.background(lambda: trace_view(project, self.root, identity))
+
     def close(self):
         if self.busy:
             self.message.showinfo("Studio", "Local operation still running; closing is disabled.")
         else:
             try:
                 self.providers.close()
+                if self.demo is not None:
+                    self.demo.close_viewer()
             except Exception as error:
                 self.message.showerror("Studio", str(error))
                 return
