@@ -157,6 +157,8 @@ class ImplementationAssessmentTests(unittest.TestCase):
         execution["test_outcomes"] = {}
         execution["test_summary"] = {}
         execution["trace"] = join_outcomes(make_test_trace(register), {}, register["source_commit"])
+        # Missing linked execution is a failed development verdict, not acceptance.
+        execution["development_verdict"] = "FAIL"
         report = assess(register, execution, reviews, blobs)
         self.assertEqual(report["rows"][0]["disposition"], "NOT_VERIFIED")
         self.assertEqual(report["pending_reviews"], 426)
