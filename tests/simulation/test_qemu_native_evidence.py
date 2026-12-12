@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -86,6 +87,7 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity or status"):
             verify(self.root, self.commit, self.seal())
 
+    @unittest.skipIf(sys.platform == 'win32', 'symlink privilege required on Windows')
     def test_duplicate_keys_and_symlink(self):
         raw = b'{"board":"x","board":"y"}'
         self.record.write_bytes(raw)

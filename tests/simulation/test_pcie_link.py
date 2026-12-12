@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -6,6 +7,7 @@ from engineering.simulation.pcie_link import Admission, Link, sample
 
 
 class PCIEtests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == 'win32', 'Linux sysfs path contains colon')
     def test_read_only_and_loss(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

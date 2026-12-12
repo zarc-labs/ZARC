@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -20,6 +21,7 @@ def request(version='zarc-fixture/1', operations=('discover', 'reset'), budget=5
 
 
 class ProtocolRuntimeTests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == 'win32', 'AF_UNIX not available on Windows')
     def test_real_private_socket_lifecycle(self):
         with TemporaryDirectory() as root:
             path = str(Path(root) / 'service.sock')

@@ -1,5 +1,6 @@
 """Exercise real capture readers and file-subscription provenance boundaries."""
 # SPDX-License-Identifier: MIT
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -71,6 +72,7 @@ class CaptureProvenanceTests(unittest.TestCase):
         self.assertNotIn("'\nsequence '", PAGE)
         self.assertIn("Historical; live state unavailable", PAGE)
 
+    @unittest.skipIf(sys.platform == 'win32', 'symlink privilege required on Windows')
     def test_capture_size_bound_and_symbolic_link(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "capture"

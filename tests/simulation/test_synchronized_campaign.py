@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 import json
 from pathlib import Path
 import struct
@@ -100,6 +101,7 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected run artifact"):
             self.check()
 
+    @unittest.skipIf(sys.platform == 'win32', 'symlink privilege required on Windows')
     def test_reject_symlink_and_wrong_architecture(self):
         path = self.root / "run-b/firmware.elf"
         path.unlink()

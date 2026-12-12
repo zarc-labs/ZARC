@@ -1,5 +1,6 @@
 """Host contract tests for the Studio P01 native demo; no emulator substitution."""
 # SPDX-License-Identifier: MIT
+import sys
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -34,6 +35,7 @@ class P01DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.candidate()
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
     def test_preflight_failure_never_launches(self):
         candidate = self.candidate()
         with patch.object(demo, "preflight", side_effect=ValueError("not provisioned")), \
@@ -45,6 +47,7 @@ class P01DemoTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(candidate.snapshot()["quality"], "HISTORICAL_INCOMPLETE")
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
     def test_prelaunch_cancel_never_executes(self):
         candidate = self.candidate()
         candidate.cancel()
@@ -54,6 +57,7 @@ class P01DemoTests(unittest.TestCase):
         self.assertEqual(result["state"], "CANCELLED")
         self.assertEqual(result["native_execution"], "NOT RUN")
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
     def test_report_and_fresh_run_contract(self):
         candidate = self.candidate()
         process = Mock(returncode=0)
@@ -77,6 +81,7 @@ class P01DemoTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             candidate.run()
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
     def test_runner_failure_and_cleanup_failure(self):
         candidate = self.candidate()
         process = Mock(returncode=3)
@@ -103,6 +108,7 @@ class P01DemoTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 demo.compare(first, changed)
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
     def test_viewer_routes_to_run_before_execution(self):
         candidate = self.candidate()
         url = candidate.viewer_url()
