@@ -28,6 +28,7 @@ from engineering.simulation.vehicle_scene import make_scene
 from engineering.simulation.topology import validate_topology
 from engineering.simulation.ecu_resources import measure_bundle
 from engineering.simulation.qemu_provider import BOARDS
+from engineering.simulation.studio_motion_cosim import PLAN_SCHEMA, STEP_MS, run_motion
 
 ROLES = ("sensor", "gateway", "body", "observer")
 VARIANTS = ("baseline", "revised")
@@ -54,6 +55,18 @@ def functional_run(configuration, events):
     configuration = json.loads(canonical_bytes(configuration))
     return studio.seal({"schema": "zarc.studio-functional/1", "configuration": configuration,
                         "events": rows, "final": final, "native_execution": "NOT RUN",
+                        "acceptance": "NOT RUN", "conformance": "C0"})
+
+
+def motion_view(project, target_m_s, steering_rad, grade_rad, steps):
+    """Bind the host-only motion evidence to a validated local project revision."""
+    p = studio.project(project)
+    if type(steps) is not int or not 1 <= steps <= 1000:
+        raise ValueError("Expected 1–1000 motion steps")
+    command = {"target_m_s": target_m_s, "steering_rad": steering_rad, "grade_rad": grade_rad}
+    result = run_motion({"schema": PLAN_SCHEMA, "commands": [command] * steps})
+    return studio.seal({"schema": "zarc.studio-motion-view/1", "source_commit": p["source_commit"],
+                        "motion": result, "native_execution": "NOT RUN",
                         "acceptance": "NOT RUN", "conformance": "C0"})
 
 
@@ -586,6 +599,11 @@ class Desktop:
                       "baseline_dependencies", "active_dependencies", "dependency_checks",
                       "recipient_campaign_file", "recipient_report_file", "recipient_report_pin"):
             getattr(self, field).set("")
+        self.motion_target.set("4")
+        self.motion_steering.set("0")
+        self.motion_grade.set("0")
+        self.motion_steps.set("200")
+        self.clear_motion_view()
         self.demo_timeout.set("900")
         self.provider_id.set("session-1")
         self.provider_args.set("{}")
@@ -1174,6 +1192,52 @@ class Desktop:
         self.check_file = self.field(frame, "Portable checks JSON", picker="file")
         self.scenario_output = self.field(frame, "New replay HTML file")
         self.button(frame, "Execute scenario and export replay", self.run_scenario)
+        self.ttk.Separator(frame).pack(fill="x", pady=6)
+        self.ttk.Label(frame, text="Functional controller + vehicle motion (SI reference model; not firmware).",
+                       wraplength=850).pack(anchor="w")
+        self.motion_target = self.field(frame, "Target speed (m/s)", "4")
+        self.motion_steering = self.field(frame, "Steering (rad)", "0")
+        self.motion_grade = self.field(frame, "Road grade (rad)", "0")
+        self.motion_steps = self.field(frame, "Steps (50 ms; max 1000)", "200")
+        self.motion_summary = self.tk.StringVar(value="No motion run")
+        self.ttk.Label(frame, textvariable=self.motion_summary, wraplength=850).pack(anchor="w")
+        self.motion_canvas = self.tk.Canvas(frame, height=180, background="#172635", highlightthickness=0)
+        self.motion_canvas.pack(fill="both", expand=True)
+        for variable in (self.motion_target, self.motion_steering, self.motion_grade, self.motion_steps):
+            variable.trace_add("write", lambda *_: self.clear_motion_view())
+        self.button(frame, "Run closed-loop reference motion", self.run_motion_view)
+
+    def clear_motion_view(self):
+        self.motion_canvas.delete("all")
+        self.motion_summary.set("No current motion run — authored inputs only")
+        if self.last is not None and self.last.get("record", {}).get("schema") == "zarc.studio-motion-view/1":
+            self.clear_displayed_evidence()
+
+    def run_motion_view(self):
+        self.clear_motion_view()
+        self.clear_displayed_evidence()
+        project = self.current_project()
+        result = motion_view(project, float(self.motion_target.get()),
+                             float(self.motion_steering.get()), float(self.motion_grade.get()),
+                             int(self.motion_steps.get()))
+        frames = result["record"]["motion"]["record"]["graph_run"]["record"]["frames"]
+        states = [f["outputs"]["plant"] for f in frames]
+        points = [(0.0, 0.0)] + [(s["x_m"], s["y_m"]) for s in states]
+        xs, ys = zip(*points)
+        width = max(100, self.motion_canvas.winfo_width())
+        height = max(100, self.motion_canvas.winfo_height())
+        scale = min((width-40)/max(1.0, max(xs)-min(xs)),
+                    (height-40)/max(1.0, max(ys)-min(ys)))
+        pixels = [(20+(x-min(xs))*scale, height-20-(y-min(ys))*scale) for x,y in points]
+        coords = [n for point in pixels for n in point]
+        self.motion_canvas.create_line(*coords, fill="#7ad7cf", width=2)
+        x,y = pixels[-1]
+        self.motion_canvas.create_oval(x-4,y-4,x+4,y+4,fill="#f0b95d")
+        last = states[-1]
+        self.motion_summary.set(f"Simulated | {len(frames)*STEP_MS/1000:.2f} s | "
+                                f"{last['speed_m_s']:.2f} m/s | {last['distance_m']:.2f} m | "
+                                "Native/physical verification NOT RUN")
+        self.display(result, select=False)
 
     def run_scenario(self):
         self.current_project()

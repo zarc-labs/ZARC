@@ -77,6 +77,19 @@ class StudioDesktopTests(unittest.TestCase):
             ui.background.call_args.args[0]()
             run.assert_called_once_with(desktop.EXCHANGE_MAX_REPEATS)
 
+    def test_motion_view_is_revision_bound_and_uses_graph_outputs(self):
+        result = desktop.motion_view(self.project, 4, 0, 0, 40)
+        record = result["record"]
+        self.assertEqual(record["source_commit"], self.project["source_commit"])
+        self.assertEqual(result, studio.seal(record))
+        frames = record["motion"]["record"]["graph_run"]["record"]["frames"]
+        self.assertEqual(frames[0]["outputs"]["plant"]["speed_m_s"], 0)
+        self.assertGreater(frames[-1]["outputs"]["plant"]["distance_m"], 0)
+        self.assertEqual(record["acceptance"], "NOT RUN")
+        for invalid in (0, 1001, True):
+            with self.assertRaises(ValueError):
+                desktop.motion_view(self.project, 4, 0, 0, invalid)
+
     def test_functional_execution_deterministic(self):
         value = functional_run(self.ecus, self.events)
         self.assertEqual(value, functional_run(self.ecus, self.events))

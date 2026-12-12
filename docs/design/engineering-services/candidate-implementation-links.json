@@ -1065,18 +1065,26 @@
         "simulation/providers/lockstep/main.cpp",
         "simulation/providers/lockstep/run-isolated.sh",
         "simulation/providers/lockstep/data_exchange.cpp",
-        "src/engineering/simulation/synchronized_data.py"
+        "src/engineering/simulation/synchronized_data.py",
+        "src/engineering/simulation/studio_motion_cosim.py",
+        "src/engineering/local_exchange/studio_desktop.py"
       ],
       "test_paths": [
         "simulation/providers/lockstep/lockstep.robot",
         "simulation/providers/lockstep/data-exchange.robot",
-        "tests/simulation/test_synchronized_data.py"
+        "tests/simulation/test_synchronized_data.py",
+        "tests/simulation/test_studio_motion_cosim.py",
+        "tests/local_exchange/test_studio_desktop.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Isolated synchronized clock experiment; no full synchronized data exchange, selected FMI profile or independent tolerance verdict. Follow-on candidate: Candidate bounded classic-CAN payload exchange using coordinated SIL Kit data topics and native Renode external CAN API; independent native tolerance comparison, full transport/provider support and physical timing remain open. Native workflow verify-synchronized-simulation.yml separately required. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Isolated synchronized clock experiment; no full synchronized data exchange, selected FMI profile or independent tolerance verdict. Follow-on candidate: Candidate bounded classic-CAN payload exchange using coordinated SIL Kit data topics and native Renode external CAN API; independent native tolerance comparison, full transport/provider support and physical timing remain open. Native workflow verify-synchronized-simulation.yml separately required. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Versioned selected host motion plan, unit-labelled scalar graph, fixed step and model limits are retained with completed deterministic outputs; this is not FMI conformance or independent native tolerance verification. Exact-revision runtime evidence remains open.",
       "unit_test_ids": [
         "tests.simulation.test_synchronized_data.SynchronizedDataTests.test_exact_grants_and_payloads",
-        "tests.simulation.test_synchronized_data.SynchronizedDataTests.test_late_missing_wrong_or_duplicate_observation_refused"
+        "tests.simulation.test_synchronized_data.SynchronizedDataTests.test_late_missing_wrong_or_duplicate_observation_refused",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_controller_plant_feedback_and_deterministic_replay",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_curvature_and_no_unmodelled_lateral_motion",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_refuses_invalid_or_outside_envelope",
+        "tests.local_exchange.test_studio_desktop.StudioDesktopTests.test_motion_view_is_revision_bound_and_uses_graph_outputs"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
@@ -5392,15 +5400,19 @@
         "src/runtime/core/src/execution_c.cpp",
         "src/engineering/simulation/combined_native_campaign.py",
         "src/engineering/simulation/provider_coordinator.py",
-        "src/engineering/simulation/coordinated_ecu.py"
+        "src/engineering/simulation/coordinated_ecu.py",
+        "src/engineering/simulation/studio_motion_cosim.py",
+        "src/engineering/local_exchange/studio_desktop.py"
       ],
       "test_paths": [
         "tests/simulation/test_cosim_master.py",
         "src/runtime/core/tests/test_execution_c.c",
-        "tests/simulation/test_provider_coordinator.py"
+        "tests/simulation/test_provider_coordinator.py",
+        "tests/simulation/test_studio_motion_cosim.py",
+        "tests/local_exchange/test_studio_desktop.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Merged combined-native session admits the fixed Renode/SIL Kit/QEMU scalar exchange, requires fresh outputs and repeated matching logical grant records, and labels emulator, coordinated grant and guest application clocks separately. It is not a shared native emulator clock or arbitrary vehicle co-simulation. Exact-revision native execution and independent participant evidence remain open. Follow-on lifecycle controls admit a pinned QEMU live image and selected Renode GPIO/ADC cases; these remain independent native sessions rather than a common vehicle clock.",
+      "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Merged combined-native session admits the fixed Renode/SIL Kit/QEMU scalar exchange, requires fresh outputs and repeated matching logical grant records, and labels emulator, coordinated grant and guest application clocks separately. It is not a shared native emulator clock or arbitrary vehicle co-simulation. Exact-revision native execution and independent participant evidence remain open. Follow-on lifecycle controls admit a pinned QEMU live image and selected Renode GPIO/ADC cases; these remain independent native sessions rather than a common vehicle clock. Selected host functional speed controller and planar plant use existing GraphMaster single logical authority and prior-output routing at fixed 50 ms grants; native ECU time and independent solver correlation remain open. Exact-revision runtime evidence remains open.",
       "unit_test_ids": [
         "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
         "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
@@ -5409,7 +5421,11 @@
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_configuration_refuses_unbounded_or_unknown_fields",
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset",
         "tests.simulation.test_provider_coordinator.CoordinatorTests.test_live_ecu_control_reset_and_expiry",
-        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch"
+        "tests.simulation.test_provider_coordinator.CoordinatorTests.test_pinned_renode_stimulus_dispatch",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_controller_plant_feedback_and_deterministic_replay",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_curvature_and_no_unmodelled_lateral_motion",
+        "tests.simulation.test_studio_motion_cosim.MotionCosimTests.test_refuses_invalid_or_outside_envelope",
+        "tests.local_exchange.test_studio_desktop.StudioDesktopTests.test_motion_view_is_revision_bound_and_uses_graph_outputs"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -11277,35 +11293,23 @@
     },
     {
       "requirement_id": "ZARC-ENG-035",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/maintenance-turnaround.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_events.py",
-        "src/engineering/simulation/diagnostic_uds.py",
-        "src/engineering/simulation/diagnostic_doip.py",
-        "src/engineering/simulation/diagnostic_campaign.py",
-        "src/engineering/simulation/diagnostic_workflow.py",
-        "src/runtime/core/include/zarc/diagnostic_event.h",
-        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+        "src/engineering/services/maintenance_turnaround.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_diagnostic_event.h"
+        "tests/engineering_services/test_maintenance_turnaround.py"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ENG-035 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
-        "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
-        "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
-        "src/engineering/simulation/diagnostic_campaign.py": "c3c4c5215d0af2701a6329ee605f203c084ca51e6c4806319605312ee9cd792e",
-        "src/engineering/simulation/diagnostic_workflow.py": "64fba36d231f43886c45e8195b01f7181b4303e4f89fc14b8ce32c45c4b7b0de",
-        "src/runtime/core/include/zarc/diagnostic_event.h": "6b5d4aa696cdc866231a048e62d808601d3f49f72fbfa7c1244df0f9d26d3089",
-        "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
-        "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
-      },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "unit_test_ids": [
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_phase_and_total_budget_exceeded",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_incomplete_and_unavailable_never_restore",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_refuses_wrong_identity_order_role_and_clock",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_rejects_bad_plan"
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-003.1",
