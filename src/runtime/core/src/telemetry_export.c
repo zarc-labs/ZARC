@@ -102,15 +102,20 @@ enum zarc_result zarc_telemetry_export(struct zarc_telemetry_exporter *exporter,
         exporter->refusals++;
         return ZARC_UNAVAILABLE;
     }
+    /* Validate before changing any field or delayed-sample count. If the
+     * export is too early, callers can retry with the same staged batch. */
+    for (p = 0; p < exporter->pending_count && p < ZARC_TELEMETRY_FIELDS; p++) {
+        const struct zarc_telemetry_sample *sample = &exporter->pending[p];
+        if (sample->timestamp_ms > now_ms &&
+            find_field(exporter, sample->id) != NULL) {
+            exporter->refusals++;
+            return ZARC_INVALID;
+        }
+    }
     for (p = 0; p < exporter->pending_count && p < ZARC_TELEMETRY_FIELDS; p++) {
         const struct zarc_telemetry_sample *sample = &exporter->pending[p];
         struct zarc_telemetry_field *field = find_field(exporter, sample->id);
         if (field == NULL) continue;
-        /* A sample cannot be fresher than the export itself. */
-        if (sample->timestamp_ms > now_ms) {
-            exporter->refusals++;
-            return ZARC_INVALID;
-        }
         /* A delayed sample is reconciled away instead of overwriting a newer
          * value. */
         if (field->reported && sample->timestamp_ms <= field->timestamp_ms) {
