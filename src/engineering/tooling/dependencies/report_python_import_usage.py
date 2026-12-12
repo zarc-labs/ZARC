@@ -10,8 +10,14 @@ import ast
 import importlib.metadata as md
 import json
 import platform
+import re
 import sys
 from pathlib import Path
+
+
+def distribution_key(name):
+    """Normalize distribution identities per Python package name normalization."""
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def environment_identity():
@@ -21,13 +27,22 @@ def environment_identity():
     the environment or present and simply not imported.
     """
     distributions = {}
+    identities = {}
     for distribution in md.distributions():
         name = distribution.metadata.get("Name")
         if not name:
             continue
         version = distribution.metadata.get("Version") or "NOT RECORDED"
-        if distributions.setdefault(name, version) != version:
-            raise ValueError("conflicting installed versions for " + name)
+        key = distribution_key(name)
+        if key in identities:
+            previous = identities[key]
+            if distributions[previous] != version:
+                raise ValueError("conflicting installed versions for " + key)
+            if previous <= name:
+                continue
+            del distributions[previous]
+        identities[key] = name
+        distributions[name] = version
     return {"python": platform.python_version(),
             "implementation": platform.python_implementation(),
             "executable": Path(sys.executable).name,
@@ -38,6 +53,7 @@ def environment_identity():
 def report(roots):
     environment = environment_identity()
     owners = md.packages_distributions()
+    installed = {distribution_key(name): name for name in environment["distributions"]}
     observed = {}
     files = set()
     for root in roots:
@@ -54,7 +70,10 @@ def report(roots):
                 continue
             for name in imports:
                 for owner in owners.get(name, []):
-                    observed.setdefault(owner, set()).add(str(path))
+                    key = distribution_key(owner)
+                    if key not in installed:
+                        raise ValueError("import owner absent from distribution inventory: " + owner)
+                    observed.setdefault(installed[key], set()).add(str(path))
     all_names = set(environment["distributions"])
     return {"scope": "static direct imports only; absence is not proof of non-use",
             "environment": environment,
