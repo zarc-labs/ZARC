@@ -23,8 +23,12 @@ EVENT = {"tick": 2, "ecu": "a", "port": "pin", "value": 1}
 class CoordinatorTests(unittest.TestCase):
     def test_negotiation_is_explicit(self):
         for mode in ("functional", "recorded", "renode-native", "qemu-native"):
-            for op in ("physical_timing", "cross_provider_sync", "pause", "resume"):
+            for op in ("physical_timing", "cross_provider_sync"):
                 self.assertFalse(capabilities(mode)["operations"][op])
+                with self.assertRaises(ValueError):
+                    negotiate(mode, [op])
+        for mode in ("functional", "recorded", "renode-native"):
+            for op in ("pause", "resume"):
                 with self.assertRaises(ValueError):
                     negotiate(mode, [op])
         self.assertTrue(negotiate("functional", ["step", "schedule"])["operations"]["step"])
@@ -100,6 +104,38 @@ class CoordinatorTests(unittest.TestCase):
                 result = manager.operate("native", "run_batch")
             self.assertEqual(result["progress"]["stage"], "COMPLETED")
 
+    def test_qmp_control_requires_real_confirmation(self):
+        from engineering.simulation.native_progress import control_observer
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg = dict(source_root=root, source_commit="a"*40, zephyr_workspace=root,
+                       sdk=root, binary=root/"qemu", output=root/"out")
+            manager = ProviderCoordinator()
+            with patch("engineering.simulation.qemu_control.available", return_value=True):
+                manager.configure("native", config("qemu-native", cfg, ["pause", "resume"]))
+
+            def execute(**kwargs):
+                endpoint = control_observer()
+                endpoint(root/"monitor.sock")
+                try:
+                    with patch("engineering.simulation.qemu_control.change", return_value="PAUSED") as qmp:
+                        self.assertEqual(manager.operate("native", "pause")["state"], "PAUSED")
+                        qmp.assert_called_once_with(root/"monitor.sock", "pause")
+                    with patch("engineering.simulation.qemu_control.change", side_effect=ValueError("not confirmed")):
+                        with self.assertRaises(ValueError):
+                            manager.operate("native", "resume")
+                    self.assertEqual(manager.observe("native")["progress"]["native_vm_state"], "UNKNOWN")
+                    with patch("engineering.simulation.qemu_control.change", return_value="RUNNING"):
+                        self.assertEqual(manager.operate("native", "resume")["state"], "RUNNING")
+                finally:
+                    endpoint(None)
+                return {"acceptance": "NOT RUN"}
+
+            with patch("engineering.simulation.qemu_provider.execute", side_effect=execute):
+                self.assertEqual(manager.operate("native", "run_batch")["state"], "COMPLETED")
+            with self.assertRaises(ValueError):
+                manager.operate("native", "resume")
+
     def test_renode_pre_run_stimulus(self):
         manager = ProviderCoordinator()
         cfg = dict(topology={}, coverage={}, variant="baseline", source_root="source",
@@ -138,6 +174,41 @@ class CoordinatorTests(unittest.TestCase):
                        side_effect=[report, dict(report, elf_sha256="e"*64)]):
                 with self.assertRaises(ValueError):
                     verify_native_replay(a, b)
+
+    def test_combined_configuration_refuses_unbounded_or_unknown_fields(self):
+        from engineering.simulation.combined_native_campaign import SCHEMA as combined_schema, configuration
+        value = dict(schema=combined_schema, source_root="source", source_commit="a"*40,
+                     renode="renode", registry="registry", qemu_binary="qemu",
+                     output="out", repeats=2, timeout=180)
+        self.assertEqual(configuration(value)["source_commit"], "a"*40)
+        for changes in ({"repeats": 1}, {"timeout": 601}, {"command": "custom"},
+                        {"source_commit": "main"}):
+            with self.assertRaises(ValueError):
+                configuration(dict(value, **changes))
+
+    def test_combined_session_admits_only_selected_sync_and_reset(self):
+        from engineering.simulation.combined_native_campaign import SCHEMA as combined_schema
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(schema=combined_schema, source_root=root/"source", source_commit="a"*40,
+                         renode=root/"renode", registry=root/"registry", qemu_binary=root/"qemu",
+                         output=root/"out", repeats=2, timeout=180)
+            manager = ProviderCoordinator()
+            initial = manager.configure("combined", config("combined-native", value, ["cross_provider_sync"]))
+            self.assertEqual(initial["time"]["cross_provider_sync"], "NOT ASSERTED")
+            with self.assertRaises(ValueError):
+                manager.operate("combined", "schedule", EVENT)
+            report = {"logical_replay": "MATCH", "acceptance": "NOT RUN"}
+            with patch("engineering.simulation.combined_native_campaign.run", return_value=report) as execute:
+                result = manager.operate("combined", "cross_provider_sync")
+                execute.assert_called_once()
+            self.assertEqual(result["state"], "COMPLETED")
+            self.assertEqual(result["time"]["cross_provider_sync"], "SELECTED_NATIVE_SCALAR_EXCHANGE")
+            with self.assertRaises(ValueError):
+                manager.operate("combined", "reset", {"output": str(root/"out")})
+            reset = manager.operate("combined", "reset", {"output": str(root/"fresh")})
+            self.assertEqual(reset["state"], "CONFIGURED")
+            self.assertNotEqual(reset["identity"]["run_id"], initial["identity"]["run_id"])
 
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])
