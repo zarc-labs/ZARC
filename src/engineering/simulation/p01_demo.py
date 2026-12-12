@@ -210,7 +210,31 @@ class P01Demo:
             thread.join(timeout=5)
 
     def cancel(self):
-        self._cancel.set()
+        """Cancel an unfinished attempt; a committed terminal result is immutable."""
+        with self._lock:
+            if self._state in TERMINAL:
+                return False
+            self._cancel.set()
+            return True
+
+    def _finish(self, report, state, created):
+        # Linearize completion and cancellation under the same lock. In
+        # particular, a cancel received during oracle evaluation or cleanup
+        # must not publish a completed native campaign.
+        with self._lock:
+            if state == "COMPLETED" and self._cancel.is_set():
+                state = "CANCELLED"
+                report["native_execution"] = "CANCELLED"
+                report["error"] = "native run cancelled before publication"
+            report["state"] = state
+            if created:
+                try:
+                    write_new(self.output / "campaign.json", canonical(report) + b"\n")
+                except Exception as error:
+                    state = report["state"] = "FAILED"
+                    report["native_execution"] = "FAILED"
+                    report["publication_error"] = str(error)
+            self._state, self._report = state, deepcopy(report)
 
     def run(self):
         with self._lock:
@@ -291,23 +315,20 @@ class P01Demo:
                 except Exception as error:
                     state, report["native_execution"] = "FAILED", "FAILED"
                     report["cleanup_error"] = str(error)
-            report["state"] = state
-            if created:
-                try:
-                    write_new(self.output / "campaign.json", canonical(report) + b"\n")
-                except Exception as error:
-                    state = report["state"] = "FAILED"
-                    report["native_execution"] = "FAILED"
-                    report["publication_error"] = str(error)
-            with self._lock:
-                self._state, self._report = state, deepcopy(report)
+            self._finish(report, state, created)
         return report
 
 
 def compare(first, second):
     require(type(first) is dict and type(second) is dict, "two completed native reports required")
-    require(first["state"] == second["state"] == "COMPLETED"
-            and first["run_id"] != second["run_id"]
+    require(all(report.get("state") == "COMPLETED"
+                and report.get("native_execution") == "PASS_SCOPED"
+                and report.get("network_cleanup") == "LOOPBACK_ONLY"
+                and report.get("acceptance") == "NOT RUN"
+                and type(report.get("observations", {}).get("logical_observations")) is list
+                and bool(report["observations"]["logical_observations"])
+                for report in (first, second)), "completed scoped native execution required")
+    require(first["run_id"] != second["run_id"]
             and first["source_commit"] == second["source_commit"]
             and first["selected"] == second["selected"]
             and first.get("scenario_sha256") == second.get("scenario_sha256")
