@@ -119,3 +119,51 @@ actual source revision. The script reports elapsed time, sample integrity,
 lateness and traced Python allocation peak. A native continuous producer,
 duration-based native soak, full GUI journey, exact-main CI and independent
 MDF reader remain open; the optional writer was not installed on the test host.
+
+
+## Native P01 application-grant recording and MDF peer check
+
+The Native recordings tab follows the existing P01 grant trace and native
+Renode/QEMU UART captures through the existing cross-checking adapter.
+Select the capture directory, HPC UART file, exact expected grant count
+(1–1024), recorded or follow mode, idle timeout, and maximum acquisition
+duration. The producer's grant clock is APPLICATION_LOGICAL_MS, not a shared
+emulator clock or device uptime. The adapter emits 11 scalar observations
+per validated grant: front and rear ADC count, demand, output and sequence,
+and HPC front sequence, rear sequence and output mask. Body and power have
+no per-grant sample in this profile. Model inputs are not represented as native
+measurements. Already observed grants must not change; the final snapshot is
+revalidated before the recording is sealed. Timeout, conflicting observations,
+incomplete or excess grants fail closed. A bounded capture window is not
+evidence of unrestricted native streaming, physical timing, or acceptance.
+
+Use the Recordings tab to query source p01 and domains
+front.application-grant, rear.application-grant or hpc.application-grant.
+P01 application time is not admitted by the device-uptime MDF profile.
+
+For the UART MDF export, the Native recordings tab now invokes the optional
+independent mdfreader 4.8.1 implementation. Its peer check verifies the
+original recording seal, exact manifest, MDF digest/version, channel inventory,
+units, integer values, sample counts and time-master timestamps. The result
+does not establish source authentication, formal independent approval or
+general MDF conformity. The two optional libraries are separately pinned:
+asammdf 8.8.35 and mdfreader 4.8.1. See
+https://pypi.org/project/mdfreader/4.8.1/ for the selected reader documentation
+and review dependency licences before installation or redistribution.
+
+On a provisioned Python host, run the focused integration and optional peer test:
+
+    python -m unittest tests.local_exchange.test_studio_native_recording -v
+
+To check an existing local export:
+
+    python -m engineering.local_exchange.studio_mdf_peer RECORDING EXPORT_FOLDER
+
+The new native adapter and peer verifier were compiled locally from copies
+matching their Git blob hashes. Seven isolated boundary checks passed with a
+mock capture snapshot, recording validation helper and reader data vectors;
+this is not execution of the repository integration suite. The optional writer
+and reader were unavailable on the execution host, so the real interchange
+test remains NOT RUN. The native producer and desktop journey also remain
+NOT RUN. The existing duration-based synthetic soak remains separate from a
+native duration campaign.
