@@ -93,3 +93,17 @@ plant frames are rejected. Device ticks are not merged across unrelated
 clocks. Empty or unavailable logs do not establish ECU health. This is
 read-only observed diagnostic metadata, not a remote diagnostic service,
 journal persistence, fault injection or a qualified diagnostic protocol.
+
+## Project isolation and run-bound recordings
+
+Switching or creating a legacy project closes the previous native provider
+owners and local viewer, clears old session/evidence selections and resets
+functional editor state. New background operations clear the prior export
+selection; invalid capture projection does not prevent completion processing
+or produce a passing displayed result. In the native demo tab, record the
+completed run's immutable observed scalar projection directly into the
+existing recording system. The recording source includes the run identity,
+and all observed roles are available for queries and charts. Legacy captures
+without edge observations omit those signals. This is bounded selected
+application-grant acquisition, not continuous arbitrary native packet or
+device-clock acquisition.

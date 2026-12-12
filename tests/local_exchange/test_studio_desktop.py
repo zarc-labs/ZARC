@@ -20,6 +20,29 @@ class StudioDesktopTests(unittest.TestCase):
         self.project = {"schema": studio.SCHEMA, "name": "local", "source_commit": "a" * 40,
                         "cases": ["smoke"], "timeout": 20}
 
+    def test_project_context_refuses_busy_switch(self):
+        ui = Mock()
+        ui.busy = True
+        with self.assertRaises(ValueError):
+            desktop.Desktop.reset_project_context(ui)
+        ui.providers.close.assert_not_called()
+
+    def test_project_context_closes_previous_native_owners(self):
+        ui = Mock()
+        ui.busy = False
+        ui.session = None
+        previous, provider = ui.demo, ui.providers
+        with patch.object(desktop.sessions, "provider_coordinator") as create:
+            desktop.Desktop.reset_project_context(ui)
+        provider.close.assert_called_once()
+        previous.close_viewer.assert_called_once()
+        self.assertIsNone(ui.demo)
+        self.assertIsNone(ui.capture_view)
+        self.assertIsNone(ui.demo_previous)
+        ui.clear_displayed_evidence.assert_called_once()
+        self.assertIs(ui.providers, create.return_value)
+        ui.demo_project.set.assert_called_once_with("")
+
     def test_functional_button_uses_revision_checked_workspace(self):
         ui = Mock()
         ui.functional_input.side_effect = ValueError("Checkout revision changed")

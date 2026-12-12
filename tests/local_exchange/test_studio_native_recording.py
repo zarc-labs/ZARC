@@ -63,6 +63,26 @@ class NativeRecordingTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     rec.query(path)
 
+    def test_completed_run_records_all_observed_roles(self):
+        captured = frame(1)
+        for edge in ("body", "power"):
+            captured["outputs"][edge] = {"demand": 1, "epoch": 1, "tx_seq": 3,
+                                         "matched_zone_rx_seq": 4}
+        report = {"state": "COMPLETED", "native_execution": "PASS_SCOPED",
+                  "acceptance": "NOT RUN", "run_id": "a" * 32,
+                  "observations": {"frame_count": 1, "projection": {
+                      "quality": "NATIVE_CAPTURE_MATCHED", "frames": [captured]}}}
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "run.jsonl"
+            result = rec.record(path, [native.completed_run(report)], REVISION)
+            self.assertEqual(result["rows"], 19)
+            rows = rec.query(path, source="p01-" + "a" * 32, domain="body.application-grant")
+            self.assertEqual(rows["matched"], 4)
+            self.assertEqual(rows["observations"][0]["clock"], "APPLICATION_LOGICAL_MS")
+        report["state"] = "FAILED"
+        with self.assertRaises(ValueError):
+            next(native.completed_run(report))
+
     def test_invalid_bounds(self):
         for kwargs in ({"expected_steps": 0}, {"expected_steps": 1025},
                        {"expected_steps": 1, "duration_limit": float("inf")},
