@@ -1,0 +1,93 @@
+{
+  "schema": "zarc.os-independent-execution-direction/1",
+  "date": "2026-12-12",
+  "step": "5.5",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "OS-independent portable contracts with native execution providers, Zephyr as initial embedded reference and individually admitted alternatives.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "0be63a837c4bb1389999a2ce9e0c1d13cb23a65c",
+    "files": {
+      "docs/architecture/5.0.0/adr/ADR-0002-zephyr-real-time-core.md": "0885e9a4b0b8630a82baf01772e671779db672d9",
+      "docs/architecture/5.0.0/adr/ADR-0013-host-hypervisor.md": "cc48a7502c9533a9ba8b0b1e3a09632e4b27b886",
+      "docs/architecture/5.0.0/16-technology-evaluation.md": "1f31b203d8affb7905664f2826735b2f16d2c474",
+      "simulation/os-profiles/README.md": "6b9530b6c6bf6c66d258f4dadce3146e14d0dae7",
+      "simulation/os-profiles/freertos-mps2/README.md": "50bf2901b73667e49bc3a91a434b4f3492c7337f",
+      "simulation/os-profiles/linux-virt/README.md": "e7160518aee0b7f796a6281f25cc3075ff86da34"
+    }
+  },
+  "allocations": [
+    {
+      "environment": "Zephyr",
+      "role": "Native embedded LAB reference; preserve RT-001"
+    },
+    {
+      "environment": "FreeRTOS",
+      "role": "Alternative embedded provider candidate; existing native virtual Cortex-M3 fixtures, not product qualification"
+    },
+    {
+      "environment": "Linux",
+      "role": "Host/HPC and guest candidate, not substitution for embedded LAB timing contract; existing ARM64/RISC-V virtual profile routes"
+    },
+    {
+      "environment": "QNX",
+      "role": "Optional commercial host-side provider; independent admission and lawful access"
+    },
+    {
+      "environment": "AUTOSAR Classic/Adaptive",
+      "role": "Interoperability, not mandatory kernels"
+    },
+    {
+      "environment": "Android Automotive / AGL",
+      "role": "Optional broker-mediated guest; no real-time or physical control authority"
+    },
+    {
+      "environment": "Bare metal",
+      "role": "Resource-constrained candidate; compatibility and applicable requirements review needed"
+    },
+    {
+      "environment": "Hypervisors",
+      "role": "Optional HPC/zonal profile with actual resource isolation substantiation"
+    },
+    {
+      "environment": "POSIX-compatible systems",
+      "role": "Portable application compatibility objective; select exact interface subset and profile, no full POSIX conformance claim"
+    },
+    {
+      "environment": "Renode/QEMU",
+      "role": "Virtual execution environments, not target OS substitutes or physical timing evidence"
+    },
+    {
+      "environment": "Proprietary OEM OS",
+      "role": "Optional independently admitted lawful adapters"
+    }
+  ],
+  "existing_review_routes": {
+    "freertos": "Reuse pinned upstream native fixtures; virtual queue, task and timeout oracle; actual run not verified in this review.",
+    "linux": "Reuse existing OS profile and Linux virt fixture routes; exact guest build, driver and application integration evidence pending review.",
+    "studio": "Keep existing browser/Node host separate from target runtime. Trusted native execution bridge admits fixed profiles and pinned source; no new OS provider implied."
+  },
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "b86b3b63b71a8409df37224dc551c4f1ce38d7ad",
+    "files": {
+      "architecture/platform-stack.json": "3d938e3fbedf95e6f5c4e228690fccd47fddbbb1",
+      "runtime/bridge.mjs": "af17698b0cea9593939692834d0fe270b25f548f"
+    }
+  },
+  "rules": [
+    "Reuse ADR-0002, ADR-0013 and TEC-010 provider admission; do not introduce a proprietary kernel or universal scheduling wrapper without an established requirement gap and measured justification.",
+    "Use native scheduling, memory, timing and driver facilities; preserve autonomous target execution without Studio, host or hypervisor.",
+    "Retain reference obligations: 10 ms G1-C-LAB deadline, at least 20 percent flash and RAM headroom, nominal queue occupancy below 80 percent; no automatic equivalence across OS providers.",
+    "Each admitted provider requires exact OS and toolchain identity, selected capability, configuration, integration and workload; measure timing, resource overhead, isolation and applicable safety evidence.",
+    "Keep virtual, physical, independent verification and product acceptance separate. No silent substitution, new support declaration, license authorization or commercial commitment."
+  ],
+  "remaining": [
+    "Reconcile exact provider scope and existing native build/runtime evidence; review shared core integration rather than standalone fixture presence.",
+    "Define portable contract compatibility subset and independently verify each admitted configuration.",
+    "Reconcile host/guest isolation and Studio provider integration; complete resource and physical qualification gates as allocated."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
