@@ -74,7 +74,7 @@ class RetainedP01Tests(unittest.TestCase):
         pin = self.publish()
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             self.verify("0" * 64)
-        for relative in (retained.CAPTURES[0], retained.ROBOT_PATHS["plant"]):
+        for relative in (retained.CAPTURES[0], "plant-evidence/hpc/grant-host-timing.json", retained.ROBOT_PATHS["plant"]):
             path = self.native / relative
             raw = path.read_bytes()
             path.write_bytes(raw + b"changed")
