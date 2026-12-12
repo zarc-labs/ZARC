@@ -14,7 +14,8 @@ from urllib.parse import unquote, urlsplit
 
 MAX_FILES = 20000
 MAX_TEXT = 2 * 1024 * 1024
-LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+[^)\n]+)?\)")
+LINK = re.compile(r"!?\[[^\]\n]*\]\((<[^>\n]+>|[^)\s]+)(?:\s+[^)\n]+)?\)")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def command(root, args, timeout=60):
@@ -31,12 +32,16 @@ def clean(root, revision):
 
 
 def relative_links(path, text, tracked):
-    fenced = False
+    fence = None
     for line, content in enumerate(text.splitlines(), 1):
-        if content.lstrip().startswith((chr(96) * 3, "~~~")):
-            fenced = not fenced
+        marker = FENCE.match(content)
+        if fence is not None:
+            if (marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence)
+                    and not marker[2].strip()):
+                fence = None
             continue
-        if fenced:
+        if marker and (marker[1][0] == "~" or "`" not in marker[2]):
+            fence = marker[1]
             continue
         for match in LINK.finditer(content):
             target = match.group(1).strip("<>")
