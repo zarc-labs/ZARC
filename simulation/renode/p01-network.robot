@@ -7,6 +7,7 @@ Library    p01_feedback.py
 ${ROOT}    ${CURDIR}/../..
 ${TAP}    none
 ${PLANT_OUT}    ${ROOT}/build/p01-plant-evidence
+${P01_SCENARIO}    none
 *** Keywords ***
 Create Node
     [Arguments]    ${role}    ${hub}    ${zone}    ${image}=default
@@ -128,40 +129,77 @@ Run Thermal Plant
     Wait For Line On Uart    ZARC-P01-NET rear READY runtime=1    testerId=${rear}    timeout=90
     Wait For Line On Uart    ZARC-P01-NET body READY runtime=1    testerId=${body}    timeout=30
     Wait For Line On Uart    ZARC-P01-NET power READY runtime=1    testerId=${power}    timeout=30
-    Execute Command    mach set "body"
-    Execute Command    sysbus.gpioPortC.button Press
-    Execute Command    mach set "power"
-    Execute Command    sysbus.gpioPortC.button Press
-    # Demand remains asserted. Thermal inhibition and recovery must be
-    # produced by the actual firmware as the plant changes ADC voltage.
-    FOR    ${expected}    IN    1    1    1    0    0    0    1
-        ${fv}=    Sensor Voltage    front
-        ${rv}=    Sensor Voltage    rear
-        Execute Command    mach set "front"
-        Execute Command    sysbus.adcM1S2 SetVoltage ${fv} 15
-        Execute Command    mach set "rear"
-        Execute Command    sysbus.adcM1S2 SetVoltage ${rv} 15
-        Execute Command    emulation RunFor "1.0"
-        IF    ${expected} == 1
-            Assert LED State    true    testerId=${fled}
-            Assert LED State    true    testerId=${rled}
-            Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${fpwm}
-            Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${rpwm}
-        ELSE
-            Assert LED State    false    testerId=${fled}
-            Assert LED State    false    testerId=${rled}
-            Assert LED State    false    testerId=${fpwm}
-            Assert LED State    false    testerId=${rpwm}
+    IF    '${P01_SCENARIO}' == 'none'
+        Execute Command    mach set "body"
+        Execute Command    sysbus.gpioPortC.button Press
+        Execute Command    mach set "power"
+        Execute Command    sysbus.gpioPortC.button Press
+        # Demand remains asserted. Thermal inhibition and recovery must be
+        # produced by the actual firmware as the plant changes ADC voltage.
+        FOR    ${expected}    IN    1    1    1    0    0    0    1
+            ${fv}=    Sensor Voltage    front
+            ${rv}=    Sensor Voltage    rear
+            Execute Command    mach set "front"
+            Execute Command    sysbus.adcM1S2 SetVoltage ${fv} 15
+            Execute Command    mach set "rear"
+            Execute Command    sysbus.adcM1S2 SetVoltage ${rv} 15
+            Execute Command    emulation RunFor "1.0"
+            IF    ${expected} == 1
+                Assert LED State    true    testerId=${fled}
+                Assert LED State    true    testerId=${rled}
+                Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${fpwm}
+                Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${rpwm}
+            ELSE
+                Assert LED State    false    testerId=${fled}
+                Assert LED State    false    testerId=${rled}
+                Assert LED State    false    testerId=${fpwm}
+                Assert LED State    false    testerId=${rpwm}
+            END
+            ${f}=    Observe Sample    front    ${directory}/front.uart    1    ${expected}
+            ${r}=    Observe Sample    rear    ${directory}/rear.uart    1    ${expected}
+            Commit Grant    ${f}    ${r}    ${hpc}
         END
-        ${f}=    Observe Sample    front    ${directory}/front.uart    1    ${expected}
-        ${r}=    Observe Sample    rear    ${directory}/rear.uart    1    ${expected}
-        Commit Grant    ${f}    ${r}    ${hpc}
+        Finish Plant    7
+    ELSE
+        @{grants}=    Configured Grants    ${P01_SCENARIO}
+        FOR    ${grant}    IN    @{grants}
+            Apply Configured Zone    front    body    ${grant}[samples][front]
+            Apply Configured Zone    rear    power    ${grant}[samples][rear]
+            Execute Command    emulation RunFor "1.0"
+            ${f}=    Verify Configured Zone    front    ${fled}    ${fpwm}    ${directory}    ${grant}[samples][front]
+            ${r}=    Verify Configured Zone    rear    ${rled}    ${rpwm}    ${directory}    ${grant}[samples][rear]
+            Commit Grant    ${f}    ${r}    ${hpc}
+        END
+        ${count}=    Get Length    ${grants}
+        Finish Plant    ${count}
     END
-    Finish Plant    7
     FOR    ${role}    IN    front    rear    body    power
         Execute Command    mach set "${role}"
         Execute Command    sysbus.usart3 CloseFileBackend @${directory}/${role}.uart
     END
+Apply Configured Zone
+    [Arguments]    ${role}    ${edge}    ${expected}
+    ${voltage}=    Sensor Voltage    ${role}
+    Should Be Equal As Integers    ${voltage}    ${expected}[voltage_uv]
+    Execute Command    mach set "${role}"
+    Execute Command    sysbus.adcM1S2 SetVoltage ${voltage} 15
+    Execute Command    mach set "${edge}"
+    IF    ${expected}[demand] == 1
+        Execute Command    sysbus.gpioPortC.button Press
+    ELSE
+        Execute Command    sysbus.gpioPortC.button Release
+    END
+Verify Configured Zone
+    [Arguments]    ${role}    ${led}    ${pwm}    ${directory}    ${expected}
+    IF    ${expected}[output] == 1
+        Assert LED State    true    testerId=${led}
+        Assert LED Is Blinking    testDuration=0.1    onDuration=0.01    offDuration=0.01    tolerance=0.1    pauseEmulation=true    testerId=${pwm}
+    ELSE
+        Assert LED State    false    testerId=${led}
+        Assert LED State    false    testerId=${pwm}
+    END
+    ${sample}=    Observe Sample    ${role}    ${directory}/${role}.uart    ${expected}[demand]    ${expected}[output]
+    RETURN    ${sample}
 Run Feedback Fixture
     [Arguments]    ${profile}    @{sequence}
     ${directory}=    Set Variable    ${PLANT_OUT}/${profile}

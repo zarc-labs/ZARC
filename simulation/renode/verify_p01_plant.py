@@ -14,11 +14,11 @@ model=importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name]=model
 _spec.loader.exec_module(model)
 
-def verify(trace, log):
+def verify(trace, log, scenario=None):
     if len(trace)>65536 or len(log)>16*1024*1024:
         raise ValueError("capture exceeds bounds")
     rows=[json.loads(line) for line in trace.splitlines()]
-    grants=model.expected_grants()
+    grants=model.expected_grants() if scenario is None else model.scenario_grants(scenario)
     if len(rows)!=len(grants) or "ZARC-P01-HPC FAIL" in log:
         raise ValueError("incomplete or failed plant run")
     if log.count("ZARC-P01-HPC READY runtime=1 zones=2")!=1:
@@ -33,17 +33,24 @@ def verify(trace, log):
         if [s["role"] for s in samples]!=["front","rear"]:
             raise ValueError("missing zone")
         for j,s in enumerate(samples):
-            if (s["output"]!=grant["output"] or s["demand"]!=1
-                or s["voltage_uv"]!=grant["voltage_uv"]
-                or type(s["adc"]) is not int or abs(s["adc"]-grant["adc"])>2
+            target = (dict(grant, demand=1) if scenario is None
+                      else grant["samples"][s["role"]])
+            if (s["output"]!=target["output"] or s["demand"]!=target["demand"]
+                or s["voltage_uv"]!=target["voltage_uv"]
+                or type(s["adc"]) is not int or abs(s["adc"]-target["adc"])>2
                 or type(s["seq"]) is not int or not prev[j]<s["seq"]<=0xffffffff):
                 raise ValueError("invalid feedback or stale observation")
             prev[j]=s["seq"]
-        if r["next_voltage_uv"]!={"front":grant["next_voltage_uv"],"rear":grant["next_voltage_uv"]}:
+        next_voltage = ({"front":grant["next_voltage_uv"],"rear":grant["next_voltage_uv"]}
+                        if scenario is None else grant["next_voltage_uv"])
+        if r["next_voltage_uv"]!=next_voltage:
             raise ValueError("inconsistent next plant state")
         expected.append((grant["step"],grant["logical_ms"],*prev,grant["bits"]))
     if [tuple(map(int,m)) for m in matches]!=expected:
         raise ValueError("native guest grant evidence mismatch")
 
 if __name__=="__main__":
-    verify(Path(sys.argv[1]).read_text(),Path(sys.argv[2]).read_text())
+    if len(sys.argv) not in (3, 4):
+        raise SystemExit("usage: verify_p01_plant.py TRACE UART [SCENARIO]")
+    scenario = model.read_scenario(sys.argv[3]) if len(sys.argv) == 4 else None
+    verify(Path(sys.argv[1]).read_text(),Path(sys.argv[2]).read_text(),scenario)
