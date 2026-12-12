@@ -55,3 +55,7 @@ Each binding is tested against an independent peer under its admitted profile (Z
 - No bus timing measurement has been executed; timing budgets are allocations, not results.
 - Middleware edition pinning is a profile decision and remains open (CR-004); the schema language and encoding remain open (CR-003).
 - AAOS and other guest network access is broker-mediated; guest network isolation evidence is host-specific and not measured.
+
+## 9. CR-004 owner direction
+
+The [service mapping direction](../../governance/cr-004-service-mapping-direction.json) records the approved OEM-configurable service mapping policy. Existing loopback and optional CommonAPI fixtures are retained as bounded candidates; their identifiers and library versions do not select a production specification edition or confer allocation authority. Per-deployment allocation and independent discovery/method/event evidence remain required.
