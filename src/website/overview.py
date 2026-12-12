@@ -143,9 +143,17 @@ def automotive_home(site: Site) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<title>ZARC | Open automotive engineering architecture</title>
+<title>ZARC | Software-defined vehicle engineering and verification</title>
 {publication_meta(site)}
-<meta name="description" content="Different platforms. Shared contracts. Verifiable evidence. Explore the optional ZARC architecture for automotive engineering.">
+<meta name="description" content="Explore ZARC, an open-source automotive engineering project for software-defined vehicles, supplier interoperability, portable runtime development and verification.">
+<meta property="og:site_name" content="ZARC Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZARC | Software-defined vehicle engineering and verification">
+<meta property="og:description" content="Vendor-neutral automotive engineering requirements, architecture and candidate verification software.">
+<meta property="og:url" content="{public_url('')}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ZARC | Software-defined vehicle engineering and verification">
+<meta name="twitter:description" content="Explore automotive engineering requirements, architecture and candidate verification software.">
 <link rel="canonical" href="{public_url('')}"><link rel="alternate" hreflang="de" href="{public_url('de/index.html')}"><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script><script defer src="experience.js"></script><script defer src="vendor/three.min.js"></script><script defer src="lab.js"></script></head>
 <body class="executive"><a class="skip" href="#main">Skip to content</a>
@@ -192,5 +200,5 @@ def automotive_home(site: Site) -> str:
 <ol class="timeline"><li><span>01</span><strong>Requirements</strong><small>{e(site.approval['decision']['status'])}</small></li><li><span>02</span><strong>Architecture</strong><small>{e(site.architecture_baseline["architecture_baseline"])}</small></li><li><span>03</span><strong>Local H0</strong><small>Candidate prototype</small></li><li><span>04</span><strong>Independent H1</strong><small>Acceptance NOT RUN</small></li><li><span>05</span><strong>LAB / profiles</strong><small>Configuration-specific evidence required</small></li><li><span>06</span><strong>Pilots / recognition</strong><small>Not demonstrated</small></li></ol>
 <div class="evidence panel"><div><div class="overline">CONTROLLED REQUIREMENT VERIFICATION</div><strong>{count['evidence_run']} / {count['requirements']}</strong><progress aria-label="Requirements with run evidence" value="{count['evidence_run']}" max="{count['requirements']}"></progress></div><div><div class="overline">PRODUCT ACCEPTANCE</div><strong>{e(site.approval["decision"]["acceptance_evidence"])}</strong><p>No product qualification or certification claim.</p></div></div><p class="fine">Current register and architecture at the build commit. <a href="{REPO}/tree/{site.checkout}/docs/requirements/5.0.0">Inspect requirements and evidence ↗</a></p></section>
 <section class="frame contact" id="inspect"><div id="participate"><p class="eyebrow">OPEN COLLABORATION</p><h2>Build the next chapter with evidence.</h2><p>For OEMs, suppliers, researchers and engineering teams.</p></div><a class="button" href="{REPO}">Explore GitHub ↗</a></section></main>
-<footer class="frame footer"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a><span>Open architecture · MIT · Draft · Acceptance NOT RUN</span><a href="{REPO}/issues">Discuss ↗</a><a href="{REPO}/blob/main/LICENSE">Licence ↗</a><a href="{REPO}/releases">Releases ↗</a><a href="de/index.html" lang="de">Deutsch</a></footer>
+<footer class="frame footer"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a><span>Open architecture · MIT · Draft · Acceptance NOT RUN</span><a href="{REPO}/issues">Discuss ↗</a><a href="{REPO}/blob/main/LICENSE">Licence ↗</a><a href="{REPO}/releases">Releases ↗</a><a href="https://github.com/zarc-labs/ZARC-Studio">ZARC Studio</a><a href="https://github.com/zarc-labs">ZARC Labs</a><a href="de/index.html" lang="de">Deutsch</a></footer>
 </body></html>"""
