@@ -60,6 +60,10 @@ def frame_comparisons(frames, expected):
                        "MATCH" if frame == reference else "MISMATCH"),
             "expected_inputs": reference["inputs"] if reference is not None else {},
             "expected_outputs": reference["outputs"] if reference is not None else {},
+            "basis": "Independent functional fixture reference, same frame",
+            "role_results": {role: ("MATCH" if reference["inputs"].get(role) == frame["inputs"].get(role)
+                                     and reference["outputs"].get(role) == frame["outputs"].get(role) else "MISMATCH")
+                             for role in reference["outputs"]} if reference is not None else {},
         })
     return result
 
@@ -385,7 +389,7 @@ VIEW_SCRIPT = r"""
         if (part.id.startsWith("headlamp:")) return observed > 0 ? "#fff4b0" : part.color;
         if (part.id.startsWith("brakelamp:") || part.id === "actuator:brake") return observed > 0 ? "#fb5757" : part.color;
         if (part.id.startsWith("light:")) return observed > 0 ? "#fff4b0" : part.color;
-        if (part.role === "sensor") return observed === 1 ? "#42b9a2" : observed === 0 ? "#fb5757" : "#526273";
+        if (part.role === "sensor") return observed === 1 || observed === true ? "#42b9a2" : observed === 0 || observed === false ? "#fb5757" : "#526273";
         if (part.role === "brake") return observed === 1 ? "#fb5757" : observed === 0 ? part.color : "#526273";
         if (part.output_field && !Number.isFinite(observed) && typeof observed !== "boolean") return "#526273";
         if (part.output_field && typeof observed === "boolean") return observed ? "#42b9a2" : "#526273";
@@ -468,7 +472,8 @@ VIEW_SCRIPT = r"""
         const selected = profile.components.find(p => p.id === component.value) || profile.components[0];
         const matched = state.state === "COMPLETED" && state.quality === "MATCHED_HOST_FIXTURE" &&
             typeof state.evidence_sha256 === "string" && /^[0-9a-f]{64}$/.test(state.evidence_sha256);
-        $("vehicleMode").textContent = matched ? "RECORDED_HOST_MATCHED — not live" :
+        const nativeMatched = data.source === "VERIFIED_NATIVE_RECORDING" && state.quality === "VERIFIED_RECORDED_ENVELOPE";
+        $("vehicleMode").textContent = nativeMatched ? "RECORDED_NATIVE_VERIFIED — integrity only, not live" : matched ? "RECORDED_HOST_MATCHED — not live" :
             ["RUNNING", "FOLLOWING_TRACE"].includes(state.state) && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
                 "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
         const geometryRoute = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
@@ -479,13 +484,15 @@ VIEW_SCRIPT = r"""
         $("vehicleComponentDetail").textContent = JSON.stringify({
             component: selected.id, role: selected.role, output_field: selected.output_field,
             observed_value: value(selected) ?? null, sequence: frame.sequence,
-            logical_ms: frame.end_ms, provider: data.source,
+            time_value: frame.end_ms, time_basis: state.time_basis || "logical ms", provider: data.source,
             units: selected.role ? state.components[selected.role] : null
         }, null, 2);
         const comparison = data.comparisons.find(item => item.sequence === frame.sequence);
         $("vehicleComparison").textContent = JSON.stringify({
-            frame: frame.sequence, role, quality: matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
+            frame: frame.sequence, role, quality: nativeMatched ? "VERIFIED_RECORDED_ENVELOPE" : matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
             whole_frame: comparison?.result || "UNAVAILABLE",
+            comparison_basis: comparison?.basis || "No independent expected observation supplied",
+            selected_role_result: comparison?.role_results?.[role] || "UNAVAILABLE",
             expected_input: comparison?.expected_inputs[role] ?? null,
             observed_input: frame.inputs[role] ?? null,
             expected_output: comparison?.expected_outputs[role] ?? null,
