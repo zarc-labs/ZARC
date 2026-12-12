@@ -1,0 +1,104 @@
+{
+  "schema": "zarc.cosimulation-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-015",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Vendor-neutral multi-provider simulation; prefer FMI 3.0 for new candidate model integrations, preserve admitted FMI 2.0 models and independently qualify selected providers.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "49338e84fb415b24d748adab7279d3adfd8444ff",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/14-simulation-twin.md": "fd092d736532bcaeebd3dc62f389a7c7184bdb26",
+      "simulation/vehicle/fmi-execution.md": "57967eeb8851c74e1f9048aa0b62181c8498f2b7",
+      "src/engineering/simulation/fmi_execution.py": "e12a0960d6b1b6c445cbccadc5a1d3ab36d24142",
+      "tests/simulation/test_fmi_execution.py": "4bcc5319033d63a159cebb92375133b7be766bd1",
+      "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34"
+    }
+  },
+  "requirements": [
+    "ZARC-VER-014",
+    "ZARC-ADOPT-033",
+    "ZARC-ADOPT-052",
+    "ZARC-ENG-013",
+    "ZARC-ENG-011",
+    "ZARC-ENG-012",
+    "ZARC-VER-005",
+    "ZARC-EVD-002"
+  ],
+  "architecture": [
+    "ARC-014",
+    "INT-010",
+    "INT-016",
+    "INT-017"
+  ],
+  "candidate_profiles": [
+    {
+      "id": "FMI3-CS",
+      "interface_version": "3.0",
+      "specification_reference": "https://fmi-standard.org/docs/3.0.2/",
+      "scope": "Preferred new co-simulation candidate; exact edition and features require profile approval.",
+      "qualification": "NOT ASSESSED"
+    },
+    {
+      "id": "FMI2-CS",
+      "interface_version": "2.0",
+      "scope": "Backward-compatible selected co-simulation candidate; exact edition and features require profile approval.",
+      "qualification": "NOT ASSESSED"
+    },
+    {
+      "id": "EQUIVALENT-PROVIDER",
+      "interface_version": null,
+      "scope": "Other admitted providers under the existing versioned contract and independently reviewed semantics.",
+      "qualification": "NOT ASSESSED"
+    }
+  ],
+  "rules": [
+    "Pin exact interface specification edition, exporter/importer versions, model and binary identities, selected capabilities, units, initialization, time authority, step behavior, synchronization, failure semantics and model limits per configuration.",
+    "Preserve one logical time authority per run and exact reproducible scenario identity; define and review numerical tolerances before comparison.",
+    "Use existing Renode, QEMU, SIL Kit and other admitted provider routes; optional commercial and external modelling tools require separate rights and compatibility review. No provider name implies implemented or qualified integration.",
+    "Admit only authorized models and executable artifacts under separately reviewed isolation and resource boundaries. A temporary directory is not an execution sandbox.",
+    "Safety-relevant toolchain assessment must record tool identity/version, impact and detection assumptions, qualification rationale, required validation evidence and accountable approval under ZARC-ADOPT-033. Do not equate FMI compliance with tool qualification.",
+    "Distinguish MIL, SIL, PIL, HIL, physical and independent results; require actual correlation where allocated. Simulation cannot replace required physical evidence."
+  ],
+  "existing_candidates": [
+    {
+      "path": "simulation/vehicle/fmi-execution.md",
+      "scope": "Internally generated analytic FMI 2.0/3.0 co-simulation fixture and fixed FMI 2.0 SSP pair; generic model admission, scheduled execution, independent conformance and correlation remain open."
+    },
+    {
+      "path": "src/engineering/simulation/fmi_execution.py",
+      "scope": "Existing OpenModelica and FMPy execution route; tool availability and exact release compatibility remain configuration-dependent."
+    },
+    {
+      "path": "tests/simulation/test_fmi_execution.py",
+      "scope": "Existing fixture tests; exact-head execution not verified here."
+    },
+    {
+      "path": "docs/design/assurance-review-inputs.md",
+      "scope": "Existing tool-confidence review input evaluator; not a qualified decision."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIM-001",
+      "STU-SIM-004",
+      "STU-SIM-005",
+      "STU-TEST-002",
+      "STU-TEST-003",
+      "STU-SAFE-002"
+    ],
+    "direction": "Reuse the replaceable provider and scenario contracts; expose actual model identity, time ownership, fidelity, unsupported features and evidence classification in Studio. No generic FMU execution or new provider support implied.",
+    "allocation": "CANDIDATE; formal applicability pending"
+  },
+  "remaining": [
+    "Pin exact per-profile FMI editions, feature subsets, approved toolchains and model rights.",
+    "Integrate admitted provider and Studio model workflows without duplicating existing execution paths.",
+    "Execute independent reference comparison, synchronization and failure cases with predefined tolerance; retain actual scope and limitations.",
+    "Obtain applicable tool confidence, validation and physical correlation review before safety-related evidence reuse."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
