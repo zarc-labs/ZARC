@@ -157,6 +157,23 @@ def restore(archive, expected_sha256, destination):
             "source_authentication": "NOT VERIFIED", "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
 
 
+def install_package(archive, expected_sha256, destination):
+    """Restore a pinned offline package and install its launcher into a new directory."""
+    from .install_studio import install
+    destination = Path(destination).resolve()
+    destination.mkdir(mode=0o700, parents=True, exist_ok=False)
+    try:
+        restored = restore(archive, expected_sha256, destination / "checkout")
+        launcher = install(destination / "checkout", destination / "launcher")
+        require(launcher["source_commit"] == restored["source_commit"], "Launcher revision mismatch")
+        return {"source_commit": restored["source_commit"],
+                "launcher": str(destination / "launcher" / "launch.py"),
+                "native_dependency_provisioning": "NOT RUN", "acceptance": "NOT RUN"}
+    except BaseException:
+        shutil.rmtree(destination)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -166,9 +183,18 @@ def main():
     load.add_argument("archive", type=Path)
     load.add_argument("--expected-sha256", required=True)
     load.add_argument("--destination", type=Path, required=True)
+    setup = sub.add_parser("install")
+    setup.add_argument("archive", type=Path)
+    setup.add_argument("--expected-sha256", required=True)
+    setup.add_argument("--destination", type=Path, required=True)
     args = parser.parse_args()
     try:
-        result = build(ROOT, args.archive) if args.action == "build" else restore(args.archive, args.expected_sha256, args.destination)
+        if args.action == "build":
+            result = build(ROOT, args.archive)
+        elif args.action == "restore":
+            result = restore(args.archive, args.expected_sha256, args.destination)
+        else:
+            result = install_package(args.archive, args.expected_sha256, args.destination)
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(2, f"Portable Studio refused: {error}\n")
     print(json.dumps(result, indent=2, sort_keys=True))
