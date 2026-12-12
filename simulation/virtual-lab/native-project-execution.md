@@ -44,3 +44,7 @@ The distributed build CLI admits `--renode` only together with `--zephyr-workspa
 ## Paired modern Studio native browser gate
 
 The Renode workflow exposes manual input `studio_native_browser` for the real provisioned 32-grant browser journey. The test uses an explicit pinned Studio checkout and current upstream build artifacts. It checks the existing PID/network/TAP containment before attempting execution and refuses to bypass it. A passing run requires advancing provisional native grants, final completed native observations and actual viewport frame measurements. Physical GPU qualification remains separate. The sustained recording gate is still independently selectable, with 3600 grants by default for manual workflow dispatch.
+
+## Paired structural repository inventory
+
+The `verify-repository-inventory.yml` workflow retains both exact tracked Git trees, object identities, file sizes, selected Python/JSON/JavaScript syntax checks and probable local Markdown-link findings. Each entry declares its actual check scope; special, oversized or non-code files remain inventory-only/review items. Findings are not silently promoted to acceptance, and the structural inventory is not a full dependency security, semantic, legal or native execution audit. The workflow retains machine-readable JSON for each exact revision.

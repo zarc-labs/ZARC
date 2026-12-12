@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MIT
+name: Paired repository structural inventory
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'src/engineering/tooling/verification/repository_inventory.py'
+      - 'tests/test_repository_inventory.py'
+      - '.github/workflows/verify-repository-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+      STUDIO_COMMIT: 16b8a9beb9fb71975a3219545c2cae2591d7d8c3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Test inventory and inspect both pinned trees
+        run: |
+          set -euo pipefail
+          python3 -m unittest tests.test_repository_inventory -v
+          git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
+          git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
+          mkdir -p "$RUNNER_TEMP/repository-inventory"
+          python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
+          python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-revision-structural-inventories
+          path: ${{ runner.temp }}/repository-inventory/
+          if-no-files-found: error
