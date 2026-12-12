@@ -30,3 +30,7 @@ ZARC-ASR-006/007/017/019/030 require update authenticity and compatibility admis
 ## Requirements addressed
 
 ZARC-ASR-006, ZARC-ASR-007, ZARC-ASR-017, ZARC-ASR-019, ZARC-ASR-030, ZARC-CON-019, ZARC-CON-020, ZARC-SVC-016, ZARC-SVC-025, ZARC-ADOPT-028.
+
+## CR-005 owner direction
+
+The [diagnostic binding direction](../../governance/cr-005-diagnostic-binding-direction.json) records the approved selectable ISO-TP and DoIP approach. The candidate selection matrix separates neither, either and both bindings and preserves product-owned diagnostic authority. Coexistence and transitions require explicit configuration allocation and applicable evidence; selection does not imply live write access or standardized conformance. CR-005 remains open pending detailed design and verification.
