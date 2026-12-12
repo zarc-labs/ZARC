@@ -1,0 +1,120 @@
+{
+  "schema": "zarc.security-monitoring-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-016",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Vendor-neutral configurable distributed defensive security monitoring, local-first processing, bounded resource consumption and product-authorized incident response.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "52c3d65a539d60491929996c249e6b0aa6aaaa64",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/13-security.md": "3d68be561a70e76f8deb0bad6638e8c502863798",
+      "src/runtime/core/include/zarc/security_lifecycle.h": "9cc3606796c79b523b39296f6d6aefa6302696ef",
+      "docs/design/engineering-services/incident-reproduction.md": "afe98aeebc64b8cecc35bdf79f0ea35bb9b5ccf0",
+      "docs/governance/cr-006-retention-direction.json": "d950da9702b6d253cf323fe2283167871f43c9eb"
+    }
+  },
+  "requirements": [
+    "ZARC-ASR-003",
+    "ZARC-SEC-001",
+    "ZARC-ADOPT-026",
+    "ZARC-ADOPT-031",
+    "ZARC-SVC-009",
+    "ZARC-HOST-014",
+    "ZARC-EVD-002"
+  ],
+  "architecture": [
+    "ARC-013",
+    "ARC-029",
+    "CMP-016",
+    "INT-012",
+    "INT-008"
+  ],
+  "candidate_allocation": {
+    "scope": "Risk-derived selected monitoring functions and admitted providers; no mandatory cloud or universal IDS claim.",
+    "telemetry": "Minimal typed event records with source/configuration identity, time and quality, classification and evidence provenance; exclude secrets and unnecessary payloads.",
+    "resource_policy": "Allocate and verify event capacity, sampling, retention, loss reporting and timing budgets; independently allocated critical execution must remain available.",
+    "retention": "Follow CR-006 class-specific approved retention and protected evidence rules; separate disclosure authorization required.",
+    "response": "Report findings to accountable security authority. Any permitted response follows existing typed authority and safety boundaries. Monitoring does not grant actuation or independent acceptance authority."
+  },
+  "review_groups": [
+    {
+      "id": "CR016-R1",
+      "scope": "Risk and control scope, provider identity and accountable ownership",
+      "owner_role": "Security Owner with allocated Product, Safety and Data Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR016-R2",
+      "scope": "Event schema, data minimization, provenance and retention allocation",
+      "owner_role": "Security Owner with allocated Product, Safety and Data Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR016-R3",
+      "scope": "Resource bounds, overload observability and deterministic operation",
+      "owner_role": "Security Owner with allocated Product, Safety and Data Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR016-R4",
+      "scope": "Authorized incident review, escalation and evidence preservation",
+      "owner_role": "Security Owner with allocated Product, Safety and Data Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR016-R5",
+      "scope": "Isolated synthetic regression and independent review of selected configuration",
+      "owner_role": "Security Owner with allocated Product, Safety and Data Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    }
+  ],
+  "existing_candidates": [
+    {
+      "path": "src/runtime/core/include/zarc/security_lifecycle.h",
+      "scope": "Credential and boot lifecycle boundary; not an IDS implementation."
+    },
+    {
+      "path": "docs/design/engineering-services/incident-reproduction.md",
+      "scope": "Local authorized incident reproduction export candidate; not an operational monitoring system."
+    },
+    {
+      "path": "docs/governance/cr-006-retention-direction.json",
+      "scope": "Retention direction; actual deployment durations and disposal integration remain open."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIG-006",
+      "STU-TEST-002",
+      "STU-DATA-002",
+      "STU-DATA-003",
+      "STU-SAFE-002",
+      "STU-SAFE-003",
+      "STU-SAFE-004"
+    ],
+    "direction": "Visualize admitted security events, quality, evidence class, loss and incident review state; preserve local-first disclosure and avoid direct physical response authority.",
+    "allocation": "CANDIDATE; formal applicability pending"
+  },
+  "remaining": [
+    "Prepare controlled requirements amendment or explicitly reviewed allocation to address the current missing monitoring obligation; preserve existing SRS until approved.",
+    "Review actual selected monitoring scope, typed event semantics, resource limits, retention and response responsibility per configuration.",
+    "Reconcile existing lifecycle and evidence services with missing defensive monitoring integration; execute benign synthetic and applicable qualified verification.",
+    "Obtain accountable security review and actual configuration-bound evidence before claims."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
