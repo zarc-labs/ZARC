@@ -325,7 +325,13 @@ def compare(first, second):
                 and report.get("native_execution") == "PASS_SCOPED"
                 and report.get("network_cleanup") == "LOOPBACK_ONLY"
                 and report.get("acceptance") == "NOT RUN"
-                and type(report.get("observations", {}).get("logical_observations")) is list
+                and isinstance(report.get("run_id"), str) and bool(report["run_id"])
+                and isinstance(report.get("source_commit"), str)
+                and len(report["source_commit"]) == 40
+                and all(c in "0123456789abcdef" for c in report["source_commit"])
+                and type(report.get("selected")) is dict
+                and type(report.get("observations")) is dict
+                and type(report["observations"].get("logical_observations")) is list
                 and bool(report["observations"]["logical_observations"])
                 for report in (first, second)), "completed scoped native execution required")
     require(first["run_id"] != second["run_id"]
