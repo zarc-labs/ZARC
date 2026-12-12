@@ -155,7 +155,7 @@ ZARC addresses common supply chain risks:
 ## Next Steps
 
 1. **Review the requirements** at [Engineering Portal](https://zarc-labs.github.io/ZARC/)
-2. **Read the architecture** in [docs/architecture/5.0.0/](docs/architecture/5.0.0/README.md)
+2. **Read the architecture** in [docs/architecture/5.0.0/](../architecture/5.0.0/README.md)
 3. **Run verification locally** using the [Verify the Workspace](../../README.md#verify-the-workspace) guide
 4. **Join the discussion** on [GitHub Discussions](https://github.com/zarc-labs/ZARC/discussions)
 5. **Contact maintainers** for private consultations

@@ -1,6 +1,6 @@
 # Problem resolution
 
-Use the [repository issue template](../../.github/ISSUE_TEMPLATE.md) to record the affected commit, configuration, expected result, observed result and evidence. Follow the [security reporting policy](../../SECURITY.md) for suspected vulnerabilities. Capture incomplete or failed runs as such and retain diagnostic artifacts when available.
+Use the [repository issue templates](../../.github/ISSUE_TEMPLATE/) to record the affected commit, configuration, expected result, observed result and evidence. Follow the [security reporting policy](../../SECURITY.md) for suspected vulnerabilities. Capture incomplete or failed runs as such and retain diagnostic artifacts when available.
 
 | Severity | Triage criterion |
 | --- | --- |

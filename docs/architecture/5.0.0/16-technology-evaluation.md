@@ -35,7 +35,7 @@ No support claim in this package rests on an unverified assumption.
 | QNX | POSIX RTOS for HPC/zonal nodes | Commercial, safety-certified variants offered | Proprietary | Optional host-side provider; never required by core | qnx.com | Cited |
 | Linux | HPC guest, tools host | GPL-2.0 kernel; driver and isolation variability | GPL-2.0 | Guest/host only, not real-time core | kernel.org | Cited |
 | Android Automotive OS (AOSP) | Guest HMI and application lifecycle | AOSP is Apache-2.0; Google Automotive Services are optional and proprietary; VHAL and automotive HAL integration | Mixed | Guest only through broker/VHAL; no real-time or safety authority (ZARC-HOST-012) | source.android.com | Cited |
-| AGL | Linux-based automotive distribution | Apache-2.0 project, reference integration | Apache-2.0 | Optional guest distribution; not core | autosar? no - automotivelinux.org | Cited |
+| AGL | Linux-based automotive distribution | Apache-2.0 project, reference integration | Apache-2.0 | Optional guest distribution; not core | automotivelinux.org | Cited |
 | AUTOSAR Classic | Peer ECU standard (RTE, BSW) | Specification, membership-based; no single implementation licence | Spec access via AUTOSAR membership | Interop target, not implementation base | autosar.org | Cited |
 | AUTOSAR Adaptive | HPC service platform (ara::com) | Specification; commercial and open implementations vary | Spec access via membership | Interop target for host bindings | autosar.org | Cited |
 | SOAFEE | Cloud-native SDV architecture and reference implementation | Industry-led initiative, Arm-led, open reference implementation | Mixed open source | Reference for host/SDV direction; not a runtime dependency | soafee.io | Verified in phase (official site) |
@@ -76,7 +76,7 @@ Renode licence note: the repository `LICENSE` states MIT, but GitHub's detector 
 | OCI container guest | Non-real-time host workloads | OCI image and runtime specifications; Kubernetes patterns | Open specifications | Guest only; never the MCU core; isolation evidence is host-specific | opencontainers.org | Cited |
 | Uptane | OTA security framework | Open framework, widely referenced in automotive OTA | Open specification | Design reference for update security | uptane.github.io | Cited |
 | A/B and recovery slots | Update recovery mechanism | Implemented by RAUC (LGPL-2.1) and SWUpdate (GPL-2.0) | Mixed copyleft | Mechanism selected per product; recovery paths approved (ZARC-TEC-004) | rauc.io, swebuild.de | Cited |
-| COVESA VSS | Vehicle signal naming and schema | Apache-2.0 repositories; versioned schema | Apache-2.0 | Adopt for twin/visualization mapping (ZARC-ADOPT-019) | covesa.global | Cited |
+| COVESA VSS | Vehicle signal naming and schema | MPL-2.0 pinned repository licence; versioned schema | MPL-2.0 | Adopt for twin/visualization mapping (ZARC-ADOPT-019) | covesa.global | Verified in phase |
 | Digital twin patterns | Telemetry mirror and simulation coupling | No single standard; ISO 23247 exists for manufacturing twins | Varies | Architecture construct only (ARC-014) | iso.org | Cited |
 
 ## 6. AI tooling
