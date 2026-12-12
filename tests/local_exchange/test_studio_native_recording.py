@@ -64,7 +64,7 @@ class NativeRecordingTests(unittest.TestCase):
                     rec.query(path)
 
     def test_invalid_bounds(self):
-        for kwargs in ({"expected_steps": 0}, {"expected_steps": 1025},
+        for kwargs in ({"expected_steps": 0}, {"expected_steps": 3601},
                        {"expected_steps": 1, "duration_limit": float("inf")},
                        {"expected_steps": 1, "poll_interval": 0}):
             with self.assertRaises(ValueError):
