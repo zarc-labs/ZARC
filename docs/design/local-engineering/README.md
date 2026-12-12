@@ -56,6 +56,8 @@ The demonstration writes evidence to `build/h0/` (git-ignored) and prints
 `Overall: PASS` only when H0-01..H0-04 pass, the package verifies, the source is
 unchanged and no network attempt occurred.
 
+For local retention and fresh restoration of an existing synthetic H0 exchange package, see the [archive retrieval procedure](h0-evidence-archive-retrieval.md). It retains original decisions and uses the existing package verifier; external and production retention evidence remain open.
+
 ## Evidence boundary
 
 - H0 has integrated synthetic development tests. Historical PR #316 and subsequent CI report `SYNTHETIC_HOST` evidence; no independent H1 result is claimed.

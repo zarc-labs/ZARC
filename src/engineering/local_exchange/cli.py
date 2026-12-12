@@ -185,6 +185,30 @@ def cmd_verify_package(args) -> int:
     return 0 if result["verdict"] == "PASS" else 1
 
 
+def cmd_archive_package(args) -> int:
+    from .archive_retrieval import archive_package
+    from .serialization import sha256_bytes
+
+    raw = archive_package(Path(args.package),
+                          expected_manifest_sha256=args.manifest_sha256)
+    with Path(args.out).open("xb") as stream:
+        stream.write(raw)
+    _emit({"archive_sha256": sha256_bytes(raw), "manifest_sha256": args.manifest_sha256,
+           "bytes": len(raw), "acceptance": "NOT RUN"})
+    return 0
+
+
+def cmd_verify_archive(args) -> int:
+    from .archive_retrieval import MAX_ARCHIVE_BYTES, verify_archive
+
+    with Path(args.archive).open("rb") as stream:
+        raw = stream.read(MAX_ARCHIVE_BYTES + 1)
+    result = verify_archive(raw, expected_archive_sha256=args.archive_sha256,
+                            expected_manifest_sha256=args.manifest_sha256)
+    _emit(result, args.json_out)
+    return 0 if result["interpretation"] == "PASS" else 1
+
+
 def cmd_demo(args) -> int:
     workspace_root = Path(args.workspace)
     fixture_dir = Path(args.fixtures)
@@ -321,6 +345,19 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--package", required=True)
     verify.add_argument("--json-out")
     verify.set_defaults(func=cmd_verify_package)
+
+    archive = sub.add_parser("archive-package", help="archive a verified local synthetic H0 package")
+    archive.add_argument("--package", required=True)
+    archive.add_argument("--manifest-sha256", required=True)
+    archive.add_argument("--out", required=True)
+    archive.set_defaults(func=cmd_archive_package)
+
+    retrieval = sub.add_parser("verify-archive", help="verify archived H0 bytes and interpretation offline")
+    retrieval.add_argument("--archive", required=True)
+    retrieval.add_argument("--archive-sha256", required=True)
+    retrieval.add_argument("--manifest-sha256", required=True)
+    retrieval.add_argument("--json-out")
+    retrieval.set_defaults(func=cmd_verify_archive)
 
     demo = sub.add_parser("demo", help="execute H0-01..H0-04 end to end and write evidence")
     demo.add_argument("--workspace", default=str(DEFAULT_WORKSPACE))
