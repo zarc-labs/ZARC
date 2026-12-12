@@ -1,5 +1,6 @@
 """Studio-owned selected five-node P01 native campaign; no physical authority."""
 # SPDX-License-Identifier: MIT
+import argparse
 from copy import deepcopy
 import json
 import os
@@ -74,7 +75,8 @@ def preflight(source, commit):
         identities[str(manifest.relative_to(source))] = hash_file(manifest)
     identities[RUNNER] = hash_file(source / RUNNER)
     identities["simulation/renode/p01-network.robot"] = hash_file(source / "simulation/renode/p01-network.robot")
-    return {"inputs": identities, "tools": tools}
+    return {"inputs": identities, "tools": {name: {"path": str(Path(path).resolve()),
+                    "sha256": hash_file(Path(path).resolve())} for name, path in tools.items()}}
 
 
 def stop_process(process):
@@ -113,8 +115,10 @@ def verify_output(native):
     hashes = {str(path.relative_to(native)): hash_file(path) for path in paths}
     return {"robot": {"network": network, "plant": plant}, "captures": hashes,
             "frame_count": len(snapshot["frames"]), "nodes": snapshot["delivery"]["capture_nodes"],
+            "projection": snapshot,
             "logical_observations": [
                 {"sequence": frame["sequence"], "end_ms": frame["end_ms"],
+                 "inputs": frame["inputs"], "hpc_bits": frame["outputs"]["hpc"]["bits"],
                  "outputs": {role: {k: v for k, v in frame["outputs"][role].items() if k != "seq"}
                              for role in ("front", "rear")}}
                 for frame in snapshot["frames"]]}
@@ -137,9 +141,12 @@ class P01Demo:
                                    self.native / "hpc-evidence/plant-hpc-uart.log")
 
     def snapshot(self):
-        value = self._view.snapshot()
         with self._lock:
             state, report = self._state, deepcopy(self._report)
+        projection = (report or {}).get("observations", {}).get("projection")
+        value = projection if state == "COMPLETED" and projection is not None else self._view.snapshot()
+        if state == "COMPLETED" and projection is not None:
+            value["evidence_sha256"] = digest(canonical(report) + b"\n")
         value["demo_run_id"] = self.run_id
         value["state"] = state
         value["time_basis"] = "application grant ms (not shared emulator clock)"
@@ -220,8 +227,10 @@ class P01Demo:
             report["observations"] = verify_output(self.native)
             report["native_execution"] = "PASS_SCOPED"
             state = "COMPLETED"
-        except Exception as error:
-            report["error"] = str(error)
+        except (Exception, KeyboardInterrupt) as error:
+            if isinstance(error, KeyboardInterrupt):
+                self._cancel.set()
+            report["error"] = str(error) or type(error).__name__
             state = "CANCELLED" if self._cancel.is_set() else "FAILED"
             if report["native_execution"] != "NOT RUN":
                 report["native_execution"] = state
@@ -263,3 +272,39 @@ def compare(first, second):
     return {"schema": "zarc.studio-p01-repeat/1", "run_ids": [first["run_id"], second["run_id"]],
             "source_commit": first["source_commit"], "logical_replay": "MATCH",
             "scope": "SELECTED_NETWORK_AND_THERMAL_FIXTURE", "acceptance": "NOT RUN"}
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--second-output", type=Path, help="Optional fresh repeat output")
+    parser.add_argument("--timeout", type=int, default=900)
+    args = parser.parse_args(argv)
+    try:
+        first = P01Demo(args.source, args.commit, args.output, args.timeout)
+        second = (P01Demo(args.source, args.commit, args.second_output, args.timeout)
+                  if args.second_output is not None else None)
+        if second is not None:
+            require(first.output != second.output and first.output not in second.output.parents
+                    and second.output not in first.output.parents, "repeat outputs must be independent")
+        result = first.run()
+        print(json.dumps({key: result[key] for key in ("run_id", "state", "native_execution", "acceptance")}))
+        if result["state"] != "COMPLETED":
+            return 130 if result["state"] == "CANCELLED" else 1
+        if second is not None:
+            repeated = second.run()
+            if repeated["state"] != "COMPLETED":
+                print(json.dumps({"state": repeated["state"], "error": repeated.get("error")}))
+                return 130 if repeated["state"] == "CANCELLED" else 1
+            record = compare(result, repeated)
+            write_new(second.output / "comparison.json", canonical(record) + b"\n")
+            print(json.dumps(record))
+        return 0
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print("P01 demo refused: " + str(error), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
