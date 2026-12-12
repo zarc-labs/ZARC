@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,6 +68,34 @@ class OrchestratorTests(unittest.TestCase):
                 ecu.stage(unknown)
             self.assertEqual(ecu.staging_status, "NOT_STAGED")
             self.assertEqual(lab.stage_firmware(staged), {"ECU-X-001": True})
+
+    def test_native_dispatch_is_explicit_and_never_falls_back_to_host(self):
+        tools = load("vhl_orchestrator_probe")
+        args = ["--source", "/source", "--commit", "a" * 40, "--output", "/result",
+                "--second-output", "/repeat"]
+        with patch("engineering.simulation.p01_demo.main", return_value=1) as native, \
+                patch.object(tools, "host_main", return_value=1) as host:
+            self.assertEqual(tools.main(["native-p01", *args]), 1)
+            native.assert_called_once_with(args)
+            host.assert_not_called()
+            self.assertEqual(tools.main(["wrong-mode"]), 2)
+            host.assert_not_called()
+            self.assertEqual(tools.main(["host"]), 1)
+            host.assert_called_once_with()
+
+    def test_failed_restaging_clears_previous_image_identity(self):
+        holder, tools, inventory, staged = lab_with_firmware(b"\x7fELF" + b"\x00" * 64)
+        with holder:
+            lab = tools.VirtualHardwareLab(inventory)
+            self.assertEqual(lab.stage_firmware(staged), {"ECU-X-001": True})
+            (staged / "ecu-x-001.bin").write_bytes(b"not firmware")
+            self.assertEqual(lab.stage_firmware(staged), {"ECU-X-001": False})
+            record = lab.report()["ecus"]["ECU-X-001"]
+            self.assertEqual(record["staging_status"], "NOT_STAGED")
+            self.assertIsNone(record["staged_sha256"])
+            self.assertIsNone(record["staged_path"])
+            self.assertFalse(lab.criteria()["firmware_staged"])
+            self.assertFalse(lab.criteria()["firmware_identity_recorded"])
 
     def test_shipped_run_produces_no_acceptance(self):
         result = subprocess.run(
