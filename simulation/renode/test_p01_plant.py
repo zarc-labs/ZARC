@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
+import json
 import tempfile
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 from p01_plant import P01Plant,model
@@ -24,6 +26,24 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(p.sensor_voltage("front"),800000)
             with self.assertRaises(ValueError): p.commit_grant(*logs)
             with self.assertRaises(ValueError): p.observe_sample("front",Path(d)/"front",1,1)
+
+    def test_grant_host_timing_is_written_only_at_complete_boundary(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); p=P01Plant(); p.start_plant(root/"grants.jsonl")
+            with patch("p01_plant.time.monotonic_ns",side_effect=[100,600]):
+                p.begin_grant_timing()
+                samples=[]
+                for role in ("front","rear"):
+                    log=root/role
+                    log.write_text(f"ZARC-P01-PLANT {role} adc=0 demand=1 output=1 seq=1\n")
+                    samples.append(p.observe_sample(role,log,1,1))
+                p.commit_grant(*samples)
+            timing=root/"grant-host-timing.json"
+            self.assertFalse(timing.exists())
+            with self.assertRaises(ValueError): p.finish_plant(2)
+            p.finish_plant(1)
+            self.assertEqual(json.loads(timing.read_text()),{
+                "schema":"zarc.p01-grant-host-timing/1","clock":"HOST_MONOTONIC_NS","grant_elapsed_ns":[500]})
 
     def test_native_failure_token_rejects_capture(self):
         # The firmware writes STORAGE-FAIL and STORAGE-CLOSE-FAIL at the end of

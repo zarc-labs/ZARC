@@ -226,6 +226,12 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None,
         report.update(native_execution="PASS_SCOPED", observed_grants=len(frames),
                       observed_application_ms=frames[-1]["end_ms"],
                       campaign_sha256=hashlib.sha256(raw).hexdigest())
+        timing = campaign["observations"]["grant_host_timing"]
+        rec.require(timing["grants"] == count, "Native grant timing count differs")
+        report["grant_host_timing"] = timing
+        report["one_hour_wall_clock_window"] = (
+            "PASS_SCOPED" if count == 3600 and timing["elapsed_ns"] >= 3600 * 10**9
+            else "INSUFFICIENT_DURATION" if count == 3600 else "NOT RUN")
     except (Exception, KeyboardInterrupt) as error:
         demo.cancel()
         report.update(error=str(error) or type(error).__name__, native_execution="FAILED",

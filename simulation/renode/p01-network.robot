@@ -129,6 +129,7 @@ Run Thermal Plant
     Wait For Line On Uart    ZARC-P01-NET rear READY runtime=1    testerId=${rear}    timeout=90
     Wait For Line On Uart    ZARC-P01-NET body READY runtime=1    testerId=${body}    timeout=30
     Wait For Line On Uart    ZARC-P01-NET power READY runtime=1    testerId=${power}    timeout=30
+    Begin Grant Timing
     IF    '${P01_SCENARIO}' == 'none'
         Execute Command    mach set "body"
         Execute Command    sysbus.gpioPortC.button Press

@@ -49,7 +49,9 @@ def preflight(source, commit):
             + ", ".join(name for name, path in tools.items() if not path))
     identities = verify_build_inventory(source, commit)
     identities[RUNNER] = hash_file(source / RUNNER)
-    identities["simulation/renode/p01-network.robot"] = hash_file(source / "simulation/renode/p01-network.robot")
+    for name in ("simulation/renode/p01-network.robot", "simulation/renode/p01_plant.py",
+                 "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"):
+        identities[name] = hash_file(source / name)
     return {"inputs": identities, "tools": {name: {"path": str(Path(path).resolve()),
                     "sha256": hash_file(Path(path).resolve())} for name, path in tools.items()}}
 
@@ -109,6 +111,32 @@ def stop_process(process):
     process.wait(timeout=5)
 
 
+def read_grant_host_timing(path, expected_steps):
+    """Validate producer timing separately from logical and physical clocks."""
+    path = Path(path)
+    require(type(expected_steps) is int and 1 <= expected_steps <= 3600,
+            "invalid expected timing count")
+    require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 131072,
+            "missing or oversized grant host timing")
+    with path.open("rb") as stream:
+        raw = stream.read(131073)
+    require(len(raw) <= 131072, "grant host timing exceeds bound")
+    value = json.loads(raw)
+    require(type(value) is dict and set(value) == {"schema", "clock", "grant_elapsed_ns"}
+            and value["schema"] == "zarc.p01-grant-host-timing/1"
+            and value["clock"] == "HOST_MONOTONIC_NS", "invalid grant timing schema")
+    elapsed = value["grant_elapsed_ns"]
+    require(type(elapsed) is list and len(elapsed) == expected_steps
+            and all(type(t) is int and 0 < t <= 14400 * 10**9 for t in elapsed)
+            and all(a < b for a, b in zip(elapsed, elapsed[1:])),
+            "invalid grant timing sequence")
+    gaps = [b-a for a,b in zip([0]+elapsed, elapsed)]
+    return {"scope": "AFTER_ECU_READY_TO_FINAL_COMMITTED_GRANT",
+            "clock": "HOST_MONOTONIC_NS", "grants": len(elapsed),
+            "elapsed_ns": elapsed[-1], "max_grant_interval_ns": max(gaps),
+            "sha256": digest(raw), "physical_timing": "NOT ASSERTED"}
+
+
 def verify_output(native, expected_steps=7):
     captures = native / "plant-evidence/hpc"
     guest = native / "hpc-evidence/plant-hpc-uart.log"
@@ -127,8 +155,12 @@ def verify_output(native, expected_steps=7):
     paths = [native / "hpc-evidence/hpc-uart.log", guest,
              native / "hpc-evidence/renode-console.log", native / "hpc-evidence/plant-console.log",
              captures / "grants.jsonl", *(captures / (role + ".uart") for role in ROLES)]
+    timing_path = captures / "grant-host-timing.json"
+    timing = read_grant_host_timing(timing_path, expected_steps)
+    paths.append(timing_path)
     hashes = {str(path.relative_to(native)): hash_file(path) for path in paths}
-    return {"robot": {"network": network, "plant": plant}, "captures": hashes,
+    require(hashes[str(timing_path.relative_to(native))] == timing["sha256"], "grant timing changed")
+    return {"robot": {"network": network, "plant": plant}, "captures": hashes, "grant_host_timing": timing,
             "frame_count": len(snapshot["frames"]), "nodes": snapshot["delivery"]["capture_nodes"],
             "projection": snapshot,
             "logical_observations": [

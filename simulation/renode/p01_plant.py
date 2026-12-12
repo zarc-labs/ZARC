@@ -27,10 +27,19 @@ class P01Plant:
         self.seq={"front":0,"rear":0}
         self.observed={}
         self.valid=True
+        self.grant_started_ns=None
+        self.grant_elapsed_ns=[]
         self.path=Path(evidence)
         self.path.parent.mkdir(parents=True,exist_ok=True)
         with self.path.open("x",encoding="utf-8"):
             pass
+
+    def begin_grant_timing(self):
+        # Called after all four firmware-ready markers, before the first
+        # application grant. No boot time or post-run oracle time is counted.
+        if not self.valid or self.step or self.grant_started_ns is not None:
+            raise ValueError("invalid grant timing start")
+        self.grant_started_ns=time.monotonic_ns()
 
     def sensor_voltage(self, role):
         return self.loads[role].millivolts*1000
@@ -111,6 +120,11 @@ class P01Plant:
              "samples":[front,rear],"next_voltage_uv":{r:self.sensor_voltage(r) for r in self.loads}}
         with self.path.open("a",encoding="utf-8") as f:
             f.write(json.dumps(row,sort_keys=True)+"\n")
+        if self.grant_started_ns is not None:
+            elapsed=time.monotonic_ns()-self.grant_started_ns
+            if elapsed <= (self.grant_elapsed_ns[-1] if self.grant_elapsed_ns else 0):
+                raise ValueError("grant host monotonic timing did not advance")
+            self.grant_elapsed_ns.append(elapsed)
         self.observed.clear()
         self.valid=True
         return row
@@ -118,6 +132,13 @@ class P01Plant:
     def finish_plant(self, expected_steps):
         if not self.valid or self.step!=int(expected_steps):
             raise ValueError("incomplete plant campaign")
+        if self.grant_started_ns is not None:
+            if len(self.grant_elapsed_ns)!=self.step:
+                raise ValueError("incomplete grant timing")
+            with self.path.with_name("grant-host-timing.json").open("x",encoding="utf-8") as f:
+                json.dump({"schema":"zarc.p01-grant-host-timing/1","clock":"HOST_MONOTONIC_NS",
+                           "grant_elapsed_ns":self.grant_elapsed_ns},f,separators=(",",":"))
+                f.write("\n")
 # Robot can import this library by filename as a module. Reset its owned
 # instance at scenario start; no state is shared between scenario runs.
 _plant = None
@@ -125,6 +146,9 @@ def start_plant(evidence):
     global _plant
     _plant = P01Plant()
     return _plant.start_plant(evidence)
+
+def begin_grant_timing():
+    return _plant.begin_grant_timing()
 
 def sensor_voltage(role):
     return _plant.sensor_voltage(role)

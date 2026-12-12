@@ -445,8 +445,11 @@ jobs:
                   r["integrity"] == r["native_execution"] == "PASS_SCOPED" and
                   r["recording_sha256"] == r["replay_sha256"] and
                   r["host_usage"]["scope"] == "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN" and
-                  r["acceptance"] == "NOT RUN"):
-              raise SystemExit("Sustained native qualification evidence incomplete")
+                  r["acceptance"] == "NOT RUN" and
+                  r["grant_host_timing"]["grants"] == n and
+                  (n != 3600 or (r["one_hour_wall_clock_window"] == "PASS_SCOPED" and
+                                  r["grant_host_timing"]["elapsed_ns"] >= 3600 * 10**9))):
+              raise SystemExit("Sustained native qualification evidence incomplete (including wall-clock window)")
           PY
       - name: Retain Studio-owned native runs
         if: always()
