@@ -153,3 +153,14 @@ def logical_graph(graph, participants, *, transport=None):
     """Existing logical grant master; participants must be locally provisioned."""
     from engineering.simulation.cosim_master import GraphMaster
     return GraphMaster(graph, participants, transport=transport)
+
+
+def native_replay(first, second):
+    """Execute two separately retained fixture batches and compare logical evidence."""
+    from engineering.simulation.provider_coordinator import verify_native_replay
+    return verify_native_replay(first, second)
+
+
+def logical_replay(config, events):
+    from engineering.simulation.provider_coordinator import verify_logical_replay
+    return verify_logical_replay(config, events)

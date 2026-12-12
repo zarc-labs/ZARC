@@ -23,11 +23,14 @@ EVENT = {"tick": 2, "ecu": "a", "port": "pin", "value": 1}
 class CoordinatorTests(unittest.TestCase):
     def test_negotiation_is_explicit(self):
         for mode in ("functional", "recorded", "renode-native", "qemu-native"):
-            for op in ("physical_timing", "cross_provider_sync", "native_stimulus", "pause", "resume"):
+            for op in ("physical_timing", "cross_provider_sync", "pause", "resume"):
                 self.assertFalse(capabilities(mode)["operations"][op])
                 with self.assertRaises(ValueError):
                     negotiate(mode, [op])
         self.assertTrue(negotiate("functional", ["step", "schedule"])["operations"]["step"])
+        self.assertTrue(negotiate("renode-native", ["native_stimulus"])["operations"]["native_stimulus"])
+        with self.assertRaises(ValueError):
+            negotiate("qemu-native", ["native_stimulus"])
         with self.assertRaises(ValueError):
             negotiate("recorded", ["schedule"])
 
@@ -73,6 +76,29 @@ class CoordinatorTests(unittest.TestCase):
             self.assertEqual(restarted["state"], "CONFIGURED")
             self.assertNotEqual(restarted["identity"]["run_id"], failed["identity"]["run_id"])
             self.assertIsNone(restarted["time"]["value"])
+
+    def test_actual_runner_stage_callback_and_refusal(self):
+        from engineering.simulation.native_progress import stage
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg = dict(source_root=root, source_commit="a"*40, zephyr_workspace=root,
+                       sdk=root, binary=root/"qemu", output=root/"out")
+            manager = ProviderCoordinator()
+            manager.configure("native", config("qemu-native", cfg))
+
+            def execute(**kwargs):
+                stage("BUILD_FIRMWARE")
+                current = manager.observe("native")
+                self.assertEqual(current["state"], "RUNNING")
+                self.assertEqual(current["progress"]["stage"], "BUILD_FIRMWARE")
+                with self.assertRaises(ValueError):
+                    manager.operate("native", "pause")
+                stage("VALIDATE_CAPTURE")
+                return {"acceptance": "NOT RUN"}
+
+            with patch("engineering.simulation.qemu_provider.execute", side_effect=execute):
+                result = manager.operate("native", "run_batch")
+            self.assertEqual(result["progress"]["stage"], "COMPLETED")
 
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])

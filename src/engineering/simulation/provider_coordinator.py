@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from ._utilities import require
 from .provider_session import ProviderSession
+from .native_progress import observe_progress
 from engineering.local_exchange.serialization import sha256_object
 
 SCHEMA = "zarc.studio-provider-config/1"
@@ -24,8 +25,10 @@ def capabilities(mode):
     info["operations"].update(start=step, stop=step, step=step,
                               schedule=info["stimulus"], reset=step,
                               restart=True, run_batch=batch, progress=True)
-    # Native progress is lifecycle-only, not process telemetry.
-    info["progress_scope"] = "BATCH_LIFECYCLE" if batch else "LOGICAL_OBSERVATION"
+    # Stage boundaries come from the runner, not simulated-time estimates.
+    info["progress_scope"] = "NATIVE_RUNNER_STAGE" if batch else "LOGICAL_OBSERVATION"
+    info["native_stimulus_scope"] = "PRE_RUN_VARIANT" if mode == "renode-native" else "UNSUPPORTED"
+    info["operations"]["native_stimulus"] = mode == "renode-native"
     info["native_firmware"] = "FIXTURE_ONLY" if batch else "NOT RUN"
     return info
 
@@ -71,7 +74,7 @@ class ProviderCoordinator:
             self._sessions[session_id] = {
                 "provider": provider, "info": info, "config": deepcopy(config),
                 "run_id": uuid4().hex, "sequence": 0, "busy": False,
-                "error": None, "snapshot": provider.observe()}
+                "error": None, "stage": None, "snapshot": provider.observe()}
             return self.observe(session_id)
 
     def _entry(self, session_id):
@@ -101,7 +104,8 @@ class ProviderCoordinator:
                              "cross_provider_sync": "NOT ASSERTED"},
                     "origin": info["observation_origin"],
                     "capabilities": deepcopy(info), "state": raw["state"],
-                    "progress": {"scope": info["progress_scope"], "state": raw["state"]},
+                    "progress": {"scope": info["progress_scope"], "state": raw["state"],
+                                 "stage": entry["stage"]},
                     "error": deepcopy(entry["error"]), "provider": raw,
                     "acceptance": "NOT RUN"}
 
@@ -145,12 +149,22 @@ class ProviderCoordinator:
                     require(new != old and not new.exists(), "restart requires a new native output path")
                 candidate, info = admit(config)
                 entry.update(provider=candidate, info=info, config=config, run_id=uuid4().hex,
-                             sequence=0, error=None, snapshot=candidate.observe())
+                             sequence=0, error=None, stage=None, snapshot=candidate.observe())
+                return self.observe(session_id)
+            if operation == "native_stimulus":
+                require(entry["snapshot"]["state"] == "CONFIGURED" and set(arguments) == {"variant"},
+                        "native stimulus is a pre-run fixture variant only")
+                config = deepcopy(entry["config"])
+                config["configuration"]["variant"] = arguments["variant"]
+                candidate, info = admit(config)
+                entry.update(provider=candidate, info=info, config=config,
+                             snapshot=candidate.observe(), sequence=entry["sequence"] + 1)
                 return self.observe(session_id)
             if operation == "run_batch":
                 require(not arguments and entry["snapshot"]["state"] == "CONFIGURED",
                         "native batch requires a fresh configuration")
                 entry["busy"] = True
+                entry["stage"] = "STARTING"
                 entry["sequence"] += 1
             else:
                 if operation == "schedule":
@@ -168,18 +182,26 @@ class ProviderCoordinator:
                 else:
                     entry["sequence"] += 1
                 return self.observe(session_id)
+        def on_stage(name):
+            with self._lock:
+                entry["stage"] = name
+                entry["sequence"] += 1
+
         try:
-            provider.run_batch()
+            with observe_progress(on_stage):
+                provider.run_batch()
         except BaseException as exc:
             with self._lock:
                 entry["snapshot"] = provider.observe()
                 entry["busy"] = False
                 entry["sequence"] += 1
-                entry["error"] = {"type": type(exc).__name__, "recovery": "FRESH_CONFIGURATION"}
+                entry["error"] = {"type": type(exc).__name__, "stage": entry["stage"],
+                                  "recovery": "FRESH_CONFIGURATION"}
             raise
         with self._lock:
             entry["snapshot"] = provider.observe()
             entry["busy"] = False
+            entry["stage"] = "COMPLETED"
             entry["sequence"] += 1
             return self.observe(session_id)
 
@@ -211,7 +233,11 @@ def verify_logical_replay(config, events):
         trace = []
         steps = len({event["tick"] for event in events}) if config["mode"] == "functional" else 3
         for _ in range(steps):
-            trace.append(provider.step()["step_result"])
+            result = provider.step()["step_result"]
+            if config["mode"] == "functional":
+                trace.append({"tick": result["observation"]["tick"], "applied": result["applied"]})
+            else:
+                trace.append(result["frame"])
         if provider.observe()["state"] == "RUNNING":
             provider.stop()
         traces.append({"initial": initial, "steps": trace,
@@ -222,3 +248,53 @@ def verify_logical_replay(config, events):
             "trace": traces[0], "trace_sha256": sha256_object(traces[0]),
             "native_execution": "NOT RUN", "physical_timing": "NOT ASSERTED",
             "acceptance": "NOT RUN"}
+
+
+def verify_native_replay(first, second):
+    """Compare two actual native batches with matching configuration and firmware.
+
+    Output directories must be distinct; each runner retains its own evidence.
+    Only logical equality is asserted, never exact time or physical equivalence.
+    """
+    from pathlib import Path
+    from .provider import compare_replays
+
+    require(type(first) is dict and type(second) is dict
+            and first.get("mode") == second.get("mode")
+            and first.get("mode") in ("renode-native", "qemu-native"),
+            "matching native provider modes required")
+    mode = first["mode"]
+    key = "output" if mode == "qemu-native" else "output_dir"
+    a, b = deepcopy(first), deepcopy(second)
+    require(type(a.get("configuration")) is dict and type(b.get("configuration")) is dict
+            and key in a["configuration"] and key in b["configuration"], "missing output paths")
+    out_a = Path(a["configuration"].pop(key)).resolve()
+    out_b = Path(b["configuration"].pop(key)).resolve()
+    require(out_a != out_b and out_a not in out_b.parents and out_b not in out_a.parents
+            and not out_a.exists() and not out_b.exists(), "distinct fresh output directories required")
+    require(a == b, "native replay configurations differ")
+    sessions = [admit(config)[0] for config in (first, second)]
+    reports = [session.run_batch()["batch_report"] for session in sessions]
+    left, right = reports
+    if mode == "qemu-native":
+        identity = ("provider", "source_commit", "zephyr_commit", "sdk_version",
+                    "qemu_sha256", "board", "elf_sha256")
+        require(all(k in left and k in right and left[k] == right[k] for k in identity),
+                "native replay identity mismatch")
+        require(left.get("native_result") == right.get("native_result") == "PASS",
+                "QEMU execution did not pass")
+        require(left.get("observations") is not None
+                and left["observations"] == right.get("observations"), "native logical mismatch")
+        comparison = left["observations"]
+    else:
+        identity = ("provider", "scenario", "variant", "firmware")
+        require(all(k in left and k in right and left[k] == right[k] for k in identity),
+                "native replay identity mismatch")
+        require(left.get("replay", {}).get("logical_state") == right.get("replay", {}).get("logical_state") == "MATCH",
+                "Renode internal replay did not match")
+        comparison = compare_replays(left["observations"]["a"], right["observations"]["a"])
+    return {"schema": "zarc.studio-native-replay/1", "mode": mode,
+            "logical_replay": "MATCH", "comparison": comparison,
+            "report_sha256": [sha256_object(report) for report in reports],
+            "outputs": [str(out_a), str(out_b)], "exact_timing": "NOT ASSERTED",
+            "physical_timing": "NOT ASSERTED", "acceptance": "NOT RUN"}
