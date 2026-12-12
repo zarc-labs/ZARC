@@ -10,6 +10,7 @@ Two independent constants are declared because the arithmetic needs two:
 rise in degrees Celsius.
 """
 # SPDX-License-Identifier: MIT
+import math
 from .base_sensor import SensorModel
 
 
@@ -61,5 +62,5 @@ class TemperatureSensor(SensorModel):
     def update_thermal(self, dt: float) -> None:
         """Advance the model toward the target over ``dt`` seconds."""
         # Exponential approach to target
-        alpha = 1.0 - (2.718 ** (-dt / self._thermal_time_constant_s))
+        alpha = 1.0 - (math.exp(-dt / self._thermal_time_constant_s))
         self._current_value += (self._target_temp - self._current_value) * alpha
