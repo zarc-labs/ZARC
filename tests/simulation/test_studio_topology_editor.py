@@ -32,3 +32,22 @@ class TopologyEditorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             e.replace(ecus=draft["ecus"],networks=draft["networks"],routes=draft["routes"])
         self.assertEqual(e.snapshot(),old)
+
+    def test_membership_is_atomic_and_preserves_routes(self):
+        e = self.editor()
+        draft = e.snapshot()
+        draft["ecus"].append({"id":"c","profile":"p","capabilities":["io"]})
+        draft["networks"].append({"id":"bus2","protocol":"canfd","members":["b","c"]})
+        e.replace(ecus=draft["ecus"],networks=draft["networks"],routes=draft["routes"])
+        old = e.snapshot()
+        check = e.set_membership("bus","c",True)
+        self.assertEqual(check["execution"],"NOT RUN")
+        self.assertIn({"source":"ecu:c","destination":"bus:bus"},e.graph()["edges"])
+        self.assertEqual(e.snapshot()["routes"],old["routes"])
+        e.set_membership("bus","c",False)
+        self.assertEqual(e.snapshot(),old)
+        for args in (("bus","a",False),("bus","a",True),("bus","c",False),
+                     ("missing","c",True),("bus","missing",True),("bus","c",1)):
+            with self.assertRaises(ValueError):
+                e.set_membership(*args)
+            self.assertEqual(e.snapshot(),old)

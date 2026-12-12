@@ -14,9 +14,19 @@ class StudioWorkspaceTests(unittest.TestCase):
         script = """
 const assert=require('node:assert/strict');
 const api=require('./website/studio-workspace.js');
-const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent}=api;
+const {validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent,addPeripheral,removePeripheral}=api;
 const sha='a'.repeat(40), p=fresh(sha);
 assert.deepEqual(validate(p,sha),p);
+const withPort=addPeripheral(p,sha,'body','temperature','adc');
+assert.equal(withPort.configuration[0].peripherals.temperature,'adc');
+assert.equal(Object.hasOwn(p.configuration[0].peripherals,'temperature'),false);
+assert.deepEqual(removePeripheral(withPort,sha,'body','temperature'),p);
+assert.throws(()=>addPeripheral(p,sha,'body','lamp','gpio'));
+assert.throws(()=>addPeripheral(p,sha,'missing','temperature','adc'));
+assert.throws(()=>addPeripheral(p,sha,'body','temperature','unsupported'));
+assert.throws(()=>removePeripheral(withPort,sha,'body','lamp'));
+assert.throws(()=>removePeripheral({...p,events:[]},sha,'body','lamp'));
+assert.throws(()=>removePeripheral(p,sha,'body','missing'));
 const event={tick:2,ecu:'body',port:'lamp',value:0};
 const edited=addEvent(p,sha,event);
 assert.deepEqual(edited.events,[p.events[0],event]);

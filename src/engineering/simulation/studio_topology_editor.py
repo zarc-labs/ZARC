@@ -36,6 +36,28 @@ class TopologyEditor:
                                     routes=draft["routes"])
         raise ValueError("Unknown ECU")
 
+    def set_membership(self, network_id, ecu_id, connected):
+        """Change one declared membership transactionally; never alter routes implicitly."""
+        if type(connected) is not bool:
+            raise ValueError("Membership state must be boolean")
+        draft = self.snapshot()
+        if not any(e["id"] == ecu_id for e in draft["ecus"]):
+            raise ValueError("Unknown ECU")
+        network = next((n for n in draft["networks"] if n["id"] == network_id), None)
+        if network is None:
+            raise ValueError("Unknown network")
+        members = network["members"]
+        if connected:
+            if ecu_id in members:
+                raise ValueError("ECU is already connected")
+            members.append(ecu_id)
+        else:
+            if ecu_id not in members:
+                raise ValueError("ECU is not connected")
+            members.remove(ecu_id)
+        return self.replace(ecus=draft["ecus"], networks=draft["networks"],
+                            routes=draft["routes"])
+
     def graph(self):
         """Return graphical node and edge inventory, with firmware digest labels."""
         profiles = {p["id"]: p for p in self._catalog["profiles"]}

@@ -6010,20 +6010,24 @@
       "source_paths": [
         "src/engineering/tooling/architecture/verify_architecture_views.py",
         "src/website/studio_page.py",
-        "website/studio-workspace.js"
+        "website/studio-workspace.js",
+        "src/engineering/simulation/studio_topology_editor.py",
+        "src/engineering/simulation/studio_topology_window.py"
       ],
       "test_paths": [
         "tests/test_architecture_views.py",
-        "tests/test_studio_workspace.py"
+        "tests/test_studio_workspace.py",
+        "tests/simulation/test_studio_topology_editor.py"
       ],
       "workflow": ".github/workflows/smoke-test.yml",
-      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open. Accessible declared ECU/network inventory and membership projection use the same validated reference layout as the 3D view; functional workspace and fixed native fixture remain distinct. This is not a two-deployment system graph comparison or physical wiring validation. Browser and exact-revision execution remain open.",
+      "scope": "Committed architecture diagram consistency validation; actual versioned native configuration graph and two deployment comparisons remain open. Current smoke job schedules the explicitly linked host test subset; other selectors and independent evidence remain open. Accessible declared ECU/network inventory and membership projection use the same validated reference layout as the 3D view; functional workspace and fixed native fixture remain distinct. This is not a two-deployment system graph comparison or physical wiring validation. Browser and exact-revision execution remain open. Local graphical membership editing and inventory projection share the transactional reference topology validator; independent two-configuration comparison remains open. Exact-revision runtime evidence remains open.",
       "unit_test_ids": [
         "tests.test_architecture_views.ArchitectureViewTests.test_missing_and_stale_labels",
         "tests.test_architecture_views.ArchitectureViewTests.test_changed_flowchart_topology",
         "tests.test_architecture_views.ArchitectureViewTests.test_broken_svg_fragment_reference",
         "tests.test_architecture_views.ArchitectureViewTests.test_all_committed_views",
-        "tests.test_studio_workspace.StudioWorkspaceTests.test_workspace_contract"
+        "tests.test_studio_workspace.StudioWorkspaceTests.test_workspace_contract",
+        "tests.simulation.test_studio_topology_editor.TopologyEditorTests.test_membership_is_atomic_and_preserves_routes"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": [
@@ -8059,7 +8063,7 @@
         "tests/test_studio_workspace.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged capability negotiation, independent native fleet/batch management, explicit selected three-provider logical replay and fresh output admission extend the SIL orchestration candidate. Whole-vehicle P01 Studio launch, independent replay, admitted calibration and physical fixture evidence remain open. Follow-on bounded native GPIO/ADC/DAC/PWM/timer scenario authoring and capture checks extend selected Renode fixture coverage. Live QEMU controls and pinned Renode cases are exposed by the coordinator. Complete five-node integration and independent SIL/HIL reproduction remain open. Guided revision-bound functional stimulus authoring and removal reuse the workspace validator; these are configured logical inputs, not actual native execution or independent SIL/HIL reproduction. Browser and exact-revision execution remain open.",
+      "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged capability negotiation, independent native fleet/batch management, explicit selected three-provider logical replay and fresh output admission extend the SIL orchestration candidate. Whole-vehicle P01 Studio launch, independent replay, admitted calibration and physical fixture evidence remain open. Follow-on bounded native GPIO/ADC/DAC/PWM/timer scenario authoring and capture checks extend selected Renode fixture coverage. Live QEMU controls and pinned Renode cases are exposed by the coordinator. Complete five-node integration and independent SIL/HIL reproduction remain open. Guided revision-bound functional stimulus authoring and removal reuse the workspace validator; these are configured logical inputs, not actual native execution or independent SIL/HIL reproduction. Browser and exact-revision execution remain open. Guided functional peripheral allocation and removal preserve existing logical workspace validation and dependent stimulus references; not native execution. Exact-revision runtime evidence remains open.",
       "unit_test_ids": [
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_capability_scope_and_isolated_snapshots",
         "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_functional_order_boundaries_and_reset",
@@ -8789,19 +8793,23 @@
       "requirement_id": "ZARC-SYS-014",
       "design": "simulation/vehicle/topology.md",
       "source_paths": [
-        "src/engineering/simulation/topology.py"
+        "src/engineering/simulation/topology.py",
+        "src/engineering/simulation/studio_topology_editor.py",
+        "src/engineering/simulation/studio_topology_window.py"
       ],
       "test_paths": [
-        "tests/simulation/test_topology.py"
+        "tests/simulation/test_topology.py",
+        "tests/simulation/test_studio_topology_editor.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Partial machine-readable four-role virtual topology validation rejects duplicate ECU roles, missing bus membership, wrong protocol and unallocated capabilities. Actual selected zonal wiring, power/wake dependencies, physical I/O ownership and profile validation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Partial machine-readable four-role virtual topology validation rejects duplicate ECU roles, missing bus membership, wrong protocol and unallocated capabilities. Actual selected zonal wiring, power/wake dependencies, physical I/O ownership and profile validation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Selected virtual reference network membership editing refuses invalid endpoints, unsupported memberships and unreachable routes atomically; physical power, wake, wiring and authority verification remain open. Exact-revision runtime evidence remains open.",
       "unit_test_ids": [
         "tests.simulation.test_topology.TopologyTests.test_exact_native_fixture",
         "tests.simulation.test_topology.TopologyTests.test_duplicate_role",
         "tests.simulation.test_topology.TopologyTests.test_missing_bus_member",
         "tests.simulation.test_topology.TopologyTests.test_wrong_protocol",
-        "tests.simulation.test_topology.TopologyTests.test_missing_capability"
+        "tests.simulation.test_topology.TopologyTests.test_missing_capability",
+        "tests.simulation.test_studio_topology_editor.TopologyEditorTests.test_membership_is_atomic_and_preserves_routes"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
