@@ -1,0 +1,60 @@
+"""Follow the admitted P01 native grant trace without controlling a simulator."""
+# SPDX-License-Identifier: MIT
+import math
+from pathlib import Path
+import time
+
+from . import studio_recording as rec
+
+
+def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
+           duration_limit=3600, poll_interval=0.1):
+    """Emit cross-checked native scalars as grants become available.
+
+    Logical application grants are not device timestamps. A caller-declared
+    finite window is required; completion is not native campaign acceptance.
+    """
+    from engineering.simulation.p01_vehicle_view import capture_frames
+
+    rec.require(type(expected_steps) is int and 1 <= expected_steps <= 1024,
+                "Invalid P01 capture window")
+    rec.require(type(follow) is bool, "Explicit follow mode required")
+    for value, maximum in ((idle_timeout, 300), (duration_limit, 86400), (poll_interval, 5)):
+        rec.require(type(value) in (float, int) and math.isfinite(value) and 0 < value <= maximum,
+                    "Invalid P01 acquisition timing")
+    directory, guest = Path(directory), Path(guest)
+    rec.require(not directory.is_symlink() and not guest.is_symlink(), "Invalid P01 capture location")
+    previous = []
+    deadline = time.monotonic() + duration_limit
+    idle = time.monotonic() + idle_timeout
+
+    while True:
+        rec.require(time.monotonic() < deadline, "P01 acquisition duration exceeded")
+        frames, _ = capture_frames(directory, guest)
+        rec.require(len(previous) <= len(frames) <= expected_steps, "P01 grant inventory changed or exceeded")
+        rec.require(frames[:len(previous)] == previous, "Previously observed P01 grant changed")
+        if len(frames) > len(previous):
+            for frame in frames[len(previous):]:
+                for role, signals in (("front", ("adc", "demand", "output", "seq")),
+                                      ("rear", ("adc", "demand", "output", "seq")),
+                                      ("hpc", ("front_seq", "rear_seq", "bits"))):
+                    for signal in signals:
+                        value = frame["outputs"][role][signal]
+                        unit = {"adc": "raw", "demand": "boolean", "output": "boolean",
+                                "seq": "count", "front_seq": "count", "rear_seq": "count",
+                                "bits": "bitmask"}[signal]
+                        yield {"source": "p01", "provider": "P01_GRANT_CAPTURE",
+                               "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
+                               "tick": frame["end_ms"], "signal": signal, "unit": unit,
+                               "value": bool(value) if unit == "boolean" else value,
+                               "quality": "NATIVE_CAPTURE_MATCHED"}
+            previous = frames
+            idle = time.monotonic() + idle_timeout
+        if len(previous) == expected_steps:
+            # Final revalidation catches changes while the last rows were consumed.
+            final, _ = capture_frames(directory, guest)
+            rec.require(final == previous, "P01 capture changed during completion")
+            return
+        rec.require(follow and time.monotonic() < idle, "Incomplete P01 capture")
+        time.sleep(min(poll_interval, max(0, deadline - time.monotonic()),
+                       max(0, idle - time.monotonic())))

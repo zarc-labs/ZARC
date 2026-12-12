@@ -28,6 +28,8 @@ REQUIRED = (
     "src/engineering/local_exchange/studio_capture_view.py",
     "src/engineering/local_exchange/studio_review.py",
     "src/engineering/local_exchange/studio_recording.py",
+    "src/engineering/local_exchange/studio_native_recording.py",
+    "src/engineering/local_exchange/studio_mdf_peer.py",
     "src/engineering/simulation/provider_session.py",
     "src/engineering/simulation/virtual_lab.py",
     "src/engineering/simulation/multi_telemetry.py",
