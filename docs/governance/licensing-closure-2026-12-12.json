@@ -1,0 +1,71 @@
+{
+  "schema": "zarc.licensing-closure/1",
+  "date": "2026-12-12",
+  "work_package": "LC-01",
+  "status": "PARTIAL",
+  "owner_direction": "ZARC-XDEC-08",
+  "owner_declarations": {
+    "source": "Owner responses to licensing closure questions 1, 1.2 and 1.3",
+    "copyright_owner_of_original_project_code": "Drisya Chandrika Surendran",
+    "scope": "Owner declares ownership of original ZARC and ZARC-Studio project code, including original project contributions made under NewtonRedRing and Susmith, and control of both accounts. Third-party dependencies and assets are excluded.",
+    "verification": "Owner declaration, not independently authenticated or a legal opinion."
+  },
+  "reviewed_revisions": {
+    "ZARC": {
+      "commit": "80876d10f324d4d9eadd720c7103989a02bafc55",
+      "files": {
+        "LICENSE": "905f789240d9c4741a47422edcfdca6fbb53e2e6",
+        "AUTHORS.md": "15f694d1495e68872206f3cfff2cd3a00558c2ba",
+        "REUSE.toml": "f17f508b5847a0f0cdb3b06523a279e6cd9325af",
+        "docs/verification/dependency-distribution-closure.md": "6589b722bbca8909e7f0e68512ea9bfc00e271fc"
+      }
+    },
+    "ZARC-Studio": {
+      "commit": "3fafbfc6e5c5d57af76919eed14dd68ce48dd4c0",
+      "files": {
+        "LICENSE": "be010fd0945bc69b85504f00923dbcde28fd572d",
+        "CONTRIBUTING.md": "e5c70b5d5fd32abe61f1c2bd96ffab4172145592",
+        "docs/licences.md": "b7bf39b7f5097cd55866039239c54b6e837c2f9d"
+      }
+    }
+  },
+  "observed": {
+    "ZARC": "MIT root license and REUSE aggregate MIT annotation retain existing attribution; Apache-2.0 migration not yet performed.",
+    "ZARC_Studio": "Existing Apache-2.0 root license and Apache-2.0 contribution policy; existing ZARC Labs copyright wording retained pending attribution reconciliation.",
+    "history": "Sample of 100 recent commits per repository and available root LICENSE history was examined. Contributor endpoint unavailable; exhaustive contributor and source provenance not established.",
+    "distribution": "Existing dependency distribution HOLDs and third-party notices remain applicable."
+  },
+  "actions": [
+    {
+      "id": "LC-01-A",
+      "task": "Record owner declarations",
+      "status": "RECORDED"
+    },
+    {
+      "id": "LC-01-B",
+      "task": "Classify original and third-party files, review copyright and embedded SPDX notices, and preserve original MIT notice and historical grants",
+      "status": "OPEN"
+    },
+    {
+      "id": "LC-01-C",
+      "task": "Migrate authorized first-party files and consistent root metadata to Apache-2.0; retain separate third-party terms and attribution",
+      "status": "OPEN"
+    },
+    {
+      "id": "LC-01-D",
+      "task": "Resolve selected distribution dependency, binary and asset rights and generate exact-artifact notice and SBOM evidence",
+      "status": "OPEN"
+    },
+    {
+      "id": "LC-01-E",
+      "task": "Execute license policy and release checks",
+      "status": "NOT RUN"
+    }
+  ],
+  "constraints": [
+    "No alteration of historical tags, commits or prior MIT grants.",
+    "No blanket relicense of vendored material, assets or contributions not owned or authorized by the declaring owner.",
+    "No claim of independently verified ownership, legal approval or distribution clearance.",
+    "If asset rights cannot be established, exclude or replace with verifiably licensed original material."
+  ]
+}
