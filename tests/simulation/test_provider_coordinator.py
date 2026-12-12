@@ -175,6 +175,17 @@ class CoordinatorTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_native_replay(a, b)
 
+    def test_combined_configuration_refuses_unbounded_or_unknown_fields(self):
+        from engineering.simulation.combined_native_campaign import SCHEMA as combined_schema, configuration
+        value = dict(schema=combined_schema, source_root="source", source_commit="a"*40,
+                     renode="renode", registry="registry", qemu_binary="qemu",
+                     output="out", repeats=2, timeout=180)
+        self.assertEqual(configuration(value)["source_commit"], "a"*40)
+        for changes in ({"repeats": 1}, {"timeout": 601}, {"command": "custom"},
+                        {"source_commit": "main"}):
+            with self.assertRaises(ValueError):
+                configuration(dict(value, **changes))
+
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])
         two = verify_logical_replay(config(), [EVENT])

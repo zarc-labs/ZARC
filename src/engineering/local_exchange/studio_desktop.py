@@ -666,6 +666,8 @@ class Desktop:
         self.sync_digest = self.field(frame, "Expected manifest SHA-256")
         self.sync_commit = self.field(frame, "Expected source commit", self.head)
         self.button(frame, "Verify recorded synchronization campaign", self.run_synchronized_replay)
+        self.combined_config = self.field(frame, "Combined native config JSON", picker="file")
+        self.button(frame, "Run native Renode / SIL Kit / QEMU exchange", self.run_combined_native)
 
     def trusted_provider_config(self, value):
         if studio.git_head(self.root) != self.head:
@@ -735,6 +737,18 @@ class Desktop:
     def run_synchronized_replay(self):
         root, commit, digest = self.required(self.sync_root, self.sync_commit, self.sync_digest)
         self.background(lambda: sessions.synchronized_replay(root, commit, digest))
+
+    def run_combined_native(self):
+        path, = self.required(self.combined_config)
+        config = studio.read(path)
+        from engineering.simulation.combined_native_campaign import configuration
+        checked = configuration(config)
+        if checked["source_root"] != self.root.resolve() or checked["source_commit"] != self.head:
+            raise ValueError("Combined campaign requires the current Studio checkout")
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        if self.message.askyesno("Native SIL", "Run the existing isolated native three-provider fixture twice or more?"):
+            self.background(lambda: sessions.combined_native_campaign(config))
 
     def make_scenario(self):
         frame = self.scenario_tab

@@ -161,3 +161,9 @@ def native_replay(first, second):
 def logical_replay(config, events):
     from engineering.simulation.provider_coordinator import verify_logical_replay
     return verify_logical_replay(config, events)
+
+
+def combined_native_campaign(config):
+    """Run the existing native three-provider scalar exchange and logical replay."""
+    from engineering.simulation.combined_native_campaign import run
+    return run(config)
