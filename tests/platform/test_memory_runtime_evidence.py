@@ -11,7 +11,7 @@ from tests.platform.test_memory_linker_evidence import MAP
 
 
 def fixture():
-    image_review, inventory, elf = image_fixture()
+    image_review, inventory, elf = image_fixture(change=lambda plan: plan["banks"][0].update(bytes=512))
     bank = image_review["linker_review"]["plan"]["banks"][0]
     reservations = [
         {"id": "stack", "bank": bank["id"], "kind": "stack", "address": 4096,
@@ -49,6 +49,7 @@ class MemoryRuntimeEvidenceTests(unittest.TestCase):
         self.assertEqual([r["observed_peak_bytes"] for r in result["selected_regions"]], [24, 32])
         self.assertTrue(result["selected_watermark_inventory_complete"])
         self.assertEqual(result["selected_watermark_bounds"], "MATCH_SCOPED")
+        self.assertEqual(result["selected_budget_check"], "MATCH_SCOPED")
         self.assertEqual(result["approved_headroom"], "NOT ESTABLISHED")
         self.assertEqual(result["acceptance"], "NOT RUN")
         self.assertFalse(result["all_runtime_allocations_accounted"])
