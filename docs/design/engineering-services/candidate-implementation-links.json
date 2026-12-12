@@ -974,7 +974,11 @@
         "src/engineering/simulation/reference_studio.py",
         "src/engineering/simulation/reference_vehicle_view.py",
         "src/engineering/local_exchange/studio_capture_view.py",
-        "src/engineering/simulation/reference_view_context.py"
+        "src/engineering/simulation/reference_view_context.py",
+        "src/engineering/local_exchange/studio_native_recording.py",
+        "src/engineering/local_exchange/studio_recording.py",
+        "src/engineering/local_exchange/studio_desktop.py",
+        "src/engineering/simulation/studio_native_soak.py"
       ],
       "test_paths": [
         "tests/simulation/test_multi_telemetry.py",
@@ -982,10 +986,13 @@
         "simulation/vehicle/verify_multi_stream.py",
         "simulation/vehicle/verify_stream.py",
         "tests/simulation/test_p01_vehicle_view.py",
-        "tests/local_exchange/test_studio_capture_projection.py"
+        "tests/local_exchange/test_studio_capture_projection.py",
+        "tests/local_exchange/test_studio_native_recording.py",
+        "tests/local_exchange/test_studio_desktop.py",
+        "tests/local_exchange/test_studio_native_soak.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities without inventing body/power per-grant values, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open. Follow-on source adds bounded per-device capture timelines and same-clock signal series, P01 mapped geometry and digest-pinned supplied simulation spatial/expected context. The source does not establish synchronized clocks, live producer identity or full native observation coverage.",
+      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities with legacy body/power observations explicitly unsampled, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open. Follow-on source adds bounded per-device capture timelines and same-clock signal series, P01 mapped geometry and digest-pinned supplied simulation spatial/expected context. The source does not establish synchronized clocks, live producer identity or full native observation coverage. Latest P01 endpoint matching exposes observed body/power demand, epoch, sender sequence and matched receiver sequence for complete grants; run-bound recording preserves application-logical clock, run identity and observed scalar quality for all available roles, with rewrite/incomplete refusal. Desktop project-switch cleanup is a scoped ownership fixture. Native endpoint observations are not raw wire capture, synchronization, authenticated production telemetry, or full topology/physical acceptance. See docs/design/local-engineering/studio-native-vehicle-demo.md. Sustained acquisition now supports up to 3600 application grants and 19 observed scalars per complete five-role grant; pending capture, cancellation and contradictory evidence are distinct. Scoped synthetic host fixtures check seal/replay and data integrity. Native campaign and physical evidence remain unverified.",
       "unit_test_ids": [
         "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
         "tests.simulation.test_multi_telemetry.MultiTests.test_wrong_variant_or_missing_role_fails",
@@ -998,10 +1005,38 @@
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_role_signal_and_clock_filter",
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_simultaneous_signals_keep_units",
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_invalid_and_stale_observations",
-        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_fixture_bound_rejects_excess_before_completion"
+        "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_fixture_bound_rejects_excess_before_completion",
+        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_matched_native_edge_endpoint_observations",
+        "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_declared_network_membership_not_wire_evidence",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_completed_run_records_all_observed_roles",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_follow_and_seal",
+        "tests.local_exchange.test_studio_native_recording.NativeRecordingTests.test_rewritten_grant_or_incomplete_cannot_seal",
+        "tests.local_exchange.test_studio_desktop.StudioDesktopTests.test_project_context_closes_previous_native_owners"
       ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_full_hour_logical_fixture_and_recording_integrity(self):",
+          "scope": "Synthetic 3600-grant five-role native-format capture and deterministic recording/replay integrity, not a sustained emulator result."
+        },
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_pending_and_contradictory_evidence_are_distinct(self):",
+          "scope": "Synthetic pending versus contradictory observation and incomplete capture refusal."
+        },
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_replay_rejects_mismatched_values(self):",
+          "scope": "Synthetic final projection mismatch refuses replay equivalence."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-HOST-014",
@@ -1872,7 +1907,14 @@
         "src/engineering/simulation/provider_coordinator.py",
         "src/engineering/simulation/combined_native_campaign.py",
         "src/engineering/simulation/studio_transport_recording.py",
-        "src/engineering/local_exchange/studio_capture_view.py"
+        "src/engineering/local_exchange/studio_capture_view.py",
+        "src/engineering/simulation/studio_native_soak.py",
+        "src/engineering/local_exchange/studio_native_recording.py",
+        "src/engineering/local_exchange/studio_recording.py",
+        "src/engineering/simulation/p01_demo.py",
+        "src/engineering/simulation/p01_project.py",
+        "src/engineering/simulation/p01_vehicle_view.py",
+        "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"
       ],
       "test_paths": [
         "tests/simulation/test_provider.py",
@@ -1880,10 +1922,11 @@
         "simulation/vehicle/vehicle.robot",
         "tests/simulation/test_provider_coordinator.py",
         "tests/local_exchange/test_studio_capture_projection.py",
-        "tests/simulation/test_studio_communication.py"
+        "tests/simulation/test_studio_communication.py",
+        "tests/local_exchange/test_studio_native_soak.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded logical replay, malformed-capture refusal and repeated native fixture scenarios. Controlled random seed, arbitrary scenario execution, exact time replay and model correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged repeatable fixed native logical grants and retained host transport replay with digest and scope validation; recording comparison explicitly does not align unrelated clocks. Full controlled seed, scenario and independent model/physical correlation remain open.",
+      "scope": "Bounded logical replay, malformed-capture refusal and repeated native fixture scenarios. Controlled random seed, arbitrary scenario execution, exact time replay and model correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged repeatable fixed native logical grants and retained host transport replay with digest and scope validation; recording comparison explicitly does not align unrelated clocks. Full controlled seed, scenario and independent model/physical correlation remain open. The selected sustained deterministic P01 demand plan and replay-digest comparison provide bounded logical-time recording evidence candidates; 3600-grant host fixture uses synthetic native-format text. Actual native execution, independent comparison, recorded randomized seed, full fault replay and physical correlation remain open.",
       "unit_test_ids": [
         "tests.simulation.test_provider.ProviderTests.test_synthetic_parser_and_replay",
         "tests.simulation.test_provider.ProviderTests.test_negative_inputs",
@@ -1894,7 +1937,36 @@
         "tests.local_exchange.test_studio_capture_projection.CaptureProjectionTests.test_comparison_does_not_align_recordings",
         "tests.simulation.test_studio_communication.StudioCommunicationTests.test_recorded_projection_is_bound_to_host_evidence"
       ],
-      "workflow_test_refs": [],
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_full_hour_logical_fixture_and_recording_integrity(self):",
+          "scope": "Synthetic 3600-grant five-role native-format capture and deterministic recording/replay integrity, not a sustained emulator result."
+        },
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_pending_and_contradictory_evidence_are_distinct(self):",
+          "scope": "Synthetic pending versus contradictory observation and incomplete capture refusal."
+        },
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_replay_rejects_mismatched_values(self):",
+          "scope": "Synthetic final projection mismatch refuses replay equivalence."
+        },
+        {
+          "workflow": ".github/workflows/verify-renode.yml",
+          "job": "p01-host",
+          "test_path": "tests/local_exchange/test_studio_native_soak.py",
+          "selector": "def test_sustained_scenario_bounds_and_original_short_limit(self):",
+          "scope": "Selected extended demand scenario and original short-profile limits, not seeded fault replay."
+        }
+      ],
       "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
       "retired_workflow_test_refs": [
         {
@@ -6005,19 +6077,37 @@
       "requirement_id": "ZARC-CON-033",
       "design": "simulation/vehicle/diagnostic-workflow.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_workflow.py"
+        "src/engineering/simulation/diagnostic_workflow.py",
+        "src/engineering/local_exchange/studio_recording.py",
+        "src/engineering/local_exchange/studio_mdf_peer.py"
       ],
       "test_paths": [
-        "tests/simulation/test_diagnostic_workflow.py"
+        "tests/simulation/test_diagnostic_workflow.py",
+        "tests/local_exchange/test_studio_native_recording.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected offline diagnostic description and exchange envelope; standard-compatible independent consumer, exact units/loss mapping and conformance admission remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected offline diagnostic description and exchange envelope; additionally scoped Studio MDF 4.10 scalar export from one UART device-uptime domain, manifest with units, sample counts, unsupported semantics and digest, optional pinned asammdf writer and separate pinned mdfreader implementation checking channel inventory, units, scalar values, timestamps and digest. See docs/design/local-engineering/studio-session-workflow.md. Host workflow schedules scoped candidate peer checks; no execution verdict joined. General MDF import, TDF/ODX, logical-clock and cross-domain exchange, full loss mapping, admitted configuration, independent human acceptance and conformance remain open.",
       "unit_test_ids": [
         "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_description",
         "tests.simulation.test_diagnostic_workflow.TransportExampleTests.test_envelope_refusals"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
-      "workflow_test_refs": []
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/verify-studio-recordings.yml",
+          "job": "mdf-peer",
+          "test_path": "tests/local_exchange/test_studio_native_recording.py",
+          "selector": "def test_peer_channel_contract(self):",
+          "scope": "Separate reader channel contract fixture checks values, sample count, units and time master; not general standard conformance."
+        },
+        {
+          "workflow": ".github/workflows/verify-studio-recordings.yml",
+          "job": "mdf-peer",
+          "test_path": "tests/local_exchange/test_studio_native_recording.py",
+          "selector": "def test_real_writer_and_separate_reader_when_pinned(self):",
+          "scope": "Selected real MDF writer and separate reader round-trip and changed-file rejection with pinned optional libraries; execution not joined."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-018",

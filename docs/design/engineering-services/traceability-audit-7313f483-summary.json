@@ -1,0 +1,137 @@
+{
+  "source_commit": "7313f483f1a0d4260bbe9ab1faddca5fc875d755",
+  "requirements": 380,
+  "clauses": 46,
+  "needs": 54,
+  "controlled_trace_rows": 380,
+  "tracked_files": 2125,
+  "raw_candidate_records": 426,
+  "assessment_records": 426,
+  "all_current_raw_candidate_paths_exist": true,
+  "missing_paths": [],
+  "known_gap_counts": {
+    "CANDIDATE_LINK_CHANGED": 358,
+    "HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW": 421,
+    "REVIEWED_FILE_CHANGED_OR_MISSING": 422,
+    "TECHNICAL_REVIEW_STALE_LOWER_BOUND": 422,
+    "EXACT_EXECUTION_NOT_JOINED": 426,
+    "ACCEPTANCE_NOT_RECORDED": 426,
+    "WORKFLOW_EXECUTION_NOT_JOINED": 360,
+    "PRIMARY_WORKFLOW_UNASSIGNED": 66,
+    "TEST_ARTIFACT_LINK_MISSING": 63,
+    "TEST_SELECTOR_MISSING": 66,
+    "DISCOVERY_ONLY_LINK": 63,
+    "NATIVE_SOURCE_ANCHOR_REVIEW_OPEN": 60
+  },
+  "historical_dispositions": {
+    "PARTIAL": 180,
+    "NOT_DEMONSTRATED": 114,
+    "NOT_VERIFIED": 130,
+    "PHYSICAL_GATE": 1,
+    "EXTERNAL_GATE": 1
+  },
+  "raw_candidate_reverse_counts": {
+    ".gitattributes": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    ".github": {
+      "linked": 4,
+      "unlinked": 40
+    },
+    ".gitignore": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "AUTHORS.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CHANGELOG.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CODE_OF_CONDUCT.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CONTRIBUTING.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "docker": {
+      "linked": 0,
+      "unlinked": 6
+    },
+    "docs": {
+      "linked": 122,
+      "unlinked": 229
+    },
+    "GOVERNANCE.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "interfaces": {
+      "linked": 2,
+      "unlinked": 12
+    },
+    "LICENSE": {
+      "linked": 1,
+      "unlinked": 0
+    },
+    "LICENSES": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "pyproject.toml": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "README.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "REUSE.toml": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "SECURITY.md": {
+      "linked": 1,
+      "unlinked": 0
+    },
+    "simulation": {
+      "linked": 60,
+      "unlinked": 437
+    },
+    "src": {
+      "linked": 351,
+      "unlinked": 423
+    },
+    "SUPPORT.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "tests": {
+      "linked": 204,
+      "unlinked": 208
+    },
+    "website": {
+      "linked": 0,
+      "unlinked": 13
+    }
+  },
+  "source_semantic_review_complete": false,
+  "execution_joined": false,
+  "acceptance": "NOT RUN",
+  "limitations": [
+    "Pinned main before proposed audit-branch changes; historical snapshot, not a live status pointer.",
+    "Current controlled text, allocation, eligible additional link and current Git blob comparison only; historical trees not resolved.",
+    "No direct candidate link does not establish missing implementation. Native definition anchor work is an applicability review, not universal mandatory evidence.",
+    "No actual source execution, independent review or acceptance inferred."
+  ],
+  "proposed_increment": {
+    "requirement": "ZARC-CON-033",
+    "scope": "Scoped MDF writer/reader source and two explicit mdf-peer workflow selectors; not accepted.",
+    "candidate_commit": "a3c99b198d90c171c75dcead60263630d52d413a"
+  }
+}
