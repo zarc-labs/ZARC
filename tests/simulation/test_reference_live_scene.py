@@ -148,6 +148,10 @@ class InteractiveReferenceVehicleTests(unittest.TestCase):
                     page.locator("#vehicleZoom").fill("1.5")
                     self.assertTrue(page.locator("#vehicleCanvas").is_visible())
                     self.assertEqual(errors, [])
+                    page.evaluate("document.getElementById('vehicleCanvas').dispatchEvent(new Event('webglcontextlost', {cancelable:true}))")
+                    self.assertTrue(page.locator("#vehiclePlan").is_visible())
+                    page.locator('#vehiclePlan [data-component="ecu:brake"]').dispatch_event("click")
+                    self.assertEqual(page.locator("#role").input_value(), "brake")
                 finally:
                     browser.close()
         finally:
