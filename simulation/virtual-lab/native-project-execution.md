@@ -40,3 +40,7 @@ Use `python3 -m engineering.simulation.distributed_topology_build` with the same
 ## Per-ECU target execution
 
 The distributed build CLI admits `--renode` only together with `--zephyr-workspace`. It compiles each generated target, starts an independent instance of the existing Nucleo H743ZI Renode platform, loads the exact generated ELF and checks the expected composition result on USART3. The native-core workflow now requests this path for the twelve-service fixture. The per-node Robot result and log are retained and hashed. This is separate ECU target execution; remote dependency transport remains unbound, no physical ECU is flashed, and no system acceptance or distributed synchronization is asserted.
+
+## Paired modern Studio native browser gate
+
+The Renode workflow exposes manual input `studio_native_browser` for the real provisioned 32-grant browser journey. The test uses an explicit pinned Studio checkout and current upstream build artifacts. It checks the existing PID/network/TAP containment before attempting execution and refuses to bypass it. A passing run requires advancing provisional native grants, final completed native observations and actual viewport frame measurements. Physical GPU qualification remains separate. The sustained recording gate is still independently selectable, with 3600 grants by default for manual workflow dispatch.
