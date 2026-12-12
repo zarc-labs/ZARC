@@ -565,6 +565,9 @@ class Desktop:
         self.demo_output = self.field(frame, "New output directory outside checkout")
         self.demo_timeout = self.field(frame, "Campaign timeout (seconds)", "900")
         self.demo_scenario = self.field(frame, "Optional demand scenario JSON", picker="file")
+        self.demo_project = self.field(frame, "Optional native vehicle project JSON", picker="file")
+        self.button(frame, "Save new native vehicle project", self.save_demo_project)
+        self.button(frame, "Inspect selected native vehicle project", self.inspect_demo_project)
         self.demo_url = self.tk.StringVar(value="No observation viewer")
         self.ttk.Label(frame, textvariable=self.demo_url, wraplength=850).pack(anchor="w")
         self.button(frame, "Start fresh native vehicle demonstration", self.start_demo)
@@ -574,12 +577,29 @@ class Desktop:
                         command=self.cancel_demo).pack(anchor="w", pady=3)
         self.button(frame, "Compare last two completed native runs", self.compare_demo)
 
+    def save_demo_project(self):
+        from engineering.simulation.p01_project import create
+        p = self.current_project()
+        value = create(self.root, self.head, p["name"], self.demo_scenario.get().strip() or None)
+        filename = self.dialog.asksaveasfilename(defaultextension=".json")
+        if filename:
+            write_new(filename, value)
+            self.demo_project.set(filename)
+            self.demo_scenario.set("")
+
+    def inspect_demo_project(self):
+        from engineering.simulation.p01_project import read
+        self.current_project()
+        filename, = self.required(self.demo_project)
+        self.display(read(filename, self.root, self.head))
+
     def start_demo(self):
         from engineering.simulation.p01_demo import P01Demo
         self.current_project()
         output, = self.required(self.demo_output)
         candidate = P01Demo(self.root, self.head, output, int(self.demo_timeout.get()),
-                            scenario=self.demo_scenario.get().strip() or None)
+                            scenario=self.demo_scenario.get().strip() or None,
+                            project=self.demo_project.get().strip() or None)
         if not self.message.askyesno("Native P01 SIL",
                                     "Run selected five-node native fixtures in the isolated local runner?"):
             return

@@ -58,3 +58,16 @@ the thermal model and independently recorded HPC grant. The admitted plan
 is copied and digest-bound to the execution report; repeat comparisons require
 the same plan. This is not arbitrary live stimulus control, a configurable
 native topology, or physical validation. Runtime execution must still be verified.
+
+## Revision-bound native vehicle projects
+
+Save a native vehicle project in the demo tab after naming the legacy project
+and optionally selecting a demand plan. The new JSON stores the name, exact
+checkout revision, all five native role/firmware allocations, the three
+network memberships and optional scenario inline. Use the project file
+instead of a separate scenario when launching; it is retained and digest-bound
+to the run report. CLI: replace `--scenario` with `--project /path/to/project.json`.
+Changing native topology or firmware references is refused because the selected
+runner cannot execute arbitrary allocations. This is a selected P01 project
+contract, not a general native architecture editor or migration of all legacy
+functional/native project formats.
