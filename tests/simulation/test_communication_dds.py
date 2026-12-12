@@ -22,3 +22,6 @@ class DDSTests(unittest.TestCase):
                         'from engineering.simulation.communication_dds import exchange; '
                         'assert exchange()["sample"] == (1, 1, 42)'],
                        check=True, timeout=15)
+
+if __name__ == "__main__":
+    unittest.main()

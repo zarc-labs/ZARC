@@ -61,3 +61,6 @@ class CampaignJournalTests(unittest.TestCase):
         digest = write_checkpoint(self.path, changed)
         with self.assertRaisesRegex(ValueError, "replay mismatch"):
             resume_campaign(self.path, digest, *self.args, self.new)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,3 +37,6 @@ class ObservationCatalogTests(unittest.TestCase):
             self.catalog([row, row])
         with self.assertRaises(ValueError):
             self.catalog([{**row, "id": "unallocated"}])
+
+if __name__ == "__main__":
+    unittest.main()

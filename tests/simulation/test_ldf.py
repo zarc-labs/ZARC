@@ -68,3 +68,6 @@ class LdfTests(unittest.TestCase):
 
     def test_comments(self):
         self.assertEqual(load(b"/* fixture */\n" + LDF)["controller"], "Controller")
+
+if __name__ == "__main__":
+    unittest.main()

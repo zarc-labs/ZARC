@@ -175,3 +175,6 @@ class SourceQualityTests(unittest.TestCase):
         for jobs in (0, 7, True, 2.5):
             with self.subTest(jobs=jobs), self.assertRaisesRegex(ValueError, "analysis jobs"):
                 analyze(self.root, self.root, self.files, jobs=jobs)
+
+if __name__ == "__main__":
+    unittest.main()

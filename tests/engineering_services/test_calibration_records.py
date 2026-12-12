@@ -95,3 +95,6 @@ class CalibrationRecordTests(unittest.TestCase):
         self.assertEqual(self.calibration.read(minimum_revision=2)["status"], "UNAVAILABLE")
         with self.assertRaises(ValueError):
             self.activate(self.record(2), 1)
+
+if __name__ == "__main__":
+    unittest.main()

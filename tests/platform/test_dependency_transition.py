@@ -66,3 +66,6 @@ class DependencyTransitionTests(unittest.TestCase):
         self.plans["independent"] = self.plans["base"]
         with self.assertRaisesRegex(ValueError, "unexpected"):
             self.evaluate()
+
+if __name__ == "__main__":
+    unittest.main()

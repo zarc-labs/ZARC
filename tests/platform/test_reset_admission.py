@@ -50,3 +50,6 @@ class ResetAdmissionTests(unittest.TestCase):
         self.args["current_epoch"]=4
         self.args["allowed_retention_causes"]=["unknown"]
         with self.assertRaises(ValueError): self.check()
+
+if __name__ == "__main__":
+    unittest.main()

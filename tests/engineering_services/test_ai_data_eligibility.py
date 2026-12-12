@@ -91,3 +91,6 @@ class AIDataEligibilityTests(unittest.TestCase):
         self.request["items"].append(deepcopy(self.request["items"][0]))
         with self.assertRaisesRegex(ValueError, "duplicate artifact"):
             self.review()
+
+if __name__ == "__main__":
+    unittest.main()

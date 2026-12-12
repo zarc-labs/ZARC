@@ -33,3 +33,6 @@ class DiagnosticRouteBudgetTests(unittest.TestCase):
         now[0] = 20
         with self.assertRaises(ValueError):
             route.handle(0x8001, bytes.fromhex("0e001000221234"), authorized=True)
+
+if __name__ == "__main__":
+    unittest.main()

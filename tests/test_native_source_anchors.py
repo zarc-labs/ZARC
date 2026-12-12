@@ -29,3 +29,6 @@ class NativeSourceAnchorTests(unittest.TestCase):
             link["source_paths"] = []
             with self.assertRaisesRegex(ValueError, "outside"):
                 validate_native_source_anchors(root, link)
+
+if __name__ == "__main__":
+    unittest.main()

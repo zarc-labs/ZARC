@@ -115,3 +115,6 @@ class DashboardTests(unittest.TestCase):
             dashboard.write(output, result, pin, scene, sha256_object(scene))
             linked = json.loads((output / "scene-link.json").read_text())
             self.assertEqual(len(linked["record"]["matched"]), 3)
+
+if __name__ == "__main__":
+    unittest.main()

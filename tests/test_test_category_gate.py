@@ -87,3 +87,6 @@ class TestCategoryGateTests(unittest.TestCase):
         self.plan["rows"][0]["categories"]["positive"]["test_ids"] = ["tests.unlinked.Case.test_pass"]
         with self.assertRaises(ValueError):
             self.review()
+
+if __name__ == "__main__":
+    unittest.main()

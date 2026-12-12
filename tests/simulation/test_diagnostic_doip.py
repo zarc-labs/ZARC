@@ -140,3 +140,6 @@ class DoIPFramingTests(unittest.TestCase):
         for request in (b'', encode(0, b'\x00'), encode(1, b'') + b'x'):
             with self.assertRaises(ValueError):
                 identification(request)
+
+if __name__ == "__main__":
+    unittest.main()

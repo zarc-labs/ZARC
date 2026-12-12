@@ -126,3 +126,6 @@ class IncidentReproductionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             link_regression(package, {"status": "UNRESOLVED", "reason": "", "owner": "owner"},
                             expected_package_sha256=package["sha256"])
+
+if __name__ == "__main__":
+    unittest.main()

@@ -202,3 +202,6 @@ class QemuProviderTests(unittest.TestCase):
         with patch.object(q, "execute", return_value={"acceptance": "NOT RUN"}) as execute:
             self.assertEqual(session.run_batch()["state"], "COMPLETED")
             self.assertEqual(execute.call_args.kwargs["board"], "qemu_riscv32")
+
+if __name__ == "__main__":
+    unittest.main()

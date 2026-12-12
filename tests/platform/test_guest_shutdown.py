@@ -67,3 +67,6 @@ class GuestShutdownTests(unittest.TestCase):
             coordinator(started=MAX_TICK)
         with self.assertRaises(ValueError):
             coordinator(fallback="FORCE_POWER_OFF")
+
+if __name__ == "__main__":
+    unittest.main()

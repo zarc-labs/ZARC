@@ -127,3 +127,6 @@ class TechnologyChangeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     main()
             self.assertFalse(output.exists())
+
+if __name__ == "__main__":
+    unittest.main()

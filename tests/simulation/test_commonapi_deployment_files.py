@@ -27,3 +27,6 @@ class DeploymentFiles(unittest.TestCase):
         self.assertEqual(int(service['instance'], 16), INSTANCE)
         self.assertEqual(int(service['unreliable']), 30591)
         self.assertEqual(config['service-discovery']['enable'], 'false')
+
+if __name__ == "__main__":
+    unittest.main()

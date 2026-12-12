@@ -76,3 +76,6 @@ class ComponentContractTests(unittest.TestCase):
         self.budgets["ram_bytes"]=199
         with self.assertRaises(ValueError):
             self.admit([self.a,self.b],self.routes)
+
+if __name__ == "__main__":
+    unittest.main()

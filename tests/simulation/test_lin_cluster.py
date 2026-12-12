@@ -75,3 +75,6 @@ class LinClusterTests(unittest.TestCase):
                 cluster.run_slot("controller", frame_id, duration, offset)
         self.assertEqual(cluster.time_ns, 0)
         self.assertEqual(cluster.run_slot("controller", 1, 10).result.payload, b"\x05")
+
+if __name__ == "__main__":
+    unittest.main()

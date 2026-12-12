@@ -107,3 +107,6 @@ class ArxmlMigrationTests(unittest.TestCase):
         self.allocation["rights"]["basis"] = "UNKNOWN"
         with self.assertRaises(ValueError):
             self.migrate()
+
+if __name__ == "__main__":
+    unittest.main()

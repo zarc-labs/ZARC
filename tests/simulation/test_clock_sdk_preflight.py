@@ -91,3 +91,6 @@ class ClockWorkflowCoverageTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertIn(f"      - '{path}'", trigger)
+
+if __name__ == "__main__":
+    unittest.main()

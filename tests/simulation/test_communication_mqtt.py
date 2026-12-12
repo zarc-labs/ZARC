@@ -60,3 +60,6 @@ class MQTTTests(unittest.TestCase):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait(timeout=5)
+
+if __name__ == "__main__":
+    unittest.main()

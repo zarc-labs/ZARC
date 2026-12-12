@@ -98,3 +98,6 @@ class BranchCoverageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'identity mismatch'):
             evaluate_branches(self.plan, self.execution, self.coverage,
                               expected_plan_sha256='f' * 64, expected_source_commit=self.revision)
+
+if __name__ == "__main__":
+    unittest.main()

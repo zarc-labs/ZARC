@@ -35,3 +35,6 @@ class LocalTlsTests(unittest.TestCase):
     def test_wrong_trust_refused(self):
         with self.assertRaises(ssl.SSLCertVerificationError):
             verify_local_peer(self.cert, self.key, self.other, "fixture.local")
+
+if __name__ == "__main__":
+    unittest.main()

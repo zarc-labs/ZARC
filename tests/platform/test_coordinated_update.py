@@ -82,3 +82,6 @@ class CoordinatedUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             model.rollback_last("core", recovery_authorized=True)
         self.assertEqual(model.observe(), before)
+
+if __name__ == "__main__":
+    unittest.main()

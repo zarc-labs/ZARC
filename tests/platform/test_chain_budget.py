@@ -63,3 +63,6 @@ class ChainBudgetTests(unittest.TestCase):
                Span('network','run',p(110,u=0),p(130,u=0),'VALID'),
                Span('service','run',p(130,u=0),p(150,u=0),'VALID'))
         self.assertEqual(self.chain.evaluate('run',p(100,u=0),exact)['status'],'WITHIN_BUDGET')
+
+if __name__ == "__main__":
+    unittest.main()

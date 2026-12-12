@@ -57,3 +57,6 @@ class WholeVehicleTests(unittest.TestCase):
         self.assertGreater(self.outputs[2]["thermal"]["temp"],20)
         self.assertEqual(self.outputs[6]["observer"]["angle"],12)
         self.assertEqual(self.outputs[6]["observer"]["media"],2)
+
+if __name__ == "__main__":
+    unittest.main()

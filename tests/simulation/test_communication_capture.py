@@ -79,3 +79,6 @@ class CaptureTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 worker.join(5)
+
+if __name__ == "__main__":
+    unittest.main()

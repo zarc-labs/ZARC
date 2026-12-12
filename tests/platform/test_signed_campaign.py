@@ -88,3 +88,6 @@ class SignedCampaignTests(unittest.TestCase):
             _, _, completed = resume_campaign(path, next_digest, *args, more, recovery_authorized=True)
             self.assertEqual(completed["report"]["result"]["versions"], {"a": 2, "b": 2})
             self.assertEqual(completed, run_campaign(*args, old + recovery + more, recovery_authorized=True))
+
+if __name__ == "__main__":
+    unittest.main()

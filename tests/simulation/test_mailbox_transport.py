@@ -24,3 +24,6 @@ class MailboxTests(unittest.TestCase):
         self.assertEqual(m.receive(c2, epoch), Message(2, 1, b'x'))
         with self.assertRaises(ValueError):
             m.send(p2, epoch, b'12345')
+
+if __name__ == "__main__":
+    unittest.main()

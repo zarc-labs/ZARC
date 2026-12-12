@@ -86,3 +86,6 @@ class BundleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 export_scene(out, digest, "baseline", "first", root / "tampered.gltf")
             self.assertFalse((root / "tampered.gltf").exists())
+
+if __name__ == "__main__":
+    unittest.main()

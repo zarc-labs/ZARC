@@ -93,3 +93,6 @@ class PlatformFormatsTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>", html)
         self.assertEqual(result["native_platform_interoperability"], "NOT RUN")
+
+if __name__ == "__main__":
+    unittest.main()

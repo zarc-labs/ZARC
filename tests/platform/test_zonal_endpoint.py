@@ -42,3 +42,6 @@ class ZonalEndpointTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Endpoints((Allocation('a', 'zone-a', 2, 8), Allocation('b', 'zone-b', 2, 8)),
                       total_items=3, total_bytes=16)
+
+if __name__ == "__main__":
+    unittest.main()

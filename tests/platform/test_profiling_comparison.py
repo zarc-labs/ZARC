@@ -63,3 +63,6 @@ class ProfilingComparisonTests(unittest.TestCase):
         self.on["samples"][0]["cpu_ns"]=9
         self.on["samples"][0]["elapsed_ns"]=0
         with self.assertRaises(ValueError): self.check()
+
+if __name__ == "__main__":
+    unittest.main()

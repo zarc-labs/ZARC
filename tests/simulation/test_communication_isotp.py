@@ -28,3 +28,6 @@ class IsoTpTests(unittest.TestCase):
         self.assertEqual(result['acceptance'], 'NOT RUN')
         self.assertTrue(result['idle_timeout_verified'])
         self.assertEqual(result['flow_control'], {'block_size': 4, 'stmin_ms': 1, 'wait_frames': 0})
+
+if __name__ == "__main__":
+    unittest.main()

@@ -57,3 +57,6 @@ class ConformanceAppealsTests(unittest.TestCase):
             project([original], head=sha256_object(appeal))
         with self.assertRaises(ValueError):
             project([dict(original, result="PASS"), appeal])
+
+if __name__ == "__main__":
+    unittest.main()

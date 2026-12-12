@@ -36,3 +36,6 @@ class TransportContractsTests(unittest.TestCase):
         with patch('engineering.simulation.transport_contracts.PROVIDERS',{**PROVIDERS,('unknown','1'):None}):
             with self.assertRaises(ValueError):
                 contracts()
+
+if __name__ == "__main__":
+    unittest.main()

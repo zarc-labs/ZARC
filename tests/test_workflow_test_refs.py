@@ -109,3 +109,6 @@ class WorkflowTestReferenceTests(unittest.TestCase):
                 validate_candidate_workflow(self.root, bad, tracked=set())
         with self.assertRaisesRegex(ValueError, "not tracked"):
             validate_candidate_workflow(self.root, self.link, tracked=set())
+
+if __name__ == "__main__":
+    unittest.main()

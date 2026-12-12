@@ -52,3 +52,6 @@ class ResourceHighWaterTests(unittest.TestCase):
     def test_loss(self):
         self.rows[1]["drops"] = 1
         self.assertEqual(self.check()["result"], "HOLD")
+
+if __name__ == "__main__":
+    unittest.main()

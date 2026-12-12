@@ -210,3 +210,6 @@ def is_ready(state):
         self.assertEqual(webp_text(data), ["test"])
         with self.assertRaises(ValueError):
             webp_text(data[:-1])
+
+if __name__ == "__main__":
+    unittest.main()

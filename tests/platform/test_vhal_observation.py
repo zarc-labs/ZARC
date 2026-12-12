@@ -53,3 +53,6 @@ class VhalObservationTests(unittest.TestCase):
         for prop in (0x11600104, 0x11600106, 0x11600307, 0x11600309, 0x1160030D):
             with self.assertRaises(ValueError):
                 inspect_observation(self.record(prop=prop, float_values=[-1]), release=AOSP_TAG)
+
+if __name__ == "__main__":
+    unittest.main()

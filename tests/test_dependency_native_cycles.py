@@ -27,3 +27,6 @@ class DependencyNativeCycleTests(unittest.TestCase):
             self.assertNotEqual(first["artifact_digest"], graph(root, ("src",))["artifact_digest"])
             with self.assertRaisesRegex(ValueError, "relative"):
                 graph(root, ("../outside",))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -109,3 +109,6 @@ class InspectionIntegrityTests(unittest.TestCase):
         self.assertEqual(result["verdict"], "FAIL")
         self.assertFalse(result["oracle_match"])
         self.assertTrue(result["oracle_differences"])
+
+if __name__ == "__main__":
+    unittest.main()

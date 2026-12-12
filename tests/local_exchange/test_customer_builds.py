@@ -40,3 +40,6 @@ class CustomerBuildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_customer_package(self.policy, self.core, self.variants["a"], "a",
                                    expected_policy_sha256="0"*64)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -105,3 +105,6 @@ class StakeholderEvidenceTests(unittest.TestCase):
         self.reg["needs_sha256"] = hashlib.sha256(bad).hexdigest()
         with self.assertRaises(ValueError):
             validate_register(self.reg, bad, TODAY)
+
+if __name__ == "__main__":
+    unittest.main()

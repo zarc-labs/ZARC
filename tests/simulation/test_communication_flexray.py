@@ -24,3 +24,6 @@ class FlexRayTests(unittest.TestCase):
                      (1, 'A', 0, 1, 3)):
             with self.assertRaises(ValueError):
                 Slot(*args)
+
+if __name__ == "__main__":
+    unittest.main()

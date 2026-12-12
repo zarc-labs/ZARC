@@ -82,3 +82,6 @@ class AcceptanceVerdictTests(unittest.TestCase):
                 self.validate(dict(VERDICT, **patch))
         with self.assertRaises(ValueError):
             self.validate(policy=dict(POLICY, author_ids=[]))
+
+if __name__ == "__main__":
+    unittest.main()

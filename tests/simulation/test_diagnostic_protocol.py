@@ -50,3 +50,6 @@ class DiagnosticProtocolTests(unittest.TestCase):
     def test_malformed_and_bounds(self):
         for raw in (b"", b"[" , b"x"*(MAX_REQUEST+1), b'{"a":1,"a":2}'):
             self.assertEqual(json.loads(self.alice.exchange(raw))["code"], "INVALID_REQUEST")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -60,3 +60,6 @@ class LinuxPTPTests(unittest.TestCase):
                 self.assertEqual(command[-2:], ['GET PORT_DATA_SET', 'GET TIME_STATUS_NP'])
                 self.assertIn(path, command)
                 self.assertEqual(run.call_args.kwargs['timeout'], 3)
+
+if __name__ == "__main__":
+    unittest.main()

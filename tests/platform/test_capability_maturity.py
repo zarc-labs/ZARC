@@ -79,3 +79,6 @@ class CapabilityMaturityTests(unittest.TestCase):
         self.evidence["records"].append(deepcopy(self.evidence["records"][0]))
         with self.assertRaises(ValueError):
             self.check()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -51,3 +51,6 @@ class TopologyEditorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 e.set_membership(*args)
             self.assertEqual(e.snapshot(),old)
+
+if __name__ == "__main__":
+    unittest.main()

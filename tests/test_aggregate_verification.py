@@ -193,3 +193,6 @@ class AggregateVerificationTests(unittest.TestCase):
                 self.assertEqual(aggregate("a", remaining + [
                     {**run, "conclusion": "failure"}])["verdict"], "FAIL")
                 self.assertEqual(aggregate("a", complete)["verdict"], "PASS")
+
+if __name__ == "__main__":
+    unittest.main()

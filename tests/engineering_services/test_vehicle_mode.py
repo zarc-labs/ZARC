@@ -145,3 +145,6 @@ class VehicleModeTests(unittest.TestCase):
             VehicleModeCoordinator(invalid, expected_policy_sha256=sha256_object(invalid))
         with self.assertRaises(ValueError):
             VehicleModeCoordinator(self.policy, expected_policy_sha256="0"*64)
+
+if __name__ == "__main__":
+    unittest.main()

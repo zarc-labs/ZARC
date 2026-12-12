@@ -62,3 +62,6 @@ class HostIsolationTests(unittest.TestCase):
                     group.submit("affected", operation, units)
             with self.assertRaises(ValueError):
                 group.collect("affected")
+
+if __name__ == "__main__":
+    unittest.main()

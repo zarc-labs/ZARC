@@ -66,3 +66,6 @@ class ObservationCorrelationTests(unittest.TestCase):
         self.reference["samples"][0]["quality"] = "UNAVAILABLE"
         with self.assertRaisesRegex(ValueError, "unavailable"):
             self.compare()
+
+if __name__ == "__main__":
+    unittest.main()

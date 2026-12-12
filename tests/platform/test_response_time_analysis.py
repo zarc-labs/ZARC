@@ -41,3 +41,6 @@ class ResponseTimeTests(unittest.TestCase):
         self.assertEqual(limited["tasks"][1]["result"], "HOLD")
         self.assertEqual(limited["tasks"][1]["reason"], "ITERATION_LIMIT")
         self.assertEqual(limited["tasks"][1]["iterations"], 1)
+
+if __name__ == "__main__":
+    unittest.main()

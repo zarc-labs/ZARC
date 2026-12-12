@@ -111,3 +111,6 @@ class SourceSyntaxTests(unittest.TestCase):
         report = inspect(self.root)
         self.assertEqual(report["unchecked_extensions"], {".c": 1, ".txt": 1})
         self.assertEqual(report["checked_extensions"], [".js", ".py", ".sh"])
+
+if __name__ == "__main__":
+    unittest.main()

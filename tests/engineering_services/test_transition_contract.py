@@ -39,3 +39,6 @@ class TransitionContractTests(unittest.TestCase):
         self.assertEqual(s.snapshot()['state'],'STOPPED')
         with self.assertRaises(ValueError):
             s.advance(6,trusted=True)
+
+if __name__ == "__main__":
+    unittest.main()

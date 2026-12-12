@@ -72,3 +72,6 @@ class VhalReleaseTests(unittest.TestCase):
         del sources["VehicleApPowerStateReq"]
         with self.assertRaises(ValueError):
             evaluate(sources)
+
+if __name__ == "__main__":
+    unittest.main()

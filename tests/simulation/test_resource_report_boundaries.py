@@ -278,3 +278,6 @@ class EcuCoverageCliBoundaryTests(unittest.TestCase):
         with cwd(self.root), patch.object(coverage.subprocess, "check_output", side_effect=["", self.commit, "", "c" * 40]):
             refused(self, coverage, "--output", "build/changed.json", message="checkout changed")
         self.assertFalse((self.root / "build" / "changed.json").exists())
+
+if __name__ == "__main__":
+    unittest.main()

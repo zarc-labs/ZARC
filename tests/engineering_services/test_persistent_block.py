@@ -153,3 +153,6 @@ class PersistentBlockTests(unittest.TestCase):
             return payload
         self.block.migrate("2", transform, expected_generation=1, authorized=True)
         self.assertEqual(other.read()["payload"], b"x")
+
+if __name__ == "__main__":
+    unittest.main()

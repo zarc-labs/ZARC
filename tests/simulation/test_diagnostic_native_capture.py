@@ -53,3 +53,6 @@ class DiagnosticNativeCaptureTests(unittest.TestCase):
         p.write_bytes(p.read_bytes() + b"extra log\n")
         with self.assertRaises(ValueError):
             self.project()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -102,3 +102,6 @@ class CoAPFixtureTests(unittest.TestCase):
             for _ in range(100):
                 self.assertEqual(read_fixture(peer.getsockname()[1]), json.loads(fixture_payload()))
             self.assertTrue(future.result(timeout=3))
+
+if __name__ == "__main__":
+    unittest.main()

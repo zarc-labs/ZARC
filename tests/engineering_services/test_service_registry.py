@@ -82,3 +82,6 @@ class ServiceRegistryTests(unittest.TestCase):
         self.observation["manifest_sha256"]="0"*64
         with self.assertRaises(ValueError):
             publish_service_registry(self.manifest,self.catalog,self.observation)
+
+if __name__ == "__main__":
+    unittest.main()

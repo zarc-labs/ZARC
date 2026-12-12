@@ -110,3 +110,6 @@ class InferenceProviderTests(unittest.TestCase):
                 self.provider.stop()
         finally:
             self.provider._lock.release()
+
+if __name__ == "__main__":
+    unittest.main()

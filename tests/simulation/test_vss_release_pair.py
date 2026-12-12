@@ -80,3 +80,6 @@ class ReleaseAssetCaptureTests(unittest.TestCase):
         meta["assets"].append(meta["assets"][0].copy())
         with self.assertRaises(ValueError):
             capture("4.2", raw, meta, commit)
+
+if __name__ == "__main__":
+    unittest.main()

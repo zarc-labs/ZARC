@@ -118,3 +118,6 @@ class ReplaySessionTests(unittest.TestCase):
         self.session.start()
         with self.assertRaises(ValueError):
             run_replay(self.session)
+
+if __name__ == "__main__":
+    unittest.main()

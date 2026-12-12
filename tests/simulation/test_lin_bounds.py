@@ -59,3 +59,6 @@ class LinBoundsTests(unittest.TestCase):
             execute_schedule(None, ())
         with self.assertRaises(ValueError):
             LinCluster('controller', None, (self.binding,))
+
+if __name__ == "__main__":
+    unittest.main()

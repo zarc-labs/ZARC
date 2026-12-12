@@ -110,3 +110,6 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
             self.open().select_trial(1, maintenance_authorized=True)
         with self.assertRaises(ValueError):
             self.open().selected_artifact()
+
+if __name__ == "__main__":
+    unittest.main()

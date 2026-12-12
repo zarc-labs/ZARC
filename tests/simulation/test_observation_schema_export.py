@@ -61,3 +61,6 @@ class ObservationSchemaExportTests(unittest.TestCase):
         self.assertTrue(validate(record))
         for producer in ("ECU_1\n", "ECU_1\r", "ECU_1!", "", "x"*33):
             self.assertFalse(validate({**record, "producer": producer}))
+
+if __name__ == "__main__":
+    unittest.main()

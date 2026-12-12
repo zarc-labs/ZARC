@@ -71,3 +71,6 @@ class NativeE2E(unittest.TestCase):
             self.assertEqual(api.zarc_e2e_restart(c.byref(state), 2), 1)
             state.sequence = 0xffffffff
             receive(encode(7, 2, 1, b'x'), 5)
+
+if __name__ == "__main__":
+    unittest.main()

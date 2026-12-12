@@ -51,3 +51,6 @@ class E2ETests(unittest.TestCase):
             receiver.restart(maximum + 1)
         self.assertEqual(receiver.epoch, maximum)
         self.assertEqual(receiver.sequence, 1)
+
+if __name__ == "__main__":
+    unittest.main()

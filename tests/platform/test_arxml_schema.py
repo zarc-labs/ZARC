@@ -39,3 +39,6 @@ class ArxmlSchemaTests(unittest.TestCase):
         for schema in (b"<x/>", XSD.replace(b'xs:string', b'xs:NotAType'), b"<!DOCTYPE schema>" + XSD):
             with self.subTest(schema=schema[:30]), self.assertRaises(ValueError):
                 self.check(schema=schema)
+
+if __name__ == "__main__":
+    unittest.main()

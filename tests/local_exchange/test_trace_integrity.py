@@ -99,3 +99,6 @@ class TraceIntegrityTests(unittest.TestCase):
         ws = Workspace()
         ws.data["evidence"]["evidence"][0]["result_state"] = "PARTIAL"
         self.assertEqual(assess_trace_integrity(ws), [])
+
+if __name__ == "__main__":
+    unittest.main()

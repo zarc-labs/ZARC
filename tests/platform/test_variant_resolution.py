@@ -78,3 +78,6 @@ class VariantResolutionTests(unittest.TestCase):
         a["extra"] = True
         with self.assertRaisesRegex(ValueError, "input"):
             resolve_variant(a)
+
+if __name__ == "__main__":
+    unittest.main()

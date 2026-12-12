@@ -18,3 +18,6 @@ class ReferenceHostTests(unittest.TestCase):
         for key in ("target_emulator_execution", "wire_execution", "physical_correlation", "acceptance"):
             self.assertEqual(record[key], "NOT RUN")
         self.assertEqual(result["record_sha256"], fingerprint(record))
+
+if __name__ == "__main__":
+    unittest.main()

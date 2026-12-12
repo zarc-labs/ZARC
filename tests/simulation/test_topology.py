@@ -77,3 +77,6 @@ class TopologyTests(unittest.TestCase):
         expected = copy.deepcopy((self.topology, self.coverage))
         validate_topology(self.topology, self.coverage)
         self.assertEqual((self.topology, self.coverage), expected)
+
+if __name__ == "__main__":
+    unittest.main()

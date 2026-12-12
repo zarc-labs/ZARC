@@ -49,3 +49,6 @@ class VhalPowerTests(unittest.TestCase):
             self.readiness(sample(POWER_REPORT, 6), sample(POWER_REQUEST, 0))
         with self.assertRaises(ValueError):
             inspect_power(sample(POWER_REQUEST, 0), release="unknown")
+
+if __name__ == "__main__":
+    unittest.main()

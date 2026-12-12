@@ -86,3 +86,6 @@ class ControllerPlacementTests(unittest.TestCase):
         with self.assertRaises(PlacementRejection) as context:
             resolve_controller_placement(manifest)
         self.assertEqual(context.exception.constraint, "resources.unused")
+
+if __name__ == "__main__":
+    unittest.main()

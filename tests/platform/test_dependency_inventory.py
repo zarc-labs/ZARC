@@ -41,3 +41,6 @@ class DependencyInventoryTests(unittest.TestCase):
         for pins in ({}, {"a b": "1"}, {"a": None}, {"A": "1", "a": "1"}):
             with self.subTest(pins=pins), self.assertRaises(ValueError):
                 self.inspect(pins)
+
+if __name__ == "__main__":
+    unittest.main()

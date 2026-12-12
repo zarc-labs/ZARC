@@ -111,3 +111,6 @@ class DiagnosticCliTests(unittest.TestCase):
         self.assertEqual(report["record"]["roles"], ["body"])
         self.assertEqual(len(report["record"]["cases"]), 4)
         self.assertEqual(len(list(out.rglob("index.html"))), 5)
+
+if __name__ == "__main__":
+    unittest.main()

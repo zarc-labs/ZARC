@@ -58,3 +58,6 @@ class LinMonitorTests(unittest.TestCase):
         finally:
             os.close(slave)
             os.close(master)
+
+if __name__ == "__main__":
+    unittest.main()

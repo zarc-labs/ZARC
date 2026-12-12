@@ -72,3 +72,6 @@ class NativeMailboxTests(unittest.TestCase):
                 (8, 7, 1, 42, 11, (6, 0, 0, 8, 0)),
                 (8, 8, 1, 44, 11, (0, 0, 1, 0, 44)),
             ])
+
+if __name__ == "__main__":
+    unittest.main()

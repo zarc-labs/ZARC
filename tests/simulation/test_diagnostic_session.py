@@ -135,3 +135,6 @@ class DiagnosticSessionTests(unittest.TestCase):
             self.make_api(max_sessions=0)
         with self.assertRaisesRegex(DiagnosticRefusal, "INVALID_LIMIT"):
             self.make_api(idle_ms=26)
+
+if __name__ == "__main__":
+    unittest.main()

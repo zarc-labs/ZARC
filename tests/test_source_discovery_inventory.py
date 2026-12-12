@@ -146,3 +146,6 @@ class CandidatePreflightTests(unittest.TestCase):
         self.assertEqual(report["rows"][0]["retired_workflow_test_ref_count"], 3)
         self.assertTrue(report["rows"][0]["unassigned_primary_workflow"])
         self.assertEqual(report["acceptance"], "NOT RUN")
+
+if __name__ == "__main__":
+    unittest.main()

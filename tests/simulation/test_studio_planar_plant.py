@@ -24,3 +24,6 @@ class PlanarPlantTests(unittest.TestCase):
     def test_invalid_inputs(self):
         with self.assertRaises(ValueError):
             advance(Parameters(1000,0,0),PlanarState(),wheelbase_m=0,**self.command())
+
+if __name__ == "__main__":
+    unittest.main()

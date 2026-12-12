@@ -112,3 +112,6 @@ class NativeConfigurationTests(unittest.TestCase):
         candidate["resource_ids"]["optional-resource"] = 2
         with self.assertRaises(CompositionRejection):
             render_native_configuration(candidate)
+
+if __name__ == "__main__":
+    unittest.main()
