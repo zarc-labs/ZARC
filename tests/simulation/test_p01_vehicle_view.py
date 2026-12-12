@@ -84,6 +84,25 @@ class P01NativeViewTests(unittest.TestCase):
         self.assertEqual({(p["role"], p["output_field"]) for p in parts if p["id"].startswith("actuator:")},
                          {("front", "output"), ("rear", "output")})
 
+    def test_diagnostics_retain_faults_without_claiming_health(self):
+        self.start_capture()
+        self.grant(1, 1, 0)
+        self.append(self.directory / "front.uart",
+                    "ZARC-P01-LIFE front HOLD reason=2\n"
+                    "ZARC-P01-DIAG front kind=0 code=100 value=2 tick=35 epoch=1\n"
+                    "ZARC-P01-NET front FAIL dispatch\n")
+        state = self.provider.snapshot()
+        self.assertEqual(state["quality"], "INVALID_OR_UNAVAILABLE")
+        self.assertEqual(state["frames"], [])
+        diag = state["diagnostics"]
+        self.assertEqual(diag["health"], "NOT ASSERTED")
+        self.assertEqual(diag["cross_clock_order"], "NOT ASSERTED")
+        events = diag["nodes"]["front"]["events"]
+        self.assertEqual([x["kind"] for x in events],
+                         ["BOOT_MARKER", "LIFECYCLE", "FAULT", "FAILURE_MARKER"])
+        self.assertEqual(events[2]["clock_domain"], "front.device-tick")
+        self.assertEqual(events[2]["code"], 100)
+
     def test_matched_native_edge_endpoint_observations(self):
         self.start_capture()
         self.grant(1, 1, 0)

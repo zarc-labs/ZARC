@@ -83,3 +83,13 @@ in the existing communication monitor. Legacy captures without these records
 remain explicitly unsampled. New Studio-managed runs require the complete
 matched inventory. This is native application/driver endpoint evidence, not
 raw bus-frame capture, physical wire timing or arbitrary network inspection.
+
+## Native diagnostic and lifecycle view
+
+The P01 observation source retains bounded native UART boot, lifecycle, fault,
+log, HPC zone state and failure records per role. The shared viewer displays
+and exports the role-local diagnostic projection, including failed runs whose
+plant frames are rejected. Device ticks are not merged across unrelated
+clocks. Empty or unavailable logs do not establish ECU health. This is
+read-only observed diagnostic metadata, not a remote diagnostic service,
+journal persistence, fault injection or a qualified diagnostic protocol.
