@@ -377,18 +377,18 @@ jobs:
           (output / "studio-recording-report.json").write_text(json.dumps(report, indent=2) + "\n")
           PY
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_browser
+        if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_browser) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-browser]'))
         with:
           node-version: '22'
       - name: Execute actual paired Studio P01 live viewport gate
-        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_browser
+        if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_browser) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-browser]'))
         timeout-minutes: 35
         run: |
           set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y bubblewrap
           git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/native-studio"
-          git -C "$RUNNER_TEMP/native-studio" checkout --detach 16b8a9beb9fb71975a3219545c2cae2591d7d8c3
+          git -C "$RUNNER_TEMP/native-studio" checkout --detach 3dbe794982599fc3d6eacae5e38b927e3cbe7677
           mkdir -p "$RUNNER_TEMP/studio-browser-evidence"
           python3 -B - <<'PY'
           import json, os, subprocess
