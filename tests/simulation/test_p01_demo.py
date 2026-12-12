@@ -97,13 +97,48 @@ class P01DemoTests(unittest.TestCase):
         self.assertIn("cleanup_error", result)
         self.assertEqual(result["acceptance"], "NOT RUN")
 
+    @unittest.skipIf(sys.platform == 'win32', 'Renode fixture requires POSIX path')
+    def test_cancel_during_oracle_or_cleanup_never_publishes_success(self):
+        for boundary in ("oracle", "cleanup"):
+            with self.subTest(boundary=boundary):
+                self.output = self.root / ("run-" + boundary)
+                candidate = self.candidate()
+                process = Mock(returncode=0)
+                process.poll.return_value = 0
+
+                def observe(*_):
+                    if boundary == "oracle":
+                        self.assertTrue(candidate.cancel())
+                    return {"logical_observations": [{"sequence": 1}]}
+
+                def stop(*_):
+                    if boundary == "cleanup":
+                        self.assertTrue(candidate.cancel())
+
+                with patch.object(demo, "preflight", return_value={}), \
+                        patch.object(demo.subprocess, "Popen", return_value=process), \
+                        patch.object(demo, "verify_output", side_effect=observe), \
+                        patch.object(demo, "require_loopback"), \
+                        patch.object(demo, "stop_process", side_effect=stop):
+                    result = candidate.run()
+                self.assertEqual(result["state"], "CANCELLED")
+                self.assertEqual(result["native_execution"], "CANCELLED")
+                self.assertEqual(json.loads((self.output / "campaign.json").read_text()), result)
+                self.assertFalse(candidate.cancel())
+                self.assertEqual(candidate.report()["state"], "CANCELLED")
+
     def test_compare_requires_distinct_matching_native_runs(self):
         first = {"state": "COMPLETED", "run_id": "first", "source_commit": self.commit,
-                 "selected": {}, "observations": {"logical_observations": [{"sequence": 1}]}}
+                 "native_execution": "PASS_SCOPED", "network_cleanup": "LOOPBACK_ONLY",
+                 "acceptance": "NOT RUN", "selected": {},
+                 "observations": {"logical_observations": [{"sequence": 1}]}}
         second = deepcopy(first)
         second["run_id"] = "second"
         self.assertEqual(demo.compare(first, second)["logical_replay"], "MATCH")
         for changed in (first, dict(second, state="FAILED"),
+                        dict(second, native_execution="NOT RUN"),
+                        dict(second, network_cleanup="FAILED"),
+                        dict(second, acceptance="PASS"),
                         dict(second, observations={"logical_observations": []})):
             with self.assertRaises(ValueError):
                 demo.compare(first, changed)
