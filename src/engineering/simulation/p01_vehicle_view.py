@@ -19,6 +19,10 @@ CAN_RX = re.compile(r"ZARC-P01-CAN-RX (front|rear) epoch=([0-9]+) tx_seq=([0-9]+
 EDGES = {"front": "body", "rear": "power"}
 
 
+class PendingCapture(ValueError):
+    """A complete trace row references a not-yet-visible native record."""
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -159,6 +163,8 @@ def capture_frames(directory, guest):
                     and integer(sample["seq"], previous[role] + 1, 0xffffffff)
                     and integer(sample["voltage_uv"], 0, 3300000),
                     "invalid native zone sample")
+            if sample["seq"] not in samples[role]:
+                raise PendingCapture("waiting for native ECU UART observation")
             require(samples[role].get(sample["seq"]) ==
                     (sample["adc"], sample["demand"], sample["output"]),
                     "plant grant disagrees with native ECU UART")
@@ -166,10 +172,12 @@ def capture_frames(directory, guest):
             bits |= sample["output"] << bit
             inputs[role] = {"model_adc_input_uv": sample["voltage_uv"]}
             outputs[role] = {key: sample[key] for key in ("adc", "demand", "output", "seq")}
+        if index not in grants:
+            raise PendingCapture("waiting for native HPC UART grant")
         require(grants.get(index) == (row["logical_ms"], previous["front"], previous["rear"], bits),
                 "plant grant disagrees with native HPC UART")
-        require(all(node["boot_marker_observed"] for node in nodes.values()),
-                "five-node boot marker inventory incomplete")
+        if not all(node["boot_marker_observed"] for node in nodes.values()):
+            raise PendingCapture("five-node boot marker inventory incomplete")
         outputs["hpc"] = {"grant_observed": True, "front_seq": previous["front"],
                           "rear_seq": previous["rear"], "bits": bits}
         # Legacy captures deliberately remain empty for unsampled edge roles.
@@ -177,8 +185,11 @@ def capture_frames(directory, guest):
         if endpoint_available:
             for zone, edge in EDGES.items():
                 received = outputs[zone]["seq"]
-                require(received in rx[zone], "missing native CAN receive observation for grant")
+                if received not in rx[zone]:
+                    raise PendingCapture("waiting for native CAN receive observation")
                 epoch, sent, demand = rx[zone][received]
+                if (epoch, sent) not in tx[edge]:
+                    raise PendingCapture("waiting for native CAN transmit observation")
                 require(tx[edge].get((epoch, sent)) == demand == outputs[zone]["demand"],
                         "native CAN endpoint observations disagree")
                 outputs[edge] = {"demand": demand, "epoch": epoch, "tx_seq": sent,
