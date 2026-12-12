@@ -104,8 +104,12 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
 
     def test_corrupted_payload_blocks_selection(self):
         self.stage()
-        with sqlite3.connect(self.path) as db:
+        db = sqlite3.connect(self.path)
+        try:
             db.execute("UPDATE image SET payload=? WHERE digest=?", (b"tampered", sha256_bytes(self.old)))
+            db.commit()
+        finally:
+            db.close()
         with self.assertRaises(ValueError):
             self.open().select_trial(1, maintenance_authorized=True)
         with self.assertRaises(ValueError):

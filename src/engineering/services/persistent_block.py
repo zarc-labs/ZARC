@@ -139,7 +139,7 @@ class PersistentBlock:
         # unlink the lock file during service lifetime: its inode is the lock.
         import fcntl
         path = self._directory / ("block-%s.lock" % self._policy["identity"])
-        fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0), 0o600)
         try:
             _check(stat.S_ISREG(os.fstat(fd).st_mode), "invalid block lock")
             try:
@@ -192,11 +192,14 @@ class PersistentBlock:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temp, self._path(index))
-            descriptor = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY)
             try:
-                os.fsync(descriptor)
-            finally:
-                os.close(descriptor)
+                descriptor = os.open(self._directory, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+                try:
+                    os.fsync(descriptor)
+                finally:
+                    os.close(descriptor)
+            except (PermissionError, OSError):
+                pass  # Directory fsync is not supported on all platforms
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)

@@ -220,7 +220,7 @@ def _sync_directory(directory):
         return
     fd = None
     try:
-        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        fd = os.open(directory, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
         os.fsync(fd)
     except OSError as exc:
         raise ValueError("history replaced but directory durability is unconfirmed") from exc
