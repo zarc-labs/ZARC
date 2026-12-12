@@ -13,6 +13,7 @@ from .reference_live_scene import project_scene
 from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry,
                                      geometry_document, validate_geometry, trace_geometry_profiles)
 from .reference_vehicle_geometry import export_geometry
+from .reference_view_context import attach_context, load_context
 from .studio_transport_recording import read_recording
 from .reference_socket_campaign import run_socket_campaign, verify_delivery
 from .studio_communication import build_report, PROFILES, GRAPH_PROFILES, load_database, database_mapping
@@ -178,7 +179,8 @@ class StudioRun:
             raise
 
 
-def make_server(session, port=0, *, recording=None, trace_provider=None, p01_provider=None, native_provider=None):
+def make_server(session, port=0, *, recording=None, trace_provider=None, p01_provider=None, native_provider=None,
+                view_context=None):
     """Loopback only; fixed read routes, no execution/control request."""
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -222,7 +224,7 @@ def make_server(session, port=0, *, recording=None, trace_provider=None, p01_pro
             if path == "/":
                 raw, kind = PAGE.encode(), "text/html; charset=utf-8"
             elif path == "/state":
-                state = selected.snapshot()
+                state = attach_context(selected.snapshot(), prefix.lstrip("/") or "host", view_context)
                 if recording is not None or trace_provider is not None or p01_provider is not None or native_provider is not None:
                     state.update(recording_available=recording is not None,
                                  trace_available=trace_provider is not None,
@@ -356,6 +358,8 @@ def validate_studio_arguments(parser, args):
             args.synchronized_capture_sha256)
     if any(sync) and not all(sync):
         parser.error("synchronized capture requires directory, commit and manifest SHA-256")
+    if bool(getattr(args, "view_context", None)) != bool(getattr(args, "view_context_sha256", None)):
+        parser.error("--view-context and --view-context-sha256 must be supplied together")
     if getattr(args, "p01_geometry", None) and not args.p01_captures:
         parser.error("--p01-geometry requires --p01-captures")
     if args.trace_geometry and not args.virtual_trace:
@@ -367,7 +371,7 @@ def validate_studio_arguments(parser, args):
     if args.communication_profile in GRAPH_PROFILES and args.in_memory:
         parser.error("virtual graph profile requires selected socket transport")
     if args.communication_report:
-        if any((args.recording, args.virtual_trace, args.native_bundle, args.p01_captures)):
+        if any((args.recording, args.virtual_trace, args.native_bundle, args.p01_captures, getattr(args, "view_context", None))):
             parser.error("--communication-report runs a new campaign; replay sources require the interactive Studio")
         if args.communication_report.exists() or args.communication_report.is_symlink():
             parser.error("communication report must be a new file")
@@ -393,6 +397,8 @@ def main():
     parser.add_argument("--p01-captures", type=Path, help="P01 five-node plant directory containing grants.jsonl and role UART files")
     parser.add_argument("--p01-guest", type=Path, help="Matching P01 native HPC plant UART log")
     parser.add_argument("--p01-geometry", type=Path, help="Mapped P01 fixture geometry")
+    parser.add_argument("--view-context", type=Path, help="Pinned spatial context and supplied expected fields")
+    parser.add_argument("--view-context-sha256", help="SHA-256 of exact context file bytes")
     parser.add_argument("--communication-profile", choices=PROFILES, default="host-only")
     parser.add_argument("--signal-database", type=Path, help="Bounded fixture signal display mapping JSON")
     parser.add_argument("--lin-ldf", type=Path)
@@ -434,6 +440,11 @@ def main():
         from .synchronized_campaign import verify
         result = verify(*sync)
         supplemental["synchronized_capture"] = {"record": result, "sha256": fingerprint(result)}
+    view_context = load_context(args.view_context, args.view_context_sha256) if args.view_context else None
+    if view_context:
+        enabled = {"host"} | ({"recorded"} if args.recording else set()) | ({"trace"} if args.virtual_trace else set()) | ({"p01"} if args.p01_captures else set()) | ({"native"} if args.native_bundle else set())
+        if set(view_context["document"]["sources"]) - enabled:
+            parser.error("context names a source that is not configured")
     geometry = read_geometry(args.geometry) if args.geometry else None
     signal_database = load_database(args.signal_database) if args.signal_database else None
     recording = StudioRun.from_recording(args.recording, args.recording_sha256, geometry=geometry,
@@ -472,7 +483,8 @@ def main():
         native_provider = NativeRecordingProvider(args.native_bundle, args.native_sha256, args.native_variant,
                                                    args.native_run, geometry=native_geometry)
     server = make_server(session, args.port, recording=recording,
-                         trace_provider=trace_provider, p01_provider=p01_provider, native_provider=native_provider)
+                         trace_provider=trace_provider, p01_provider=p01_provider, native_provider=native_provider,
+                         view_context=view_context)
     def execute():
         try:
             session.run()

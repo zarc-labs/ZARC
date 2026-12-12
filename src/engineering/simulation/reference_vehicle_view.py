@@ -285,6 +285,7 @@ VIEW_HTML = '''<section><h2>Interactive reference vehicle</h2>
 <label>Vehicle model <select id="vehicleModel"></select></label>
 <p>Export selected geometry: <a id="vehicleGeometry" href="/geometry/reference" download="vehicle-geometry.json">JSON</a> · <a id="vehicleGltf" href="/geometry/reference.gltf" download="vehicle-geometry.gltf">glTF</a> · <a id="vehicleGlb" href="/geometry/reference.glb" download="vehicle-geometry.glb">GLB</a></p>
 <pre id="vehicleMotion">No motion observation</pre>
+<pre id="vehicleEnvironment">No spatial observation supplied</pre>
 <label>Rotation <input id="vehicleYaw" type="range" min="-180" max="180" value="35"></label>
 <label>Elevation <input id="vehiclePitch" type="range" min="10" max="80" value="35"></label>
 <label>Zoom <input id="vehicleZoom" type="range" min="0.7" max="2" step="0.1" value="1"></label>
@@ -295,6 +296,7 @@ VIEW_HTML = '''<section><h2>Interactive reference vehicle</h2>
 <svg id="vehiclePlan" viewBox="0 0 640 360" role="img" aria-label="Interactive component plan fallback" hidden style="width:100%;max-height:none;display:none"></svg>
 <pre id="vehicleComponentDetail">No component selected</pre>
 <h3>Expected and observed (same selected frame and ECU)</h3><pre id="vehicleComparison">No captured frame</pre>
+<h3>Supplied expected fields (when available)</h3><pre id="vehicleExternalComparison">No supplied reference</pre>
 <pre id="vehicleFidelity"></pre></section>'''
 
 
@@ -304,7 +306,7 @@ VIEW_SCRIPT = r"""
     const $ = id => document.getElementById(id);
     const canvas = $("vehicleCanvas"), model = $("vehicleModel"), component = $("vehicleComponent");
     let renderer, scene, camera, selectedOutline, grid, loadedModel, lastRole, current, frame, follow;
-    let meshes = [], contextLost = false;
+    let meshes = [], environmentMeshes = [], contextLost = false;
 
     function options(select, values) {
         const previous = select.value;
@@ -339,6 +341,8 @@ VIEW_SCRIPT = r"""
         $("vehicleComparison").textContent = "No current observation";
         $("vehicleFidelity").textContent = "";
         $("vehicleMotion").textContent = "No motion observation";
+        $("vehicleEnvironment").textContent = "No spatial observation supplied";
+        $("vehicleExternalComparison").textContent = "No supplied reference";
         $("vehiclePlan").replaceChildren();
         model.replaceChildren(); component.replaceChildren();
         delete model.dataset.inventory; delete component.dataset.model;
@@ -359,7 +363,7 @@ VIEW_SCRIPT = r"""
             renderer = new T.WebGLRenderer({canvas, antialias: true});
             scene = new T.Scene();
             scene.background = new T.Color(0x142436);
-            camera = new T.PerspectiveCamera(42, 1, .1, 100);
+            camera = new T.PerspectiveCamera(42, 1, .1, 300);
             grid = new T.GridHelper(40, 40, 0x426582, 0x263445);
             grid.position.y = -.1;
             scene.add(grid);
@@ -414,6 +418,28 @@ VIEW_SCRIPT = r"""
         return part.color;
     }
 
+    function spatialFrame() {
+        return current.vehicle_view.spatial_context?.find(row => row.sequence === frame.sequence);
+    }
+
+    function updateEnvironment() {
+        for (const mesh of environmentMeshes) dispose(mesh);
+        environmentMeshes = [];
+        const spatial = spatialFrame();
+        if (!spatial) {grid.rotation.y=0; grid.position.z=0; return;}
+        const T=window.THREE;
+        grid.rotation.y=spatial.heading_deg*Math.PI/180;
+        grid.position.x=0; grid.position.z=0;
+        for (const object of spatial.objects) {
+            if (!object.visible) continue;
+            const material=new T.MeshBasicMaterial({color:object.kind==="obstacle"?"#f07171":"#f0b95d",transparent:true,opacity:.65});
+            const mesh=new T.Mesh(new T.BoxGeometry(...object.size),material);
+            mesh.position.set(...object.center);
+            mesh.rotation.y=spatial.heading_deg*Math.PI/180;
+            scene.add(mesh); environmentMeshes.push(mesh);
+        }
+    }
+
     function drawPlan(profile, selected) {
         const plan = $("vehiclePlan");
         plan.replaceChildren();
@@ -424,10 +450,17 @@ VIEW_SCRIPT = r"""
             parent.append(node);
             return node;
         };
-        const extent = Math.max(4, ...profile.components.flatMap(p => [Math.abs(p.center[0])+p.size[0],Math.abs(p.center[2])+p.size[2]]));
+        const objects = (spatialFrame()?.objects || []).filter(o=>o.visible);
+        const extent = Math.max(4, ...profile.components.flatMap(p => [Math.abs(p.center[0])+p.size[0],Math.abs(p.center[2])+p.size[2]]), ...objects.flatMap(p=>[Math.abs(p.center[0])+p.size[0],Math.abs(p.center[2])+p.size[2]]));
         const scale = 150 / extent;
         const project = p => [320 + p[0]*scale, 180 + p[2]*scale];
         add("rect", {width:640,height:360,fill:"#142436"});
+        for (const o of objects) {
+            const [x,y]=project(o.center);
+            const g=add("g", {"data-environment-object":o.id,transform:"translate("+x+" "+y+") rotate("+(-spatialFrame().heading_deg)+")"});
+            add("rect",{x:-o.size[0]*scale/2,y:-o.size[2]*scale/2,width:o.size[0]*scale,height:o.size[2]*scale,fill:"#f0b95d",opacity:.45,stroke:"#f0b95d"},g);
+            const label=add("title",{},g); label.textContent=o.id+" · "+o.kind;
+        }
         for (const p of [...profile.components].sort((a,b) => a.center[1]-b.center[1])) {
             const [x,y] = project(p.center);
             const g = add("g", {"data-component":p.id,role:"button",tabindex:0,"aria-label":p.label});
@@ -452,6 +485,7 @@ VIEW_SCRIPT = r"""
             createScene(profile);
             const motion = current.vehicle_view.motion?.find(item => item.sequence === frame.sequence);
             grid.position.x = Number.isFinite(motion?.displacement) ? -(motion.displacement % 1) : 0;
+            updateEnvironment();
             for (const mesh of meshes) {
                 const part = mesh.userData.part;
                 mesh.material.color.set(color(part));
@@ -478,7 +512,8 @@ VIEW_SCRIPT = r"""
             camera.updateProjectionMatrix();
             const yaw = Number($("vehicleYaw").value) * Math.PI / 180;
             const pitch = Number($("vehiclePitch").value) * Math.PI / 180;
-            const extent = Math.max(4, ...profile.components.flatMap(p => p.center.map((v, i) => Math.abs(v) + p.size[i] * (p.mesh ? 1 : .5))));
+            const extent = Math.max(4, ...profile.components.flatMap(p => p.center.map((v, i) => Math.abs(v) + p.size[i] * (p.mesh ? 1 : .5))),
+                ...(spatialFrame()?.objects || []).filter(o=>o.visible).flatMap(o=>o.center.map((v,i)=>Math.abs(v)+Math.max(...o.size)/2)));
             const radius = extent * 2 / Number($("vehicleZoom").value);
             camera.position.set(radius * Math.cos(pitch) * Math.sin(yaw),
                 .5 + radius * Math.sin(pitch), radius * Math.cos(pitch) * Math.cos(yaw));
@@ -529,6 +564,9 @@ VIEW_SCRIPT = r"""
         $("vehicleGltf").href = geometryRoute + ".gltf";
         $("vehicleGlb").href = geometryRoute + ".glb";
         $("vehicleMotion").textContent = JSON.stringify(data.motion?.find(m => m.sequence === frame.sequence) || {status: "UNAVAILABLE"}, null, 2);
+        $("vehicleEnvironment").textContent = JSON.stringify({context:data.context || null, spatial:spatialFrame() || {status:"UNAVAILABLE"}},null,2);
+        const external = data.external_comparisons?.find(m=>m.sequence===frame.sequence);
+        $("vehicleExternalComparison").textContent = JSON.stringify({context:data.context || null,result:external?.result || "UNAVAILABLE",role,comparison:external?.roles?.[role] || null,basis:external?.basis || null},null,2);
         $("vehicleComponentDetail").textContent = JSON.stringify({
             component: selected.id, role: selected.role, output_field: selected.output_field,
             observed_value: value(selected) ?? null, sequence: frame.sequence,
