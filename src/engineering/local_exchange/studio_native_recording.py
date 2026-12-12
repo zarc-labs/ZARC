@@ -74,9 +74,15 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
             previous = frames
             idle = time.monotonic() + idle_timeout
         if len(previous) == expected_steps:
-            # Final revalidation catches changes while the last rows were consumed.
+            # The consumer may take time or cancel while draining the last frame.
+            # Check both before and after the final capture read; never seal an
+            # acquisition whose deadline or cancellation occurred during it.
+            rec.require(cancelled is None or not cancelled(), "P01 acquisition cancelled")
+            rec.require(time.monotonic() < deadline, "P01 acquisition duration exceeded")
             final, _ = capture_frames(directory, guest)
             rec.require(final == previous, "P01 capture changed during completion")
+            rec.require(cancelled is None or not cancelled(), "P01 acquisition cancelled")
+            rec.require(time.monotonic() < deadline, "P01 acquisition duration exceeded")
             return
         rec.require(follow and time.monotonic() < idle, "Incomplete P01 capture")
         time.sleep(min(poll_interval, max(0, deadline - time.monotonic()),
