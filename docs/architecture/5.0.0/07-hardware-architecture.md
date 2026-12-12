@@ -65,3 +65,7 @@ The P-MANUFACTURING profile in ARC-030 covers identity and key provisioning, man
 ## 8. Views
 
 `views/VIEW-009-hardware.mmd` shows the platform classes, isolation mechanisms and interfaces. `views/VIEW-008-deployment.mmd` shows deployment topologies. `views/VIEW-023-zonal-hpc-topology.mmd` shows central, zonal and HPC placement together with the external fleet handoff boundary.
+
+## CR-014 owner direction
+
+The [UART ownership direction](../../governance/cr-014-uart-ownership-direction.json) records the approved exclusive-owner and configurable-provider strategy. Single-UART multiplexing is a candidate only where logical console separation, a single native API and owner, allocated isolation and timing are demonstrable. An unresolved target configuration is not an exception to CON-017 or RT-011. Existing physical qualification and review remain required.

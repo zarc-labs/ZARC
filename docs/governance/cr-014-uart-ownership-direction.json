@@ -1,0 +1,94 @@
+{
+  "schema": "zarc.uart-ownership-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-014",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Exclusive peripheral ownership, configurable communication providers and controlled multiplexing where hardware limitations require it, subject to verification and existing requirements.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "290ca8615b50940ca00dd65581152588eec3b503",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/07-hardware-architecture.md": "ec12120bd4a2a1656d3560e9a2f51d6232ea549a",
+      "docs/architecture/5.0.0/adr/ADR-0005-resource-ownership.md": "edc9cdc854600087ad4b70b197ec4757ca66dddd",
+      "simulation/vehicle/communication-uart.md": "cd31043b11d4b50615dcf878ca094b05508425a9",
+      "docs/design/engineering-services/rt-006-ownership.md": "2b134890c9015e0e8c780f6a73a0b3b0ae96648f",
+      "docs/design/engineering-services/rt-023-dma-ownership.md": "a9fc33511a23ea2dfb625b884f8b97453e84915d",
+      "simulation/virtual-lab/target-boot/firmware/src/session_uart.c": "d01a110fa71e6627db6a5697146d383f9c89d4bb"
+    }
+  },
+  "requirements": [
+    "ZARC-CON-017",
+    "ZARC-CON-011",
+    "ZARC-RT-011",
+    "ZARC-SYS-002",
+    "ZARC-SYS-003",
+    "ZARC-SYS-007",
+    "ZARC-SYS-018",
+    "ZARC-RT-006",
+    "ZARC-RT-023"
+  ],
+  "architecture": [
+    "ARC-007",
+    "ADR-0005",
+    "INT-027"
+  ],
+  "candidate_target_policy": [
+    {
+      "target": "Dedicated companion and console peripherals",
+      "direction": "Separate physical ownership and declared native APIs; reject overlapping allocations."
+    },
+    {
+      "target": "Single UART with an alternative console path",
+      "direction": "Prefer separate admitted logical and physical console path where available; preserve the companion allocation."
+    },
+    {
+      "target": "Single UART without an alternative console path",
+      "direction": "Candidate controlled logical multiplexing by one exclusive owning provider only, with explicit target-specific mode, resource and isolation review. If separate console semantics or timing cannot be demonstrated, do not admit concurrent console use; retain required scope as unresolved rather than waiving it."
+    }
+  ],
+  "rules": [
+    "Select exactly one native UART API and one physical peripheral owner. No conflicting driver callbacks or direct access by non-owning services.",
+    "Console and companion communication must be logically separated; multiplexing is a candidate design, not an accepted exception to ZARC-CON-017. Declare lifecycle phases and approved arbitration, and refuse conflicting allocation.",
+    "Allocate interrupt, DMA, buffer lifetime and recovery responsibilities and verify target-specific contention and isolation.",
+    "Preserve ZARC-RT-011 timing: companion reference acknowledgement or refusal within 100 ms of the first start bit at instrumented receiver ingress, including uncertainty, using the declared stop boundary. Classify every offered request; no dropped or unclassified requests disguised as a pass.",
+    "No hardware-cost optimization may waive required isolation, authority, resource limits or timing. Virtual PTY tests are not physical UART evidence."
+  ],
+  "existing_candidates": [
+    {
+      "path": "simulation/vehicle/communication-uart.md",
+      "scope": "Private PTY host fixture and native host integration; physical ownership and timing not verified."
+    },
+    {
+      "path": "docs/design/engineering-services/rt-006-ownership.md",
+      "scope": "Candidate state ownership allocation validation; not physical concurrency enforcement."
+    },
+    {
+      "path": "docs/design/engineering-services/rt-023-dma-ownership.md",
+      "scope": "Candidate DMA ownership boundary; actual target cache, driver and timing verification remain open."
+    },
+    {
+      "path": "simulation/virtual-lab/target-boot/firmware/src/session_uart.c",
+      "scope": "Existing target UART integration route; exact target API and console isolation require review."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-ARC-003",
+      "STU-ARC-006",
+      "STU-SDV-001",
+      "STU-SAFE-003"
+    ],
+    "direction": "Reuse hardware/topology allocation and resource validation models; visualize declared exclusive owners, console separation, arbitration and conflicts without implying physical verification.",
+    "allocation": "CANDIDATE; formal applicability pending"
+  },
+  "remaining": [
+    "Review exact target UART API, console routing, ownership and any proposed multiplexing against current native configuration.",
+    "Integrate or complete missing ownership and conflict checks; exercise lifecycle, buffer, DMA and recovery cases.",
+    "Measure selected target timing and isolation under approved contention/workload and obtain applicable review."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
