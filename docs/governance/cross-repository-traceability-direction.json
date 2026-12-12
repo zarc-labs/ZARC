@@ -1,0 +1,69 @@
+{
+  "schema": "zarc.cross-repository-traceability-direction/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "IMPLEMENTATION_INCREMENT",
+  "direction": "Complete lifecycle bidirectional traceability, explicit per-obligation applicability, automated change impact and controlled evidence invalidation across separate baselines.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "cc63835a71e897e6a2a9610e99a5787e85facfdf",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/5.0.0/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
+      "src/engineering/tooling/pipeline/bidirectional_trace.py": "2360271f7ab9fd096a07338d0a64093da093b1c0",
+      "src/engineering/tooling/pipeline/deep_obligation_trace.py": "e1aa068f7450a493563af0d22ca25ea1ef257dd5",
+      "src/engineering/local_exchange/change_impact.py": "cb81fffdeb3e22afbea551d4fbb81024dac67e36",
+      "docs/architecture/5.0.0/traceability/traceability-report.md": "c0430b05b79bf65b90447fda9ba35b30c6bdf3e0"
+    }
+  },
+  "lifecycle_levels": [
+    "stakeholder needs",
+    "system requirements",
+    "software requirements",
+    "independently scoped clauses",
+    "architecture components",
+    "interfaces and contracts",
+    "detailed design",
+    "implementation",
+    "test specifications",
+    "test execution results",
+    "verification evidence",
+    "independent assessment",
+    "product acceptance",
+    "release configuration"
+  ],
+  "rules": [
+    "Keep ZARC canonical requirements and Studio product requirements separately controlled. Direct cross-repository mappings identify exact upstream requirement or clause and exact local requirement, without copying normative upstream text.",
+    "Feature-derived links are discovery or candidate context, not direct semantic allocations. Parent clauses are independently assessed. Explicit non-applicability needs a rationale and review; no mapping is not non-applicability.",
+    "Reuse existing ZARC forward/reverse trace and local exchange impact analysis. Bind evidence reuse to exact configuration, dependencies, validity and recipient decision; retain original historical results while withholding affected or unresolved reuse.",
+    "Studio applicability ledger is bound to the exact upstream snapshot and local register. A changed basis blocks reuse pending reviewed reconciliation; do not infer acceptance or silently modify evidence.",
+    "Target zero unjustified gaps and dangling references; preserve explicit external, physical and independent gates."
+  ],
+  "studio_increment": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "628fd19d757db83f8b657ba2f6d5ab123ea46f6f",
+    "path": "requirements/upstream-applicability.json",
+    "blob": "f816680f3e4679281d50b4f2ad4e9ecddbeb952a",
+    "counts": {
+      "PENDING": 421,
+      "PARTIAL": 5
+    },
+    "validator": "tools/upstream_applicability.py",
+    "explorer": "requirements/studio/index.html",
+    "reverse": "Derived from direct ledger links; no duplicate manually maintained reverse map",
+    "basis": {
+      "upstream_snapshot_blob": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+      "studio_register_blob": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "upstream_commit": "9800eea6666e158f48b291eda43d99078f0bb36e"
+    },
+    "authority": "CANDIDATE ONLY"
+  },
+  "remaining": [
+    "Disposition remaining upstream requirements and clauses; complete local trace and precise component/interface/design/source/test selectors.",
+    "Integrate exact execution, independent assessment, acceptance and release evidence across applicable lifecycle links; review affected evidence individually after change.",
+    "Verify exact-head CI and browser behavior, complete formal applicability and approval review."
+  ],
+  "acceptance": "NOT RUN"
+}
