@@ -103,3 +103,24 @@ are never replaced; interrupted serialization or failed publication does not
 leave a partial destination report. The command returns nonzero for incomplete
 provider campaigns, retaining the completed report with its explicit verdict.
 Tests are authored; execution and physical qualification are not asserted.
+
+## Integrated graph regression and path inspector
+
+The additional graph-regression profile executes the existing virtual graph
+campaign and all selected existing native and model providers. It includes
+the separate functional loss, expiry and recovery checks. A full selected
+campaign also requires the pinned LDF, graph DBC, FlexRay fixture, recorded
+CAN capture and synchronized campaign inputs. The report lists each check
+individually and marks missing, failed or unavailable checks INCOMPLETE;
+headless execution returns nonzero. No fallback is substituted for an
+unavailable graph transport. A host graph completion is not an integrated
+campaign pass. These are development checks, not product acceptance.
+
+The Studio communication table now shows the network, hop and actual
+transport separately from the declared protocol. The route inspector displays
+ordered observed hops for the selected frame and route, with the declared
+gateways and scope. No gateway firmware execution or cross-clock correlation
+is inferred from that projection.
+
+The implementation and tests are committed; the authoring session did not
+execute the native provider prerequisites or establish physical conformance.

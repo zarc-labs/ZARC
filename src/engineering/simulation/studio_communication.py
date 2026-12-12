@@ -10,7 +10,10 @@ from .studio_virtual_graph import verify_virtual_graph
 PROFILES = ("host-only", "functional-reference", "can", "canfd", "canxl",
             "lin", "flexray", "ethernet", "tsn", "isotp", "j1939", "canopen",
             "isobus", "virtual-kernel", "regression", "graph-virtual",
-            "lin-pty", "tsn-taprio")
+            "lin-pty", "tsn-taprio", "graph-regression")
+GRAPH_PROFILES = ("graph-virtual", "graph-regression")
+REGRESSION_PROFILES = ("regression", "graph-regression")
+REQUIRED_SUPPLEMENTAL = ("ldf", "dbc", "flexray", "can_capture", "synchronized_capture")
 
 NATIVE = {
     "can": ("communication_socketcan", "exchange"),
@@ -31,7 +34,7 @@ def selected_protocols(profile):
         raise ValueError("unsupported communication profile")
     if profile == "virtual-kernel":
         return tuple(NATIVE)
-    if profile == "regression":
+    if profile in REGRESSION_PROFILES:
         return tuple(NATIVE) + MODEL
     return (profile,) if profile in NATIVE or profile in MODEL else ()
 
@@ -169,7 +172,7 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         raise ValueError("invalid observation mode")
     if recorded and (profile != "host-only" or transcript is not None or virtual_graph or supplemental):
         raise ValueError("recorded host evidence cannot execute providers or claim separate transport evidence")
-    if virtual_graph != (profile == "graph-virtual") or (virtual_graph and transcript is None):
+    if virtual_graph != (profile in GRAPH_PROFILES) or (virtual_graph and transcript is None):
         raise ValueError("virtual graph profile requires its verified transcript")
     if (frames or recorded or transcript is not None or host_digest is not None) and not digest(host_digest):
         raise ValueError("host evidence digest required for captured observations")
@@ -248,7 +251,10 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
     for p in providers:
         if p["protocol"] in provider_results:
             p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
-    separate = list(functional_observations()) if profile == "functional-reference" else None
+    separate = list(functional_observations()) if profile == "functional-reference" or profile in REGRESSION_PROFILES else None
+    gateways = gateway_paths(records)
+    campaign = integrated_campaign(profile, provider_results, supplemental or {}, virtual_graph,
+                                   graph_database, separate, gateways)
     report = {
         "schema": "zarc.studio-communication/1", "profile": profile,
         "topology_sha256": fingerprint(topology),
@@ -258,6 +264,8 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         "supplemental_provider_evidence": supplemental or {},
         "graph_database": graph_database,
         "route_timing": timing,
+        "gateway_paths": gateways,
+        "integrated_campaign": campaign,
         "observations": records, "providers": providers, "provider_results": provider_results,
         "provider_campaign": ("NOT RUN" if not provider_results else "COMPLETED" if all(v["record"]["status"] == "COMPLETED" for v in provider_results.values()) else "INCOMPLETE"),
         "signal_database_sha256": fingerprint(database) if database is not None else None,
@@ -288,3 +296,70 @@ def summarize_routes(records):
                        "p95_ns": durations[(95 * len(durations) + 99)//100 - 1] if durations else None,
                        "physical_timing": "NOT ASSERTED"})
     return result
+
+
+def gateway_paths(records):
+    """Group admitted observations into ordered graph routes; not gateway firmware proof."""
+    from collections import defaultdict
+    grouped = defaultdict(list)
+    for row in records:
+        grouped[(row["sequence"], row["route"], row["source"], row["signal"],
+                 row["destination"], row["destination_signal"])].append(row)
+    result = []
+    for (sequence, route, source, signal, destination, destination_signal), rows in sorted(grouped.items()):
+        hops = sorted(rows, key=lambda row: row["hop"])
+        if [row["hop"] for row in hops] != list(range(len(hops))):
+            raise ValueError("non-contiguous gateway path")
+        if any(row["value"] != hops[0]["value"] or row["gateways"] != hops[0]["gateways"] for row in hops):
+            raise ValueError("inconsistent gateway path")
+        result.append({"sequence": sequence, "route": route, "source": source, "signal": signal,
+                       "destination": destination, "destination_signal": destination_signal,
+                       "value": hops[0]["value"], "declared_gateways": hops[0]["gateways"],
+                       "hops": [{k: row[k] for k in ("hop", "network", "declared_protocol",
+                                                     "actual_transport", "verification")} for row in hops],
+                       "scope": "OBSERVATION_PATH_NOT_GATEWAY_FIRMWARE_QUALIFICATION"})
+    return result
+
+
+def integrated_campaign(profile, results, supplemental, virtual_graph, graph_database, phases, paths):
+    """Account for each selected check, without promoting evidence scope."""
+    if profile not in REGRESSION_PROFILES:
+        return {"status": "NOT RUN", "checks": []}
+    checks = []
+    def add(name, status, scope):
+        checks.append({"id": name, "status": status, "scope": scope})
+    for name in selected_protocols(profile):
+        record = results.get(name, {}).get("record", {})
+        status = "COMPLETED" if record.get("status") == "COMPLETED" else "FAILED_OR_UNAVAILABLE"
+        add("provider:" + name, status, record.get("scope", "NO_PROVIDER_EVIDENCE"))
+    phases = {row["phase"]: row for row in phases or []}
+    loss = phases.get("link-loss", {}).get("snapshot", {}).get("links", {}).get("canfd", {})
+    expiry = phases.get("expiry", {}).get("snapshot", {}).get("links", {}).get("ethernet", {})
+    recovery = phases.get("recovery", {}).get("delivered", [])
+    recovered = any(row.get("link") == "canfd" for row in recovery)
+    add("loss-expiry-recovery", "COMPLETED" if loss.get("invalidated", 0) > 0 and
+        expiry.get("expired", 0) > 0 and recovered else "FAILED_OR_UNAVAILABLE",
+        "SEPARATE_SESSION_LOGICAL_TICK")
+    if profile == "graph-regression":
+        add("virtual-graph", "COMPLETED" if virtual_graph and paths else "FAILED_OR_UNAVAILABLE",
+            "DEDICATED_VCAN_FD_AND_LOOPBACK_IP")
+        add("gateway-paths", "COMPLETED" if any(len(row["hops"]) > 1 for row in paths) else
+            "FAILED_OR_UNAVAILABLE", "OBSERVED_ALLOCATED_HOPS")
+        for key in REQUIRED_SUPPLEMENTAL:
+            record = supplemental.get(key, {}).get("record", {})
+            # These are admitted local fixture records, not independent source authentication.
+            present = False
+            if key == "ldf":
+                present = record.get("scope") == "SELECTED_LDF_2_2_FUNCTIONAL" and bool(record.get("observations"))
+            elif key == "dbc":
+                present = graph_database is not None and bool(graph_database.get("observations"))
+            elif key == "flexray":
+                present = record.get("scope") == "SILKIT_EVENT_FIXTURE" and record.get("fixture_verdict") == "PASS"
+            elif key == "can_capture":
+                present = record.get("scope") == "CALLER_PINNED_RECORDED_CAN" and bool(record.get("observations"))
+            elif key == "synchronized_capture":
+                present = record.get("schema") == "zarc.synchronized-replay-result/1" and record.get("logical_replay") == "MATCH"
+            add("supplemental:" + key, "COMPLETED" if present else "FAILED_OR_UNAVAILABLE",
+                "ADMITTED_SELECTED_FIXTURE_CONTENT")
+    return {"status": "COMPLETED" if all(row["status"] == "COMPLETED" for row in checks) else "INCOMPLETE",
+            "checks": checks, "acceptance": "NOT RUN", "physical_timing": "NOT ASSERTED"}
