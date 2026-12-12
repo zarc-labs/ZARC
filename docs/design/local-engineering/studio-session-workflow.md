@@ -183,3 +183,47 @@ each of two sources (180,000 total), retains the recording and reports integrity
 elapsed time and traced allocation peak. Its result is not a native soak or
 physical performance guarantee. A workflow definition or merge is not a
 passing execution result; inspect artifacts and results for the exact revision.
+
+
+### Sustained native acquisition profile
+
+The separate `zarc.p01-sustained-demand/1` demand schedule admits 1–3,600
+one-second application grants in one native P01 campaign. The original
+`zarc.p01-demand/1` retains its 32-grant limit. A full profile requests one
+hour of application logical time, not one hour of wall-clock or synchronized
+emulator time. The extended trace limit is 4 MiB; native UART files retain
+the existing 16 MiB limit each. The recorder still fails closed at its
+configured row and byte bounds. The native campaign can be given an explicit
+wall-clock timeout up to 14,400 seconds only for the sustained profile.
+
+The recorder projects 19 scalar observations per grant when all five native
+roles are cross-checked, including body and power matched CAN endpoint
+demand, epoch and sequence information. Older captures without endpoint
+records retain their 11-scalar profile; missing observations are not
+fabricated. In follow mode, an as-yet-unpublished required native record can
+be awaited within the idle/duration bounds. Contradictory records, changes
+to an already validated grant, cancellation or incomplete capture fail the
+recording. Logical time remains distinct from device uptime.
+
+The sustained native verification command is
+`python -m engineering.simulation.studio_native_soak --source CHECKOUT --commit COMMIT --output NEW_DIRECTORY --grants 3600 --timeout 10800`.
+It requires the existing provisioned, isolated Linux P01 native environment
+and revision-pinned firmware images. The command starts the existing native
+campaign, records actual observed grants as they arrive, requires the native
+campaign oracles and cleanup to pass, then compares the live recording digest
+and row count with a deterministic recording from the final verified native
+projection. The report retains the application duration, host elapsed time,
+sample rate, recording and campaign digests, and scoped result. This is not a
+general physical vehicle or unrestricted native stream capability.
+
+The existing Renode workflow verifies the recorded five-node native evidence
+on its normal run and exposes the optional manual input
+`studio_native_soak_grants` (0 disables it, 1–3,600 selects the sustained
+campaign). The host-only regression
+`python -m unittest tests.local_exchange.test_studio_native_soak -v`
+constructs explicit synthetic native-format records for all 3,600 grants,
+checks all five roles and 68,400 scalar observations, and checks replay and
+failure boundaries. Neither a test definition nor a merge establishes a
+passing execution result. The actual sustained emulator run, MDF peer
+interoperability, graphical desktop journey and exact-revision integrated
+verification require observed passing evidence; acceptance remains NOT RUN.
