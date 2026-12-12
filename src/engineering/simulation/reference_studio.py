@@ -287,6 +287,70 @@ PAGE = PAGE.replace("@@INTERACTIVE_VEHICLE@@", VIEW_HTML).replace(
     "@@INTERACTIVE_SCRIPT@@", '<script src="/vendor/three.min.js"></script><script>' + VIEW_SCRIPT + '</script>')
 
 
+def write_communication_report(path, report):
+    """Publish a complete digest-matched report without replacing any existing file."""
+    import os
+    from tempfile import NamedTemporaryFile
+
+    path = Path(path)
+    if (type(report) is not dict or set(report) != {"report", "sha256"}
+            or type(report["report"]) is not dict
+            or report["report"].get("schema") != "zarc.studio-communication/1"
+            or fingerprint(report["report"]) != report["sha256"]):
+        raise ValueError("invalid completed communication report")
+    # Serialize before publication, and use an exclusive same-directory link
+    # rather than replacing an existing destination (including a dangling link).
+    payload = json.dumps(report, sort_keys=True, allow_nan=False, indent=2) + "\n"
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                dir=path.parent, prefix=".zarc-report-", suffix=".tmp",
+                                delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def validate_studio_arguments(parser, args):
+    """Reject inconsistent or ignored source options before executing fixtures."""
+    for name, path, pin in (
+            ("recording", args.recording, args.recording_sha256),
+            ("native-bundle", args.native_bundle, args.native_sha256),
+            ("p01-captures", args.p01_captures, args.p01_guest),
+            ("lin-ldf", args.lin_ldf, args.lin_ldf_sha256),
+            ("can-dbc", args.can_dbc, args.can_dbc_sha256),
+            ("can-capture", args.can_capture, args.can_capture_sha256),
+            ("flexray-probe", args.flexray_probe, args.flexray_probe_sha256)):
+        if bool(path) != bool(pin):
+            parser.error(name + " and its companion input must be supplied together")
+    if args.can_capture and not args.can_dbc:
+        parser.error("CAN capture requires a selected pinned DBC")
+    sync = (args.synchronized_capture, args.synchronized_capture_commit,
+            args.synchronized_capture_sha256)
+    if any(sync) and not all(sync):
+        parser.error("synchronized capture requires directory, commit and manifest SHA-256")
+    if args.trace_geometry and not args.virtual_trace:
+        parser.error("--trace-geometry requires --virtual-trace")
+    if args.native_geometry and not args.native_bundle:
+        parser.error("--native-geometry requires --native-bundle")
+    if not args.native_bundle and (args.native_variant != "baseline" or args.native_run != "first"):
+        parser.error("native replay selection requires --native-bundle")
+    if args.communication_profile == "graph-virtual" and args.in_memory:
+        parser.error("graph-virtual requires selected socket transport")
+    if args.communication_report:
+        if any((args.recording, args.virtual_trace, args.native_bundle, args.p01_captures)):
+            parser.error("--communication-report runs a new campaign; replay sources require the interactive Studio")
+        if args.communication_report.exists() or args.communication_report.is_symlink():
+            parser.error("communication report must be a new file")
+        if not args.communication_report.parent.is_dir():
+            parser.error("communication report parent directory must exist")
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
@@ -319,13 +383,12 @@ def main():
     parser.add_argument("--flexray-probe", type=Path)
     parser.add_argument("--flexray-probe-sha256")
     args = parser.parse_args()
+    validate_studio_arguments(parser, args)
     from .studio_provider_inputs import ldf_observations, dbc_database, native_flexray, recorded_can_observations
     supplemental = {}
     for key, path, pin in (("ldf", args.lin_ldf, args.lin_ldf_sha256),
                            ("dbc", args.can_dbc, args.can_dbc_sha256),
                            ("flexray", args.flexray_probe, args.flexray_probe_sha256)):
-        if bool(path) != bool(pin):
-            parser.error(key + " input and SHA-256 must be supplied together")
         if path:
             if key == "ldf":
                 result = ldf_observations(path, pin)
@@ -336,27 +399,17 @@ def main():
             else:
                 result = native_flexray(path, pin)
             supplemental[key] = {"record": result, "sha256": fingerprint(result)}
-    if bool(args.p01_captures) != bool(args.p01_guest):
-        parser.error("--p01-captures and --p01-guest must be used together")
-    if bool(args.can_capture) != bool(args.can_capture_sha256) or (args.can_capture and "dbc" not in supplemental):
-        parser.error("CAN capture requires its SHA-256 and a selected pinned DBC")
     if args.can_capture:
         dbc = supplemental["dbc"]["record"]
         result = recorded_can_observations(args.can_capture, args.can_capture_sha256,
                                            {int(k): v for k, v in dbc["messages"].items()}, dbc["database_sha256"])
         supplemental["can_capture"] = {"record": result, "sha256": fingerprint(result)}
     sync = (args.synchronized_capture, args.synchronized_capture_commit, args.synchronized_capture_sha256)
-    if any(sync) and not all(sync):
-        parser.error("synchronized capture requires directory, commit and manifest SHA-256")
     if all(sync):
         from .synchronized_campaign import verify
         result = verify(*sync)
         supplemental["synchronized_capture"] = {"record": result, "sha256": fingerprint(result)}
-    if bool(args.recording) != bool(args.recording_sha256):
-        parser.error("--recording and --recording-sha256 must be used together")
     geometry = read_geometry(args.geometry) if args.geometry else None
-    if args.trace_geometry and not args.virtual_trace:
-        parser.error("--trace-geometry requires --virtual-trace")
     signal_database = load_database(args.signal_database) if args.signal_database else None
     recording = StudioRun.from_recording(args.recording, args.recording_sha256, geometry=geometry,
                                          signal_database=signal_database) if args.recording else None
@@ -364,13 +417,9 @@ def main():
                         communication_profile=args.communication_profile,
                         signal_database=signal_database, supplemental=supplemental)
     if args.communication_report:
-        if args.communication_report.exists() or args.communication_report.is_symlink():
-            parser.error("communication report must be a new file")
         session.run()
         report = session.snapshot()["communication"]
-        with args.communication_report.open("x", encoding="utf-8") as stream:
-            json.dump(report, stream, sort_keys=True, allow_nan=False, indent=2)
-            stream.write("\n")
+        write_communication_report(args.communication_report, report)
         if report["report"]["provider_campaign"] == "INCOMPLETE":
             raise SystemExit(1)
         return
@@ -389,10 +438,6 @@ def main():
     if args.p01_captures is not None:
         from .p01_vehicle_view import P01NativeView
         p01_provider = P01NativeView(args.p01_captures, args.p01_guest)
-    if bool(args.native_bundle) != bool(args.native_sha256):
-        parser.error("--native-bundle and --native-sha256 must be used together")
-    if args.native_geometry and not args.native_bundle:
-        parser.error("--native-geometry requires --native-bundle")
     native_provider = None
     if args.native_bundle:
         from .reference_native_view import NativeRecordingProvider, native_geometry_profiles
