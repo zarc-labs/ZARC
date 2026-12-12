@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 simulation/virtual-lab/tests/test_native_dac_model.py
           python3 simulation/virtual-lab/tests/test_native_ecu_fleet.py
+          python3 simulation/virtual-lab/tests/test_native_ecu_scenario.py
       - name: Install build tools
         run: |
           bash .github/scripts/install-native-host-tools.sh
@@ -64,7 +65,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/wp04-native-cases"
           commit="$(git rev-parse HEAD)" || exit 1
           status=0
-          for case in gpio adc-voltage dac pwm-duty watchdog; do
+          for case in gpio adc-voltage dac pwm-duty watchdog io-control; do
             (
               set -e
               cd "$RUNNER_TEMP/zephyr-workspace" || exit 1
