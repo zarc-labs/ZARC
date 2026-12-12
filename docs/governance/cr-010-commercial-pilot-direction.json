@@ -1,0 +1,113 @@
+{
+  "schema": "zarc.commercial-pilot-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-010",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Preserve at least three paid industrial pilots, offer free or sponsored preliminary evaluation and research collaboration, seek donated or loaned hardware, and negotiate each paid pilot's commercial terms separately with explicit owner approval.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "14cebad56b1b490125976b0cffd14c178adb5510",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/26-commercial.md": "21c9fbc9612cd9fbca4f8eb297f9b4ea3c87d162",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/design/local-engineering/h1-pilot-readiness.json": "0f6ebedc112a8dda5f6f0f9bbe00ff11f5c69016",
+      "docs/design/local-engineering/prepared-pilot-measurement.md": "e328104f55d2a94a1b5ebf6951dfafdab889c925",
+      "docs/governance/owner-directions-2026-12-12.json": "cf575b6994e183bb322dde55dba71980ef391716",
+      "src/engineering/local_exchange/prepared_pilot.py": "948e61129eb6a190c28f612c3a083c07546f6f39",
+      "tests/local_exchange/test_prepared_pilot.py": "8033d3189b6ad97686a450b904e2389647393d76"
+    }
+  },
+  "requirements": [
+    "ZARC-ADP-001"
+  ],
+  "architecture": [
+    "ARC-026"
+  ],
+  "candidate_pilot_slots": [
+    {
+      "id": "CR010-PILOT-1",
+      "segment": "vehicle",
+      "status": "UNALLOCATED",
+      "partner": null,
+      "accountable_owner": null,
+      "signed_scope": null,
+      "approved_budget": null,
+      "contract_value": null,
+      "currency": null,
+      "schedule": null,
+      "matched_baseline": null,
+      "measurement_plan": null,
+      "outcome_report": null,
+      "independent_acceptance": "NOT RECORDED",
+      "due_gate": "G5"
+    },
+    {
+      "id": "CR010-PILOT-2",
+      "segment": "industrial",
+      "status": "UNALLOCATED",
+      "partner": null,
+      "accountable_owner": null,
+      "signed_scope": null,
+      "approved_budget": null,
+      "contract_value": null,
+      "currency": null,
+      "schedule": null,
+      "matched_baseline": null,
+      "measurement_plan": null,
+      "outcome_report": null,
+      "independent_acceptance": "NOT RECORDED",
+      "due_gate": "G5"
+    },
+    {
+      "id": "CR010-PILOT-3",
+      "segment": "zonal-or-high-performance-compute",
+      "status": "UNALLOCATED",
+      "partner": null,
+      "accountable_owner": null,
+      "signed_scope": null,
+      "approved_budget": null,
+      "contract_value": null,
+      "currency": null,
+      "schedule": null,
+      "matched_baseline": null,
+      "measurement_plan": null,
+      "outcome_report": null,
+      "independent_acceptance": "NOT RECORDED",
+      "due_gate": "G5"
+    }
+  ],
+  "commercial_policy": [
+    "Preliminary free demonstrations, technical evaluations, sponsored hardware and research collaborations are welcome but do not count as paid pilots without evidence of a qualifying paid engagement.",
+    "Before each pilot, obtain separately approved scope, budget, commercial terms, measurable outcomes, reporting permissions, schedule and named accountable owners; establish an appropriate contract value without inventing a global minimum.",
+    "Measure against the agreed matched baseline and retain negative or inconclusive results. Published reports must identify the configuration and evidence; obtain lawful disclosure permissions and independent acceptance of reported outcomes.",
+    "Open-source access follows actual applicable license terms; paid integration, support and training remain optional commercial offerings. Preserve ownership, vendor neutrality and technical independence.",
+    "No authority to sign contracts, incur expenses, purchase hardware, accept equity terms, or publish unauthorized confidential information arises from this direction."
+  ],
+  "existing_candidates": [
+    {
+      "path": "docs/design/local-engineering/h1-pilot-readiness.json",
+      "scope": "H1 independent recipient preparation, not a paid pilot."
+    },
+    {
+      "path": "src/engineering/local_exchange/prepared_pilot.py",
+      "scope": "Existing prepared pilot measurement evaluator; synthetic execution does not constitute a real engagement."
+    },
+    {
+      "path": "tests/local_exchange/test_prepared_pilot.py",
+      "scope": "Existing synthetic regressions; exact-head execution not verified here."
+    }
+  ],
+  "studio": {
+    "direction": "Offer Studio as an optional visual engineering and evaluation companion to the shared pilot programme; identify its exact role and configuration in each approved pilot scope. No separate Studio pilot count or requirement change is implied.",
+    "allocation": "CANDIDATE; actual engagement scope unallocated"
+  },
+  "remaining": [
+    "Identify prospective partners and prepare non-binding evaluation proposals for the three required segments.",
+    "Obtain explicit approval of each engagement's timing, minimum acceptable contract value and budget before signing; complete agreed acceptance criteria.",
+    "Execute real pilots with measured outcomes, independent acceptance and authorized published reports."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}

@@ -65,3 +65,7 @@ Commercial feasibility: **not demonstrated**. The architecture is designed so th
 ## 10. External comparison boundary
 
 ARC-029 records structural alignment with public SDV descriptions, including an industrialized features/OS/suite framing. Alignment is not a commercial result. ZARC has no production volumes, cost model, line-cycle data or supplier agreements, and nothing in this package supports a claim that a ZARC-based programme will achieve another supplier's cost, scale or industrialization outcomes (ZARC-ADP-001, ZARC-R3-EC-01).
+
+## 11. CR-010 owner direction
+
+The [commercial pilot direction](../../governance/cr-010-commercial-pilot-direction.json) records the approved paid-pilot strategy, with three unallocated candidate segment slots and a separate free/sponsored preliminary evaluation route. No preliminary evaluation is counted as a paid pilot without qualifying evidence. Contract value, timing, budget and acceptance criteria remain engagement-specific and require explicit approval before commitment. The existing measurement tools are preparation only. CR-010 remains open; no actual commercial engagement or benefit is asserted.
