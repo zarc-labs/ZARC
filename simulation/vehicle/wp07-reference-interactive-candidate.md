@@ -1,0 +1,34 @@
+# WP07 reference vehicle interactive candidate
+
+This is an incremental candidate for WP07, not a closure of the work package.
+The existing read-only loopback Reference Studio is extended, retaining the
+SVG route as a fallback and reusing the vendored Three.js dependency. The
+architecture editor's camera and ray-picking patterns informed the implementation;
+the two viewers do not yet share a rendering module.
+
+| Story | Candidate scope / remaining limitation |
+|---|---|
+| ST-069 | Interactive reference-host viewer; shared renderer across other providers remains open. |
+| ST-070 | Camera yaw, elevation, zoom and component picking / selector. Browser execution required. |
+| ST-071 | Stable component IDs and all 21 reference ECU roles, with illustrative geometry. |
+| ST-072 | Two selectable illustrative geometry profiles; external configurable model format remains open. |
+| ST-073 | Sensor validity and selected raw sensor output; physical sensor visualization remains open. |
+| ST-074 | Headlamp, brake-lamp and selected fixture actuator state visualization; wider provider coverage remains open. |
+| ST-075 | Not implemented: physical movement, environment integration. |
+| ST-076 | Explicit logical units, illustrative geometry, no physical validation or spatial environment model. |
+| ST-077 | Selected component/ECU and frame share the same captured observation. Browser execution required. |
+| ST-078 | Bound to selected reference host observations only; arbitrary provider switching remains open. |
+| ST-079 | Live/provisional, captured/unverified, completed matched-host distinctions; verified external recorded-mode loading remains open. |
+| ST-080 | Not implemented in this slice: geometry import/interchange; existing reference glTF export retained. |
+| ST-081 | Captured inventory drives frame selection and comparison; external replay work tracked separately. |
+| ST-082 | Same-frame expected functional vs observed host inputs/outputs and whole-frame equality, provisional until final campaign match. |
+
+Run the existing reference Studio with the repository source tree available
+(the vendored dependency is served from the repository). If WebGL or the local
+dependency is unavailable, the existing projection and ECU details remain
+available. No command, actuator authority, network endpoint, or acceptance
+status is added. Selection and visual configuration do not change the campaign.
+
+Candidate tests are in tests/simulation/test_reference_live_scene.py; the
+Playwright/Chromium case requires optional locally provisioned tools. Do not
+claim a test pass or close a story without actual execution evidence.
