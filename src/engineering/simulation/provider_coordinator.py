@@ -19,13 +19,20 @@ OPERATIONS = ("start", "stop", "step", "schedule", "reset", "restart",
 
 def capabilities(mode):
     base = ProviderSession.capabilities()
+    base["combined-native"] = {
+        "clock": "COORDINATED_GRANT_NS", "step": False, "stimulus": False, "batch": True,
+        "observation_origin": "NATIVE_BATCH", "fidelity": "selected native scalar exchange",
+        "device_coverage": ["Renode CAN", "SIL Kit coordinated grants", "QEMU guest application"],
+        "limitations": ["fixed native scenario", "isolated provisioned POSIX host required",
+                        "QEMU guest time is not emulator time", "no physical timing"]}
     require(type(mode) is str and mode in base, "unsupported provider mode")
     info = base[mode]
     step, batch = info["step"], info["batch"]
     info["operations"] = dict.fromkeys(OPERATIONS, False)
     info["operations"].update(start=step, stop=step, step=step,
-                              schedule=info["stimulus"], reset=step,
-                              restart=True, run_batch=batch, progress=True)
+                              schedule=info["stimulus"], reset=step or batch,
+                              restart=True, run_batch=batch, progress=True,
+                              cross_provider_sync=mode == "combined-native")
     # Stage boundaries come from the runner, not simulated-time estimates.
     info["progress_scope"] = "NATIVE_RUNNER_STAGE" if batch else "LOGICAL_OBSERVATION"
     info["native_stimulus_scope"] = "PRE_RUN_VARIANT" if mode == "renode-native" else "UNSUPPORTED"
@@ -33,6 +40,7 @@ def capabilities(mode):
     control = mode == "qemu-native" and qemu_control.available()
     info["operations"].update(pause=control, resume=control)
     info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "UNSUPPORTED"
+    info["reset_scope"] = "FRESH_NATIVE_RUN" if batch else "STEP_SESSION"
     info["native_firmware"] = "FIXTURE_ONLY" if batch else "NOT RUN"
     return info
 
@@ -57,8 +65,12 @@ def admit(config):
     control = info["operations"]["pause"] and bool({"pause", "resume"} & set(config["required"]))
     info["operations"].update(pause=control, resume=control)
     info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "NOT ENABLED"
-    provider = ProviderSession()
-    provider.configure(config["mode"], deepcopy(config["configuration"]))
+    if config["mode"] == "combined-native":
+        from .combined_native_campaign import CombinedSession
+        provider = CombinedSession(config["configuration"])
+    else:
+        provider = ProviderSession()
+        provider.configure(config["mode"], deepcopy(config["configuration"]))
     return provider, info
 
 
@@ -83,7 +95,7 @@ class ProviderCoordinator:
             self._sessions[session_id] = {
                 "provider": provider, "info": info, "config": deepcopy(config),
                 "run_id": uuid4().hex, "sequence": 0, "busy": False,
-                "error": None, "stage": None, "endpoint": None, "vm_state": None,
+                "error": None, "stage": None, "last_work_stage": None, "endpoint": None, "vm_state": None,
                 "snapshot": provider.observe()}
             return self.observe(session_id)
 
@@ -97,7 +109,8 @@ class ProviderCoordinator:
             entry = self._entry(session_id)
             raw = deepcopy(entry["snapshot"])
             if entry["busy"]:
-                raw["state"] = "PAUSED" if entry["vm_state"] == "PAUSED" else "RUNNING"
+                raw["state"] = ("PAUSED" if entry["vm_state"] == "PAUSED" else
+                                "CONTROL_UNKNOWN" if entry["vm_state"] == "UNKNOWN" else "RUNNING")
                 raw["batch_report"] = None
             info = entry["info"]
             observation = raw.get("provider_observation") or {}
@@ -111,7 +124,9 @@ class ProviderCoordinator:
                                  "sequence": entry["sequence"]},
                     "time": {"domain": clock, "value": value,
                              "physical_timing": "NOT ASSERTED",
-                             "cross_provider_sync": "NOT ASSERTED"},
+                             "cross_provider_sync": ("SELECTED_NATIVE_SCALAR_EXCHANGE" if
+                                 raw["state"] == "COMPLETED" and info["operations"]["cross_provider_sync"]
+                                 else "NOT ASSERTED")},
                     "origin": info["observation_origin"],
                     "capabilities": deepcopy(info), "state": raw["state"],
                     "progress": {"scope": info["progress_scope"], "state": raw["state"],
@@ -154,24 +169,32 @@ class ProviderCoordinator:
                 return self.observe(session_id)
             self._check(entry, operation)
             provider = entry["provider"]
-            if operation == "restart":
+            if operation == "restart" or (operation == "reset" and entry["info"]["batch"]):
                 require(entry["snapshot"]["state"] != "RUNNING",
                         "stop step-wise execution before restart")
-                require(set(arguments) == {"configuration"}, "restart needs fresh configuration")
                 config = deepcopy(entry["config"])
-                config["configuration"] = deepcopy(arguments["configuration"])
+                if operation == "reset":
+                    require(set(arguments) == {"output"}, "native reset requires a fresh output")
+                    key = "output_dir" if config["mode"] == "renode-native" else "output"
+                    config["configuration"][key] = arguments["output"]
+                else:
+                    require(set(arguments) == {"configuration"}, "restart needs fresh configuration")
+                    config["configuration"] = deepcopy(arguments["configuration"])
                 # Native outputs must not overwrite previous execution evidence.
                 if entry["info"]["batch"]:
                     from pathlib import Path
-                    key = "output" if config["mode"] == "qemu-native" else "output_dir"
+                    key = "output_dir" if config["mode"] == "renode-native" else "output"
                     require(type(config["configuration"]) is dict and key in config["configuration"],
                             "restart requires a new native output path")
                     old = Path(entry["config"]["configuration"][key]).resolve()
-                    new = Path(config["configuration"][key]).resolve()
-                    require(new != old and not new.exists(), "restart requires a new native output path")
+                    new_value = config["configuration"][key]
+                    require(isinstance(new_value, (str, Path)) and bool(str(new_value)), "invalid native output")
+                    new = Path(new_value).resolve()
+                    require(new != old and old not in new.parents and new not in old.parents
+                            and not new.exists(), "restart requires a new native output path")
                 candidate, info = admit(config)
                 entry.update(provider=candidate, info=info, config=config, run_id=uuid4().hex,
-                             sequence=0, error=None, stage=None, endpoint=None,
+                             sequence=0, error=None, stage=None, last_work_stage=None, endpoint=None,
                              vm_state=None, snapshot=candidate.observe())
                 return self.observe(session_id)
             if operation == "native_stimulus":
@@ -183,11 +206,11 @@ class ProviderCoordinator:
                 entry.update(provider=candidate, info=info, config=config,
                              snapshot=candidate.observe(), sequence=entry["sequence"] + 1)
                 return self.observe(session_id)
-            if operation == "run_batch":
+            if operation in ("run_batch", "cross_provider_sync"):
                 require(not arguments and entry["snapshot"]["state"] == "CONFIGURED",
                         "native batch requires a fresh configuration")
                 entry["busy"] = True
-                entry["stage"] = "STARTING"
+                entry["stage"] = entry["last_work_stage"] = "STARTING"
                 entry["sequence"] += 1
             else:
                 if operation == "schedule":
@@ -208,6 +231,8 @@ class ProviderCoordinator:
         def on_stage(name):
             with self._lock:
                 entry["stage"] = name
+                if not name.startswith("CLEANUP"):
+                    entry["last_work_stage"] = name
                 entry["sequence"] += 1
 
         def on_control(endpoint):
@@ -226,6 +251,8 @@ class ProviderCoordinator:
                 entry["endpoint"] = entry["vm_state"] = None
                 entry["sequence"] += 1
                 entry["error"] = {"type": type(exc).__name__, "stage": entry["stage"],
+                                  "last_work_stage": entry["last_work_stage"],
+                                  "provider": entry["config"]["mode"],
                                   "recovery": "FRESH_CONFIGURATION"}
             raise
         with self._lock:

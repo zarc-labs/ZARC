@@ -110,3 +110,33 @@ def run(value):
               "acceptance": "NOT RUN"}
     write_new(output / "campaign.json", canonical(record) + b"\n")
     return record
+
+
+class CombinedSession:
+    """One bounded selected synchronization campaign in the common coordinator."""
+
+    def __init__(self, value):
+        self._configuration = configuration(value)
+        self._state = "CONFIGURED"
+        self._report = None
+
+    def observe(self):
+        from copy import deepcopy
+        return {"schema": "zarc.provider-session/1", "provider_mode": "combined-native",
+                "state": self._state, "provider_observation": None,
+                "batch_report": deepcopy(self._report), "acceptance": "NOT RUN"}
+
+    def run_batch(self):
+        require(self._state == "CONFIGURED", "fresh combined configuration required")
+        self._state = "RUNNING"
+        try:
+            report = run(self._configuration)
+            require(type(report) is dict and report.get("acceptance") == "NOT RUN"
+                    and report.get("logical_replay") == "MATCH", "invalid combined campaign report")
+            self._report = report
+            self._state = "COMPLETED"
+            return self.observe()
+        except BaseException:
+            self._report = None
+            self._state = "FAILED"
+            raise

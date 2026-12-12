@@ -186,6 +186,30 @@ class CoordinatorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 configuration(dict(value, **changes))
 
+    def test_combined_session_admits_only_selected_sync_and_reset(self):
+        from engineering.simulation.combined_native_campaign import SCHEMA as combined_schema
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(schema=combined_schema, source_root=root/"source", source_commit="a"*40,
+                         renode=root/"renode", registry=root/"registry", qemu_binary=root/"qemu",
+                         output=root/"out", repeats=2, timeout=180)
+            manager = ProviderCoordinator()
+            initial = manager.configure("combined", config("combined-native", value, ["cross_provider_sync"]))
+            self.assertEqual(initial["time"]["cross_provider_sync"], "NOT ASSERTED")
+            with self.assertRaises(ValueError):
+                manager.operate("combined", "schedule", EVENT)
+            report = {"logical_replay": "MATCH", "acceptance": "NOT RUN"}
+            with patch("engineering.simulation.combined_native_campaign.run", return_value=report) as execute:
+                result = manager.operate("combined", "cross_provider_sync")
+                execute.assert_called_once()
+            self.assertEqual(result["state"], "COMPLETED")
+            self.assertEqual(result["time"]["cross_provider_sync"], "SELECTED_NATIVE_SCALAR_EXCHANGE")
+            with self.assertRaises(ValueError):
+                manager.operate("combined", "reset", {"output": str(root/"out")})
+            reset = manager.operate("combined", "reset", {"output": str(root/"fresh")})
+            self.assertEqual(reset["state"], "CONFIGURED")
+            self.assertNotEqual(reset["identity"]["run_id"], initial["identity"]["run_id"])
+
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])
         two = verify_logical_replay(config(), [EVENT])

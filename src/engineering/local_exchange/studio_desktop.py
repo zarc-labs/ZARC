@@ -674,13 +674,13 @@ class Desktop:
             raise ValueError("Checkout revision changed; restart Studio")
         if type(value) is not dict:
             raise ValueError("Invalid provider configuration")
-        if value.get("mode") in ("renode-native", "qemu-native"):
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native"):
             cfg = value.get("configuration")
             if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
                 raise ValueError("Native source root required")
             if Path(cfg["source_root"]).resolve() != self.root.resolve():
                 raise ValueError("Native source must be the current Studio checkout")
-            if value["mode"] == "qemu-native" and cfg.get("source_commit") != self.head:
+            if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
                 raise ValueError("Native source revision mismatch")
         return value
 
@@ -715,7 +715,7 @@ class Desktop:
                 raise ValueError("Restart requires a fresh configuration")
             self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
                                           "configuration": arguments["configuration"]})
-        if operation == "run_batch":
+        if operation in ("run_batch", "cross_provider_sync"):
             if studio.git_head(self.root) != self.head:
                 raise ValueError("Checkout revision changed; restart Studio")
             if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
