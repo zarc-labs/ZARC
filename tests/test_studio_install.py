@@ -51,6 +51,17 @@ class StudioInstallTests(unittest.TestCase):
             target = base / "installed"
             record = install(root, target)
             self.assertEqual(record["acceptance"], "NOT RUN")
+            self.assertIn(b'%~dp0launch.py', (target / "launch.cmd").read_bytes())
+            self.assertIn('$(dirname "$0")/launch.py', (target / "launch.sh").read_text(encoding="utf-8"))
+            if sys.platform != "win32":
+                self.assertTrue((target / "launch.sh").stat().st_mode & 0o100)
+            if sys.platform.startswith("linux") or sys.platform == "darwin":
+                import shutil
+                if shutil.which("python3"):
+                    wrapper = subprocess.run(["sh", str(target / "launch.sh")], cwd=base,
+                                             capture_output=True, text=True, timeout=15)
+                    self.assertEqual(wrapper.returncode, 0, wrapper.stderr)
+                    self.assertIn("fixture launcher invoked", wrapper.stdout)
             run = subprocess.run([sys.executable, str(target / "launch.py")],
                                  capture_output=True, text=True, timeout=15)
             self.assertEqual(run.returncode, 0, run.stderr)
