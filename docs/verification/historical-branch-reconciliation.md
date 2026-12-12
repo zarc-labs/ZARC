@@ -203,3 +203,25 @@ The 166 changed paths were compared by tree identity against the historical base
 | `tests/test_unit_execution_record.py` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `tests/test_validation_plan.py` | DIFFERENT_UNREVIEWED; current main retained; review open |
 | `tests/test_workflow_test_refs.py` | DIFFERENT_UNREVIEWED; current main retained; review open |
+
+## Follow-up semantic review (2026-12-12)
+
+Reviewed against main `695027b72b7e3047a1d6ef466526a180824ca6b3`. These are scoped source dispositions, not execution evidence or closure of #825/#826.
+
+| Historical path | Disposition |
+| --- | --- |
+| `requirements-gap-analysis.md` | Superseded by the generated `docs/verification/requirements-gap-analysis.md`; do not recreate root copy. |
+| `src/runtime/core/PACKAGE-SCOPE.md` | Superseded by lowercase `src/runtime/core/package-scope.md`; current installed header and test scope is authoritative, not the historical package list. |
+| `src/runtime/core/include/zarc/record_buffer.h` | Existing native record policy/lane names are distinct; current combined-header fixture confirms intended coexistence. Ported historical accounting-retention and starvation documentation; retain existing ABI. |
+| `tests/platform/test_record_buffer.py` | Current fixture includes both headers and exercises both APIs; no historical rename necessary. Execution not checked. |
+| `src/runtime/core/include/zarc/dma_ownership.h` | Both owner and registry zero-initialization preconditions already explicit. |
+| `src/runtime/core/include/zarc/scheduling.h` | Current evidence retains priority, period, blocking, deadline and execution budget and refuses changes within an epoch; historical reduced identity would regress scope. |
+| `src/runtime/core/include/zarc/work_buffer.h` | Existing return codes distinguish temporary FULL from permanent UNAVAILABLE; do not adopt obsolete FULL-for-exhaustion contract. |
+| `src/runtime/core/tests/test_work_buffer.h` | Existing fixture asserts FULL and UNAVAILABLE separately; historical contradictory assertion rejected. |
+| `src/engineering/tooling/requirements/requirement_volatility.py` | Existing register-specific identity patterns, padded-cell rejection, parent binding and byte limit cover historical changes. |
+| `tests/test_requirement_volatility.py` | Current negative cases cover historical identity/padding cases. |
+| `src/engineering/tooling/verification/check_ctest_scope.py` | Current checker reconciles registration and execution, rejects duplicate JUnit identity and never grants acceptance. Historical narrower scope not restored. |
+| `src/engineering/tooling/dependencies/dependency_review.py` | Current exclusive-create records and distinct output paths retain historical preservation behavior. |
+| `src/engineering/tooling/dependencies/report_python_import_usage.py` | Existing environment identity retained; normalized distribution identities and reconciled owner names, refusing conflicting versions or missing owners. |
+
+Remaining historical paths still require review. No execution result is claimed by this record.
