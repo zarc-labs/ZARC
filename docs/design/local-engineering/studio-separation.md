@@ -30,3 +30,7 @@ Reconcile active ZARC PR #961 and Studio PRs #109 and #115 before touching overl
 ## Browser authoring cutover candidate
 
 The compatibility implementation at Studio commit `9ba97ed85997a7c002fce5f4be40e25dc737a5fb` contains the exact upstream project editor, functional workspace and three regression scripts, plus a standalone page shell. The legacy migration workflow passed the original contract and browser tests; Studio-wide Foundation and browser checks passed on the reconciled migration revision; Studio #127 is merged. This candidate replaces the public portal route with a stable link, removes the two standalone editor scripts and their original tests, removes scoped editor-only CSS, and runs the migrated regressions against the exact ZARC candidate via the existing journey workflow. Shared vendor assets, product demonstrator, desktop/native providers and historical trace records remain. Do not merge this candidate before Studio #127 is merged and applicable CI is reviewed.
+
+## Active trace reconciliation
+
+The ZARC-VER-024 and ZARC-ADOPT-052 local candidate mappings exclude the retired browser source paths and original local unit selector. Their retained architecture, topology and provider tests remain mapped; the migrated browser contract and journey are executed separately in the revision-paired legacy-browser job. Historical audits and evidence identities are unchanged. The journey workflow also runs on main pushes to retain integrated coverage after cutover. No cross-repository test is represented as a local test or an acceptance verdict.

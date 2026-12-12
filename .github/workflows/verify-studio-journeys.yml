@@ -8,7 +8,10 @@ on:
       - 'src/website/**'
       - 'website/**'
       - 'tests/**'
+      - 'docs/design/engineering-services/candidate-implementation-links.json'
       - '.github/workflows/verify-studio-journeys.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
