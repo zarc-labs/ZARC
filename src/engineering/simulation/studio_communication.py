@@ -174,7 +174,7 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
     if (frames or recorded or transcript is not None or host_digest is not None) and not digest(host_digest):
         raise ValueError("host evidence digest required for captured observations")
     if supplemental is not None:
-        if type(supplemental) is not dict or set(supplemental) - {"ldf", "dbc", "flexray"}:
+        if type(supplemental) is not dict or set(supplemental) - {"ldf", "dbc", "flexray", "can_capture", "synchronized_capture"}:
             raise ValueError("invalid supplemental evidence inventory")
         for entry in supplemental.values():
             if (type(entry) is not dict or set(entry) != {"record", "sha256"}
@@ -236,6 +236,13 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                                     "declared_protocol": networks[net]["protocol"],
                                     "actual_transport": "NOT OBSERVED",
                                     "verification": "RECORDED_LOGICAL_INPUT_ONLY" if recorded else "LOGICAL_INPUT_ONLY"})
+    graph_database = None
+    if virtual_graph and supplemental and "dbc" in supplemental:
+        from .studio_provider_inputs import graph_dbc_observations
+        dbc = supplemental["dbc"]["record"]
+        graph_database = {"database_sha256": dbc["database_sha256"],
+                          "observations": graph_dbc_observations(records, {int(k): v for k, v in dbc["messages"].items()})}
+    timing = summarize_routes(records)
     # Complete evidence admission before executing any separately selected fixture.
     provider_results = execute_providers(profile)
     for p in providers:
@@ -249,6 +256,8 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         "transport_evidence_sha256": transport_digest,
         "source": ("MATCHED_VIRTUAL_GRAPH_TRANSCRIPT" if virtual_graph else "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT") if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
         "supplemental_provider_evidence": supplemental or {},
+        "graph_database": graph_database,
+        "route_timing": timing,
         "observations": records, "providers": providers, "provider_results": provider_results,
         "provider_campaign": ("NOT RUN" if not provider_results else "COMPLETED" if all(v["record"]["status"] == "COMPLETED" for v in provider_results.values()) else "INCOMPLETE"),
         "signal_database_sha256": fingerprint(database) if database is not None else None,
@@ -260,3 +269,22 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         "conformance": "C0", "reverse_authority": False,
     }
     return {"report": deepcopy(report), "sha256": fingerprint(report)}
+
+
+def summarize_routes(records):
+    """Summarize measured host elapsed duration only; no physical synchronization."""
+    from collections import defaultdict
+    grouped = defaultdict(list)
+    for row in records:
+        grouped[(row["route"], row["network"], row["actual_transport"])].append(row)
+    result = []
+    for (route, network, transport), rows in sorted(grouped.items()):
+        durations = sorted(r["host_elapsed_ns"] for r in rows if "host_elapsed_ns" in r)
+        result.append({"route": route, "network": network, "actual_transport": transport,
+                       "observed_count": len(rows), "timed_count": len(durations),
+                       "clock": "HOST_MONOTONIC_ELAPSED_NS" if durations else "NOT MEASURED",
+                       "minimum_ns": durations[0] if durations else None,
+                       "maximum_ns": durations[-1] if durations else None,
+                       "p95_ns": durations[(95 * len(durations) + 99)//100 - 1] if durations else None,
+                       "physical_timing": "NOT ASSERTED"})
+    return result
