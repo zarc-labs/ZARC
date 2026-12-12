@@ -53,6 +53,10 @@ class DistributedBuildTests(unittest.TestCase):
             self.assertEqual([n["observed"]["start"] for n in report["nodes"]], ["EMPTY", "READY", "UNAVAILABLE"])
             self.assertTrue(all(n["firmware"] == "GENERATED_NOT_BUILT" for n in report["nodes"]))
             self.assertEqual(report["deployment"], "NOT RUN")
+            self.assertEqual(report["target_emulation"], "NOT RUN")
+            with self.assertRaises(ValueError):
+                build.execute(ROOT, rev, project, hashlib.sha256(raw).hexdigest(), directory / "refused", renode=True)
+            self.assertFalse((directory / "refused").exists())
 
 
 if __name__ == "__main__":
