@@ -56,7 +56,7 @@ jobs:
           python3 simulation/virtual-lab/verification/test_p01_metrics.py
           python3 simulation/virtual-lab/verification/test_p01_replay.py
           python3 simulation/virtual-lab/verification/test_p01_physical.py
-          python3 simulation/virtual-lab/visualization/test_p01_studio.py
+          python3 simulation/virtual-lab/verification/test_p01_observations.py
           python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
           python3 -m unittest discover -s tests -p test_vhl_trace.py -v
           python3 -m unittest discover -s tests -p test_vhl_observation.py -v
@@ -399,9 +399,9 @@ jobs:
         if: always()
         run: |
           if test -f build/p01-hpc-evidence/selected-verdict.json; then
-            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --verdict build/p01-hpc-evidence/selected-verdict.json --snapshot build/p01-hpc-evidence/studio.json
           else
-            python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
+            python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
           fi
       - name: Bind P01 scenario steps to retained evidence
         if: always()

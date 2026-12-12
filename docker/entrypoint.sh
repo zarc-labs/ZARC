@@ -215,7 +215,7 @@ step_p01_host() {
     python3 simulation/virtual-lab/verification/test_p01_metrics.py &&
     python3 simulation/virtual-lab/verification/test_p01_replay.py &&
     python3 simulation/virtual-lab/verification/test_p01_physical.py &&
-    python3 simulation/virtual-lab/visualization/test_p01_studio.py &&
+    python3 simulation/virtual-lab/verification/test_p01_observations.py &&
     python3 -m unittest discover -s tests -p 'test_vhl_infrastructure.py' -v &&
     python3 -m unittest discover -s tests -p 'test_vhl_trace.py' -v &&
     python3 -m unittest discover -s tests -p 'test_vhl_observation.py' -v &&

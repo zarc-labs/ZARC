@@ -26,7 +26,7 @@ restart negotiation and qualified anti-rollback storage remain open.
 Phase 9 provides a read-only local browser Studio. While the native plant
 campaign writes UART files, run from the repository root:
 
-    python3 simulation/virtual-lab/visualization/p01_studio.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log
+    python3 simulation/virtual-lab/verification/p01_observations.py --captures build/p01-plant-evidence/hpc --guest build/p01-hpc-evidence/plant-hpc-uart.log --snapshot build/p01-hpc-evidence/studio.json
 
 Open http://127.0.0.1:8765. Captures are refreshed once per second. Missing
 data remains unknown; boot markers are historical observations, not live
@@ -65,3 +65,5 @@ product acceptance remain NOT RUN.
 All new code is a candidate until actual CI execution and review. SRS
 5.0.0 and full VHL inventory remain unchanged. No acceptance or qualification
 claims follow from source-code additions or test definitions.
+
+The interactive P01 UART page is maintained in [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio/pull/140). The ZARC command above retains the product observation snapshot without requiring Studio or a browser.

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Local read-only live UART observer; does not launch or control emulators."""
+"""Product verification: retained P01 UART observation snapshot."""
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
@@ -44,31 +43,19 @@ def snapshot(directory, guest, verdict=None):
                    "ready_marker":"ZARC-P01-HPC READY runtime=1 zones=2" in h,
                    "fail":"ZARC-P01-HPC FAIL" in h,"grants":grants},
             "acceptance_report":verdict if isinstance(verdict,dict) else None}
-def serve(directory, guest, port):
-    page=Path(__file__).with_name("p01-studio.html").read_bytes()
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            if self.path=="/": data=page; kind="text/html; charset=utf-8"
-            elif self.path=="/api/state":
-                data=json.dumps(snapshot(directory,guest)).encode(); kind="application/json"
-            else: self.send_error(404); return
-            self.send_response(200); self.send_header("Content-Type",kind)
-            self.send_header("Cache-Control","no-store")
-            self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data)
-    with ThreadingHTTPServer(("127.0.0.1",port),Handler) as server:
-        print(f"Read-only P01 Studio: http://127.0.0.1:{port}",flush=True)
-        server.serve_forever()
-if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--captures",type=Path,required=True)
-    p.add_argument("--guest",type=Path,required=True)
-    p.add_argument("--port",type=int,default=8765)
-    p.add_argument("--snapshot",type=Path)
-    p.add_argument("--verdict",type=Path)
-    a=p.parse_args()
-    if a.snapshot:
-        report=json.loads(a.verdict.read_text()) if a.verdict else None
-        a.snapshot.parent.mkdir(parents=True,exist_ok=True)
-        a.snapshot.write_text(json.dumps(snapshot(a.captures,a.guest,report),indent=2)+"\n")
-    else: serve(a.captures,a.guest,a.port)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--captures", type=Path, required=True)
+    parser.add_argument("--guest", type=Path, required=True)
+    parser.add_argument("--snapshot", type=Path, required=True)
+    parser.add_argument("--verdict", type=Path)
+    args = parser.parse_args()
+    verdict = json.loads(args.verdict.read_text(encoding="utf-8")) if args.verdict else None
+    args.snapshot.parent.mkdir(parents=True, exist_ok=True)
+    args.snapshot.write_text(json.dumps(snapshot(args.captures, args.guest, verdict), indent=2)+"\n",
+                             encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
