@@ -44,7 +44,7 @@ set(native_headers
   periodic_supervision.h power_loss_response.h grouped_signals.h
   scheduling.h event_count.h dma_ownership.h work_buffer.h trigger_observation.h
   native_indicator_sampler.h campaign_capture.h redundant_observation.h replica_observation.h
-  rt_allocation.h rt_measurement.h accelerator_admission.h
+  rt_allocation.h rt_measurement.h accelerator_admission.h accelerator_contract.h
   portfolio_evidence.h portfolio_lifecycle.h
   cyclic_exchange.h packed_signals.h isotp.h observation_freshness.h
   vehicle_mode.h doip.h someip_service.h power_sequence.h broker_lease.h sensor_sample.h

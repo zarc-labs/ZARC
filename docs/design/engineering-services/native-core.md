@@ -43,3 +43,8 @@ a physical measurement. Native test reports static section sizes and main
 thread stack unused bytes; no 20% full-system or 24h deadline assertion.
 Host C test and exact H743ZI Renode fixture use the same test source. Review
 actual run artifacts and record remaining acceptance obligations separately.
+
+
+## Versioned accelerator admission (ZARC-PL-018 candidate)
+
+The optional fixed-storage `zarc/accelerator_contract.h` wrapper admits an explicit version-1 provider identifier and bounded per-operation precision masks, power-of-two relative buffer alignment, maximum request bytes and timeouts. Its submit/take/complete/reset/collect path reuses the established serialized noncritical queue without altering the existing legacy API or structures. Requests retain exact operation, precision, offset and provider metadata through completion or failed collection; unsupported operations and precisions are refused without submission. The owner must use the versioned API and the native provider remains responsible for actual buffer extent, base alignment, mapping, execution, quiescence, approved numerical tolerances and independently observed CPU/accelerator comparison. This is not a native accelerator driver or physical capability qualification. Portable regression definitions are included in the existing `rt_native_gaps_test` selector; actual target execution and product acceptance remain open.

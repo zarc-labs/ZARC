@@ -12052,12 +12052,30 @@
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/services/component_contract.py",
-        "src/engineering/services/composition.py"
+        "src/engineering/services/composition.py",
+        "src/runtime/core/include/zarc/accelerator_admission.h",
+        "src/runtime/core/include/zarc/accelerator_contract.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-PL-018 allocated to CMP-001; interfaces INT-001; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_rt_native_gaps.h",
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Versioned fixed-storage provider admission validates operation and precision, relative buffer alignment, maximum request bytes and timeouts, retains admitted metadata and reuses bounded noncritical lifecycle. Actual native buffer mapping, vendor execution, CPU/accelerator numerical comparison, approved tolerances and independent acceptance remain open. Historical review pins are retained; this additional candidate mapping is not a new formal review.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_rt_native_gaps.h",
+          "selector": "CHECK(rt_accelerator_contract_test()==0);",
+          "scope": "Versioned operation, precision, bounds and retained lifecycle descriptor regression invoked by rt_native_gaps_test."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_core.c",
+          "selector": "CHECK(rt_native_gaps_test()==0);",
+          "scope": "Portable native gap regression group invoked by the host core test."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",

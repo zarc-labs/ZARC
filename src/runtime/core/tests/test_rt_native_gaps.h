@@ -7,6 +7,7 @@
 #include "zarc/rt_memory_map.h"
 #include "zarc/native_profile.h"
 #include "zarc/accelerator_admission.h"
+#include "zarc/accelerator_contract.h"
 
 static int rt_allocation_test(void)
 {
@@ -108,6 +109,45 @@ static int rt_accelerator_test(void)
     CHECK(zarc_accel_collect(&a,id,&j)==ZARC_OK && j.state==ZARC_ACCEL_COMPLETED);
     return 0;
 }
+static int rt_accelerator_contract_test(void)
+{
+    struct zarc_accel_v1 a={0};
+    struct zarc_accel_contract c={.version=1,.provider=7,.count=2,
+        .operations={{1,1u<<ZARC_ACCEL_INT8,16,64,10},{2,1u<<ZARC_ACCEL_FP32,32,128,20}}};
+    struct zarc_accel_contract bad=c;
+    bad.version=2;CHECK(zarc_accel_v1_bind(&a,&bad,2,1,true)==ZARC_INCOMPATIBLE);
+    bad=c;bad.operations[0].alignment=3;CHECK(zarc_accel_v1_bind(&a,&bad,2,1,true)==ZARC_INVALID);
+    bad=c;bad.operations[1].operation=1;CHECK(zarc_accel_v1_bind(&a,&bad,2,1,true)==ZARC_CONFLICT);
+    CHECK(zarc_accel_v1_bind(&a,&c,2,1,false)==ZARC_DENIED);
+    CHECK(zarc_accel_v1_bind(&a,&c,2,1,true)==ZARC_OK);
+    c.operations[0].max_bytes=1;
+    struct zarc_accel_request_v1 r={.version=1,.operation=1,.buffer_id=1,.bytes=64,
+        .precision=ZARC_ACCEL_INT8,.offset=16,.duration=10}, invalid=r;
+    uint64_t id=999,second=0;
+    invalid.operation=9;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_UNAVAILABLE && id==999);
+    invalid=r;invalid.version=2;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_INCOMPATIBLE);
+    invalid=r;invalid.precision=ZARC_ACCEL_FP32;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_UNAVAILABLE);
+    invalid=r;invalid.offset=1;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_INVALID);
+    invalid=r;invalid.bytes=65;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_INVALID);
+    invalid=r;invalid.duration=11;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_INVALID);
+    invalid=r;invalid.offset=UINT64_MAX-15;CHECK(zarc_accel_v1_submit(&a,&invalid,0,&id)==ZARC_INVALID);
+    CHECK(a.queue.accepted==0 && id==999);
+    CHECK(zarc_accel_v1_submit(&a,&r,0,&id)==ZARC_OK);
+    r.offset=32;CHECK(zarc_accel_v1_submit(&a,&r,0,&second)==ZARC_CONFLICT);
+    r.buffer_id=2;r.operation=2;r.precision=ZARC_ACCEL_FP32;r.bytes=128;r.duration=20;
+    CHECK(zarc_accel_v1_submit(&a,&r,0,&second)==ZARC_OK);
+    struct zarc_accel_work_v1 out={0};
+    CHECK(zarc_accel_v1_take(&a,1,&out)==ZARC_OK && out.job.id==id && out.provider==7 && out.request.offset==16);
+    CHECK(zarc_accel_v1_take(&a,1,&out)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_v1_complete(&a,id,2,true,true)==ZARC_OK);
+    CHECK(zarc_accel_v1_collect(&a,id,&out)==ZARC_OK && out.request.operation==1 && out.job.state==ZARC_ACCEL_COMPLETED);
+    CHECK(zarc_accel_v1_take(&a,2,&out)==ZARC_OK && out.job.id==second && out.request.precision==ZARC_ACCEL_FP32);
+    CHECK(zarc_accel_v1_poll(&a,20)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_v1_collect(&a,second,&out)==ZARC_UNAVAILABLE);
+    CHECK(zarc_accel_v1_reset(&a,21,true,true)==ZARC_OK);
+    CHECK(zarc_accel_v1_collect(&a,second,&out)==ZARC_OK && out.job.state==ZARC_ACCEL_FAILED && out.request.operation==2);
+    return 0;
+}
 static int rt_full_measurement_test(void)
 {
     struct zarc_rt_periodic_campaign c={0};
@@ -172,6 +212,7 @@ static int rt_native_gaps_test(void)
     CHECK(rt_allocation_test()==0);
     CHECK(rt_measurement_test()==0);
     CHECK(rt_accelerator_test()==0);
+    CHECK(rt_accelerator_contract_test()==0);
     return 0;
 }
 #endif
