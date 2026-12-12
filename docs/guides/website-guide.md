@@ -54,9 +54,13 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Publishing
 
-No workflow in the tree builds, verifies or deploys this portal. The tracked workflows include `smoke-test.yml`, `native-review.yml`, `verify-renode.yml` and `verify-vhl-target-boot.yml`; smoke and native review also run on applicable pull requests. None runs the site build, the site verifier or the terminology check, so nothing rebuilds or redeploys the deployed copy after a merge and the deployed copy cannot be assumed to match `main`.
+The smoke test builds and verifies the portal but does not deploy it. A separate maintainer-triggered workflow, `publish-engineering-portal.yml`, builds the exact main revision with published tags, runs the existing site verifier and uploads only the generated static site. The deployment job is gated on successful build and verification, the main branch and the `github-pages` environment. It does not publish on pull requests or automatically after a merge.
 
-Publishing is therefore a manual act: build and verify from a clean checkout of the exact commit as described above, review the generated pages, then upload the artifact through the Pages mechanism the repository owner has configured. If a workflow is reintroduced, it must be added to `.github/workflows/` and this section updated in the same change.
+Configure Settings → Pages → Source to GitHub Actions before dispatching the workflow. Review the exact revision and publication rights before dispatch, and verify the resulting public URL and sitemap after deployment. Manual build and verified artifact upload remain alternatives. A successful build or deployment does not establish product acceptance.
+
+## Search discovery
+
+The site generates canonical URLs, descriptive metadata, social preview metadata, language alternates and a sitemap. Submit `https://zarc-labs.github.io/ZARC/sitemap.xml` through a verified Google Search Console or Bing Webmaster Tools property. A robots file under the project path is not a host-root crawler policy; check the actual host-root policy. Search engines independently decide whether to crawl, index and rank the site. Keep public descriptions consistent with the controlled register and current evidence.
 
 ## Checks
 
