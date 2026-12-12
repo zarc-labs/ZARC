@@ -90,6 +90,25 @@ class SustainedNativeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "explicit project demand"):
                     soak.select_campaign(ROOT, REVISION, None, 900, path)
 
+    def test_pinned_sustained_project_admits_exact_export_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "project.json"
+            selected = p01_project.create(ROOT, REVISION, "Pinned sustained")
+            selected["scenario"] = soak.scenario(3600)
+            raw = json.dumps(selected).encode()
+            path.write_bytes(raw)
+            with patch.object(soak, "check_source"):
+                plan, actual = soak.select_campaign(ROOT, REVISION, None, 10800, path, soak.digest(raw))
+                self.assertEqual(len(plan["demands"]), 3600)
+                self.assertEqual(actual, selected)
+                path.write_bytes(raw + b" ")
+                with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                    soak.select_campaign(ROOT, REVISION, None, 10800, path, soak.digest(raw))
+                with self.assertRaisesRegex(ValueError, "Invalid project digest"):
+                    soak.select_campaign(ROOT, REVISION, None, 10800, path, "bad")
+                with self.assertRaisesRegex(ValueError, "requires an explicit project"):
+                    soak.select_campaign(ROOT, REVISION, None, 10800, None, soak.digest(raw))
+
     def test_campaign_seal_requires_exact_retained_project_and_scenario(self):
         plan = soak.scenario(1)
         selected = p01_project.create(ROOT, REVISION, "Exported P01")
