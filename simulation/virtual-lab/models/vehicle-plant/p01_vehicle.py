@@ -101,7 +101,7 @@ class VehiclePlant:
         powered = requested_ok or base_ok
         current = requested_current if requested_ok else base_current if base_ok else 0
         voltage = self._loaded_voltage(current) if powered else 0
-        self.charge_uc -= current * STEP_MS
+        self.charge_uc = max(0, self.charge_uc - current * STEP_MS)
 
         force = (p.drive_force_mn * drive // 1000 if traction else 0)
         force -= p.brake_force_mn * command.brake_permille // 1000
