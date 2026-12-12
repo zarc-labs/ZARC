@@ -14,9 +14,9 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
     Logical application grants are not device timestamps. A caller-declared
     finite window is required; completion is not native campaign acceptance.
     """
-    from engineering.simulation.p01_vehicle_view import capture_frames
+    from engineering.simulation.p01_vehicle_view import capture_frames, MAX_GRANTS
 
-    rec.require(type(expected_steps) is int and 1 <= expected_steps <= 1024,
+    rec.require(type(expected_steps) is int and 1 <= expected_steps <= MAX_GRANTS,
                 "Invalid P01 capture window")
     rec.require(type(follow) is bool, "Explicit follow mode required")
     for value, maximum in ((idle_timeout, 300), (duration_limit, 86400), (poll_interval, 5)):
@@ -37,12 +37,17 @@ def source(directory, guest, expected_steps, *, follow=False, idle_timeout=45,
             for frame in frames[len(previous):]:
                 for role, signals in (("front", ("adc", "demand", "output", "seq")),
                                       ("rear", ("adc", "demand", "output", "seq")),
-                                      ("hpc", ("front_seq", "rear_seq", "bits"))):
+                                      ("hpc", ("front_seq", "rear_seq", "bits")),
+                                      ("body", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq")),
+                                      ("power", ("demand", "epoch", "tx_seq", "matched_zone_rx_seq"))):
+                    if role in ("body", "power") and not frame["outputs"].get(role):
+                        continue
                     for signal in signals:
                         value = frame["outputs"][role][signal]
                         unit = {"adc": "raw", "demand": "boolean", "output": "boolean",
                                 "seq": "count", "front_seq": "count", "rear_seq": "count",
-                                "bits": "bitmask"}[signal]
+                                "bits": "bitmask", "epoch": "count", "tx_seq": "count",
+                                "matched_zone_rx_seq": "count"}[signal]
                         yield {"source": "p01", "provider": "P01_GRANT_CAPTURE",
                                "domain": role + ".application-grant", "clock": "APPLICATION_LOGICAL_MS",
                                "tick": frame["end_ms"], "signal": signal, "unit": unit,
