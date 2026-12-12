@@ -645,7 +645,7 @@ class Desktop:
         self.provider_args = self.field(frame, "Operation arguments JSON", "{}")
         self.provider_operation = self.field(frame, "Operation", "start", (
             "start", "stop", "step", "schedule", "reset", "restart", "run_batch",
-            "native_stimulus", "pause", "resume", "cross_provider_sync", "physical_timing"))
+            "native_stimulus", "pause", "resume", "cross_provider_sync", "sample_ram", "progress", "physical_timing"))
         row = self.ttk.Frame(frame)
         row.pack(fill="x")
         for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
@@ -674,7 +674,7 @@ class Desktop:
             raise ValueError("Checkout revision changed; restart Studio")
         if type(value) is not dict:
             raise ValueError("Invalid provider configuration")
-        if value.get("mode") in ("renode-native", "qemu-native", "combined-native"):
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native", "renode-case-native"):
             cfg = value.get("configuration")
             if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
                 raise ValueError("Native source root required")
@@ -682,6 +682,10 @@ class Desktop:
                 raise ValueError("Native source must be the current Studio checkout")
             if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
                 raise ValueError("Native source revision mismatch")
+        if value.get("mode") in ("qemu-live", "renode-case-native"):
+            cfg = value.get("configuration")
+            if type(cfg) is not dict or type(cfg.get("metadata")) is not dict or cfg["metadata"].get("source_commit") != self.head:
+                raise ValueError("Native firmware metadata must pin the current Studio revision")
         return value
 
     def configure_provider(self):
@@ -715,7 +719,8 @@ class Desktop:
                 raise ValueError("Restart requires a fresh configuration")
             self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
                                           "configuration": arguments["configuration"]})
-        if operation in ("run_batch", "cross_provider_sync"):
+        mode = observation["provider"]["provider_mode"]
+        if operation in ("run_batch", "cross_provider_sync") or (operation == "native_stimulus" and mode == "renode-case-native") or (operation == "start" and mode == "qemu-live"):
             if studio.git_head(self.root) != self.head:
                 raise ValueError("Checkout revision changed; restart Studio")
             if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
@@ -909,6 +914,11 @@ class Desktop:
         if self.busy:
             self.message.showinfo("Studio", "Local operation still running; closing is disabled.")
         else:
+            try:
+                self.providers.close()
+            except Exception as error:
+                self.message.showerror("Studio", str(error))
+                return
             self.window.destroy()
 
 

@@ -14,7 +14,7 @@ SCHEMA = "zarc.studio-provider-config/1"
 MAX_SESSIONS = 32
 OPERATIONS = ("start", "stop", "step", "schedule", "reset", "restart",
               "run_batch", "progress", "pause", "resume", "native_stimulus",
-              "cross_provider_sync", "physical_timing")
+              "cross_provider_sync", "physical_timing", "sample_ram")
 
 
 def capabilities(mode):
@@ -25,6 +25,16 @@ def capabilities(mode):
         "device_coverage": ["Renode CAN", "SIL Kit coordinated grants", "QEMU guest application"],
         "limitations": ["fixed native scenario", "isolated provisioned POSIX host required",
                         "QEMU guest time is not emulator time", "no physical timing"]}
+    base["qemu-live"] = {
+        "clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": False,
+        "observation_origin": "NATIVE_LIVE", "fidelity": "native firmware QMP control and RAM samples",
+        "device_coverage": ["admitted live ECU profiles", "paused virtual RAM"],
+        "limitations": ["private local QMP", "no arbitrary device stimulus", "no shared or physical clock"]}
+    base["renode-case-native"] = {
+        "clock": "PROVIDER_NATIVE", "step": False, "stimulus": False, "batch": True,
+        "observation_origin": "NATIVE_BATCH", "fidelity": "native peripheral case oracle",
+        "device_coverage": ["GPIO", "ADC", "DAC", "PWM", "timer", "watchdog"],
+        "limitations": ["pinned case and firmware", "no interactive batch control", "no physical timing"]}
     require(type(mode) is str and mode in base, "unsupported provider mode")
     info = base[mode]
     step, batch = info["step"], info["batch"]
@@ -42,6 +52,16 @@ def capabilities(mode):
     info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "UNSUPPORTED"
     info["reset_scope"] = "FRESH_NATIVE_RUN" if batch else "STEP_SESSION"
     info["native_firmware"] = "FIXTURE_ONLY" if batch else "NOT RUN"
+    if mode == "qemu-live":
+        supported = qemu_control.available()
+        info["operations"].update(start=supported, stop=supported, pause=supported,
+                                  resume=supported, reset=supported, sample_ram=supported,
+                                  restart=supported, progress=supported)
+        info.update(progress_scope="NATIVE_QMP_STATUS", pause_resume_scope="QMP_LOCAL_VM",
+                    reset_scope="PAUSED_NATIVE_SYSTEM_RESET", native_firmware="PINNED_IMAGE")
+    if mode == "renode-case-native":
+        info["operations"]["native_stimulus"] = True
+        info["native_stimulus_scope"] = "PINNED_GPIO_OR_ADC_CASE"
     return info
 
 
@@ -62,10 +82,23 @@ def admit(config):
     info = negotiate(config["mode"], config["required"])
     # The normal batch is unchanged. Explicit control negotiation starts QEMU
     # paused and requires an owner resume within the bounded fixture timeout.
-    control = info["operations"]["pause"] and bool({"pause", "resume"} & set(config["required"]))
-    info["operations"].update(pause=control, resume=control)
-    info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "NOT ENABLED"
-    if config["mode"] == "combined-native":
+    mode = config["mode"]
+    if mode == "qemu-native":
+        control = info["operations"]["pause"] and bool({"pause", "resume"} & set(config["required"]))
+        info["operations"].update(pause=control, resume=control)
+        info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "NOT ENABLED"
+    if mode == "qemu-live":
+        require(info["operations"]["start"], "live QEMU requires local POSIX QMP")
+        from .coordinated_ecu import LiveSession
+        provider = LiveSession(config["configuration"])
+    elif mode == "renode-case-native":
+        from .coordinated_ecu import RenodeCaseSession, STIMULUS_CASES
+        provider = RenodeCaseSession(config["configuration"])
+        supported = provider.case in STIMULUS_CASES
+        info["operations"]["native_stimulus"] = supported
+        require(supported or "native_stimulus" not in config["required"],
+                "configured native case has no admitted input stimulus")
+    elif mode == "combined-native":
         from .combined_native_campaign import CombinedSession
         provider = CombinedSession(config["configuration"])
     else:
@@ -131,7 +164,7 @@ class ProviderCoordinator:
                     "capabilities": deepcopy(info), "state": raw["state"],
                     "progress": {"scope": info["progress_scope"], "state": raw["state"],
                                  "stage": entry["stage"], "native_vm_state": entry["vm_state"]},
-                    "error": deepcopy(entry["error"]), "provider": raw,
+                    "error": deepcopy(entry["error"] or raw.get("failure")), "provider": raw,
                     "acceptance": "NOT RUN"}
 
     def inventory(self):
@@ -152,8 +185,34 @@ class ProviderCoordinator:
         require(type(arguments) is dict, "invalid operation arguments")
         with self._lock:
             entry = self._entry(session_id)
+            live = entry["config"]["mode"] == "qemu-live"
             if operation == "progress":
                 require(not arguments, "unexpected operation arguments")
+                if live:
+                    snapshot = entry["provider"].refresh()
+                    if snapshot != entry["snapshot"]:
+                        entry["snapshot"] = snapshot
+                        entry["sequence"] += 1
+                return self.observe(session_id)
+            if live and operation != "restart":
+                self._check(entry, operation)
+                provider = entry["provider"]
+                if operation == "sample_ram":
+                    require(set(arguments) == {"address", "size"}, "invalid RAM sample arguments")
+                    call = lambda: provider.sample_ram(**arguments)
+                else:
+                    require(not arguments, "unexpected operation arguments")
+                    call = {"start": provider.start, "stop": provider.stop, "pause": provider.pause,
+                            "resume": provider.resume, "reset": provider.reset}[operation]
+                old = entry["snapshot"]
+                try:
+                    call()
+                finally:
+                    entry["snapshot"] = provider.observe()
+                    if entry["snapshot"] != old:
+                        entry["sequence"] += 1
+                    if operation == "reset" and entry["snapshot"]["state"] == "PAUSED" and old != entry["snapshot"]:
+                        entry.update(run_id=uuid4().hex, sequence=0, error=None)
                 return self.observe(session_id)
             if operation in ("pause", "resume"):
                 require(not arguments and entry["info"]["operations"][operation]
@@ -170,8 +229,8 @@ class ProviderCoordinator:
             self._check(entry, operation)
             provider = entry["provider"]
             if operation == "restart" or (operation == "reset" and entry["info"]["batch"]):
-                require(entry["snapshot"]["state"] != "RUNNING",
-                        "stop step-wise execution before restart")
+                require(entry["snapshot"]["state"] not in ("RUNNING", "PAUSED"),
+                        "stop active execution before restart")
                 config = deepcopy(entry["config"])
                 if operation == "reset":
                     require(set(arguments) == {"output"}, "native reset requires a fresh output")
@@ -181,7 +240,7 @@ class ProviderCoordinator:
                     require(set(arguments) == {"configuration"}, "restart needs fresh configuration")
                     config["configuration"] = deepcopy(arguments["configuration"])
                 # Native outputs must not overwrite previous execution evidence.
-                if entry["info"]["batch"]:
+                if entry["info"]["batch"] or live:
                     from pathlib import Path
                     key = "output_dir" if config["mode"] == "renode-native" else "output"
                     require(type(config["configuration"]) is dict and key in config["configuration"],
@@ -197,7 +256,7 @@ class ProviderCoordinator:
                              sequence=0, error=None, stage=None, last_work_stage=None, endpoint=None,
                              vm_state=None, snapshot=candidate.observe())
                 return self.observe(session_id)
-            if operation == "native_stimulus":
+            if operation == "native_stimulus" and entry["config"]["mode"] == "renode-native":
                 require(entry["snapshot"]["state"] == "CONFIGURED" and set(arguments) == {"variant"},
                         "native stimulus is a pre-run fixture variant only")
                 config = deepcopy(entry["config"])
@@ -206,7 +265,7 @@ class ProviderCoordinator:
                 entry.update(provider=candidate, info=info, config=config,
                              snapshot=candidate.observe(), sequence=entry["sequence"] + 1)
                 return self.observe(session_id)
-            if operation in ("run_batch", "cross_provider_sync"):
+            if operation in ("run_batch", "cross_provider_sync", "native_stimulus"):
                 require(not arguments and entry["snapshot"]["state"] == "CONFIGURED",
                         "native batch requires a fresh configuration")
                 entry["busy"] = True
@@ -263,10 +322,24 @@ class ProviderCoordinator:
             entry["sequence"] += 1
             return self.observe(session_id)
 
+    def close(self):
+        """Close all owned live processes; do not silently discard open native work."""
+        with self._lock:
+            require(not any(entry["busy"] for entry in self._sessions.values()),
+                    "native batch in progress")
+            errors = []
+            for name, entry in self._sessions.items():
+                if entry["config"]["mode"] == "qemu-live" and entry["snapshot"]["state"] in ("RUNNING", "PAUSED"):
+                    try:
+                        self.operate(name, "stop")
+                    except Exception as exc:
+                        errors.append(name + ": " + type(exc).__name__)
+            require(not errors, "native close failed: " + ", ".join(errors))
+
     def remove(self, session_id):
         with self._lock:
             entry = self._entry(session_id)
-            require(not entry["busy"] and entry["snapshot"]["state"] != "RUNNING",
+            require(not entry["busy"] and entry["snapshot"]["state"] not in ("RUNNING", "PAUSED"),
                     "stop before removing provider")
             del self._sessions[session_id]
 
@@ -319,12 +392,12 @@ def verify_native_replay(first, second):
 
     require(type(first) is dict and type(second) is dict
             and first.get("mode") == second.get("mode")
-            and first.get("mode") in ("renode-native", "qemu-native"),
+            and first.get("mode") in ("renode-native", "qemu-native", "renode-case-native", "combined-native"),
             "matching native provider modes required")
     mode = first["mode"]
     require(not any(op in config.get("required", []) for config in (first, second)
                     for op in ("pause", "resume")), "unattended replay does not admit interactive control")
-    key = "output" if mode == "qemu-native" else "output_dir"
+    key = "output_dir" if mode == "renode-native" else "output"
     a, b = deepcopy(first), deepcopy(second)
     require(type(a.get("configuration")) is dict and type(b.get("configuration")) is dict
             and key in a["configuration"] and key in b["configuration"], "missing output paths")
@@ -346,6 +419,27 @@ def verify_native_replay(first, second):
         require(left.get("observations") is not None
                 and left["observations"] == right.get("observations"), "native logical mismatch")
         comparison = left["observations"]
+    elif mode == "renode-case-native":
+        identity = ("configuration", "build", "image", "source_sha256", "tests")
+        require(all(k in left and k in right and left[k] == right[k] for k in identity),
+                "native case replay identity mismatch")
+        require(left.get("native_result") == right.get("native_result") == "PASS"
+                and left.get("mapped_ports") is not None
+                and left["mapped_ports"] == right.get("mapped_ports"), "native case replay mismatch")
+        comparison = left["mapped_ports"]
+        require(any(row.get("status") == "CASE_ORACLE_PASS" for row in comparison.values()),
+                "no admitted native port observation to compare")
+    elif mode == "combined-native":
+        require(bool(left.get("source_commit")) and bool(left.get("input_sha256"))
+                and left.get("source_commit") == right.get("source_commit")
+                and left.get("input_sha256") == right.get("input_sha256")
+                and left.get("logical_replay") == right.get("logical_replay") == "MATCH",
+                "combined replay identity mismatch")
+        def logical(report):
+            return [{key: value for key, value in row["grants"].items() if key != "captured_ns"}
+                    for row in report["runs"]]
+        comparison = logical(left)
+        require(bool(comparison) and comparison == logical(right), "combined grant replay mismatch")
     else:
         identity = ("provider", "scenario", "variant", "firmware")
         require(all(k in left and k in right and left[k] == right[k] for k in identity),

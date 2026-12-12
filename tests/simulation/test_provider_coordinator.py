@@ -210,6 +210,61 @@ class CoordinatorTests(unittest.TestCase):
             self.assertEqual(reset["state"], "CONFIGURED")
             self.assertNotEqual(reset["identity"]["run_id"], initial["identity"]["run_id"])
 
+    def test_live_ecu_control_reset_and_expiry(self):
+        from unittest.mock import Mock
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(ecu={}, image=root/"image", binary=root/"binary", metadata={},
+                         output=root/"out", lifetime_seconds=60)
+            def raw(state, generation=0):
+                return {"state": state, "generation": generation,
+                        "provider_status": {"running": state == "RUNNING"} if state in ("PAUSED", "RUNNING") else None}
+            ecu = Mock()
+            ecu.assign.return_value = raw("LOADED")
+            ecu.open.return_value = raw("PAUSED")
+            ecu.resume.return_value = raw("RUNNING")
+            ecu.pause.return_value = raw("PAUSED")
+            ecu.reset.return_value = raw("PAUSED", 1)
+            ecu.close.return_value = raw("FAILED", 1)
+            manager = ProviderCoordinator()
+            with patch("engineering.simulation.qemu_control.available", return_value=True), patch(
+                    "engineering.simulation.native_ecu_live.LiveECU", return_value=ecu):
+                initial = manager.configure("live", config("qemu-live", value, ["pause", "reset"]))
+            self.assertEqual(manager.operate("live", "start")["state"], "PAUSED")
+            self.assertEqual(manager.operate("live", "resume")["state"], "RUNNING")
+            with self.assertRaises(ValueError):
+                manager.remove("live")
+            manager.operate("live", "pause")
+            reset = manager.operate("live", "reset")
+            self.assertNotEqual(reset["identity"]["run_id"], initial["identity"]["run_id"])
+            ecu.observe.side_effect = ValueError("expired")
+            failed = manager.operate("live", "progress")
+            self.assertEqual(failed["state"], "FAILED")
+            self.assertEqual(failed["error"]["operation"], "progress")
+            ecu.close.assert_called_once()
+            manager.remove("live")
+
+    def test_pinned_renode_stimulus_dispatch(self):
+        from unittest.mock import Mock
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = dict(ecu={"case": "gpio"}, image=root/"image", source_root=root/"source",
+                         runner=root/"runner", metadata={}, output=root/"out")
+            ecu = Mock()
+            ecu.assign.return_value = {"state": "LOADED"}
+            ecu.run.return_value = {"state": "COMPLETED", "report": {
+                "native_result": "PASS", "acceptance": "NOT RUN",
+                "mapped_ports": {"button": {"samples": [0, 1, 0]}}}}
+            manager = ProviderCoordinator()
+            with patch("engineering.simulation.native_ecu_renode.RenodeECU", return_value=ecu):
+                manager.configure("case", config("renode-case-native", value, ["native_stimulus"]))
+            with self.assertRaises(ValueError):
+                manager.operate("case", "native_stimulus", {"value": 1})
+            observed = manager.operate("case", "native_stimulus")
+            self.assertEqual(observed["state"], "COMPLETED")
+            self.assertEqual(observed["provider"]["batch_report"]["mapped_ports"]["button"]["samples"], [0, 1, 0])
+            ecu.run.assert_called_once_with(root/"out")
+
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])
         two = verify_logical_replay(config(), [EVENT])
