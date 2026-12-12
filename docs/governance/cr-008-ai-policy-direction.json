@@ -1,0 +1,188 @@
+{
+  "schema": "zarc.ai-policy-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-008",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Optional vendor-neutral AI, local-first processing, interchangeable admitted model/execution providers, deterministic policy gates, accountable human oversight and no direct physical control authority.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "d90333da2dcae3db98a3f3c504a909d0411387e3",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/15-ai.md": "a136a8df82b94e7e6de23541cd2ea58e8b711c7c",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "src/engineering/services/policy.py": "19fff4f264e08e623a5995433e70c244046ea635",
+      "src/runtime/core/include/zarc/ai_gate.h": "46850be8c1a1e70a8584bcac4e7939f6a63a1815",
+      "src/runtime/core/src/ai_gate.c": "f176c366b6f2d0d6bc4f3d1c56902e7b831aafbd",
+      "src/runtime/core/tests/test_ai_gate.c": "751e82750b9e7561cc5ca916f1a8bb58c044cfc4"
+    }
+  },
+  "requirements": [
+    "ZARC-ADOPT-054",
+    "ZARC-OUT-014",
+    "ZARC-ADOPT-056",
+    "ZARC-ADOPT-057",
+    "ZARC-ADOPT-058",
+    "ZARC-ADOPT-059",
+    "ZARC-ADOPT-061",
+    "ZARC-ADOPT-062",
+    "ZARC-ADOPT-063",
+    "ZARC-ADOPT-064",
+    "ZARC-ADOPT-065",
+    "ZARC-ADOPT-067",
+    "ZARC-ADOPT-068",
+    "ZARC-ADOPT-069",
+    "ZARC-ADOPT-070",
+    "ZARC-ENG-023",
+    "ZARC-ENG-024",
+    "ZARC-TEC-005",
+    "ZARC-VER-019"
+  ],
+  "architecture": [
+    "ARC-015",
+    "INT-018",
+    "INT-019"
+  ],
+  "candidate_policy_profile": {
+    "status": "CANDIDATE DESIGN; detailed review required",
+    "expression_language": "Closed versioned typed predicate record, using bounded values, explicit enumerations and required conjunctive checks; no executable expressions or arbitrary scripts.",
+    "configuration_boundary": "Product-specific approved values and narrower permitted scopes may be selected; mandatory safety, authority, confidentiality and deterministic-operation boundaries cannot be relaxed by model output or provider configuration.",
+    "default": "AI disabled unless admitted; external processing denied unless separately authorized; missing, incompatible, invalid or expired input does not grant advice or execution authority.",
+    "result_semantics": "Advisory review candidate or refusal/unavailable; no physical action, resource grant, engineering acceptance or automatic production model revision."
+  },
+  "candidate_review_checklist": [
+    {
+      "id": "AI-P01",
+      "title": "Explicit enablement and authorized scope",
+      "requirements": [
+        "ZARC-ADOPT-054",
+        "ZARC-OUT-014"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P02",
+      "title": "Admitted model/provider identity, authenticity, schema and runtime compatibility",
+      "requirements": [
+        "ZARC-ADOPT-056",
+        "ZARC-ADOPT-061"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P03",
+      "title": "Resource budgets, observed bounds and deterministic operation independence",
+      "requirements": [
+        "ZARC-ADOPT-057",
+        "ZARC-ADOPT-054"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P04",
+      "title": "Input provenance, units, quality, age and preprocessing",
+      "requirements": [
+        "ZARC-ADOPT-058"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P05",
+      "title": "Typed advisory output, operating-domain match, validity, freshness and confidence/uncertainty",
+      "requirements": [
+        "ZARC-ADOPT-059",
+        "ZARC-ADOPT-054"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P06",
+      "title": "Disclosure, processing location and confidentiality authority",
+      "requirements": [
+        "ZARC-ENG-023",
+        "ZARC-OUT-014"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P07",
+      "title": "Evaluation, change impact, drift and rollback or disablement",
+      "requirements": [
+        "ZARC-ADOPT-062",
+        "ZARC-ADOPT-063",
+        "ZARC-ADOPT-064",
+        "ZARC-ADOPT-065",
+        "ZARC-ADOPT-067",
+        "ZARC-ADOPT-068",
+        "ZARC-ADOPT-070",
+        "ZARC-TEC-005"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "AI-P08",
+      "title": "Accountable reviewer, traceability and safety allocation; no model self-approval",
+      "requirements": [
+        "ZARC-ENG-024",
+        "ZARC-VER-019",
+        "ZARC-ADOPT-069"
+      ],
+      "owner_role": "AI Owner; allocated product/security/safety authorities as applicable",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    }
+  ],
+  "existing_candidates": [
+    {
+      "path": "src/engineering/services/policy.py",
+      "scope": "Existing typed engineering proposal gate and external AI input preflight; no actual external processing authority."
+    },
+    {
+      "path": "src/runtime/core/include/zarc/ai_gate.h",
+      "scope": "Existing native advisory model/profile interface, resource and quality records."
+    },
+    {
+      "path": "src/runtime/core/src/ai_gate.c",
+      "scope": "Existing native gate implementation; integration, profile allocation and actual evidence require review."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SAFE-005",
+      "STU-DATA-002"
+    ],
+    "direction": "Keep optional AI advisory, preserve local processing preference and default-deny disclosure; human reviewers retain acceptance authority.",
+    "allocation": "CANDIDATE; formal applicability pending"
+  },
+  "remaining": [
+    "Review exact typed predicate schema, bounds, policy versions and cross-language semantics against existing host and native gates.",
+    "Reconcile any missing model, authority, resource and data-policy integration with existing code; do not introduce a second incompatible gate.",
+    "Exercise virtual positive, refusal, unavailable, expiry, reset, overload and AI-disabled cases; demonstrate independently allocated deterministic operation for selected scope.",
+    "Record actual provider, data rights, evaluation, approved policy and qualified evidence before any production claim."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
