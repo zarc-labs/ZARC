@@ -31,7 +31,8 @@ class ArchiveCodecTests(unittest.TestCase):
     def test_unavailable_manifest_or_ambiguous_names_rejected(self):
         for files in ({"artifact.json": b""},
                       {"manifest.json": b"", "A.json": b"", "a.json": b""},
-                      {"manifest.json": b"", "artifact": b"", "artifact/x": b""}):
+                      {"manifest.json": b"", "artifact": b"", "artifact/x": b""},
+                      {"manifest.json": b"", "A/x": b"", "a/y": b""}):
             with self.subTest(files=list(files)):
                 with self.assertRaises(ValueError):
                     _encode(files)
