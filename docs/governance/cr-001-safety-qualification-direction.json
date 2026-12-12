@@ -1,0 +1,173 @@
+{
+  "schema": "zarc.safety-qualification-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-001",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Support configurable QM and ASIL A–D target architectures. Demonstrate the virtual reference vehicle first without claiming ASIL qualification; prepare applicable safety work products and obtain configuration-specific independent qualification.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "a0197bdb163a4d9ed444106cb64f9983d8e49a82",
+    "requirements_blob": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+    "architecture": "ARC-012",
+    "decision": "ADR-0010"
+  },
+  "selected_reference_scope": {
+    "environment": "VIRTUAL_DEVELOPMENT",
+    "asil_claim": "NONE",
+    "product_safety_acceptance": "NOT RUN",
+    "physical_qualification": "NOT RUN"
+  },
+  "constraints": [
+    "ASIL targets are product allocations, not achieved classifications. QM is not an inferred safety assessment.",
+    "Preserve existing safety acceptance criteria and applicable work products; no normative change or relaxation.",
+    "The product defines item, hazards, FTTI, decomposition and fault reaction. Virtual evidence is not physical qualification.",
+    "No evidence record, reviewer appointment, independence declaration or residual-risk acceptance is inferred."
+  ],
+  "candidate_checklist": [
+    {
+      "id": "SAF-WP-01",
+      "title": "Item definition, assumptions, hazard analysis, DIA and FTTI allocation",
+      "requirements": [
+        "ZARC-ASR-001",
+        "ZARC-SAF-001"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Approved product item definition and traceable assumptions",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-02",
+      "title": "Safety plan, responsibilities, independence and configuration change impact",
+      "requirements": [
+        "ZARC-ADOPT-025",
+        "ZARC-EVD-003"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Allocated work products and process review",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-03",
+      "title": "Safety concept, decomposition, safety manual and requirements allocation",
+      "requirements": [
+        "ZARC-SAF-001",
+        "ZARC-ADOPT-024"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Reviewed safety manual and exact-configuration assurance argument",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-04",
+      "title": "Shared-resource freedom from interference",
+      "requirements": [
+        "ZARC-ASR-002",
+        "ZARC-SAF-001"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Independent analysis and allocated evidence for timing, memory, DMA, accelerators, shared power and reset",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-05",
+      "title": "Lifecycle and fault-reaction budgets",
+      "requirements": [
+        "ZARC-ASR-009",
+        "ZARC-ASR-028"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Approved representative fault fixtures and detection-to-response evidence against agreed FTTI",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-06",
+      "title": "Safety communication fault model and residual error, when selected",
+      "requirements": [
+        "ZARC-ASR-010"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Independent analysis and approved fault-model assumptions",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-07",
+      "title": "Silicon diagnostics and independent external monitoring, when selected",
+      "requirements": [
+        "ZARC-ASR-012",
+        "ZARC-ASR-013",
+        "ZARC-ADOPT-024"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Vendor facilities, safety-manual assumptions and approved bench status evidence",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-08",
+      "title": "Safety-relevant tool confidence and qualification",
+      "requirements": [
+        "ZARC-ADOPT-033",
+        "ZARC-EVD-003"
+      ],
+      "owner_role": "Safety Owner",
+      "required_evidence": "Approved tool assessment and applicable validation evidence",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    },
+    {
+      "id": "SAF-WP-09",
+      "title": "Selected-scope evidence pack and independent safety assessment",
+      "requirements": [
+        "ZARC-SAF-001",
+        "ZARC-ADOPT-024",
+        "ZARC-EVD-003"
+      ],
+      "owner_role": "Safety and Security Owner",
+      "required_evidence": "Exact-configuration pack, separate domain conclusions, independent assessment and open-item ownership",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED",
+      "due_gate": "G4"
+    }
+  ],
+  "studio_scope": {
+    "requirements": [
+      "STU-SAFE-001",
+      "STU-SAFE-002",
+      "STU-SAFE-005"
+    ],
+    "existing_model": "lab/safety-project.mjs",
+    "direction": "Use existing advisory safety records and evidence references; maintain physical integration boundary and no certification or AI self-approval claims.",
+    "allocation": "CANDIDATE; formal applicability assessment pending"
+  },
+  "remaining": [
+    "Allocate exact configuration and qualified safety assessor.",
+    "Populate and review each applicable work product; justify exclusions.",
+    "Run applicable virtual, physical/HIL and independent verification; retain exact-configuration evidence."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
