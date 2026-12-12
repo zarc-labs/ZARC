@@ -48,3 +48,28 @@ enforcement or measured resource limits. Physical and acceptance verdicts
 remain NOT RUN.
 
 Run `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_linker_evidence -v`.
+
+
+## Pinned ARM image reconciliation
+
+`engineering.platform.memory_image_evidence.reconcile_memory_image` accepts
+a separately pinned `zarc.memory-image-review/1` envelope binding the selected
+source revision, actual ELF SHA-256 and nested linker review. It invokes the
+existing linker/inventory validator and ARM ELF32 program-header parser.
+Every nonempty virtual load range and every file-backed physical load range
+must lie in a single available declared bank. ELF writable/executable segment
+flags cannot exceed the bank capability declarations. Selected linker VMA
+ranges must be fully covered by the union of admitted virtual load ranges.
+Overlapping and adjacent intervals, including a same-address load image and
+virtual range, count only once in each bank. Zero-file segments do not consume
+load-image bytes. The output retains per-segment bank assignment and static
+per-bank occupancy before other allocations.
+
+This is a restricted static image reconciliation: not complete ELF section
+identity or map LMA reconciliation, not proof of actual loaded addresses or
+build authenticity, and not approval of headroom. Non-loadable sections,
+reserved/stack/pool/heap accounting and actual runtime watermarks still
+require an applicable reviewed profile and separate observations. Existing
+runtime, physical and acceptance states are not promoted.
+
+Run `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_image_evidence -v`.
