@@ -638,7 +638,7 @@ class Desktop:
     def make_providers(self):
         frame = self.provider_tab
         self.ttk.Label(frame, text="Independent provider sessions. Native batch progress is a runner stage, "
-                       "not synchronized simulator time. Live native pause/resume and stimulus are not supported.",
+                       "not synchronized simulator time. Opt-in QEMU QMP control starts paused; resume within 30 seconds.",
                        wraplength=850).pack(anchor="w")
         self.provider_id = self.field(frame, "Session ID", "session-1")
         self.provider_config = self.field(frame, "Trusted local config JSON", picker="file")
@@ -651,6 +651,11 @@ class Desktop:
         for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
                           ("Remove stopped session", self.remove_provider)):
             self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        control_row = self.ttk.Frame(frame)
+        control_row.pack(fill="x")
+        for label, operation in (("Confirm / pause QEMU", "pause"), ("Resume QEMU", "resume")):
+            self.ttk.Button(control_row, text=label, command=lambda op=operation:
+                            self.control_native_provider(op)).pack(side="left", padx=3)
         self.provider_status = self.tk.StringVar(value="No active native batch")
         self.ttk.Label(frame, textvariable=self.provider_status, wraplength=850).pack(anchor="w")
         self.button(frame, "Inspect session inventory / capabilities",
@@ -661,19 +666,21 @@ class Desktop:
         self.sync_digest = self.field(frame, "Expected manifest SHA-256")
         self.sync_commit = self.field(frame, "Expected source commit", self.head)
         self.button(frame, "Verify recorded synchronization campaign", self.run_synchronized_replay)
+        self.combined_config = self.field(frame, "Combined native config JSON", picker="file")
+        self.button(frame, "Run native Renode / SIL Kit / QEMU exchange", self.run_combined_native)
 
     def trusted_provider_config(self, value):
         if studio.git_head(self.root) != self.head:
             raise ValueError("Checkout revision changed; restart Studio")
         if type(value) is not dict:
             raise ValueError("Invalid provider configuration")
-        if value.get("mode") in ("renode-native", "qemu-native"):
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native"):
             cfg = value.get("configuration")
             if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
                 raise ValueError("Native source root required")
             if Path(cfg["source_root"]).resolve() != self.root.resolve():
                 raise ValueError("Native source must be the current Studio checkout")
-            if value["mode"] == "qemu-native" and cfg.get("source_commit") != self.head:
+            if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
                 raise ValueError("Native source revision mismatch")
         return value
 
@@ -684,7 +691,20 @@ class Desktop:
     def update_provider_progress(self):
         progress = self.providers.observe(self.active_provider)["progress"]
         self.provider_status.set(self.active_provider + " | " + progress["state"]
-                                 + " | " + str(progress["stage"]))
+                                 + " | " + str(progress["stage"])
+                                 + " | VM: " + str(progress["native_vm_state"]))
+
+    def control_native_provider(self, operation):
+        # The normal guard rejects work during a batch; only this fixed,
+        # acknowledged control path may run concurrently with that batch.
+        if self.active_provider is None:
+            self.message.showerror("Studio", "No active provider batch")
+            return
+        try:
+            self.providers.operate(self.active_provider, operation)
+            self.update_provider_progress()
+        except (OSError, ValueError) as error:
+            self.message.showerror("Studio", str(error))
 
     def operate_provider(self):
         name, operation = self.required(self.provider_id, self.provider_operation)
@@ -695,7 +715,7 @@ class Desktop:
                 raise ValueError("Restart requires a fresh configuration")
             self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
                                           "configuration": arguments["configuration"]})
-        if operation == "run_batch":
+        if operation in ("run_batch", "cross_provider_sync"):
             if studio.git_head(self.root) != self.head:
                 raise ValueError("Checkout revision changed; restart Studio")
             if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
@@ -717,6 +737,18 @@ class Desktop:
     def run_synchronized_replay(self):
         root, commit, digest = self.required(self.sync_root, self.sync_commit, self.sync_digest)
         self.background(lambda: sessions.synchronized_replay(root, commit, digest))
+
+    def run_combined_native(self):
+        path, = self.required(self.combined_config)
+        config = studio.read(path)
+        from engineering.simulation.combined_native_campaign import configuration
+        checked = configuration(config)
+        if checked["source_root"] != self.root.resolve() or checked["source_commit"] != self.head:
+            raise ValueError("Combined campaign requires the current Studio checkout")
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        if self.message.askyesno("Native SIL", "Run the existing isolated native three-provider fixture twice or more?"):
+            self.background(lambda: sessions.combined_native_campaign(config))
 
     def make_scenario(self):
         frame = self.scenario_tab

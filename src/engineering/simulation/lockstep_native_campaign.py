@@ -89,7 +89,7 @@ def stop_group(process):
     process.wait(timeout=5)
 
 
-def robot_pass(path):
+def robot_pass(path, expected_case=CASE):
     raw = read(path, 16 * 1024**2)
     # Local native output, with no external document or entity resolution.
     require(b"<!DOCTYPE" not in raw and b"<!ENTITY" not in raw, "unexpected XML declaration")
@@ -97,16 +97,21 @@ def robot_pass(path):
     suites = root.findall("./suite")
     tests = root.findall(".//test")
     require(root.tag == "robot" and len(suites) == 1 and len(tests) == 1
-            and tests[0].get("name") == CASE, "unexpected native test inventory")
+            and tests[0].get("name") == expected_case, "unexpected native test inventory")
     for node in (*suites, *tests):
         status = node.find("./status")
         require(status is not None and status.get("status") == "PASS", "native Robot test did not pass")
     return digest(raw)
 
 
-def execute(source, renode, registry, logs, capture, timeout):
+def execute(source, renode, registry, logs, capture, timeout, *, qemu=None):
     """Actual provisioned native processes, with no alternate simulated fallback."""
     env = dict(os.environ, PATH=str(renode) + os.pathsep + os.environ.get("PATH", ""))
+    suite, case = SUITE, CASE
+    if qemu is not None:
+        suite = "simulation/providers/runtime-lockstep/combined.robot"
+        case = "SIL Kit Relays Native Renode CAN Request To QEMU Guest Through Common Runtime"
+        env["QEMU_BINARY"] = str(qemu)
     with (logs / "registry.log").open("xb") as registry_log, (logs / "console.log").open("xb") as console:
         service = subprocess.Popen([str(registry), "--listen-uri", "silkit://127.0.0.1:8501"],
                                    cwd=logs, env=env, stdout=registry_log,
@@ -116,12 +121,12 @@ def execute(source, renode, registry, logs, capture, timeout):
             time.sleep(2)  # Existing fixture startup interval; not a timing oracle.
             require(service.poll() is None, "SIL Kit registry exited before native run")
             worker = subprocess.Popen([str(renode / "renode-test"), "--results-dir", str(logs / "results"),
-                                       "--variable", f"OUT:{capture}", str(source / SUITE)],
+                                       "--variable", f"OUT:{capture}", str(source / suite)],
                                       cwd=logs, env=env, stdout=console,
                                       stderr=subprocess.STDOUT, start_new_session=True)
             require(worker.wait(timeout=timeout) == 0, "native Robot process failed")
             require(service.poll() is None, "SIL Kit registry exited during native run")
-            return robot_pass(logs / "robot_output.xml")
+            return robot_pass(logs / "robot_output.xml") if qemu is None else robot_pass(logs / "robot_output.xml", case)
         finally:
             try:
                 if worker is not None:

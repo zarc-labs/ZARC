@@ -5,10 +5,12 @@ from copy import deepcopy
 from .communication_console import observations as functional_observations
 from .reference_socket_campaign import verify_delivery
 from .reference_topology import fingerprint, digest
+from .studio_virtual_graph import verify_virtual_graph
 
 PROFILES = ("host-only", "functional-reference", "can", "canfd", "canxl",
             "lin", "flexray", "ethernet", "tsn", "isotp", "j1939", "canopen",
-            "isobus", "virtual-kernel", "regression")
+            "isobus", "virtual-kernel", "regression", "graph-virtual",
+            "lin-pty", "tsn-taprio")
 
 NATIVE = {
     "can": ("communication_socketcan", "exchange"),
@@ -18,11 +20,15 @@ NATIVE = {
     "j1939": ("communication_j1939", "exchange_virtual"),
     "canopen": ("communication_canopen", "exchange_virtual"),
     "isobus": ("isobus_gateway", "exchange_virtual"),
+    "lin-pty": ("studio_provider_inputs", "native_lin"),
+    "tsn-taprio": ("studio_provider_inputs", "native_tsn"),
 }
 MODEL = ("lin", "flexray", "ethernet", "tsn")
 
 
 def selected_protocols(profile):
+    if type(profile) is not str or profile not in PROFILES:
+        raise ValueError("unsupported communication profile")
     if profile == "virtual-kernel":
         return tuple(NATIVE)
     if profile == "regression":
@@ -112,10 +118,12 @@ def execute_providers(profile):
                 data = model_probe(protocol)
             record = {"protocol": protocol, "scope": scope, "status": "COMPLETED",
                       "observation": data, "acceptance": "NOT RUN"}
-        except (ValueError, RuntimeError, OSError, ImportError) as error:
+            record_digest = fingerprint(record)
+        except (ValueError, RuntimeError, OSError, ImportError, TypeError) as error:
             record = {"protocol": protocol, "scope": scope, "status": "FAILED_OR_UNAVAILABLE",
                       "error_type": type(error).__name__, "acceptance": "NOT RUN"}
-        results[protocol] = {"record": record, "sha256": fingerprint(record)}
+            record_digest = fingerprint(record)
+        results[protocol] = {"record": record, "sha256": record_digest}
     return results
 
 
@@ -132,11 +140,13 @@ CANDIDATES = (
     ("j1939", "communication_j1939", "LINUX_VCAN"),
     ("canopen", "communication_canopen", "LIMITED_HEARTBEAT_PROFILE"),
     ("isobus", "isobus_gateway", "READ_ONLY_SYNTHETIC_MAPPING"),
+    ("lin-pty", "lin_peer_quality", "POSIX_PTY_NOT_LIN_WIRE"),
+    ("tsn-taprio", "tsn_linux", "CONFIGURATION_READBACK"),
 )
 
 
 def provider_assessment(topology, profile):
-    if profile not in PROFILES:
+    if type(profile) is not str or profile not in PROFILES:
         raise ValueError("unsupported communication profile")
     declared = {n["protocol"] for n in topology["networks"]}
     return [{"protocol": protocol, "candidate": candidate, "candidate_scope": scope,
@@ -149,21 +159,37 @@ def provider_assessment(topology, profile):
             for protocol, candidate, scope in CANDIDATES]
 
 
-def build_report(topology, components, frames, transcript, transport_digest, profile, *, database=None, recorded=False):
+def build_report(topology, components, frames, transcript, transport_digest, profile, *,
+                 database=None, recorded=False, virtual_graph=False, supplemental=None,
+                 host_digest=None):
     """Project only a completed host run. Keep independent logical clocks separate."""
     providers = provider_assessment(topology, profile)
     labels = database_mapping(database, components)
-    provider_results = execute_providers(profile)
-    for p in providers:
-        if p["protocol"] in provider_results:
-            p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
+    if type(recorded) is not bool or type(virtual_graph) is not bool:
+        raise ValueError("invalid observation mode")
+    if recorded and (profile != "host-only" or transcript is not None or virtual_graph or supplemental):
+        raise ValueError("recorded host evidence cannot execute providers or claim separate transport evidence")
+    if virtual_graph != (profile == "graph-virtual") or (virtual_graph and transcript is None):
+        raise ValueError("virtual graph profile requires its verified transcript")
+    if (frames or recorded or transcript is not None or host_digest is not None) and not digest(host_digest):
+        raise ValueError("host evidence digest required for captured observations")
+    if supplemental is not None:
+        if type(supplemental) is not dict or set(supplemental) - {"ldf", "dbc", "flexray"}:
+            raise ValueError("invalid supplemental evidence inventory")
+        for entry in supplemental.values():
+            if (type(entry) is not dict or set(entry) != {"record", "sha256"}
+                    or not digest(entry["sha256"]) or fingerprint(entry["record"]) != entry["sha256"]):
+                raise ValueError("supplemental evidence digest mismatch")
     if (transcript is None) != (transport_digest is None):
         raise ValueError("transport transcript and digest must be paired")
     records = []
     if transcript is not None:
         if not digest(transport_digest):
             raise ValueError("invalid transport digest")
-        verify_delivery(transcript, frames)
+        if virtual_graph:
+            verify_virtual_graph(transcript, frames)
+        else:
+            verify_delivery(transcript, frames)
         networks = {n["id"]: n for n in topology["networks"]}
         routes = {r["id"]: r for r in topology["routes"]}
         for row in transcript["records"]:
@@ -185,9 +211,10 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                 "route": route["id"], "hop": row["hop"],
                 "gateways": route["gateways"],
                 "declared_protocol": network["protocol"],
-                "actual_transport": "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
-                "verification": "MATCHED_HOST_DATAGRAM_ONLY",
-                "datagram_sha256": row["datagram_sha256"],
+                "actual_transport": row["transport"] if virtual_graph else "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
+                "verification": "MATCHED_VIRTUAL_GRAPH_PAYLOAD" if virtual_graph else "MATCHED_HOST_DATAGRAM_ONLY",
+                **({"payload_hex": row["payload_hex"], "host_elapsed_ns": row["host_elapsed_ns"]}
+                   if virtual_graph else {"datagram_sha256": row["datagram_sha256"]}),
             })
     if transcript is None and frames:
         from .reference_vehicle_demo import build_demo
@@ -209,12 +236,19 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                                     "declared_protocol": networks[net]["protocol"],
                                     "actual_transport": "NOT OBSERVED",
                                     "verification": "RECORDED_LOGICAL_INPUT_ONLY" if recorded else "LOGICAL_INPUT_ONLY"})
+    # Complete evidence admission before executing any separately selected fixture.
+    provider_results = execute_providers(profile)
+    for p in providers:
+        if p["protocol"] in provider_results:
+            p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
     separate = list(functional_observations()) if profile == "functional-reference" else None
     report = {
         "schema": "zarc.studio-communication/1", "profile": profile,
         "topology_sha256": fingerprint(topology),
+        "host_evidence_sha256": host_digest,
         "transport_evidence_sha256": transport_digest,
-        "source": "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT" if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "source": ("MATCHED_VIRTUAL_GRAPH_TRANSCRIPT" if virtual_graph else "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT") if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "supplemental_provider_evidence": supplemental or {},
         "observations": records, "providers": providers, "provider_results": provider_results,
         "provider_campaign": ("NOT RUN" if not provider_results else "COMPLETED" if all(v["record"]["status"] == "COMPLETED" for v in provider_results.values()) else "INCOMPLETE"),
         "signal_database_sha256": fingerprint(database) if database is not None else None,

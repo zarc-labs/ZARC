@@ -65,14 +65,15 @@ def frame_comparisons(frames, expected):
 
 
 def geometry_document(profile):
-    return {"schema": "zarc.vehicle-box-geometry/1", "model": deepcopy(profile)}
+    return {"schema": "zarc.vehicle-geometry/2" if any("mesh" in p for p in profile["components"]) else "zarc.vehicle-box-geometry/1",
+            "model": deepcopy(profile)}
 
 
 def validate_geometry(document, baseline=None):
     """Bounded editable box geometry, with immutable observation bindings."""
     baseline = geometry_profiles()[0] if baseline is None else baseline
     if (type(document) is not dict or set(document) != {"schema", "model"}
-            or document["schema"] != "zarc.vehicle-box-geometry/1"):
+            or document["schema"] not in ("zarc.vehicle-box-geometry/1", "zarc.vehicle-geometry/2")):
         raise ValueError("unsupported geometry document")
     profile = document["model"]
     if (type(profile) is not dict or set(profile) != {"id", "label", "components"}
@@ -86,8 +87,8 @@ def validate_geometry(document, baseline=None):
         raise ValueError("geometry component inventory mismatch")
     seen = set()
     for part in profile["components"]:
-        if (type(part) is not dict or set(part) != {"id", "label", "center", "size",
-                                                   "color", "role", "output_field"}
+        required = {"id", "label", "center", "size", "color", "role", "output_field"}
+        if (type(part) is not dict or set(part) not in (required, required | {"mesh"})
                 or type(part["id"]) is not str or part["id"] not in original
                 or part["id"] in seen):
             raise ValueError("invalid geometry component")
@@ -106,14 +107,45 @@ def validate_geometry(document, baseline=None):
                         or not math.isfinite(v) or (key == "size" and v < .001)
                         for v in vector)):
                 raise ValueError("invalid geometry vector")
+        if "mesh" in part:
+            if document["schema"] != "zarc.vehicle-geometry/2":
+                raise ValueError("mesh requires geometry schema 2")
+            mesh = part["mesh"]
+            if type(mesh) is not dict or set(mesh) != {"positions", "indices"}:
+                raise ValueError("invalid triangle geometry")
+            points, indices = mesh["positions"], mesh["indices"]
+            if (type(points) is not list or not 3 <= len(points) <= 512
+                    or any(type(p) is not list or len(p) != 3 or any(type(x) not in (int, float)
+                           or not -1 <= x <= 1 or not math.isfinite(x) for x in p) for p in points)
+                    or type(indices) is not list or not 3 <= len(indices) <= 3072 or len(indices) % 3
+                    or any(type(i) is not int or not 0 <= i < len(points) for i in indices)):
+                raise ValueError("triangle mesh outside bounds")
     return deepcopy(profile)
 
 
-def read_geometry(path):
+def read_geometry(path, baseline=None):
+    from .reference_vehicle_geometry import import_geometry, LIMIT
     path = Path(path)
-    if not path.is_file() or path.is_symlink() or path.stat().st_size > 128 * 1024:
+    baseline = geometry_profiles()[0] if baseline is None else baseline
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > LIMIT:
         raise ValueError("geometry unavailable or oversized")
-    return validate_geometry(json.loads(path.read_text(encoding="utf-8")))
+    with path.open("rb") as stream:
+        raw = stream.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("geometry oversized")
+    if path.suffix.lower() in (".gltf", ".glb"):
+        return import_geometry(raw, path.suffix.lower()[1:], baseline)
+    if path.suffix.lower() != ".json":
+        raise ValueError("unsupported geometry extension")
+    return validate_geometry(json.loads(raw.decode("utf-8")), baseline)
+
+
+def configured_profiles(profiles, custom):
+    if custom is None:
+        return profiles
+    if any(p["id"] == custom["id"] for p in profiles):
+        return [custom if p["id"] == custom["id"] else p for p in profiles]
+    return profiles + [custom]
 
 
 def fixture_motion(frames):
@@ -140,7 +172,7 @@ def view_payload(frames, expected, custom=None):
                          "physics": "NOT VALIDATED",
                          "environment": "NO SPATIAL ENVIRONMENT MODEL",
                          "acceptance": "NOT RUN"},
-            "models": geometry_profiles() + ([custom] if custom else []),
+            "models": configured_profiles(geometry_profiles(), custom),
             "motion": fixture_motion(frames),
             "comparisons": frame_comparisons(frames, expected)}
 
@@ -185,9 +217,9 @@ def trace_geometry_profiles(roles):
             {"id": "trace-extended", "label": "Trace model extended layout", "components": extended}]
 
 
-def trace_view_payload(records, capture):
+def trace_view_payload(records, capture, custom=None):
     """Translate validated virtual-lab records without pretending they are host frames."""
-    roles = sorted({role for record in records for role in record["roles"]})
+    roles = sorted({role for record in records for role in record["roles"]} or {"body", "power", "safety"})
     components = {
         "plant": {"source": "MODEL_ONLY", "outputs": {
             "speed_mm_s": "mm/s", "distance_mm": "mm", "soc_permille": "permille",
@@ -237,7 +269,7 @@ def trace_view_payload(records, capture):
                              "fidelity": {"geometry": "ILLUSTRATIVE_NOT_CAD", "signals": "MODEL_AND_RETAINED_UART",
                                           "physics": "MODEL_ONLY_NOT_PHYSICALLY_VALIDATED",
                                           "environment": "NO SPATIAL ENVIRONMENT MODEL", "acceptance": "NOT RUN"},
-                             "models": trace_geometry_profiles(roles), "motion": motion,
+                             "models": configured_profiles(trace_geometry_profiles(roles), custom), "motion": motion,
                              "comparisons": []}}
 
 
@@ -245,7 +277,7 @@ VIEW_HTML = '''<section><h2>Interactive reference vehicle</h2>
 <p id="vehicleMode" aria-live="polite">No captured frame</p>
 <p>Illustrative geometry; logical fixture units only. No physical correlation, spatial environment model, or control authority.</p>
 <label>Vehicle model <select id="vehicleModel"></select></label>
-<a id="vehicleGeometry" href="/geometry/reference" download="vehicle-geometry.json">Export selected box geometry</a>
+<p>Export selected geometry: <a id="vehicleGeometry" href="/geometry/reference" download="vehicle-geometry.json">JSON</a> · <a id="vehicleGltf" href="/geometry/reference.gltf" download="vehicle-geometry.gltf">glTF</a> · <a id="vehicleGlb" href="/geometry/reference.glb" download="vehicle-geometry.glb">GLB</a></p>
 <pre id="vehicleMotion">No motion observation</pre>
 <label>Rotation <input id="vehicleYaw" type="range" min="-180" max="180" value="35"></label>
 <label>Elevation <input id="vehiclePitch" type="range" min="10" max="80" value="35"></label>
@@ -324,7 +356,17 @@ VIEW_SCRIPT = r"""
         for (const part of profile.components) {
             const material = new T.MeshBasicMaterial({color: part.color,
                 transparent: part.id === "chassis", opacity: part.id === "chassis" ? .35 : 1});
-            const mesh = new T.Mesh(new T.BoxGeometry(...part.size), material);
+            let geometry;
+            if (part.mesh) {
+                geometry = new T.BufferGeometry();
+                geometry.setAttribute("position", new T.Float32BufferAttribute(part.mesh.positions.flat(), 3));
+                geometry.setIndex(part.mesh.indices);
+                material.side = T.DoubleSide;
+            } else {
+                geometry = new T.BoxGeometry(...part.size);
+            }
+            const mesh = new T.Mesh(geometry, material);
+            if (part.mesh) mesh.scale.set(...part.size);
             mesh.position.set(...part.center);
             mesh.userData.part = part;
             scene.add(mesh);
@@ -432,7 +474,10 @@ VIEW_SCRIPT = r"""
             "P01 NATIVE UART / APPLICATION GRANT — producer liveness unverified" : matched ? "RECORDED_HOST_MATCHED — not live" :
             ["RUNNING", "FOLLOWING_TRACE"].includes(state.state) && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
                 "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
-        $("vehicleGeometry").href = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
+        const geometryRoute = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
+        $("vehicleGeometry").href = geometryRoute;
+        $("vehicleGltf").href = geometryRoute + ".gltf";
+        $("vehicleGlb").href = geometryRoute + ".glb";
         $("vehicleMotion").textContent = JSON.stringify(data.motion?.find(m => m.sequence === frame.sequence) || {status: "UNAVAILABLE"}, null, 2);
         $("vehicleComponentDetail").textContent = JSON.stringify({
             component: selected.id, role: selected.role, output_field: selected.output_field,

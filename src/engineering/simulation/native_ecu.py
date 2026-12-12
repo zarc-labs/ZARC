@@ -50,15 +50,19 @@ def _windows(profile, requested):
 
 
 def inspect_image(path, profile, windows):
-    """Check ELF32 target and load segments against declared admission windows."""
-    digest, header = file_identity(Path(path), MAX_ELF, 52)
-    require(len(header) == 52 and header[:7] == b"\x7fELF\x01\x01\x01" and
+    """Check little-endian executable ELF32/ELF64 and its load windows."""
+    bits = profile.get("elf_bits", 32)
+    require(bits in (32, 64), "unsupported ELF class")
+    header_size, program_size = (52, 32) if bits == 32 else (64, 56)
+    digest, header = file_identity(Path(path), MAX_ELF, header_size)
+    magic = b"\x7fELF" + bytes((1 if bits == 32 else 2, 1, 1))
+    require(len(header) == header_size and header[:7] == magic and
             struct.unpack_from("<HHI", header, 16) == (2, profile["elf_machine"], 1),
             "firmware ELF target mismatch")
-    entry, offset = struct.unpack_from("<II", header, 24)
-    ehsize, phsize, count = struct.unpack_from("<HHH", header, 40)
-    require(ehsize == 52 and phsize == 32 and 0 < count <= 128 and offset >= 52,
-            "invalid ELF program header table")
+    entry, offset = struct.unpack_from("<II" if bits == 32 else "<QQ", header, 24)
+    ehsize, phsize, count = struct.unpack_from("<HHH", header, 40 if bits == 32 else 52)
+    require(ehsize == header_size and phsize == program_size and 0 < count <= 128 and
+            offset >= header_size, "invalid ELF program header table")
     length = Path(path).stat().st_size
     require(offset + phsize * count <= length, "truncated ELF header table")
 
@@ -70,19 +74,22 @@ def inspect_image(path, profile, windows):
     with Path(path).open("rb") as stream:
         stream.seek(offset)
         for _ in range(count):
-            kind, pos, virt, phys, filesz, memsz, flags, _align = struct.unpack(
-                "<8I", stream.read(32))
+            raw = stream.read(program_size)
+            if bits == 32:
+                kind, pos, virt, phys, filesz, memsz, flags, _align = struct.unpack("<8I", raw)
+            else:
+                kind, flags, pos, virt, phys, filesz, memsz, _align = struct.unpack("<II6Q", raw)
             if kind != 1 or memsz == 0:
                 continue
             require(filesz <= memsz and pos + filesz <= length and covered(virt, memsz)
                     and (not filesz or covered(phys, filesz)), "ELF load outside admitted memory")
             segments.append({"virtual_address": virt, "physical_address": phys,
                              "file_bytes": filesz, "memory_bytes": memsz, "flags": flags})
-    # ARM Thumb entry may encode the instruction-set state in bit zero.
-    pc = entry & ~1 if profile["isa"] == "arm" else entry
+    pc = entry & ~1 if profile["isa"] == "arm" and bits == 32 else entry
     require(any(s["flags"] & 1 and s["virtual_address"] <= pc <
                 s["virtual_address"] + s["memory_bytes"] for s in segments),
             "ELF entry is outside executable load segments")
+    require(file_identity(Path(path), MAX_ELF)[0] == digest, "ELF changed during inspection")
     return {"sha256": digest, "entry": entry, "load_segments": segments,
             "origin": "ELF_STATIC", "runtime_usage": "NOT MEASURED"}
 
