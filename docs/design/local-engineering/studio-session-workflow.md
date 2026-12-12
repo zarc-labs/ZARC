@@ -167,3 +167,19 @@ and reader were unavailable on the execution host, so the real interchange
 test remains NOT RUN. The native producer and desktop journey also remain
 NOT RUN. The existing duration-based synthetic soak remains separate from a
 native duration campaign.
+
+
+### Provisioned verification campaign
+
+The workflow `.github/workflows/verify-studio-recordings.yml` runs when the
+recording implementation or its verification files change on main, and can
+also be dispatched explicitly. It provisions the two optional MDF peer
+versions and retains the resolved dependency installation report and package
+inventory. The MDF job rejects skipped tests. The desktop job runs an actual
+Tk window with a virtual display, using a functional workspace and explicitly
+synthetic P01 fixture text; this does not execute native firmware. The separate
+one-hour synthetic acquisition job requests 25 scalar samples per second from
+each of two sources (180,000 total), retains the recording and reports integrity,
+elapsed time and traced allocation peak. Its result is not a native soak or
+physical performance guarantee. A workflow definition or merge is not a
+passing execution result; inspect artifacts and results for the exact revision.

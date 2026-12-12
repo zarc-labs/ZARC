@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Optional development-only direct pins; resolved closure and hashes retained by pip report.
+asammdf==8.8.35
+mdfreader[fallback]==4.8.1

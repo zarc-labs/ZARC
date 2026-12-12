@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: MIT
+name: Verify Studio recording candidates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/engineering/local_exchange/studio_recording.py'
+      - 'src/engineering/local_exchange/studio_native_recording.py'
+      - 'src/engineering/local_exchange/studio_mdf_peer.py'
+      - 'src/engineering/local_exchange/studio_desktop.py'
+      - 'src/engineering/simulation/p01_vehicle_view.py'
+      - 'tests/local_exchange/test_studio_*recording*.py'
+      - 'tests/local_exchange/studio_recording_soak.py'
+      - '.github/dependencies/studio-mdf-verification-requirements.txt'
+      - '.github/workflows/verify-studio-recordings.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  mdf-peer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision optional candidate peers and retain resolved dependency identities
+        run: |
+          mkdir -p build/studio-mdf
+          python -m pip install --report build/studio-mdf/install.json -r .github/dependencies/studio-mdf-verification-requirements.txt
+          python -m pip check
+          python -m pip freeze --all > build/studio-mdf/dependencies.txt
+          python -c "from importlib.metadata import version; assert version('asammdf') == '8.8.35' and version('mdfreader') == '4.8.1'"
+      - name: Run capture and real independent-reader checks
+        run: |
+          set -o pipefail
+          python -m unittest -v tests.local_exchange.test_studio_capture_view tests.local_exchange.test_studio_capture_projection tests.local_exchange.test_studio_recording tests.local_exchange.test_studio_native_recording 2>&1 | tee build/studio-mdf/tests.log
+          ! grep -F 'skipped' build/studio-mdf/tests.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-mdf-peer-${{ github.sha }}
+          path: build/studio-mdf/
+          if-no-files-found: warn
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision graphical test host
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth python3-tk
+      - name: Exercise local desktop recording journey
+        env:
+          ZARC_STUDIO_GUI_TEST: '1'
+        run: |
+          mkdir -p build/studio-gui
+          set -o pipefail
+          xvfb-run -a /usr/bin/python3 -m unittest -v tests.local_exchange.test_studio_recording_gui 2>&1 | tee build/studio-gui/tests.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-gui-${{ github.sha }}
+          path: build/studio-gui/
+          if-no-files-found: warn
+  synthetic-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Record and verify one-hour paced synthetic acquisition
+        run: |
+          mkdir -p build/studio-soak
+          set -o pipefail
+          python -m tests.local_exchange.studio_recording_soak build/studio-soak/recording.jsonl --revision "$GITHUB_SHA" --seconds 3600 --rate 25 --sources 2 | tee build/studio-soak/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-synthetic-soak-${{ github.sha }}
+          path: build/studio-soak/
+          if-no-files-found: warn
