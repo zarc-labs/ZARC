@@ -1,0 +1,6 @@
+VERSION ""
+BU_: Fixture Observer
+BO_ 801 Graph: 8 Fixture
+ SG_ sequence : 7|16@0+ (1,0) [0|65535] "" Observer
+ SG_ connection_id : 23|16@0+ (1,0) [0|65535] "" Observer
+ SG_ value : 39|32@0- (1,0) [-2147483648|2147483647] "" Observer

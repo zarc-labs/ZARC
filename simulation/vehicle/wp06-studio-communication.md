@@ -73,3 +73,27 @@ Existing native workflows remain separate prerequisite environments. No
 physical conformance, cross-clock synchronization, production acceptance or
 target firmware execution is inferred. Tests are authored, not run by the
 authoring session.
+
+## Recorded CAN, synchronized campaign and headless execution
+
+A selected hash-pinned DBC now admits Intel and Motorola integer signals
+(identity scaling). With graph-virtual, an optional selected DBC must
+decode the actual fixed CAN FD fixture payload exactly into sequence,
+connection_id and value. The fixture DBC is at simulation/vehicle/wp06-graph.dbc.
+
+--can-capture and --can-capture-sha256 accept a bounded caller-pinned JSON
+record with schema zarc.recorded-can/1, database_sha256, clock, and records
+containing timestamp_ns, protocol (can/canfd), identifier and payload_hex.
+The selected DBC must match the capture pin; timestamps must be nondecreasing.
+Inspection is read-only and does not authenticate a capture producer.
+
+--synchronized-capture, --synchronized-capture-commit and
+--synchronized-capture-sha256 reuse the existing synchronized replay verifier
+on a retained campaign. Its grant timeline is kept distinct from host elapsed
+durations and physical timing. Per-route summaries include min, max and p95
+host elapsed durations only when measured.
+
+--communication-report PATH runs a selected Studio campaign once without
+serving HTTP, creates a new JSON file, and returns nonzero for incomplete
+provider campaigns. Tests are authored; execution and physical qualification
+are not asserted.

@@ -41,7 +41,7 @@ def ldf_observations(path, expected_sha256):
 
 
 def dbc_database(path, expected_sha256):
-    """Strict small DBC subset: VERSION, BU_, BO_, little-endian integer SG_.
+    """Strict small DBC subset: VERSION, BU_, BO_, Intel/Motorola integer SG_.
     Reject unsupported declarations instead of silently dropping them.
     """
     raw = pinned_bytes(path, expected_sha256)
@@ -73,13 +73,13 @@ def dbc_database(path, expected_sha256):
             current = {"name": label, "size": size, "source": owner, "signals": {}}
             messages[ident] = current
             continue
-        m = re.fullmatch(r'SG_ ('+name+r')\s*:\s*(\d{1,2})\|(\d{1,2})@1([+-])\s*\(1,0\)\s*\[(-?\d{1,20})\|(-?\d{1,20})\]\s*"([^"]{0,32})"\s+('+name+r'(?:,'+name+r')*)', line)
+        m = re.fullmatch(r'SG_ ('+name+r')\s*:\s*(\d{1,2})\|(\d{1,2})@([01])([+-])\s*\(1,0\)\s*\[(-?\d{1,20})\|(-?\d{1,20})\]\s*"([^"]{0,32})"\s+('+name+r'(?:,'+name+r')*)', line)
         if not m or current is None:
             raise ValueError("unsupported DBC grammar")
-        signal, start, width, sign, lo, hi, unit, receivers = m.groups()
+        signal, start, width, order, sign, lo, hi, unit, receivers = m.groups()
         start, width, lo, hi = map(int, (start, width, lo, hi))
         subs = receivers.split(",")
-        if (not 1 <= width <= 64 or start + width > 8 * current["size"]
+        if (not 1 <= width <= 64 or not 0 <= start < 8 * current["size"]
                 or signal in current["signals"] or len(subs) != len(set(subs))
                 or not set(subs) <= nodes or current["source"] in subs):
             raise ValueError("invalid DBC signal allocation")
@@ -87,14 +87,31 @@ def dbc_database(path, expected_sha256):
         upper = (1 << (width-(sign == "-")))-1
         if not lower <= lo <= hi <= upper:
             raise ValueError("invalid DBC range")
-        bits = set(range(start, start+width))
-        if any(bits & set(range(s["start"], s["start"]+s["width"])) for s in current["signals"].values()):
+        bits = set(signal_bits(start, width, order == "1", current["size"]))
+        if any(bits & set(signal_bits(s["start"], s["width"], s["little_endian"], current["size"]))
+               for s in current["signals"].values()):
             raise ValueError("overlapping DBC signals")
-        current["signals"][signal] = {"start": start, "width": width, "signed": sign == "-",
+        current["signals"][signal] = {"start": start, "width": width, "little_endian": order == "1", "signed": sign == "-",
                                       "minimum": lo, "maximum": hi, "unit": unit, "destinations": subs}
     if not nodes or not messages or any(not v["signals"] for v in messages.values()):
         raise ValueError("empty DBC inventory")
     return messages
+
+
+def signal_bits(start, width, little_endian, size):
+    """DBC bit positions in least-to-most significant order."""
+    if little_endian:
+        bits = list(range(start, start + width))
+    else:
+        bits = []
+        bit = start
+        for _ in range(width):
+            bits.append(bit)
+            bit = bit + 15 if bit % 8 == 0 else bit - 1
+        bits.reverse()
+    if any(not 0 <= bit < size * 8 for bit in bits):
+        raise ValueError("DBC signal exceeds frame")
+    return bits
 
 
 def decode_dbc(messages, identifier, payload):
@@ -106,7 +123,8 @@ def decode_dbc(messages, identifier, payload):
     data = int.from_bytes(payload, "little")
     values = {}
     for name, s in message["signals"].items():
-        value = (data >> s["start"]) & ((1 << s["width"])-1)
+        bits = signal_bits(s["start"], s["width"], s.get("little_endian", True), len(payload))
+        value = sum(((data >> bit) & 1) << index for index, bit in enumerate(bits))
         if s["signed"] and value & (1 << (s["width"]-1)):
             value -= 1 << s["width"]
         if not s["minimum"] <= value <= s["maximum"]:
@@ -169,3 +187,72 @@ def native_flexray(path, expected_sha256):
     return {"scope": "SILKIT_EVENT_FIXTURE", "binary_sha256": expected_sha256,
             "stdout_sha256": sha256(result.stdout).hexdigest(), "fixture_verdict": "PASS",
             "physical_verification": "NOT RUN"}
+
+
+def recorded_can_observations(path, expected_sha256, messages, database_sha256):
+    """Inspect bounded, caller-pinned records; never open a live CAN socket."""
+    import json
+    from .reference_topology import digest
+    if not digest(database_sha256):
+        raise ValueError("invalid database pin")
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate capture key")
+            result[key] = value
+        return result
+    raw = pinned_bytes(path, expected_sha256, 2 * 1024 * 1024)
+    capture = json.loads(raw, object_pairs_hook=unique)
+    if (type(capture) is not dict or set(capture) != {"schema", "database_sha256", "clock", "records"}
+            or capture["schema"] != "zarc.recorded-can/1" or capture["database_sha256"] != database_sha256
+            or type(capture["clock"]) is not str
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", capture["clock"])
+            or type(capture["records"]) is not list or not 1 <= len(capture["records"]) <= 4096):
+        raise ValueError("invalid capture inventory or database binding")
+    observations = []
+    last = -1
+    for sequence, row in enumerate(capture["records"]):
+        if (type(row) is not dict or set(row) != {"timestamp_ns", "protocol", "identifier", "payload_hex"}
+                or type(row["timestamp_ns"]) is not int or not last <= row["timestamp_ns"] < 2**63
+                or row["timestamp_ns"] < 0 or row["protocol"] not in ("can", "canfd")
+                or type(row["identifier"]) is not int or row["identifier"] not in messages
+                or type(row["payload_hex"]) is not str
+                or not re.fullmatch(r"(?:[a-f0-9]{2}){1,8}", row["payload_hex"])):
+            raise ValueError("invalid or unallocated recorded CAN frame")
+        last = row["timestamp_ns"]
+        message = messages[row["identifier"]]
+        values = decode_dbc(messages, row["identifier"], bytes.fromhex(row["payload_hex"]))
+        observations.append({**row, "sequence": sequence, "message": message["name"],
+                             "source": message["source"],
+                             "destinations": sorted({d for s in message["signals"].values() for d in s["destinations"]}),
+                             "signals": values, "verification": "PINNED_CAPTURE_CONTENT_ONLY"})
+    return {"scope": "CALLER_PINNED_RECORDED_CAN", "capture_sha256": expected_sha256,
+            "database_sha256": database_sha256, "clock": capture["clock"],
+            "observations": observations, "source_authentication": "NOT ASSERTED",
+            "wire_execution_here": "NOT RUN", "acceptance": "NOT RUN"}
+
+
+def graph_dbc_observations(records, messages):
+    """Decode only actual selected synthetic graph CAN FD payloads."""
+    from .communication_socketcan import FIXTURE_ID
+    from .studio_virtual_graph import PAYLOAD
+    if FIXTURE_ID not in messages or messages[FIXTURE_ID]["size"] != PAYLOAD.size:
+        raise ValueError("DBC lacks selected graph fixture message")
+    rows = []
+    for row in records:
+        if row.get("actual_transport") != "LINUX_VCAN_FD":
+            continue
+        payload = bytes.fromhex(row["payload_hex"])
+        values = decode_dbc(messages, FIXTURE_ID, payload)
+        sequence, connection_id, value = PAYLOAD.unpack(payload)
+        if values != {"sequence": sequence, "connection_id": connection_id, "value": value}:
+            raise ValueError("DBC does not map exact selected graph fields")
+        rows.append({"sequence": sequence, "connection_id": connection_id, "value": value,
+                     "route": row["route"], "network": row["network"], "hop": row["hop"],
+                     "source": row["source"], "destination": row["destination"],
+                     "signal": row["signal"], "identifier": FIXTURE_ID, "payload_hex": payload.hex(),
+                     "verification": "MATCHED_SELECTED_GRAPH_DBC"})
+    if not rows:
+        raise ValueError("no selected CAN FD graph payloads")
+    return rows
