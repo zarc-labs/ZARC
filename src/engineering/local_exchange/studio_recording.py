@@ -14,8 +14,8 @@ MAX_BYTES = 128 * 1024 * 1024
 MAX_ROWS = 1000000
 MAX_LINE = 4096
 MAX_QUERY = 10000
-CLOCKS = ("DEVICE_UPTIME_MS", "LOGICAL_TICK")
-QUALITIES = ("UNVERIFIED_OBSERVATION", "FUNCTIONAL_MODEL")
+CLOCKS = ("DEVICE_UPTIME_MS", "LOGICAL_TICK", "APPLICATION_LOGICAL_MS")
+QUALITIES = ("UNVERIFIED_OBSERVATION", "FUNCTIONAL_MODEL", "NATIVE_CAPTURE_MATCHED")
 FIELDS = {"source", "provider", "clock", "domain", "tick", "signal", "unit", "value", "quality"}
 
 
@@ -47,7 +47,9 @@ def observation(row):
     require((row["provider"] in ("UART_LIVE", "UART_REPLAY") and row["clock"] == "DEVICE_UPTIME_MS"
              and row["quality"] == "UNVERIFIED_OBSERVATION") or
             (row["provider"] == "FUNCTIONAL_MODEL" and row["clock"] == "LOGICAL_TICK"
-             and row["quality"] == "FUNCTIONAL_MODEL"), "Unsupported provider mapping")
+             and row["quality"] == "FUNCTIONAL_MODEL") or
+            (row["provider"] == "P01_GRANT_CAPTURE" and row["clock"] == "APPLICATION_LOGICAL_MS"
+             and row["quality"] == "NATIVE_CAPTURE_MATCHED"), "Unsupported provider mapping")
     return dict(row)
 
 
