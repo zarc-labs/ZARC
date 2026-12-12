@@ -1,0 +1,319 @@
+{
+  "schema": "zarc.communication-architecture-direction/1",
+  "date": "2026-12-12",
+  "step": "5.3",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Unified versioned vendor-neutral semantic contracts and independently selectable native bindings. Separate contract semantics from wire encoding, deployment profile, physical/peripheral interface, and middleware.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "9299b7c7bcbfc35934f3f23d8f9259fe1d54fe80",
+    "files": {
+      "docs/architecture/5.0.0/08-interfaces.md": "286ef7c4feca99e6bd809cb1753cba6d12da0172",
+      "docs/architecture/5.0.0/09-network.md": "2c1ed9e87c5a7908c25a008220229f406d35e5ff",
+      "docs/architecture/5.0.0/interfaces.csv": "231e6081d6ba5236c12e80ed1d8ff0ddc11c195a",
+      "docs/governance/cr-003-semantic-contract-direction.json": "00f6b45f7645c5edefac34f264c2b15aac08d4da",
+      "docs/governance/cr-004-service-mapping-direction.json": "d09706dafc8c12f9f0b79d2247bd3c0e700431b8",
+      "docs/governance/cr-005-diagnostic-binding-direction.json": "abbe1d1431541cf91faab0564ce321bdc09c777b",
+      "docs/governance/cr-014-uart-ownership-direction.json": "473013902a930c3be0bb737e8eac4f67a5d38641",
+      "simulation/vehicle/communication-portfolio.md": "d0dcb5eb2663490f7f73f5e550ad550a2df06acc",
+      "simulation/vehicle/wp06-studio-communication.md": "b3360d2cd52d71ea411299f7d6c8216418cb907f"
+    }
+  },
+  "rules": [
+    "Retain ARC-008/009, ICD ownership and CR-003/004/005/014 directions; no competing normative registry.",
+    "Use native binding where fit is demonstrated; do not mandate serialization or a transport on constrained targets.",
+    "Pin exact lawful editions, allocation authority, configuration, mappings, capacity, ordering, delivery, latency, expiry, failure and backpressure; preserve protocol-specific semantics and reject unsupported profiles.",
+    "Keep diagnostics authority product-allocated, peripheral ownership exclusive, and independent peer/physical evidence separate from virtual models. Do not equate transport admission with permission to actuate.",
+    "Studio uses offline read-only observations, distinct clock domains and declared quality. Do not infer bus load, timing, wire loss or physical control from logical or recorded observations."
+  ],
+  "families": [
+    {
+      "family": "CAN/CAN FD",
+      "allocation": "INT-025",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/can-bus-lifecycle.md",
+          "blob": "f6b3b051c8c60d5cd7f1ef6eb01dc0a536652c1b"
+        },
+        {
+          "path": "simulation/vehicle/communication-socketcan.md",
+          "blob": "c2251244276246a2586a2f2dde1695fc6383175b"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "CAN XL",
+      "allocation": "INT-025",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-canxl.md",
+          "blob": "4c0a3057092bd477674e47432461a4182ce90a20"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "LIN",
+      "allocation": "INT-025",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/lin-peer-quality.md",
+          "blob": "fb20af8ff4e5836d67f85d114bf8d3738faccaf4"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "FlexRay",
+      "allocation": "INT-025",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-flexray.md",
+          "blob": "1ac287aae19f21b3febcf9e572ef6611d5083aa6"
+        },
+        {
+          "path": "simulation/vehicle/flexray-silkit.md",
+          "blob": "ee6cbf26fb7781b31411bbb75db8cc34ca815ce1"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "Automotive Ethernet",
+      "allocation": "INT-026",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/ethernet-link.md",
+          "blob": "cdb67c76a3db802d9e5e3c9953d1ac27279548f9"
+        },
+        {
+          "path": "simulation/vehicle/ethernet-linux.md",
+          "blob": "33a6d0333a049addc905b2b9bb8f6049c0bebdaf"
+        },
+        {
+          "path": "simulation/vehicle/t1s-plca.md",
+          "blob": "9fff09eba3cc9cb7846c6957399744e00415381a"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "TSN/gPTP",
+      "allocation": "INT-026",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/tsn-gate.md",
+          "blob": "2834551803277506204bf097190745ad82b7bcf2"
+        },
+        {
+          "path": "simulation/vehicle/gptp-quality.md",
+          "blob": "162398af88cffe09646f735b1252ba03be670663"
+        },
+        {
+          "path": "simulation/vehicle/tsn-linux-taprio.md",
+          "blob": "018a0124c6a387bd4dbdba1df177b6fb7e741caf"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "SOME/IP",
+      "allocation": "INT-026",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/service-someip.md",
+          "blob": "ee27d206da06265bb9e50051011716b39b64d238"
+        },
+        {
+          "path": "simulation/vehicle/someip-discovery.md",
+          "blob": "2f76ff388d68e2bceb0b72eeac51f9652222b174"
+        },
+        {
+          "path": "simulation/vehicle/native-commonapi.md",
+          "blob": "e702d00d7dae3511b4c99c3b8e3d472addd1302c"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "DDS",
+      "allocation": "INT-026",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-dds.md",
+          "blob": "a124e86713012af0651cf13576b67e25117e28d5"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "MQTT",
+      "allocation": "INT-026",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-mqtt.md",
+          "blob": "c0ac6c49297b514456f285c40730fa8667729bcb"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "ISO-TP/DoIP",
+      "allocation": "INT-014",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/diagnostic-isotp.md",
+          "blob": "18e07dc3ef6633ed6a3e82d940b9df7e571c3429"
+        },
+        {
+          "path": "simulation/vehicle/diagnostic-doip.md",
+          "blob": "ac5be79412d2520ca1a63f78e191e9db969e5ce9"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "UART",
+      "allocation": "INT-003",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-uart.md",
+          "blob": "cd31043b11d4b50615dcf878ca094b05508425a9"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "Shared memory/IPC",
+      "allocation": "INT-003",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-ipc.md",
+          "blob": "6486b4ca7f174b5cea3bec9142e948bceaeb4109"
+        },
+        {
+          "path": "simulation/vehicle/mailbox-transport.md",
+          "blob": "ef81332beb6835c8956bb0f31ccae171f4c9e133"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "PCIe",
+      "allocation": "INT-003",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/pcie-link.md",
+          "blob": "9403de8aad93fc8f0338698f4815710fbd95e71b"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "J1939/CANopen/ISOBUS",
+      "allocation": "INT-025",
+      "source_discovery": [
+        {
+          "path": "simulation/vehicle/communication-j1939.md",
+          "blob": "37e5c0ef6a31a2e12d2cc7b7b13ad2a3c163d7c1"
+        },
+        {
+          "path": "simulation/vehicle/canopen-native-virtual.md",
+          "blob": "750b05b223c9bc045d2690134aee58d2724c9ffe"
+        },
+        {
+          "path": "simulation/vehicle/isobus-gateway.md",
+          "blob": "5aa55aabd00213649760544ea15c9f957786fd01"
+        }
+      ],
+      "disposition": "CANDIDATE_REVIEW_ROUTE",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "SPI/I2C",
+      "allocation": "INT-027",
+      "source_discovery": [],
+      "disposition": "ALLOCATION_REVIEW_REQUIRED",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "AUTOSAR Classic/Adaptive",
+      "allocation": "OPTIONAL_INTEROPERABILITY",
+      "source_discovery": [],
+      "disposition": "ALLOCATION_REVIEW_REQUIRED",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    },
+    {
+      "family": "Proprietary OEM protocols",
+      "allocation": "OPTIONAL_INTEROPERABILITY",
+      "source_discovery": [],
+      "disposition": "ALLOCATION_REVIEW_REQUIRED",
+      "product_support": "NOT ASSESSED",
+      "independent_peer": "NOT RUN IN THIS REVIEW",
+      "physical": "NOT RUN IN THIS REVIEW"
+    }
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "ca794f35fbbb45fecf085ff55f286c39d18bcd77",
+    "observation_adapter": {
+      "path": "lab/network-observations.mjs",
+      "blob": "a1257320cb2d4898d1c52cc979f86ba6bc9d81d1"
+    },
+    "scope": "Existing protocol-neutral offline adapter; reuse rather than create duplicate protocol monitors."
+  },
+  "remaining": [
+    "Reconcile historical communication portfolio entries with later native fixtures and exact executed evidence. File discovery is not implementation qualification.",
+    "Complete selected ICD editions, mappings, admission and conformance matrices; retain missing cases explicitly.",
+    "Verify target resource and timing budgets, physical correlation, lawful interoperability and independent peers where applicable.",
+    "Review Studio upstream applicability and preserve original recording provenance."
+  ],
+  "acceptance": "NOT RUN"
+}
