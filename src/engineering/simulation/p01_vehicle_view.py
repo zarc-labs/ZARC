@@ -196,7 +196,11 @@ class P01NativeView:
                              "outputs": {"grant_observed": "boolean", "front_seq": "device sequence",
                                          "rear_seq": "device sequence", "bits": "grant output mask"}}
         return {"schema": "zarc.reference-studio/1", "state": "FOLLOWING_TRACE",
-                "quality": quality, "topology": {"networks": [], "routes": []},
+                "quality": quality, "topology": {"networks": [
+                    {"id": "frontbus", "protocol": "CAN FD", "members": ["front", "body"]},
+                    {"id": "rearbus", "protocol": "CAN FD", "members": ["rear", "power"]},
+                    {"id": "p01switch", "protocol": "Ethernet", "members": ["front", "rear", "hpc"]},
+                ], "routes": []},
                 "topology_basis": "P01_DECLARED_FIXTURE_NOT_WIRE_OBSERVATIONS",
                 "components": components, "steps": len(frames), "frames": frames,
                 "evidence_sha256": None, "transport_mode": "P01_NATIVE_UART_AND_PLANT_GRANTS",
