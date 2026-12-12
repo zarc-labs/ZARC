@@ -1,0 +1,44 @@
+# WP06 Studio communication integration
+
+The read-only reference Studio projects verified local datagram transcripts or
+logical frame inputs from current and caller-pinned recorded host sessions.
+No host datagram or logical input constitutes automotive wire traffic.
+
+Select a separate provider fixture with `--communication-profile`:
+host-only (default), functional-reference, can, canfd, canxl, lin, flexray,
+ethernet, tsn, isotp, j1939, canopen, isobus, virtual-kernel, regression.
+Native profiles reuse existing fixed benign isolated virtual-kernel fixtures;
+they never provision interfaces or attach to a physical vehicle. The model
+profiles reuse existing LIN cluster, FlexRay static-slot, Ethernet logical
+session and TSN gate implementations. Missing or failed providers remain
+FAILED_OR_UNAVAILABLE; separate fixture results are not whole-vehicle graph
+traffic or physical conformance. Provider clocks are not correlated.
+
+Optional `--signal-database` accepts a bounded JSON display mapping:
+`{"schema":"zarc.studio-signal-database/1","signals":[{"source":"sensor","signal":"speed","label":"Vehicle speed"}]}`.
+Only allocated graph outputs can be labeled; this is not a DBC/LDF parser.
+The completed /communication resource exports observations, provider-scoped
+records and digests, database identity, route allocation and clock boundaries.
+Recorded sessions do not invent datagram evidence. The monitor filters by
+protocol and selected frame, with provider timing/error details separately.
+
+| ST | Implemented scope / remaining limitation |
+| --- | --- |
+| 055 | Studio selection invokes existing isolated CAN/CAN FD fixture; graph traffic remains local. |
+| 056 | CAN XL selection invokes existing dedicated XL virtual fixture. |
+| 057 | LIN scheduled functional cluster observation, including missing response; PTY not selected here. |
+| 058 | FlexRay static-slot model; native SIL Kit workflow is separate. |
+| 059 | Ethernet functional session and TSN gate model; TAPRIO native workflow separate. |
+| 060 | Existing isolated read-only diagnostic ISO-TP fixture. |
+| 061 | Existing isolated J1939, CANopen and ISOBUS fixtures. |
+| 062 | Bounded configurable graph signal labels; standard database formats remain open. |
+| 063 | Current transcript and recorded logical input inspection; raw external bus capture remains open. |
+| 064 | Separate logical timing observations, no cross-clock correlation. |
+| 065 | Existing functional loss/expiry and provider failures; not physical error measurement. |
+| 066 | Route chain and hop identifiers, declared gateway allocation only. |
+| 067 | Digest-bound provider records and completed JSON export. |
+| 068 | Selectable regression profile and authored unit/integration tests; execution not verified in authoring session. |
+
+Run `PYTHONPATH=src:. python -m engineering.simulation.reference_studio --communication-profile regression`
+only in a dedicated isolated fixture environment. No physical or product
+acceptance, reverse authority or frozen requirements changes.
