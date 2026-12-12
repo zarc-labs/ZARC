@@ -187,6 +187,74 @@ def capture_frames(directory, guest):
     return frames, nodes
 
 
+DIAG_RECORD = re.compile(r"ZARC-P01-DIAG (front|rear|body|power) kind=([01]) code=([0-9]+) value=([0-9]+) tick=([0-9]+) epoch=([0-9]+)")
+LIFE_RECORD = re.compile(r"ZARC-P01-LIFE (front|rear|body|power) (HOLD reason=|REARM seq=|PEER-EPOCH )([0-9]+)")
+HPC_STATE = re.compile(r"ZARC-P01-HPC (front|rear) STATE ([01]) seq=([0-9]+) delivered=([0-9]+)")
+DIAGNOSTIC_LIMIT = 256
+
+
+def diagnostic_projection(directory, guest):
+    """Bounded role-local UART events, including failed runs; no diagnostic commands."""
+    nodes = {}
+    paths = {role: Path(directory) / (role + ".uart") for role in ROLES}
+    paths["hpc"] = Path(guest)
+    for role, path in paths.items():
+        events, omitted = [], 0
+        try:
+            lines = complete_lines(path, MAX_LOG)
+            for ordinal, line in enumerate(lines):
+                if not line.startswith(("ZARC-P01-DIAG ", "ZARC-P01-LIFE ", "ZARC-P01-NET ", "ZARC-P01-HPC ")):
+                    continue
+                event = None
+                if match := DIAG_RECORD.fullmatch(line):
+                    require(match[1] == role, "cross-role diagnostic marker")
+                    kind, code, value, tick, epoch = map(int, match.groups()[1:])
+                    require(all(integer(x, 0, 0xffffffff) for x in (code, value, tick))
+                            and integer(epoch, 1, 0xffffffff), "invalid native diagnostic value")
+                    event = {"kind": "FAULT" if kind == 0 else "LOG", "code": code,
+                             "value": value, "tick": tick, "epoch": epoch,
+                             "clock_domain": role + ".device-tick"}
+                elif match := LIFE_RECORD.fullmatch(line):
+                    require(match[1] == role, "cross-role lifecycle marker")
+                    value = int(match[3])
+                    require(integer(value, 0, 0xffffffff), "invalid lifecycle value")
+                    event = {"kind": "LIFECYCLE", "marker": match[2].strip(), "value": value}
+                elif role == "hpc" and (match := HPC_STATE.fullmatch(line)):
+                    value, seq, delivered = map(int, match.groups()[1:])
+                    require(integer(seq, 1, 0xffffffff) and integer(delivered, 1, 0xffffffff),
+                            "invalid HPC state marker")
+                    event = {"kind": "HPC_ZONE_STATE", "zone": match[1], "value": value,
+                             "sequence": seq, "delivered": delivered}
+                elif FAIL.search(line):
+                    prefix = "ZARC-P01-HPC " if role == "hpc" else None
+                    if prefix is None:
+                        require(any(line.startswith("ZARC-P01-" + family + " " + role + " ")
+                                    for family in ("DIAG", "LIFE", "NET")), "cross-role failure marker")
+                    else:
+                        require(line.startswith(prefix), "cross-role failure marker")
+                    require(len(line) <= 512, "oversized failure marker")
+                    event = {"kind": "FAILURE_MARKER", "raw": line}
+                elif line == ("ZARC-P01-HPC READY runtime=1 zones=2" if role == "hpc"
+                              else "ZARC-P01-NET " + role + " READY runtime=1"):
+                    event = {"kind": "BOOT_MARKER"}
+                elif line.startswith("ZARC-P01-DIAG ") and " kind=" in line:
+                    raise ValueError("malformed native diagnostic record")
+                if event is not None:
+                    if len(events) == DIAGNOSTIC_LIMIT:
+                        omitted += 1
+                        continue
+                    events.append(dict(event, uart_line=ordinal + 1))
+            status = "RETAINED_UART" if lines else "UNAVAILABLE"
+        except (OSError, ValueError, UnicodeError):
+            events, omitted, status = [], 0, "INVALID_OR_UNAVAILABLE"
+        nodes[role] = {"capture": status, "events": events, "omitted_events": omitted,
+                       "maximum_retained_events": DIAGNOSTIC_LIMIT}
+    return {"schema": "zarc.p01-native-diagnostics/1", "nodes": nodes,
+            "source": "RETAINED_NATIVE_UART", "health": "NOT ASSERTED",
+            "source_authentication": "NOT VERIFIED", "cross_clock_order": "NOT ASSERTED",
+            "reverse_authority": False, "acceptance": "NOT RUN"}
+
+
 def endpoint_report(frames):
     if not frames or not all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames):
         return None
@@ -277,7 +345,9 @@ class P01NativeView:
                     "capture_nodes": nodes, "scope": "retained boot markers, not current health"},
                 "target_execution": "NOT CLAIMED", "wire_execution": "NOT RUN",
                 "reverse_authority": False, "acceptance": "NOT RUN", "conformance": "NOT CLAIMED",
-                "communication": communication, "vehicle_view": {
+                "communication": communication,
+                "diagnostics": diagnostic_projection(self.directory, self.guest),
+                "vehicle_view": {
                     "schema": "zarc.reference-interactive-vehicle/1",
                     "source": "P01_NATIVE_CAPTURE_OBSERVATIONS", "reverse_authority": False,
                     "fidelity": {"geometry": "ILLUSTRATIVE_NOT_CAD",
