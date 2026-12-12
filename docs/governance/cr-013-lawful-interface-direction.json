@@ -1,0 +1,106 @@
+{
+  "schema": "zarc.lawful-interface-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-013",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Prefer open standards and freely available interfaces; support proprietary technologies through legally authorized optional adapters without distributing restricted material.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "b11012c59bf7bd099417462258e3574abf66661b",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/25-dependencies-licensing.md": "993a310ab764eb4b22474c8c2571e4745c083633",
+      "docs/architecture/5.0.0/adr/ADR-0017-provenance-licensing.md": "555f4cca8c9d62561665cedefd9ff08dc36c7c5c",
+      "docs/design/local-engineering/h1-pilot-readiness.json": "0f6ebedc112a8dda5f6f0f9bbe00ff11f5c69016",
+      "docs/governance/licensing-closure-2026-12-12.json": "beded3df06667df0336060c96768ea1d48f0c063",
+      "docs/verification/dependency-distribution-closure.md": "a7b21e005cab7eabb47370a7eaee40087e5c3592"
+    }
+  },
+  "requirements": [
+    "ZARC-R3-GV-04",
+    "ZARC-TEC-002",
+    "ZARC-GOV-003",
+    "ZARC-SUP-001",
+    "ZARC-SUP-003",
+    "ZARC-SUP-011",
+    "ZARC-SUP-018",
+    "ZARC-VER-003",
+    "ZARC-ADOPT-034"
+  ],
+  "architecture": [
+    "ARC-025",
+    "ARC-027",
+    "ADR-0017"
+  ],
+  "policy": [
+    "Record lawful access separately from permission to implement, test, distribute, publish evidence or disclose source materials. Public availability alone does not establish those rights.",
+    "Each selected H1 handoff interface requires dated sources, exact interface version, independent stakeholder corroboration of task and workflow, entry and exit conditions, permitted use, evidence limitations and geographic gaps.",
+    "Keep confidential specifications, supplier IP and restricted artifacts out of public repositories. Customer-specific integrations remain separate controlled packages; public evidence may reference authorized redacted records rather than exposing protected material.",
+    "Optional proprietary SDKs, AUTOSAR or ASAM interfaces are subject to exact applicable rights and compatibility review. Do not infer access or permission from an ecosystem name, existing adapter, or license badge.",
+    "Reverse engineering only where lawfully permitted and separately reviewed. No circumvention or acquisition of restricted material is authorized by this direction.",
+    "Licensing expenditure, contractual commitments and unresolved legal authority require separate owner approval. Preserve existing third-party obligations and LC-01 migration/distribution gates."
+  ],
+  "candidate_access_record_template": {
+    "schema": "zarc.interface-access-review/1",
+    "status": "UNALLOCATED",
+    "interface_id": null,
+    "interface_version": null,
+    "configuration_sha256": null,
+    "priority_task": null,
+    "workflow": null,
+    "independent_stakeholder_role": null,
+    "stakeholder_confirmation_ref": null,
+    "dated_authoritative_sources": [],
+    "rights_holder_or_authorized_source": null,
+    "access_basis_ref": null,
+    "permitted_uses": [],
+    "restricted_uses": [],
+    "distribution_and_disclosure_disposition": "NOT REVIEWED",
+    "entry_conditions": [],
+    "exit_conditions": [],
+    "geographic_scope": [],
+    "geographic_gaps": [],
+    "evidence_limitations": [],
+    "responsible_owner": null,
+    "reviewer": null,
+    "review_date": null,
+    "review_disposition": "NOT RECORDED",
+    "due_gate": "H1",
+    "acceptance": "NOT RUN"
+  },
+  "existing_candidates": [
+    {
+      "path": "docs/design/local-engineering/h1-pilot-readiness.json",
+      "scope": "PILOT-02 lawful export, tool access, IP and disclosure permission gate; external evidence not supplied."
+    },
+    {
+      "path": "docs/governance/licensing-closure-2026-12-12.json",
+      "scope": "Separate partial licensing closure; no clearance inferred."
+    },
+    {
+      "path": "docs/verification/dependency-distribution-closure.md",
+      "scope": "Existing distribution holds remain applicable."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIG-001",
+      "STU-SIG-005",
+      "STU-EXT-006",
+      "STU-EXT-007",
+      "STU-DATA-002",
+      "STU-DATA-004"
+    ],
+    "direction": "Preserve source identity and authorized definitions; admit closed-source adapters through reviewed boundaries without requiring internal algorithms. Default-deny external disclosure and retain licensing metadata.",
+    "allocation": "CANDIDATE; formal applicability review pending"
+  },
+  "remaining": [
+    "Identify selected H1 handoff interfaces and complete one dated access record per exact interface/version and selected workflow.",
+    "Obtain genuine independent stakeholder corroboration and accountable rights review; retain authorized evidence and unresolved geographic gaps.",
+    "Resolve selected licensing and distribution restrictions and verify adapter admission and lawful handoff scope."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
