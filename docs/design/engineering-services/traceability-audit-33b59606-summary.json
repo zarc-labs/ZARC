@@ -1,0 +1,132 @@
+{
+  "source_commit": "33b59606b27b35757c46bcf7cc0f4a895c299617",
+  "requirements": 380,
+  "clauses": 46,
+  "needs": 54,
+  "controlled_trace_rows": 380,
+  "tracked_files": 2111,
+  "raw_candidate_records": 426,
+  "assessment_records": 426,
+  "all_current_raw_candidate_paths_exist": true,
+  "known_gap_counts": {
+    "TECHNICAL_REVIEW_STALE_LOWER_BOUND": 422,
+    "EXACT_EXECUTION_NOT_JOINED": 426,
+    "ACCEPTANCE_NOT_RECORDED": 426,
+    "WORKFLOW_EXECUTION_NOT_JOINED": 360,
+    "CANDIDATE_LINK_CHANGED": 358,
+    "HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW": 421,
+    "REVIEWED_FILE_CHANGED_OR_MISSING": 422,
+    "TEST_ARTIFACT_LINK_MISSING": 63,
+    "TEST_SELECTOR_MISSING": 66,
+    "PRIMARY_WORKFLOW_UNASSIGNED": 66,
+    "DISCOVERY_ONLY_LINK": 63,
+    "NATIVE_SOURCE_ANCHOR_REVIEW_OPEN": 60
+  },
+  "historical_dispositions": {
+    "PARTIAL": 180,
+    "NOT_DEMONSTRATED": 114,
+    "NOT_VERIFIED": 130,
+    "PHYSICAL_GATE": 1,
+    "EXTERNAL_GATE": 1
+  },
+  "raw_candidate_reverse_counts": {
+    ".gitattributes": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    ".github": {
+      "linked": 4,
+      "unlinked": 38
+    },
+    ".gitignore": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "AUTHORS.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CHANGELOG.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CODE_OF_CONDUCT.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "CONTRIBUTING.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "docker": {
+      "linked": 0,
+      "unlinked": 6
+    },
+    "docs": {
+      "linked": 122,
+      "unlinked": 225
+    },
+    "GOVERNANCE.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "interfaces": {
+      "linked": 2,
+      "unlinked": 12
+    },
+    "LICENSE": {
+      "linked": 1,
+      "unlinked": 0
+    },
+    "LICENSES": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "pyproject.toml": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "README.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "REUSE.toml": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "SECURITY.md": {
+      "linked": 1,
+      "unlinked": 0
+    },
+    "simulation": {
+      "linked": 60,
+      "unlinked": 436
+    },
+    "src": {
+      "linked": 351,
+      "unlinked": 420
+    },
+    "SUPPORT.md": {
+      "linked": 0,
+      "unlinked": 1
+    },
+    "tests": {
+      "linked": 204,
+      "unlinked": 204
+    },
+    "website": {
+      "linked": 0,
+      "unlinked": 13
+    }
+  },
+  "source_semantic_review_complete": false,
+  "execution_joined": false,
+  "acceptance": "NOT RUN",
+  "limitations": [
+    "Pinned Git-tree inventory and raw candidate cross-reference checks only. Historical review-tree identity and actual source semantics were not checked exhaustively.",
+    "Staleness is a lower bound based on current controlled text, allocations, raw candidate comparison using source/test eligibility, and current blob identities; no historical tree resolution.",
+    "No direct candidate link does not prove a defect or absent implementation.",
+    "Unassigned workflows and missing definition anchors are review work, not necessarily required test evidence for documentary obligations.",
+    "No CI execution is joined or claimed."
+  ]
+}
