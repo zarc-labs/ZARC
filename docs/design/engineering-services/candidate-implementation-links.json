@@ -11254,22 +11254,22 @@
     },
     {
       "requirement_id": "ZARC-ENG-036",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/assurance-review-inputs.md",
       "source_paths": [
-        "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/services/assurance_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ENG-036 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_assurance_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Configuration-bound selected sensing, perception and judgment-function inventory with operating-domain and insufficiency assumptions, foreseeable misuse applicability/rationale, separate digest-resolved interface and diagnostic evidence and open risk handling. Actual product operating domain, allocated interface/diagnostic evidence, qualified review and HIL remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
-        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
-      },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "unit_test_ids": [
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open"
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-003",
@@ -11644,22 +11644,22 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-033",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/assurance-review-inputs.md",
       "source_paths": [
-        "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/services/assurance_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-033 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_assurance_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Configuration-bound selected tool inventory with exact tool version and artifact identity, assigned owner/gate, explicit tool impact/error detection and qualification rationale, separate digest-resolved assessment/validation evidence; missing or failed required validation and undetermined or unsupported decisions hold. Actual safety-relevant inventory completeness, applicable standard-specific tool assessment and accountable approval remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
-        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
-      },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "unit_test_ids": [
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_tool_qualification_and_validation_holds"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-062",
@@ -12388,22 +12388,23 @@
     },
     {
       "requirement_id": "ZARC-ASR-009",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/assurance-review-inputs.md",
       "source_paths": [
-        "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/services/assurance_review.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-009 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_assurance_review.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Configuration-bound allocated lifecycle-item inventory with independently enumerated reset/startup/update/shutdown stages, hazard and fault-response records, digest-resolved evidence and open risk handling; missing stages retain owner/gate and hold. Actual product hazards, fault-response implementation, physical verification and accountable review remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
-        "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
-      },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "unit_test_ids": [
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_missing_stages_and_empty_selection",
+        "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open"
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-010",

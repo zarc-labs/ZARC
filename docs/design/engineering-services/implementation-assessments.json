@@ -8616,17 +8616,34 @@
       "requirement_id": "ZARC-ENG-036",
       "requirement": "ZARC shall trace its allocated contribution to applicable intended-functionality safety analysis for selected sensing, perception or judgment-dependent functions.",
       "acceptance_criteria": "Responsible product owner records applicable operating-domain and insufficiency assumptions, reasonably foreseeable misuse where applicable, allocated interface/diagnostic evidence and unresolved risks; use qualified review of selected standard scope. ZARC does not own driving algorithm, vehicle safety decision or type approval.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-015; scope P, gate G4; allocated owner: Safety Owner. Required evidence: Responsible product owner records applicable operating-domain and insufficiency assumptions, reasonably foreseeable misuse where applicable, allocated interface/diagnostic evidence and unresolved risks; use qualified review of selected standard scope. ZARC does not own driving algorithm, vehicle safety decision or type approval. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Configuration-bound selected sensing, perception and judgment-function inventory with operating-domain and insufficiency assumptions, foreseeable misuse applicability/rationale, separate digest-resolved interface and diagnostic evidence and open risk handling. Actual product operating domain, allocated interface/diagnostic evidence, qualified review and HIL remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+      "review_method": "AI-assisted scoped source and test inspection; six focused synthetic regression methods passed in an isolated runtime on exact Git blobs. Integrated CI and independent product assessment not recorded.",
+      "reviewed_base": "a644d82ea51fb5884d06d6e103bcd77d22b01fa7",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-036",
+        "design": "docs/design/assurance-review-inputs.md",
+        "source_paths": [
+          "src/engineering/services/assurance_review.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_assurance_review.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Configuration-bound selected sensing, perception and judgment-function inventory with operating-domain and insufficiency assumptions, foreseeable misuse applicability/rationale, separate digest-resolved interface and diagnostic evidence and open risk handling. Actual product operating domain, allocated interface/diagnostic evidence, qualified review and HIL remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+        "workflow_test_refs": [],
+        "unit_test_ids": [
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
+        "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",
+        "tests/engineering_services/test_assurance_review.py": "f42634e0b5ed341b690564772f888aa9e6ed1dc3",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -11323,17 +11340,34 @@
       "requirement_id": "ZARC-ADOPT-033",
       "requirement": "ZARC shall assess tool confidence and qualification needs for every safety-relevant toolchain.",
       "acceptance_criteria": "Tool assessment and selected validation evidence approved.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-015; scope P, gate G4; allocated owner: Safety Owner. Required evidence: Tool assessment and selected validation evidence approved. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Configuration-bound selected tool inventory with exact tool version and artifact identity, assigned owner/gate, explicit tool impact/error detection and qualification rationale, separate digest-resolved assessment/validation evidence; missing or failed required validation and undetermined or unsupported decisions hold. Actual safety-relevant inventory completeness, applicable standard-specific tool assessment and accountable approval remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+      "review_method": "AI-assisted scoped source and test inspection; six focused synthetic regression methods passed in an isolated runtime on exact Git blobs. Integrated CI and independent product assessment not recorded.",
+      "reviewed_base": "a644d82ea51fb5884d06d6e103bcd77d22b01fa7",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-033",
+        "design": "docs/design/assurance-review-inputs.md",
+        "source_paths": [
+          "src/engineering/services/assurance_review.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_assurance_review.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Configuration-bound selected tool inventory with exact tool version and artifact identity, assigned owner/gate, explicit tool impact/error detection and qualification rationale, separate digest-resolved assessment/validation evidence; missing or failed required validation and undetermined or unsupported decisions hold. Actual safety-relevant inventory completeness, applicable standard-specific tool assessment and accountable approval remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+        "workflow_test_refs": [],
+        "unit_test_ids": [
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_tool_qualification_and_validation_holds"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
+        "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",
+        "tests/engineering_services/test_assurance_review.py": "f42634e0b5ed341b690564772f888aa9e6ed1dc3",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -17110,17 +17144,35 @@
       "requirement_id": "ZARC-ASR-009",
       "requirement": "ZARC shall include reset, startup, updates and shutdown in safety analysis.",
       "acceptance_criteria": "Allocated hazards and fault response across lifecycle covered.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-015; scope P, gate G4; allocated owner: Safety Owner. Required evidence: Allocated hazards and fault response across lifecycle covered. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Configuration-bound allocated lifecycle-item inventory with independently enumerated reset/startup/update/shutdown stages, hazard and fault-response records, digest-resolved evidence and open risk handling; missing stages retain owner/gate and hold. Actual product hazards, fault-response implementation, physical verification and accountable review remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+      "review_method": "AI-assisted scoped source and test inspection; six focused synthetic regression methods passed in an isolated runtime on exact Git blobs. Integrated CI and independent product assessment not recorded.",
+      "reviewed_base": "a644d82ea51fb5884d06d6e103bcd77d22b01fa7",
+      "candidate_link": {
+        "requirement_id": "ZARC-ASR-009",
+        "design": "docs/design/assurance-review-inputs.md",
+        "source_paths": [
+          "src/engineering/services/assurance_review.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_assurance_review.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Configuration-bound allocated lifecycle-item inventory with independently enumerated reset/startup/update/shutdown stages, hazard and fault-response records, digest-resolved evidence and open risk handling; missing stages retain owner/gate and hold. Actual product hazards, fault-response implementation, physical verification and accountable review remain open. Six focused synthetic regression methods passed on isolated source/test files with exact matching Git blob identities. No integrated CI, actual product evidence, standard-specific assessment, independent review or product acceptance established.",
+        "workflow_test_refs": [],
+        "unit_test_ids": [
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_complete_inventory_never_grants_approval",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_scope_and_integrity_refusals",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_duplicate_inventory_invalid_fields_and_detached_report",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_missing_stages_and_empty_selection",
+          "tests.engineering_services.test_assurance_review.AssuranceReviewTests.test_intended_function_and_lifecycle_risks_remain_open"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
+        "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",
+        "tests/engineering_services/test_assurance_review.py": "f42634e0b5ed341b690564772f888aa9e6ed1dc3",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "requirement",
