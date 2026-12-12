@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      studio_native_soak_grants:
+        description: 'Optional sustained native acquisition grants (0=off, 1–3600)'
+        type: number
+        default: 0
 concurrency:
   group: renode-smoke-${{ github.sha }}
   cancel-in-progress: false
@@ -45,6 +50,7 @@ jobs:
           python3 simulation/renode/test_p01_plant.py
           python3 simulation/renode/test_p01_plant_oracle.py
           python3 simulation/renode/test_p01_configured_scenario.py
+          python3 -m unittest tests.local_exchange.test_studio_native_soak -v
           python3 simulation/renode/test_p01_hpc_oracle.py
           python3 simulation/virtual-lab/verification/test_p01_gate.py
           python3 simulation/virtual-lab/verification/test_p01_metrics.py
@@ -261,7 +267,7 @@ jobs:
   p01-hpc:
     needs: sil
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -345,6 +351,39 @@ jobs:
             user="$1"; shift
             exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.p01_demo --source "$2" --commit "$4" --output "$5" --project "$6"
           ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-configured-run" "$RUNNER_TEMP/zarc-p01-configured-project.json"
+      - name: Verify recording against the retained five-node native evidence
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from engineering.local_exchange import studio_recording as rec, studio_native_recording as native
+          from engineering.simulation.p01_vehicle_view import capture_frames
+          from engineering.simulation.studio_native_soak import verify_recording
+          import os
+          captures = Path("build/p01-plant-evidence/hpc")
+          output = Path("build/p01-hpc-evidence")
+          guest = output / "plant-hpc-uart.log"
+          frames, _ = capture_frames(captures, guest)
+          if len(frames) != 7:
+              raise SystemExit("Native campaign grant count differs")
+          path = output / "studio-recording.jsonl"
+          revision = os.environ["GITHUB_SHA"]
+          rec.record(path, [native.source(captures, guest, 7)], revision)
+          report = verify_recording(path, frames, revision, output / "studio-recording-replay.jsonl")
+          (output / "studio-recording-report.json").write_text(json.dumps(report, indent=2) + "\n")
+          PY
+      - name: Execute optional sustained native recording campaign
+        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0
+        timeout-minutes: 180
+        env:
+          SOAK_GRANTS: ${{ inputs.studio_native_soak_grants }}
+        run: |
+          set -euxo pipefail
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.studio_native_soak --source "$2" --commit "$4" --output "$5" --grants "$6" --timeout 10000
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-native-soak" "$SOAK_GRANTS"
       - name: Retain Studio-owned native runs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -354,6 +393,7 @@ jobs:
             ${{ runner.temp }}/zarc-p01-demo-first/
             ${{ runner.temp }}/zarc-p01-demo-second/
             ${{ runner.temp }}/zarc-p01-configured-run/
+            ${{ runner.temp }}/zarc-p01-native-soak/
           if-no-files-found: warn
       - name: Export Engineering Studio observations
         if: always()

@@ -27,11 +27,12 @@ ROLES = ("front", "rear", "body", "power")
 TERMINAL = ("COMPLETED", "FAILED", "CANCELLED")
 
 
-def configuration(source, commit, output, timeout=900):
+def configuration(source, commit, output, timeout=900, *, extended=False):
     source, output = Path(source).resolve(), Path(output).resolve()
     require(isinstance(commit, str) and len(commit) == 40
             and all(c in "0123456789abcdef" for c in commit), "expected exact source revision")
-    require(type(timeout) is int and 30 <= timeout <= 3600, "invalid campaign timeout")
+    require(type(extended) is bool and type(timeout) is int and 30 <= timeout <= (14400 if extended else 3600),
+            "invalid campaign timeout")
     require(output != source and source not in output.parents and output not in source.parents
             and not output.exists() and output.parent.is_dir(), "new output outside checkout required")
     require(all(c.isascii() and (c.isalnum() or c in "/._-") for c in str(output)),
@@ -134,7 +135,8 @@ class P01Demo:
     """One native run, optional local observer and cooperative cancellation."""
 
     def __init__(self, source, commit, output, timeout=900, *, scenario=None, project=None):
-        self.source, self.commit, self.output, self.timeout = configuration(source, commit, output, timeout)
+        self.source, self.commit, self.output, self.timeout = configuration(
+            source, commit, output, timeout, extended=scenario is not None or project is not None)
         require(scenario is None or project is None, "select a project or a separate scenario, not both")
         self.scenario = None
         self.project = None
@@ -147,6 +149,9 @@ class P01Demo:
             check_source(self.source, self.commit)
             model = runpy.run_path(str(self.source / "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"))
             self.scenario = model["read_scenario"](scenario)
+        if self.timeout > 3600:
+            require((self.scenario or {}).get("schema") == "zarc.p01-sustained-demand/1",
+                    "extended timeout requires the sustained demand profile")
         self.native = self.output / "native"
         self.run_id = uuid4().hex
         self._lock = threading.Lock()
