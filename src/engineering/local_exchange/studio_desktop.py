@@ -827,13 +827,13 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.p01_rec_directory = self.field(frame, "P01 capture folder", picker="dir")
         self.p01_rec_guest = self.field(frame, "HPC UART capture", picker="file")
-        self.p01_rec_steps = self.field(frame, "Expected grants", "7")
+        self.p01_rec_steps = self.field(frame, "Expected grants (1–3600)", "7")
         self.p01_rec_mode = self.field(frame, "Capture mode", "recorded", ("recorded", "follow"))
         self.p01_rec_idle = self.field(frame, "Idle timeout (seconds)", "45")
         self.p01_rec_duration = self.field(frame, "Maximum duration (seconds)", "3600")
         self.button(frame, "Record native application grants", self.acquire_native_recording)
         self.ttk.Label(frame, text="The result becomes Recording A. Use Recordings to search and plot. "
-                       "Body and power have no admitted per-grant scalar samples.",
+                       "Body and power appear when matched native CAN endpoint samples are available.",
                        wraplength=850).pack(anchor="w")
         self.peer_recording = self.field(frame, "Sealed UART recording", picker="file")
         self.peer_folder = self.field(frame, "Existing MDF export folder", picker="dir")
