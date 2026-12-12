@@ -30,3 +30,25 @@ The browser edits the existing `zarc.studio-functional-workspace/1` schema and e
 ## Desktop architecture and local tools
 
 Architecture is the initial desktop tab. The admitted four-ECU CAN FD topology is a schematic projection of the validated fixture, not a physical vehicle. The monitor renders actual provider stream rows as provisional, per-ECU observations and a separate device-uptime command chart; completed records are historical and incomplete captures are stale. The UI does not synchronize clocks or verify provenance. The native QEMU batch delegates to the existing admitted board provider after explicit local confirmation. The local tool report discovers executable paths only. Verified recorded scenes can be exported as GLB; arbitrary glTF/GLB imports are limited to read-only inventory inspection with no external resource resolution or geometry validation. No new native or hosted authority is introduced.
+
+
+## WP10 capture projection — scoped candidate
+
+The existing admitted UART fixture supports a read-only arrival-order timeline
+including lifecycle markers and the three observations per ECU. The view retains
+at most 21 records (12 signal observations, eight ready/done markers and one
+gateway rejection marker); excess records fail the existing fixture validator.
+No records are silently evicted. The desktop architecture chart selects PWM,
+button, or both in separate lanes on a single ECU's local uptime axis. The
+projection API filters by role, signal and inclusive local uptime range, and
+compares two distinct completed recordings without aligning their clocks.
+Lifecycle markers have no device timestamp; arrival order is not device time.
+No source authentication, physical timing, reverse authority or acceptance is
+asserted.
+
+Regression selector: `python -m unittest tests.local_exchange.test_studio_capture_projection -v`.
+This is not a continuous long-duration recorder. A multi-provider contract,
+persistent retention/rotation, desktop search and recording comparison controls,
+MDF interoperability evidence, sustained acquisition load and integrated GUI
+verification remain open. Existing MDF candidates require separate profile and
+independent-reader evidence before they can be claimed as Studio interchange.
