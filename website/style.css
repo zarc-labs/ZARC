@@ -2161,3 +2161,31 @@ dialog.zoom-dialog::backdrop {
 .studio-canvas { width: 100%; max-width: 100%; height: auto; }
 #workspace-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 #workspace-editor fieldset { min-width: 0; }
+
+
+/* Engineering Studio: scoped controls and responsive authoring workspace. */
+.studio-jump {display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0;}
+.studio-jump a {display:inline-flex;align-items:center;min-height:44px;padding:.5rem .85rem;
+  border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);
+  text-decoration:none;color:var(--text);font-weight:600;}
+.studio-jump a:hover {background:var(--accent-soft);border-color:var(--accent);}
+#workspace-editor,#studio-project {display:grid;gap:.8rem;min-width:0;}
+#workspace-editor fieldset,#studio-project fieldset {min-width:0;margin:0;padding:1rem;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);}
+#workspace-editor legend,#studio-project legend {font-weight:700;color:var(--text);}
+#workspace-editor :is(input:not([type=range]),select,button),#studio-project :is(input:not([type=checkbox]),button) {
+  min-height:44px;max-width:100%;margin:.2rem 0;}
+#workspace-editor .studio-json {display:block;width:100%;min-width:0;box-sizing:border-box;
+  background:var(--surface-3);color:var(--text);border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:.75rem;font: .9rem/1.5 var(--mono);}
+#workspace-editor :focus-visible,#studio-project :focus-visible,.studio-jump a:focus-visible {
+  outline:3px solid var(--focus);outline-offset:3px;}
+#workspace-editor button:disabled,#studio-project button:disabled {opacity:.55;cursor:not-allowed;}
+#workspace-editor pre,#studio-project pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;}
+#workspace-editor [role=status],#studio-project [role=status] {min-height:1.5em;color:var(--text);}
+#workspace-editor canvas {max-width:100%;height:auto;}
+@media (max-width:600px) {
+  #workspace-editor fieldset,#studio-project fieldset {padding:.75rem;}
+  #workspace-editor .tool,#studio-project .tool {display:block;width:100%;white-space:normal;}
+  #workspace-editor select {width:100%;}
+}
