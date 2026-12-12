@@ -20,3 +20,15 @@ The corresponding local engineering workspace is described in the [Studio host d
 ## Sustained native qualification run
 
 The existing **Verify Renode virtual prototype** workflow can execute 3,600 matched grants using its provisioned five-node runner, with a sealed recording and independently reproduced recording digest. Manual dispatch defaults to 3,600 (zero disables the soak). An explicitly requested main merge commit containing `[native-soak]` also requests the full run; ordinary pushes do not incur that extra campaign. Its gate requires 68,400 scalar rows, exact grant/time population, recording agreement and acceptance `NOT RUN`. The report now records host supervisor and reaped-child CPU time and fault deltas, and separately labelled lifetime RSS high-water marks. These are Linux host measurements, not aggregate memory, ECU resource use, GPU utilization or physical timing. The workflow result and retained report must be inspected before any qualification claim.
+
+## Portable logical topology build beyond P01
+
+The Studio architecture editor can export `zarc.studio-portable-topology/1` for any of the five declared architecture families, with up to eight logical services and their declared ECU/network allocation. Use the exact source revision and independently hashed topology file:
+
+```sh
+PYTHONPATH=src python3 -m engineering.simulation.portable_topology_build \
+  --source "$ZARC" --commit "$ZARC_COMMIT" \
+  --project "$TOPOLOGY" --project-sha256 "$TOPOLOGY_SHA256" --output "$NEW_OUTPUT"
+```
+
+The builder independently validates graph identity and dependencies, computes numeric dependency and logical resource masks, generates a C composition driver, compiles the actual portable runtime, and checks observed start/stop/ownership against the plan. Unreachable declared dependencies are mapped to readiness refusal; there is no actual network execution. All services are mandatory in this bounded profile, each receives one logical resource bit, and disabled/unreachable hosts cause an unavailable start. This is a single host logical composition test, not ECU-specific firmware, physical resource placement, arbitrary deployment generation or product acceptance. Build inputs, generated source, executable, plan and native output are retained with SHA-256 identities.
