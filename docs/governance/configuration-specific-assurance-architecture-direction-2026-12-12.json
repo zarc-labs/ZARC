@@ -1,0 +1,80 @@
+{
+  "schema": "zarc.configuration-specific-assurance-architecture-direction/1",
+  "date": "2026-12-12",
+  "step": "5.8",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Safety and cybersecurity by design, configuration-specific assurance, deterministic authority boundaries, fault containment, and independent verification of allocated mechanisms.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "ce53363b51cb3bc48665fd72c9b3de2290251277",
+    "files": {
+      "docs/architecture/5.0.0/12-safety.md": "60844ab47c5de56ed136ed79fb41128a1fd5ec94",
+      "docs/architecture/5.0.0/13-security.md": "48fa013df18d3b168ae7fde370de97195b703e53",
+      "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
+      "docs/governance/cr-001-safety-qualification-direction.json": "66ecb412f73ab89bb14758d048aaead389d73b1d",
+      "docs/governance/cr-007-device-trust-direction.json": "12465497c8510242bd4414b08c8377c27cf129e1",
+      "docs/governance/cr-008-ai-policy-direction.json": "98c3cc91f0c668757306138a6d723688477f11a3",
+      "docs/governance/cr-009-evidence-scope-direction.json": "f47eee21042188c64350a693578015dab97648b7",
+      "docs/governance/cr-016-security-monitoring-direction.json": "09faf86b7acaa4cf95aee697cd1f19479ca2f328",
+      "docs/governance/cr-017-sotif-applicability-direction.json": "681dcb15e83bf1faae3bb0a727dbaf58c0079da0"
+    }
+  },
+  "reuse": "Retain ARC-012 and ARC-013, the existing configuration-bound assurance review input route, and the six previously confirmed change-request directions. This record neither changes the active SRS nor closes a change request.",
+  "allocations": [
+    {
+      "scope": "Functional safety",
+      "direction": "ISO 26262 alignment target; product-specific QM/ASIL A-D allocation, assumptions of use, safety goals, work products and review; no automatic ASIL assignment or certification."
+    },
+    {
+      "scope": "Cybersecurity",
+      "direction": "ISO/SAE 21434 alignment target; product-specific threat/risk assessment, approved defensive controls and lifecycle evidence; no blanket secure-product claim."
+    },
+    {
+      "scope": "SOTIF",
+      "direction": "ISO 21448 applicability and selected edition to be resolved for exact intended functionality; retain CR-017 and unresolved scope."
+    },
+    {
+      "scope": "Fault containment and supervision",
+      "direction": "Product-allocated fault reactions, watchdog and safe/degraded states; demonstrate independence and timing where required. No universal safe-state choice."
+    },
+    {
+      "scope": "Trust and protected communication",
+      "direction": "Approved native providers and product-allocated boot, update, credential and communication protection; no silent trust downgrade."
+    },
+    {
+      "scope": "AI and visualization",
+      "direction": "Advisory AI behind deterministic typed policy boundary; Studio engineering and read-only evidence views do not grant physical actuation authority."
+    },
+    {
+      "scope": "Independent evidence",
+      "direction": "Shared evidence infrastructure, separate applicable safety, cybersecurity and regulatory work products and independently reviewable conclusions."
+    }
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "f42be02434438922f2fd1c5103b2233a5a0102ee",
+    "files": {
+      "docs/agent04-safety-project.md": "128c3dd3580b6796bae725d46a0ab9e4309ec77e",
+      "lab/safety-project.mjs": "c340da9ff873bba9b5d1579a30fd3761155241b0"
+    },
+    "scope": "Existing offline safety project model and HARA review queue; documentation records scoped internal tests, not re-executed here. Assessment values and external evidence links are declarations; no automatic ASIL calculation, approval or qualification. Reuse existing model rather than create a separate safety registry."
+  },
+  "rules": [
+    "Determine applicability, exact standard edition, accountable authority, item scope, assumptions and required work products per product configuration; unresolved applicability remains open.",
+    "Maintain local autonomy and deterministic authority boundaries, explicit resource ownership, bounded resource consumption and evidence of freedom from interference where allocated.",
+    "Use virtual-first evaluation for suitable work and physical correlation or target verification where required; preserve separate provenance and limitations.",
+    "Do not waive applicable requirements to reduce cost or treat QM as an exemption from applicable assurance obligations.",
+    "Record missing evidence, failures and residual risks; escalate material unresolved risk to authorized humans. Formal risk acceptance and independent assessments remain reserved human decisions.",
+    "No claim of certification, type approval, compliance, safety qualification or secure operation without substantiation; no financial or hardware commitment."
+  ],
+  "remaining": [
+    "Resolve technical disposition of CR-001/007/008/009/016/017 and applicable requirements completeness proposals.",
+    "Allocate exact safety and cybersecurity work products, product assumptions, risk analyses, reaction timing, independence and provider evidence.",
+    "Reconcile Studio offline candidate capabilities with upstream applicability and evidence traceability.",
+    "Complete applicable physical and independent verification and authorized human decisions before formal acceptance."
+  ],
+  "execution": "NOT RUN",
+  "independent_review": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
