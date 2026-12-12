@@ -3,10 +3,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from vehicle_studio import snapshot
+from vehicle_observations import snapshot
 
 
-class VehicleStudioTests(unittest.TestCase):
+class VehicleObservationTests(unittest.TestCase):
     def test_missing_and_partial(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"trace.jsonl"

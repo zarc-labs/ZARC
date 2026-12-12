@@ -11,7 +11,7 @@ never writes the trace, and never upgrades a status: the MODEL_ONLY scope and
 NOT RUN acceptance of the campaign are carried through unchanged, so an
 illustration of live state can never be mistaken for verification evidence.
 
-Run:  python -m vehicle_studio --trace TRACE.jsonl --port 8767
+Product snapshot export: python -m vehicle_observations --trace TRACE.jsonl --snapshot SNAPSHOT.json
       then open http://127.0.0.1:8767/live
 """
 from threading import Lock

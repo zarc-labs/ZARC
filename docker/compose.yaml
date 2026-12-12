@@ -18,7 +18,6 @@ services:
     init: true
     ports:
       - "8080:8080"
-      - "8767:8767"
     volumes:
       # Retained run evidence (logs, summaries, dashboards, worktrees).
       - lab-out:/lab/out
