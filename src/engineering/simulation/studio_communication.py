@@ -5,10 +5,12 @@ from copy import deepcopy
 from .communication_console import observations as functional_observations
 from .reference_socket_campaign import verify_delivery
 from .reference_topology import fingerprint, digest
+from .studio_virtual_graph import verify_virtual_graph
 
 PROFILES = ("host-only", "functional-reference", "can", "canfd", "canxl",
             "lin", "flexray", "ethernet", "tsn", "isotp", "j1939", "canopen",
-            "isobus", "virtual-kernel", "regression")
+            "isobus", "virtual-kernel", "regression", "graph-virtual",
+            "lin-pty", "tsn-taprio")
 
 NATIVE = {
     "can": ("communication_socketcan", "exchange"),
@@ -18,6 +20,8 @@ NATIVE = {
     "j1939": ("communication_j1939", "exchange_virtual"),
     "canopen": ("communication_canopen", "exchange_virtual"),
     "isobus": ("isobus_gateway", "exchange_virtual"),
+    "lin-pty": ("studio_provider_inputs", "native_lin"),
+    "tsn-taprio": ("studio_provider_inputs", "native_tsn"),
 }
 MODEL = ("lin", "flexray", "ethernet", "tsn")
 
@@ -149,7 +153,7 @@ def provider_assessment(topology, profile):
             for protocol, candidate, scope in CANDIDATES]
 
 
-def build_report(topology, components, frames, transcript, transport_digest, profile, *, database=None, recorded=False):
+def build_report(topology, components, frames, transcript, transport_digest, profile, *, database=None, recorded=False, virtual_graph=False, supplemental=None):
     """Project only a completed host run. Keep independent logical clocks separate."""
     providers = provider_assessment(topology, profile)
     labels = database_mapping(database, components)
@@ -163,7 +167,10 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
     if transcript is not None:
         if not digest(transport_digest):
             raise ValueError("invalid transport digest")
-        verify_delivery(transcript, frames)
+        if virtual_graph:
+            verify_virtual_graph(transcript, frames)
+        else:
+            verify_delivery(transcript, frames)
         networks = {n["id"]: n for n in topology["networks"]}
         routes = {r["id"]: r for r in topology["routes"]}
         for row in transcript["records"]:
@@ -185,9 +192,10 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                 "route": route["id"], "hop": row["hop"],
                 "gateways": route["gateways"],
                 "declared_protocol": network["protocol"],
-                "actual_transport": "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
-                "verification": "MATCHED_HOST_DATAGRAM_ONLY",
-                "datagram_sha256": row["datagram_sha256"],
+                "actual_transport": row["transport"] if virtual_graph else "AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR",
+                "verification": "MATCHED_VIRTUAL_GRAPH_PAYLOAD" if virtual_graph else "MATCHED_HOST_DATAGRAM_ONLY",
+                **({"payload_hex": row["payload_hex"], "host_elapsed_ns": row["host_elapsed_ns"]}
+                   if virtual_graph else {"datagram_sha256": row["datagram_sha256"]}),
             })
     if transcript is None and frames:
         from .reference_vehicle_demo import build_demo
@@ -214,7 +222,8 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
         "schema": "zarc.studio-communication/1", "profile": profile,
         "topology_sha256": fingerprint(topology),
         "transport_evidence_sha256": transport_digest,
-        "source": "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT" if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "source": ("MATCHED_VIRTUAL_GRAPH_TRANSCRIPT" if virtual_graph else "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT") if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
+        "supplemental_provider_evidence": supplemental or {},
         "observations": records, "providers": providers, "provider_results": provider_results,
         "provider_campaign": ("NOT RUN" if not provider_results else "COMPLETED" if all(v["record"]["status"] == "COMPLETED" for v in provider_results.values()) else "INCOMPLETE"),
         "signal_database_sha256": fingerprint(database) if database is not None else None,
