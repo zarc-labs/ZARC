@@ -257,6 +257,9 @@ Activity statuses: PARTIALLY IMPLEMENTED 18.
 
 - `docs/design/local-engineering/DD-006-requirement-allocation.csv`
 - `src/engineering/local_exchange/engineering_studio.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/local_exchange/studio_desktop.py`
+- `src/engineering/local_exchange/studio_project.py`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -326,6 +329,10 @@ Activity statuses: PARTIALLY IMPLEMENTED 13, IMPLEMENTED — NOT VERIFIED 2.
 
 - `src/engineering/simulation/provider.py`
 - `src/engineering/simulation/qemu_provider.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/simulation/provider_coordinator.py`
+- `src/engineering/simulation/combined_native_campaign.py`
+- `src/engineering/simulation/native_ecu_fleet.py`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -361,6 +368,9 @@ Activity statuses: PARTIALLY IMPLEMENTED 16.
 
 - `src/engineering/services/signed_evidence.py`
 - `src/engineering/simulation/verification_package.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/local_exchange/studio_project.py`
+- `tests/simulation/test_studio_headless.py`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -406,6 +416,10 @@ Activity statuses: PARTIALLY IMPLEMENTED 17, BLOCKED 1.
 
 - `simulation/renode/p01-network.robot`
 - `src/engineering/simulation/synchronized_campaign.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/simulation/combined_native_campaign.py`
+- `src/engineering/tooling/simulation/vhl_orchestrator.py`
+- `simulation/renode/run-p01-hpc.sh`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -441,6 +455,10 @@ Activity statuses: PARTIALLY IMPLEMENTED 16.
 
 - `src/engineering/simulation/transport_contracts.py`
 - `src/engineering/simulation/diagnostic_uds.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/simulation/studio_communication.py`
+- `src/engineering/simulation/studio_virtual_graph.py`
+- `tests/simulation/test_studio_integrated_communication_campaign.py`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -484,6 +502,10 @@ Activity statuses: PARTIALLY IMPLEMENTED 23, IMPLEMENTED — NOT VERIFIED 1.
 
 - `src/engineering/simulation/twin_viewer.py`
 - `src/engineering/simulation/vss.py`
+- `docs/design/local-engineering/studio-source-gap-register.md`
+- `src/engineering/simulation/p01_vehicle_view.py`
+- `src/engineering/simulation/reference_native_view.py`
+- `tests/simulation/test_p01_vehicle_view.py`
 
 | Activity | Closure activity | Status |
 | --- | --- | --- |
@@ -774,6 +796,7 @@ Activity statuses: NOT STARTED 15, PARTIALLY IMPLEMENTED 8, BLOCKED 1.
 - No activity is COMPLETE: the controlled register still records DRAFT requirements, NOT RUN evidence and no recorded verdicts.
 - External blockers are recorded with the authority that owns them; they are not closable by editing this repository.
 - Product acceptance, physical qualification, formal approval and standardization recognition are NOT RUN and are not claimed.
+- Scoped Studio source reconciliation against a0fddf0e082c669a10c6ee2c2323bcb42cab1938 is recorded in docs/design/local-engineering/studio-source-gap-register.md; named merged candidate increments do not close broader activities. The original full-register assessment revision is retained.
 
 A status here is an engineering assessment against the named evidence.
 It is not independent review, formal approval, physical qualification or
