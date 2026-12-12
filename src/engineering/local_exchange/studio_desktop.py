@@ -115,10 +115,13 @@ def twin_view(project, bundle, pin, variant, run):
     return data, make_scene(data, variant, run)
 
 
+EXCHANGE_MAX_REPEATS = 10
+
+
 def exchange_view(repeats):
     """Expose the existing synthetic overview only, not internal recipient packages."""
-    if type(repeats) is not int or not 1 <= repeats <= 10:
-        raise ValueError("Select 1–10 synthetic repetitions")
+    if type(repeats) is not int or not 1 <= repeats <= EXCHANGE_MAX_REPEATS:
+        raise ValueError(f"Select 1–{EXCHANGE_MAX_REPEATS} synthetic repetitions")
     result = build_preview(FIXTURES / "supplier-workspace", PROFILES,
                            FIXTURES / "cases" / "H0-03.json", repeats)
     overview = result["overview"]
@@ -543,9 +546,8 @@ class Desktop:
             widget.insert("1.0", json.dumps(value[field], indent=2))
 
     def run_functional(self):
-        config = json.loads(self.configuration.get("1.0", "end"))
-        events = json.loads(self.events.get("1.0", "end"))
-        self.background(lambda: functional_run(config, events))
+        workspace = self.functional_input()
+        self.background(lambda: functional_run(workspace["configuration"], workspace["events"]))
 
     def make_sessions(self):
         frame = self.session_tab
@@ -678,6 +680,7 @@ class Desktop:
         self.button(frame, "Export interactive diagnostic dashboard", self.run_dashboard)
 
     def run_diagnostic(self):
+        self.current_project()
         capture, variant, pins, policy, principal, role = self.required(
             self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
         self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
@@ -773,8 +776,8 @@ class Desktop:
     def run_exchange(self):
         try:
             repeats = int(self.repeats.get())
-            if not 1 <= repeats <= 100:
-                raise ValueError("repeats must be between 1 and 100")
+            if not 1 <= repeats <= EXCHANGE_MAX_REPEATS:
+                raise ValueError(f"repeats must be between 1 and {EXCHANGE_MAX_REPEATS}")
         except ValueError as exc:
             self.message.showerror("Studio", str(exc))
             return
