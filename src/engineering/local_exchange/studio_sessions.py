@@ -132,3 +132,32 @@ def host_readiness():
                 "git", "west", "cmake", "ninja", "qemu-system-arm", "qemu-system-riscv32", "renode")},
             "toolchain_compatibility": "NOT VERIFIED", "native_execution": "NOT RUN",
             "acceptance": "NOT RUN"}
+
+
+def provider_coordinator():
+    """Create an independent multi-provider controller for a local Studio owner."""
+    from engineering.simulation.provider_coordinator import ProviderCoordinator
+    return ProviderCoordinator()
+
+
+def synchronized_replay(root, expected_commit, expected_digest):
+    """Verify retained synchronized evidence, not live cross-provider execution."""
+    from engineering.simulation.synchronized_campaign import verify
+    return verify(root, expected_commit, expected_digest)
+
+
+def logical_graph(graph, participants, *, transport=None):
+    """Existing logical grant master; participants must be locally provisioned."""
+    from engineering.simulation.cosim_master import GraphMaster
+    return GraphMaster(graph, participants, transport=transport)
+
+
+def native_replay(first, second):
+    """Execute two separately retained fixture batches and compare logical evidence."""
+    from engineering.simulation.provider_coordinator import verify_native_replay
+    return verify_native_replay(first, second)
+
+
+def logical_replay(config, events):
+    from engineering.simulation.provider_coordinator import verify_logical_replay
+    return verify_logical_replay(config, events)

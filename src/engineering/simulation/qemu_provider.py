@@ -22,6 +22,7 @@ ZEPHYR_COMMIT = "413b789deb391d3a37d06b463288a5fe765ee57e"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 from ._utilities import require
+from .native_progress import stage
 
 
 def digest(path):
@@ -51,6 +52,7 @@ def build_plan(checkout, output, west, binary, board=BOARD):
 
 def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, board=BOARD):
     """Build and execute the pinned fixture; raise on missing tools or failed evidence."""
+    stage("PREFLIGHT")
     require(type(board) is str and board in BOARDS, "unsupported QEMU board")
     require(type(source_commit) is str and COMMIT.fullmatch(source_commit), "invalid source revision")
     source_root, workspace, sdk, binary, output = (Path(p).resolve() for p in
@@ -84,14 +86,18 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
     log = output / "console.log"
     env = dict(os.environ, ZEPHYR_BASE=str(zephyr), ZEPHYR_SDK_INSTALL_DIR=str(sdk),
                GITHUB_WORKSPACE=str(checkout))
+    stage("PREPARE_CHECKOUT")
     run_command(["git", "worktree", "add", "--detach", str(checkout), source_commit],
                 source_root, env, log, 120)
     try:
         build, launch, elf = build_plan(checkout, output, west, binary, board)
+        stage("BUILD_FIRMWARE")
         run_command(build, workspace, env, log, 900)
         elf_hash = digest(elf)
         require(digest(binary) == binary_hash, "QEMU executable changed before launch")
+        stage("EXECUTE_FIXTURE")
         run_command(launch, checkout, env, log, 60)
+        stage("VALIDATE_CAPTURE")
         require(digest(binary) == binary_hash, "QEMU executable changed during execution")
         raw = read_bounded(output / "uart.txt")
         observations = qemu_observations(raw)
@@ -105,8 +111,10 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
                   "limitations": ["single logical fixture", "no synchronized multi-provider time",
                                   "no cross-target hardware, physical timing or peripheral equivalence"]}
     finally:
+        stage("CLEANUP_CHECKOUT")
         run_command(["git", "worktree", "remove", "--force", str(checkout)],
                     source_root, env, log, 120)
+    stage("RETAIN_REPORT")
     with (output / "qemu-provider.json").open("x", encoding="utf-8") as target:
         json.dump(record, target, indent=2, sort_keys=True)
         target.write("\n")
