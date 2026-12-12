@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
 
-from engineering.simulation.reference_vehicle_demo import build_demo
+from engineering.simulation.reference_vehicle_demo import build_demo, run_demo
 from engineering.simulation.reference_topology import fingerprint
 from engineering.simulation.studio_communication import build_report, provider_assessment
 from engineering.simulation.reference_studio import StudioRun
@@ -60,3 +60,64 @@ class StudioCommunicationTests(unittest.TestCase):
             result = execute_providers("canxl")["canxl"]["record"]
         self.assertEqual(result["status"], "FAILED_OR_UNAVAILABLE")
         self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_invalid_evidence_precedes_fixture_execution(self):
+        from unittest.mock import patch
+        with patch("engineering.simulation.studio_communication.execute_providers") as execute:
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], {}, None, "can")
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], None, None, "can",
+                             recorded=True, host_digest="a" * 64)
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [{"sequence": 0}],
+                             None, None, "can")
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], None, None, "graph-virtual",
+                             virtual_graph=True, host_digest="a" * 64)
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], None, None, "can",
+                             supplemental={"dbc": {"record": {}, "sha256": "0" * 64}})
+            execute.assert_not_called()
+
+    def test_recorded_projection_is_bound_to_host_evidence(self):
+        frames = run_demo()["record"]["graph_run"]["record"]["frames"]
+        result = build_report(self.topology, self.components, frames, None, None,
+                              "host-only", recorded=True, host_digest="a" * 64)
+        report = result["report"]
+        self.assertEqual(report["host_evidence_sha256"], "a" * 64)
+        self.assertEqual(result["sha256"], fingerprint(report))
+        self.assertEqual(report["provider_campaign"], "NOT RUN")
+        self.assertTrue(report["observations"])
+        self.assertTrue(all(row["actual_transport"] == "NOT OBSERVED"
+                            and row["verification"] == "RECORDED_LOGICAL_INPUT_ONLY"
+                            for row in report["observations"]))
+
+    def test_unserializable_fixture_result_is_not_completed(self):
+        from unittest.mock import patch
+        from engineering.simulation.studio_communication import execute_providers
+        with patch("engineering.simulation.studio_communication.model_probe", return_value={1, 2}):
+            result = execute_providers("lin")["lin"]
+        self.assertEqual(result["record"]["status"], "FAILED_OR_UNAVAILABLE")
+        self.assertEqual(result["sha256"], fingerprint(result["record"]))
+
+    def test_unavailable_communication_routes_return_conflict(self):
+        from threading import Thread
+        from types import SimpleNamespace
+        from urllib.error import HTTPError
+        from urllib.request import urlopen
+        from engineering.simulation.reference_studio import make_server
+        trace = SimpleNamespace(snapshot=lambda: {"state": "FOLLOWING_TRACE"})
+        server = make_server(StudioRun(), trace_provider=trace)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_port}"
+            for path in ("/communication", "/trace/communication"):
+                with self.assertRaises(HTTPError) as pending:
+                    urlopen(base + path, timeout=3)
+                self.assertEqual(pending.exception.code, 409)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()

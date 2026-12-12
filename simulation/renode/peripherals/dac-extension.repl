@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT
+// STM32H743 DAC1, scoped channel-1 digital output-register model.
+// RM0433 chapter 26: CR, DHR12R1, DOR1, SR, MCR. No analog timing/voltage.
+dac1: Python.PythonPeripheral @ sysbus 0x40007400
+    size: 0x400
+    initable: true
+    script: '''
+if request.IsInit:
+    control = 0
+    mode = 0
+    holding = 0
+    output = 0
+elif request.IsWrite:
+    offset = request.Offset
+    value = int(request.Value)
+    if offset == 0x00:
+        control = value & 0xFFFFFFFF
+    elif offset == 0x3C:
+        mode = value & 0xFFFFFFFF
+    elif offset == 0x08:
+        holding = value & 0xFFF
+        # Supported mode: channel one, enabled, no trigger.
+        if (control & 0x5) == 1:
+            output = holding
+    elif offset == 0x2C:
+        # DOR1 is read-only.
+        pass
+    else:
+        self.WarningLog("Unsupported ZARC DAC write at 0x{0:X}", offset)
+else:
+    offset = request.Offset
+    if offset == 0x00:
+        request.Value = control
+    elif offset == 0x08:
+        request.Value = holding
+    elif offset == 0x2C:
+        request.Value = output
+    elif offset == 0x34:
+        request.Value = 0
+    elif offset == 0x3C:
+        request.Value = mode
+    else:
+        request.Value = 0
+        self.WarningLog("Unsupported ZARC DAC read at 0x{0:X}", offset)
+'''

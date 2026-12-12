@@ -161,3 +161,14 @@ marker is printed every 1,000 successful complete responses. The revised Robot
 oracle separately requires a nonzero thousand-count marker for IPv4 and IPv6.
 No success is claimed for the previous failed Robot execution. The fresh test
 must pass. [Pinned source](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/net/sockets/echo_client/src/tcp.c).
+
+## DAC1 register model candidate
+
+The pinned H7 model has only a tag for DAC1. The ZARC extension implements
+channel-one 12-bit non-triggered output register transfer and read-only DOR1
+at the board address. The exact Zephyr DAC driver firmware and Robot register
+oracle check three output codes and rejection of an out-of-range API value.
+Run via `simulation/renode/lab.py --case dac` with the usual pinned tool arguments,
+or the configurable Renode ECU adapter. This is native CPU access to a scoped
+virtual digital peripheral model, not analog output voltage or timing validation.
+Host script regression does not establish native execution. Acceptance NOT RUN.

@@ -22,10 +22,24 @@ class IntegratedStudioTests(unittest.TestCase):
             original(frame)
             interim = session.snapshot()
             self.assertEqual(interim["state"], "RUNNING")
+            self.assertIsNone(interim["communication"])
             self.assertIsNone(interim["delivery"])
             self.assertIsNone(interim["transport_evidence_sha256"])
         session._observe = observe
-        host = session.run()
+        from engineering.simulation.studio_communication import build_report
+
+        def report_without_lock(*args, **kwargs):
+            acquired = session._lock.acquire(blocking=False)
+            try:
+                self.assertTrue(acquired, "communication fixture must not hold the Studio lock")
+            finally:
+                if acquired:
+                    session._lock.release()
+            self.assertEqual(session.snapshot()["state"], "RUNNING")
+            return build_report(*args, **kwargs)
+
+        with patch("engineering.simulation.reference_studio.build_report", side_effect=report_without_lock):
+            host = session.run()
         state = session.snapshot()
         self.assertEqual(state["state"], "COMPLETED")
         self.assertEqual(state["delivery"]["connection_deliveries"], 1008)
@@ -34,6 +48,7 @@ class IntegratedStudioTests(unittest.TestCase):
         self.assertEqual(len(state["transport_evidence_sha256"]), 64)
         report = state["communication"]
         self.assertEqual(report["sha256"], fingerprint(report["report"]))
+        self.assertEqual(report["report"]["host_evidence_sha256"], host["record_sha256"])
         self.assertEqual(len(report["report"]["observations"]), 1704)
         self.assertTrue(all(e["verification"] == "MATCHED_HOST_DATAGRAM_ONLY"
                             for e in report["report"]["observations"]))
@@ -77,3 +92,4 @@ class IntegratedStudioTests(unittest.TestCase):
         self.assertEqual(session.snapshot()["state"], "FAILED")
         self.assertIsNone(session.snapshot()["transport_evidence_sha256"])
         self.assertIsNone(session.snapshot()["delivery"])
+        self.assertIsNone(session.snapshot()["communication"])

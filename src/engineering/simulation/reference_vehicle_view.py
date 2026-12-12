@@ -386,6 +386,8 @@ VIEW_SCRIPT = r"""
 
     function color(part) {
         const observed = value(part);
+        if (current.vehicle_view.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" && part.id.startsWith("actuator:"))
+            return observed === 1 ? "#42b9a2" : observed === 0 ? "#526273" : part.color;
         if (part.id.startsWith("headlamp:")) return observed > 0 ? "#fff4b0" : part.color;
         if (part.id.startsWith("brakelamp:") || part.id === "actuator:brake") return observed > 0 ? "#fb5757" : part.color;
         if (part.id.startsWith("light:")) return observed > 0 ? "#fff4b0" : part.color;
@@ -473,7 +475,8 @@ VIEW_SCRIPT = r"""
         const matched = state.state === "COMPLETED" && state.quality === "MATCHED_HOST_FIXTURE" &&
             typeof state.evidence_sha256 === "string" && /^[0-9a-f]{64}$/.test(state.evidence_sha256);
         const nativeMatched = data.source === "VERIFIED_NATIVE_RECORDING" && state.quality === "VERIFIED_RECORDED_ENVELOPE";
-        $("vehicleMode").textContent = nativeMatched ? "RECORDED_NATIVE_VERIFIED — integrity only, not live" : matched ? "RECORDED_HOST_MATCHED — not live" :
+        $("vehicleMode").textContent = nativeMatched ? "RECORDED_NATIVE_VERIFIED — integrity only, not live" : data.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" ?
+            "P01 NATIVE UART / APPLICATION GRANT — producer liveness unverified" : matched ? "RECORDED_HOST_MATCHED — not live" :
             ["RUNNING", "FOLLOWING_TRACE"].includes(state.state) && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
                 "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
         const geometryRoute = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
@@ -489,7 +492,7 @@ VIEW_SCRIPT = r"""
         }, null, 2);
         const comparison = data.comparisons.find(item => item.sequence === frame.sequence);
         $("vehicleComparison").textContent = JSON.stringify({
-            frame: frame.sequence, role, quality: nativeMatched ? "VERIFIED_RECORDED_ENVELOPE" : matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
+            frame: frame.sequence, role, quality: nativeMatched ? "VERIFIED_RECORDED_ENVELOPE" : data.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" ? state.quality : matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
             whole_frame: comparison?.result || "UNAVAILABLE",
             comparison_basis: comparison?.basis || "No independent expected observation supplied",
             selected_role_result: comparison?.role_results?.[role] || "UNAVAILABLE",

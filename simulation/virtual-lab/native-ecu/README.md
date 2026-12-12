@@ -66,8 +66,7 @@ STM32H743 ELF to an explicit native GPIO, ADC voltage, PWM duty, watchdog or tim
 smoke case. It stages the unchanged image, exact source-commit board description
 and Robot suite in a new directory and checks upstream platform model identities
 and the exact native Robot report. Port mappings identify which existing case
-oracle is relevant, not a generic continuous interface. DAC is explicitly
-unavailable. The adapter does not replace the existing Renode build or matrix
+oracle is relevant, not a generic continuous interface. The DAC extension below adds a scoped digital model. The adapter does not replace the existing Renode build or matrix
 workflows. All new code remains development SIL; no physical, production or
 independent acceptance claim. QEMU QMP reference:
 https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html .
@@ -77,3 +76,31 @@ The existing QEMU campaign workflow additionally starts two independent live
 sessions and exercises pause, resume, reset, RAM sampling and cleanup. The
 Renode workflow additionally exercises the new case adapter with the unchanged
 smoke image. All new execution results remain unverified until observed.
+
+## Native DAC and mixed-provider fleet
+
+The STM32H743 pinned Renode model marks DAC1 at 0x40007400 but lacks a DAC
+peripheral. The ZARC extension adds a scoped channel-one, 12-bit, non-triggered
+output register model. Native Zephyr firmware uses the upstream DAC driver to
+write 0, 2048 and 4095; a Robot test independently reads the modeled DOR1 register,
+checks that the invalid value is refused and retains TSV observations. The model
+is not an analog circuit, does not emulate voltage accuracy, calibration,
+settling time, trigger/DMA modes or other channels, and requires native testing.
+Sources: ST RM0433 chapter 26; Zephyr v4.2.0 DAC driver and H7 DTS; Renode v1.17.1
+STM32H7 platform and PythonPeripheral API. The model and firmware are new ZARC
+MIT implementation, not copied vendor driver source.
+
+The Renode case adapter now returns explicit retained logical values for GPIO
+and DAC, native guest-asserted ADC counts, scoped PWM timing assertions and
+watchdog/wake observations. DAC raw 12-bit values are converted to the functional
+16-bit range; nominal PWM duty and wake sequence are not fabricated measurements.
+Unsupported channels remain unavailable. NativeECUFleet combines QEMU fixture,
+QEMU live and Renode case ECUs in a single identity inventory. It supports
+independent parallel batch execution with bounded workers and separate output
+paths. Its clock remains independent provider time, not lockstep.
+
+Host-only DAC model tests passed locally on the exact model and test blob IDs
+00ae36833306e9507f30c735ba7a9f774ab5d1ae and
+e3ddea0ec530463d75fe072ca82d98d22278d6f0 (2 tests). Native firmware/model behavior
+is not verified by those tests. The dedicated WP04 workflow builds and runs
+GPIO, ADC, DAC, PWM and watchdog cases, retaining per-case outputs even on failure.

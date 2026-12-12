@@ -19,8 +19,14 @@ Optional `--signal-database` accepts a bounded JSON display mapping:
 Only allocated graph outputs can be labeled; this is not a DBC/LDF parser.
 The completed /communication resource exports observations, provider-scoped
 records and digests, database identity, route allocation and clock boundaries.
-Recorded sessions do not invent datagram evidence. The monitor filters by
-protocol and selected frame, with provider timing/error details separately.
+Recorded sessions do not invent datagram evidence or execute a new provider.
+Each captured communication projection binds the matched host record digest.
+Separate fixture execution starts only after admission of the evidence and
+leaves the read-only Studio available for snapshots. Current and recorded
+sessions share the optional display mapping, not observations. The export is
+unavailable until the selected source has a completed communication report.
+The monitor filters by protocol and selected frame, with provider timing/error
+details separately.
 
 | ST | Implemented scope / remaining limitation |
 | --- | --- |
