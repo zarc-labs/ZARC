@@ -11,7 +11,7 @@ Status: HOLD for affected distribution; no legal or supplier approval asserted. 
 | AAOS / Google services | Host / legal | Selected AOSP inventory and separate service agreement | HOLD if selected |
 | COVESA VSS | Data / legal | Exact schema and generator export, covered files and notices | HOLD |
 | Three.js / GLTFLoader | Website / legal | Exact vendored version, upstream notice and delivered paths | HOLD |
-| GT-R GLB and derivative poster | Website / legal | Original author, provenance, licence and permission for public redistribution and derivative render | HOLD |
+| GT-R GLB and derivative poster | Website / legal | Removed from the current tree; existing procedural model substitutes. Original author, provenance, licence and permission remain required before any reinstatement | EXCLUDED; historical rights unresolved |
 | SOAFEE / OCI | Host / legal | Actual selected components and guest distribution scope | HOLD if selected |
 
 Before a public distribution, reconcile shipped files with a resolved SBOM, obtain owner and legal disposition, retain original licence texts and notices, and bind the review and generated NOTICE to exact artifact hashes. If rights for an asset cannot be established, replace it with an independently created or explicitly licensed asset and verify portal references. Optional unused items must have a documented exclusion rather than an invented approval. Review before publishing a new affected artifact. No frozen requirement is changed.
