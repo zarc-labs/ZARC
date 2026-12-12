@@ -42,3 +42,113 @@ class LiveSceneTests(unittest.TestCase):
                 self.assertIn(b'id="scene3d"',r.read())
         finally:
             server.shutdown(); server.server_close(); thread.join()
+
+
+class InteractiveReferenceVehicleTests(unittest.TestCase):
+    def test_geometry_inventory_and_observation_bindings(self):
+        from engineering.simulation.reference_vehicle_view import geometry_profiles
+        from engineering.simulation.reference_twin import POSITIONS
+        first, extended = geometry_profiles()
+        parts = first["components"]
+        self.assertEqual(len(parts), 30)
+        self.assertEqual(len({part["id"] for part in parts}), 30)
+        self.assertEqual({part["role"] for part in parts if part["id"].startswith("ecu:")},
+                         set(POSITIONS))
+        self.assertEqual([part["id"] for part in parts],
+                         [part["id"] for part in extended["components"]])
+        self.assertNotEqual(parts[0]["size"], extended["components"][0]["size"])
+        lamps = [part for part in parts if part["id"].startswith(("headlamp:", "brakelamp:"))]
+        self.assertEqual({(part["role"], part["output_field"]) for part in lamps},
+                         {("observer", "lamp"), ("observer", "brake_lamp")})
+
+    def test_comparison_uses_captured_inventory_without_upgrading_evidence(self):
+        from copy import deepcopy
+        from engineering.simulation.reference_vehicle_view import view_payload
+        expected = run_demo()["record"]["graph_run"]["record"]["frames"]
+        self.assertEqual(view_payload([], expected)["comparisons"], [])
+        changed = deepcopy(expected[1])
+        changed["outputs"]["observer"]["lamp"] ^= 1
+        view = view_payload([expected[0], changed], expected)
+        self.assertEqual([row["result"] for row in view["comparisons"]], ["MATCH", "MISMATCH"])
+        self.assertEqual(view["comparisons"][1]["expected_outputs"], expected[1]["outputs"])
+        self.assertFalse(view["reverse_authority"])
+        self.assertEqual(view["fidelity"]["acceptance"], "NOT RUN")
+        self.assertEqual(view["fidelity"]["geometry"], "ILLUSTRATIVE_NOT_CAD")
+        absent = deepcopy(expected[0])
+        absent["sequence"] = len(expected)
+        self.assertEqual(view_payload([absent], expected)["comparisons"][0]["result"], "UNAVAILABLE")
+
+    def test_interactive_page_and_local_dependency(self):
+        import json
+        session = StudioRun()
+        session._state = "RUNNING"
+        session._observe(run_demo()["record"]["graph_run"]["record"]["frames"][0])
+        server = make_server(session)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_port}"
+            with urlopen(base + "/state", timeout=3) as response:
+                state = json.load(response)
+            self.assertEqual(len(state["vehicle_view"]["comparisons"]), 1)
+            self.assertEqual(state["quality"], "PROVISIONAL_HOST_FIXTURE")
+            self.assertIsNone(state["evidence_sha256"])
+            with urlopen(base + "/", timeout=3) as response:
+                page = response.read()
+                self.assertIn("script-src 'self'", response.headers["Content-Security-Policy"])
+            for token in (b'id="vehicleCanvas"', b'id="vehicleYaw"', b'id="vehiclePitch"',
+                          b'id="vehicleZoom"', b'id="vehicleComponent"', b'id="vehicleComparison"',
+                          b'/vendor/three.min.js', b'Raycaster', b'LIVE_HOST_PROVISIONAL',
+                          b'RECORDED_HOST_MATCHED', b'id="scene3d"'):
+                self.assertIn(token, page)
+            with urlopen(base + "/vendor/three.min.js", timeout=3) as response:
+                self.assertEqual(response.headers.get_content_type(), "application/javascript")
+                self.assertGreater(len(response.read()), 1000)
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
+
+    def test_interactive_browser_when_provisioned(self):
+        import shutil
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("optional Playwright unavailable")
+        executable = shutil.which("chromium")
+        if not executable:
+            self.skipTest("optional Chromium unavailable")
+        session = StudioRun()
+        session._state = "RUNNING"
+        for frame in run_demo()["record"]["graph_run"]["record"]["frames"][:2]:
+            session._observe(frame)
+        server = make_server(session)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(executable_path=executable, headless=True,
+                    args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
+                          "--enable-unsafe-swiftshader"])
+                try:
+                    page = browser.new_page()
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.goto(f"http://127.0.0.1:{server.server_port}/")
+                    page.wait_for_selector('#vehicleCanvas[data-rendered-sequence="1"]')
+                    self.assertIn("LIVE_HOST_PROVISIONAL", page.locator("#vehicleMode").inner_text())
+                    page.locator("#slider").fill("0")
+                    page.wait_for_selector('#vehicleCanvas[data-rendered-sequence="0"]')
+                    self.assertIn("CAPTURED_UNVERIFIED", page.locator("#vehicleMode").inner_text())
+                    page.locator("#vehicleComponent").select_option("ecu:brake")
+                    self.assertEqual(page.locator("#role").input_value(), "brake")
+                    self.assertIn('"role": "brake"', page.locator("#vehicleComparison").inner_text())
+                    page.locator("#role").select_option("sensor")
+                    self.assertEqual(page.locator("#vehicleComponent").input_value(), "ecu:sensor")
+                    page.locator("#vehicleModel").select_option("extended")
+                    page.locator("#vehicleYaw").fill("-30")
+                    page.locator("#vehicleZoom").fill("1.5")
+                    self.assertTrue(page.locator("#vehicleCanvas").is_visible())
+                    self.assertEqual(errors, [])
+                finally:
+                    browser.close()
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
