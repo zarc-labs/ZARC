@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 
 from engineering.local_exchange.serialization import canonical_bytes, sha256_object

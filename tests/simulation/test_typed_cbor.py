@@ -1,4 +1,5 @@
 """Golden, bounds, recovery and optional independent CBOR peer checks."""
+# SPDX-License-Identifier: MIT
 import importlib.util
 import unittest
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import json
 import unittest
 from unittest.mock import patch

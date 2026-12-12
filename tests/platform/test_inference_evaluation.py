@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 from engineering.platform.inference_evaluation import evaluate_repeated
 

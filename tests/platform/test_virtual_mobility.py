@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 from engineering.platform.virtual_mobility import ChargingFixture, evaluate_model, mobility_observation
 

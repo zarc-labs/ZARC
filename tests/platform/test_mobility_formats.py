@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import json
 import unittest
 from engineering.platform.mobility_formats import inspect_charging_status, inspect_position

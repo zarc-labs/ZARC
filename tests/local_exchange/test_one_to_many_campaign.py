@@ -1,4 +1,5 @@
 """Verify the synthetic repeat campaign and reporting boundary."""
+# SPDX-License-Identifier: MIT
 import unittest
 
 from engineering.local_exchange.one_to_many import FIXTURES, PROFILES, verify_record
