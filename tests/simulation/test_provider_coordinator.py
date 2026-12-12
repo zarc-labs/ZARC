@@ -100,6 +100,45 @@ class CoordinatorTests(unittest.TestCase):
                 result = manager.operate("native", "run_batch")
             self.assertEqual(result["progress"]["stage"], "COMPLETED")
 
+    def test_renode_pre_run_stimulus(self):
+        manager = ProviderCoordinator()
+        cfg = dict(topology={}, coverage={}, variant="baseline", source_root="source",
+                   zephyr_workspace="workspace", output_dir="out")
+        with patch("engineering.simulation.topology.validate_topology",
+                   return_value={"scenario": "DEMO-LIGHT-001"}):
+            manager.configure("native", config("renode-native", cfg))
+            with self.assertRaises(ValueError):
+                manager.operate("native", "native_stimulus", {"variant": "invalid"})
+            manager.operate("native", "native_stimulus", {"variant": "revised"})
+        with patch("engineering.services.planner.execute_native",
+                   return_value={"acceptance": "NOT RUN"}) as execute:
+            manager.operate("native", "run_batch")
+            self.assertEqual(execute.call_args.kwargs["variant"], "revised")
+        with self.assertRaises(ValueError):
+            manager.operate("native", "native_stimulus", {"variant": "baseline"})
+
+    def test_native_replay_identity_and_fresh_outputs(self):
+        from engineering.simulation.provider_coordinator import verify_native_replay
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg = dict(source_root=root, source_commit="a"*40, zephyr_workspace=root,
+                       sdk=root, binary=root/"qemu", output=root/"out")
+            a = config("qemu-native", cfg)
+            b = config("qemu-native", dict(cfg, output=root/"other"))
+            report = dict(acceptance="NOT RUN", native_result="PASS", provider="qemu-arm-native",
+                          source_commit="a"*40, zephyr_commit="b"*40, sdk_version="0.17.2",
+                          qemu_sha256="c"*64, board="qemu_cortex_m3", elf_sha256="d"*64,
+                          observations={"baseline": [{"sequence": 0, "button": False, "duty": 0}]})
+            with patch("engineering.simulation.qemu_provider.execute", return_value=report) as execute:
+                self.assertEqual(verify_native_replay(a, b)["logical_replay"], "MATCH")
+                self.assertEqual(execute.call_count, 2)
+                with self.assertRaises(ValueError):
+                    verify_native_replay(a, a)
+            with patch("engineering.simulation.qemu_provider.execute",
+                       side_effect=[report, dict(report, elf_sha256="e"*64)]):
+                with self.assertRaises(ValueError):
+                    verify_native_replay(a, b)
+
     def test_logical_replay(self):
         one = verify_logical_replay(config(), [EVENT])
         two = verify_logical_replay(config(), [EVENT])

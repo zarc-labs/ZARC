@@ -158,6 +158,8 @@ class Desktop:
         self.pending = queue.Queue()
         self.progress = queue.Queue()
         self.session = None
+        self.providers = sessions.provider_coordinator()
+        self.active_provider = None
         self.capture_view = None
         self.capture_active = False
         self.busy = False
@@ -174,6 +176,7 @@ class Desktop:
         self.project_tab = self.tab(tabs, "Project")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
+        self.provider_tab = self.tab(tabs, "Provider coordination")
         self.scenario_tab = self.tab(tabs, "Scenario")
         self.tools_tab = self.tab(tabs, "Local tools")
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
@@ -192,6 +195,7 @@ class Desktop:
         self.make_project()
         self.make_functional()
         self.make_sessions()
+        self.make_providers()
         self.make_scenario()
         self.make_tools()
         self.make_diagnostic()
@@ -269,6 +273,8 @@ class Desktop:
 
     def poll(self):
         self.drain_progress()
+        if self.active_provider is not None:
+            self.update_provider_progress()
         try:
             ok, value = self.pending.get_nowait()
         except queue.Empty:
@@ -276,6 +282,7 @@ class Desktop:
             return
         self.drain_progress()
         self.busy = False
+        self.active_provider = None
         capture = self.capture_active
         if capture:
             self.capture_active = False
@@ -625,6 +632,89 @@ class Desktop:
         self.draw_architecture()
         self.background(lambda: sessions.capture_observations(
             capture, variant, mode == "live", self.progress.put))
+
+    def make_providers(self):
+        frame = self.provider_tab
+        self.ttk.Label(frame, text="Independent provider sessions. Native batch progress is a runner stage, "
+                       "not synchronized simulator time. Live native pause/resume and stimulus are not supported.",
+                       wraplength=850).pack(anchor="w")
+        self.provider_id = self.field(frame, "Session ID", "session-1")
+        self.provider_config = self.field(frame, "Trusted local config JSON", picker="file")
+        self.provider_args = self.field(frame, "Operation arguments JSON", "{}")
+        self.provider_operation = self.field(frame, "Operation", "start", (
+            "start", "stop", "step", "schedule", "reset", "restart", "run_batch",
+            "native_stimulus", "pause", "resume", "cross_provider_sync", "physical_timing"))
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
+                          ("Remove stopped session", self.remove_provider)):
+            self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        self.provider_status = self.tk.StringVar(value="No active native batch")
+        self.ttk.Label(frame, textvariable=self.provider_status, wraplength=850).pack(anchor="w")
+        self.button(frame, "Inspect session inventory / capabilities",
+                    lambda: self.display(self.providers.inventory()))
+        self.replay_config = self.field(frame, "Second native config JSON", picker="file")
+        self.button(frame, "Compare two native fixture runs", self.run_provider_replay)
+        self.sync_root = self.field(frame, "Synchronized capture folder", picker="dir")
+        self.sync_digest = self.field(frame, "Expected manifest SHA-256")
+        self.sync_commit = self.field(frame, "Expected source commit", self.head)
+        self.button(frame, "Verify recorded synchronization campaign", self.run_synchronized_replay)
+
+    def trusted_provider_config(self, value):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        if type(value) is not dict:
+            raise ValueError("Invalid provider configuration")
+        if value.get("mode") in ("renode-native", "qemu-native"):
+            cfg = value.get("configuration")
+            if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
+                raise ValueError("Native source root required")
+            if Path(cfg["source_root"]).resolve() != self.root.resolve():
+                raise ValueError("Native source must be the current Studio checkout")
+            if value["mode"] == "qemu-native" and cfg.get("source_commit") != self.head:
+                raise ValueError("Native source revision mismatch")
+        return value
+
+    def configure_provider(self):
+        name, path = self.required(self.provider_id, self.provider_config)
+        self.display(self.providers.configure(name, self.trusted_provider_config(studio.read(path))))
+
+    def update_provider_progress(self):
+        progress = self.providers.observe(self.active_provider)["progress"]
+        self.provider_status.set(self.active_provider + " | " + progress["state"]
+                                 + " | " + str(progress["stage"]))
+
+    def operate_provider(self):
+        name, operation = self.required(self.provider_id, self.provider_operation)
+        arguments = json.loads(self.provider_args.get())
+        observation = self.providers.observe(name)
+        if operation == "restart":
+            if type(arguments) is not dict or set(arguments) != {"configuration"}:
+                raise ValueError("Restart requires a fresh configuration")
+            self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
+                                          "configuration": arguments["configuration"]})
+        if operation == "run_batch":
+            if studio.git_head(self.root) != self.head:
+                raise ValueError("Checkout revision changed; restart Studio")
+            if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
+                self.active_provider = name
+                self.background(lambda: self.providers.operate(name, operation, arguments))
+        else:
+            self.display(self.providers.operate(name, operation, arguments))
+
+    def remove_provider(self):
+        self.providers.remove(self.provider_id.get())
+        self.display(self.providers.inventory())
+
+    def run_provider_replay(self):
+        first, second = self.required(self.provider_config, self.replay_config)
+        a, b = [self.trusted_provider_config(studio.read(path)) for path in (first, second)]
+        if self.message.askyesno("Native SIL", "Run two native fixtures into distinct new output directories?"):
+            self.background(lambda: sessions.native_replay(a, b))
+
+    def run_synchronized_replay(self):
+        root, commit, digest = self.required(self.sync_root, self.sync_commit, self.sync_digest)
+        self.background(lambda: sessions.synchronized_replay(root, commit, digest))
 
     def make_scenario(self):
         frame = self.scenario_tab
