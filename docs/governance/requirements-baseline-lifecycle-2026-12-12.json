@@ -1,0 +1,63 @@
+{
+  "schema": "zarc.requirements-baseline-lifecycle/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "rules": [
+    "Version each product requirements baseline independently; never infer compatibility from matching version numbers.",
+    "Preserve approved baseline identities, signed decisions, immutable tags, published artifacts and historical license grants. A controlled amendment creates a new revision; never rewrite published history or reuse retired IDs.",
+    "Record additions, modifications, retirements and consolidations with rationale, predecessor/successor relationships, affected applicability, design, test and evidence links. Preserve historical original verdicts.",
+    "Use version-bound direct applicability and explicit configuration/claim scope; stale or unresolved links withhold reuse pending review. Candidate compatibility is not verified product compatibility.",
+    "Regenerate and verify controlled publications, manifests and hashes; require authenticated requirements-only owner approval for the exact revision and preserve separate independent/product acceptance gates.",
+    "Maintain a compatibility matrix per exact pair of upstream and local requirements identities; no automatic promotion from integrity match or internal tests."
+  ],
+  "compatibility_matrix": [
+    {
+      "upstream": {
+        "repository": "zarc-labs/ZARC",
+        "baseline": "requirements-v5.0.0-terminology-draft.1",
+        "commit": "9800eea6666e158f48b291eda43d99078f0bb36e",
+        "manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+        "approval": "PENDING",
+        "controlled_files_match_reviewed_main": "5079249f3c612fd27d05a75035935091d80665b3"
+      },
+      "studio": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "version": "0.6.0-draft",
+        "reviewed_commit": "16b8a9beb9fb71975a3219545c2cae2591d7d8c3",
+        "register_blob": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+        "authority_blob": "5fd4bb3f16ab49b73693ca74c36857d033f8a4c2",
+        "authority": "DRAFT"
+      },
+      "applicability": {
+        "snapshot_blob": "a10f1338b8194e9c49cf14cbe4db2e448240f6a5",
+        "ledger_blob": "f816680f3e4679281d50b4f2ad4e9ecddbeb952a",
+        "counts": {
+          "APPLICABLE": 0,
+          "PARTIAL": 5,
+          "NOT_APPLICABLE": 0,
+          "PENDING": 421
+        }
+      },
+      "compatibility": "NOT ASSESSED",
+      "product_acceptance": "NOT RUN",
+      "scope": "Requirements identity and candidate trace only; no runtime compatibility assessment",
+      "verified_tag": null
+    }
+  ],
+  "change_workflow": [
+    "Record change and justification",
+    "Pin current and proposed revisions",
+    "Review ID continuity, changes, applicability and impact",
+    "Withhold stale evidence reuse and review dependencies",
+    "Regenerate controlled publications and validate exact bytes",
+    "Obtain authenticated requirements approval",
+    "Publish immutable revision only after required gates"
+  ],
+  "remaining": [
+    "Complete semantic consolidation and applicability review",
+    "Implement controlled new-revision generation and full change impact integration",
+    "Execute exact-head verification and obtain separately authenticated approval; no tag or signature created by this direction"
+  ],
+  "acceptance": "NOT RUN"
+}
