@@ -1,0 +1,76 @@
+{
+  "schema": "zarc.engineering-work-package-scope/1",
+  "scope_date": "2026-12-12",
+  "authority": "User's explicit WP-01 through WP-10 scope approvals in project conversation",
+  "status": "SCOPE_APPROVED",
+  "signature": null,
+  "implementation_acceptance": "NOT RUN",
+  "exclusions": [
+    "Physical ECU deployment",
+    "External automotive certification",
+    "Enterprise collaboration",
+    "Seven-day endurance qualification"
+  ],
+  "work_packages": [
+    {
+      "id": "WP-01",
+      "priority": "Critical",
+      "approved_scope": "All five vehicle architectures, configurable ECU allocation and synchronized native emulation",
+      "completion_check": "For distributed, domain, zonal, centralized and hybrid configurations: build the admitted topology, exercise actual virtual ECUs and cross-ECU communication, verify time/order and update the live 3D view using native observations."
+    },
+    {
+      "id": "WP-02",
+      "priority": "Critical",
+      "approved_scope": "One-hour continuous runtime qualification, resource monitoring, recording and replay verification",
+      "completion_check": "Run 3600 matched one-second grants continuously; retain actual duration, host resource observations, recording seal and exact replay comparison. Distinguish logical duration from wall time."
+    },
+    {
+      "id": "WP-03",
+      "priority": "Critical",
+      "approved_scope": "Single authoritative engineering project identity across all perspectives",
+      "completion_check": "Bind requirements, architecture, configurations, sources, build, simulation, debugger, diagnostics, measurement, calibration, verification and evidence to the exact saved revision. Refuse stale results."
+    },
+    {
+      "id": "WP-04",
+      "priority": "Critical",
+      "approved_scope": "Automated per-ECU firmware generation, compilation and virtual deployment using Zephyr and Linux",
+      "completion_check": "Generate, compile and virtually deploy each selected ECU using provisioned Zephyr/Renode and Linux/QEMU; verify image identities and actual inter-ECU communication."
+    },
+    {
+      "id": "WP-05",
+      "priority": "High",
+      "approved_scope": "C, C++, Rust and Python language servers with persistent indexing and semantic refactoring",
+      "completion_check": "Exercise actual language servers for all four languages, indexing persistence, live diagnostics, completion, definitions, references, rename and semantic refactoring, including stale-edit refusal."
+    },
+    {
+      "id": "WP-06",
+      "priority": "High",
+      "approved_scope": "Synchronized multi-ECU virtual debugging using GDB, LLDB and Python debuggers",
+      "completion_check": "Exercise authorized virtual targets with synchronized execution, coordinated breakpoints, call stacks, variables, watches, registers, bounded memory inspection and communication traces."
+    },
+    {
+      "id": "WP-07",
+      "priority": "Critical",
+      "approved_scope": "One-click automated engineering workflow with independent stage execution and verification",
+      "completion_check": "Exercise one-click and individual configure, generate, build, virtual deploy, simulate, debug, measure, record, replay, verify and evidence stages; verify dependency failure, cancellation and result inspection."
+    },
+    {
+      "id": "WP-08",
+      "priority": "High",
+      "approved_scope": "Adaptive performance optimization across low-end computers, laptops and workstations",
+      "completion_check": "Detect hardware capabilities, exercise adaptive GPU rendering and CPU fallback, bounded resource allocation and benchmark CPU, GPU, RAM, storage and communication on representative configurations."
+    },
+    {
+      "id": "WP-09",
+      "priority": "High",
+      "approved_scope": "Intelligent automatic recovery, checkpointing, reconnection, restoration and controlled execution resumption",
+      "completion_check": "Inject interruptions, validate checkpoint identity and cleanup, reconnect, restore project and resume only an admitted compatible state without fabricated success."
+    },
+    {
+      "id": "WP-10",
+      "priority": "Critical",
+      "approved_scope": "Exhaustive engineering verification, complete traceability, dependency review and zero unresolved defects within approved scope",
+      "completion_check": "Review both exact trees, requirements, dependencies, licenses, architecture, actual native and regression results, performance and recovery; reconcile all known in-scope defects and synchronized published documentation."
+    }
+  ]
+}
