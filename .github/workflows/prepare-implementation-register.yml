@@ -33,6 +33,14 @@ jobs:
       - run: python -m engineering architecture verify
       - run: python -m unittest -v tests.test_deep_obligation_trace
       - run: python -m unittest -v tests.test_assessment_identities
+      - run: python -m unittest -v tests.test_licensing_inventory
+      - run: python -m engineering.tooling.verification.licensing_inventory --out build/licensing-review/inventory.json
+      - name: Retain exact-tree licensing review inputs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: licensing-review-inventory
+          path: build/licensing-review/inventory.json
+          if-no-files-found: error
       - run: python -m engineering pipeline reconcile-assessment-identities --out build/assessment-identity-candidate
       - name: Retain identity reconciliation candidate and report
         if: always()

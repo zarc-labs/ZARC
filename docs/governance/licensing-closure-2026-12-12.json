@@ -88,5 +88,17 @@
     "first_party_header_inventory": "GitHub code search reported 1370 matches for SPDX-License-Identifier: MIT; exact whole-tree classification and provenance remain open.",
     "root_license": "Unchanged MIT pending scoped migration and consistency checks.",
     "third_party": "Three.js vendor attribution explicitly distinguished; other dependencies and release artifacts remain subject to exact-scope review."
+  },
+  "migration_strategy": {
+    "selection": "A",
+    "status": "OWNER_DIRECTION_CONFIRMED",
+    "direction": "Complete file-level provenance review; migrate authorized original material to Apache-2.0, preserve third-party terms and prior MIT grants, and align metadata and checks."
+  },
+  "audit_implementation": {
+    "module": "src/engineering/tooling/verification/licensing_inventory.py",
+    "tests": "tests/test_licensing_inventory.py",
+    "workflow": ".github/workflows/prepare-implementation-register.yml",
+    "execution": "NOT RUN",
+    "scope": "Whole clean checked-out Git tree, exact blob identities, bounded header observations and explicit review records. Observations do not establish authorship or authorization."
   }
 }
