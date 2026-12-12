@@ -117,6 +117,14 @@ class ProviderSession:
         self._session.schedule(tick, ecu, port, value)
         return self.observe()
 
+    def live_stimulus(self, ecu, port, value):
+        """Apply an operator input on the next logical tick of a running model."""
+        require(self._mode == "functional" and self.observe()["state"] == "RUNNING",
+                "live stimulus requires a running functional model")
+        tick = self._session.observe()["tick"] + 1
+        self._session.schedule(tick, ecu, port, value)
+        return self.step()
+
     def run_batch(self):
         require(self._mode in ("renode-native", "qemu-native") and self._batch_state == "CONFIGURED",
                 "native batch requires a fresh native configuration")
