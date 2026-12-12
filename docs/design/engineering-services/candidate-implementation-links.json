@@ -11954,12 +11954,20 @@
       "source_paths": [
         "src/engineering/services/configuration_applicability.py",
         "src/engineering/services/native_configuration.py",
-        "src/engineering/platform/configuration_identity.py"
+        "src/engineering/platform/configuration_identity.py",
+        "src/engineering/platform/memory_placement.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-PL-013 allocated to CMP-008; interfaces INT-006; gate G2; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/platform/test_memory_placement.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded declared memory inventory admission checks exact target/profile/image, non-overlapping extents, memory kind including TCM, cacheability, execution capability, external startup dependencies and declared availability, integrity, bandwidth/endurance limits. Actual linker-map parsing, exact board admission, physical initialization and measurements remain open. Historical review references retained; this scoped source/test mapping is not a new formal review.",
       "workflow_test_refs": [],
+      "unit_test_ids": [
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_exact_configuration_bounds_and_independent_result",
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_memory_placement_and_startup_limits",
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_inventory_overlap_and_schema_refusals"
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
@@ -11975,12 +11983,20 @@
       "source_paths": [
         "src/engineering/services/configuration_applicability.py",
         "src/engineering/services/native_configuration.py",
-        "src/engineering/platform/configuration_identity.py"
+        "src/engineering/platform/configuration_identity.py",
+        "src/engineering/platform/memory_placement.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-PL-019 allocated to CMP-008; interfaces INT-006; gate G2; scope LAB; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/platform/test_memory_placement.py"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Selected non-aliasing declared profile inventory checks MPU/MMU and DMA capability, privilege requirements and bank extent compatibility. No hardware protection programming, physical isolation observation, target conformance or independent acceptance established. Historical review references retained; this scoped source/test mapping is not a new formal review.",
       "workflow_test_refs": [],
+      "unit_test_ids": [
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_exact_configuration_bounds_and_independent_result",
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_protection_capability_and_privilege_refusals",
+        "tests.platform.test_memory_placement.MemoryPlacementTests.test_inventory_overlap_and_schema_refusals"
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
