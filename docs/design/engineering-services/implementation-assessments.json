@@ -8815,17 +8815,35 @@
       "requirement_id": "ZARC-EVD-003",
       "requirement": "ZARC shall provide a certification evidence pack for each selected safety or security profile containing only the evidence allocated to that profile: plan, hazard analysis and safety case for a safety profile; TARA, security controls and residual risk for a security profile; test reports, tool confidence and independence record for both. A safety-only configuration produces the safety pack, a security-only configuration produces the security pack, and a configuration that selects neither carries no obligation under this record.",
       "acceptance_criteria": "For each selected domain, the assessor completes its scope checklist, resolves evidence to the exact configuration, and assigns an owner and due gate to every open item. Test safety-only, security-only and combined configurations when claimed. A shared record carries separately reviewable domain conclusions. No verdict may exceed accepted scope.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-012; scope P, gate G4; allocated owner: Safety and Security Owner. Required evidence: For each selected domain, the assessor completes its scope checklist, resolves evidence to the exact configuration, and assigns an owner and due gate to every open item. Test safety-only, security-only and combined configurations when claimed. A shared record carries separately reviewable domain conclusions. No verdict may exceed accepted scope. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Configuration-digest and source-revision-bound safety/security checklist builder, distinct domain allocations and findings, complete required work-product inventory, missing owner/gate tracking, bounded artifact digest resolution, shared bytes with distinct conclusions; source failure holds and PASS remains REVIEW_REQUIRED. Four focused local synthetic regression tests passed on identical source and test Git blobs. Actual selected product evidence, substantive work products, assessor and approval remain open.",
+      "review_method": "AI-assisted scoped source and test inspection; four focused synthetic host unit tests passed on identical Git blobs in an isolated runtime, not a full checkout; exact-revision integrated CI and independent review not recorded.",
+      "reviewed_base": "8391e25982ab507b07a6d9f0c981090e80dca619",
+      "candidate_link": {
+        "requirement_id": "ZARC-EVD-003",
+        "design": "docs/design/profile-evidence-packs.md",
+        "source_paths": [
+          "src/engineering/services/profile_evidence.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_profile_evidence.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Configuration-digest and source-revision-bound safety/security checklist builder, distinct domain allocations and findings, complete required work-product inventory, missing owner/gate tracking, bounded artifact digest resolution, shared bytes with distinct conclusions; source failure holds and PASS remains REVIEW_REQUIRED. Four focused local synthetic regression tests passed on identical source and test Git blobs. Actual selected product evidence, substantive work products, assessor and approval remain open.",
+        "workflow_test_refs": [],
+        "retired_workflow": ".github/workflows/verify-signed-records.yml",
+        "unit_test_ids": [
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_shared_artifact_requires_separate_domain_conclusions",
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_complete_inventory_never_approves",
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_refuses_scope_identity_inventory_and_conclusion_errors"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/profile-evidence-packs.md": "a117f62cb96bd44be8126697297f4311a94ccaa0",
+        "src/engineering/services/profile_evidence.py": "a932d9adbccbe0d55eec24c0e8f9e0be01508a95",
+        "tests/engineering_services/test_profile_evidence.py": "23f44f394f06f18eeff491e906ee36cc6aa979d0",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -8841,7 +8859,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "56163bab073e0a2041850424b0849670a5768589"
+      "allocation_review_base": "8391e25982ab507b07a6d9f0c981090e80dca619"
     },
     {
       "requirement_id": "ZARC-ENG-017",
@@ -9385,17 +9403,34 @@
       "requirement_id": "ZARC-EVD-003.1",
       "requirement": "Selected safety and security profiles shall have independent applicability and responsibility allocations and evidence boundaries.",
       "acceptance_criteria": "Safety-only and security-only configurations each receive the applicable evidence path without inheriting system certification or the other profile's work products.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this independently scoped clause in the current canonical candidate inventory. Allocation: CMP-012; scope P; parent owner context: Safety and Security Owner. Required evidence: Safety-only and security-only configurations each receive the applicable evidence path without inheriting system certification or the other profile's work products. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Selected safety/security work-product inventories, separate owner/gate allocations and findings, no cross-domain inheritance; synthetic host fixture covers no domain, safety only, security only and combined selection. No certification, actual independent review or product admission.",
+      "review_method": "AI-assisted scoped source and test inspection; four focused synthetic host unit tests passed on identical Git blobs in an isolated runtime, not a full checkout; exact-revision integrated CI and independent review not recorded.",
+      "reviewed_base": "8391e25982ab507b07a6d9f0c981090e80dca619",
+      "candidate_link": {
+        "requirement_id": "ZARC-EVD-003.1",
+        "design": "docs/design/profile-evidence-packs.md",
+        "source_paths": [
+          "src/engineering/services/profile_evidence.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_profile_evidence.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Selected safety/security work-product inventories, separate owner/gate allocations and findings, no cross-domain inheritance; synthetic host fixture covers no domain, safety only, security only and combined selection. No certification, actual independent review or product admission.",
+        "workflow_test_refs": [],
+        "retired_workflow": ".github/workflows/verify-signed-records.yml",
+        "unit_test_ids": [
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_selected_domains_and_unselected_configuration",
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_shared_artifact_requires_separate_domain_conclusions",
+          "tests.engineering_services.test_profile_evidence.ProfileEvidenceTests.test_refuses_scope_identity_inventory_and_conclusion_errors"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/profile-evidence-packs.md": "a117f62cb96bd44be8126697297f4311a94ccaa0",
+        "src/engineering/services/profile_evidence.py": "a932d9adbccbe0d55eec24c0e8f9e0be01508a95",
+        "tests/engineering_services/test_profile_evidence.py": "23f44f394f06f18eeff491e906ee36cc6aa979d0",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "clause",
@@ -9411,7 +9446,7 @@
         ],
         "verification_strategy": "Review and Test"
       },
-      "allocation_review_base": "56163bab073e0a2041850424b0849670a5768589"
+      "allocation_review_base": "8391e25982ab507b07a6d9f0c981090e80dca619"
     },
     {
       "requirement_id": "ZARC-ADOPT-041",
