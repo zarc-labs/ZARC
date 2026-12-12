@@ -10,23 +10,29 @@ from .reference_host_campaign import run_host_campaign
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
 from .reference_live_scene import project_scene
-from .reference_vehicle_view import VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry, geometry_document
+from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry,
+                                     geometry_document, validate_geometry, trace_geometry_profiles)
+from .reference_vehicle_geometry import export_geometry
 from .reference_twin import checked_frames
 from .reference_socket_campaign import run_socket_campaign, verify_delivery
 from .studio_communication import build_report, PROFILES, load_database, database_mapping
+from .studio_virtual_graph import run_virtual_graph, verify_virtual_graph
 
 
 class StudioRun:
-    def __init__(self, *, socket_transport=False, geometry=None, communication_profile="host-only", signal_database=None):
+    def __init__(self, *, socket_transport=False, geometry=None, communication_profile="host-only", signal_database=None, supplemental=None):
         if type(socket_transport) is not bool:
             raise ValueError("socket_transport must be boolean")
         if type(communication_profile) is not str or communication_profile not in PROFILES:
             raise ValueError("unsupported communication profile")
         self._communication_profile = communication_profile
         self._signal_database = deepcopy(signal_database)
+        self._supplemental = deepcopy(supplemental)
+        if communication_profile == "graph-virtual" and not socket_transport:
+            raise ValueError("virtual graph requires selected socket transport")
         self._communication = None
         self._socket_transport = socket_transport
-        self._geometry = geometry
+        self._geometry = validate_geometry(geometry_document(geometry)) if geometry is not None else None
         self._recorded = False
         self._transport_evidence = None
         self._delivery = None
@@ -64,7 +70,7 @@ class StudioRun:
                       "topology_basis": "HOST_RUN_DIGEST_MATCHED" if self._state == "COMPLETED" else "REFERENCE_ALLOCATION",
                       "steps": self._steps, "frames": self._frames,
                       "evidence_sha256": self._evidence,
-                      "transport_mode": "RECORDED_HOST_EVIDENCE" if self._recorded else ("AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR" if self._socket_transport else "IN_MEMORY"),
+                      "transport_mode": "RECORDED_HOST_EVIDENCE" if self._recorded else ("DEDICATED_VCAN_FD_AND_LOOPBACK_IP" if self._communication_profile == "graph-virtual" else ("AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR" if self._socket_transport else "IN_MEMORY")),
                       "transport_evidence_sha256": self._transport_evidence,
                       "delivery": self._delivery,
                       "communication_profile": self._communication_profile,
@@ -91,7 +97,21 @@ class StudioRun:
             delivery = None
             transport_evidence = None
             transcript = None
-            if self._socket_transport:
+            virtual_graph = self._communication_profile == "graph-virtual"
+            if virtual_graph:
+                graph_run = run_virtual_graph(observer=self._observe)
+                graph_record = graph_run["record"]
+                if (fingerprint(graph_record) != graph_run["record_sha256"]
+                        or graph_record["schema"] != "zarc.virtual-graph/1"
+                        or graph_record["transport"] != "DEDICATED_VCAN_FD_AND_LOOPBACK_IP"
+                        or any(graph_record[k] != "NOT RUN" for k in ("target_execution", "wire_execution", "acceptance"))
+                        or graph_record["conformance"] != "C0"):
+                    raise ValueError("virtual graph evidence mismatch")
+                result = graph_record["host_run"]
+                transcript = graph_record["delivery"]
+                delivery = verify_virtual_graph(transcript, self._frames)
+                transport_evidence = graph_run["record_sha256"]
+            elif self._socket_transport:
                 socket_run = run_socket_campaign(observer=self._observe)
                 socket_record = socket_run["record"]
                 if (fingerprint(socket_record) != socket_run["record_sha256"]
@@ -123,7 +143,8 @@ class StudioRun:
             # Independent fixture execution must not block read-only Studio snapshots.
             communication = build_report(host_topology, components, frames,
                                          transcript, transport_evidence, self._communication_profile,
-                                         database=self._signal_database,
+                                         database=self._signal_database, virtual_graph=virtual_graph,
+                                         supplemental=self._supplemental,
                                          host_digest=result["record_sha256"])
             with self._lock:
                 self._communication = communication
@@ -190,12 +211,23 @@ def make_server(session, port=0, *, recording=None, trace_provider=None):
                 kind = "application/javascript; charset=utf-8" if name.endswith(".js") else "text/plain; charset=utf-8"
             elif path.startswith("/geometry/"):
                 name = path[len("/geometry/"):]
+                format_ = "json"
+                if name.endswith((".gltf", ".glb")):
+                    name, format_ = name.rsplit(".", 1)
                 profile = next((p for p in selected.snapshot()["vehicle_view"]["models"] if p["id"] == name), None)
                 if profile is None:
                     self.send_error(404)
                     return
-                raw = json.dumps(geometry_document(profile), allow_nan=False).encode()
-                kind = "application/json; charset=utf-8"
+                if format_ == "json":
+                    raw = json.dumps(geometry_document(profile), allow_nan=False).encode()
+                    kind = "application/json; charset=utf-8"
+                else:
+                    try:
+                        raw = export_geometry(profile, format_)
+                    except ValueError:
+                        self.send_error(422)
+                        return
+                    kind = "model/gltf+json" if format_ == "gltf" else "model/gltf-binary"
             elif path == "/communication":
                 report = selected.snapshot().get("communication")
                 if report is None:
@@ -236,7 +268,7 @@ PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewp
 <main><h1>ZARC Reference Studio</h1><p>Read-only host fixture and optional retained virtual-lab observations. Each provider declares its units and fidelity. No wire or vehicle control authority.</p><section><strong id="status">Connecting</strong><p id="evidence"></p><label>Observation source <select id="observationSource"><option value="">Current session</option><option value="/recorded" disabled>Verified recorded host evidence</option><option value="/trace" disabled>Virtual-lab retained observations</option></select></label><button id="replay" type="button">Play captured frames</button><pre id="delivery">Local transport evidence not yet verified</pre><label><input id="follow" type="checkbox" checked style="width:auto"> Follow newest completed frame</label><label>Frame <span id="index">–</span><input id="slider" type="range" min="0" max="0" value="0"></label></section>
 <section><h2>Vehicle observations</h2><svg id="hostTopView" viewBox="0 0 360 200" aria-label="Illustrative host vehicle"><rect x="110" y="8" width="140" height="184" rx="33" fill="#31516b" stroke="#bed0e3"/><rect x="135" y="58" width="90" height="75" rx="12" fill="#101a28"/><rect id="frontL" x="121" y="17" width="32" height="12" rx="3" fill="#53677d"/><rect id="frontR" x="207" y="17" width="32" height="12" rx="3" fill="#53677d"/><rect id="rearL" x="121" y="171" width="32" height="12" rx="3" fill="#53677d"/><rect id="rearR" x="207" y="171" width="32" height="12" rx="3" fill="#53677d"/><text x="180" y="97" text-anchor="middle" fill="#e5eff9">FIXTURE</text></svg><pre id="metrics">No observations yet</pre></section>
 @@INTERACTIVE_VEHICLE@@<section><h2>ECU inspector</h2><label>Role <select id="role"></select></label><pre id="signals"></pre></section><section><h2>Declared network domains</h2><table><thead><tr><th>Network</th><th>Protocol label</th><th>Members</th></tr></thead><tbody id="networks"></tbody></table><h2>Declared routes</h2><label>Route <select id="route"></select></label><pre id="routeDetail"></pre><small>These allocations are not observed bus traffic.</small></section><section><h2>Communication monitor</h2><p id="commStatus">Awaiting completed evidence</p><p><a id="commExport" hidden style="color:#bed0e3">Completed JSON evidence</a></p><label>Protocol <select id="commFilter"><option value="">All</option></select></label><table><thead><tr><th>Logical ms</th><th>Source</th><th>Destination</th><th>Signal / value</th><th>Declared protocol</th><th>Verification</th></tr></thead><tbody id="commRows"></tbody></table><h3>Provider, timing, error and loss observations</h3><pre id="commProviders"></pre></section></main>
-@@INTERACTIVE_SCRIPT@@<script>"use strict";const $=id=>document.getElementById(id);let state=null,source='',generation=0,playTimer=null,pollTimer=null;function options(id,values){const e=$(id);const previous=e.value;if(JSON.stringify([...e.options].map(o=>o.value))===JSON.stringify(values))return;e.replaceChildren();for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;e.append(o)}if(values.includes(previous))e.value=previous}function clearCommunication(message){$('commRows').replaceChildren();$('commProviders').textContent='';$('commStatus').textContent=message;$('commExport').hidden=true;$('commExport').removeAttribute('href');$('commFilter').value=''}function draw(){if(!state)return;const frames=state.frames;const last=frames.length-1;$('slider').max=Math.max(0,last);if($('follow').checked)$('slider').value=Math.max(0,last);const f=frames[Number($('slider').value)];$('index').textContent=f?(Number($('slider').value)+1)+'/'+frames.length+' captured · '+f.end_ms+' logical ms':'–';$('status').textContent=state.state+' · '+state.quality+' · '+frames.length+'/'+state.steps+' frames';$('evidence').textContent=state.evidence_sha256?'Matched evidence SHA-256: '+state.evidence_sha256:'Final comparison not yet verified';$('delivery').textContent=JSON.stringify({transport:state.transport_mode,delivery:state.delivery,evidence:state.transport_evidence_sha256},null,2);const host=state.vehicle_view.source==='HOST_FIXTURE_OBSERVATIONS';$('hostTopView').style.display=host?'':'none';if(f){const img=$('scene3d');if(host){const url=source+'/scene/'+f.sequence;if(img.getAttribute('src')!==url){img.src=url}img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}const o=f.outputs.observer||f.outputs.plant||{};$('metrics').textContent=JSON.stringify(o,null,2);for(const id of ['frontL','frontR'])$(id).setAttribute('fill',o.lamp?'#f8f2c5':'#53677d');for(const id of ['rearL','rearR'])$(id).setAttribute('fill',o.brake_lamp?'#f07171':'#53677d');const r=$('role').value;$('signals').textContent=JSON.stringify({input:f.inputs[r],output:f.outputs[r],units:state.components[r]},null,2);window.referenceVehicle.render(state,f,r,$('follow').checked)}else{window.referenceVehicle.clear();$('metrics').textContent='No observations yet';$('signals').textContent='No observations yet'}const c=state.communication;$('commExport').hidden=!c;if(c)$('commExport').href=source+'/communication';else $('commExport').removeAttribute('href');$('commRows').replaceChildren();$('commStatus').textContent=c?'Completed projection | '+c.report.profile+' | '+c.report.source:'Awaiting completed evidence';$('commProviders').textContent=c?JSON.stringify({providers:c.report.providers,provider_results:c.report.provider_results,functional_reference:c.report.functional_reference,synchronization:c.report.cross_clock_synchronization},null,2):'';if(c){const filter=$('commFilter');if(filter.options.length===1)for(const p of c.report.providers){const opt=document.createElement('option');opt.value=p.protocol;opt.textContent=p.protocol;filter.append(opt)}if(f)for(const e of c.report.observations.filter(e=>e.sequence===f.sequence&&(!filter.value||e.declared_protocol===filter.value))){const tr=document.createElement('tr');for(const v of [e.logical_ms,e.source,e.destination,(e.label||e.signal)+' = '+e.value,e.declared_protocol,e.verification]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('commRows').append(tr)}}const route=state.topology.routes.find(r=>r.id===$('route').value);$('routeDetail').textContent=JSON.stringify(route,null,2)}async function refresh(){const requested=generation;try{const response=await fetch(source+'/state',{cache:'no-store'});if(!response.ok)throw Error('state');const next=await response.json();if(requested!==generation)return;state=next;$('observationSource').options[1].disabled=!state.recording_available;$('observationSource').options[2].disabled=!state.trace_available;options('role',Object.keys(state.components).sort());options('route',state.topology.routes.map(r=>r.id));if(!$('networks').children.length)for(const n of state.topology.networks){const tr=document.createElement('tr');for(const v of [n.id,n.protocol,n.members.join(', ')]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('networks').append(tr)}draw()}catch(e){if(requested!==generation)return;$('status').textContent='Observation unavailable';state=null;clearCommunication('Observation unavailable');window.referenceVehicle.clear();$('metrics').textContent='Observation unavailable';$('signals').textContent='Observation unavailable';$('slider').max=0;$('index').textContent='–';$('evidence').textContent='Observation unavailable';for(const id of ['frontL','frontR','rearL','rearR'])$(id).setAttribute('fill','#53677d')}finally{if(requested===generation&&(!state||!['COMPLETED','FAILED'].includes(state.state)))pollTimer=setTimeout(refresh,source==='/trace'?500:100)}}function stopPlay(){clearTimeout(playTimer);playTimer=null;$('replay').textContent='Play captured frames'}function advance(){if(!state||Number($('slider').value)>=state.frames.length-1){stopPlay();return}const i=Number($('slider').value);playTimer=setTimeout(()=>{$('slider').value=i+1;draw();advance()},Math.max(20,Math.min(2000,state.frames[i+1].end_ms-state.frames[i].end_ms)))}$('replay').addEventListener('click',()=>{if(playTimer!==null){stopPlay();return}if(!state||!state.frames.length)return;$('follow').checked=false;if(Number($('slider').value)>=state.frames.length-1)$('slider').value=0;$('replay').textContent='Pause';draw();advance()});$('observationSource').addEventListener('change',()=>{generation++;clearTimeout(pollTimer);stopPlay();source=$('observationSource').value;state=null;window.referenceVehicle.clear();$('status').textContent='Loading selected provider';$('metrics').textContent='No current observation';$('signals').textContent='No current observation';$('evidence').textContent='';$('delivery').textContent='';$('hostTopView').style.display='none';$('role').replaceChildren();$('route').replaceChildren();$('networks').replaceChildren();clearCommunication('Loading selected source');$('slider').value=0;$('follow').checked=true;refresh()});for(const id of ['follow','slider','role','route','commFilter'])$(id).addEventListener('input',()=>{if(id==='slider'){$('follow').checked=false;stopPlay()}if(id==='follow')stopPlay();draw()});refresh();</script></html>'''
+@@INTERACTIVE_SCRIPT@@<script>"use strict";const $=id=>document.getElementById(id);let state=null,source='',generation=0,playTimer=null,pollTimer=null;function options(id,values){const e=$(id);const previous=e.value;if(JSON.stringify([...e.options].map(o=>o.value))===JSON.stringify(values))return;e.replaceChildren();for(const value of values){const o=document.createElement('option');o.value=value;o.textContent=value;e.append(o)}if(values.includes(previous))e.value=previous}function clearCommunication(message){$('commRows').replaceChildren();$('commProviders').textContent='';$('commStatus').textContent=message;$('commExport').hidden=true;$('commExport').removeAttribute('href');$('commFilter').value=''}function draw(){if(!state)return;const frames=state.frames;const last=frames.length-1;$('slider').max=Math.max(0,last);if($('follow').checked)$('slider').value=Math.max(0,last);const f=frames[Number($('slider').value)];$('index').textContent=f?(Number($('slider').value)+1)+'/'+frames.length+' captured · '+f.end_ms+' logical ms':'–';$('status').textContent=state.state+' · '+state.quality+' · '+frames.length+'/'+state.steps+' frames';$('evidence').textContent=state.evidence_sha256?'Matched evidence SHA-256: '+state.evidence_sha256:'Final comparison not yet verified';$('delivery').textContent=JSON.stringify({transport:state.transport_mode,delivery:state.delivery,evidence:state.transport_evidence_sha256},null,2);const host=state.vehicle_view.source==='HOST_FIXTURE_OBSERVATIONS';$('hostTopView').style.display=host?'':'none';if(f){const img=$('scene3d');if(host){const url=source+'/scene/'+f.sequence;if(img.getAttribute('src')!==url){img.src=url}img.hidden=false}else{img.hidden=true;img.removeAttribute('src')}const o=f.outputs.observer||f.outputs.plant||{};$('metrics').textContent=JSON.stringify(o,null,2);for(const id of ['frontL','frontR'])$(id).setAttribute('fill',o.lamp?'#f8f2c5':'#53677d');for(const id of ['rearL','rearR'])$(id).setAttribute('fill',o.brake_lamp?'#f07171':'#53677d');const r=$('role').value;$('signals').textContent=JSON.stringify({input:f.inputs[r],output:f.outputs[r],units:state.components[r]},null,2);window.referenceVehicle.render(state,f,r,$('follow').checked)}else{window.referenceVehicle.clear();$('metrics').textContent='No observations yet';$('signals').textContent='No observations yet'}const c=state.communication;$('commExport').hidden=!c;if(c)$('commExport').href=source+'/communication';else $('commExport').removeAttribute('href');$('commRows').replaceChildren();$('commStatus').textContent=c?'Completed projection | '+c.report.profile+' | '+c.report.source:'Awaiting completed evidence';$('commProviders').textContent=c?JSON.stringify({providers:c.report.providers,provider_results:c.report.provider_results,supplemental:c.report.supplemental_provider_evidence,functional_reference:c.report.functional_reference,synchronization:c.report.cross_clock_synchronization},null,2):'';if(c){const filter=$('commFilter');if(filter.options.length===1)for(const p of c.report.providers){const opt=document.createElement('option');opt.value=p.protocol;opt.textContent=p.protocol;filter.append(opt)}if(f)for(const e of c.report.observations.filter(e=>e.sequence===f.sequence&&(!filter.value||e.declared_protocol===filter.value))){const tr=document.createElement('tr');for(const v of [e.logical_ms,e.source,e.destination,(e.label||e.signal)+' = '+e.value,e.declared_protocol,e.verification]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('commRows').append(tr)}}const route=state.topology.routes.find(r=>r.id===$('route').value);$('routeDetail').textContent=JSON.stringify(route,null,2)}async function refresh(){const requested=generation;try{const response=await fetch(source+'/state',{cache:'no-store'});if(!response.ok)throw Error('state');const next=await response.json();if(requested!==generation)return;state=next;$('observationSource').options[1].disabled=!state.recording_available;$('observationSource').options[2].disabled=!state.trace_available;options('role',Object.keys(state.components).sort());options('route',state.topology.routes.map(r=>r.id));if(!$('networks').children.length)for(const n of state.topology.networks){const tr=document.createElement('tr');for(const v of [n.id,n.protocol,n.members.join(', ')]){const td=document.createElement('td');td.textContent=v;tr.append(td)}$('networks').append(tr)}draw()}catch(e){if(requested!==generation)return;$('status').textContent='Observation unavailable';state=null;clearCommunication('Observation unavailable');window.referenceVehicle.clear();$('metrics').textContent='Observation unavailable';$('signals').textContent='Observation unavailable';$('slider').max=0;$('index').textContent='–';$('evidence').textContent='Observation unavailable';for(const id of ['frontL','frontR','rearL','rearR'])$(id).setAttribute('fill','#53677d')}finally{if(requested===generation&&(!state||!['COMPLETED','FAILED'].includes(state.state)))pollTimer=setTimeout(refresh,source==='/trace'?500:100)}}function stopPlay(){clearTimeout(playTimer);playTimer=null;$('replay').textContent='Play captured frames'}function advance(){if(!state||Number($('slider').value)>=state.frames.length-1){stopPlay();return}const i=Number($('slider').value);playTimer=setTimeout(()=>{$('slider').value=i+1;draw();advance()},Math.max(20,Math.min(2000,state.frames[i+1].end_ms-state.frames[i].end_ms)))}$('replay').addEventListener('click',()=>{if(playTimer!==null){stopPlay();return}if(!state||!state.frames.length)return;$('follow').checked=false;if(Number($('slider').value)>=state.frames.length-1)$('slider').value=0;$('replay').textContent='Pause';draw();advance()});$('observationSource').addEventListener('change',()=>{generation++;clearTimeout(pollTimer);stopPlay();source=$('observationSource').value;state=null;window.referenceVehicle.clear();$('status').textContent='Loading selected provider';$('metrics').textContent='No current observation';$('signals').textContent='No current observation';$('evidence').textContent='';$('delivery').textContent='';$('hostTopView').style.display='none';$('role').replaceChildren();$('route').replaceChildren();$('networks').replaceChildren();clearCommunication('Loading selected source');$('slider').value=0;$('follow').checked=true;refresh()});for(const id of ['follow','slider','role','route','commFilter'])$(id).addEventListener('input',()=>{if(id==='slider'){$('follow').checked=false;stopPlay()}if(id==='follow')stopPlay();draw()});refresh();</script></html>'''
 PAGE = PAGE.replace("@@INTERACTIVE_VEHICLE@@", VIEW_HTML).replace(
     "@@INTERACTIVE_SCRIPT@@", '<script src="/vendor/three.min.js"></script><script>' + VIEW_SCRIPT + '</script>')
 
@@ -246,24 +278,48 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--in-memory", action="store_true", help="Use the functional in-memory transport instead of local datagrams")
-    parser.add_argument("--geometry", type=Path, help="Validated box geometry JSON")
+    parser.add_argument("--geometry", type=Path, help="Mapped JSON, self-contained glTF or GLB geometry")
+    parser.add_argument("--trace-geometry", type=Path, help="Mapped virtual-lab JSON, glTF or GLB geometry")
     parser.add_argument("--recording", type=Path, help="Verified host recording to compare/replay")
     parser.add_argument("--recording-sha256", help="Externally supplied host record digest")
     parser.add_argument("--virtual-trace", type=Path, help="Optional retained virtual-lab JSONL trace")
     parser.add_argument("--communication-profile", choices=PROFILES, default="host-only")
     parser.add_argument("--signal-database", type=Path, help="Bounded fixture signal display mapping JSON")
+    parser.add_argument("--lin-ldf", type=Path)
+    parser.add_argument("--lin-ldf-sha256")
+    parser.add_argument("--can-dbc", type=Path)
+    parser.add_argument("--can-dbc-sha256")
+    parser.add_argument("--flexray-probe", type=Path)
+    parser.add_argument("--flexray-probe-sha256")
     args = parser.parse_args()
+    from .studio_provider_inputs import ldf_observations, dbc_database, decode_dbc, native_flexray
+    supplemental = {}
+    for key, path, pin in (("ldf", args.lin_ldf, args.lin_ldf_sha256),
+                           ("dbc", args.can_dbc, args.can_dbc_sha256),
+                           ("flexray", args.flexray_probe, args.flexray_probe_sha256)):
+        if bool(path) != bool(pin):
+            parser.error(key + " input and SHA-256 must be supplied together")
+        if path:
+            if key == "ldf":
+                result = ldf_observations(path, pin)
+            elif key == "dbc":
+                messages = dbc_database(path, pin)
+                result = {"database_sha256": pin, "scope": "SELECTED_DBC_DATABASE",
+                          "messages": {str(k): v for k, v in messages.items()}}
+            else:
+                result = native_flexray(path, pin)
+            supplemental[key] = {"record": result, "sha256": fingerprint(result)}
     if bool(args.recording) != bool(args.recording_sha256):
         parser.error("--recording and --recording-sha256 must be used together")
     geometry = read_geometry(args.geometry) if args.geometry else None
-    if geometry and geometry["id"] in ("reference", "extended"):
-        parser.error("custom geometry ID must differ from built-in profiles")
+    if args.trace_geometry and not args.virtual_trace:
+        parser.error("--trace-geometry requires --virtual-trace")
     signal_database = load_database(args.signal_database) if args.signal_database else None
     recording = StudioRun.from_recording(args.recording, args.recording_sha256, geometry=geometry,
                                          signal_database=signal_database) if args.recording else None
     session = StudioRun(socket_transport=not args.in_memory, geometry=geometry,
                         communication_profile=args.communication_profile,
-                        signal_database=signal_database)
+                        signal_database=signal_database, supplemental=supplemental)
     trace_provider = None
     if args.virtual_trace:
         import sys
@@ -273,7 +329,8 @@ def main():
             from vehicle_studio import TraceProvider
         finally:
             sys.path.pop(0)
-        trace_provider = TraceProvider(args.virtual_trace)
+        trace_geometry = read_geometry(args.trace_geometry, trace_geometry_profiles(("body", "power", "safety"))[0]) if args.trace_geometry else None
+        trace_provider = TraceProvider(args.virtual_trace, geometry=trace_geometry)
     server = make_server(session, args.port, recording=recording, trace_provider=trace_provider)
     def execute():
         try:

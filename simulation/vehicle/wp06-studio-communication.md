@@ -48,3 +48,28 @@ details separately.
 Run `PYTHONPATH=src:. python -m engineering.simulation.reference_studio --communication-profile regression`
 only in a dedicated isolated fixture environment. No physical or product
 acceptance, reverse authority or frozen requirements changes.
+
+## Follow-up implementation
+
+`graph-virtual` routes fixed synthetic graph hops through the existing
+SocketCAN FD codec on the dedicated pre-provisioned vcan-zarc and private
+IPv4 loopback UDP sockets for declared Ethernet hops. The graph consumes the
+received value; completed transcripts are independently compared with logical
+inputs. Host elapsed nanoseconds include software overhead and are not bus
+timing. No physical interface is configured or used. The four logical CAN FD
+domains share the dedicated test interface; no bus isolation claim.
+
+`lin-pty` and `tsn-taprio` select the existing serial observation and
+read-only TAPRIO paths. An owner may supply the locally built, hash-pinned
+FlexRay probe and isolated registry via --flexray-probe and --flexray-probe-sha256.
+--lin-ldf / --lin-ldf-sha256 reuse the existing selected LDF parser and run
+the admitted schedule. --can-dbc / --can-dbc-sha256 admit a strict little-endian
+integer DBC subset; no multiplexing, extended IDs, arbitrary scaling or
+unsupported grammar is silently accepted. The DBC inventory is displayed;
+automatic mapping of DBC messages to arbitrary graph ports remains outside
+this selected fixture.
+
+Existing native workflows remain separate prerequisite environments. No
+physical conformance, cross-clock synchronization, production acceptance or
+target firmware execution is inferred. Tests are authored, not run by the
+authoring session.

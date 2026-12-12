@@ -54,3 +54,14 @@ The grid uses observed model distance; unavailable expected reference and
 spatial environment data stay unavailable. Trace liveness is not established
 by file polling, and retained native role records are never labeled live
 hardware. The original standalone virtual-lab viewer is preserved.
+
+
+Fourth slice: mapped static glTF 2.0 and binary GLB import/export now
+interchange actual per-component indexed triangle meshes (including editable
+custom meshes), stable IDs and local transforms. The same renderer displays
+imported mesh triangles, not just an inventory. JSON remains supported.
+Exported built-in IDs may be re-imported to replace that geometry profile;
+--geometry configures host geometry and --trace-geometry configures virtual
+lab geometry. The profile admits bounded self-contained static assets only,
+rejecting external resources, unsupported transformations and unbound
+components. This is not arbitrary CAD, animated scene or physical validation.

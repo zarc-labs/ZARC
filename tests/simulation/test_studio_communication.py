@@ -72,6 +72,12 @@ class StudioCommunicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_report(self.topology, self.components, [{"sequence": 0}],
                              None, None, "can")
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], None, None, "graph-virtual",
+                             virtual_graph=True, host_digest="a" * 64)
+            with self.assertRaises(ValueError):
+                build_report(self.topology, self.components, [], None, None, "can",
+                             supplemental={"dbc": {"record": {}, "sha256": "0" * 64}})
             execute.assert_not_called()
 
     def test_recorded_projection_is_bound_to_host_evidence(self):
