@@ -236,6 +236,76 @@ def build_candidate_links(records: list, links: list, blobs: dict[str, str], all
     return generated, skipped
 
 
+def compare_candidate_mappings(records: list, links: list, blobs: dict[str, str]) -> dict:
+    """List structural review work; never replace historical links or pins."""
+    current = {link["requirement_id"]: link for link in links}
+    if len(current) != len(links):
+        raise ValueError("duplicate current candidate identity")
+    seen = set()
+    details, counts, changed_fields = [], Counter(), Counter()
+    by_name = {}
+    for path in blobs:
+        by_name.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+
+    def paths(link):
+        if link is None:
+            return set()
+        return {p for p in (link.get("design"), *link.get("source_paths", []),
+                            *link.get("test_paths", [])) if p}
+
+    def mapped_paths(link):
+        return paths(link) | ({link["workflow"]} if link and link.get("workflow") else set())
+
+    for record in sorted(records, key=lambda row: row["requirement_id"]):
+        rid = record["requirement_id"]
+        if rid in seen:
+            raise ValueError("duplicate assessment identity")
+        seen.add(rid)
+        historical = record.get("candidate_link")
+        candidate = current.get(rid)
+        pins = set(record.get("reviewed_files", {}))
+        missing_pins = sorted(pins - blobs.keys())
+        missing_historical = sorted(mapped_paths(historical) - blobs.keys())
+        missing_current = sorted(mapped_paths(candidate) - blobs.keys())
+        unpinned = sorted(paths(candidate) - pins)
+        fields = []
+        if historical is not None and candidate is not None:
+            for field in ("design", "source_paths", "test_paths", "workflow", "scope"):
+                before, after = historical.get(field), candidate.get(field)
+                if field in ("source_paths", "test_paths"):
+                    before = sorted(before or [])
+                    after = sorted(after or [])
+                if before != after:
+                    fields.append(field)
+        changed_fields.update(fields)
+        flags = []
+        for condition, flag in ((historical is None, "HISTORICAL_LINK_ABSENT"),
+                                (candidate is None, "CURRENT_LINK_ABSENT"),
+                                (bool(fields), "MAPPING_CHANGED"),
+                                (bool(missing_pins), "HISTORICAL_PIN_PATH_MISSING"),
+                                (bool(missing_historical), "HISTORICAL_LINK_PATH_MISSING"),
+                                (bool(missing_current), "CURRENT_LINK_PATH_MISSING"),
+                                (bool(unpinned), "CURRENT_ARTIFACT_UNPINNED")):
+            if condition:
+                flags.append(flag)
+        if flags:
+            counts.update(flags)
+            obsolete = sorted(set(missing_pins + missing_historical))
+            details.append({"requirement_id": rid, "flags": flags, "changed_fields": fields,
+                            "missing_reviewed_paths": missing_pins,
+                            "missing_historical_link_paths": missing_historical,
+                            "missing_current_link_paths": missing_current,
+                            "current_artifacts_without_review_pins": unpinned,
+                            "relocation_hints": {p: sorted(by_name.get(p.rsplit("/", 1)[-1], []))
+                                                 for p in obsolete}})
+    return {"records": len(records), "records_with_structural_gaps": len(details),
+            "gap_counts": dict(sorted(counts.items())),
+            "changed_field_counts": dict(sorted(changed_fields.items())),
+            "details": details,
+            "limitations": "Filename matches are discovery hints, not identity or semantic equivalence; "
+                           "structural agreement is not review freshness or acceptance."}
+
+
 def build_report(root: Path, head: str, blobs: dict[str, str], records: list, links: list,
                  register: set[str]) -> dict:
     allocation = current_allocation(root)
@@ -244,6 +314,7 @@ def build_report(root: Path, head: str, blobs: dict[str, str], records: list, li
             "assessment_records": len(records),
             "review_bases": compare_review_bases(records, head),
             "file_pins": compare_file_pins(records, blobs, root),
+            "mapping_drift": compare_candidate_mappings(records, links, blobs),
             "coverage": coverage(links, records, register, blobs),
             "candidate_links_generated": generated, "candidate_links_skipped": skipped,
             "existing_link_problems": {link["requirement_id"]: problems for link in links
