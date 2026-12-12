@@ -138,7 +138,8 @@ class P01DemoTests(unittest.TestCase):
         for changed in (first, dict(second, state="FAILED"),
                         dict(second, native_execution="NOT RUN"),
                         dict(second, network_cleanup="FAILED"),
-                        dict(second, acceptance="PASS"),
+                        dict(second, acceptance="PASS"), dict(second, source_commit="main"),
+                        dict(second, selected=None), dict(second, observations=None),
                         dict(second, observations={"logical_observations": []})):
             with self.assertRaises(ValueError):
                 demo.compare(first, changed)
