@@ -28,6 +28,7 @@ enum zarc_result zarc_deploy_configure(struct zarc_deploy *deploy,
     if (deploy->configured) return ZARC_CONFLICT;
     deploy->target = *target;
     deploy->configured = true;
+    deploy->disabled = true;
     return ZARC_OK;
 }
 
@@ -51,7 +52,9 @@ enum zarc_result zarc_deploy_retarget(struct zarc_deploy *deploy,
         return ZARC_DENIED;
     }
     deploy->target = *target;
-    return ZARC_OK;
+    /* The active model and any staged candidate belong to the old target.
+     * Do not expose either as admitted under the new configuration. */
+    return zarc_deploy_disable(deploy);
 }
 
 enum zarc_result zarc_deploy_stage(struct zarc_deploy *deploy,
@@ -149,9 +152,7 @@ enum zarc_result zarc_deploy_rollback(struct zarc_deploy *deploy,
     if (deploy->last_accepted == 0u) {
         /* No recovery point exists, so the explicit disabled state is the only
          * recoverable outcome; it is reported, not hidden. */
-        deploy->active = 0u;
-        deploy->disabled = true;
-        deploy->staged = false;
+        (void)zarc_deploy_disable(deploy);
         deploy->rollbacks++;
         *reason = ZARC_DEPLOY_ABSENT;
         return ZARC_OK;
@@ -215,6 +216,10 @@ enum zarc_result zarc_deploy_disable(struct zarc_deploy *deploy)
     /* The explicit disabled state is deliberate and keeps the recovery point,
      * so a later policy decision can still roll back. */
     deploy->active = 0u;
+    deploy->active_firmware = 0u;
+    deploy->active_runtime = 0u;
+    deploy->active_schema = 0u;
+    deploy->active_security = 0u;
     deploy->disabled = true;
     deploy->staged = false;
     return ZARC_OK;

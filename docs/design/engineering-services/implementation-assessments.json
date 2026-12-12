@@ -10964,17 +10964,42 @@
       "requirement_id": "ZARC-ADOPT-010",
       "requirement": "ZARC shall track silicon errata, stepping, board revisions, vendor safety documentation and component substitutions throughout hardware lifecycle.",
       "acceptance_criteria": "Reviewed change impact and regression evidence for selected revisions.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-030; scope P, gate G2; allocated owner: Platform Owner. Required evidence: Reviewed change impact and regression evidence for selected revisions. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Existing bounded hardware lifecycle evaluator tracks board/stepping, components, errata, datasheet and safety-document identities and derives revision-specific impact domains. Missing, stale, failed or host-only evidence where physical regressions are required blocks the candidate review. Exact host regression selectors are scheduled by engineering-services discovery and candidate-units; tests were inspected, not executed here. Vendor catalog completeness, authenticated accountable review, actual physical evidence and substitution approval remain open.",
+      "review_method": "AI-assisted scoped source and host regression inspection; exact-revision execution, vendor authenticity, physical qualification and independent approval not recorded.",
+      "reviewed_base": "4981b2c0d6eeffaf2d4520cc732206100c8dd356",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-010",
+        "design": "docs/design/engineering-services/adopt-010-hardware-lifecycle.md",
+        "source_paths": [
+          "src/engineering/platform/hardware_lifecycle.py",
+          "src/engineering/platform/profile_budget.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_hardware_lifecycle.py"
+        ],
+        "workflow": ".github/workflows/verify-engineering-services.yml",
+        "scope": "Existing bounded hardware lifecycle evaluator tracks board/stepping, components, errata, datasheet and safety-document identities and derives revision-specific impact domains. Missing, stale, failed or host-only evidence where physical regressions are required blocks the candidate review. Exact host regression selectors are scheduled by engineering-services discovery and candidate-units; tests were inspected, not executed here. Vendor catalog completeness, authenticated accountable review, actual physical evidence and substitution approval remain open.",
+        "workflow_test_refs": [],
+        "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
+        "unit_test_ids": [
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stepping_changes_and_all_impact_domains",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_board_substitution_addition_and_configuration",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_removed_component_is_a_change",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_new_errata_open_and_missing_catalog_block",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unavailable_safety_document_blocks",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_incomplete_or_simulated_regressions_block",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stale_review_and_cross_target_refused",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unreviewed_erratum_exclusion_refused",
+          "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unchanged_inventory_requires_review"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/engineering-services/adopt-010-hardware-lifecycle.md": "eee70a3f80e7e710aaa2497ba631d47eb935ab6b",
+        "src/engineering/platform/hardware_lifecycle.py": "e027820ed6c335c1896c9161b38e46e36e5f921c",
+        "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665",
+        "tests/engineering_services/test_hardware_lifecycle.py": "1621cf565b041e86ad578dbe98290bad6cfc0238",
+        ".github/workflows/verify-engineering-services.yml": "b95b657e4ec90be9b1453a9925b499af7cd1434c"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -10990,7 +11015,7 @@
         ],
         "verification_strategy": "Test and Inspection"
       },
-      "allocation_review_base": "56163bab073e0a2041850424b0849670a5768589"
+      "allocation_review_base": "4981b2c0d6eeffaf2d4520cc732206100c8dd356"
     },
     {
       "requirement_id": "ZARC-ADOPT-038",
@@ -11446,17 +11471,84 @@
       "requirement_id": "ZARC-ADOPT-062",
       "requirement": "During model rollback, approved firmware/model compatibility and security policy shall be preserved; the last accepted model or explicit disabled state shall be recoverable.",
       "acceptance_criteria": "Interrupt model activation and restart device; exact model identity and fallback state verified; unsupported rollback refused.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-022; scope P, gate G3; allocated owner: AI Owner. Required evidence: Interrupt model activation and restart device; exact model identity and fallback state verified; unsupported rollback refused. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Portable model lifecycle candidate records active/recovery identities and checks target firmware, runtime, schema and security policy. Fix withdraws stale active/staged model after a successful retarget, clears active identities and retains explicit disabled fallback across logical restart and refused rollback. The full selected host C fixture passed GCC and Clang with strict warnings and undefined-behavior sanitization on identical Git blobs. Actual authentication, provider shutdown, durable power-loss recovery and admitted device evidence remain open.",
+      "review_method": "AI-assisted source/test inspection and strict host compilation with GCC and Clang, undefined-behavior sanitizer; identical source, public headers and test Git blobs verified; full checkout CI and actual device recovery not joined.",
+      "reviewed_base": "4981b2c0d6eeffaf2d4520cc732206100c8dd356",
+      "candidate_link": {
+        "requirement_id": "ZARC-ADOPT-062",
+        "design": "docs/design/model-rollback-target.md",
+        "source_paths": [
+          "src/runtime/core/src/model_deploy.c",
+          "src/runtime/core/include/zarc/model_deploy.h"
+        ],
+        "test_paths": [
+          "src/runtime/core/tests/test_model_deploy.c"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Portable model lifecycle candidate records active/recovery identities and checks target firmware, runtime, schema and security policy. Fix withdraws stale active/staged model after a successful retarget, clears active identities and retains explicit disabled fallback across logical restart and refused rollback. The full selected host C fixture passed GCC and Clang with strict warnings and undefined-behavior sanitization on identical Git blobs. Actual authentication, provider shutdown, durable power-loss recovery and admitted device evidence remain open.",
+        "workflow_test_refs": [
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_model_deploy.c",
+            "selector": "CHECK(deploy.active == 0u && deploy.disabled && !deploy.staged);",
+            "scope": "Retarget invalidates active and staged model; exact host state fixture."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_model_deploy.c",
+            "selector": "CHECK(zarc_deploy_rollback(&deploy, &reason) == ZARC_INCOMPATIBLE);",
+            "scope": "Refuses incompatible recovery point."
+          },
+          {
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_model_deploy.c",
+            "selector": "CHECK(zarc_deploy_interrupt(&deploy) == ZARC_OK);",
+            "scope": "Interrupted staged activation preserves prior active model."
+          }
+        ],
+        "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+        "native_source_anchors": [
+          {
+            "path": "src/runtime/core/src/model_deploy.c",
+            "symbol": "zarc_deploy_retarget",
+            "anchor": "enum zarc_result zarc_deploy_retarget(struct zarc_deploy *deploy,",
+            "scope": "Portable serialized state machine only; no durable device recovery."
+          },
+          {
+            "path": "src/runtime/core/src/model_deploy.c",
+            "symbol": "zarc_deploy_rollback",
+            "anchor": "enum zarc_result zarc_deploy_rollback(struct zarc_deploy *deploy,",
+            "scope": "Portable serialized state machine only; no durable device recovery."
+          },
+          {
+            "path": "src/runtime/core/src/model_deploy.c",
+            "symbol": "zarc_deploy_restart",
+            "anchor": "enum zarc_result zarc_deploy_restart(struct zarc_deploy *deploy)",
+            "scope": "Portable serialized state machine only; no durable device recovery."
+          },
+          {
+            "path": "src/runtime/core/src/model_deploy.c",
+            "symbol": "zarc_deploy_interrupt",
+            "anchor": "enum zarc_result zarc_deploy_interrupt(struct zarc_deploy *deploy)",
+            "scope": "Portable serialized state machine only; no durable device recovery."
+          },
+          {
+            "path": "src/runtime/core/src/model_deploy.c",
+            "symbol": "zarc_deploy_disable",
+            "anchor": "enum zarc_result zarc_deploy_disable(struct zarc_deploy *deploy)",
+            "scope": "Portable serialized state machine only; no durable device recovery."
+          }
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/model-rollback-target.md": "66b47c387b4714945a0ca647e64653b4f6f4088f",
+        "src/runtime/core/src/model_deploy.c": "6cee7cd075ffabb0094a71389ea3285dad05a938",
+        "src/runtime/core/include/zarc/model_deploy.h": "179429aa17289f977840ca745163b878721469d4",
+        "src/runtime/core/tests/test_model_deploy.c": "660eebba8fd8a99973e60350e794cfd6954c67fe",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624",
+        "src/runtime/core/include/zarc/core.h": "b248e50dd4d07c3bb3611d62ef2af9543e98682e",
+        "src/runtime/core/tests/CMakeLists.txt": "a331ebcc4c0d8203c9183b4bb9c8a965b2f24b70"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -11472,7 +11564,7 @@
         ],
         "verification_strategy": "Test and Simulation"
       },
-      "allocation_review_base": "56163bab073e0a2041850424b0849670a5768589"
+      "allocation_review_base": "4981b2c0d6eeffaf2d4520cc732206100c8dd356"
     },
     {
       "requirement_id": "ZARC-ADOPT-063",

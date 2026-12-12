@@ -11518,28 +11518,29 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-010",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/engineering-services/adopt-010-hardware-lifecycle.md",
       "source_paths": [
-        "src/engineering/platform/platform_inventory.py",
-        "src/engineering/platform/dependency_inventory.py",
-        "src/engineering/platform/native_inventory_evidence.py",
-        "src/engineering/platform/physical_artifacts.py",
-        "src/engineering/platform/physical_campaign.py"
+        "src/engineering/platform/hardware_lifecycle.py",
+        "src/engineering/platform/profile_budget.py"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-010 allocated to CMP-030; interfaces INT-028; gate G2; scope P; candidate source exists; integrated execution not demonstrated.",
+      "test_paths": [
+        "tests/engineering_services/test_hardware_lifecycle.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Existing bounded hardware lifecycle evaluator tracks board/stepping, components, errata, datasheet and safety-document identities and derives revision-specific impact domains. Missing, stale, failed or host-only evidence where physical regressions are required blocks the candidate review. Exact host regression selectors are scheduled by engineering-services discovery and candidate-units; tests were inspected, not executed here. Vendor catalog completeness, authenticated accountable review, actual physical evidence and substitution approval remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/platform/platform_inventory.py": "4b33b5447b130d690032f9bc3a502b9b3ac8514a8a168e585f5f632738fd3ca1",
-        "src/engineering/platform/dependency_inventory.py": "0db789e9cb6f929b93acd575271d6c902d466fd89197a7d3914953e698470f2a",
-        "src/engineering/platform/native_inventory_evidence.py": "0c9e4abaea90a5f9788e5bd730730a0483f7323ebd578a0bd052097142e51e5f",
-        "src/engineering/platform/physical_artifacts.py": "36c7aa709722e74b65ceaa5645399a2086364d4e40c733155a631ef4852f9627",
-        "src/engineering/platform/physical_campaign.py": "fcce9440ada668eaca6a878056cb81bad96183b4d5bd3fb433e0df5ee5cfc8ff"
-      },
-      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml"
+      "retired_workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "unit_test_ids": [
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stepping_changes_and_all_impact_domains",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_board_substitution_addition_and_configuration",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_removed_component_is_a_change",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_new_errata_open_and_missing_catalog_block",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unavailable_safety_document_blocks",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_incomplete_or_simulated_regressions_block",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_stale_review_and_cross_target_refused",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unreviewed_erratum_exclusion_refused",
+        "tests.engineering_services.test_hardware_lifecycle.HardwareLifecycleTests.test_unchanged_inventory_requires_review"
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-024",
@@ -11650,30 +11651,69 @@
     },
     {
       "requirement_id": "ZARC-ADOPT-062",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/model-rollback-target.md",
       "source_paths": [
-        "src/engineering/platform/model_admission.py",
-        "src/engineering/platform/model_drift.py",
-        "src/engineering/platform/inference_runtime.py",
-        "src/engineering/platform/inference_provider.py",
-        "src/engineering/platform/inference_evaluation.py",
-        "src/engineering/platform/inference_input_quality.py"
+        "src/runtime/core/src/model_deploy.c",
+        "src/runtime/core/include/zarc/model_deploy.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ADOPT-062 allocated to CMP-022; interfaces INT-018; gate G3; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/platform/model_admission.py": "65a4849c2c63af53c68f44e4fbf0759353486420c18b5a69301edc2f031373d6",
-        "src/engineering/platform/model_drift.py": "3bb842b7f25c96bd0d6c9134f4f990d83acbdfdceb7a49190a073542bb6c3d42",
-        "src/engineering/platform/inference_runtime.py": "0db4d48acb9d620d12ad6b6c4d5f042441a0758953769c5ddeb8f51287e53a85",
-        "src/engineering/platform/inference_provider.py": "673b240b83bb85838b4de01d158eef14ed9439a595e2d6372afe059dd2150d92",
-        "src/engineering/platform/inference_evaluation.py": "aaa2faa0ce9058e68006c09ddf838aa8c16ea51dabafe36903f9013d333359c7",
-        "src/engineering/platform/inference_input_quality.py": "485155f0e011586d4947c087a46c32cfd308cc3724493a26742864fc692bd4c4"
-      },
-      "retired_workflow": ".github/workflows/verify-engineering-services.yml"
+      "test_paths": [
+        "src/runtime/core/tests/test_model_deploy.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Portable model lifecycle candidate records active/recovery identities and checks target firmware, runtime, schema and security policy. Fix withdraws stale active/staged model after a successful retarget, clears active identities and retains explicit disabled fallback across logical restart and refused rollback. The full selected host C fixture passed GCC and Clang with strict warnings and undefined-behavior sanitization on identical Git blobs. Actual authentication, provider shutdown, durable power-loss recovery and admitted device evidence remain open.",
+      "workflow_test_refs": [
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_model_deploy.c",
+          "selector": "CHECK(deploy.active == 0u && deploy.disabled && !deploy.staged);",
+          "scope": "Retarget invalidates active and staged model; exact host state fixture."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_model_deploy.c",
+          "selector": "CHECK(zarc_deploy_rollback(&deploy, &reason) == ZARC_INCOMPATIBLE);",
+          "scope": "Refuses incompatible recovery point."
+        },
+        {
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_model_deploy.c",
+          "selector": "CHECK(zarc_deploy_interrupt(&deploy) == ZARC_OK);",
+          "scope": "Interrupted staged activation preserves prior active model."
+        }
+      ],
+      "retired_workflow": ".github/workflows/verify-engineering-services.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/model_deploy.c",
+          "symbol": "zarc_deploy_retarget",
+          "anchor": "enum zarc_result zarc_deploy_retarget(struct zarc_deploy *deploy,",
+          "scope": "Portable serialized state machine only; no durable device recovery."
+        },
+        {
+          "path": "src/runtime/core/src/model_deploy.c",
+          "symbol": "zarc_deploy_rollback",
+          "anchor": "enum zarc_result zarc_deploy_rollback(struct zarc_deploy *deploy,",
+          "scope": "Portable serialized state machine only; no durable device recovery."
+        },
+        {
+          "path": "src/runtime/core/src/model_deploy.c",
+          "symbol": "zarc_deploy_restart",
+          "anchor": "enum zarc_result zarc_deploy_restart(struct zarc_deploy *deploy)",
+          "scope": "Portable serialized state machine only; no durable device recovery."
+        },
+        {
+          "path": "src/runtime/core/src/model_deploy.c",
+          "symbol": "zarc_deploy_interrupt",
+          "anchor": "enum zarc_result zarc_deploy_interrupt(struct zarc_deploy *deploy)",
+          "scope": "Portable serialized state machine only; no durable device recovery."
+        },
+        {
+          "path": "src/runtime/core/src/model_deploy.c",
+          "symbol": "zarc_deploy_disable",
+          "anchor": "enum zarc_result zarc_deploy_disable(struct zarc_deploy *deploy)",
+          "scope": "Portable serialized state machine only; no durable device recovery."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ADOPT-069",
