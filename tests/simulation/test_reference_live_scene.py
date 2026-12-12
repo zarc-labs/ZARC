@@ -210,3 +210,52 @@ class ReferenceVehicleInterchangeTests(unittest.TestCase):
                     self.assertEqual(json.load(response)["schema"], "zarc.vehicle-box-geometry/1")
             finally:
                 server.shutdown(); server.server_close(); thread.join()
+
+
+class MappedMeshInterchangeTests(unittest.TestCase):
+    def test_round_trip_and_actual_mesh(self):
+        from copy import deepcopy
+        from engineering.simulation.reference_vehicle_view import geometry_profiles, configured_profiles
+        from engineering.simulation.reference_vehicle_geometry import export_geometry, import_geometry
+        baseline = geometry_profiles()[0]
+        for fmt in ("gltf", "glb"):
+            self.assertEqual(import_geometry(export_geometry(baseline, fmt), fmt, baseline), baseline)
+        profile = deepcopy(baseline)
+        profile["components"][0]["mesh"] = {"positions": [[0, 0, 0], [.5, 0, 0], [0, .5, 0]],
+                                            "indices": [0, 1, 2]}
+        for fmt in ("gltf", "glb"):
+            restored = import_geometry(export_geometry(profile, fmt), fmt, baseline)
+            self.assertEqual(restored, profile)
+        self.assertEqual(configured_profiles(geometry_profiles(), profile)[0], profile)
+
+    def test_external_resource_and_mapping_rejected(self):
+        import json
+        from engineering.simulation.reference_vehicle_view import geometry_profiles
+        from engineering.simulation.reference_vehicle_geometry import export_geometry, import_geometry
+        baseline = geometry_profiles()[0]
+        data = json.loads(export_geometry(baseline))
+        data["buffers"][0]["uri"] = "external.bin"
+        with self.assertRaises(ValueError):
+            import_geometry(json.dumps(data).encode(), "gltf", baseline)
+        data = json.loads(export_geometry(baseline))
+        data["nodes"][0]["extras"]["component_id"] = "unknown"
+        with self.assertRaises(ValueError):
+            import_geometry(json.dumps(data).encode(), "gltf", baseline)
+        with self.assertRaises(ValueError):
+            import_geometry(export_geometry(baseline, "glb")[:-1], "glb", baseline)
+
+    def test_http_geometry_formats(self):
+        from engineering.simulation.reference_vehicle_view import geometry_profiles
+        from engineering.simulation.reference_vehicle_geometry import import_geometry
+        server = make_server(StudioRun())
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{server.server_port}"
+            profile = geometry_profiles()[0]
+            for fmt, kind in (("gltf", "model/gltf+json"), ("glb", "model/gltf-binary")):
+                with urlopen(base + "/geometry/reference." + fmt, timeout=3) as response:
+                    self.assertEqual(response.headers.get_content_type(), kind)
+                    self.assertEqual(import_geometry(response.read(), fmt, profile), profile)
+        finally:
+            server.shutdown(); server.server_close(); thread.join()

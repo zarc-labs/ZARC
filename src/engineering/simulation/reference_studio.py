@@ -10,7 +10,9 @@ from .reference_host_campaign import run_host_campaign
 from .reference_topology import fingerprint
 from .reference_vehicle_demo import build_demo, run_demo
 from .reference_live_scene import project_scene
-from .reference_vehicle_view import VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry, geometry_document
+from .reference_vehicle_view import (VIEW_HTML, VIEW_SCRIPT, view_payload, read_geometry,
+                                     geometry_document, validate_geometry, trace_geometry_profiles)
+from .reference_vehicle_geometry import export_geometry
 from .reference_twin import checked_frames
 from .reference_socket_campaign import run_socket_campaign, verify_delivery
 from .studio_communication import build_report, PROFILES, load_database
@@ -26,7 +28,7 @@ class StudioRun:
         self._signal_database = deepcopy(signal_database)
         self._communication = None
         self._socket_transport = socket_transport
-        self._geometry = geometry
+        self._geometry = validate_geometry(geometry_document(geometry)) if geometry is not None else None
         self._recorded = False
         self._transport_evidence = None
         self._delivery = None
@@ -183,12 +185,23 @@ def make_server(session, port=0, *, recording=None, trace_provider=None):
                 kind = "application/javascript; charset=utf-8" if name.endswith(".js") else "text/plain; charset=utf-8"
             elif path.startswith("/geometry/"):
                 name = path[len("/geometry/"):]
+                format_ = "json"
+                if name.endswith((".gltf", ".glb")):
+                    name, format_ = name.rsplit(".", 1)
                 profile = next((p for p in selected.snapshot()["vehicle_view"]["models"] if p["id"] == name), None)
                 if profile is None:
                     self.send_error(404)
                     return
-                raw = json.dumps(geometry_document(profile), allow_nan=False).encode()
-                kind = "application/json; charset=utf-8"
+                if format_ == "json":
+                    raw = json.dumps(geometry_document(profile), allow_nan=False).encode()
+                    kind = "application/json; charset=utf-8"
+                else:
+                    try:
+                        raw = export_geometry(profile, format_)
+                    except ValueError:
+                        self.send_error(422)
+                        return
+                    kind = "model/gltf+json" if format_ == "gltf" else "model/gltf-binary"
             elif path == "/communication":
                 report = selected.snapshot()["communication"]
                 if report is None:
@@ -239,18 +252,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--in-memory", action="store_true", help="Use the functional in-memory transport instead of local datagrams")
-    parser.add_argument("--geometry", type=Path, help="Validated box geometry JSON")
+    parser.add_argument("--geometry", type=Path, help="Mapped JSON, self-contained glTF or GLB geometry")
     parser.add_argument("--recording", type=Path, help="Verified host recording to compare/replay")
     parser.add_argument("--recording-sha256", help="Externally supplied host record digest")
     parser.add_argument("--virtual-trace", type=Path, help="Optional retained virtual-lab JSONL trace")
+    parser.add_argument("--trace-geometry", type=Path, help="Mapped virtual-lab JSON, glTF or GLB geometry")
     parser.add_argument("--communication-profile", choices=PROFILES, default="host-only")
     parser.add_argument("--signal-database", type=Path, help="Bounded fixture signal display mapping JSON")
     args = parser.parse_args()
     if bool(args.recording) != bool(args.recording_sha256):
         parser.error("--recording and --recording-sha256 must be used together")
     geometry = read_geometry(args.geometry) if args.geometry else None
-    if geometry and geometry["id"] in ("reference", "extended"):
-        parser.error("custom geometry ID must differ from built-in profiles")
+    if args.trace_geometry and not args.virtual_trace:
+        parser.error("--trace-geometry requires --virtual-trace")
     recording = StudioRun.from_recording(args.recording, args.recording_sha256, geometry=geometry) if args.recording else None
     session = StudioRun(socket_transport=not args.in_memory, geometry=geometry,
                         communication_profile=args.communication_profile,
@@ -264,7 +278,8 @@ def main():
             from vehicle_studio import TraceProvider
         finally:
             sys.path.pop(0)
-        trace_provider = TraceProvider(args.virtual_trace)
+        trace_geometry = read_geometry(args.trace_geometry, trace_geometry_profiles(("body", "power", "safety"))[0]) if args.trace_geometry else None
+        trace_provider = TraceProvider(args.virtual_trace, geometry=trace_geometry)
     server = make_server(session, args.port, recording=recording, trace_provider=trace_provider)
     def execute():
         try:
