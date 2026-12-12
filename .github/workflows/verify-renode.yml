@@ -127,6 +127,10 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Exercise configurable native ECU with unchanged Renode smoke ELF
+        run: |
+          set -euxo pipefail
+          python3 simulation/virtual-lab/native-ecu/run-renode.py --source "$GITHUB_WORKSPACE" --image build/renode/zephyr/zephyr.elf --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/zarc-wp04-renode-smoke" --commit "$(git rev-parse HEAD)" --case smoke --toolchain "Zephyr SDK 0.17.2"
       - name: Build P01 target application once
         run: |
           set -euxo pipefail
@@ -244,6 +248,7 @@ jobs:
         with:
           name: renode-sil-${{ github.run_id }}
           path: |
+            ${{ runner.temp }}/zarc-wp04-renode-smoke/
             build/renode-evidence/
             build/renode-results/
             logs/
