@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+name: Studio integrated regression evidence
+on:
+  pull_request:
+    paths:
+      - 'src/engineering/**'
+      - 'src/website/**'
+      - 'website/**'
+      - 'tests/**'
+      - 'docs/requirements/5.0.0/**'
+      - '.github/workflows/verify-studio-integration.yml'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: node --version
+      - run: python tests/studio_integration_gate.py build/studio-regression-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-regression-evidence
+          path: build/studio-regression-evidence/
+          if-no-files-found: warn
