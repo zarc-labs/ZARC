@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import resource
 import threading
 import time
 
@@ -100,6 +101,33 @@ def verify_campaign_inputs(output, campaign, plan, selected):
             rec.require(stream.read(len(expected) + 1) == expected, "Retained native input differs: " + name)
 
 
+def usage_snapshot():
+    """Linux host process counters; child counters cover reaped descendants only."""
+    own = resource.getrusage(resource.RUSAGE_SELF)
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    def counters(value):
+        return {"user_s": value.ru_utime, "system_s": value.ru_stime,
+                "peak_rss_kib": value.ru_maxrss,
+                "major_faults": value.ru_majflt, "minor_faults": value.ru_minflt}
+    return {"supervisor": counters(own), "reaped_children": counters(children)}
+
+
+def usage_delta(before, after):
+    """Report CPU/fault deltas and lifetime RSS high-water marks separately."""
+    result = {"scope": "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN",
+              "peak_rss_scope": "PROCESS_LIFETIME_HIGH_WATER_NOT_AGGREGATE",
+              "ecu_resources": "NOT MEASURED", "gpu_resources": "NOT MEASURED"}
+    for kind in ("supervisor", "reaped_children"):
+        start, end = before[kind], after[kind]
+        values = {key: end[key] - start[key] for key in
+                  ("user_s", "system_s", "major_faults", "minor_faults")}
+        rec.require(all(value >= 0 for value in values.values()) and
+                    end["peak_rss_kib"] >= start["peak_rss_kib"] >= 0,
+                    "Invalid host usage counters")
+        result[kind] = dict(values, peak_rss_kib=end["peak_rss_kib"])
+    return result
+
+
 def with_progress(rows, total, callback):
     """Report only complete nineteen-scalar matched grants, not a seal or verdict."""
     rec.require(callback is None or callable(callback), "Invalid progress callback")
@@ -148,6 +176,7 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None,
               "physical_timing": "NOT ASSERTED", "cross_clock_order": "NOT ASSERTED",
               "scenario_sha256": expected_scenario, "project_sha256": expected_project,
               "project_input_sha256": project_sha256}
+    initial_usage = usage_snapshot()
     started = time.monotonic()
     deadline = started + timeout + 60
 
@@ -207,6 +236,7 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None,
             demo.cancel()
             report.update(error="Native runner did not terminate within cleanup window",
                           native_execution="FAILED", integrity="FAILED")
+        report["host_usage"] = usage_delta(initial_usage, usage_snapshot())
         report["host_elapsed_s"] = time.monotonic() - started
         report["host_rate_samples_s"] = (report.get("rows", 0) / report["host_elapsed_s"]
                                           if report["host_elapsed_s"] else 0)

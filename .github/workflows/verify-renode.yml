@@ -8,7 +8,7 @@ on:
       studio_native_soak_grants:
         description: 'Optional sustained native acquisition grants (0=off, 1–3600)'
         type: number
-        default: 0
+        default: 3600
 concurrency:
   group: renode-smoke-${{ github.sha }}
   cancel-in-progress: false
@@ -372,18 +372,34 @@ jobs:
           report = verify_recording(path, frames, revision, output / "studio-recording-replay.jsonl")
           (output / "studio-recording-report.json").write_text(json.dumps(report, indent=2) + "\n")
           PY
-      - name: Execute optional sustained native recording campaign
-        if: github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0
+      - name: Execute requested sustained native recording campaign
+        if: (github.event_name == 'workflow_dispatch' && inputs.studio_native_soak_grants > 0) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-soak]'))
         timeout-minutes: 180
         env:
-          SOAK_GRANTS: ${{ inputs.studio_native_soak_grants }}
+          SOAK_GRANTS: ${{ github.event_name == 'push' && 3600 || inputs.studio_native_soak_grants }}
         run: |
           set -euxo pipefail
+          [[ "$SOAK_GRANTS" =~ ^[0-9]+$ ]]
+          (( SOAK_GRANTS >= 1 && SOAK_GRANTS <= 3600 ))
           sudo unshare --net bash -euc '
             ip link set lo up
             user="$1"; shift
             exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.studio_native_soak --source "$2" --commit "$4" --output "$5" --grants "$6" --timeout 10000
           ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-native-soak" "$SOAK_GRANTS"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ["RUNNER_TEMP"]) / "zarc-p01-native-soak/soak-report.json").read_text())
+          n = int(os.environ["SOAK_GRANTS"])
+          if not (r["source_commit"] == os.environ["GITHUB_SHA"] and
+                  r["requested_grants"] == r["observed_grants"] == n and
+                  r["rows"] == n * 19 and r["observed_application_ms"] == n * 1000 and
+                  r["integrity"] == r["native_execution"] == "PASS_SCOPED" and
+                  r["recording_sha256"] == r["replay_sha256"] and
+                  r["host_usage"]["scope"] == "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN" and
+                  r["acceptance"] == "NOT RUN"):
+              raise SystemExit("Sustained native qualification evidence incomplete")
+          PY
       - name: Retain Studio-owned native runs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
