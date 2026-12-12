@@ -10,6 +10,11 @@ from .layout import e, page, page_head, section, status_tags, table
 def studio(site):
     body = page_head("Engineering Studio", "Virtual Development Centre — configure local native lab projects and inspect the development workflow.",
                      meta=status_tags(site), kicker="VDC / engineering")
+    body += ('<nav class="studio-jump" aria-label="Studio workflow">'
+             '<a href="#workspace">1 · Architecture and stimuli</a>'
+             '<a href="#project">2 · Native project</a>'
+             '<a href="#catalog">3 · Native cases</a>'
+             '<a href="#local">4 · Local execution and evidence</a></nav>')
     checks = "".join(
         f'<p><label for="studio-case-{e(case)}"><input id="studio-case-{e(case)}" type="checkbox" data-studio-case value="{e(case)}"'
         + (' checked' if case == CASES[0] else '') + f'> {e(case)}</label></p>'
