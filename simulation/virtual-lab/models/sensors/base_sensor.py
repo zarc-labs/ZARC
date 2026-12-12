@@ -127,7 +127,10 @@ class SensorModel:
 
     def _value_to_adc(self, value: float) -> int:
         """Convert a modelled value to 12-bit ADC counts."""
-        normalized = (value - self.min_value) / (self.max_value - self.min_value)
+        span = self.max_value - self.min_value
+        if span <= 0:
+            return 0
+        normalized = (value - self.min_value) / span
         return int(max(0, min(4095, normalized * 4095)))
 
     def get_statistics(self) -> dict:

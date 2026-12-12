@@ -122,7 +122,7 @@ class P01VirtualVehicle:
         
         # Battery voltage drops with load
         voltage_drop = total_current * 0.01  # Simple model
-        self.state.battery_voltage = 12.6 - voltage_drop
+        self.state.battery_voltage = max(0.0, 12.6 - voltage_drop)
         self.sensors["battery_voltage"].set_stimulus(self.state.battery_voltage)
         
         # Update cooling fan based on temperature
