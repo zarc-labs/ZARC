@@ -8,6 +8,9 @@ on:
       - 'src/engineering/tooling/verification/repository_inventory.py'
       - 'tests/test_repository_inventory.py'
       - '.github/workflows/verify-repository-inventory.yml'
+      - 'docs/governance/engineering-work-packages.json'
+      - 'docs/governance/engineering-work-packages.md'
+      - 'docs/governance/engineering-closure-status.md'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
-      STUDIO_COMMIT: 3dbe794982599fc3d6eacae5e38b927e3cbe7677
+      STUDIO_COMMIT: dbb81f3c15604e97b1cecbd5badca63b71408a53
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,6 +37,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"
+      - name: Verify paired scope and closure publication bytes
+        run: |
+          set -euo pipefail
+          for name in engineering-work-packages.json engineering-work-packages.md engineering-closure-status.md; do
+            cmp "docs/governance/$name" "$RUNNER_TEMP/audit-studio/docs/governance/$name"
+            sha256sum "docs/governance/$name"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
