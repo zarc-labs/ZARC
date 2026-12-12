@@ -115,16 +115,24 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
     require(type(renode) is bool and (not renode or zephyr_workspace is not None),
             "Renode execution requires a provisioned Zephyr build")
     runner = None
+    tool_pins = {"host_cc": (compiler, compiler_pin)}
     if renode:
         command = shutil.which("renode-test")
         require(command is not None, "Provisioned renode-test required")
         runner = Path(command).resolve()
+        emulator = shutil.which("renode")
+        require(emulator is not None, "Provisioned Renode required")
+        emulator = Path(emulator).resolve()
+        tool_pins.update({"renode-test": (runner, hash_file(runner)), "renode": (emulator, hash_file(emulator))})
         inputs.update({name: hash_file(source / name) for name in (ROBOT, MODEL)})
     workspace = None
     if zephyr_workspace is not None:
         workspace = Path(zephyr_workspace).resolve(strict=True)
         check_source(workspace / "zephyr", ZEPHYR)
-        require(shutil.which("west") is not None, "Provisioned west required")
+        west = shutil.which("west")
+        require(west is not None, "Provisioned west required")
+        west = Path(west).resolve()
+        tool_pins["west"] = (west, hash_file(west))
     output.mkdir(mode=0o700)
     (output / "topology.json").write_bytes(raw)
     (output / "plan.json").write_bytes(canonical(selected) + b"\n")
@@ -162,10 +170,14 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
         paths += ["zephyr-app/main.c", "zephyr-app/prj.conf", "zephyr-app/CMakeLists.txt"]
         firmware = "GENERATED_NOT_BUILT"
         if workspace is not None:
-            subprocess.run(["west", "build", "-p", "always", "-b", BOARD, str(app),
-                            "-d", str(directory / "target"), "--", "-DZARC_SOURCE=" + str(source)],
-                           cwd=workspace, stdin=subprocess.DEVNULL, check=True, timeout=600)
-            paths += ["target/zephyr/zephyr.elf", "target/zephyr/zephyr.hex", "target/zephyr/zephyr.bin"]
+            # Keep compiler output separate from the machine-readable CLI result.
+            # A failed compile also leaves the diagnostic log for inspection.
+            with (directory / "target-build.log").open("xb") as log:
+                subprocess.run([str(west), "build", "-p", "always", "-b", BOARD, str(app),
+                                "-d", str(directory / "target"), "--", "-DZARC_SOURCE=" + str(source)],
+                               cwd=workspace, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                               check=True, timeout=600)
+            paths += ["target/zephyr/zephyr.elf", "target/zephyr/zephyr.hex", "target/zephyr/zephyr.bin", "target-build.log"]
             firmware = "BUILT_NOT_EXECUTED"
             if runner is not None:
                 paths += execute_renode(source, directory, actual, runner)
@@ -176,14 +188,16 @@ def execute(source, revision, project, pin, output, *, zephyr_workspace=None, re
     check_source(source, revision)
     if workspace is not None:
         check_source(workspace / "zephyr", ZEPHYR)
-    require(hash_file(output / "topology.json") == pin and hash_file(compiler) == compiler_pin
+    require(hash_file(output / "topology.json") == pin
+            and all(hash_file(path) == digest for path, digest in tool_pins.values())
             and inputs == {name: hash_file(source / name) for name in inputs}, "Build identity changed")
     for node in evidence:
         require(all(hash_file(output / node["directory"] / path) == digest
                     for path, digest in node["artifacts"].items()), "Retained ECU artifact changed")
     report = {"schema": "zarc.distributed-topology-build/1", "source_commit": revision,
               "topology_sha256": pin, "plan_sha256": hash_file(output / "plan.json"),
-              "source_sha256": inputs, "compiler_sha256": compiler_pin, "nodes": evidence,
+              "source_sha256": inputs, "compiler_sha256": compiler_pin,
+              "tool_sha256": {name: digest for name, (_, digest) in tool_pins.items()}, "nodes": evidence,
               "host_elapsed_s": time.monotonic() - began, "board": BOARD,
               "zephyr_commit": ZEPHYR if workspace is not None else None,
               "native_host_execution": "PASS_SCOPED", "target_emulation": "PASS_SCOPED" if renode else "NOT RUN",

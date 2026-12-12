@@ -50,6 +50,7 @@ class DistributedBuildTests(unittest.TestCase):
             project.write_bytes(raw)
             report = build.execute(ROOT, rev, project, hashlib.sha256(raw).hexdigest(), directory / "output")
             self.assertEqual(report["native_host_execution"], "PASS_SCOPED")
+            self.assertEqual(report["tool_sha256"], {"host_cc": report["compiler_sha256"]})
             self.assertEqual([n["observed"]["start"] for n in report["nodes"]], ["EMPTY", "READY", "UNAVAILABLE"])
             self.assertTrue(all(n["firmware"] == "GENERATED_NOT_BUILT" for n in report["nodes"]))
             self.assertEqual(report["deployment"], "NOT RUN")

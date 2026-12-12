@@ -48,3 +48,5 @@ The Renode workflow exposes manual input `studio_native_browser` for the real pr
 ## Paired structural repository inventory
 
 The `verify-repository-inventory.yml` workflow retains both exact tracked Git trees, object identities, file sizes, selected Python/JSON/JavaScript syntax checks and probable local Markdown-link findings. Each entry declares its actual check scope; special, oversized or non-code files remain inventory-only/review items. Findings are not silently promoted to acceptance, and the structural inventory is not a full dependency security, semantic, legal or native execution audit. The workflow retains machine-readable JSON for each exact revision.
+
+Per-ECU target compilation now retains `target-build.log` separately from the structured result, including logs on failed compilation. The builder records and rechecks the exact host compiler, west launcher and Renode executable/runner digests when applicable. These are selected executable identities, not an exhaustive toolchain dependency manifest or a deployment verdict.
