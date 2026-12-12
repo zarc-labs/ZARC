@@ -3,9 +3,10 @@
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from engineering.local_exchange import studio_project as studio
+from engineering.local_exchange import studio_desktop as desktop
 from engineering.local_exchange.studio_desktop import functional_run, twin_view, write_new, export_twin, exchange_view, functional_workspace, native_topology_view, static_resource_view
 
 
@@ -17,6 +18,40 @@ class StudioDesktopTests(unittest.TestCase):
                        {"tick": 2, "ecu": "body", "port": "lamp", "value": 0}]
         self.project = {"schema": studio.SCHEMA, "name": "local", "source_commit": "a" * 40,
                         "cases": ["smoke"], "timeout": 20}
+
+    def test_functional_button_uses_revision_checked_workspace(self):
+        ui = Mock()
+        ui.functional_input.side_effect = ValueError("Checkout revision changed")
+        with self.assertRaisesRegex(ValueError, "revision changed"):
+            desktop.Desktop.run_functional(ui)
+        ui.background.assert_not_called()
+        ui.functional_input.side_effect = None
+        ui.functional_input.return_value = {"configuration": self.ecus, "events": self.events}
+        desktop.Desktop.run_functional(ui)
+        with patch.object(desktop, "functional_run") as run:
+            ui.background.call_args.args[0]()
+            run.assert_called_once_with(self.ecus, self.events)
+
+    def test_diagnostic_button_requires_current_project(self):
+        ui = Mock()
+        ui.current_project.side_effect = ValueError("Checkout revision changed")
+        with self.assertRaisesRegex(ValueError, "revision changed"):
+            desktop.Desktop.run_diagnostic(ui)
+        ui.required.assert_not_called()
+        ui.background.assert_not_called()
+
+    def test_exchange_button_enforces_service_limit(self):
+        ui = Mock()
+        for value in ("0", "11", "100", "invalid"):
+            ui.repeats.get.return_value = value
+            desktop.Desktop.run_exchange(ui)
+        ui.background.assert_not_called()
+        self.assertEqual(ui.message.showerror.call_count, 4)
+        ui.repeats.get.return_value = str(desktop.EXCHANGE_MAX_REPEATS)
+        desktop.Desktop.run_exchange(ui)
+        with patch.object(desktop, "exchange_view") as run:
+            ui.background.call_args.args[0]()
+            run.assert_called_once_with(desktop.EXCHANGE_MAX_REPEATS)
 
     def test_functional_execution_deterministic(self):
         value = functional_run(self.ecus, self.events)
