@@ -30,3 +30,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests/engineering_services -t . -v
+      - run: python -m unittest -v tests.platform.test_profiling_trace tests.platform.test_profiling_comparison
