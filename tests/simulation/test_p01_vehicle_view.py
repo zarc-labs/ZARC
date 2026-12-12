@@ -85,7 +85,7 @@ class P01NativeViewTests(unittest.TestCase):
                          {("front", "output"), ("rear", "output")})
 
     def test_declared_network_membership_not_wire_evidence(self):
-        state = self.view.snapshot()
+        state = self.provider.snapshot()
         networks = {n["id"]: n for n in state["topology"]["networks"]}
         self.assertEqual(networks["frontbus"]["members"], ["front", "body"])
         self.assertEqual(networks["rearbus"]["members"], ["rear", "power"])
