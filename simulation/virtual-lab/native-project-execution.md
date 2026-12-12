@@ -16,3 +16,7 @@ This command executes the existing role-specific build scripts, checks the exact
 ## Modern Studio integration
 
 The corresponding local engineering workspace is described in the [Studio host documentation](https://github.com/zarc-labs/ZARC-Studio/blob/main/desktop/README.md), including dedicated pinned short and sustained profiles, explicitly enabled project switching and bounded progress. See [Source Workbench](https://github.com/zarc-labs/ZARC-Studio/blob/main/docs/source-workbench-candidate.md) for trusted local clangd, compiler and fixed GDB actions. Synthetic authoring, general topology generation and physical acceptance remain separate.
+
+## Sustained native qualification run
+
+The existing **Verify Renode virtual prototype** workflow can execute 3,600 matched grants using its provisioned five-node runner, with a sealed recording and independently reproduced recording digest. Manual dispatch defaults to 3,600 (zero disables the soak). An explicitly requested main merge commit containing `[native-soak]` also requests the full run; ordinary pushes do not incur that extra campaign. Its gate requires 68,400 scalar rows, exact grant/time population, recording agreement and acceptance `NOT RUN`. The report now records host supervisor and reaped-child CPU time and fault deltas, and separately labelled lifetime RSS high-water marks. These are Linux host measurements, not aggregate memory, ECU resource use, GPU utilization or physical timing. The workflow result and retained report must be inspected before any qualification claim.

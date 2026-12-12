@@ -50,6 +50,25 @@ class SustainedNativeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.model = runpy.run_path(str(ROOT / "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"))
 
+    def test_host_usage_delta_keeps_lifetime_rss_separate(self):
+        before = {"user_s": 1.0, "system_s": 2.0, "peak_rss_kib": 100,
+                  "major_faults": 3, "minor_faults": 4}
+        after = {"user_s": 4.0, "system_s": 4.5, "peak_rss_kib": 200,
+                 "major_faults": 4, "minor_faults": 8}
+        report = soak.usage_delta(
+            {key: before for key in ("supervisor", "reaped_children")},
+            {key: after for key in ("supervisor", "reaped_children")})
+        self.assertEqual(report["supervisor"], {
+            "user_s": 3.0, "system_s": 2.5, "peak_rss_kib": 200,
+            "major_faults": 1, "minor_faults": 4})
+        self.assertEqual(report["ecu_resources"], "NOT MEASURED")
+        self.assertEqual(report["gpu_resources"], "NOT MEASURED")
+        self.assertEqual(report["peak_rss_scope"], "PROCESS_LIFETIME_HIGH_WATER_NOT_AGGREGATE")
+        with self.assertRaises(ValueError):
+            soak.usage_delta(
+                {key: after for key in ("supervisor", "reaped_children")},
+                {key: before for key in ("supervisor", "reaped_children")})
+
     def test_progress_only_after_complete_grants(self):
         seen = []
         rows = [{"tick": (i // 19 + 1) * 1000} for i in range(38)]
