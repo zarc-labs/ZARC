@@ -113,7 +113,16 @@ int main(int argc,char** argv) {
     ProcessBudget budget{64u*1024u*1024u,1024u*1024u,2,32,4096};
     QemuGuest limited({argv[1],"limits"},std::chrono::seconds(2),budget);
     Execution allocated({1,2,1});
-    ZARC_TEST_CHECK(allocated.add(1,1,limited)==Result::ok && allocated.start()==Result::ok);
+    ZARC_TEST_CHECK(allocated.add(1,1,limited)==Result::ok);
+    const auto startup=allocated.start();
+    if (startup!=Result::ok) {
+        const auto failure=limited.usage();
+        if (failure.valid)
+            std::fprintf(stderr,"budgeted guest startup failed; child wait status=%d\n",failure.wait_status);
+        else
+            std::fputs("budgeted guest startup failed; no child wait status available\n",stderr);
+    }
+    ZARC_TEST_CHECK(startup==Result::ok);
     ZARC_TEST_CHECK(allocated.advance(1)==Result::ok && allocated.shutdown()==Result::ok);
     const auto usage=limited.usage(); ZARC_TEST_CHECK(usage.valid && usage.max_rss_kib>0);
     ZARC_TEST_CHECK(usage.exit_class()==ProcessExit::clean_exit);

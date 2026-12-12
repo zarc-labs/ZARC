@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sys/resource.h>
+#include <errno.h>
 static int selftest(void) {
     struct zarc_qg_state s={0}; uint8_t in[ZARC_QG_PACKET]={0},out[ZARC_QG_PACKET];
     in[0]='G'; in[1]=1; ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out) && out[0]=='E' && !s.time);
@@ -19,19 +20,35 @@ static int selftest(void) {
     in[0]='S'; ZARC_TEST_CHECK(zarc_qg_apply(&s,in,out) && s.stopped);
     ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out)); return 0;
 }
+/* Test-only diagnostics. Keep stdout reserved for the guest protocol. */
+static int check_limit(int resource,const char *name,rlim_t expected,int check_hard) {
+    struct rlimit limit;
+    if (getrlimit(resource,&limit)) {
+        fprintf(stderr,"host guest: cannot read %s limit: %s\n",name,strerror(errno));
+        return 0;
+    }
+    if (limit.rlim_cur!=expected || (check_hard && limit.rlim_max!=limit.rlim_cur)) {
+        fprintf(stderr,"host guest: %s limit differs from admitted test budget\n",name);
+        return 0;
+    }
+    return 1;
+}
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"selftest")) return selftest();
     if (argc==2 && !strcmp(argv[1],"limits")) {
-        struct rlimit limit;
-        if (getrlimit(RLIMIT_AS,&limit) || limit.rlim_cur!=64u*1024u*1024u || limit.rlim_max!=limit.rlim_cur ||
-            getrlimit(RLIMIT_STACK,&limit) || limit.rlim_cur!=1024u*1024u ||
-            getrlimit(RLIMIT_CPU,&limit) || limit.rlim_cur!=2 ||
-            getrlimit(RLIMIT_NOFILE,&limit) || limit.rlim_cur!=32 ||
-            getrlimit(RLIMIT_FSIZE,&limit) || limit.rlim_cur!=4096 ||
-            getrlimit(RLIMIT_CORE,&limit) || limit.rlim_cur!=0) return 1;
+        if (!check_limit(RLIMIT_AS,"address space",64u*1024u*1024u,1) ||
+            !check_limit(RLIMIT_STACK,"stack",1024u*1024u,0) ||
+            !check_limit(RLIMIT_CPU,"CPU",2,0) ||
+            !check_limit(RLIMIT_NOFILE,"file descriptors",32,0) ||
+            !check_limit(RLIMIT_FSIZE,"file size",4096,0) ||
+            !check_limit(RLIMIT_CORE,"core dump",0,0)) return 1;
         volatile size_t size=128u*1024u*1024u;
         void *allocation=malloc(size);
-        if (allocation) { free(allocation); return 1; }
+        if (allocation) {
+            free(allocation);
+            fputs("host guest: over-budget allocation was not refused\n",stderr);
+            return 1;
+        }
     }
     struct zarc_qg_state s={0}; uint8_t in[ZARC_QG_PACKET],out[ZARC_QG_PACKET];
     int bad=argc==2 && !strcmp(argv[1],"bad");
