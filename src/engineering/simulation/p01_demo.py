@@ -128,10 +128,17 @@ def verify_output(native, expected_steps=7):
 class P01Demo:
     """One native run, optional local observer and cooperative cancellation."""
 
-    def __init__(self, source, commit, output, timeout=900, *, scenario=None):
+    def __init__(self, source, commit, output, timeout=900, *, scenario=None, project=None):
         self.source, self.commit, self.output, self.timeout = configuration(source, commit, output, timeout)
+        require(scenario is None or project is None, "select a project or a separate scenario, not both")
         self.scenario = None
-        if scenario is not None:
+        self.project = None
+        if project is not None:
+            from .p01_project import read
+            check_source(self.source, self.commit)
+            self.project = read(project, self.source, self.commit)
+            self.scenario = deepcopy(self.project["scenario"])
+        elif scenario is not None:
             check_source(self.source, self.commit)
             model = runpy.run_path(str(self.source / "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"))
             self.scenario = model["read_scenario"](scenario)
@@ -215,6 +222,12 @@ class P01Demo:
             created = True
             require(not self._cancel.is_set(), "cancelled before native launch")
             argv = ["bash", str(self.source / RUNNER), "--output", str(self.native)]
+            if self.project is not None:
+                project_path = self.output / "project.json"
+                payload = canonical(self.project) + b"\n"
+                write_new(project_path, payload)
+                report["project_sha256"] = digest(payload)
+                report["project_name"] = self.project["name"]
             if self.scenario is not None:
                 scenario_path = self.output / "scenario.json"
                 payload = canonical(self.scenario) + b"\n"
@@ -238,6 +251,8 @@ class P01Demo:
             require(not self._cancel.is_set(), "native run cancelled")
             require(preflight(self.source, self.commit) == report["selected"],
                     "native source, tool or image identity changed")
+            if self.project is not None:
+                require(hash_file(project_path) == report["project_sha256"], "project changed during execution")
             if self.scenario is not None:
                 require(hash_file(scenario_path) == report["scenario_sha256"], "scenario changed during execution")
                 report["observations"] = verify_output(self.native, len(self.scenario["demands"]))
@@ -285,7 +300,8 @@ def compare(first, second):
             and first["run_id"] != second["run_id"]
             and first["source_commit"] == second["source_commit"]
             and first["selected"] == second["selected"]
-            and first.get("scenario_sha256") == second.get("scenario_sha256"), "incompatible native runs")
+            and first.get("scenario_sha256") == second.get("scenario_sha256")
+            and first.get("project_sha256") == second.get("project_sha256"), "incompatible native runs")
     require(first["observations"]["logical_observations"] == second["observations"]["logical_observations"],
             "native logical observations differ")
     return {"schema": "zarc.studio-p01-repeat/1", "run_ids": [first["run_id"], second["run_id"]],
@@ -300,10 +316,11 @@ def main(argv=None):
     parser.add_argument("--second-output", type=Path, help="Optional fresh repeat output")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--scenario", type=Path, help="Optional bounded native demand schedule JSON")
+    parser.add_argument("--project", type=Path, help="Optional revision-bound native vehicle project")
     args = parser.parse_args(argv)
     try:
-        first = P01Demo(args.source, args.commit, args.output, args.timeout, scenario=args.scenario)
-        second = (P01Demo(args.source, args.commit, args.second_output, args.timeout, scenario=args.scenario)
+        first = P01Demo(args.source, args.commit, args.output, args.timeout, scenario=args.scenario, project=args.project)
+        second = (P01Demo(args.source, args.commit, args.second_output, args.timeout, scenario=args.scenario, project=args.project)
                   if args.second_output is not None else None)
         if second is not None:
             require(first.output != second.output and first.output not in second.output.parents
