@@ -1,0 +1,80 @@
+{
+  "schema": "zarc.modular-architecture-direction/1",
+  "date": "2026-12-12",
+  "step": "5.2",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Strict modular architecture, explicit responsibilities, stable interfaces, controlled dependencies and minimal cross-layer coupling.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "fd17ef47cdad5ecba70a960aa0e26e4b1bec490f",
+    "files": {
+      "docs/architecture/5.0.0/02-principles.md": "cd8c4e1c63e344d5a9a9f1be7db3731e1015f18c",
+      "docs/architecture/5.0.0/05-system-architecture.md": "347031eb0cf0df54df40f45e3c5ac658e3380914",
+      "docs/architecture/5.0.0/06-software-design.md": "ef2d41cea63ab61c798a927fbbba97898ff498a6"
+    }
+  },
+  "conceptual_view": [
+    {
+      "id": "L0",
+      "name": "Physical or virtual hardware",
+      "mapping": "MCU/SoC, reference board and virtual target"
+    },
+    {
+      "id": "L1",
+      "name": "Hardware integration",
+      "mapping": "Native drivers, board integration and resource ownership boundaries"
+    },
+    {
+      "id": "L2",
+      "name": "OS and execution providers",
+      "mapping": "Native Zephyr reference and independently admitted alternatives"
+    },
+    {
+      "id": "L3",
+      "name": "Essential runtime",
+      "mapping": "Typed contracts, lifecycle and resource/time APIs"
+    },
+    {
+      "id": "L4",
+      "name": "Bindings",
+      "mapping": "Transport adapters behind declared contracts; no upward dependency on services"
+    },
+    {
+      "id": "L5",
+      "name": "Optional capabilities",
+      "mapping": "Profile-selected platform services; not a mandatory stack"
+    },
+    {
+      "id": "L6",
+      "name": "Applications and domain services",
+      "mapping": "Portable logic depends on contract API, not vendor or transport internals"
+    },
+    {
+      "id": "L7",
+      "name": "Engineering and Studio",
+      "mapping": "Offline tooling and explicit host interfaces; not a target runtime dependency"
+    }
+  ],
+  "rules": [
+    "Conceptual L0-L7 view maps existing ARC-002/005/006 and does not replace component IDs, profile allocations or normative requirements.",
+    "Dependency direction follows declared interfaces, including explicit callback and provider boundaries; the conceptual numbering does not authorize arbitrary cross-layer imports.",
+    "Evidence, observability, safety and security are cross-cutting scoped responsibilities, not unrestricted control paths.",
+    "Preserve native drivers and portable contracts; do not introduce a wrapper when the existing native boundary suffices.",
+    "Keep embedded execution independent of Studio and host presence; no direct AI or visualization physical authority.",
+    "Use existing architecture and source verification; review actual includes, link dependencies, configuration, interfaces and runtime authority before claiming enforcement."
+  ],
+  "studio_reconciliation": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "commit": "ca794f35fbbb45fecf085ff55f286c39d18bcd77",
+    "path": "docs/governance/modular-architecture-direction-2026-12-12.json",
+    "blob": "118c30b23e393dc1a3bb67887df7f2f1cf5299aa",
+    "scope": "Derived ES-module import graph publication reconciled; projected relative edge ownership and acyclicity checked; full generator and test suite not run."
+  },
+  "remaining": [
+    "Audit C/C++ and Python source dependency boundaries on exact configurations; no full-tree dependency enforcement established here.",
+    "Reconcile component and ICD responsibilities with actual source and runtime authority.",
+    "Verify Studio generated publication using existing tool and CI; review non-ES-module, computed imports and host boundaries separately."
+  ],
+  "acceptance": "NOT RUN"
+}
