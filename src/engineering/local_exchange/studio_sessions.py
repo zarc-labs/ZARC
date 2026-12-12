@@ -7,7 +7,8 @@ import shutil
 import sys
 
 from . import studio_project as studio
-from .studio_capture_view import CaptureView
+from .studio_capture_view import CaptureView, ROLES
+from .studio_run_acquisition import RunAcquisition
 from engineering.simulation.provider_session import ProviderSession
 from engineering.simulation.multi_telemetry import stream
 from engineering.simulation.diagnostic_session import DiagnosticSessions
@@ -54,6 +55,15 @@ def capture_observations(capture, variant, live, notify=lambda row: None, *, acq
         raise ValueError("Capture mode must be explicit")
     rows = []
     view = CaptureView("LIVE_CAPTURE" if live else "RECORDED_REPLAY", variant)
+    if acquisition is not None:
+        if not isinstance(acquisition, RunAcquisition):
+            raise ValueError("Invalid run acquisition registry")
+        initial = acquisition.snapshot()
+        if (initial["freshness"] != "OPEN" or initial["observations"]
+                or set(initial["sources"]) != set(ROLES)
+                or any(initial["sources"][role]["clock_domain"] != role + ".device-uptime"
+                       for role in ROLES)):
+            raise ValueError("Expected fresh acquisition with exact capture clock domains")
     sequences = {}
     try:
         for row in stream(Path(capture), variant, live):
