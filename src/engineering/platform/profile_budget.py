@@ -5,6 +5,7 @@ This evaluates declared, pinned inputs. It does not authenticate approvers,
 calibrate instruments, prove provenance, or authorize product deployment.
 """
 import argparse
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -69,7 +70,7 @@ def read_pinned(path, pin):
 
 
 def evaluate(plan, approval, measurements):
-    """Return a fail-closed candidate verdict without asserting acceptance."""
+    """Return a detached, fail-closed candidate verdict without asserting acceptance."""
     fields(plan, ("schema", "profile", "target", "configuration_sha256",
                   "workload_sha256", "metrics"), "invalid budget plan")
     require(plan["schema"] == "zarc.profile-budget/1"
@@ -185,6 +186,8 @@ def evaluate(plan, approval, measurements):
               "metrics": rows, "status": status, "approval_authentication": "NOT ASSERTED",
               "measurement_provenance": "NOT ASSERTED", "physical_qualification": "NOT RUN",
               "deployment_authority": False, "acceptance": "NOT RUN"}
+    # Callers can reuse their input records; the returned digest binds this snapshot.
+    report = deepcopy(report)
     return {"record": report, "sha256": fingerprint(report)}
 
 

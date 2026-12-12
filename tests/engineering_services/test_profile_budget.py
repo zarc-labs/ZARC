@@ -55,6 +55,22 @@ class ProfileBudgetTests(unittest.TestCase):
         self.assertEqual(result["approval_authentication"], "NOT ASSERTED")
         self.assertEqual(result["physical_qualification"], "NOT RUN")
 
+    def test_result_is_detached_from_reused_input_records(self):
+        result = evaluate(self.plan, self.approval, self.measurements)
+        snapshot = deepcopy(result)
+        self.plan["metrics"]["ram"]["regression"]["bytes"] = 75
+        self.approval["decision"] = "REJECTED"
+        self.metric("ram").update(lower=99, upper=99)
+        self.assertEqual(result, snapshot)
+        self.assertEqual(result["sha256"], fingerprint(result["record"]))
+        row = next(r for r in result["record"]["metrics"] if r["metric"] == "ram")
+        row["allocation"]["regression"]["bytes"] = 1
+        row["measurement"]["lower"] = 1
+        result["record"]["declared_approval"]["decision"] = "APPROVED"
+        self.assertEqual(self.plan["metrics"]["ram"]["regression"]["bytes"], 75)
+        self.assertEqual(self.metric("ram")["lower"], 99)
+        self.assertEqual(self.approval["decision"], "REJECTED")
+
     def test_missing_and_stale_approval_block(self):
         self.assertEqual(evaluate(self.plan, None, self.measurements)["record"]["status"], "BLOCKED")
         self.approval["plan_sha256"] = "f" * 64
