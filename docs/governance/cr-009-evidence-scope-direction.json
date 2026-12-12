@@ -1,0 +1,137 @@
+{
+  "schema": "zarc.evidence-scope-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-009",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Reuse unified evidence infrastructure with separately selectable safety, cybersecurity, regulatory and product qualification evidence packages. Preserve all applicable allocated work products and separate independent acceptance decisions.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "9b6fd83b661fbcc2c9af4210ea9a942fb4548d91",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/design/profile-evidence-packs.md": "a117f62cb96bd44be8126697297f4311a94ccaa0",
+      "src/engineering/services/profile_evidence.py": "a932d9adbccbe0d55eec24c0e8f9e0be01508a95",
+      "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",
+      "src/engineering/services/qualification_review.py": "0f6959cea932d7db617aa669ad41e3e0d45acf86",
+      "tests/engineering_services/test_profile_evidence.py": "23f44f394f06f18eeff491e906ee36cc6aa979d0"
+    }
+  },
+  "requirements": [
+    "ZARC-EVD-003",
+    "ZARC-EVD-002",
+    "ZARC-ADOPT-024",
+    "ZARC-ADOPT-025",
+    "ZARC-ADOPT-026",
+    "ZARC-ADOPT-027",
+    "ZARC-GOV-003"
+  ],
+  "clauses": [
+    "ZARC-EVD-003.1"
+  ],
+  "architecture": [
+    "ARC-012",
+    "ARC-013",
+    "INT-008",
+    "INT-009"
+  ],
+  "domain_matrix": [
+    {
+      "selected": [],
+      "required_packs": [],
+      "scope": "No obligation under EVD-003; other applicable obligations unaffected."
+    },
+    {
+      "selected": [
+        "safety"
+      ],
+      "required_packs": [
+        "safety"
+      ],
+      "scope": "Only allocated safety work products under EVD-003."
+    },
+    {
+      "selected": [
+        "security"
+      ],
+      "required_packs": [
+        "security"
+      ],
+      "scope": "Only allocated security work products under EVD-003."
+    },
+    {
+      "selected": [
+        "safety",
+        "security"
+      ],
+      "required_packs": [
+        "safety",
+        "security"
+      ],
+      "scope": "Two independently reviewable domain conclusions; shared artifact bytes may be referenced independently."
+    }
+  ],
+  "work_products": {
+    "safety": [
+      "plan",
+      "hazard_analysis",
+      "safety_case",
+      "test_reports",
+      "tool_confidence",
+      "independence_record"
+    ],
+    "security": [
+      "tara",
+      "security_controls",
+      "residual_risk",
+      "test_reports",
+      "tool_confidence",
+      "independence_record"
+    ]
+  },
+  "policy": [
+    "Maintain exact source, configuration, selected scope, evidence identity and provenance; every open item has an owner and due gate.",
+    "Preserve failures, missing and unexecuted evidence; source results do not grant independent acceptance.",
+    "Shared evidence bytes may be reused with separately justified applicability and conclusions. Never inherit a domain verdict from another domain or parent requirement.",
+    "Platform supplies all allocated work products; vehicle-level case, regulatory approval and final acceptance remain with the responsible product programme and qualified assessors.",
+    "Regulatory, SOTIF, process, interoperability, supply-chain and product qualification evidence follow their separately applicable obligations and reviews. They are not additional mandatory EVD-003 domains or claims of conformity."
+  ],
+  "existing_candidates": [
+    {
+      "path": "src/engineering/services/profile_evidence.py",
+      "scope": "Existing domain-separated pack builder with exact configuration and artifact checks; supports four selections."
+    },
+    {
+      "path": "src/engineering/services/assurance_review.py",
+      "scope": "Existing configuration-bound assurance review inputs."
+    },
+    {
+      "path": "src/engineering/services/qualification_review.py",
+      "scope": "Existing scope-bound qualification review input validation."
+    },
+    {
+      "path": "tests/engineering_services/test_profile_evidence.py",
+      "scope": "Synthetic regression coverage; exact-head execution not verified in this session."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-GOV-002",
+      "STU-TEST-002",
+      "STU-TEST-004",
+      "STU-SAFE-002"
+    ],
+    "direction": "Reuse visual evidence and traceability infrastructure; preserve scope, source results, independently reviewable conclusions and simulated/physical/independent evidence distinctions.",
+    "allocation": "CANDIDATE; formal applicability review pending"
+  },
+  "remaining": [
+    "Verify exact-head existing domain matrix regression and trace coverage; review configuration allocations.",
+    "Integrate Studio evidence views and export against the admitted upstream format.",
+    "Map regulatory and other evidence families through applicable controlled requirements and independent review, without expanding EVD-003 by implication.",
+    "Obtain actual allocated work products, assessor decisions and product acceptance separately."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
