@@ -13,6 +13,7 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
+from . import studio_recording as recordings
 from .engineering_studio import build_preview
 from .serialization import canonical_bytes
 from .one_to_many import FIXTURES, PROFILES, verify_record
@@ -180,6 +181,7 @@ class Desktop:
         self.project_tab = self.tab(tabs, "Project")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
+        self.recording_tab = self.tab(tabs, "Recordings")
         self.provider_tab = self.tab(tabs, "Provider coordination")
         self.scenario_tab = self.tab(tabs, "Scenario")
         self.tools_tab = self.tab(tabs, "Local tools")
@@ -199,6 +201,7 @@ class Desktop:
         self.make_project()
         self.make_functional()
         self.make_sessions()
+        self.make_recordings()
         self.make_providers()
         self.make_scenario()
         self.make_tools()
@@ -612,6 +615,121 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.capture_mode = self.field(frame, "Capture mode", "recorded", ("recorded", "live"))
         self.button(frame, "Monitor capture locally", self.monitor_capture)
+
+    def make_recordings(self):
+        frame = self.recording_tab
+        self.ttk.Label(frame, text="Local scalar recordings; sealed only after all selected sources finish. "
+                       "Separate clocks; no native continuous-stream or physical timing claim.",
+                       wraplength=850).pack(anchor="w")
+        self.rec_mode = self.field(frame, "Acquisition sources", "functional",
+                                   ("functional", "uart", "both"))
+        self.rec_first = self.field(frame, "Recording A / new path", picker="file")
+        self.rec_second = self.field(frame, "Recording B", picker="file")
+        self.rec_max_rows = self.field(frame, "Maximum rows", str(recordings.MAX_ROWS))
+        self.rec_max_mib = self.field(frame, "Maximum MiB", "128")
+        self.button(frame, "Acquire into new recording", self.acquire_recording)
+        self.ttk.Label(frame, text="UART uses the Simulator sessions folder, variant and capture mode. "
+                       "Functional acquisition uses a fresh instance of the Functional ECU lab workspace. "
+                       "Sources: functional or uart-baseline / uart-revised.",
+                       wraplength=850).pack(anchor="w")
+        self.rec_source = self.field(frame, "Filter source")
+        self.rec_domain = self.field(frame, "Filter clock domain")
+        self.rec_signal = self.field(frame, "Filter signal")
+        self.rec_search = self.field(frame, "Search text")
+        self.rec_start = self.field(frame, "Local time start")
+        self.rec_end = self.field(frame, "Local time end")
+        self.rec_offset = self.field(frame, "Result offset", "0")
+        actions = self.ttk.Frame(frame)
+        actions.pack(fill="x")
+        for label, fn in (("Search A", self.search_recording), ("Compare A / B", self.compare_recordings),
+                          ("Plot A", self.plot_recording), ("Plot A / B", self.plot_comparison)):
+            self.ttk.Button(actions, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        self.rec_mdf_folder = self.field(frame, "New MDF output folder")
+        self.button(frame, "Export selected UART domain (optional MDF)", self.export_recording_mdf)
+
+    def recording_filters(self):
+        def optional(variable):
+            return variable.get().strip() or None
+        start, end = optional(self.rec_start), optional(self.rec_end)
+        return {"source": optional(self.rec_source), "domain": optional(self.rec_domain),
+                "signal": optional(self.rec_signal), "search": self.rec_search.get(),
+                "start": int(start) if start is not None else None,
+                "end": int(end) if end is not None else None,
+                "offset": int(self.rec_offset.get()), "limit": 1000}
+
+    def acquire_recording(self):
+        self.current_project()
+        mode = self.rec_mode.get()
+        if mode not in ("functional", "uart", "both"):
+            raise ValueError("Invalid acquisition source selection")
+        workspace = self.functional_input() if mode in ("functional", "both") else None
+        capture = None
+        if mode in ("uart", "both"):
+            capture, variant, capture_mode = self.required(self.session_capture, self.session_variant,
+                                                          self.capture_mode)
+            if capture_mode not in ("recorded", "live"):
+                raise ValueError("Invalid UART mode")
+        max_rows = int(self.rec_max_rows.get())
+        max_bytes = int(self.rec_max_mib.get()) * 1024 * 1024
+        filename = self.dialog.asksaveasfilename(defaultextension=".jsonl")
+        if not filename:
+            return
+        revision = self.head
+        self.rec_first.set(filename)
+
+        def acquire():
+            if studio.git_head(self.root) != revision:
+                raise ValueError("Checkout revision changed; restart Studio")
+            sources = []
+            if workspace is not None:
+                sources.append(recordings.functional_source(sessions.functional_session(workspace, revision)))
+            if capture is not None:
+                live = capture_mode == "live"
+                rows = sessions.stream(Path(capture), variant, live)
+                sources.append(recordings.uart_source(rows, variant, live, "uart-" + variant))
+            return recordings.record(filename, sources, revision, max_rows=max_rows, max_bytes=max_bytes)
+
+        self.background(acquire)
+
+    def search_recording(self):
+        path, = self.required(self.rec_first)
+        filters = self.recording_filters()
+        self.background(lambda: recordings.query(path, **filters))
+
+    def compare_recordings(self):
+        first, second = self.required(self.rec_first, self.rec_second)
+        filters = self.recording_filters()
+        self.background(lambda: recordings.compare(first, second, **filters))
+
+    def plot_recording(self):
+        self.write_recording_plot(False)
+
+    def plot_comparison(self):
+        self.write_recording_plot(True)
+
+    def write_recording_plot(self, comparison):
+        first, = self.required(self.rec_first)
+        second = self.required(self.rec_second)[0] if comparison else None
+        filters = self.recording_filters()
+        filename = self.dialog.asksaveasfilename(defaultextension=".html")
+        if not filename:
+            return
+
+        def write():
+            results = (recordings.compare(first, second, **filters)["recordings"] if comparison else
+                       [recordings.query(first, **filters)])
+            page = recordings.chart_html(results)
+            with Path(filename).open("x", encoding="utf-8") as output:
+                output.write(page)
+            return {"output": filename, "recordings": [result["recording"] for result in results],
+                    "alignment": "NOT ASSERTED", "acceptance": "NOT RUN"}
+
+        self.background(write)
+
+    def export_recording_mdf(self):
+        path, source, domain, folder = self.required(self.rec_first, self.rec_source,
+                                                     self.rec_domain, self.rec_mdf_folder)
+        self.background(lambda: recordings.export_mdf(path, folder, source, domain))
 
     def set_session(self, session):
         if self.session is not None and self.session.observe()["state"] == "RUNNING":
