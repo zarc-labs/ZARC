@@ -48,8 +48,8 @@ The virtual laboratory target pipeline (section 8 of the review):
 ## Completion Checklist
 
 **Accepted VHL criteria: 0 of 12** as reported by `src/engineering/tooling/simulation/vhl_completion_dashboard.py` from the lab
-inventory. `src/engineering/tooling/simulation/vhl_orchestrator.py` exercises host workflow stages only — it starts no emulator,
-so it establishes nothing about firmware execution. The authoritative gate is
+inventory. The default `host` mode of `src/engineering/tooling/simulation/vhl_orchestrator.py` exercises host workflow stages only and starts no emulator.
+The explicit `native-p01` mode delegates to the selected revision-bound native campaign. The authoritative gate is
 `verification/p01_gate.py`, which needs retained Renode/QEMU evidence and always reports
 `full_virtual_acceptance: BLOCKED` for the selected P01 scope.
 
@@ -76,10 +76,22 @@ clauses). 420 records name candidate source paths; the six scope-`PORT` obligati
 obligation has a verification disposition. Mapping makes automated verification possible once execution
 evidence exists; it verifies nothing by itself.
 
-**Infrastructure status**: `src/engineering/tooling/simulation/vhl_orchestrator.py` is a labelled host workflow demonstration. It
-loads the inventory, rejects staged files that are not loadable images, starts no emulator, and
-writes `build/vhl-evidence.json` with `native_binaries_executed: 0`, `virtual_execution: NOT RUN`
-and `acceptance: NOT RUN`. Scenario steps in `scenarios/p01-s*.json` carry `observation` bindings to
+**Infrastructure status**: the default host workflow loads the inventory, refuses staged files
+without the selected image signatures, starts no emulator, and writes
+`build/vhl-evidence.json` with `native_binaries_executed: 0`, `virtual_execution: NOT RUN`
+and `acceptance: NOT RUN`. For the selected real native campaign, explicitly select the native mode
+from a clean, provisioned and isolated Linux checkout with its revision-bound images:
+
+```sh
+PYTHONPATH=src:. python -m engineering.tooling.simulation.vhl_orchestrator native-p01 \
+  --source "$PWD" --commit "$(git rev-parse HEAD)" --output /tmp/zarc-p01-native-run
+```
+
+The existing native runner owns preflight, guest execution, observation verification, cancellation,
+cleanup and report publication. A second fresh output may be requested with `--second-output`;
+optional `--scenario` or `--project` selects an admitted demand schedule. Native failure does not
+fall back to the host demonstration, and a scoped pass is not full virtual or physical acceptance.
+The host report and native campaign report remain distinct. Scenario steps in `scenarios/p01-s*.json` carry `observation` bindings to
 retained native artifacts, and `scenarios/p01_scenario_runner.py` reports `NOT RUN` until the CI
 evidence tree is supplied; a scenario is only observed when every one of its steps is bound and the
 bound artifact matches.
