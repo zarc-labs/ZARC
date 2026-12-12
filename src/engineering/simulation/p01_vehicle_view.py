@@ -13,6 +13,9 @@ MAX_TRACE = 65536
 SAMPLE = re.compile(r"ZARC-P01-PLANT (front|rear) adc=([0-9]+) demand=([01]) output=([01]) seq=([0-9]+)")
 GRANT = re.compile(r"ZARC-P01-GRANT step=([0-9]+) logical_ms=([0-9]+) front=([0-9]+) rear=([0-9]+) bits=([0-9]+)")
 FAIL = re.compile(r"(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])")
+CAN_TX = re.compile(r"ZARC-P01-CAN-TX (body|power) epoch=([0-9]+) seq=([0-9]+) demand=([01])")
+CAN_RX = re.compile(r"ZARC-P01-CAN-RX (front|rear) epoch=([0-9]+) tx_seq=([0-9]+) rx_seq=([0-9]+) demand=([01])")
+EDGES = {"front": "body", "rear": "power"}
 
 
 def require(ok, message):
@@ -79,6 +82,35 @@ def native_grants(lines):
     return grants
 
 
+def endpoint_inventory(logs):
+    """Match native CAN endpoint records; no bus capture or timing inference."""
+    tx, rx = {}, {}
+    for zone, edge in EDGES.items():
+        tx[edge], rx[zone] = {}, {}
+        last_tx = last_rx = 0
+        for line in logs[edge]:
+            if not line.startswith("ZARC-P01-CAN-"):
+                continue
+            match = CAN_TX.fullmatch(line)
+            require(match is not None and match[1] == edge, "invalid native CAN transmit record")
+            epoch, seq, demand = map(int, match.groups()[1:])
+            require(integer(epoch, 1, 0xffffffff) and integer(seq, last_tx + 1, 0xffffffff),
+                    "invalid native CAN transmit sequence")
+            tx[edge][(epoch, seq)] = demand
+            last_tx = seq
+        for line in logs[zone]:
+            if not line.startswith("ZARC-P01-CAN-"):
+                continue
+            match = CAN_RX.fullmatch(line)
+            require(match is not None and match[1] == zone, "invalid native CAN receive record")
+            epoch, sent, received, demand = map(int, match.groups()[1:])
+            require(integer(epoch, 1, 0xffffffff) and integer(sent, 1, 0xffffffff)
+                    and integer(received, last_rx + 1, 0xffffffff), "invalid native CAN receive sequence")
+            rx[zone][received] = (epoch, sent, demand)
+            last_rx = received
+    return tx, rx
+
+
 def capture_frames(directory, guest):
     """Match complete plant grants against native ECU UART and native HPC UART.
 
@@ -92,6 +124,8 @@ def capture_frames(directory, guest):
     guest_lines = complete_lines(guest, MAX_LOG)
     samples = {role: uart_inventory(lines, role) for role, lines in logs.items()}
     grants = native_grants(guest_lines)
+    tx, rx = endpoint_inventory(logs)
+    endpoint_available = any(tx.values()) or any(rx.values())
     nodes = {role: {"capture": "AVAILABLE" if lines else "WAITING",
                     "boot_marker_observed": "ZARC-P01-NET " + role + " READY runtime=1" in lines}
              for role, lines in logs.items()}
@@ -137,13 +171,41 @@ def capture_frames(directory, guest):
                 "five-node boot marker inventory incomplete")
         outputs["hpc"] = {"grant_observed": True, "front_seq": previous["front"],
                           "rear_seq": previous["rear"], "bits": bits}
-        # Body and power are part of the topology, but this grant does not
-        # contain per-frame observations for them. Do not copy later boot
-        # markers or infer current readiness into a historical frame.
+        # Legacy captures deliberately remain empty for unsampled edge roles.
         outputs["body"], outputs["power"] = {}, {}
+        if endpoint_available:
+            for zone, edge in EDGES.items():
+                received = outputs[zone]["seq"]
+                require(received in rx[zone], "missing native CAN receive observation for grant")
+                epoch, sent, demand = rx[zone][received]
+                require(tx[edge].get((epoch, sent)) == demand == outputs[zone]["demand"],
+                        "native CAN endpoint observations disagree")
+                outputs[edge] = {"demand": demand, "epoch": epoch, "tx_seq": sent,
+                                 "matched_zone_rx_seq": received}
         frames.append({"sequence": index, "end_ms": row["logical_ms"],
                        "inputs": inputs, "outputs": outputs})
     return frames, nodes
+
+
+def endpoint_report(frames):
+    if not frames or not all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames):
+        return None
+    observations = []
+    for frame in frames:
+        for zone, edge in EDGES.items():
+            value = frame["outputs"][edge]
+            observations.append({"sequence": frame["sequence"], "logical_ms": frame["end_ms"],
+                "source": edge, "destination": zone, "signal": "native demand",
+                "value": value["demand"], "declared_protocol": "CAN FD",
+                "network": zone + "bus", "hop": 0, "route": edge + "-to-" + zone,
+                "actual_transport": "matched native CAN send/receive UART records",
+                "verification": "MATCHED_ENDPOINTS", "epoch": value["epoch"],
+                "tx_seq": value["tx_seq"], "rx_seq": value["matched_zone_rx_seq"]})
+    return {"report": {"schema": "zarc.p01-native-endpoint-observations/1",
+        "profile": "P01_NATIVE_CAN_ENDPOINTS", "source": "NATIVE_UART",
+        "provider_campaign": "MATCHED_SELECTED_GRANTS", "providers": [{"protocol": "CAN FD"}],
+        "observations": observations, "cross_clock_synchronization": "NOT ASSERTED",
+        "wire_execution": "NOT RUN", "acceptance": "NOT RUN"}}
 
 
 def p01_geometry():
@@ -190,8 +252,13 @@ class P01NativeView:
                             "outputs": {"adc": "16-bit ADC count", "demand": "binary demand",
                                         "output": "reported GPIO/PWM enable", "seq": "device sequence"}}
                       for role in ("front", "rear")}
+        communication = endpoint_report(frames)
         for role in ("body", "power"):
-            components[role] = {"source": "NO_PER_GRANT_SAMPLE", "outputs": {}}
+            components[role] = ({"source": "MATCHED_NATIVE_CAN_ENDPOINT",
+                                 "outputs": {"demand": "binary demand", "epoch": "sender epoch",
+                                             "tx_seq": "sender sequence",
+                                             "matched_zone_rx_seq": "receiver-local sequence"}}
+                                if communication else {"source": "NO_PER_GRANT_SAMPLE", "outputs": {}})
         components["hpc"] = {"source": "RETAINED_NATIVE_HPC_UART",
                              "outputs": {"grant_observed": "boolean", "front_seq": "device sequence",
                                          "rear_seq": "device sequence", "bits": "grant output mask"}}
@@ -200,7 +267,9 @@ class P01NativeView:
                     {"id": "frontbus", "protocol": "CAN FD", "members": ["front", "body"]},
                     {"id": "rearbus", "protocol": "CAN FD", "members": ["rear", "power"]},
                     {"id": "p01switch", "protocol": "Ethernet", "members": ["front", "rear", "hpc"]},
-                ], "routes": []},
+                ], "routes": [{"id": edge + "-to-" + zone, "source": edge,
+                               "destination": zone, "network": zone + "bus",
+                               "protocol": "CAN FD"} for zone, edge in EDGES.items()]},
                 "topology_basis": "P01_DECLARED_FIXTURE_NOT_WIRE_OBSERVATIONS",
                 "components": components, "steps": len(frames), "frames": frames,
                 "evidence_sha256": None, "transport_mode": "P01_NATIVE_UART_AND_PLANT_GRANTS",
@@ -208,7 +277,7 @@ class P01NativeView:
                     "capture_nodes": nodes, "scope": "retained boot markers, not current health"},
                 "target_execution": "NOT CLAIMED", "wire_execution": "NOT RUN",
                 "reverse_authority": False, "acceptance": "NOT RUN", "conformance": "NOT CLAIMED",
-                "communication": None, "vehicle_view": {
+                "communication": communication, "vehicle_view": {
                     "schema": "zarc.reference-interactive-vehicle/1",
                     "source": "P01_NATIVE_CAPTURE_OBSERVATIONS", "reverse_authority": False,
                     "fidelity": {"geometry": "ILLUSTRATIVE_NOT_CAD",

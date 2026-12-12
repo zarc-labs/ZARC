@@ -108,6 +108,9 @@ def verify_output(native, expected_steps=7):
             "incomplete native P01 visualization observations")
     require(all(node["boot_marker_observed"] for node in snapshot["delivery"]["capture_nodes"].values()),
             "incomplete five-node readiness inventory")
+    require(snapshot["communication"] is not None and
+            len(snapshot["communication"]["report"]["observations"]) == expected_steps * 2,
+            "incomplete selected native CAN endpoint evidence")
     # The runner has independently executed the original guest and plant
     # oracles. Retain the complete selected raw capture inventory as well.
     paths = [native / "hpc-evidence/hpc-uart.log", guest,
@@ -121,7 +124,9 @@ def verify_output(native, expected_steps=7):
                 {"sequence": frame["sequence"], "end_ms": frame["end_ms"],
                  "inputs": frame["inputs"], "hpc_bits": frame["outputs"]["hpc"]["bits"],
                  "outputs": {role: {k: v for k, v in frame["outputs"][role].items() if k != "seq"}
-                             for role in ("front", "rear")}}
+                             for role in ("front", "rear")},
+                 "edge_demands": {role: frame["outputs"][role]["demand"]
+                                  for role in ("body", "power")}}
                 for frame in snapshot["frames"]]}
 
 
