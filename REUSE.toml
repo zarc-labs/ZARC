@@ -32,3 +32,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"
 SPDX-License-Identifier = "MIT"
+
+# Preserve third-party attribution; these files are not original ZARC material.
+[[annotations]]
+path = ["website/vendor/three.min.js", "website/vendor/gltf-loader.min.js", "website/vendor/three-license.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2023 Three.js Authors"
+SPDX-License-Identifier = "MIT"

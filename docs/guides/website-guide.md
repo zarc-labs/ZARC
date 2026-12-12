@@ -101,6 +101,6 @@ The English landing page is rebuilt in `src/website/overview.py` with independen
 
 ## SDV innovation laboratory
 
-The public landing page starts with a studio render of a supplied Nissan GT-R R35 model. Visitors can load the optimized GLB, orbit the exterior, and switch to the ZARC Architecture view. The R35 is a visual reference. The original concept sedan represents the illustrative architecture. Component selection highlights connected routes, and the topology and communication filters apply to the concept sedan.
+The public landing page uses the existing original procedural concept sedan for the illustrative architecture, with component selection, connected routes, topology and communication filters. The supplied GT-R R35 model and derived poster are excluded from the current source tree and publication because redistribution rights were not established. Historical Git objects and prior audit records are retained; they are not new distribution approvals.
 
-The publishable files are `website/assets/r35/gt-r-r35.glb` and `website/assets/r35/gt-r-r35.webp`. The GLB is an optimized derivative of the user-supplied `gtr+r35.glb`, and the poster is a studio render of that source. Three.js r160 and its GLTFLoader are hosted locally with the MIT notice. The browser test checks poster-first loading, the exterior, camera controls, architecture switching and the mobile layout.
+Three.js and its GLTFLoader retain their separate MIT notice in `website/vendor/three-license.txt`. Exact vendor artifact distribution review remains required. The concept vehicle is illustrative, not live telemetry.
