@@ -6,6 +6,8 @@ on:
       - '.github/scripts/verify-dependency-source.sh'
       - '.github/scripts/install-native-host-tools.sh'
       - 'src/runtime/core/**'
+      - 'src/engineering/simulation/portable_topology_build.py'
+      - 'tests/simulation/test_portable_topology_build.py'
       - 'simulation/renode/core.robot'
       - '.github/workflows/verify-native-core.yml'
   push:
@@ -68,6 +70,8 @@ jobs:
           gcov -b -c -o build/core-coverage-core.gcno src/runtime/core/src/core.c | tee build/core-evidence/coverage.txt
           cp core.c.gcov build/core-evidence/
           git rev-parse HEAD > build/core-evidence/commit.txt
+      - name: Verify architecture-generated native composition
+        run: python3 -m unittest tests.simulation.test_portable_topology_build -v
       - name: Verify installable native SDK and selected host trust provider
         run: |
           set -euxo pipefail
