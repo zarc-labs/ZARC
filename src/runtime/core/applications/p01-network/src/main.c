@@ -204,7 +204,11 @@ static int broker(void *p,uint8_t resource,uint32_t value)
     const uint32_t epoch=1;
 #endif
     p01_can_encode(f.data,P01_ROLE,epoch,++transmitted,(uint8_t)value);
-    return can_send(bus,&f,K_MSEC(50),NULL,NULL);
+    int sent=can_send(bus,&f,K_MSEC(50),NULL,NULL);
+    if (!sent)
+        printk("ZARC-P01-CAN-TX %s epoch=%u seq=%u demand=%u\n",
+               names[P01_ROLE],(unsigned)epoch,(unsigned)transmitted,(unsigned)value);
+    return sent;
 #endif
 }
 static int event(void *p,const struct zarc_native_observation *o)
@@ -511,6 +515,8 @@ int main(void)
                 printk("ZARC-P01-NET %s STATE %u seq=%u delivered=%u\n",
                        names[P01_ROLE],actual,(unsigned)seq,(unsigned)runtime.delivered);
             }
+            printk("ZARC-P01-CAN-RX %s epoch=%u tx_seq=%u rx_seq=%u demand=%u\n",
+                names[P01_ROLE],(unsigned)epoch,(unsigned)remote_seq,(unsigned)seq,(unsigned)v);
             printk("ZARC-P01-PLANT %s adc=%u demand=%u output=%u seq=%u\n",
                 names[P01_ROLE],(unsigned)thermal_counts,v,actual,(unsigned)seq);
             telemetry(seq,actual);

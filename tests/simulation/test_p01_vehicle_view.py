@@ -84,6 +84,24 @@ class P01NativeViewTests(unittest.TestCase):
         self.assertEqual({(p["role"], p["output_field"]) for p in parts if p["id"].startswith("actuator:")},
                          {("front", "output"), ("rear", "output")})
 
+    def test_matched_native_edge_endpoint_observations(self):
+        self.start_capture()
+        self.grant(1, 1, 0)
+        for zone, edge, received in (("front", "body", 3), ("rear", "power", 5)):
+            self.append(self.directory / (edge + ".uart"),
+                        f"ZARC-P01-CAN-TX {edge} epoch=1 seq=7 demand=1\n")
+            self.append(self.directory / (zone + ".uart"),
+                        f"ZARC-P01-CAN-RX {zone} epoch=1 tx_seq=7 rx_seq={received} demand=1\n")
+        state = self.provider.snapshot()
+        self.assertEqual(state["quality"], "NATIVE_CAPTURE_MATCHED")
+        self.assertEqual(state["frames"][0]["outputs"]["body"]["tx_seq"], 7)
+        self.assertEqual(state["frames"][0]["outputs"]["power"]["matched_zone_rx_seq"], 5)
+        self.assertEqual(len(state["communication"]["report"]["observations"]), 2)
+        self.assertEqual(state["wire_execution"], "NOT RUN")
+        path = self.directory / "power.uart"
+        path.write_text(path.read_text().replace("demand=1", "demand=0"))
+        self.assertEqual(self.provider.snapshot()["quality"], "INVALID_OR_UNAVAILABLE")
+
     def test_declared_network_membership_not_wire_evidence(self):
         state = self.provider.snapshot()
         networks = {n["id"]: n for n in state["topology"]["networks"]}

@@ -71,3 +71,15 @@ Changing native topology or firmware references is refused because the selected
 runner cannot execute arbitrary allocations. This is a selected P01 project
 contract, not a general native architecture editor or migration of all legacy
 functional/native project formats.
+
+## Selected native CAN endpoint observations
+
+The newly built body and power firmware records successful native CAN transmit
+calls; front and rear record processed native CAN receive sequence identity
+and demand. The observation adapter matches sender epoch/sequence and demand
+to the exact receiving sample used by each plant grant. This exposes per-grant
+edge-role data and two native CAN endpoint observations per completed grant
+in the existing communication monitor. Legacy captures without these records
+remain explicitly unsampled. New Studio-managed runs require the complete
+matched inventory. This is native application/driver endpoint evidence, not
+raw bus-frame capture, physical wire timing or arbitrary network inspection.
