@@ -3016,33 +3016,114 @@
       "requirement": "ZARC shall specify responsibility for advancing logical time and synchronizing selected co-simulation participants independently of their internal solvers.",
       "acceptance_criteria": "Run a benign multi-participant scenario with controlled time; verify ordering and allocated synchronization assumptions, time reset behavior and explicit unavailable provider state.",
       "disposition": "PARTIAL",
-      "finding": "The synchronous graph master validates exact participant and port inventories, units, bounded step count and one logical time authority; all connections use prior completed outputs, giving cycles a declared one-step delay. Participant failure invalidates the run until reset; completed frames are retained with graph digest and explicit functional scope. Tests cover deterministic feedback and replay, epoch reset, mismatched units/multiple driver, failed grant and missing/invalid inputs. Independent solver/provider admission, selected external/native synchronization and actual correlated execution remain open. Follow-up source/test inspection: optional transport routes prior outputs before the participant grant and invalidates the run before any side-effecting delivery; the socket fixture checks transport failure blocks reporting. Full integrated revision execution and independent native synchronization remain open.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded; workflow binding re-review at c921466a953ce310589ef58421b4c172eecb83fe: new syntax/static screening and relocated recorder/register/reconciler; existing discovery, coverage and execution recording retained, other pins unchanged; no execution verified",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "finding": "The synchronous graph master validates exact participant and port inventories, units, bounded step count and one logical time authority; all connections use prior completed outputs, giving cycles a declared one-step delay. Participant failure invalidates the run until reset; completed frames are retained with graph digest and explicit functional scope. Tests cover deterministic feedback and replay, epoch reset, mismatched units/multiple driver, failed grant and missing/invalid inputs. Independent solver/provider admission, selected external/native synchronization and actual correlated execution remain open. Follow-up source/test inspection: optional transport routes prior outputs before the participant grant and invalidates the run before any side-effecting delivery; the socket fixture checks transport failure blocks reporting. Full integrated revision execution and independent native synchronization remain open. Follow-up at a0fddf0e082c669a10c6ee2c2323bcb42cab1938: Additional scoped review: combined_native_campaign.configuration admits a bounded exact-revision selected fixture; run checks source/tool identity around each run, executes existing native Robot oracle, requires matched logical grants on repeated runs, records Renode emulator, SIL Kit grant and QEMU guest application time separately. ProviderCoordinator exposes combined-native capability and fresh-run reset constraints. No exact common native clock, independently admitted participants or actual current revision native run proven. Controlled multi-participant acceptance remains open.",
+      "review_method": "AI-assisted scoped source and test inspection of the newly merged Studio contribution; prior candidate evidence retained, exact Git blob identities recorded; no exact-revision execution, independent review or acceptance.",
+      "reviewed_base": "8304f9bbac3bac8d02f359dcc3b2bd839785c063",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-013",
         "design": "simulation/vehicle/cosim-master.md",
         "source_paths": [
-          "src/engineering/simulation/cosim_master.py"
+          "src/engineering/simulation/cosim_master.py",
+          "src/runtime/core/include/zarc/execution.hpp",
+          "src/runtime/core/include/zarc/execution_c.h",
+          "src/runtime/core/include/zarc/execution_wire.hpp",
+          "src/runtime/core/src/execution_c.cpp",
+          "src/engineering/simulation/combined_native_campaign.py",
+          "src/engineering/simulation/provider_coordinator.py"
         ],
         "test_paths": [
-          "tests/simulation/test_cosim_master.py"
+          "tests/simulation/test_cosim_master.py",
+          "src/runtime/core/tests/test_execution_c.c",
+          "tests/simulation/test_provider_coordinator.py"
         ],
-        "workflow": ".github/workflows/verify.yml",
-        "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open.",
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Selected logical co-simulation master, deterministic grant and failed participant invalidation; independent solver and native time correlation remain open. Selected host C/C++ execution interface advances logical time after required participants seal; native target and independent solver correlation remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Merged combined-native session admits the fixed Renode/SIL Kit/QEMU scalar exchange, requires fresh outputs and repeated matching logical grant records, and labels emulator, coordinated grant and guest application clocks separately. It is not a shared native emulator clock or arbitrary vehicle co-simulation. Exact-revision native execution and independent participant evidence remain open.",
         "unit_test_ids": [
           "tests.simulation.test_cosim_master.GraphMasterTests.test_feedback_and_replay",
           "tests.simulation.test_cosim_master.GraphMasterTests.test_unit_and_multiple_driver_refusal",
           "tests.simulation.test_cosim_master.GraphMasterTests.test_failed_grant_invalidates",
-          "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission"
+          "tests.simulation.test_cosim_master.GraphMasterTests.test_external_input_and_admission",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_configuration_refuses_unbounded_or_unknown_fields",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
+        ],
+        "retired_workflow": ".github/workflows/verify.yml",
+        "workflow_test_refs": [
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_execution_c.c",
+            "selector": "ZARC_TEST_CHECK(zarc_exec_step(e,10)==ZARC_EXEC_UNAVAILABLE);",
+            "scope": "Grant held until required participant seal"
+          },
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "host",
+            "test_path": "src/runtime/core/tests/test_execution_c.c",
+            "selector": "ZARC_TEST_CHECK(zarc_exec_step(e,10)==ZARC_EXEC_OK && b.value==42);",
+            "scope": "Sealed grant advances logical time and delivers selected value"
+          },
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "runtime-contracts",
+            "test_path": "tests/simulation/test_cosim_master.py",
+            "selector": "def test_feedback_and_replay(",
+            "scope": "Selected host contract fixture; not native target execution"
+          },
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "runtime-contracts",
+            "test_path": "tests/simulation/test_cosim_master.py",
+            "selector": "def test_unit_and_multiple_driver_refusal(",
+            "scope": "Selected host contract fixture; not native target execution"
+          },
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "runtime-contracts",
+            "test_path": "tests/simulation/test_cosim_master.py",
+            "selector": "def test_failed_grant_invalidates(",
+            "scope": "Selected host contract fixture; not native target execution"
+          },
+          {
+            "workflow": ".github/workflows/native-review.yml",
+            "job": "runtime-contracts",
+            "test_path": "tests/simulation/test_cosim_master.py",
+            "selector": "def test_external_input_and_admission(",
+            "scope": "Selected host contract fixture; not native target execution"
+          }
+        ],
+        "native_source_anchors": [
+          {
+            "path": "src/runtime/core/src/execution_c.cpp",
+            "symbol": "zarc_exec_seal",
+            "anchor": "int zarc_exec_seal(zarc_exec *e,uint32_t source,uint64_t epoch,uint64_t t)",
+            "scope": "Host logical time admission and advancement."
+          },
+          {
+            "path": "src/runtime/core/src/execution_c.cpp",
+            "symbol": "zarc_exec_step",
+            "anchor": "int zarc_exec_step(zarc_exec *e,uint64_t t)",
+            "scope": "Host logical time admission and advancement."
+          }
         ]
       },
       "reviewed_files": {
-        "simulation/vehicle/cosim-master.md": "e954a198598e346765247b7b062a26dce37350ea3f7dafc41c12005797673556",
-        "src/engineering/simulation/cosim_master.py": "468aeddfd6bbb3fd7a26e299d0fedb4d1eb3c8455a8d7189d78f2da697198247",
-        "tests/simulation/test_cosim_master.py": "30779f6d87eb5090add46a637150fdead1c95ee9504a5aa3c535637663f45849",
-        ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
-        "tests/simulation/test_reference_socket_campaign.py": "eaea96df8168ad0ae88f7b78d5efe09d6d2ad6ad9d5315e7136412fd81600511"
+        "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+        "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
+        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
+        "docs/design/engineering-services/candidate-implementation-links.json": "0f570b9a02f2245392f42ee70e83c64d6b36f489",
+        "simulation/vehicle/cosim-master.md": "b13afd9e6af2e06f36b4782abdf307fb6f78691b",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624",
+        "src/engineering/simulation/cosim_master.py": "b8d128588b83def3e758694f6448e8b79c3ffca4",
+        "src/runtime/core/include/zarc/execution.hpp": "9a19704ed61fbee195819cf0eaf5af333d4a0ea2",
+        "src/runtime/core/include/zarc/execution_c.h": "d01bd68ba400a488d0d864c35375a6a827b8d397",
+        "src/runtime/core/include/zarc/execution_wire.hpp": "0d550057460f385c26542c35781338cd5086fad9",
+        "src/runtime/core/src/execution_c.cpp": "239516985197e6257cf7d30a1ec0c1682c3fb226",
+        "src/engineering/simulation/combined_native_campaign.py": "6fc51fc00fd013314cdd09bc9f86b9d95681452e",
+        "src/engineering/simulation/provider_coordinator.py": "5b7368980159c4bc4437d3952f2c5c9850b44cc6",
+        "tests/simulation/test_cosim_master.py": "9f61a679e5f78562d394a53afba2d8677f07d980",
+        "src/runtime/core/tests/test_execution_c.c": "d41c67a9d5fe2aee8594b091edf299259761de61",
+        "tests/simulation/test_provider_coordinator.py": "3d79feb585f889ceedbcfabc51339fb724045528"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -10512,48 +10593,64 @@
       "requirement_id": "ZARC-ADOPT-046",
       "requirement": "ZARC shall connect actual controller telemetry and its provenance to the selected vehicle visualization.",
       "acceptance_criteria": "End-to-end fixture reconciles observed nodes/components to intended topology, reports missing/unexpected identities and distinguishes measured, simulated, stale and unavailable. The reference dashboard is observation-only.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. The mapping identifies 3 source path(s), 4 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: End-to-end fixture reconciles observed nodes/components to intended topology, reports missing/unexpected identities and distinguishes measured, simulated, stale and unavailable. The reference dashboard is observation-only. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred. Exact changed-input inspection at 23c64d25f54c86b34999616001c91b9786850388: .github/workflows/verify-vehicle-demonstrator.yml: Only workflow_call trigger added; job bodies unchanged, no execution evidence. Prior review depth and unresolved acceptance evidence are unchanged.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); scoped changed-input reconciliation at 23c64d25f54c86b34999616001c91b9786850388 (no execution or acceptance); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "disposition": "PARTIAL",
+      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. The mapping identifies 3 source path(s), 4 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: End-to-end fixture reconciles observed nodes/components to intended topology, reports missing/unexpected identities and distinguishes measured, simulated, stale and unavailable. The reference dashboard is observation-only. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred. Exact changed-input inspection at 23c64d25f54c86b34999616001c91b9786850388: .github/workflows/verify-vehicle-demonstrator.yml: Only workflow_call trigger added; job bodies unchanged, no execution evidence. Prior review depth and unresolved acceptance evidence are unchanged. Follow-up at a0fddf0e082c669a10c6ee2c2323bcb42cab1938: Source-level scoped review of merged P01 adapter: capture_frames validates complete newline records and exact front/rear UART samples, monotonic sequences, HPC grant bits, and five boot markers. P01NativeView.snapshot exposes per-grant fields and refuses invalid inventory; body/power have no fabricated per-grant values. The shared renderer routes P01 separately, labels producer liveness unverified, and remains read-only. Retained native bundle adapter checks SIL scope and sequence alignment, not synchronized device time or authentication. Tests are defined for missing/partial captures, role inventory, mismatched ECU/HPC observations and read-only routes. No actual execution verified at the audited revision. Full controlled acceptance including measured/simulated/stale/unavailable distinction across intended topology remains open.",
+      "review_method": "AI-assisted scoped source and test inspection of the newly merged Studio contribution; prior candidate evidence retained, exact Git blob identities recorded; no exact-revision execution, independent review or acceptance.",
+      "reviewed_base": "8304f9bbac3bac8d02f359dcc3b2bd839785c063",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-046",
         "design": "simulation/vehicle/multi-telemetry.md",
         "source_paths": [
           "src/engineering/simulation/multi_telemetry.py",
           "src/engineering/simulation/telemetry.py",
-          "src/engineering/simulation/provider.py"
+          "src/engineering/simulation/provider.py",
+          "src/engineering/simulation/p01_vehicle_view.py",
+          "src/engineering/simulation/reference_native_view.py",
+          "src/engineering/simulation/reference_studio.py",
+          "src/engineering/simulation/reference_vehicle_view.py"
         ],
         "test_paths": [
           "tests/simulation/test_multi_telemetry.py",
           "tests/simulation/test_telemetry.py",
           "simulation/vehicle/verify_multi_stream.py",
-          "simulation/vehicle/verify_stream.py"
+          "simulation/vehicle/verify_stream.py",
+          "tests/simulation/test_p01_vehicle_view.py"
         ],
-        "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
-        "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance.",
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged native P01 observation adapter matches complete application grants against front/rear UART samples and the native HPC marker, exposes all five allocated role identities without inventing body/power per-grant values, and reuses the read-only interactive renderer. Retained native bundle source keeps role-local clock identity. Runtime/browser verification, full selected topology and stale/unexpected identity coverage, producer authentication and applicable physical observations remain open.",
         "unit_test_ids": [
           "tests.simulation.test_multi_telemetry.MultiTests.test_explicit_clock_domains_and_lifecycle",
           "tests.simulation.test_multi_telemetry.MultiTests.test_wrong_variant_or_missing_role_fails",
           "tests.simulation.test_multi_telemetry.MultiTests.test_delayed_partial_gateway_capture",
-          "tests.simulation.test_multi_telemetry.MultiTests.test_incomplete_capture_reports_role"
-        ]
+          "tests.simulation.test_multi_telemetry.MultiTests.test_incomplete_capture_reports_role",
+          "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_live_follow_and_source_scope",
+          "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_disagreeing_native_observations_invalidate",
+          "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_wrong_hpc_marker_and_missing_boot_inventory",
+          "tests.simulation.test_p01_vehicle_view.P01NativeViewTests.test_read_only_source_routes"
+        ],
+        "retired_workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+        "workflow_test_refs": []
       },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c",
-        "simulation/vehicle/multi-telemetry.md": "35500e676f5a9575341c543ba75b599303ec26c78ab681ae30afef1e5031de4b",
-        ".github/workflows/verify-vehicle-demonstrator.yml": "92a78d4e7ef9aeb680fc1c39b42917efa7b71e4e8016ca0517346532afc85c81",
-        "src/engineering/simulation/multi_telemetry.py": "0ac87af27b456a1e0ac4d121e209a87aa022347217963adc5c773324dda7bbff",
-        "src/engineering/simulation/telemetry.py": "d1d079dd0f0d90793106d92f8d8642c327ca32964d626d4690056a8a4710340e",
-        "src/engineering/simulation/provider.py": "9ade1f88350724601bfeae162e3116572c9d357bb3a65672841a957de7f3c9d6",
-        "tests/simulation/test_multi_telemetry.py": "fc37e5bdcfc537c4bf3528dfec52f75137cccb3184db27011184c68038a20f38",
-        "tests/simulation/test_telemetry.py": "f7353741bb9c4f560a7bf774c93f6632843df210d442b15ab2d1c867cf319eb8",
-        "simulation/vehicle/verify_multi_stream.py": "d19c1dae6a8a1f0eee5432753a820f5dfdf653ee6594ecba2153099e531164c1",
-        "simulation/vehicle/verify_stream.py": "66b4a71e44d9b3b6b3be5b2e634e63df7673f8da698655844fccc5fdc41d89c8"
+        "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+        "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
+        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
+        "docs/design/engineering-services/candidate-implementation-links.json": "0f570b9a02f2245392f42ee70e83c64d6b36f489",
+        "simulation/vehicle/multi-telemetry.md": "7a12c2849cf34f77295335bf257cad69e64a85c8",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624",
+        "src/engineering/simulation/multi_telemetry.py": "40887f0b3ea2944d5f8686cd050fdfd1733ccd3e",
+        "src/engineering/simulation/telemetry.py": "5b95c34f278a7cd36799275579ebc44c810dce47",
+        "src/engineering/simulation/provider.py": "dc1953d41e4808c1839f0bde1abc6687b2fae327",
+        "src/engineering/simulation/p01_vehicle_view.py": "f6724d5cd886c5e0278391ebfe4f2e5b71bd197f",
+        "src/engineering/simulation/reference_native_view.py": "306830645b7dd329295f35803c289d96459d92cc",
+        "src/engineering/simulation/reference_studio.py": "31bd632463fca8f212c99abad288f0ea98253923",
+        "src/engineering/simulation/reference_vehicle_view.py": "b084bc4ad7a54a54aa102b3d67920eb57d86a711",
+        "tests/simulation/test_multi_telemetry.py": "0454eceef67559d9a670da8ea9e666cf09e0d5d6",
+        "tests/simulation/test_telemetry.py": "90f08138309c95611a0df09deb80cbc79ea9c420",
+        "simulation/vehicle/verify_multi_stream.py": "d34ca6cb4d6fff3cc0f724ccea4fc030da302358",
+        "simulation/vehicle/verify_stream.py": "6d736138544b092d232db4c4ed7a4027cacc2b8c",
+        "tests/simulation/test_p01_vehicle_view.py": "97da8bdb79fecbaab6618ef5c4ed435553046522"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -10650,38 +10747,52 @@
       "requirement_id": "ZARC-ADOPT-052",
       "requirement": "ZARC shall provide repeatable SIL/HIL orchestration based on versioned logical stimuli, target-specific fixture definitions, calibration and exact target identity.",
       "acceptance_criteria": "Independent runner recreates selected virtual and physical reference tests; records raw observations, fixture calibration, test limits and deviations. A second admitted physical bench verifies portability of the fixture where selected.",
-      "disposition": "NOT_VERIFIED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. The mapping identifies 1 source path(s), 1 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Independent runner recreates selected virtual and physical reference tests; records raw observations, fixture calibration, test limits and deviations. A second admitted physical bench verifies portability of the fixture where selected. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "disposition": "PARTIAL",
+      "finding": "Evidence-adequacy disposition, not a source-level semantic review. The declared mapped candidate scope is: Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. The mapping identifies 1 source path(s), 1 test path(s), 4 unit selector(s) and 0 native/workflow selector(s); their tracked identities are pinned, not execution results. Closure requires the exact controlled acceptance evidence: Independent runner recreates selected virtual and physical reference tests; records raw observations, fixture calibration, test limits and deviations. A second admitted physical bench verifies portability of the fixture where selected. The recorded candidate scope is not a complete acceptance demonstration; exact-revision execution, semantic review of the linked implementation and any applicable independent or physical evidence remain open. No implementation absence or acceptance inferred. Follow-up at a0fddf0e082c669a10c6ee2c2323bcb42cab1938: Source-level scoped review: ProviderCoordinator negotiates capabilities, refuses unsupported operations, retains independent session identity and fresh output locations; native_ecu_fleet manages isolated batches, not a connected vehicle. combined_native_campaign checks provisioned source, native inputs, repeated logical exchange and raw capture digests. Tests define capability negotiation, restart and native replay boundaries. The P01 full-vehicle Studio launch is missing; the fixed native campaign remains separate. No independent execution, calibration, physical fixture portability, or acceptance evidence established.",
+      "review_method": "AI-assisted scoped source and test inspection of the newly merged Studio contribution; prior candidate evidence retained, exact Git blob identities recorded; no exact-revision execution, independent review or acceptance.",
+      "reviewed_base": "8304f9bbac3bac8d02f359dcc3b2bd839785c063",
       "candidate_link": {
         "requirement_id": "ZARC-ADOPT-052",
         "design": "simulation/vehicle/provider-session.md",
         "source_paths": [
-          "src/engineering/simulation/provider_session.py"
+          "src/engineering/simulation/provider_session.py",
+          "src/engineering/simulation/provider_coordinator.py",
+          "src/engineering/simulation/combined_native_campaign.py",
+          "src/engineering/simulation/native_ecu_fleet.py"
         ],
         "test_paths": [
-          "tests/simulation/test_provider_session_contract.py"
+          "tests/simulation/test_provider_session_contract.py",
+          "tests/simulation/test_provider_coordinator.py"
         ],
-        "workflow": ".github/workflows/verify.yml",
-        "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open.",
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Candidate common provider session distinguishes functional stimulus, recorded observations and native batch execution, reports declared fidelity and limits, and refuses unavailable native tools or malformed outcomes. Complete selected SIL/HIL configurations, calibration, actual independent runs and physical correlation remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Merged capability negotiation, independent native fleet/batch management, explicit selected three-provider logical replay and fresh output admission extend the SIL orchestration candidate. Whole-vehicle P01 Studio launch, independent replay, admitted calibration and physical fixture evidence remain open.",
         "unit_test_ids": [
           "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_capability_scope_and_isolated_snapshots",
           "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_functional_order_boundaries_and_reset",
           "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_real_native_preflight_failure_and_reconfigure",
-          "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery"
-        ]
+          "tests.simulation.test_provider_session_contract.ProviderSessionContractTests.test_native_malformed_report_refusal_and_recovery",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_negotiation_is_explicit",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_native_failure_and_fresh_restart",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_native_replay_identity_and_fresh_outputs",
+          "tests.simulation.test_provider_coordinator.CoordinatorTests.test_combined_session_admits_only_selected_sync_and_reset"
+        ],
+        "retired_workflow": ".github/workflows/verify.yml",
+        "workflow_test_refs": []
       },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c",
-        "simulation/vehicle/provider-session.md": "c2646e4ee2733f08a7805b829dbfe96607a8a0028155c130efd528651022ee0a",
-        ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6",
-        "src/engineering/simulation/provider_session.py": "654e51a025cff2f764c69c85c25be991e872dff6019c2364dc6c7e182d480472",
-        "tests/simulation/test_provider_session_contract.py": "c20c54dd98d1f8db5d8e925e6c6de0b30500a299cf0396313b92dd480eca9473"
+        "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+        "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
+        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46",
+        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "613a7502f1dc7c91431f7a80cd6de5bcd73718e9",
+        "docs/design/engineering-services/candidate-implementation-links.json": "0f570b9a02f2245392f42ee70e83c64d6b36f489",
+        "simulation/vehicle/provider-session.md": "4498c4d13384e49dfc6f4d301b14ae54c898b8f7",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624",
+        "src/engineering/simulation/provider_session.py": "51b3804b41f5daed4bd5bda1aa66175aee3bbeb4",
+        "src/engineering/simulation/provider_coordinator.py": "5b7368980159c4bc4437d3952f2c5c9850b44cc6",
+        "src/engineering/simulation/combined_native_campaign.py": "6fc51fc00fd013314cdd09bc9f86b9d95681452e",
+        "src/engineering/simulation/native_ecu_fleet.py": "4250be8dbb87e13321b0bd9fbaea7a3f35f7e4a4",
+        "tests/simulation/test_provider_session_contract.py": "c32bec11aeb2562f65776625fbfd7fca8d6353dc",
+        "tests/simulation/test_provider_coordinator.py": "3d79feb585f889ceedbcfabc51339fb724045528"
       },
       "reviewed_allocation": {
         "kind": "requirement",

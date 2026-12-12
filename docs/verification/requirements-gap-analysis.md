@@ -5,7 +5,7 @@
 
 - Controlled obligations: **380 requirements + 46 clauses = 426**
 - Stakeholder needs: **54**
-- Input digest: `sha256:35c4148e371f03f841b1db8bb1b105f8773db2c73235c0139af9df4411da8944`
+- Input digest: `sha256:af980e98091efae4bd037a117a36707e75cf531a482acb01089fb3db900e9926`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
@@ -45,7 +45,7 @@ obligation. It is not execution evidence and it is not acceptance.
 | design | 426 | 100.0% |
 | source | 426 | 100.0% |
 | test | 363 | 85.2% |
-| workflow | 359 | 84.3% |
+| workflow | 360 | 84.5% |
 | tri_artefact | 363 | 85.2% |
 
 ## 4. Assessment dispositions
@@ -54,8 +54,8 @@ obligation. It is not execution evidence and it is not acceptance.
 | --- | --- |
 | EXTERNAL_GATE | 1 |
 | NOT_DEMONSTRATED | 114 |
-| NOT_VERIFIED | 134 |
-| PARTIAL | 176 |
+| NOT_VERIFIED | 132 |
+| PARTIAL | 178 |
 | PHYSICAL_GATE | 1 |
 
 ## 5. Scope distribution
