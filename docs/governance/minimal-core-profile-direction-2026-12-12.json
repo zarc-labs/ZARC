@@ -1,0 +1,3481 @@
+{
+  "schema": "zarc.minimal-core-profile-direction/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Minimal mandatory core; composable, independently selectable capability profiles with explicit dependency and resource constraints and no common-core forks.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "41d7e43376da4987bffe8105a7f0483099c5cad6",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d",
+      "docs/architecture/5.0.0/30-deployment-profiles.md": "19f81572355c7759440bead0018998829aaec058",
+      "docs/architecture/5.0.0/adr/ADR-0020-profile-variability.md": "f963a097c079444940e718a7eb294493a92094bf",
+      "docs/architecture/5.0.0/capabilities.csv": "7f833e47a22186b1a357cd28dea711be925f8387",
+      "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+      "src/engineering/services/configuration_applicability.py": "81e8dcb88ee55f8262bdbd2a09176b8c9f4be11b",
+      "docs/design/engineering-services/adopt-053-profile-budget.md": "0c4fa451bc4daeabb0a06f53ebd6685f1667f71d",
+      "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665"
+    }
+  },
+  "requirements": [
+    "ZARC-PRF-001",
+    "ZARC-PRF-002",
+    "ZARC-PRF-003",
+    "ZARC-SYS-010",
+    "ZARC-PL-001",
+    "ZARC-PL-003",
+    "ZARC-SVC-002",
+    "ZARC-VER-023",
+    "ZARC-ADOPT-053",
+    "ZARC-RT-001",
+    "ZARC-OUT-003",
+    "ZARC-OUT-006"
+  ],
+  "architecture": [
+    "ARC-004",
+    "ARC-030",
+    "ADR-0006",
+    "ADR-0020"
+  ],
+  "rules": [
+    "Preserve each requirement's exact controlled profile, scope, applicability, owner and gate. A Core assignment is not evidence that the requirement contributes runtime code or applies to every image; portfolio and engineering obligations remain distinct.",
+    "Derive required versus optional obligations from approved configuration and controlled selectors, never from an arbitrary requirement-ID toggle. Do not waive applicable safety, security, independent, physical or programme gates.",
+    "Compose selected profiles through one resolved native configuration identity, declaring dependencies, provider capabilities, resources, budgets, exclusions and evidence. Reject unknown, incompatible, incomplete or over-budget combinations; no silent degradation.",
+    "Verify feature-off binaries and maps for absence of disabled feature-exclusive code, data and models, and retain core regression and resource evidence. Preserve native platform facilities rather than create mandatory redundant frameworks.",
+    "Reuse existing service composition, applicability resolver and resource budget tools. Their current bounded scope and unresolved obligations remain; extend them only against reviewed requirements.",
+    "Studio is an engineering and visualization environment, not a mandatory embedded runtime dependency. Its configuration preview must not override ZARC native configuration authority or claim admission from declared totals."
+  ],
+  "assignment_inventory": {
+    "requirement_count": 380,
+    "distinct_assignment_labels": 36,
+    "deployment_catalog_profile_count": 21,
+    "core_assigned": 142,
+    "unassigned": 0,
+    "multiply_assigned": 0,
+    "profiles": [
+      {
+        "id": "Core",
+        "kind": "CORE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-034",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Portfolio",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-008",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Safety and Security Owner"
+          },
+          {
+            "id": "ZARC-CON-001",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-002",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-003",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-004",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-005",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-006",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-007",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-008",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EXTERNAL_OPERATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-009",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:OBSERVATIONS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-010",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-012",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-013",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-014",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-015",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:EVENTS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-016",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-017",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "C:UART / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-018",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-022",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:ROUTING / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-023",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:SERIALIZATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-028",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:GROUPED_SIGNALS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-032",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TRANSPORT / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-033",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TOOL_INTEROP / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ENG-004",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-005",
+            "scope": "PORT",
+            "gate": "G2",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-015",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:FIELD_REPRODUCTION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-016",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:FIELD_REPRODUCTION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-017",
+            "scope": "PORT",
+            "gate": "G2",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-018",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:COLLABORATIVE_ENGINEERING / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-019",
+            "scope": "PORT",
+            "gate": "G2",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-020",
+            "scope": "PORT",
+            "gate": "G2",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-021",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "RELEASE / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-022",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "RELEASE / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-025",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:MULTISTAGE_VEHICLE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-032",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-033",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:COORDINATED_UPDATE / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-NET-001",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:ETHERNET / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-002",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "I:IPC / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-003",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "I / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-004",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "Z / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-007",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:ZONE / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-OUT-001",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-002",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-003",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-004",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-005",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-006",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-007",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-008",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-009",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-010",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-011",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-012",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-013",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:PRODUCT_LIFECYCLE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-014",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:AI / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-OUT-016",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-PL-001",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-002",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-003",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-004",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-005",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-006",
+            "scope": "PORT",
+            "gate": "G2",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-007",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-008",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-009",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-010",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-011",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-012",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "REFERENCE:NATIVE_ZEPHYR / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-013",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:MEMORY / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-019",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "SELECTED:ISOLATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-024",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PL-025",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-PRF-002",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-R3-VE-04",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:VERIFY / VERIFY",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-RT-001",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "REFERENCE:NATIVE_ZEPHYR / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-002",
+            "scope": "P",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-003",
+            "scope": "P",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-004",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-005",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-006",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-007",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-008",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-009",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-010",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "G1-C-LAB / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-011",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "G1-C-LAB / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-012",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "G1-C-LAB / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-013",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "G1-C-LAB / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-014",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-015",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-016",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-017",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-019",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-020",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-021",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:PM / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-023",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:DMA / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-024",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:HARDWARE_TIMING / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-025",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:NUMERIC / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-026",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:MULTI_APP / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-033",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-034",
+            "scope": "P",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SUP-001",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-SUP-014",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:TOOL_INTEROP / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-SVC-001",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-002",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-003",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-004",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-005",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-006",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-007",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-008",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-009",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-010",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:PERSISTENCE / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-011",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-012",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:CANCELLATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-013",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-021",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "SELECTED:DATA / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-028",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-029",
+            "scope": "LAB",
+            "gate": "G1",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SYS-001",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-002",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-003",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-004",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-005",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-006",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-007",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-008",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "SELECTED:SHARED_RESOURCE / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-010",
+            "scope": "PORT",
+            "gate": "G0",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-011",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "SELECTED:COMPONENTS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-014",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "SELECTED:ZONE / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-017",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "SELECTED:COMPONENTS / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-SYS-018",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-TEC-001",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-TEC-011",
+            "scope": "LAB",
+            "gate": "G0",
+            "applicability": "REFERENCE:NATIVE_ZEPHYR / REFERENCE",
+            "claim_scope": "Core configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-VER-002",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-004",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-006",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-009",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-010",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-011",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-016",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-023",
+            "scope": "LAB",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          }
+        ]
+      },
+      {
+        "id": "Engineering handoff",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ENG-001",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-002",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "SELECTED:PARALLEL_INTEGRATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-006",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:SUPPLIER_EVIDENCE_EXCHANGE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-007",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-008",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "SELECTED:IMPACT_SELECTION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-009",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "CONFIGURATION / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-ENG-034",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:INTEROPERABILITY / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-EVD-002",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-PRF-003",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-R3-CH-03",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:ASSESS_CHANGE / ASSESS_CHANGE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-R3-CO-01",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:VALIDATE / VALIDATE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-R3-CO-02",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:VALIDATE / VALIDATE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-R3-SU-02",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:VERIFY / VERIFY",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-001",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-003",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-008",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-021",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-VER-022",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-AI",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-054",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI_OR_EXTERNAL_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-056",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-057",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-058",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-059",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI_OR_EXTERNAL_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-061",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-062",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-063",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-064",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-065",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-067",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-068",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-069",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:AI_SAFETY / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-070",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ENG-023",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:AI_ASSISTED_DEV / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-ENG-024",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:AI_ASSISTED_DEV / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-TEC-005",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EDGE_AI / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          },
+          {
+            "id": "ZARC-VER-019",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:AI_ASSISTED_DEV / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "AI Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-HPC",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ENG-037",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:RUNTIME_RELOCATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-002",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:HOST / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-007",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:HOST / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-008",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:HOST / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-011",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUALIZATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-013",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUALIZATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-006",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SOC_IPC / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SYS-012",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:RELOCATABLE_COMPONENTS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INDUSTRIAL",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-CON-027",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:INDUSTRIAL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-017",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-018",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-019",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-020",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-021",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-046",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "Explicit selection required / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-INT-001",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:INTEROPERABILITY",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-INT-002",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "SELECTED:TOOL_INTEROP",
+            "claim_scope": "Profile configuration",
+            "owner": "Tooling Owner"
+          },
+          {
+            "id": "ZARC-INT-003",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:INTEROPERABILITY",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-AAOS",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-HOST-004",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VHAL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-005",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SDV / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-009",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VHAL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-BROKER",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-HOST-001",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:BROKER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-003",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:BROKER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-010",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:BROKER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-DIAG",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-CON-019",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:CAN_DIAGNOSTICS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-020",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:DOIP / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-015",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:DIAGNOSTICS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-016",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:DIAGNOSTICS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-025",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:DIAGNOSTICS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-026",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:FUNCTION_INHIBITION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-FLEET",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-HOST-014",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:FLEET / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-LEGACY",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-CON-030",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:CYCLIC_SIGNALS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-CON-031",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:PACKED_SIGNALS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-NET-005",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:ADVANCED_NETWORK / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-MIGRATION",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-SUP-006",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:EXISTING_SYSTEM_IMPORT / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-INTEROP / P-SDV",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-CON-021",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SOME_IP / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-006",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SOME_IP_HOST / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-012",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SDV / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-001",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-002",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:SENSORS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-003",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ACTUATORS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-004",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-006",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:PERIPHERALS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-007",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:POWER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-008",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:SYSTEM_SLEEP / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-010",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-011",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:CAN / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-012",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:LIN / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-013",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ETHERNET / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-014",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:TIME_SYNC / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-015",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:TSN / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-016",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:T1S / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-023",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:PERCEPTION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-036",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-044",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-045",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:REFERENCE_BENCH / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-048",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-049",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-050",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-051",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-053",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-074",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:DOMAIN_PACK / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-ACCEL",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-PL-018",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ACCELERATOR / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-RT-029",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ACCELERATOR / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SYS-009",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ACCELERATOR / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-CALIBRATION",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-005",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:CALIBRATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-014",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:CALIBRATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-COMPANION",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-CON-011",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "C:UART / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-DATA",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-TEC-012",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:SAMPLE_CONSUMER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-TEC-013",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ORDERED_SAMPLES / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-POWER",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-SVC-018",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:VEHICLE_MODE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-019",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:NETWORK_MANAGEMENT / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-023",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:POWER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-SVC-027",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:POWER_LOSS_NOTIFICATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-PROVIDER",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-TEC-010",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:OTHER_EXECUTION_PROVIDER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-SMP",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-RT-022",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:SMP / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-PLATFORM / P-ZBUS",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-RT-018",
+            "scope": "P",
+            "gate": "G2",
+            "applicability": "SELECTED:ZBUS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-SAFETY",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-024",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-025",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-033",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-001",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-002",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:MIXED_CRITICALITY / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-009",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-010",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_COMMUNICATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-012",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SILICON_DIAGNOSTICS / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-013",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:POWER_SUPERVISION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ASR-028",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-CON-029",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_COMMUNICATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-ENG-036",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:INTENDED_FUNCTIONALITY_SAFETY / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-NET-010",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:REDUNDANT_NETWORK / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-PL-014",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:LOCKSTEP / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-SAF-001",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:SAFETY_SCOPE",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          },
+          {
+            "id": "ZARC-SYS-015",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:REDUNDANT_CONTROL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-SAFETY and P-SECURITY, each independently selectable",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-EVD-003",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "Any one of the selected safety, safety-communication or cybersecurity scopes",
+            "claim_scope": "Profile configuration",
+            "owner": "Safety and Security Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-SECURITY",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-026",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-027",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:REGULATED_VEHICLE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-029",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:PERSONAL_DATA_OR_PRIVACY / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-030",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-031",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-003",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-004",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-005",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-011",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-014",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-026",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:VERIFIED_BOOT / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-027",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:DECOMMISSION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-ASR-029",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-NET-011",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "SELECTED:NETWORK_SECURITY / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          },
+          {
+            "id": "ZARC-SEC-001",
+            "scope": "P",
+            "gate": "G4",
+            "applicability": "RELEASE",
+            "claim_scope": "Profile configuration",
+            "owner": "Security Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-TOOLING",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-035",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-037",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-040",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-041",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "Explicit selection required / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          },
+          {
+            "id": "ZARC-DX-001",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TOOL_INTEROP",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          },
+          {
+            "id": "ZARC-DX-002",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "SELECTED:TOOL_INTEROP",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-VER-024",
+            "scope": "LAB",
+            "gate": "G3",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Developer Experience Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-UPDATE",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-028",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:COORDINATED_UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-038",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-006",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-007",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-017",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-019",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:SOFTWARE_INVENTORY / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ASR-030",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-HOST-015",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:FLEET / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-TEC-004",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:UPDATE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-VIRTUAL",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-047",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUAL_ECU / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-052",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ENG-010",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUAL_PROVIDER / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ENG-011",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ENG-012",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUAL_PHYSICAL_CORRELATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ENG-013",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:CO_SIMULATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-ENG-014",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:TEST_TOOL_EXCHANGE / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-PL-023",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:VIRTUAL_ECU / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-VER-005",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-VER-014",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:CO_SIMULATION / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Verification Owner"
+          }
+        ]
+      },
+      {
+        "id": "P-ZONAL",
+        "kind": "DEPLOYMENT_PROFILE_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-022",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-ENG-038",
+            "scope": "P",
+            "gate": "G3",
+            "applicability": "SELECTED:DISTRIBUTED_FUNCTION_CHAIN / CONFIGURATION",
+            "claim_scope": "Profile configuration",
+            "owner": "Platform Owner"
+          }
+        ]
+      },
+      {
+        "id": "Programme / Adoption",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-080",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "SELECTED:INDUSTRY_PILOT / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-081",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:COMMERCIAL_PILOT / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-082",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADP-001",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:INDUSTRY_PILOT",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-AD-01",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "SELECTED:INSPECT / INSPECT",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-AD-02",
+            "scope": "LAB",
+            "gate": "G5",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-AD-03",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-AD-04",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:INSPECT / INSPECT",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-TEC-009",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:COMMERCIAL_PILOT / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          }
+        ]
+      },
+      {
+        "id": "Programme / Economics",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-042",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ENG-027",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ENG-028",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-EC-01",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-EC-02",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-EC-03",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "SELECTED:VERIFY / VERIFY",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-TEC-006",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-VER-017",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          }
+        ]
+      },
+      {
+        "id": "Programme / Governance",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-032",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-039",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-043",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ENG-029",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ENG-030",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-GOV-001",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-GOV-002",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-GOV-003",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-GV-04",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-GV-05",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-GV-06",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-R3-GV-07",
+            "scope": "H0",
+            "gate": "H0",
+            "applicability": "ALL / ALL_PROFILES",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-SUP-003",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "ALL / RELEASE",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          }
+        ]
+      },
+      {
+        "id": "Programme / Manufacturing",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-ADOPT-009",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:MANUFACTURING / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ADOPT-077",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:SERVICE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-ENG-035",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:COMMERCIAL_SERVICE_PILOT / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-TEC-007",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:PRODUCT_LIFECYCLE / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-TEC-008",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:SERVICE / CONFIGURATION",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          }
+        ]
+      },
+      {
+        "id": "Programme / Supplier",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-SUP-004",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "ALL / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-SUP-011",
+            "scope": "H1",
+            "gate": "H1",
+            "applicability": "SELECTED:PARTNER / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-SUP-017",
+            "scope": "PORT",
+            "gate": "G5",
+            "applicability": "SELECTED:PARTNER / PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW",
+            "claim_scope": "Portfolio",
+            "owner": "Program Owner"
+          }
+        ]
+      },
+      {
+        "id": "Public specification",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-EVD-001",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-OUT-015",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-PRF-001",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL",
+            "claim_scope": "Core configuration",
+            "owner": "Product Owner"
+          },
+          {
+            "id": "ZARC-R3-CO-05",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "SELECTED:VALIDATE / VALIDATE",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-SUP-015",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-SUP-016",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-SUP-018",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-TEC-002",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "PORTFOLIO / PORTFOLIO",
+            "claim_scope": "Portfolio",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-VER-012",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "ALL / CONFIGURATION",
+            "claim_scope": "Core configuration",
+            "owner": "Quality Owner"
+          }
+        ]
+      },
+      {
+        "id": "Standard governance and interoperability",
+        "kind": "NON_CATALOG_OR_PROGRAMME_ASSIGNMENT",
+        "required_optional_allocation": "PENDING CONFIGURATION REVIEW",
+        "dependency_review": "PENDING",
+        "supported_configurations": [],
+        "conformance": "NOT ASSESSED",
+        "requirements": [
+          {
+            "id": "ZARC-STD-002",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-003",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-004",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-005",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-008",
+            "scope": "R",
+            "gate": "R",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-012",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-STD-023",
+            "scope": "P",
+            "gate": "P",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-STD-024",
+            "scope": "P",
+            "gate": "P",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-STD-028",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-STD-031",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-STD-036",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Verification Owner"
+          },
+          {
+            "id": "ZARC-STD-038",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Quality Owner"
+          },
+          {
+            "id": "ZARC-STD-039",
+            "scope": "R",
+            "gate": "R",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-048",
+            "scope": "P",
+            "gate": "P",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Platform Owner"
+          },
+          {
+            "id": "ZARC-STD-059",
+            "scope": "D",
+            "gate": "D",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-062",
+            "scope": "R",
+            "gate": "R",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-063",
+            "scope": "R",
+            "gate": "R",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          },
+          {
+            "id": "ZARC-STD-064",
+            "scope": "R",
+            "gate": "R",
+            "applicability": "When the assigned scope is selected",
+            "claim_scope": "Public specification or selected profile",
+            "owner": "Program Owner"
+          }
+        ]
+      }
+    ],
+    "limitation": "Mechanical exact inventory from the controlled Profile field, not a completed PRF-001 catalog; required/optional and dependency semantics, supported configurations and evidence remain unreviewed."
+  },
+  "studio": {
+    "requirements": [
+      "STU-ARC-003",
+      "STU-ARC-004",
+      "STU-ARC-007",
+      "STU-EXT-001",
+      "STU-EXT-002",
+      "STU-EXT-004",
+      "STU-SIM-001",
+      "STU-SAFE-005",
+      "STU-PERF-003"
+    ],
+    "direction": "Reuse existing topology and extension validation to show capability selections, declared budgets, dependencies and unresolved applicability. Preserve read-only distinction between candidate project and admitted native configuration."
+  },
+  "remaining": [
+    "Reconcile the architecture deployment catalog and all normative assignment labels, distinguishing governance and engineering scope; derive per-profile mandatory/optional obligations and dependencies.",
+    "Complete exact configuration applicability and profile admission review, including independently scoped clauses and unresolved activation semantics.",
+    "Verify feature-on/off native builds, image exclusion, budget measurements, independent evidence and regression suites. Preserve open physical qualification."
+  ],
+  "acceptance": "NOT RUN"
+}

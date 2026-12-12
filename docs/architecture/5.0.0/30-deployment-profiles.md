@@ -200,3 +200,7 @@ ZARC-HOST-011, ZARC-HOST-012, ZARC-HOST-014, ZARC-HOST-015, ZARC-NET-004,
 ZARC-NET-010, ZARC-PL-018, ZARC-PL-024, ZARC-RT-004, ZARC-RT-029, ZARC-SAF-001,
 ZARC-SEC-001, ZARC-SUP-006, ZARC-SVC-013, ZARC-SVC-025, ZARC-SVC-027,
 ZARC-SYS-002, ZARC-SYS-009, ZARC-VER-005, ZARC-VER-014, ZARC-VER-021.
+
+## Owner direction: minimum core and composable profiles
+
+The [minimal-core profile direction and assignment inventory](../../governance/minimal-core-profile-direction-2026-12-12.json) retain the exact controlled Profile, scope, applicability and gate for every active requirement. A Core assignment is not a runtime footprint measurement. The catalog and existing composition, applicability and budget evaluators must be reconciled before configuration-specific admission. Disabled capability exclusion requires actual native binary and map evidence. No selected obligation may be waived for cost or convenience.
