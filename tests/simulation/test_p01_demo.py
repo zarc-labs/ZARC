@@ -1,0 +1,121 @@
+"""Host contract tests for the Studio P01 native demo; no emulator substitution."""
+# SPDX-License-Identifier: MIT
+from copy import deepcopy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+from urllib.request import urlopen
+
+from engineering.simulation import p01_demo as demo
+
+
+class P01DemoTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.source = self.root / "source"
+        self.source.mkdir()
+        self.output = self.root / "run"
+        self.commit = "a" * 40
+
+    def candidate(self):
+        return demo.P01Demo(self.source, self.commit, self.output, 60)
+
+    def test_fresh_output_and_exact_commit(self):
+        for output in (self.source, self.source / "child", self.root):
+            with self.assertRaises(ValueError):
+                demo.configuration(self.source, self.commit, output)
+        with self.assertRaises(ValueError):
+            demo.configuration(self.source, "main", self.output)
+        self.output.mkdir()
+        with self.assertRaises(ValueError):
+            self.candidate()
+
+    def test_preflight_failure_never_launches(self):
+        candidate = self.candidate()
+        with patch.object(demo, "preflight", side_effect=ValueError("not provisioned")), \
+                patch.object(demo.subprocess, "Popen") as launch:
+            result = candidate.run()
+        launch.assert_not_called()
+        self.assertEqual(result["state"], "FAILED")
+        self.assertEqual(result["native_execution"], "NOT RUN")
+        self.assertFalse(self.output.exists())
+        self.assertEqual(candidate.snapshot()["quality"], "HISTORICAL_INCOMPLETE")
+
+    def test_prelaunch_cancel_never_executes(self):
+        candidate = self.candidate()
+        candidate.cancel()
+        with patch.object(demo, "preflight") as preflight:
+            result = candidate.run()
+        preflight.assert_not_called()
+        self.assertEqual(result["state"], "CANCELLED")
+        self.assertEqual(result["native_execution"], "NOT RUN")
+
+    def test_report_and_fresh_run_contract(self):
+        candidate = self.candidate()
+        process = Mock(returncode=0)
+        process.poll.return_value = 0
+        selected = {"inputs": {"fixture": "digest"}, "tools": {}}
+        observations = {"logical_observations": [{"sequence": 1}]}
+        with patch.object(demo, "preflight", return_value=selected), \
+                patch.object(demo.subprocess, "Popen", return_value=process) as launch, \
+                patch.object(demo, "verify_output", return_value=observations), \
+                patch.object(demo, "require_loopback"), patch.object(demo, "stop_process") as stop:
+            result = candidate.run()
+        self.assertEqual(result["state"], "COMPLETED")
+        self.assertEqual(result["native_execution"], "PASS_SCOPED")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(json.loads((self.output / "campaign.json").read_text()), result)
+        self.assertEqual(launch.call_args.args[0][-2:], ["--output", str(self.output / "native")])
+        stop.assert_called_once_with(process)
+        mutated = candidate.report()
+        mutated["state"] = "bogus"
+        self.assertEqual(candidate.report()["state"], "COMPLETED")
+        with self.assertRaises(ValueError):
+            candidate.run()
+
+    def test_runner_failure_and_cleanup_failure(self):
+        candidate = self.candidate()
+        process = Mock(returncode=3)
+        process.poll.return_value = 3
+        with patch.object(demo, "preflight", return_value={}), \
+                patch.object(demo.subprocess, "Popen", return_value=process), \
+                patch.object(demo, "verify_output") as verify, \
+                patch.object(demo, "require_loopback", side_effect=ValueError("cleanup failed")), \
+                patch.object(demo, "stop_process"):
+            result = candidate.run()
+        verify.assert_not_called()
+        self.assertEqual(result["native_execution"], "FAILED")
+        self.assertIn("cleanup_error", result)
+        self.assertEqual(result["acceptance"], "NOT RUN")
+
+    def test_compare_requires_distinct_matching_native_runs(self):
+        first = {"state": "COMPLETED", "run_id": "first", "source_commit": self.commit,
+                 "selected": {}, "observations": {"logical_observations": [{"sequence": 1}]}}
+        second = deepcopy(first)
+        second["run_id"] = "second"
+        self.assertEqual(demo.compare(first, second)["logical_replay"], "MATCH")
+        for changed in (first, dict(second, state="FAILED"),
+                        dict(second, observations={"logical_observations": []})):
+            with self.assertRaises(ValueError):
+                demo.compare(first, changed)
+
+    def test_viewer_routes_to_run_before_execution(self):
+        candidate = self.candidate()
+        url = candidate.viewer_url()
+        self.addCleanup(candidate.close_viewer)
+        self.assertEqual(candidate.viewer_url(), url)
+        with urlopen(url + "state", timeout=3) as response:
+            state = json.load(response)
+        self.assertEqual(state["demo_run_id"], candidate.run_id)
+        self.assertEqual(state["state"], "CONFIGURED")
+        self.assertEqual(state["frames"], [])
+        self.assertFalse(state["reverse_authority"])
+        self.assertEqual(state["acceptance"], "NOT RUN")
+
+
+if __name__ == "__main__":
+    unittest.main()
