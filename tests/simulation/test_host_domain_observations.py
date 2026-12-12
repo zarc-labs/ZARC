@@ -51,6 +51,7 @@ class HostDomainTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity"):
                 _network_delta(before, _network_snapshot(root, "test0"))
 
+    @unittest.skipIf(sys.platform == 'win32', 'Linux sysfs path contains colon')
     def test_energy_counter_bounds(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

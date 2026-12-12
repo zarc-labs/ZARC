@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 import multiprocessing as mp
 from multiprocessing.shared_memory import SharedMemory
 import unittest
@@ -7,6 +8,7 @@ from engineering.simulation.service_web import HTTPAdapter, serve_http
 
 
 class SharedMemoryService(unittest.TestCase):
+    @unittest.skipIf(sys.platform == 'win32', 'Unix socket IPC not available on Windows')
     def test_cross_transport_authority(self):
         ctx = mp.get_context('spawn')
         ready, send = ctx.Pipe(False)

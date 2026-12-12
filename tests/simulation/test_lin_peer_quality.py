@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import sys
 import unittest
 from engineering.simulation.lin import SlotResult, SlotStatus
 from engineering.simulation.lin_peer_quality import Monitor
@@ -23,6 +24,7 @@ class LinMonitorTests(unittest.TestCase):
         self.assertEqual(m.status(1, 14), b'a')
 
 
+    @unittest.skipIf(sys.platform == 'win32', 'POSIX termios required')
     def test_native_serial_response_and_stale_slot_refusal(self):
         import os
         import tty
