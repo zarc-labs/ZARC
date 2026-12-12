@@ -5,7 +5,7 @@
 
 - Controlled obligations: **380 requirements + 46 clauses = 426**
 - Stakeholder needs: **54**
-- Input digest: `sha256:1a217f595539e8b6db4141ec133f3a7eef9564e019ca49ad94a7b3526cada209`
+- Input digest: `sha256:bfcf1b2fcab14f0ad322464265f4b2769a9d8339fe1732ff87b69bce8eaac40b`
 - Controlled verification state: reported as found, never promoted here.
 
 ## 1. Cross-reference integrity
