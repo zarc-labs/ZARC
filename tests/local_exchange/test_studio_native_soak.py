@@ -1,0 +1,109 @@
+"""Host-only sustained native profile and recorder integration regressions."""
+# SPDX-License-Identifier: MIT
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+from engineering.local_exchange import studio_recording as rec
+from engineering.local_exchange import studio_native_recording as native
+from engineering.simulation import studio_native_soak as soak
+from engineering.simulation.p01_vehicle_view import capture_frames, MAX_GRANTS, PendingCapture
+
+ROOT = Path(__file__).resolve().parents[2]
+REVISION = "a" * 40
+
+
+def build_capture(root, count, model):
+    """Explicit synthetic fixture text; no emulator result claimed."""
+    logs = {role: ["ZARC-P01-NET " + role + " READY runtime=1"]
+            for role in ("front", "rear", "body", "power")}
+    guest = ["ZARC-P01-HPC READY runtime=1 zones=2"]
+    rows = []
+    plan = soak.scenario(count)
+    for grant in model["scenario_grants"](plan):
+        step, bits = grant["step"], grant["bits"]
+        samples = []
+        for zone, edge in (("front", "body"), ("rear", "power")):
+            sample = grant["samples"][zone]
+            logs[edge].append(f"ZARC-P01-CAN-TX {edge} epoch=1 seq={step} demand={sample['demand']}")
+            logs[zone].append(f"ZARC-P01-CAN-RX {zone} epoch=1 tx_seq={step} rx_seq={step} demand={sample['demand']}")
+            logs[zone].append(f"ZARC-P01-PLANT {zone} adc={sample['adc']} demand={sample['demand']} "
+                              f"output={sample['output']} seq={step}")
+            samples.append(dict(sample, role=zone, seq=step))
+        guest.append(f"ZARC-P01-GRANT step={step} logical_ms={step*1000} front={step} rear={step} bits={bits}")
+        rows.append({"step": step, "logical_ms": step * 1000, "hpc_ack": True,
+                     "samples": samples, "next_voltage_uv": grant["next_voltage_uv"]})
+    for role, lines in logs.items():
+        (root / f"{role}.uart").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (root / "grants.jsonl").write_text("\n".join(map(json.dumps, rows)) + "\n", encoding="utf-8")
+    path = root / "guest.uart"
+    path.write_text("\n".join(guest) + "\n", encoding="utf-8")
+    return path
+
+
+class SustainedNativeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = runpy.run_path(str(ROOT / "simulation/virtual-lab/models/vehicle-plant/p01_thermal.py"))
+
+    def test_sustained_scenario_bounds_and_original_short_limit(self):
+        plan = soak.scenario(MAX_GRANTS)
+        self.assertEqual(self.model["validate_scenario"](plan), plan)
+        self.assertEqual(self.model["scenario_grants"](plan)[-1]["logical_ms"], 3600000)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "scenario.json"
+            soak.write_new(path, plan)
+            self.assertEqual(self.model["read_scenario"](path), plan)
+        with self.assertRaises(ValueError):
+            soak.scenario(MAX_GRANTS + 1)
+        with self.assertRaises(ValueError):
+            self.model["validate_scenario"](dict(plan, schema="zarc.p01-demand/1"))
+
+    def test_full_hour_logical_fixture_and_recording_integrity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            guest = build_capture(root, MAX_GRANTS, self.model)
+            frames, _ = capture_frames(root, guest)
+            self.assertEqual(len(frames), MAX_GRANTS)
+            path = root / "recording.jsonl"
+            sealed = rec.record(path, [native.source(root, guest, MAX_GRANTS)], REVISION)
+            self.assertEqual(sealed["rows"], MAX_GRANTS * 19)
+            report = soak.verify_recording(path, frames, REVISION, root / "replay.jsonl")
+            self.assertEqual(report["integrity"], "PASS_SCOPED")
+            self.assertEqual(report["recording_sha256"], report["replay_sha256"])
+            tail = rec.query(path, source="p01", domain="body.application-grant", signal="tx_seq",
+                             start=3600000, end=3600000)
+            self.assertEqual(tail["observations"][0]["value"], MAX_GRANTS)
+            self.assertEqual(tail["matched"], 1)
+
+    def test_pending_and_contradictory_evidence_are_distinct(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            guest = build_capture(root, 1, self.model)
+            original = guest.read_text()
+            guest.write_text(original.splitlines()[0] + "\n")
+            with self.assertRaises(PendingCapture):
+                capture_frames(root, guest)
+            with self.assertRaises(PendingCapture):
+                list(native.source(root, guest, 1))
+            guest.write_text(original.replace("bits=3", "bits=0"))
+            with self.assertRaises(ValueError) as error:
+                capture_frames(root, guest)
+            self.assertNotIsInstance(error.exception, PendingCapture)
+
+    def test_replay_rejects_mismatched_values(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            guest = build_capture(root, 1, self.model)
+            frames, _ = capture_frames(root, guest)
+            path = root / "recording.jsonl"
+            rec.record(path, [native.source(root, guest, 1)], REVISION)
+            frames[0]["outputs"]["front"]["adc"] += 1
+            with self.assertRaises(ValueError):
+                soak.verify_recording(path, frames, REVISION, root / "replay.jsonl")
+
+
+if __name__ == "__main__":
+    unittest.main()
