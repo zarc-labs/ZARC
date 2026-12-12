@@ -11,8 +11,8 @@ BASELINE_TREE = "83f09139ee6e50739ad8e84e1aef7990c8283247"
 SUITES = (
     ("local-exchange", ("discover","-s","tests/local_exchange","-t",".")),
     ("simulation", ("discover","-s","tests/simulation","-t",".")),
-    ("portal-installer", ("tests.test_studio_workspace","tests.test_studio_portal",
-                          "tests.test_studio_portable","tests.test_studio_install")),
+    ("portal-link-installer", ("tests.test_studio_portal_link",
+                               "tests.test_studio_portable","tests.test_studio_install")),
 )
 
 
