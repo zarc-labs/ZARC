@@ -1,0 +1,129 @@
+{
+  "schema": "zarc.formal-approval-mechanism/1",
+  "date": "2026-12-12",
+  "step": "4.1",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Cryptographically signed, artifact-bound approvals by named authorized human authorities using free tooling; no private key generation or use by the coding agent for real approvals.",
+  "basis": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "commit": "ffee3a557cd3d0985105604c89ba08fe76c46290",
+      "files": {
+        "src/engineering/tooling/governance/baseline_approval.py": "ddf1cdc6973cdfb252627266508a35cf4b30c84d",
+        "tests/test_baseline_approval.py": "eab98b9e54f05a9c69a82b86553cfb9987467b9f",
+        "docs/verify_requirements_5.py": "9fa6100cd21fc45602b24802569b9e0ba89a0421",
+        "docs/requirements/5.0.0/approval.json": "caf64f6261756d0e332fe61703adc0c9655809bd",
+        "docs/architecture/5.0.0/baseline.json": "594ff75ee6295ba353d1ade963b42f297381adfd",
+        "src/engineering/services/signed-evidence.md": "54ba591ec4ea94142fa014e61766c99fa52bea96"
+      },
+      "observed": {
+        "active_baseline": "requirements-v5.0.0-terminology-draft.1",
+        "active_approval": "PENDING",
+        "historical_allowed_signer_file": ".github/allowed-signers/requirements-v5.0.0",
+        "active_allowed_signer_file": "ABSENT",
+        "independent_review": "NOT RECORDED",
+        "formal_freeze": "NOT RECORDED",
+        "product_acceptance": "NOT RUN"
+      }
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "commit": "cc5c55a8540363ebd1abbc22988dab81f93bc909",
+      "files": {
+        "requirements/artifact-signature.mjs": "5d77694417b4df646d24afabe35d34a273cdae0f",
+        "requirements/authority.json": "5fd4bb3f16ab49b73693ca74c36857d033f8a4c2",
+        "tools/qa-release-gate.mjs": "807ca3e53928cef247f3ae17696fdd2284897f3e"
+      },
+      "observed": {
+        "authority": "DRAFT",
+        "owner_approval": null,
+        "product_acceptance": "NOT RUN",
+        "artifact_signature": "RSA-PSS/SHA-256 verification; trust not established",
+        "release_gate": "Manifest consistency and artifact byte checks; not authentication or approval"
+      }
+    }
+  ],
+  "mechanism": {
+    "preferred_profile": "OpenSSH detached Ed25519 signatures for new formal approval envelopes; candidate implementation choice reusing existing ZARC signing route. Preserve historical algorithm formats and existing distinct evidence-signature providers.",
+    "digest": "SHA-256",
+    "canonicalization": "Existing ZARC canonical decision bytes for current format; version and specify deterministic bytes for each successor envelope; no cross-format signature reuse.",
+    "scopes": [
+      {
+        "scope": "requirements",
+        "namespace": "zarc-requirements-approval",
+        "state": "EXISTING ZARC MECHANISM; ACTIVE APPROVAL PENDING"
+      },
+      {
+        "scope": "architecture",
+        "namespace": "zarc-architecture-approval",
+        "state": "PROPOSED"
+      },
+      {
+        "scope": "product-acceptance",
+        "namespace": "zarc-product-acceptance",
+        "state": "PROPOSED"
+      },
+      {
+        "scope": "release",
+        "namespace": "zarc-release-authorization",
+        "state": "PROPOSED"
+      }
+    ],
+    "trust": "Enroll only a public key or fingerprint confirmed by the named owner through a trusted channel. Bind authorized principals, scope, repository, validity and revocation policy independently of the signed record. Never silently copy historical signer authorization to a new revision. Private keys remain with their authorized human holders.",
+    "signed_payload_fields": [
+      "schema",
+      "repository",
+      "approval_scope",
+      "baseline_or_release_identity",
+      "exact_revision",
+      "artifact_manifest_sha256",
+      "explicit_decision",
+      "signer_principal",
+      "approved_at_utc",
+      "applicable_gate_evidence_references"
+    ],
+    "verification": "Check complete manifest and artifact bytes, exact intended scope/revision, authenticated authorized signer, signature validity and applicable readiness; signature validity alone is not acceptance."
+  },
+  "findings": [
+    {
+      "id": "SIG-01",
+      "severity": "BLOCKER",
+      "detail": "Active ZARC revision has no revision-specific allowed-signers file; historical signer file is not new authorization."
+    },
+    {
+      "id": "SIG-02",
+      "severity": "BLOCKER",
+      "detail": "Existing ZARC sign function changes approval.json but the full verifier requires BASELINED requirement rows for APPROVED status. Controlled successor generation and status/manifest/publication reconciliation are needed before any actual signing; signature self-check alone is insufficient."
+    },
+    {
+      "id": "SIG-03",
+      "severity": "BLOCKER",
+      "detail": "Freeze currently checks recorded signature verification and clean tree, but does not itself enforce every approved freeze readiness gate. Integrate F01-F12 and independent review as applicable before publication; do not invoke freeze now."
+    },
+    {
+      "id": "SIG-04",
+      "severity": "BLOCKER",
+      "detail": "Studio artifact verification reports key trust not established; separate formal approval verification with explicit trust enrollment and exact scope binding is still needed. Existing QA gate is not signature authentication."
+    },
+    {
+      "id": "SIG-05",
+      "severity": "OPEN",
+      "detail": "Architecture, product acceptance and release require separate versioned approval records and scope-specific verification; proposed namespaces are not implemented approvals."
+    }
+  ],
+  "rules": [
+    "Keep requirements, architecture, product acceptance and release decisions separate; preserve required independent reviewer competence and authority.",
+    "No private key in chat, repository, artifact, CI logs or assistant custody. Only the authorized signer may approve after reviewing the final exact bytes.",
+    "Use ephemeral synthetic keys only in explicitly isolated test fixtures, never as project trust anchors.",
+    "Reject untrusted, missing, altered, stale or wrong-scope signatures; preserve historical approvals and explicitly record supersession or revocation.",
+    "Do not create a signed tag, active approval or trust anchor before the approved freeze and enrollment gates."
+  ],
+  "remaining": [
+    "Owner confirms public signing key enrollment and scope.",
+    "Reconcile controlled successor generation and full verifier before signing; extend existing mechanism with scope-specific verification and tests.",
+    "Execute verification on selected exact revision, independent review and required readiness gates, then obtain actual human signatures."
+  ],
+  "actual_signatures_created": 0,
+  "product_acceptance": "NOT RUN"
+}
