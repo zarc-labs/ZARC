@@ -63,6 +63,56 @@ class NativeRecordingTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     rec.query(path)
 
+    @patch("engineering.simulation.p01_vehicle_view.capture_frames")
+    def test_cancellation_while_consuming_last_frame_cannot_seal(self, capture):
+        capture.return_value = ([frame(1)], {})
+        cancelled = False
+
+        def drain():
+            nonlocal cancelled
+            for index, row in enumerate(native.source(
+                    "unused", "unused", 1, cancelled=lambda: cancelled)):
+                if index == 10:
+                    cancelled = True
+                yield row
+
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "cancelled.jsonl"
+            with self.assertRaisesRegex(ValueError, "acquisition cancelled"):
+                rec.record(path, [drain()], REVISION)
+            with self.assertRaises(ValueError):
+                rec.query(path)
+        self.assertEqual(capture.call_count, 1)
+
+    @patch("engineering.simulation.p01_vehicle_view.capture_frames")
+    def test_cancel_or_expire_during_final_revalidation_cannot_seal(self, capture):
+        for stop in ("cancelled", "duration exceeded"):
+            with self.subTest(stop=stop), tempfile.TemporaryDirectory() as temp:
+                cancelled = False
+                now = 0.0
+                reads = 0
+
+                def snapshot(*_):
+                    nonlocal cancelled, now, reads
+                    reads += 1
+                    if reads == 2:
+                        if stop == "cancelled":
+                            cancelled = True
+                        else:
+                            now = 2.0
+                    return [frame(1)], {}
+
+                capture.side_effect = snapshot
+                path = Path(temp) / "unsealed.jsonl"
+                with patch.object(native.time, "monotonic", lambda: now):
+                    with self.assertRaisesRegex(ValueError, "acquisition " + stop):
+                        rec.record(path, [native.source(temp, Path(temp) / "guest", 1,
+                                                       duration_limit=1,
+                                                       cancelled=lambda: cancelled)], REVISION)
+                self.assertEqual(reads, 2)
+                with self.assertRaises(ValueError):
+                    rec.query(path)
+
     def test_completed_run_records_all_observed_roles(self):
         captured = frame(1)
         for edge in ("body", "power"):
