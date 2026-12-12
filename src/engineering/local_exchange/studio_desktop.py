@@ -809,6 +809,11 @@ class Desktop:
         self.session_state = self.tk.StringVar(value="No session configured")
         self.ttk.Label(frame, textvariable=self.session_state, wraplength=850).pack(anchor="w")
         self.button(frame, "Open current session observation", self.show_session)
+        self.ttk.Label(frame, text="Live functional input — applies at the next logical tick, not to native firmware.").pack(anchor="w")
+        self.live_ecu = self.field(frame, "Stimulus ECU", "body")
+        self.live_port = self.field(frame, "Stimulus port", "lamp")
+        self.live_value = self.field(frame, "Stimulus integer value", "1")
+        self.button(frame, "Apply live functional stimulus", self.apply_live_stimulus)
         self.ttk.Label(frame, text="Read-only capture monitor: stable complete UART records, "
                        "unverified provenance; host order is not synchronized device time.",
                        wraplength=850).pack(anchor="w")
@@ -1008,6 +1013,14 @@ class Desktop:
             raise ValueError("Unsupported session operation")
         getattr(self.session, operation)()
         self.update_session_state()
+
+    def apply_live_stimulus(self):
+        self.current_project()
+        if self.session is None:
+            raise ValueError("Configure a functional session first")
+        ecu, port, value = self.required(self.live_ecu, self.live_port, self.live_value)
+        self.session.live_stimulus(ecu, port, int(value))
+        self.display(self.update_session_state())
 
     def show_session(self):
         self.current_project()
