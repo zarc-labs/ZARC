@@ -59,3 +59,7 @@ Each binding is tested against an independent peer under its admitted profile (Z
 ## 9. CR-004 owner direction
 
 The [service mapping direction](../../governance/cr-004-service-mapping-direction.json) records the approved OEM-configurable service mapping policy. Existing loopback and optional CommonAPI fixtures are retained as bounded candidates; their identifiers and library versions do not select a production specification edition or confer allocation authority. Per-deployment allocation and independent discovery/method/event evidence remain required.
+
+## 10. CR-012 owner direction
+
+The [independent interoperability direction](../../governance/cr-012-independent-interoperability-direction.json) records the approved progressive peer evidence approach. Its L0–L4 labels apply only to peer evidence maturity, not the existing realization layers or conformance classifications. Implementation independence, organizational independence and physical evidence are separately assessed. Existing requirements for independently governed implementations, exact profile interoperability and independent recipient or assessor decisions remain unchanged. CR-012 remains open pending actual allocations and verified evidence.
