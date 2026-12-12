@@ -46,6 +46,7 @@ def unique_object(pairs):
 
 def uart_inventory(lines, role):
     samples = {}
+    previous = 0
     for line in lines:
         require(not FAIL.search(line), "native ECU failure marker")
         match = SAMPLE.fullmatch(line)
@@ -55,7 +56,8 @@ def uart_inventory(lines, role):
         require(observed_role == role, "cross-role UART observation")
         adc, demand, output, seq = map(int, (adc, demand, output, seq))
         require(integer(adc, 0, 65535) and integer(seq, 1, 0xffffffff)
-                and seq > max(samples, default=0), "invalid or repeated native sample")
+                and seq > previous, "invalid or repeated native sample")
+        previous = seq
         samples[seq] = (adc, demand, output)
     return samples
 
