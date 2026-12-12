@@ -1,38 +1,157 @@
-"""Inventory and scan every tracked repository file for terminology and naming candidates."""
+"""Inventory and scan every file at a pinned revision for terminology and naming candidates."""
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import argparse
 import ast
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
 import struct
 import subprocess
 import xml.etree.ElementTree as ET
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[4]
 POLICY = "docs/standards/terminology.json"
+EXCEPTIONS = "docs/standards/naming-exceptions.json"
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+GLB_CHUNKS = {b"JSON", b"BIN\0"}
 # Console surface for unresolved dispositions; the retained JSON keeps all of them.
 PRINT_UNRESOLVED = 50
+PDF_TIMEOUT_SECONDS = 120
+OBJECT_ID = re.compile(r"[0-9a-f]{40,64}")
+# Actions that make `--enforce` fail. The remaining actions are candidates that
+# only an accountable reviewer can settle, so they are counted and retained
+# without being presented as a passed review.
+GATING_ACTIONS = ("avoid", "review")
+ACTIONS = ("avoid", "review", "context-review", "predicate-review", "identifier-review", "acronym-review")
+# A corrupt archive or a failed extractor must be recorded for that path instead of
+# aborting the whole scan; the same tuple lets a verifier re-derive extraction.
+EXTRACTION_ERRORS = (OSError, ValueError, UnicodeError, SyntaxError, ET.ParseError, KeyError,
+                     BadZipFile, EOFError, struct.error, subprocess.SubprocessError)
+SUMMARY_KEYS = (
+    "schema", "requested_revision", "commit", "worktree", "policy", "naming_exceptions",
+    "tracked_files", "tracked_directories", "directory_records",
+    "directories_with_unrecorded_members", "unresolved_findings", "scanned_files",
+    "scanned_lines", "coverage", "files", "findings", "counts", "context_counts",
+    "acronym_counts", "review_status", "enforcement", "errors",
+    "semantic_review_complete", "limitations",
+)
 
 
-def tracked_paths(root):
-    raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "duplicate JSON field: " + key)
+        result[key] = value
+    return result
+
+
+def git(root, *arguments):
+    return subprocess.check_output(["git", *arguments], cwd=root, stderr=subprocess.PIPE)
+
+
+def resolve_commit(root, revision="HEAD"):
+    """Resolve a revision to the exact commit whose bytes this scan describes."""
+    text = git(root, "rev-parse", "--verify", "--end-of-options", str(revision) + "^{commit}").decode("ascii").strip()
+    require(OBJECT_ID.fullmatch(text) is not None, "revision does not resolve to a commit")
+    return text
+
+
+def tracked_paths(root, commit="HEAD"):
+    """Tracked paths at the requested revision, not at whatever the index holds now."""
+    resolved = resolve_commit(root, commit)
+    raw = git(root, "ls-tree", "-r", "-z", "--name-only", resolved)
     return sorted(set(raw.decode("utf-8").split("\0")) - {""})
 
 
+class Revision:
+    """Read one blob per path from the scanned commit through a single git process.
+
+    Reading the object store rather than the working tree means the digest and the
+    scanned lines are the same bytes even when the checkout has since changed.
+    """
+
+    def __init__(self, root, revision="HEAD"):
+        self.root = Path(root)
+        self.commit = resolve_commit(self.root, revision)
+        self.modes = {}
+        for entry in git(self.root, "ls-tree", "-r", "-z", "--full-tree", self.commit).split(b"\0"):
+            if entry:
+                metadata, name = entry.split(b"\t", 1)
+                self.modes[name.decode("utf-8")] = metadata.split()[0]
+        self._process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=self.root,
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL)
+
+    def read(self, rel):
+        require(self.modes.get(rel) in {b"100644", b"100755"}, "not a regular committed file")
+        require("\n" not in rel and "\r" not in rel, "unsupported newline in path")
+        self._process.stdin.write(f"{self.commit}:{rel}\n".encode("utf-8"))
+        self._process.stdin.flush()
+        header = self._process.stdout.readline().split()
+        if header and header[-1] == b"missing":
+            raise ValueError("path is not present at the scanned revision")
+        require(len(header) == 3 and header[1] == b"blob", "path is not a file at the scanned revision")
+        blob, size = header[0].decode("ascii"), int(header[2])
+        data = self._process.stdout.read(size)
+        self._process.stdout.read(1)
+        require(len(data) == size, "truncated object read for " + rel)
+        return blob, data
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exception):
+        for stream in (self._process.stdin, self._process.stdout):
+            try:
+                stream.close()
+            except OSError:
+                pass
+        self._process.wait()
+
+
 def glb_text(data):
+    """Validate the complete GLB container, then return its JSON document."""
     if len(data) < 20:
         raise ValueError("truncated GLB header")
-    magic, version, length, size, kind = struct.unpack_from("<4sIII4s", data)
-    if (magic, version, length, kind) != (b"glTF", 2, len(data), b"JSON") or size > length - 20:
-        raise ValueError("invalid GLB 2.0 JSON chunk")
-    document = json.loads(data[20:20 + size])
+    magic, version, length = struct.unpack_from("<4sII", data)
+    if magic != b"glTF" or version != 2:
+        raise ValueError("invalid GLB 2.0 header")
+    if length != len(data):
+        raise ValueError("GLB declared length does not match the container")
+    document, chunks, offset = None, [], 12
+    while offset < length:
+        if offset + 8 > length:
+            raise ValueError("truncated GLB chunk header")
+        size, kind = struct.unpack_from("<I4s", data, offset)
+        start = offset + 8
+        if start + size > length:
+            raise ValueError("truncated GLB chunk")
+        if kind not in GLB_CHUNKS:
+            raise ValueError(f"GLB chunk {kind!r} needs an explicit content extractor")
+        if kind == b"JSON":
+            if document is not None or chunks:
+                raise ValueError("GLB JSON chunk must be first and unique")
+            document = json.loads(data[start:start + size])
+        chunks.append(kind)
+        offset = start + size
+    if document is None:
+        raise ValueError("missing GLB JSON chunk")
+    asset = document.get("asset") if isinstance(document, dict) else None
+    if not isinstance(asset, dict) or asset.get("version") != "2.0":
+        raise ValueError("GLB asset version is not 2.0")
+    if any("uri" not in buffer for buffer in document.get("buffers") or []) and b"BIN\0" not in chunks:
+        raise ValueError("GLB declares an embedded buffer without a binary chunk")
     return json.dumps(document, indent=2, ensure_ascii=False).splitlines()
 
 
@@ -62,82 +181,164 @@ def webp_text(data):
     return lines
 
 
-def extract(path):
-    if path.suffix.lower() == ".docx":
-        lines = []
-        with ZipFile(path) as archive:
-            for name in sorted(archive.namelist()):
-                if name.startswith("word/") and name.endswith(".xml"):
-                    root = ET.fromstring(archive.read(name))
-                    for paragraph in root.iter(WORD_NS + "p"):
-                        lines.append("".join(node.text or "" for node in paragraph.iter(WORD_NS + "t")))
-        if not any(lines):
-            raise ValueError("no Word text extracted")
-        return "word-paragraphs", lines
-    if path.suffix.lower() == ".pdf":
-        result = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(path), "-"],
-                                check=True, capture_output=True)
-        lines = result.stdout.decode("utf-8").splitlines()
-        if not any(line.strip() for line in lines):
-            raise ValueError("no PDF text extracted")
-        return "pdf-text-lines", lines
-    data = path.read_bytes()
-    if path.suffix.lower() == ".glb":
-        return "gltf-json-lines", glb_text(data)
-    if path.suffix.lower() == ".webp":
-        return "webp-metadata-lines", webp_text(data)
+def docx_text(data):
+    lines = []
+    with ZipFile(io.BytesIO(data)) as archive:
+        for name in sorted(archive.namelist()):
+            if name.startswith("word/") and name.endswith(".xml"):
+                root = ET.fromstring(archive.read(name))
+                for paragraph in root.iter(WORD_NS + "p"):
+                    lines.append("".join(node.text or "" for node in paragraph.iter(WORD_NS + "t")))
+    if not any(lines):
+        raise ValueError("no Word text extracted")
+    return lines
+
+
+def pdf_text(data):
+    try:
+        result = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", "-", "-"],
+                                input=data, check=True, capture_output=True,
+                                timeout=PDF_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"pdftotext exceeded {PDF_TIMEOUT_SECONDS} s")
+    lines = result.stdout.decode("utf-8").splitlines()
+    if not any(line.strip() for line in lines):
+        raise ValueError("no PDF text extracted")
+    return lines
+
+
+def extract(rel, data):
+    """Return the extracted lines and the limits of that extraction for one blob."""
+    suffix = Path(rel).suffix.lower()
+    if suffix == ".docx":
+        return "word-paragraphs", docx_text(data), (
+            "WordprocessingML paragraph text only; visual elements and embedded image text are not established",)
+    if suffix == ".pdf":
+        return "pdf-text-lines", pdf_text(data), (
+            "Extracted text only; scanned glyphs and visual layout are not verified",)
+    if suffix == ".glb":
+        return "gltf-json-lines", glb_text(data), (
+            "JSON document and container structure only; binary geometry is not decoded",)
+    if suffix == ".webp":
+        return "webp-metadata-lines", webp_text(data), (
+            "Container chunks and XMP text only; image decoding and visual correctness "
+            "are not established",)
     if b"\0" in data:
         raise ValueError("binary format needs an explicit content extractor")
-    return "text-lines", data.decode("utf-8-sig").splitlines()
+    return "text-lines", data.decode("utf-8-sig").splitlines(), ()
 
 
 def normalized(text):
-    # Also recognize identifiers such as PascalCase, snake_case and kebab-case.
+    """Fold identifiers and acronym runs into a comparable phrase form."""
+    # Separate a trailing acronym from a following capitalised word: "SDVStack".
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
 
 
-# These are format conventions, not exemptions from content scanning.
-ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
-                   "LICENSE", "REUSE.toml", "README.md", "SECURITY.md",
-                   "CHANGELOG.md", "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "SUPPORT.md"}
-TOOLCHAIN_NAMES = {"src/runtime/core/applications/p01-network/Kconfig",
-                   "simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
-                   ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md",
-                   "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h",
-                   "simulation/os-profiles/freertos-mps2/startup.S",
-                   "simulation/vehicle/ros-service/zarc_service_fixture_interfaces/srv/Exchange.srv",
-                   "src/runtime/core/bindings/commonapi/Fixture.fdepl",
-                   "src/runtime/core/bindings/commonapi/Fixture.fidl",
-                   "src/runtime/core/bindings/native-app/native_configuration.json"}
-TOOLCHAIN_DIRECTORIES = {
-    "simulation/vehicle/ros-service/zarc_micro_service_peer",
-    "simulation/vehicle/ros-service/zarc_service_fixture_interfaces",
-}
+def load_policy(raw):
+    """Validate the controlled terminology policy before any line is matched."""
+    document = json.loads(raw, object_pairs_hook=strict_object)
+    require(isinstance(document, dict) and set(document) == {"schema", "terms", "review_words", "acronyms"},
+            "invalid terminology policy fields")
+    require(document["schema"] == 1, "unknown terminology policy schema")
+    terms, seen = [], set()
+    require(isinstance(document["terms"], list) and document["terms"], "terms must be a non-empty list")
+    for entry in document["terms"]:
+        require(isinstance(entry, dict) and set(entry) == {"term", "preferred", "action"},
+                "invalid term entry")
+        for field in ("term", "preferred"):
+            require(isinstance(entry[field], str) and entry[field].strip(), "empty term field")
+        require(entry["action"] in {"avoid", "review"}, "invalid term action")
+        key = normalized(entry["term"])
+        require(key and key not in seen, "duplicate or empty term: " + entry["term"])
+        seen.add(key)
+        terms.append(entry)
+    words = []
+    require(isinstance(document["review_words"], list), "review_words must be a list")
+    for word in document["review_words"]:
+        require(isinstance(word, str) and word.strip(), "empty review word")
+        key = normalized(word)
+        require(key and key not in seen, "duplicate or empty review word: " + word)
+        seen.add(key)
+        words.append(word)
+    acronyms, seen_acronyms = [], set()
+    require(isinstance(document["acronyms"], list), "acronyms must be a list")
+    for entry in document["acronyms"]:
+        require(isinstance(entry, dict) and set(entry) == {"acronym", "expansion"},
+                "invalid acronym entry")
+        for field in ("acronym", "expansion"):
+            require(isinstance(entry[field], str) and entry[field].strip(), "empty acronym field")
+        require(re.fullmatch(r"[A-Za-z][A-Za-z0-9]*(?: [A-Za-z][A-Za-z0-9]*)*", entry["acronym"])
+                is not None, "invalid acronym spelling")
+        key = entry["acronym"].casefold()
+        require(key not in seen_acronyms, "duplicate acronym: " + entry["acronym"])
+        seen_acronyms.add(key)
+        acronyms.append(entry)
+    return {"schema": 1, "terms": terms, "review_words": words, "acronyms": acronyms}
 
 
-def valid_directory(root, rel):
+def load_exceptions(root, raw=None):
+    """Every exact-path naming exception must carry its reason and owner."""
+    document = json.loads((Path(root) / EXCEPTIONS).read_bytes() if raw is None else raw,
+                          object_pairs_hook=strict_object)
+    require(isinstance(document, dict) and set(document) == {"schema", "files", "directories"},
+            "invalid naming exception register")
+    require(document["schema"] == 1, "unknown naming exception schema")
+    register = {"files": {}, "directories": {}}
+    for section in ("files", "directories"):
+        require(isinstance(document[section], list), section + " must be a list")
+        for entry in document[section]:
+            require(isinstance(entry, dict) and set(entry) == {"path", "reason", "owner", "requirement"},
+                    "invalid naming exception entry")
+            for field in ("path", "reason", "owner"):
+                require(isinstance(entry[field], str) and entry[field].strip(),
+                        "exception without a recorded reason and owner")
+            require(entry["path"] not in register[section],
+                    "duplicate naming exception: " + entry["path"])
+            require(entry["requirement"] in {"exact", "package-name", "git-metadata", "license-metadata"},
+                    "invalid naming exception requirement")
+            register[section][entry["path"]] = entry
+    return register
+
+
+_REGISTER = None
+
+
+def exceptions():
+    global _REGISTER
+    if _REGISTER is None:
+        _REGISTER = load_exceptions(ROOT)
+    return _REGISTER
+
+
+def valid_directory(root, rel, register=None, revision=None, paths=None):
+    register = exceptions() if register is None else register
     name = Path(rel).name
-    if rel in {".github", "LICENSES"}:
-        return True
-    if rel in TOOLCHAIN_DIRECTORIES:
+    recorded = register.get("directories", {}).get(rel)
+    if recorded is not None:
+        if recorded["requirement"] != "package-name":
+            return True
         # ROS package paths retain their declared package names.
         try:
-            package = ET.parse(root / rel / "package.xml").getroot()
+            package = (ET.fromstring(git(root, "show", revision + ":" + rel + "/package.xml"))
+                       if revision is not None else ET.parse(Path(root) / rel / "package.xml").getroot())
             return package.tag == "package" and package.findtext("name") == name
-        except (OSError, ET.ParseError):
+        except (OSError, ET.ParseError, subprocess.CalledProcessError):
             return False
     if re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", name):
         return True
-    if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (root / rel / "__init__.py").is_file():
+    package_marker = rel + "/__init__.py"
+    if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (package_marker in paths if paths is not None else (Path(root) / package_marker).is_file()):
         return True
     return re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is not None
 
 
-def valid_filename(rel):
+def valid_filename(rel, register=None):
+    register = exceptions() if register is None else register
     path = Path(rel)
     name = path.name
-    if rel in ROOT_FILE_NAMES or rel in TOOLCHAIN_NAMES or name in {"README.md", "CMakeLists.txt"}:
+    if rel in register.get("files", {}) or name in {"README.md", "CMakeLists.txt"}:
         return True
     if path.suffix in {".py", ".c", ".cpp", ".h", ".hpp"}:
         return re.fullmatch(r"[a-z0-9_]+", path.stem) is not None
@@ -148,39 +349,188 @@ def valid_filename(rel):
     return re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", name) is not None
 
 
+FRAMEWORK_METHODS = {
+    "TestCase": {"setUp", "tearDown", "setUpClass", "tearDownClass",
+                 "asyncSetUp", "asyncTearDown", "runTest"},
+    "IsolatedAsyncioTestCase": {"setUp", "tearDown", "setUpClass", "tearDownClass",
+                                "asyncSetUp", "asyncTearDown", "runTest"},
+    # Python unittest's fixed result callbacks, not project API names.
+    "TestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
+                   "addFailure", "addError", "addSkip", "addExpectedFailure",
+                   "addUnexpectedSuccess", "addSubTest"},
+    # HTTP handlers use verb-specific framework callbacks (see declaration check).
+    "BaseHTTPRequestHandler": set(),
+    "TextTestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
+                       "addFailure", "addError", "addSkip", "addExpectedFailure",
+                       "addUnexpectedSuccess", "addSubTest"},
+}
+PREDICATE_PREFIXES = ("is_", "has_", "can_", "should_", "needs_", "need_", "allows_", "accepts_",
+                      "supports_", "permits_", "valid", "exists", "contains", "matches")
+BOOLEAN_CALLS = {"isinstance", "all", "any", "bool", "startswith", "endswith",
+                 "fullmatch", "match", "search", "isdigit", "isalpha", "isspace"}
+
+
+def import_aliases(tree):
+    """Map local names back to the framework name they import."""
+    aliases = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                aliases[alias.asname or alias.name.split(".")[-1]] = alias.name.split(".")[-1]
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                aliases[alias.asname or alias.name] = alias.name
+    return aliases
+
+
+def base_name(node, aliases):
+    if isinstance(node, ast.Name):
+        return aliases.get(node.id, node.id)
+    if isinstance(node, ast.Attribute):
+        return aliases.get(node.attr, node.attr)
+    return None
+
+
+def class_ancestors(tree, aliases):
+    """Resolve inheritance inside the module so an inherited override is recognised."""
+    classes = {node.name: node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)}
+    resolved = {}
+
+    def ancestors(name, seen):
+        if name in resolved:
+            return resolved[name]
+        if name in seen or name not in classes:
+            return {name} if name in FRAMEWORK_METHODS else set()
+        found = set()
+        for base in classes[name].bases:
+            target = base_name(base, aliases)
+            if target is None:
+                continue
+            found |= {target} if target in FRAMEWORK_METHODS else set()
+            found |= ancestors(target, seen | {name})
+        resolved[name] = found
+        return found
+
+    return {name: ancestors(name, frozenset()) for name in classes}
+
+
+def _returns(node):
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            continue
+        if isinstance(child, ast.Return):
+            yield child.value
+        yield from _returns(child)
+
+
+def returns_boolean(node):
+    """A heuristic: every return is a comparison, a boolean constant or a flag test."""
+    values = [value for value in _returns(node) if value is not None]
+    if not values:
+        return False
+    for value in values:
+        if isinstance(value, (ast.Compare, ast.BoolOp)):
+            continue
+        if isinstance(value, ast.Constant) and isinstance(value.value, bool):
+            continue
+        if isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.Not):
+            continue
+        if isinstance(value, ast.Call):
+            function = value.func
+            if isinstance(function, ast.Name) and function.id in BOOLEAN_CALLS:
+                continue
+            if isinstance(function, ast.Attribute) and function.attr in BOOLEAN_CALLS:
+                continue
+        return False
+    return True
+
+
+def name_targets(target, line):
+    if isinstance(target, ast.Name):
+        yield line, target.id
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for element in target.elts:
+            yield from name_targets(element, line)
+
+
+def constant_issues(tree):
+    """Module and class level bindings that read as constants must be UPPER_SNAKE_CASE."""
+    holders = [tree] + [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
+    for holder in holders:
+        for node in holder.body:
+            if isinstance(node, ast.Assign):
+                targets, value = node.targets, node.value
+            elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                targets, value = [node.target], node.value
+            else:
+                continue
+            if not isinstance(value, (ast.Constant, ast.Tuple, ast.List, ast.Dict, ast.Set,
+                                      ast.JoinedStr, ast.BinOp, ast.UnaryOp, ast.Call,
+                                      ast.Subscript, ast.Attribute, ast.Name)):
+                continue
+            for target in targets:
+                for line, name in name_targets(target, node.lineno):
+                    if re.search(r"[A-Z]", name) and not re.fullmatch(r"_?[A-Z][A-Z0-9_]*", name):
+                        yield line, name, "UPPER_SNAKE_CASE constant"
+
+
+def variable_issues(tree):
+    """Assignment, loop and comprehension targets inside a function body."""
+    seen = set()
+    for function in [node for node in ast.walk(tree)
+                     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]:
+        for child in ast.walk(function):
+            targets, line = [], None
+            if isinstance(child, ast.Assign):
+                targets, line = child.targets, child.lineno
+            elif isinstance(child, ast.AugAssign):
+                targets, line = [child.target], child.lineno
+            elif isinstance(child, (ast.For, ast.AsyncFor, ast.comprehension)):
+                targets, line = [child.target], child.target.lineno
+            elif isinstance(child, ast.withitem) and child.optional_vars is not None:
+                targets, line = [child.optional_vars], child.optional_vars.lineno
+            for target in targets:
+                for number, name in name_targets(target, line):
+                    if (number, name) in seen:
+                        continue
+                    seen.add((number, name))
+                    if re.fullmatch(r"[A-Z][A-Z0-9_]*", name):
+                        continue  # an all-caps binding follows the constant convention
+                    if not re.fullmatch(r"[a-z_][a-z0-9_]*", name):
+                        yield number, name, "snake_case variable"
+
+
 def python_identifier_issues(source):
-    """Check declared function and class names; allow actual framework overrides."""
+    """Check declared names; allow inherited and aliased framework overrides."""
     tree = ast.parse(source)
+    aliases = import_aliases(tree)
+    ancestors = class_ancestors(tree, aliases)
     overrides = set()
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef):
             continue
-        bases = {base.id if isinstance(base, ast.Name) else base.attr
-                 for base in node.bases if isinstance(base, (ast.Name, ast.Attribute))}
+        names = ancestors.get(node.name, set())
+        methods = set().union(*(FRAMEWORK_METHODS[name] for name in names)) if names else set()
         for member in node.body:
             if not isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
-            if ("TestCase" in bases or "IsolatedAsyncioTestCase" in bases) and member.name in {
-                "setUp", "tearDown", "setUpClass", "tearDownClass",
-                "asyncSetUp", "asyncTearDown", "runTest"
-            }:
+            if member.name in methods:
                 overrides.add(member)
-            # These are Python unittest's fixed result callbacks, not project API names.
-            if bases & {"TestResult", "TextTestResult"} and member.name in {
-                "startTest", "stopTest", "startTestRun", "stopTestRun",
-                "addSuccess", "addFailure", "addError", "addSkip",
-                "addExpectedFailure", "addUnexpectedSuccess", "addSubTest",
-            }:
-                overrides.add(member)
-            if "BaseHTTPRequestHandler" in bases and re.fullmatch(r"do_[A-Z]+", member.name):
+            if "BaseHTTPRequestHandler" in names and re.fullmatch(r"do_[A-Z]+", member.name):
                 overrides.add(member)
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node not in overrides and not re.fullmatch(r"[a-z_][a-z0-9_]*", node.name):
+            if node in overrides:
+                continue
+            if not re.fullmatch(r"[a-z_][a-z0-9_]*", node.name):
                 yield node.lineno, node.name, "snake_case function"
+            elif returns_boolean(node) and not node.name.startswith(PREDICATE_PREFIXES):
+                yield node.lineno, node.name, "predicate name for a boolean result"
         elif isinstance(node, ast.ClassDef):
             if not re.fullmatch(r"_*[A-Z][a-zA-Z0-9]*", node.name):
                 yield node.lineno, node.name, "PascalCase class"
+    yield from constant_issues(tree)
+    yield from variable_issues(tree)
 
 
 def schema_property_issues(document, location="$"):
@@ -198,70 +548,119 @@ def schema_property_issues(document, location="$"):
             yield from schema_property_issues(value, f"{location}[{index}]")
 
 
-def scan(root):
-    policy = json.loads((root / POLICY).read_text(encoding="utf-8"))
+def phrase(word):
+    return re.compile(r"(?<!\w)" + re.escape(normalized(word)) + r"(?:s|es)?(?!\w)")
 
-    def phrase(word):
-        return re.compile(r"(?<!\w)" + re.escape(normalized(word)) + r"(?:s|es)?(?!\w)")
 
+def acronym_issues(rel, lines, acronyms):
+    """Report the first use of a controlled acronym when its expansion is absent."""
+    if Path(rel).suffix.lower() != ".md":
+        return
+    text = "\n".join(lines)
+    for entry in acronyms:
+        pattern = re.compile(r"(?<![A-Za-z0-9])" + re.escape(entry["acronym"]) + r"(?![A-Za-z0-9])")
+        match = pattern.search(text)
+        if match is None:
+            continue
+        start = text.rfind("\n", 0, match.start()) + 1
+        line = text[start:text.find("\n", match.start())] if text.find("\n", match.start()) != -1 else text[start:]
+        if normalized(entry["expansion"]) in normalized(line):
+            continue
+        yield {"path": rel, "line": text.count("\n", 0, match.start()) + 1,
+               "column": match.start() - start, "term": entry["acronym"],
+               "action": "acronym-review",
+               "preferred": "introduce " + entry["expansion"] + " on first use"}
+
+
+def naming_snapshot(root, source):
+    if EXCEPTIONS not in source.modes:
+        return {"files": {}, "directories": {}}, {"state": "NOT RECORDED"}
+    _, raw = source.read(EXCEPTIONS)
+    return load_exceptions(root, raw), {"state": "LOADED", "path": EXCEPTIONS,
+                                       "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def scan(root, revision="HEAD"):
+    root = Path(root)
+    commit = resolve_commit(root, revision)
+    with Revision(root, commit) as source:
+        register, register_snapshot = naming_snapshot(root, source)
+        _, policy_raw = source.read(POLICY)
+    policy = load_policy(policy_raw)
     patterns = [(entry, phrase(entry["term"])) for entry in policy["terms"]]
     review = [(word, phrase(word)) for word in policy["review_words"]]
     files, findings, errors = [], [], []
-    paths = tracked_paths(root)
-    directories = sorted({str(parent).replace("\\", "/") for rel in paths
-                          for parent in Path(rel).parents if str(parent) != "."})
+    paths = tracked_paths(root, commit)
+    # One pass builds every directory's descendant list; the previous version
+    # rescanned the whole population once per directory.
+    descendants = defaultdict(list)
     for rel in paths:
-        path = root / rel
-        try:
-            if path.is_symlink() or not path.is_file():
-                raise ValueError("not a regular tracked file")
-            data = path.read_bytes()
-            kind, lines = extract(path)
-            record = {"path": rel, "sha256": hashlib.sha256(data).hexdigest(),
-                      "content_kind": kind, "lines_scanned": len(lines),
-                      "semantic_review": "PENDING",
-                      "review_method": "Automated extraction and naming/terminology scan only",
-                      "reviewer": None, "review_date": None,
-                      "limitations": "Semantic and visual review not recorded"}
-            files.append(record)
-            if path.suffix == ".py":
-                for number, name, preferred in python_identifier_issues("\n".join(lines)):
-                    findings.append({"path": rel, "line": number, "term": name,
-                                     "preferred": preferred, "action": "avoid"})
-            if rel.startswith("interfaces/schemas/") and path.suffix == ".json":
-                for location, name in schema_property_issues(json.loads("\n".join(lines))):
-                    findings.append({"path": rel, "line": 0, "location": location,
-                                     "term": name, "preferred": "snake_case schema property",
-                                     "action": "avoid"})
-            for number, line in enumerate([rel, *lines]):
-                # The dictionary itself is scanned, but definitions of discouraged
-                # terms are not instances of their use as project names.
-                if rel == POLICY and number:
-                    continue
-                value = normalized(line)
-                for entry, pattern in patterns:
-                    if pattern.search(value):
-                        findings.append({"path": rel, "line": number, "term": entry["term"],
-                                         "preferred": entry["preferred"], "action": entry["action"]})
-                for word, pattern in review:
-                    if pattern.search(value):
-                        findings.append({"path": rel, "line": number, "term": word,
-                                         "action": "context-review", "text": line,
-                                         "text_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest()})
-        except (OSError, ValueError, UnicodeError, SyntaxError, ET.ParseError,
-                subprocess.SubprocessError) as error:
-            errors.append({"path": rel, "error": str(error)})
+        for parent in Path(rel).parents:
+            name = str(parent).replace("\\", "/")
+            if name != ".":
+                descendants[name].append(rel)
+    directories = sorted(descendants)
+    with Revision(root, commit) as source:
+        for rel in paths:
+            path = root / rel
+            try:
+                blob, data = source.read(rel)
+                kind, lines, limits = extract(rel, data)
+                record = {"path": rel, "blob": blob, "sha256": hashlib.sha256(data).hexdigest(),
+                          "content_kind": kind, "lines_scanned": len(lines),
+                          "semantic_review": "PENDING",
+                          "review_method": "Automated extraction and naming/terminology scan only",
+                          "reviewer": None, "review_date": None,
+                          "extraction_limitations": list(limits),
+                          "limitations": "Semantic and visual review not recorded"}
+                files.append(record)
+                if path.suffix == ".py":
+                    for number, name, preferred in python_identifier_issues("\n".join(lines)):
+                        action = ("predicate-review" if preferred.startswith("predicate name") else
+                                  "identifier-review" if preferred in {"UPPER_SNAKE_CASE constant", "snake_case variable"}
+                                  else "avoid")
+                        findings.append({"path": rel, "line": number, "column": 0, "term": name,
+                                         "preferred": preferred, "action": action})
+                if rel.startswith("interfaces/schemas/") and path.suffix == ".json":
+                    for location, name in schema_property_issues(json.loads("\n".join(lines))):
+                        findings.append({"path": rel, "line": 0, "column": 0, "location": location,
+                                         "term": name, "preferred": "snake_case schema property",
+                                         "action": "avoid"})
+                for number, line in enumerate([rel, *lines]):
+                    # The dictionary itself is scanned, but definitions of discouraged
+                    # terms are not instances of their use as project names.
+                    if rel == POLICY and number:
+                        continue
+                    value = normalized(line)
+                    for entry, pattern in patterns:
+                        # Every occurrence is recorded with its position, so a reviewed
+                        # line does not hide the remaining instances.
+                        for match in pattern.finditer(value):
+                            findings.append({"path": rel, "line": number, "column": match.start(),
+                                             "term": entry["term"], "preferred": entry["preferred"],
+                                             "action": entry["action"]})
+                    for word, pattern in review:
+                        for match in pattern.finditer(value):
+                            findings.append({"path": rel, "line": number, "column": match.start(),
+                                             "term": word, "action": "context-review", "text": line,
+                                             "text_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest()})
+                findings.extend(acronym_issues(rel, lines, policy["acronyms"]))
+            except EXTRACTION_ERRORS as error:
+                if files and files[-1]["path"] == rel:
+                    files.pop()
+                findings[:] = [finding for finding in findings if finding["path"] != rel]
+                errors.append({"path": rel, "error": str(error)})
     for rel in paths:
-        if not valid_filename(rel):
-            findings.append({"path": rel, "line": 0, "term": "filename convention",
+        if not valid_filename(rel, register):
+            findings.append({"path": rel, "line": 0, "column": 0, "term": "filename convention",
                              "preferred": "standard descriptive filename", "action": "avoid"})
     for rel in directories:
-        if not valid_directory(root, rel):
-            findings.append({"path": rel, "line": 0, "term": "directory convention",
+        if not valid_directory(root, rel, register, revision=commit, paths=paths):
+            findings.append({"path": rel, "line": 0, "column": 0, "term": "directory convention",
                              "preferred": "standard descriptive directory", "action": "avoid"})
     for rel in paths + directories:
         if re.search(r"(?:^|/)pages\d+\.py$", rel):
-            findings.append({"path": rel, "line": 0, "term": "numbered page module",
+            findings.append({"path": rel, "line": 0, "column": 0, "term": "numbered page module",
                              "preferred": "descriptive module name", "action": "avoid"})
     by_path = {record["path"]: record for record in files}
     for finding in findings:
@@ -269,57 +668,86 @@ def scan(root):
         if record:
             finding["file_sha256"] = record["sha256"]
         if finding["action"] == "context-review":
-            finding.update(disposition="UNRESOLVED", rationale="Context requires accountable semantic review", reviewer=None, review_date=None)
+            finding.update(disposition="UNRESOLVED", rationale="Context requires accountable semantic review",
+                           reviewer=None, review_date=None)
     directory_records = []
     for rel in directories:
-        descendants = [name for name in paths if name.startswith(rel + "/")]
-        members = [(name, by_path[name]["sha256"]) for name in descendants if name in by_path]
+        members = [(name, by_path[name]["sha256"]) for name in descendants[rel] if name in by_path]
         # A member that failed extraction is absent from the digest. Recording it keeps
         # member_count and sha256 from reading as a complete inventory.
-        unrecorded = sorted(set(descendants) - set(name for name, _ in members))
-        digest = hashlib.sha256(json.dumps(members, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+        unrecorded = sorted(set(descendants[rel]) - {name for name, _ in members})
+        digest = hashlib.sha256(json.dumps(members, ensure_ascii=False,
+                                           separators=(",", ":")).encode("utf-8")).hexdigest()
         directory_records.append({"path": rel, "sha256": digest, "member_count": len(members),
                                   "unrecorded_members": unrecorded,
                                   "semantic_review": "PENDING", "reviewer": None, "review_date": None,
                                   "review_method": "Automated path and descendant inventory",
                                   "limitations": "Semantic organization not reviewed; members that "
                                                  "failed extraction are listed, not digested"})
-    counts = {kind: sum(item["action"] == kind for item in findings)
-              for kind in ("avoid", "review", "context-review")}
+    counts = {action: sum(item["action"] == action for item in findings) for action in ACTIONS}
     unresolved = [item for item in findings if item.get("disposition") == "UNRESOLVED"]
-    return {"schema": 1, "commit": subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
-        "tracked_files": len(paths), "tracked_directories": directories,
-        "directory_records": directory_records,
-        "directories_with_unrecorded_members": sum(1 for row in directory_records
-                                                   if row["unrecorded_members"]),
-        "unresolved_findings": len(unresolved),
-        "scanned_files": len(files), "scanned_lines": sum(f["lines_scanned"] for f in files),
-        "files": files, "findings": findings, "counts": counts, "errors": errors,
-        "context_counts": dict(sorted(Counter(f["term"] for f in findings
-                                            if f["action"] == "context-review").items())),
-        "semantic_review_complete": False,
-        "limitations": ["Automated line matching is not semantic or visual review.",
-                        "Image pixels and raster text are not scanned by metadata or document text extraction.",
-                        "Line 0 refers to a path or a structured record identified by location.",
-                        "Identifier checks cover Python declarations and project JSON Schema properties; other source identifiers require review."]}
+    candidates = sum(counts[action] for action in ("context-review", "predicate-review", "identifier-review", "acronym-review"))
+    worktree = git(root, "status", "--porcelain=v1", "--untracked-files=no").strip()
+    return {"schema": 1, "requested_revision": commit, "commit": commit,
+            "worktree": "MODIFIED" if worktree else "CLEAN",
+            "policy": {"path": POLICY, "sha256": hashlib.sha256(policy_raw).hexdigest(),
+                       "terms": len(policy["terms"]), "review_words": len(policy["review_words"]),
+                       "acronyms": len(policy["acronyms"])},
+            "naming_exceptions": register_snapshot,
+            "tracked_files": len(paths), "tracked_directories": directories,
+            "directory_records": directory_records,
+            "directories_with_unrecorded_members": sum(1 for row in directory_records
+                                                       if row["unrecorded_members"]),
+            "unresolved_findings": len(unresolved),
+            "scanned_files": len(files), "scanned_lines": sum(f["lines_scanned"] for f in files),
+            "coverage": {"tracked_files": len(paths), "extracted_files": len(files),
+                         "extraction_errors": len(errors), "complete": not errors},
+            "files": files, "findings": findings, "counts": counts, "errors": errors,
+            "context_counts": dict(sorted(Counter(f["term"] for f in findings
+                                                  if f["action"] == "context-review").items())),
+            "acronym_counts": dict(sorted(Counter(f["term"] for f in findings
+                                                  if f["action"] == "acronym-review").items())),
+            "review_status": "INCOMPLETE" if candidates or errors else "CANDIDATES NONE RECORDED",
+            "enforcement": {"fails_on": list(GATING_ACTIONS) + ["incomplete extraction"],
+                            "does_not_establish": ["contextual dispositions", "acronym introduction",
+                                                   "boolean predicate names", "heuristic constant and variable names", "semantic or visual review"],
+                            "candidate_findings": candidates},
+            "semantic_review_complete": False,
+            "limitations": ["Automated line matching is not semantic or visual review.",
+                            "Image pixels and raster text are not scanned by metadata or document text extraction.",
+                            "Columns are offsets in the normalized line, not in the source line.",
+                            "A passing enforcement run means no gating finding was observed; it is not a completed terminology review.",
+                            "Identifier checks cover Python declarations, constants, local variables and project JSON Schema properties; other source identifiers require review."]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--revision", default="HEAD", help="revision whose tree and bytes are scanned")
     parser.add_argument("--out", type=Path, default=Path("build/terminology-audit.json"))
     parser.add_argument("--enforce", action="store_true",
-                        help="fail on naming violations, unresolved mapped terms, or incomplete extraction")
+                        help="fail on naming violations, mapped review terms, or incomplete extraction")
+    parser.add_argument("--require-review-complete", action="store_true",
+                        help="also fail while contextual, acronym or predicate candidates are unresolved")
     args = parser.parse_args()
-    report = scan(ROOT)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report = scan(ROOT, args.revision)
+    out = (args.out if args.out.is_absolute() else ROOT / args.out).resolve()
+    require_root = Path(ROOT).resolve()
+    if require_root not in out.parents:
+        raise SystemExit("the audit report must be written inside the scanned repository")
+    if str(out.relative_to(require_root).as_posix()) in {row["path"] for row in report["files"]}:
+        raise SystemExit("refusing to overwrite a tracked file: " + str(out))
+    if out.exists():
+        raise SystemExit("refusing to overwrite an existing audit report: " + str(out))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("x", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
     print(json.dumps({key: report[key] for key in ("commit", "tracked_files",
                      "scanned_files", "scanned_lines", "counts", "unresolved_findings",
-                     "directories_with_unrecorded_members", "errors")}, indent=2))
+                     "directories_with_unrecorded_members", "review_status", "errors")}, indent=2))
     print("Semantic review is pending; automated scanning is not approval.")
     for finding in report["findings"]:
-        if finding["action"] in {"avoid", "review"}:
+        if finding["action"] in GATING_ACTIONS:
             print(f"{finding['path']}:{finding['line']}: {finding['term']} -> {finding['preferred']}")
     # The UNRESOLVED dispositions assigned to context-review hits are part of the report;
     # withholding them would make the run look settled when it is not. The retained JSON
@@ -333,8 +761,14 @@ def main():
               f"(reviewer: {finding['reviewer'] or 'none recorded'})")
     if len(unresolved) > PRINT_UNRESOLVED:
         print(f"UNRESOLVED {len(unresolved) - PRINT_UNRESOLVED} further dispositions are "
-              f"retained in {args.out}")
-    return int(bool(report["errors"] or (args.enforce and (report["counts"]["avoid"] or report["counts"]["review"]))))
+              f"retained in {out}")
+    for action in ("acronym-review", "predicate-review", "identifier-review"):
+        if report["counts"][action]:
+            print(f"{action.upper()}: {report['counts'][action]} candidates retained in {out}")
+    failed = bool(report["errors"]) or (args.enforce and any(report["counts"][a] for a in GATING_ACTIONS))
+    if args.require_review_complete and not report["semantic_review_complete"]:
+        failed = True
+    return int(failed)
 
 
 if __name__ == "__main__":

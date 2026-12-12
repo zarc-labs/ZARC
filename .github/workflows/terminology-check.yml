@@ -28,7 +28,7 @@ jobs:
             sudo apt-get -o Acquire::Retries=3 install -y poppler-utils
           fi
           pdftotext -v
-      - run: python3 -m unittest tests.test_repository_naming -v
+      - run: python3 -m unittest tests.test_repository_naming tests.test_terminology_inventory tests.test_review_inventory tests.test_review_context_findings -v
       - name: Inventory every tracked file for terminology and naming candidates
         run: python3 -m engineering publication check-terminology --enforce --out build/terminology-audit.json
       - name: Reconcile the inventory against this exact revision

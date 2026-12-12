@@ -16,9 +16,10 @@ POLICY = "docs/standards/terminology.json"
 
 
 def commit_all(root):
+    # Inherited commit-signing configuration must not decide whether the fixture commits.
     for command in (["init", "-q"], ["add", "."],
                     ["-c", "user.email=fixture@example.com", "-c", "user.name=fixture",
-                     "commit", "-q", "-m", "fixture"]):
+                     "-c", "commit.gpgsign=false", "commit", "-q", "-m", "fixture"]):
         subprocess.run(["git", "-C", str(root), *command], check=True, capture_output=True)
 
 
@@ -49,9 +50,37 @@ class TerminologyInventoryTests(unittest.TestCase):
         self.assertEqual(assets["unrecorded_members"], ["assets/blob.bin"])
         self.assertIn("failed extraction", assets["limitations"])
         self.assertEqual(self.report["directories_with_unrecorded_members"], 1)
-        # The digest is not over the whole directory, and the record must not claim it is.
-        self.assertLess(assets["member_count"],
-                        len([name for name in self.report["tracked_directories"]]))
+        # The recorded count is compared with the actual descendant file population, not
+        # with an unrelated total, and the undisgested member is named rather than dropped.
+        digests = [row["path"] for row in self.report["files"] if row["path"].startswith("assets/")]
+        self.assertEqual(assets["member_count"], len(digests))
+        self.assertEqual(sorted([*digests, *assets["unrecorded_members"]]),
+                         ["assets/blob.bin", "assets/notes.md"])
+
+    def test_scan_is_bound_to_the_committed_tree(self):
+        self.assertEqual(self.report["commit"], subprocess.check_output(
+            ["git", "-C", str(self.root), "rev-parse", "HEAD"], text=True).strip())
+        self.assertEqual(self.report["worktree"], "CLEAN")
+        self.assertTrue(all(row["blob"] for row in self.report["files"]))
+        self.assertEqual(self.report["coverage"],
+                         {"tracked_files": 3, "extracted_files": 2, "extraction_errors": 1,
+                          "complete": False})
+
+    def test_worktree_edits_cannot_change_pinned_scan_policy_or_content(self):
+        before = self.report
+        notes = self.root / "assets/notes.md"
+        policy = self.root / POLICY
+        saved = (notes.read_bytes(), policy.read_bytes())
+        try:
+            notes.write_text("ECU changed after commit", encoding="utf-8")
+            policy.write_text("{}", encoding="utf-8")
+            actual = terminology.scan(self.root, before["commit"])
+            self.assertEqual(actual["findings"], before["findings"])
+            self.assertEqual(actual["policy"], before["policy"])
+            self.assertEqual(actual["worktree"], "MODIFIED")
+        finally:
+            notes.write_bytes(saved[0])
+            policy.write_bytes(saved[1])
 
     def test_context_review_findings_are_marked_unresolved(self):
         unresolved = [row for row in self.report["findings"]
@@ -61,18 +90,25 @@ class TerminologyInventoryTests(unittest.TestCase):
         self.assertTrue(all(row["reviewer"] is None for row in unresolved))
         self.assertTrue(all(row["action"] == "context-review" for row in unresolved))
 
+    def test_enforcement_does_not_claim_a_completed_review(self):
+        self.assertEqual(self.report["review_status"], "INCOMPLETE")
+        self.assertIn("contextual dispositions", self.report["enforcement"]["does_not_establish"])
+        self.assertFalse(self.report["semantic_review_complete"])
+
     def test_unresolved_dispositions_are_printed(self):
-        with tempfile.TemporaryDirectory() as holder:
-            argv = sys.argv
-            buffer = io.StringIO()
-            sys.argv = ["check_terminology", "--out", str(Path(holder) / "audit.json")]
-            try:
-                with patch.object(terminology, "ROOT", self.root), \
-                        contextlib.redirect_stdout(buffer):
-                    code = terminology.main()
-            finally:
-                sys.argv = argv
+        # The report must be written inside the scanned tree, so it is placed in build/.
+        out = Path(self.root) / "build" / "audit.json"
+        argv = sys.argv
+        buffer = io.StringIO()
+        sys.argv = ["check_terminology", "--out", str(out)]
+        try:
+            with patch.object(terminology, "ROOT", self.root), \
+                    contextlib.redirect_stdout(buffer):
+                code = terminology.main()
+        finally:
+            sys.argv = argv
         printed = buffer.getvalue()
+        self.assertTrue(out.is_file())
         # The unreadable member is an extraction error, so the run does not pass.
         self.assertEqual(code, 1, printed)
         self.assertIn("awaiting accountable review", printed)
