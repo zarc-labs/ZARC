@@ -78,3 +78,7 @@ or commercial terms are approved by this note.
 
 - AAOS guest licence decision, including optional Google services, before any P-AAOS support claim (DEP-027).
 - SOAFEE and OCI container use requires per-component licence review and host-specific isolation evidence; neither is a core dependency (DEP-028, DEP-029).
+
+## CR-013 owner direction
+
+The [lawful interface access direction](../../governance/cr-013-lawful-interface-direction.json) records the approved open-first, optional authorized-adapter policy and an unallocated access-review record template. Access, implementation, testing, distribution and disclosure permissions are separate review questions. Complete a dated record for every selected H1 interface and obtain independent stakeholder corroboration. Existing licensing and distribution holds remain in force; no legal clearance is inferred. CR-013 remains open.
