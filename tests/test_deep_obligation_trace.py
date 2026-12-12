@@ -81,6 +81,40 @@ class DeepTraceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(self.trace,self.alloc,self.blobs,self.reviews,completion)
 
+    def test_discovery_only_pins_and_missing_workflow_remain_open(self):
+        row = self.trace["rows"][1]
+        row["discovery_only"] = {"design": "docs/design.md", "source_paths": ["src/discovery.c"],
+                                 "test_paths": [], "candidate_link": {"workflow": None}}
+        self.blobs["src/discovery.c"] = "d" * 40
+        result = audit(self.trace, self.alloc, self.blobs, self.reviews)
+        clause = result["rows"][1]
+        self.assertIn("DISCOVERY_ONLY_LINK", clause["open_points"])
+        self.assertIn("PRIMARY_WORKFLOW_UNASSIGNED", clause["open_points"])
+        self.assertEqual(clause["artifact_git_blobs"]["src/discovery.c"], "d" * 40)
+        self.assertEqual(result["reverse"]["discovery_artifact"]["src/discovery.c"], ["R1.1"])
+        self.assertNotIn("src/discovery.c", result["reverse"]["artifact"])
+        del self.blobs["src/discovery.c"]
+        with self.assertRaisesRegex(ValueError, "missing tracked trace artifact"):
+            audit(self.trace, self.alloc, self.blobs, self.reviews)
+
+    def test_native_anchor_review_gap_is_path_specific(self):
+        row = self.trace["rows"][0]
+        paths = ["src/runtime/a.c", "src/runtime/b.h"]
+        row["source_paths"] = paths
+        row["native_source_anchors"] = [{"path": paths[0], "symbol": "a"}]
+        self.blobs.update(dict.fromkeys(paths, "d" * 40))
+        result = audit(self.trace, self.alloc, self.blobs, self.reviews)["rows"][0]
+        self.assertEqual(result["native_paths_without_definition_anchor"], [paths[1]])
+        self.assertIn("NATIVE_SOURCE_ANCHOR_REVIEW_OPEN", result["open_points"])
+
+    def test_primary_workflow_without_selector_still_requires_execution_evidence(self):
+        row = self.trace["rows"][0]
+        row["workflow"] = ".github/workflows/host.yml"
+        self.blobs[row["workflow"]] = "d" * 40
+        result = audit(self.trace, self.alloc, self.blobs, self.reviews)["rows"][0]
+        self.assertIn("WORKFLOW_EXECUTION_NOT_JOINED", result["open_points"])
+        self.assertNotIn("PRIMARY_WORKFLOW_UNASSIGNED", result["open_points"])
+
     def test_override_workflow_identity_pinned(self):
         row = self.trace["rows"][0]
         row["workflow"] = ".github/workflows/host.yml"

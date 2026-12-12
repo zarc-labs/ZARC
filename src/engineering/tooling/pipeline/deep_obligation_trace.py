@@ -34,6 +34,7 @@ def audit(trace, allocations, blobs, reviews, completion=None):
         executed = {row["requirement_id"]: row for row in completion["rows"]}
         if len(executed) != len(completion["rows"]) or set(executed) != ids:
             raise ValueError("execution obligation inventory mismatch")
+    # Discovery-only paths must remain revision-bound without counting as verified links.
     reverse = defaultdict(lambda: defaultdict(set))
     output, gaps, plan_ids = [], Counter(), set()
     for row in rows:
@@ -67,14 +68,29 @@ def audit(trace, allocations, blobs, reviews, completion=None):
             workflows.add(row["workflow"])
         paths = sorted(set(row["design_paths"] + row["source_paths"] + row["test_paths"]
                            + adr_paths) | workflows)
+        discovery = row.get("discovery_only")
+        discovery_paths = set()
+        if discovery:
+            link = discovery["candidate_link"]
+            discovery_paths.update([discovery["design"], *discovery["source_paths"], *discovery["test_paths"]])
+            if link["workflow"]:
+                discovery_paths.add(link["workflow"])
+            discovery_paths.update(ref.get("workflow", link["workflow"]) for ref in link.get("workflow_test_refs", []))
         pins = {}
-        for path in paths:
+        for path in sorted(set(paths) | discovery_paths):
             digest = blobs.get(path)
             if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{40}", digest):
                 raise ValueError("missing tracked trace artifact: "+path)
             pins[path] = digest
         review = reviews.get(rid, {})
         flags = []
+        if discovery: flags.append("DISCOVERY_ONLY_LINK")
+        if not row["workflow"]: flags.append("PRIMARY_WORKFLOW_UNASSIGNED")
+        native_paths = {path for path in row["source_paths"] if path.startswith("src/runtime/")
+                        and path.rsplit(".", 1)[-1].lower() in {"c", "cc", "cpp", "cxx", "h", "hh", "hpp", "hxx"}}
+        anchored_paths = {anchor["path"] for anchor in row.get("native_source_anchors", [])}
+        missing_native_anchors = sorted(native_paths - anchored_paths)
+        if missing_native_anchors: flags.append("NATIVE_SOURCE_ANCHOR_REVIEW_OPEN")
         if not row["design_paths"]: flags.append("DESIGN_LINK_MISSING")
         if not row["source_paths"]: flags.append("SOURCE_OR_RESPONSIBILITY_LINK_MISSING")
         if not row["test_paths"]: flags.append("TEST_ARTIFACT_LINK_MISSING")
@@ -86,7 +102,7 @@ def audit(trace, allocations, blobs, reviews, completion=None):
             flags.append("EXACT_EXECUTION_NOT_JOINED")
         elif run["execution_state"] != "LINKED UNIT TESTS PASSED":
             flags.append("EXACT_UNIT_EXECUTION_NOT_PASSING")
-        if row.get("workflow_test_refs"):
+        if row["workflow"] or row.get("workflow_test_refs"):
             flags.append("WORKFLOW_EXECUTION_NOT_JOINED")
         flags.append("ACCEPTANCE_NOT_RECORDED")
         gaps.update(flags)
@@ -97,6 +113,8 @@ def audit(trace, allocations, blobs, reviews, completion=None):
                  "architecture_disposition": allocation["Disposition"],
                  "architecture_evidence_plan": allocation["Evidence_Plan"],
                  "adr_paths": adr_paths, "artifact_git_blobs": pins,
+                 "discovery_artifact_paths": sorted(discovery_paths),
+                 "native_paths_without_definition_anchor": missing_native_anchors,
                  "review_status": state, "review_disposition": review.get("disposition"),
                  "review_stale_reasons": review.get("stale_reasons", []),
                  "review_finding": review.get("review_finding"),
@@ -107,7 +125,7 @@ def audit(trace, allocations, blobs, reviews, completion=None):
         for key, values in {
             "planned_verification_work_id": [planned], "capability": [entry["architecture_capability"]],
             "subsystem": [entry["architecture_subsystem"]], "adr": row["adrs"],
-            "artifact": paths, "scope": [row["scope"]],
+            "artifact": paths, "discovery_artifact": sorted(discovery_paths), "scope": [row["scope"]],
             "parent_context": [row["parent_id"]] if clause else [],
             "open_point": flags,
         }.items():

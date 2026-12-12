@@ -59,6 +59,19 @@ class SourceDiscoveryInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid tracked object"):
             inventory(self.register, entries)
 
+    def test_source_only_discovery_paths_are_not_silently_omitted(self):
+        self.register["discovery_only"] = [{"id": "R1.1", "design": "docs/design.md",
+            "source_paths": ["src/b.py"], "test_paths": [], "candidate_link": {"workflow": None}}]
+        report = inventory(self.register, self.entries)
+        rows = {row["path"]: row for row in report["files"]}
+        self.assertEqual(rows["src/b.py"]["links"], {"discovery_source": ["R1.1"]})
+        self.assertEqual(rows["src/b.py"]["semantic_review"], "NOT REVIEWED")
+        self.assertEqual(rows["src/b.py"]["implementation_disposition"], "NOT ASSESSED")
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        del self.entries["src/b.py"]
+        with self.assertRaisesRegex(ValueError, "outside tracked inventory"):
+            inventory(self.register, self.entries)
+
     def test_secondary_workflow_references_are_included(self):
         extra = self.register["rows"][0]["candidate"]["additional_links"]
         path = ".github/workflows/native.yml"

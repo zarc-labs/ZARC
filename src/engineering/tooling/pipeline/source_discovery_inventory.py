@@ -66,6 +66,22 @@ def inventory(register, entries):
             link(extra["workflow"], "workflow", row["id"])
         for ref in extra.get("workflow_test_refs", []):
             link(ref.get("workflow", extra["workflow"]), "workflow", row["id"])
+    discovered = set()
+    for entry in register.get("discovery_only", []):
+        rid = entry["id"]
+        if rid not in ids or rid in discovered:
+            raise ValueError("unknown or duplicate discovery-only identity: " + rid)
+        discovered.add(rid)
+        for path in entry["source_paths"]:
+            link(path, "discovery_source", rid)
+        for path in entry["test_paths"]:
+            link(path, "discovery_test", rid)
+        link(entry["design"], "discovery_design", rid)
+        extra = entry["candidate_link"]
+        if extra["workflow"]:
+            link(extra["workflow"], "discovery_workflow", rid)
+        for ref in extra.get("workflow_test_refs", []):
+            link(ref.get("workflow", extra["workflow"]), "discovery_workflow", rid)
     files = []
     summary = defaultdict(Counter)
     for path, obj in sorted(entries.items()):

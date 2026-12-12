@@ -229,3 +229,14 @@ is refused even if its counter, campaign epoch and trace checksum are otherwise
 consistent. Source matching preserves the connection to the recorded
 instrumentation. Physical origin and authority still require independent
 review.
+
+### Discovery-only trace completeness
+
+Source-only candidate records are retained as discovery work, not validated
+source/test mappings. The forward trace now exposes their raw discovery link
+and the reverse inventory keeps discovery source, design, test and workflow
+roles separate. Deep trace pins discovery artifacts and reports open primary
+workflow and native per-file definition-anchor review. A missing definition
+anchor is a review task, not proof of missing functionality; source-only
+links do not change the assessment or acceptance state. A declared primary
+workflow also remains execution-not-joined when no workflow selector exists.
