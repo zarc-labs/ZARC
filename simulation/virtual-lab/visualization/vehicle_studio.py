@@ -94,8 +94,9 @@ def trace_inventory(trace):
 class TraceProvider:
     """Shared reference Studio adapter; observation only, never advances a model."""
 
-    def __init__(self, trace):
+    def __init__(self, trace, *, geometry=None):
         self.trace=Path(trace)
+        self.geometry=geometry
 
     def snapshot(self):
         from engineering.simulation.reference_vehicle_view import trace_view_payload
@@ -105,7 +106,7 @@ class TraceProvider:
         except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
             records=[]
             capture="INVALID_OR_UNAVAILABLE"
-        return trace_view_payload(records, capture)
+        return trace_view_payload(records, capture, self.geometry)
 
 
 def make_server(trace,port=0):
