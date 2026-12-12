@@ -638,7 +638,7 @@ class Desktop:
     def make_providers(self):
         frame = self.provider_tab
         self.ttk.Label(frame, text="Independent provider sessions. Native batch progress is a runner stage, "
-                       "not synchronized simulator time. Live native pause/resume and stimulus are not supported.",
+                       "not synchronized simulator time. Opt-in QEMU QMP control starts paused; resume within 30 seconds.",
                        wraplength=850).pack(anchor="w")
         self.provider_id = self.field(frame, "Session ID", "session-1")
         self.provider_config = self.field(frame, "Trusted local config JSON", picker="file")
@@ -651,6 +651,11 @@ class Desktop:
         for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
                           ("Remove stopped session", self.remove_provider)):
             self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        control_row = self.ttk.Frame(frame)
+        control_row.pack(fill="x")
+        for label, operation in (("Confirm / pause QEMU", "pause"), ("Resume QEMU", "resume")):
+            self.ttk.Button(control_row, text=label, command=lambda op=operation:
+                            self.control_native_provider(op)).pack(side="left", padx=3)
         self.provider_status = self.tk.StringVar(value="No active native batch")
         self.ttk.Label(frame, textvariable=self.provider_status, wraplength=850).pack(anchor="w")
         self.button(frame, "Inspect session inventory / capabilities",
@@ -684,7 +689,20 @@ class Desktop:
     def update_provider_progress(self):
         progress = self.providers.observe(self.active_provider)["progress"]
         self.provider_status.set(self.active_provider + " | " + progress["state"]
-                                 + " | " + str(progress["stage"]))
+                                 + " | " + str(progress["stage"])
+                                 + " | VM: " + str(progress["native_vm_state"]))
+
+    def control_native_provider(self, operation):
+        # The normal guard rejects work during a batch; only this fixed,
+        # acknowledged control path may run concurrently with that batch.
+        if self.active_provider is None:
+            self.message.showerror("Studio", "No active provider batch")
+            return
+        try:
+            self.providers.operate(self.active_provider, operation)
+            self.update_provider_progress()
+        except (OSError, ValueError) as error:
+            self.message.showerror("Studio", str(error))
 
     def operate_provider(self):
         name, operation = self.required(self.provider_id, self.provider_operation)

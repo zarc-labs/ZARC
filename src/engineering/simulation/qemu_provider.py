@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 BOARD = "qemu_cortex_m3"
 BOARDS = (BOARD, "qemu_riscv32")
@@ -22,7 +23,7 @@ ZEPHYR_COMMIT = "413b789deb391d3a37d06b463288a5fe765ee57e"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
 from ._utilities import require
-from .native_progress import stage
+from .native_progress import stage, control_observer
 
 
 def digest(path):
@@ -96,7 +97,23 @@ def execute(source_root, source_commit, zephyr_workspace, sdk, binary, output, b
         elf_hash = digest(elf)
         require(digest(binary) == binary_hash, "QEMU executable changed before launch")
         stage("EXECUTE_FIXTURE")
-        run_command(launch, checkout, env, log, 60)
+        control = control_observer()
+        if control is None:
+            run_command(launch, checkout, env, log, 60)
+        else:
+            from .qemu_control import available
+            require(available(), "local QMP unavailable")
+            # An owner-private socket only, never a TCP monitor.
+            with TemporaryDirectory(prefix="zarc-qmp-") as directory:
+                endpoint = Path(directory) / "monitor.sock"
+                require(len(os.fsencode(endpoint)) < 100 and "," not in str(endpoint),
+                        "invalid private QMP socket path")
+                control(endpoint)
+                try:
+                    run_command(launch + ["--qmp-socket", str(endpoint)],
+                                checkout, env, log, 60)
+                finally:
+                    control(None)
         stage("VALIDATE_CAPTURE")
         require(digest(binary) == binary_hash, "QEMU executable changed during execution")
         raw = read_bounded(output / "uart.txt")

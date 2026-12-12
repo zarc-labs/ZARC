@@ -23,8 +23,12 @@ EVENT = {"tick": 2, "ecu": "a", "port": "pin", "value": 1}
 class CoordinatorTests(unittest.TestCase):
     def test_negotiation_is_explicit(self):
         for mode in ("functional", "recorded", "renode-native", "qemu-native"):
-            for op in ("physical_timing", "cross_provider_sync", "pause", "resume"):
+            for op in ("physical_timing", "cross_provider_sync"):
                 self.assertFalse(capabilities(mode)["operations"][op])
+                with self.assertRaises(ValueError):
+                    negotiate(mode, [op])
+        for mode in ("functional", "recorded", "renode-native"):
+            for op in ("pause", "resume"):
                 with self.assertRaises(ValueError):
                     negotiate(mode, [op])
         self.assertTrue(negotiate("functional", ["step", "schedule"])["operations"]["step"])
@@ -99,6 +103,38 @@ class CoordinatorTests(unittest.TestCase):
             with patch("engineering.simulation.qemu_provider.execute", side_effect=execute):
                 result = manager.operate("native", "run_batch")
             self.assertEqual(result["progress"]["stage"], "COMPLETED")
+
+    def test_qmp_control_requires_real_confirmation(self):
+        from engineering.simulation.native_progress import control_observer
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            cfg = dict(source_root=root, source_commit="a"*40, zephyr_workspace=root,
+                       sdk=root, binary=root/"qemu", output=root/"out")
+            manager = ProviderCoordinator()
+            with patch("engineering.simulation.qemu_control.available", return_value=True):
+                manager.configure("native", config("qemu-native", cfg, ["pause", "resume"]))
+
+            def execute(**kwargs):
+                endpoint = control_observer()
+                endpoint(root/"monitor.sock")
+                try:
+                    with patch("engineering.simulation.qemu_control.change", return_value="PAUSED") as qmp:
+                        self.assertEqual(manager.operate("native", "pause")["state"], "PAUSED")
+                        qmp.assert_called_once_with(root/"monitor.sock", "pause")
+                    with patch("engineering.simulation.qemu_control.change", side_effect=ValueError("not confirmed")):
+                        with self.assertRaises(ValueError):
+                            manager.operate("native", "resume")
+                    self.assertEqual(manager.observe("native")["progress"]["native_vm_state"], "UNKNOWN")
+                    with patch("engineering.simulation.qemu_control.change", return_value="RUNNING"):
+                        self.assertEqual(manager.operate("native", "resume")["state"], "RUNNING")
+                finally:
+                    endpoint(None)
+                return {"acceptance": "NOT RUN"}
+
+            with patch("engineering.simulation.qemu_provider.execute", side_effect=execute):
+                self.assertEqual(manager.operate("native", "run_batch")["state"], "COMPLETED")
+            with self.assertRaises(ValueError):
+                manager.operate("native", "resume")
 
     def test_renode_pre_run_stimulus(self):
         manager = ProviderCoordinator()

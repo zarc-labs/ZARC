@@ -7,6 +7,7 @@ from uuid import uuid4
 from ._utilities import require
 from .provider_session import ProviderSession
 from .native_progress import observe_progress
+from . import qemu_control
 from engineering.local_exchange.serialization import sha256_object
 
 SCHEMA = "zarc.studio-provider-config/1"
@@ -29,6 +30,9 @@ def capabilities(mode):
     info["progress_scope"] = "NATIVE_RUNNER_STAGE" if batch else "LOGICAL_OBSERVATION"
     info["native_stimulus_scope"] = "PRE_RUN_VARIANT" if mode == "renode-native" else "UNSUPPORTED"
     info["operations"]["native_stimulus"] = mode == "renode-native"
+    control = mode == "qemu-native" and qemu_control.available()
+    info["operations"].update(pause=control, resume=control)
+    info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "UNSUPPORTED"
     info["native_firmware"] = "FIXTURE_ONLY" if batch else "NOT RUN"
     return info
 
@@ -48,6 +52,11 @@ def admit(config):
         "schema", "mode", "configuration", "required"}
         and config["schema"] == SCHEMA, "invalid common provider configuration")
     info = negotiate(config["mode"], config["required"])
+    # The normal batch is unchanged. Explicit control negotiation starts QEMU
+    # paused and requires an owner resume within the bounded fixture timeout.
+    control = info["operations"]["pause"] and bool({"pause", "resume"} & set(config["required"]))
+    info["operations"].update(pause=control, resume=control)
+    info["pause_resume_scope"] = "QMP_LOCAL_VM" if control else "NOT ENABLED"
     provider = ProviderSession()
     provider.configure(config["mode"], deepcopy(config["configuration"]))
     return provider, info
@@ -74,7 +83,8 @@ class ProviderCoordinator:
             self._sessions[session_id] = {
                 "provider": provider, "info": info, "config": deepcopy(config),
                 "run_id": uuid4().hex, "sequence": 0, "busy": False,
-                "error": None, "stage": None, "snapshot": provider.observe()}
+                "error": None, "stage": None, "endpoint": None, "vm_state": None,
+                "snapshot": provider.observe()}
             return self.observe(session_id)
 
     def _entry(self, session_id):
@@ -87,7 +97,7 @@ class ProviderCoordinator:
             entry = self._entry(session_id)
             raw = deepcopy(entry["snapshot"])
             if entry["busy"]:
-                raw["state"] = "RUNNING"
+                raw["state"] = "PAUSED" if entry["vm_state"] == "PAUSED" else "RUNNING"
                 raw["batch_report"] = None
             info = entry["info"]
             observation = raw.get("provider_observation") or {}
@@ -105,7 +115,7 @@ class ProviderCoordinator:
                     "origin": info["observation_origin"],
                     "capabilities": deepcopy(info), "state": raw["state"],
                     "progress": {"scope": info["progress_scope"], "state": raw["state"],
-                                 "stage": entry["stage"]},
+                                 "stage": entry["stage"], "native_vm_state": entry["vm_state"]},
                     "error": deepcopy(entry["error"]), "provider": raw,
                     "acceptance": "NOT RUN"}
 
@@ -130,6 +140,18 @@ class ProviderCoordinator:
             if operation == "progress":
                 require(not arguments, "unexpected operation arguments")
                 return self.observe(session_id)
+            if operation in ("pause", "resume"):
+                require(not arguments and entry["info"]["operations"][operation]
+                        and entry["busy"] and entry["endpoint"] is not None,
+                        "native QMP control not admitted at this stage")
+                try:
+                    entry["vm_state"] = qemu_control.change(entry["endpoint"], operation)
+                except (OSError, ValueError):
+                    entry["vm_state"] = "UNKNOWN"
+                    entry["sequence"] += 1
+                    raise
+                entry["sequence"] += 1
+                return self.observe(session_id)
             self._check(entry, operation)
             provider = entry["provider"]
             if operation == "restart":
@@ -149,7 +171,8 @@ class ProviderCoordinator:
                     require(new != old and not new.exists(), "restart requires a new native output path")
                 candidate, info = admit(config)
                 entry.update(provider=candidate, info=info, config=config, run_id=uuid4().hex,
-                             sequence=0, error=None, stage=None, snapshot=candidate.observe())
+                             sequence=0, error=None, stage=None, endpoint=None,
+                             vm_state=None, snapshot=candidate.observe())
                 return self.observe(session_id)
             if operation == "native_stimulus":
                 require(entry["snapshot"]["state"] == "CONFIGURED" and set(arguments) == {"variant"},
@@ -187,13 +210,20 @@ class ProviderCoordinator:
                 entry["stage"] = name
                 entry["sequence"] += 1
 
+        def on_control(endpoint):
+            with self._lock:
+                entry["endpoint"] = endpoint
+                entry["vm_state"] = None
+                entry["sequence"] += 1
+
         try:
-            with observe_progress(on_stage):
+            with observe_progress(on_stage, on_control if entry["info"]["operations"]["pause"] else None):
                 provider.run_batch()
         except BaseException as exc:
             with self._lock:
                 entry["snapshot"] = provider.observe()
                 entry["busy"] = False
+                entry["endpoint"] = entry["vm_state"] = None
                 entry["sequence"] += 1
                 entry["error"] = {"type": type(exc).__name__, "stage": entry["stage"],
                                   "recovery": "FRESH_CONFIGURATION"}
@@ -201,6 +231,7 @@ class ProviderCoordinator:
         with self._lock:
             entry["snapshot"] = provider.observe()
             entry["busy"] = False
+            entry["endpoint"] = entry["vm_state"] = None
             entry["stage"] = "COMPLETED"
             entry["sequence"] += 1
             return self.observe(session_id)
@@ -264,6 +295,8 @@ def verify_native_replay(first, second):
             and first.get("mode") in ("renode-native", "qemu-native"),
             "matching native provider modes required")
     mode = first["mode"]
+    require(not any(op in config.get("required", []) for config in (first, second)
+                    for op in ("pause", "resume")), "unattended replay does not admit interactive control")
     key = "output" if mode == "qemu-native" else "output_dir"
     a, b = deepcopy(first), deepcopy(second)
     require(type(a.get("configuration")) is dict and type(b.get("configuration")) is dict
