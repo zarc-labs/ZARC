@@ -26,3 +26,25 @@ linker maps, observe startup, or measure bandwidth/endurance. Actual target
 configuration linkage, physical measurements, benign isolation verification
 and independent review remain open. No acceptance or physical verification
 is inferred from declaration admission.
+
+
+## Retained linker-map and inventory reconciliation
+
+The optional `engineering.platform.memory_linker_evidence.reconcile_memory_linker`
+entry accepts an independently pinned `zarc.memory-linker-review/1` document
+containing the existing placement plan and a one-to-one mapping from every
+declared placement ID to an explicitly selected GNU ld output-section name.
+The expected review fingerprint uses sorted compact UTF-8 JSON with no
+non-finite numbers. The target inventory bytes must match the plan's inventory
+digest and exactly reproduce the target/profile/image, capabilities, startup
+dependencies and banks under `zarc.memory-target-inventory/1`. The retained
+linker map bytes must match the plan's map digest. The selected top-level
+output section VMA and byte length must match each reviewed placement; both
+inline and wrapped GNU ld output-section rows are supported. Indented input
+sections, missing/duplicate selected sections and other map dialects are not
+substituted. A successful scoped match does not establish all output sections,
+LMA or ELF coverage, build authenticity, physical startup, protection
+enforcement or measured resource limits. Physical and acceptance verdicts
+remain NOT RUN.
+
+Run `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_linker_evidence -v`.
