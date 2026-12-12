@@ -88,17 +88,19 @@ def functional_workspace(value, revision):
     return json.loads(canonical_bytes(value))
 
 
-def diagnostic_view(root, capture, variant, pins, policy, principal, role):
+def diagnostic_view(root, capture, variant, pins, policy, principal, role, journal_directory=None):
     """Trusted local caller selects a pre-existing policy and digest pins."""
     policy_data = studio.read(policy)
     if type(policy_data) is not dict or set(policy_data) != {
             "grants", "max_sessions", "idle_ms", "lifetime_ms"}:
         raise ValueError("Invalid trusted local policy fields")
     root = Path(root)
+    from engineering.simulation.studio_diagnostic_journal import DiagnosticJournal
+    journal = DiagnosticJournal(journal_directory) if journal_directory else None
     api = DiagnosticSessions(
         studio.read(root / "simulation/vehicle/topology-reference.json"),
         studio.read(root / "simulation/vehicle/coverage-matrix.json"),
-        Path(capture), variant, studio.read(pins), **policy_data)
+        Path(capture), variant, studio.read(pins), journal=journal, **policy_data)
     token = api.open(principal, role)
     try:
         for operation in ("catalog", "inventory", "observations", "events", "availability"):
@@ -1172,6 +1174,7 @@ class Desktop:
         self.principal = self.field(frame, "Local principal")
         self.role = self.field(frame, "ECU role", ROLES[0], ROLES)
         self.diag_variant = self.field(frame, "Variant", VARIANTS[0], VARIANTS)
+        self.diag_journal = self.field(frame, "Optional private journal folder", picker="dir")
         self.button(frame, "Read scoped diagnostic evidence", self.run_diagnostic)
         self.dashboard_output = self.field(frame, "New dashboard folder")
         self.button(frame, "Export interactive diagnostic dashboard", self.run_dashboard)
@@ -1180,7 +1183,9 @@ class Desktop:
         self.current_project()
         capture, variant, pins, policy, principal, role = self.required(
             self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
-        self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
+        journal_directory = self.diag_journal.get().strip() or None
+        self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role,
+                                                journal_directory=journal_directory))
 
     def run_dashboard(self):
         self.current_project()
