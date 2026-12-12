@@ -202,7 +202,7 @@ def main():
     out = ROOT / "build/vhl-evidence.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     report = vhl.report()
-    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\nWorkflow record: {out}")
     print("Virtual execution NOT RUN; full virtual acceptance BLOCKED; "
           "physical acceptance NOT RUN.")

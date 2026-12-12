@@ -103,7 +103,7 @@ def main():
     report["compilation_database_sha256"] = hashlib.sha256(raw).hexdigest()
     report["west_checkouts_sha256"] = hashlib.sha256(args.west_checkouts.read_bytes()).hexdigest()
     report["west_projects_sha256"] = hashlib.sha256(args.west_projects.read_bytes()).hexdigest()
-    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.report.write_text(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0 if report["gate"] == "PASS" else 1
 
 

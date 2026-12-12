@@ -70,7 +70,7 @@ def main():
         report["status"], report["components_with_advisories"] = assess(report["components"])
     except (OSError, ValueError, KeyError) as error:
         report["error"] = str(error)
-    args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     unresolved = report["status"] == "HOLD"
     print(f"Python advisories: {report['status']}, "
           f"{len(report['components_with_advisories'])} components with advisories; "

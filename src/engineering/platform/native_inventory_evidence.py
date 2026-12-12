@@ -116,7 +116,7 @@ def main():
     report.update({"log_sha256": hashlib.sha256(log).hexdigest(),
                    "expected_sha256": hashlib.sha256(expected).hexdigest(),
                    "build_sha256": hashlib.sha256(elf).hexdigest()})
-    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.report.write_text(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0 if report["gate"] == "MATCH" else 1
 
 

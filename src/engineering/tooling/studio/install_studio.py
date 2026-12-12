@@ -57,7 +57,7 @@ def install(root, destination):
     destination.mkdir(mode=0o700, parents=True, exist_ok=False)
     record = {"schema": "zarc.studio-launcher/1", "checkout": str(root), "source_commit": commit,
               "python": sys.executable, "mode": "SOURCE_CHECKOUT_LAUNCHER", "acceptance": "NOT RUN"}
-    (destination / "installation.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    (destination / "installation.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     launcher = '''# SPDX-License-Identifier: MIT
 import os
 from pathlib import Path
@@ -120,7 +120,7 @@ def main():
         record = install(ROOT, args.destination)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Installation refused: {error}\n")
-    print(json.dumps(record, indent=2))
+    print(json.dumps(record, indent=2, ensure_ascii=False))
     return 0
 
 

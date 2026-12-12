@@ -48,7 +48,7 @@ def main():
               "metadata": {"properties": [{"name": "zarc:scope", "value": "Zephyr checkouts and installed Debian packages"},
                                            {"name": "zarc:closure", "value": "partial; native linkage, SDK bundles, firmware and distribution unresolved"}]},
               "components": components(args.checkouts.read_text(encoding="utf-8"), packages)}
-    args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()
