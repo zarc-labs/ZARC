@@ -1,0 +1,41 @@
+# Code Owners for ZARC
+#
+# These owners are automatically requested for review when a pull request
+# touches the listed paths. See GOVERNANCE.md for the full review process.
+
+# Requirements and architecture
+/docs/requirements/ @zarc-labs/maintainers
+/docs/architecture/ @zarc-labs/maintainers
+
+# Engineering tooling and Python source
+/src/engineering/ @zarc-labs/maintainers
+
+# Runtime
+/src/runtime/ @zarc-labs/maintainers
+
+# Simulation and verification fixtures
+/simulation/ @zarc-labs/maintainers
+/tests/ @zarc-labs/maintainers
+
+# Portal and website
+/src/website/ @zarc-labs/maintainers
+/docs/guides/website-guide.md @zarc-labs/maintainers
+
+# CI/CD and infrastructure
+/.github/workflows/ @zarc-labs/maintainers
+/docker/ @zarc-labs/maintainers
+
+# Interface contracts
+/interfaces/ @zarc-labs/maintainers
+
+# Public website
+/website/ @zarc-labs/maintainers
+
+# Governance and project files
+/GOVERNANCE.md @zarc-labs/maintainers
+/CONTRIBUTING.md @zarc-labs/maintainers
+/CODE_OF_CONDUCT.md @zarc-labs/maintainers
+/SECURITY.md @zarc-labs/maintainers
+
+# Fallback for unmapped paths
+* @zarc-labs/maintainers
