@@ -42,3 +42,15 @@ selected frame timestamps. Normalized fixture motion shifts the illustrative
 grid and turns wheels, and the obstacle input is displayed without inventing
 an obstacle position. Physical dynamics, actual CAD and arbitrary glTF/GLB
 import are still outside this fixture's evidence scope.
+
+
+Third slice: the same interactive Reference Studio now accepts
+--virtual-trace PATH, reusing the virtual-lab snapshot and signal validators
+for the actual retained grant inventory. The source selector distinguishes
+host fixture, digest-pinned host recording, and model/retained UART trace.
+Model windows, lights, drive/brake, temperature, fans, links and native role
+status are mapped to illustrative components with explicit provider units.
+The grid uses observed model distance; unavailable expected reference and
+spatial environment data stay unavailable. Trace liveness is not established
+by file polling, and retained native role records are never labeled live
+hardware. The original standalone virtual-lab viewer is preserved.

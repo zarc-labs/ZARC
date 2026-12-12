@@ -27,7 +27,7 @@ from p01_power import PowerSpec, Request  # noqa: E402
 from p01_vehicle_lab import VehicleLab  # noqa: E402
 from p01_vehicle_networks import LIN  # noqa: E402
 from vehicle_live_view import LiveView, ViewError, events, signals  # noqa: E402
-from vehicle_studio import make_server, snapshot  # noqa: E402
+from vehicle_studio import make_server, snapshot, trace_inventory, TraceProvider  # noqa: E402
 
 ROLES = ("body", "power", "safety")
 PAGE = HERE / "vehicle-live-3d.html"
@@ -310,6 +310,62 @@ class PageContractTests(unittest.TestCase):
         text = PAGE.read_text(encoding="utf-8")
         self.assertIn(".fallback[hidden]{display:none}", text)
         self.assertIn("#live-canvas[hidden]{display:none}", text)
+
+
+class SharedTwinProviderTests(unittest.TestCase):
+    def test_inventory_and_shared_observations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = trace_file(directory, trajectory())
+            records = trace_inventory(path)
+            self.assertEqual([row["grant"] for row in records], list(range(1, 7)))
+            from engineering.simulation.reference_vehicle_view import trace_view_payload
+            state = trace_view_payload(records, "AVAILABLE")
+            self.assertEqual([f["sequence"] for f in state["frames"]], list(range(1, 7)))
+            self.assertEqual(state["frames"][-1]["outputs"]["auxiliary"]["window_fl"], 320)
+            self.assertEqual(state["frames"][-1]["outputs"]["networks"][LIN], False)
+            self.assertEqual(state["components"]["body"]["source"], "RETAINED_NATIVE_UART_RECORD")
+            self.assertEqual(state["vehicle_view"]["source"], "VIRTUAL_LAB_TRACE_OBSERVATIONS")
+            self.assertEqual(state["vehicle_view"]["comparisons"], [])
+            self.assertFalse(state["reverse_authority"])
+            self.assertIsNone(state["evidence_sha256"])
+            self.assertEqual(state["acceptance"], "NOT RUN")
+            with path.open("ab") as out:
+                out.write(b'{"partial":')
+            self.assertEqual(len(trace_inventory(path)), 6)
+
+    def test_invalid_inventory_refused_not_stale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = trace_file(directory, trajectory())
+            provider = TraceProvider(path)
+            self.assertEqual(len(provider.snapshot()["frames"]), 6)
+            first = path.read_bytes().splitlines()[0]
+            with path.open("ab") as out:
+                out.write(first + b"\n")
+            self.assertEqual(provider.snapshot()["frames"], [])
+            self.assertEqual(provider.snapshot()["quality"], "INVALID_OR_UNAVAILABLE")
+
+    def test_shared_studio_trace_route(self):
+        from engineering.simulation.reference_studio import StudioRun, make_server as shared_server
+        with tempfile.TemporaryDirectory() as directory:
+            provider = TraceProvider(trace_file(directory, trajectory()))
+            server = shared_server(StudioRun(), 0, trace_provider=provider)
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                port = server.server_port
+                status, _, data = fetch(port, "/trace/state")
+                self.assertEqual(status, 200)
+                state = json.loads(data)
+                self.assertTrue(state["trace_available"])
+                self.assertEqual(state["route_prefix"], "/trace")
+                self.assertEqual(state["frames"][-1]["sequence"], 6)
+                self.assertEqual(fetch(port, "/trace/scene/0")[0], 404)
+                self.assertEqual(fetch(port, "/trace/geometry/trace-reference")[0], 200)
+                self.assertIn(b"Virtual-lab retained observations", fetch(port, "/")[2])
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(5)
 
 
 if __name__ == "__main__":
