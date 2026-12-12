@@ -124,3 +124,22 @@ is inferred from that projection.
 
 The implementation and tests are committed; the authoring session did not
 execute the native provider prerequisites or establish physical conformance.
+
+## Retained transport replay and regression gate
+
+A completed current local datagram or selected virtual graph run retains its
+original digest-bound transport envelope. The read-only Studio exposes
+/transport-record (and /recorded/transport-record for a retained session);
+the link is unavailable before completed admission or for sources without
+a transport envelope. Save the JSON and independently retain the expected
+record_sha256. The existing --recording / --recording-sha256 pair now accepts
+the original host, local datagram, or virtual graph envelope. Replay
+independently checks the nested host record and every allocated hop, uses
+historical observation labels, and does not execute providers or replay
+messages onto an interface. The digest is content integrity, not proof of
+producer identity or physical execution.
+
+The existing smoke gate includes the WP06 communication, provider inputs,
+recorded CAN, integrated campaign, headless and integrated Studio regression
+suites. Native fixture dependencies and physical qualification remain
+separate. No test result is asserted by adding the gate.
