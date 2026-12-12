@@ -43,3 +43,7 @@ The included synthetic tests do not establish actual partner confirmation
 or source accuracy. Actual region/sector/role selection, evidence gathering,
 owner reviews and controlled process integration remain open. No physical
 device is needed; acceptance remains NOT RUN.
+
+## Worldwide stakeholder validation direction
+
+The [owner direction](../governance/worldwide-stakeholder-validation-2026-12-12.json) and [initial register](stakeholder-evidence/worldwide-register-revision-1.json) establish an initial open evidence collection queue across eleven regions and all 54 controlled needs. Coverage selection is not confirmation or representative sampling. The initial register intentionally contains no evidence records; the existing validator should report open gaps. Use consecutive reviewed snapshots for new evidence and preserve lawful source rights, independent corroboration and paid-pilot gates.

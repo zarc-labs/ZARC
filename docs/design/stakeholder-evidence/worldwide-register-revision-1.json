@@ -1,0 +1,888 @@
+{
+  "schema": "zarc.stakeholder-evidence-register/1",
+  "revision": 1,
+  "needs_sha256": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
+  "coverage": [
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N01",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N03",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N05",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N09",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N34",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N39",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N02",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N13",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N21",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N49",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N18",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N28",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N31",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N35",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N53",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N04",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N12",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N32",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N50",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N06",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N15",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N16",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N20",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N10",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N17",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N27",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "vehicle",
+      "role": "OEM engineering",
+      "need_id": "N54",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "commercial vehicle",
+      "role": "supplier engineering",
+      "need_id": "N07",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "commercial vehicle",
+      "role": "supplier engineering",
+      "need_id": "N22",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "commercial vehicle",
+      "role": "supplier engineering",
+      "need_id": "N24",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "commercial vehicle",
+      "role": "supplier engineering",
+      "need_id": "N26",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N29",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N30",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N42",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N51",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N23",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N25",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N45",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N48",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N23",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N24",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N28",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "fleet and aftermarket",
+      "role": "operations and maintenance",
+      "need_id": "N51",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N29",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N41",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N52",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "industrial and off-highway",
+      "role": "manufacturer engineering",
+      "need_id": "N54",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N05",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N11",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N37",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N38",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N40",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "tier 1 supplier",
+      "need_id": "N43",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "semiconductor provider",
+      "need_id": "N02",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "semiconductor provider",
+      "need_id": "N18",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "semiconductor provider",
+      "need_id": "N27",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "semiconductor provider",
+      "need_id": "N53",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "cross-sector",
+      "role": "tier 2 supplier",
+      "need_id": "N04",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "cross-sector",
+      "role": "tier 2 supplier",
+      "need_id": "N14",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "cross-sector",
+      "role": "tier 2 supplier",
+      "need_id": "N17",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "China",
+      "sector": "cross-sector",
+      "role": "tier 2 supplier",
+      "need_id": "N37",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "tier 3 supplier",
+      "need_id": "N12",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "tier 3 supplier",
+      "need_id": "N32",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "tier 3 supplier",
+      "need_id": "N44",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "tier 3 supplier",
+      "need_id": "N48",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "cross-sector",
+      "role": "automotive software provider",
+      "need_id": "N03",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "cross-sector",
+      "role": "automotive software provider",
+      "need_id": "N13",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "cross-sector",
+      "role": "automotive software provider",
+      "need_id": "N19",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Japan",
+      "sector": "cross-sector",
+      "role": "automotive software provider",
+      "need_id": "N21",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "cross-sector",
+      "role": "engineering tool vendor",
+      "need_id": "N08",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "cross-sector",
+      "role": "engineering tool vendor",
+      "need_id": "N11",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "cross-sector",
+      "role": "engineering tool vendor",
+      "need_id": "N41",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South Korea",
+      "sector": "cross-sector",
+      "role": "engineering tool vendor",
+      "need_id": "N44",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "open-source initiative",
+      "need_id": "N33",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "open-source initiative",
+      "need_id": "N35",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "open-source initiative",
+      "need_id": "N47",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "open-source initiative",
+      "need_id": "N48",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "university and research institution",
+      "need_id": "N08",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "university and research institution",
+      "need_id": "N31",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "university and research institution",
+      "need_id": "N46",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "India",
+      "sector": "cross-sector",
+      "role": "university and research institution",
+      "need_id": "N52",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "standards organization",
+      "need_id": "N14",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "standards organization",
+      "need_id": "N34",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "standards organization",
+      "need_id": "N35",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "North America",
+      "sector": "cross-sector",
+      "role": "standards organization",
+      "need_id": "N47",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "regulatory authority",
+      "need_id": "N19",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "regulatory authority",
+      "need_id": "N20",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "regulatory authority",
+      "need_id": "N25",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Europe",
+      "sector": "cross-sector",
+      "role": "regulatory authority",
+      "need_id": "N34",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "cross-sector",
+      "role": "independent developer",
+      "need_id": "N12",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "cross-sector",
+      "role": "independent developer",
+      "need_id": "N44",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "cross-sector",
+      "role": "independent developer",
+      "need_id": "N45",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Southeast Asia",
+      "sector": "cross-sector",
+      "role": "independent developer",
+      "need_id": "N46",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "fleet and aftermarket",
+      "role": "repair provider",
+      "need_id": "N24",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "fleet and aftermarket",
+      "role": "repair provider",
+      "need_id": "N30",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "fleet and aftermarket",
+      "role": "repair provider",
+      "need_id": "N42",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "South America",
+      "sector": "fleet and aftermarket",
+      "role": "repair provider",
+      "need_id": "N51",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "vehicle",
+      "role": "emerging manufacturer",
+      "need_id": "N05",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "vehicle",
+      "role": "emerging manufacturer",
+      "need_id": "N10",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "vehicle",
+      "role": "emerging manufacturer",
+      "need_id": "N28",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Middle East",
+      "sector": "vehicle",
+      "role": "emerging manufacturer",
+      "need_id": "N50",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "cross-sector",
+      "role": "independent assessor",
+      "need_id": "N09",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "cross-sector",
+      "role": "independent assessor",
+      "need_id": "N36",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "cross-sector",
+      "role": "independent assessor",
+      "need_id": "N39",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "cross-sector",
+      "role": "independent assessor",
+      "need_id": "N43",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Oceania",
+      "sector": "cross-sector",
+      "role": "independent assessor",
+      "need_id": "N49",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "vehicle",
+      "role": "end user representative",
+      "need_id": "N07",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "vehicle",
+      "role": "end user representative",
+      "need_id": "N22",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "vehicle",
+      "role": "end user representative",
+      "need_id": "N24",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    },
+    {
+      "region": "Africa",
+      "sector": "vehicle",
+      "role": "end user representative",
+      "need_id": "N51",
+      "owner": "Program Owner (role; individual assignment pending)",
+      "next_evidence_step": "Locate dated lawful public evidence and seek voluntary scoped stakeholder corroboration; record limitations and accountable review."
+    }
+  ],
+  "evidence": []
+}
