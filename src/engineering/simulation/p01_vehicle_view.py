@@ -9,7 +9,8 @@ from .reference_vehicle_view import geometry_profiles, configured_profiles, vali
 
 ROLES = ("front", "rear", "body", "power")
 MAX_LOG = 16 * 1024 * 1024
-MAX_TRACE = 65536
+MAX_TRACE = 4 * 1024 * 1024
+MAX_GRANTS = 3600
 SAMPLE = re.compile(r"ZARC-P01-PLANT (front|rear) adc=([0-9]+) demand=([01]) output=([01]) seq=([0-9]+)")
 GRANT = re.compile(r"ZARC-P01-GRANT step=([0-9]+) logical_ms=([0-9]+) front=([0-9]+) rear=([0-9]+) bits=([0-9]+)")
 FAIL = re.compile(r"(?<![A-Za-z0-9])FAIL(?![A-Za-z0-9])")
@@ -74,7 +75,7 @@ def native_grants(lines):
         if not match:
             continue
         step, logical_ms, front, rear, bits = map(int, match.groups())
-        require(step == len(grants) + 1 and step <= 1024
+        require(step == len(grants) + 1 and step <= MAX_GRANTS
                 and logical_ms == step * 1000 and integer(front, 1, 0xffffffff)
                 and integer(rear, 1, 0xffffffff) and integer(bits, 0, 3),
                 "invalid native HPC grant")
@@ -119,7 +120,7 @@ def capture_frames(directory, guest):
     """
     directory = Path(directory)
     trace = complete_lines(directory / "grants.jsonl", MAX_TRACE)
-    require(len(trace) <= 1024, "too many grants")
+    require(len(trace) <= MAX_GRANTS, "too many grants")
     logs = {role: complete_lines(directory / (role + ".uart"), MAX_LOG) for role in ROLES}
     guest_lines = complete_lines(guest, MAX_LOG)
     samples = {role: uart_inventory(lines, role) for role, lines in logs.items()}
