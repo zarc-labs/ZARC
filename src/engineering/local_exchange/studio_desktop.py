@@ -136,8 +136,9 @@ def exchange_view(repeats):
 
 
 def write_new(path, value):
+    data = canonical_bytes(value) + b"\n"
     with Path(path).open("xb") as stream:
-        stream.write(canonical_bytes(value) + b"\n")
+        stream.write(data)
 
 
 def export_twin(folder, data, scene):
@@ -298,16 +299,19 @@ class Desktop:
             self.message.showerror("Studio", value)
 
     def display(self, value, select=True):
-        self.last = value
+        snapshot = json.loads(canonical_bytes(value))
+        rendered = json.dumps(snapshot, indent=2, ensure_ascii=True, allow_nan=False)
+        record = snapshot.get("record", snapshot)
+        status = ("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
+                  + " | Acceptance NOT RUN")
         self.results.configure(state="normal")
         self.results.delete("1.0", "end")
-        self.results.insert("1.0", json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False))
+        self.results.insert("1.0", rendered)
         self.results.configure(state="disabled")
+        self.last = snapshot
         if select:
             self.tabs.select(self.results_tab)
-        record = value.get("record", value)
-        self.status.set("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
-                        + " | Acceptance NOT RUN")
+        self.status.set(status)
 
     def save_evidence(self):
         if self.last is None:

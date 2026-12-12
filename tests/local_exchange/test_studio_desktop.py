@@ -1,5 +1,6 @@
 """Scoped local Studio application service regression tests (no GUI or native run)."""
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -137,6 +138,34 @@ class StudioDesktopTests(unittest.TestCase):
             self.assertEqual(studio.read(path), self.project)
             with self.assertRaises(FileExistsError):
                 write_new(path, {})
+
+    def test_write_new_refuses_invalid_without_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.json"
+            with self.assertRaises(ValueError):
+                write_new(path, {"value": float("nan")})
+            self.assertFalse(path.exists())
+            write_new(path, {"value": 1})
+            with self.assertRaises(FileExistsError):
+                write_new(path, {"value": 2})
+            self.assertEqual(studio.read(path), {"value": 1})
+
+    def test_display_retains_snapshot(self):
+        ui = Mock()
+        original = {"record": {"native_execution": "NOT RUN", "rows": [1]}}
+        desktop.Desktop.display(ui, original, select=False)
+        original["record"]["rows"].append(2)
+        self.assertEqual(ui.last, {"record": {"native_execution": "NOT RUN", "rows": [1]}})
+        self.assertEqual(json.loads(ui.results.insert.call_args.args[1]), ui.last)
+        ui.tabs.select.assert_not_called()
+
+    def test_invalid_display_preserves_previous_snapshot(self):
+        ui = Mock()
+        ui.last = {"previous": True}
+        with self.assertRaises(ValueError):
+            desktop.Desktop.display(ui, {"record": {"invalid": float("nan")}})
+        self.assertEqual(ui.last, {"previous": True})
+        ui.results.configure.assert_not_called()
 
     @patch("engineering.local_exchange.studio_desktop.render", return_value="<html>fixture</html>")
     def test_twin_export_new_only(self, _render):
