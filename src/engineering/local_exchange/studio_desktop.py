@@ -15,6 +15,8 @@ from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
 from .studio_review import dependency_view, trace_view
 from . import studio_recording as recordings
+from . import studio_native_recording as native_recordings
+from . import studio_mdf_peer as mdf_peer
 from .engineering_studio import build_preview
 from .serialization import canonical_bytes
 from .one_to_many import FIXTURES, PROFILES, verify_record
@@ -186,6 +188,7 @@ class Desktop:
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
         self.recording_tab = self.tab(tabs, "Recordings")
+        self.native_recording_tab = self.tab(tabs, "Native recordings")
         self.provider_tab = self.tab(tabs, "Provider coordination")
         self.scenario_tab = self.tab(tabs, "Scenario")
         self.tools_tab = self.tab(tabs, "Local tools")
@@ -208,6 +211,7 @@ class Desktop:
         self.make_functional()
         self.make_sessions()
         self.make_recordings()
+        self.make_native_recording()
         self.make_providers()
         self.make_scenario()
         self.make_tools()
@@ -708,6 +712,52 @@ class Desktop:
             self.ttk.Button(actions, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
         self.rec_mdf_folder = self.field(frame, "New MDF output folder")
         self.button(frame, "Export selected UART domain (optional MDF)", self.export_recording_mdf)
+
+    def make_native_recording(self):
+        frame = self.native_recording_tab
+        self.ttk.Label(frame, text="Follow existing P01 native UART and application grants; "
+                       "read-only, bounded window, no simulator control or shared emulator clock.",
+                       wraplength=850).pack(anchor="w")
+        self.p01_rec_directory = self.field(frame, "P01 capture folder", picker="dir")
+        self.p01_rec_guest = self.field(frame, "HPC UART capture", picker="file")
+        self.p01_rec_steps = self.field(frame, "Expected grants", "7")
+        self.p01_rec_mode = self.field(frame, "Capture mode", "recorded", ("recorded", "follow"))
+        self.p01_rec_idle = self.field(frame, "Idle timeout (seconds)", "45")
+        self.p01_rec_duration = self.field(frame, "Maximum duration (seconds)", "3600")
+        self.button(frame, "Record native application grants", self.acquire_native_recording)
+        self.ttk.Label(frame, text="The result becomes Recording A. Use Recordings to search and plot. "
+                       "Body and power have no admitted per-grant scalar samples.",
+                       wraplength=850).pack(anchor="w")
+        self.peer_recording = self.field(frame, "Sealed UART recording", picker="file")
+        self.peer_folder = self.field(frame, "Existing MDF export folder", picker="dir")
+        self.button(frame, "Check with independent MDF reader", self.verify_recording_mdf)
+
+    def acquire_native_recording(self):
+        self.current_project()
+        directory, guest = self.required(self.p01_rec_directory, self.p01_rec_guest)
+        count = int(self.p01_rec_steps.get())
+        mode = self.p01_rec_mode.get()
+        if mode not in ("recorded", "follow"):
+            raise ValueError("Invalid native acquisition mode")
+        idle, duration = float(self.p01_rec_idle.get()), float(self.p01_rec_duration.get())
+        filename = self.dialog.asksaveasfilename(defaultextension=".jsonl")
+        if not filename:
+            return
+        revision = self.head
+
+        def acquire():
+            if studio.git_head(self.root) != revision:
+                raise ValueError("Checkout revision changed; restart Studio")
+            source = native_recordings.source(directory, guest, count, follow=mode == "follow",
+                                              idle_timeout=idle, duration_limit=duration)
+            return recordings.record(filename, [source], revision)
+
+        self.rec_first.set(filename)
+        self.background(acquire)
+
+    def verify_recording_mdf(self):
+        recording, folder = self.required(self.peer_recording, self.peer_folder)
+        self.background(lambda: mdf_peer.verify(recording, folder))
 
     def recording_filters(self):
         def optional(variable):
