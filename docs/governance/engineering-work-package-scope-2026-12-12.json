@@ -1,0 +1,177 @@
+{
+  "schema": "zarc.cross-repository-engineering-scope/1",
+  "date": "2026-12-12",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "basis": [
+    {
+      "repository": "zarc-labs/ZARC",
+      "commit": "da4acfd720bb9d4358ef723045fc21610d09aaaf"
+    },
+    {
+      "repository": "zarc-labs/ZARC-Studio",
+      "commit": "8cb0f75aa33f138d028be35adee0f7669cb3f330"
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "WP-01",
+      "selection": 1,
+      "priority": "CRITICAL",
+      "direction": "Fully support all five architectures with configurable ECU allocation and synchronized native emulation.",
+      "scope": [
+        "distributed",
+        "domain",
+        "zonal",
+        "centralized",
+        "hybrid"
+      ],
+      "deliverables": [
+        "Live 3D visualization tied to native observations",
+        "Configurable ECU allocation",
+        "Synchronized virtual execution"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-02",
+      "selection": 1,
+      "priority": "CRITICAL",
+      "direction": "One-hour continuous runtime qualification.",
+      "deliverables": [
+        "3600 seconds continuous native runtime",
+        "Resource monitoring",
+        "Communication consistency",
+        "Recording integrity",
+        "Deterministic replay verification"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-03",
+      "selection": 1,
+      "priority": "CRITICAL",
+      "direction": "Single unified engineering project with one authoritative project identity across all perspectives.",
+      "deliverables": [
+        "Revision-bound requirements, architecture, configuration, source, build, simulation, debugging, diagnostics, measurement, calibration, verification and evidence"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-04",
+      "selection": 1,
+      "priority": "CRITICAL",
+      "direction": "Fully automated per-ECU firmware generation, compilation and virtual deployment using Zephyr and Linux.",
+      "deliverables": [
+        "Renode and QEMU virtual targets",
+        "Synchronized inter-ECU communication",
+        "Exact build and deployment provenance"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-05",
+      "selection": 2,
+      "priority": "HIGH",
+      "direction": "Full C, C++, Rust and Python language server integration with persistent indexing and semantic refactoring.",
+      "deliverables": [
+        "Live diagnostics",
+        "Completion",
+        "Navigation",
+        "References",
+        "Semantic rename and refactoring",
+        "Persistent indexing"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-06",
+      "selection": 2,
+      "priority": "HIGH",
+      "direction": "Synchronized multi-ECU virtual debugging with GDB, LLDB and Python debugger integration.",
+      "deliverables": [
+        "Coordinated execution control and breakpoints",
+        "Stepping and call stacks",
+        "Watches, registers and memory inspection on authorized virtual targets",
+        "Cross-ECU communication tracing"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-07",
+      "selection": 1,
+      "priority": "CRITICAL",
+      "direction": "Fully automated one-click engineering workflow with individual stage execution and verification.",
+      "deliverables": [
+        "Configuration, generation, compilation, virtual deployment, simulation, debugging, measurement, recording, replay, verification and evidence generation",
+        "Independent stage execution, progress, cancellation and result inspection"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-08",
+      "selection": 2,
+      "priority": "HIGH",
+      "direction": "Adaptive performance optimization across low-end computers, standard laptops and high-performance workstations with automatic hardware detection and scalable resource allocation.",
+      "deliverables": [
+        "GPU acceleration and CPU fallback",
+        "Dynamic rendering quality",
+        "Scalable ECU execution",
+        "Resource monitoring and benchmark evidence"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-09",
+      "selection": 2,
+      "priority": "HIGH",
+      "direction": "Intelligent automatic recovery with checkpointing, reconnection, project restoration and controlled execution resumption.",
+      "deliverables": [
+        "Crash detection",
+        "Checkpoint integrity",
+        "Reconnection",
+        "Failed-build recovery",
+        "Safe, validated execution resumption"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "id": "WP-10",
+      "selection": 2,
+      "priority": "CRITICAL",
+      "direction": "Exhaustive repository-wide quality verification, complete requirements traceability, automated regression testing, synchronized documentation and removal of obsolete or duplicate implementations.",
+      "deliverables": [
+        "Tracked-file, dependency, interface and architecture review",
+        "Automated regression and cross-repository checks",
+        "README and GitHub Pages synchronization",
+        "Evidence-backed cleanup preserving unique work and Git history"
+      ],
+      "implementation": "REQUIRES_VERIFICATION_AND_CLOSURE",
+      "acceptance": "NOT RUN"
+    }
+  ],
+  "constraints": [
+    "This records conversation-approved implementation scope only, not a signed requirements baseline change or release approval.",
+    "Preserve controlled requirements, licensing and safety/security governance; use the established change-control process for any proposed baseline modification.",
+    "Reuse maintained technology subject to fit, dependency and license review; do not introduce redundant implementations.",
+    "Virtual targets only; physical hardware deployment and debugging are excluded.",
+    "Longer endurance campaigns are outside this approval; do not conflate logical simulation duration with wall-clock qualification.",
+    "Only report verified results at exact source and environment identities. No automatic restart of unsafe operations, fabricated evidence, or certification claim.",
+    "Keep published tags, commit history and branches with unique work."
+  ],
+  "closure": [
+    "Map each approved scope to existing controlled requirements and task IDs, identify gaps and propose controlled changes where needed.",
+    "Implement in focused reviewed PRs; synchronize affected code, tests, docs and public pages across both repositories.",
+    "Execute actual qualification campaigns and retain exact evidence; record failures and limitations.",
+    "Declare each work package complete only when its applicable verified exit criteria are satisfied."
+  ],
+  "acceptance": "NOT RUN"
+}
