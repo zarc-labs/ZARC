@@ -162,3 +162,6 @@ class ApplicabilityTests(unittest.TestCase):
         policy["reviews"] = {"ZARC-UNKNOWN.1": {}}
         with self.assertRaisesRegex(ValueError, "unknown"):
             self.obligations(self.fixture(), policy)
+
+if __name__ == "__main__":
+    unittest.main()

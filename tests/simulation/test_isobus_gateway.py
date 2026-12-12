@@ -45,3 +45,6 @@ class GatewayTests(unittest.TestCase):
         result = exchange_virtual()
         self.assertEqual(result['values'], {'sample': 0x1234})
         self.assertEqual(result['acceptance'], 'NOT RUN')
+
+if __name__ == "__main__":
+    unittest.main()

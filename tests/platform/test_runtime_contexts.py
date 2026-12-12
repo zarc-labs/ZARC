@@ -80,3 +80,6 @@ class RuntimeContextsTests(unittest.TestCase):
         self.docs[0]["contexts"] = []
         with self.assertRaises(ValueError):
             self.run_check()
+
+if __name__ == "__main__":
+    unittest.main()

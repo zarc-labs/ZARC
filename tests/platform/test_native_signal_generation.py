@@ -80,3 +80,6 @@ int main(void) {
             subprocess.run([shutil.which("cc"), "-std=c99", "-Wall", "-Wextra", "-Werror",
                             str(root/"test.c"), "-o", str(executable)], check=True, timeout=30)
             subprocess.run([str(executable)], check=True, timeout=5)
+
+if __name__ == "__main__":
+    unittest.main()

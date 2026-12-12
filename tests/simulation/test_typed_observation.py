@@ -87,3 +87,6 @@ class TypedObservationTests(unittest.TestCase):
             self.assertFalse(validator.is_valid(bad))
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
+
+if __name__ == "__main__":
+    unittest.main()

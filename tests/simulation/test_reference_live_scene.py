@@ -385,3 +385,6 @@ class PinnedVehicleContextTests(unittest.TestCase):
                     self.assertIn(b'id="vehicleEnvironment"', response.read())
             finally:
                 server.shutdown(); server.server_close(); thread.join()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -47,3 +47,6 @@ class LinuxPlcaTests(unittest.TestCase):
             self.assertEqual(poll(allocation, to_timer=32), {0: 'UNAVAILABLE', 1: 'UNAVAILABLE'})
         with self.assertRaises(ValueError):
             poll((allocation[0], allocation[0]), to_timer=32)
+
+if __name__ == "__main__":
+    unittest.main()

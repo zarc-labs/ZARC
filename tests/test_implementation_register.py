@@ -79,3 +79,6 @@ class ImplementationTraceTests(unittest.TestCase):
             link["unit_test_ids"] = ["tests.test_other.CandidateTests.test_actual"]
             with self.assertRaisesRegex(ValueError, "outside linked test files"):
                 validated_unit_test_ids(root, link)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -88,3 +88,6 @@ class CyclicSignalTests(unittest.TestCase):
             CyclicProfile("speed", "v1", self.clock, MAX_NS, 100, 20, 60, 5)
         with self.assertRaises(ValueError):
             CyclicProfile("speed", "v1", self.clock, 100, 100, 20, 60, 21)
+
+if __name__ == "__main__":
+    unittest.main()

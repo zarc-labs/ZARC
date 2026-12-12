@@ -48,3 +48,6 @@ class DiagnosticConsoleTests(unittest.TestCase):
     def test_wrong_report_scope(self):
         with self.assertRaises(ValueError):
             render({"mode": "LIVE", "acceptance": "PASS"})
+
+if __name__ == "__main__":
+    unittest.main()

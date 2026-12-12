@@ -77,3 +77,6 @@ class UARTTests(unittest.TestCase):
                     process.wait(timeout=3)
                 os.close(slave)
                 os.close(master)
+
+if __name__ == "__main__":
+    unittest.main()

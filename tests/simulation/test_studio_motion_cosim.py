@@ -54,3 +54,6 @@ class MotionCosimTests(unittest.TestCase):
                          [command(15, .6)] * 1000):
             with self.subTest(count=len(commands)), self.assertRaises(ValueError):
                 run_motion(plan(commands))
+
+if __name__ == "__main__":
+    unittest.main()

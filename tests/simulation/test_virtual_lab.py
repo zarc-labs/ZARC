@@ -131,3 +131,6 @@ class VirtualLabTests(unittest.TestCase):
             self.assertEqual(robot_result(report, names), 2)
             with self.assertRaises(ValueError):
                 robot_result(report, list(reversed(names)))
+
+if __name__ == "__main__":
+    unittest.main()

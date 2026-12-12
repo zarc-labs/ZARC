@@ -213,3 +213,6 @@ class ImplementationAssessmentTests(unittest.TestCase):
         duplicated["component_worklists"].append({"id": "CMP-001", "allocated_ids": []})
         with self.assertRaisesRegex(ValueError, "duplicate design worklist identity"):
             assess(duplicated, execution, reviews, blobs)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,3 +19,6 @@ class DependencyAggregatePaginationTests(unittest.TestCase):
         with patch("engineering.tooling.verification.aggregate_verification.urlopen", side_effect=[response([{"id": 1}]), response([{"id": 1}])]):
             with self.assertRaises(ValueError):
                 fetch_runs("owner/repo", "a" * 40, "test")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,3 +12,6 @@ class DependencyNativeSbomTests(unittest.TestCase):
     def test_invalid_commit(self):
         with self.assertRaises(ValueError):
             components("zephyr\tv4.2.0\tmain\n", "")
+
+if __name__ == "__main__":
+    unittest.main()

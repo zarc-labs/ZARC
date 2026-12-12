@@ -51,3 +51,6 @@ class QemuRunnerTests(unittest.TestCase):
             with patch.object(runner, "MAX_CAPTURE", 4096), self.assertRaisesRegex(ValueError, "capture limit"):
                 runner.run(*args)
             self.assertLessEqual(args[-1].stat().st_size, 4096)
+
+if __name__ == "__main__":
+    unittest.main()

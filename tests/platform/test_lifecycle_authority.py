@@ -60,3 +60,6 @@ class LifecycleAuthorityTests(unittest.TestCase):
         self.matrix["configuration_sha256"] = "b" * 64
         with self.assertRaises(ValueError):
             self.check()
+
+if __name__ == "__main__":
+    unittest.main()

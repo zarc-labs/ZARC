@@ -69,3 +69,6 @@ class SignatureTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, reason):
                     admit(initial, payload, signature, self.pem, self.anchor,
                           artifact, **kwargs)
+
+if __name__ == "__main__":
+    unittest.main()

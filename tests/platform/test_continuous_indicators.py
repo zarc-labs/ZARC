@@ -50,3 +50,6 @@ class ContinuousIndicatorTests(unittest.TestCase):
             del row[key]
         row.update(validity="UNAVAILABLE", reason="provider unavailable")
         self.assertEqual(self.check()["result"], "HOLD")
+
+if __name__ == "__main__":
+    unittest.main()

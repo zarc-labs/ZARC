@@ -168,3 +168,6 @@ class ExtractionTests(unittest.TestCase):
                 mock.patch.object(verify_publications, "extract",
                                   side_effect=RuntimeError("pdftotext -layout did not finish")):
             self.assertEqual(verify_publications.main(), 1)
+
+if __name__ == "__main__":
+    unittest.main()

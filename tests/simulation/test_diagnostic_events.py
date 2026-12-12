@@ -221,3 +221,6 @@ class DiagnosticEventsTests(unittest.TestCase):
         different = EventManager([policy], {"function": [self.code]})
         with self.assertRaisesRegex(ValueError, "snapshot identity"):
             different.restore(snapshot["record"], snapshot["sha256"], 3)
+
+if __name__ == "__main__":
+    unittest.main()

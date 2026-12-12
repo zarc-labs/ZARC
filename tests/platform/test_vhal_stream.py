@@ -62,3 +62,6 @@ class VhalStreamTests(unittest.TestCase):
         self.assertEqual(report["properties"]["FUEL_LEVEL"]["status"], "MISSING")
         self.assertEqual(report["properties"]["ENV_OUTSIDE_TEMPERATURE"]["status"], "STALE")
         self.assertIsNone(report["properties"]["ENV_OUTSIDE_TEMPERATURE"]["value"])
+
+if __name__ == "__main__":
+    unittest.main()

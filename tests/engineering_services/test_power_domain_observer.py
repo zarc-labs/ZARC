@@ -110,3 +110,6 @@ class PowerDomainTests(unittest.TestCase):
         self.assertEqual(state["holds"]["source"]["reason"], "UNEXPECTED_STATE_CHANGE")
         self.c.advance(6, trusted=True)
         self.assertEqual(self.c.snapshot()["holds"]["source"]["reason"], "UNEXPECTED_STATE_CHANGE")
+
+if __name__ == "__main__":
+    unittest.main()

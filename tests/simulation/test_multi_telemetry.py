@@ -63,3 +63,6 @@ class MultiTests(unittest.TestCase):
                 encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "capture producer failed: gateway: incomplete UART line"):
                 verify(p, "baseline")
+
+if __name__ == "__main__":
+    unittest.main()

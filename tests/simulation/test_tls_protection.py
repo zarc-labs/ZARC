@@ -95,3 +95,6 @@ class TLSTests(unittest.TestCase):
             attempt(client, 'localhost', True)
             attempt(client, 'wrong.invalid', False)
             attempt(client_context(root / 'ca.pem'), 'localhost', False)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -65,3 +65,6 @@ class SupplierResponsibilityGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reconcile(self.inventory, self.allocation, inventory_sha256=digest(self.inventory),
                       allocation_sha256=expected)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -135,3 +135,6 @@ class EvidencedBenchmarkTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.run_review()
                 part[field] = original
+
+if __name__ == "__main__":
+    unittest.main()

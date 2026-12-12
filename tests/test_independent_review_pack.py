@@ -43,3 +43,6 @@ class IndependentReviewPackTests(unittest.TestCase):
                      b"ID,Scope\nA,LAB\nA,HOST\n"):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 read(ROOT, path, "ID", sources={path: text})
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,3 +18,6 @@ class LiveStimulusTests(unittest.TestCase):
         s.stop()
         with self.assertRaises(ValueError):
             s.live_stimulus("body","lamp",1)
+
+if __name__ == "__main__":
+    unittest.main()

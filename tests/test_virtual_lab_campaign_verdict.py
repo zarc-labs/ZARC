@@ -40,3 +40,6 @@ class VirtualLabCampaignVerdictTests(unittest.TestCase):
         del results["vehicle"]
         with self.assertRaises(ValueError):
             require_success("smoke", results)
+
+if __name__ == "__main__":
+    unittest.main()

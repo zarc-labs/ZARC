@@ -21,3 +21,6 @@ class BusLifecycle(unittest.TestCase):
             b.recover(approved=True)
         with self.assertRaises(ValueError):
             b.observe('ERROR-ACTIVE', 3)
+
+if __name__ == "__main__":
+    unittest.main()

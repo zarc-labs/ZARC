@@ -65,3 +65,6 @@ class ObservationReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replay(self.record, self.policy, authorized_policy_sha256=pin,
                    binding="json", max_age=2)
+
+if __name__ == "__main__":
+    unittest.main()

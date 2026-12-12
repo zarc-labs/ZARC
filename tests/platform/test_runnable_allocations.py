@@ -78,3 +78,6 @@ class RunnableAllocationsTests(unittest.TestCase):
             self.validate()
         self.task["deadline_ns"] = {"not_applicable": "not critical", "approval_ref": "decision-3"}
         self.assertEqual(self.validate()["validation"], "VALID")
+
+if __name__ == "__main__":
+    unittest.main()

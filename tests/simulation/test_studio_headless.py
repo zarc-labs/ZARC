@@ -83,3 +83,6 @@ class HeadlessReportTests(unittest.TestCase):
             studio.return_value.run.assert_called_once()
             server.assert_not_called()
         self.assertEqual(json.loads(self.output.read_text()), report)
+
+if __name__ == "__main__":
+    unittest.main()

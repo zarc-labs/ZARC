@@ -60,3 +60,6 @@ class ChangeHistoryMigrationTests(unittest.TestCase):
         self.history['decisions'].append(self.history['decisions'][0])
         with self.assertRaises(ValueError):
             self.run_migration()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -139,3 +139,6 @@ class VhalPowerSessionTests(unittest.TestCase):
                          dict(self.manifest, properties=[self.report, self.report])):
             with self.subTest(manifest=manifest), self.assertRaises(ValueError):
                 self.create(manifest)
+
+if __name__ == "__main__":
+    unittest.main()

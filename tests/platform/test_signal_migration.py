@@ -62,3 +62,6 @@ class SignalMigrationTests(unittest.TestCase):
             report = self.migrate(raw)
             self.assertIsNone(report["candidate_configuration"])
             self.assertTrue(report["losses"])
+
+if __name__ == "__main__":
+    unittest.main()

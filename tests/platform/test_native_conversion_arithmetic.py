@@ -87,3 +87,6 @@ class NativeConversionArithmeticTests(unittest.TestCase):
             result = subprocess.run([str(executable)], input="\n".join(rows) + "\n", text=True,
                                     capture_output=True, check=True, timeout=10)
         self.assertEqual(result.stdout.strip(), "Native affine comparison PASS: 10066 vectors")
+
+if __name__ == "__main__":
+    unittest.main()

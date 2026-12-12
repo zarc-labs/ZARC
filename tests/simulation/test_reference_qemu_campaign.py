@@ -55,3 +55,6 @@ class QemuHarnessTests(unittest.TestCase):
                 # The firmware emits the count from the generated vector inventory at
                 # runtime. Only the text prefix is a literal in the built image.
                 self.assertIn(b"ZARC TARGET VECTOR MATCH ",(output/(name+".elf")).read_bytes())
+
+if __name__ == "__main__":
+    unittest.main()

@@ -46,3 +46,6 @@ class DependencyCycleTests(unittest.TestCase):
             self.assertEqual(graph(root, modules, sources), {"a": set()})
             _, _, artifacts = source_identity(root, modules, sources)
             self.assertEqual(artifacts["a"]["sha256"], hashlib.sha256(b"value = 1\n").hexdigest())
+
+if __name__ == "__main__":
+    unittest.main()

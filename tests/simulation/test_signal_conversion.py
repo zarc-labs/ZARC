@@ -53,3 +53,6 @@ class SignalConversionTests(unittest.TestCase):
         self.mapping["target_scale"]=[1,0]
         with self.assertRaises(ValueError):
             self.check()
+
+if __name__ == "__main__":
+    unittest.main()

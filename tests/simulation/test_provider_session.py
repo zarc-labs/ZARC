@@ -88,3 +88,6 @@ class ProviderSessionTests(unittest.TestCase):
                 self.session.run_batch()
         self.assertEqual(self.session.observe()["state"], "FAILED")
         self.assertIsNone(self.session.observe()["batch_report"])
+
+if __name__ == "__main__":
+    unittest.main()

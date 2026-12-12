@@ -25,3 +25,6 @@ class PlantTests(unittest.TestCase):
         self.assertAlmostEqual(s.speed_m_s,10-.01*G*.1)
         with self.assertRaises(ValueError):
             step(p,s,drive_n=float("nan"),brake_n=0,grade_rad=0,dt_s=.1)
+
+if __name__ == "__main__":
+    unittest.main()

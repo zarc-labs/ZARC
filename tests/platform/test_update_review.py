@@ -42,3 +42,6 @@ class UpdateReviewTests(unittest.TestCase):
             fixture.finish(True)
         self.assertEqual(fixture.interrupt()["active_revision"], 1)
         self.assertEqual(fixture.state, "idle")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -21,3 +21,6 @@ class InferenceRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_cpu({"version": "fixture", "weights": [1], "bias": 0},
                          [{"input": [float("nan")], "expected": 0}])
+
+if __name__ == "__main__":
+    unittest.main()

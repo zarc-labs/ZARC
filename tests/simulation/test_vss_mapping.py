@@ -107,3 +107,6 @@ class VssMappingTests(unittest.TestCase):
         changed = replace(self.extra, unit="km")
         with self.assertRaises(ValueError):
             admit_schema((earlier,), (changed,))
+
+if __name__ == "__main__":
+    unittest.main()

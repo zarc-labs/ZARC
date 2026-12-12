@@ -133,3 +133,6 @@ class RmcStreamTests(unittest.TestCase):
         finally:
             os.close(reader)
             os.close(writer)
+
+if __name__ == "__main__":
+    unittest.main()

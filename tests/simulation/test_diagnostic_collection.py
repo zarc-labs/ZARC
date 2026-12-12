@@ -72,3 +72,6 @@ class DiagnosticCollectionTests(unittest.TestCase):
         del self.clocks[1]["reference_domain"]
         with self.assertRaises(ValueError):
             self.run_collection()
+
+if __name__ == "__main__":
+    unittest.main()

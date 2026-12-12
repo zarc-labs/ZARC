@@ -47,3 +47,6 @@ class UpdateVersionTests(unittest.TestCase):
             self.decide(dict(candidate, security_epoch=2), recovery)
         with self.assertRaises(ValueError):
             self.decide(dict(candidate, digest="c"*64), recovery)
+
+if __name__ == "__main__":
+    unittest.main()

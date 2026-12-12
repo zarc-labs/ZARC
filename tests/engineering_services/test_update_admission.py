@@ -52,3 +52,6 @@ class UpdateAdmissionTests(unittest.TestCase):
             policy = dict(self.policy, **{key: value})
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.admit(policy=policy)
+
+if __name__ == "__main__":
+    unittest.main()

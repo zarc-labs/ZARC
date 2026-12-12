@@ -117,3 +117,6 @@ class TransportBudgetTests(unittest.TestCase):
         self.assertEqual(self.evaluate_bytes(self.export())["status"], "UNAVAILABLE")
         self.capture["wire_bits"] += 1
         self.assertEqual(self.evaluate_bytes(self.export())["status"], "EXCEEDED")
+
+if __name__ == "__main__":
+    unittest.main()

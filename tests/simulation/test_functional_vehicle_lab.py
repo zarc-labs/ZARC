@@ -96,3 +96,6 @@ class VirtualLabTests(unittest.TestCase):
             with self.subTest(tick=tick), self.assertRaises(ValueError):
                 self.lab.schedule(tick, "a", "pin", 0)
         self.assertEqual(self.lab.observe(), before)
+
+if __name__ == "__main__":
+    unittest.main()

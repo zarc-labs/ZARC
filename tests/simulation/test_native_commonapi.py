@@ -70,3 +70,6 @@ class NativeCommonAPI(unittest.TestCase):
                         except subprocess.TimeoutExpired:
                             provider.kill()
                             provider.wait(timeout=3)
+
+if __name__ == "__main__":
+    unittest.main()

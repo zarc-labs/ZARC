@@ -62,3 +62,6 @@ class StudioRecordedCanTests(unittest.TestCase):
         result, = summarize_routes([{"route": "a-b", "network": "front", "actual_transport": "NOT OBSERVED"}])
         self.assertIsNone(result["minimum_ns"])
         self.assertEqual(result["timed_count"], 0)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -141,3 +141,6 @@ class UpdateQualificationTests(unittest.TestCase):
         records["review"] = records["health"]
         with self.assertRaises(ValueError):
             self.verify(records)
+
+if __name__ == "__main__":
+    unittest.main()

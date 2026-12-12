@@ -69,3 +69,6 @@ class HostResourceTests(unittest.TestCase):
             self.assertTrue(tracemalloc.is_tracing())
         finally:
             tracemalloc.stop()
+
+if __name__ == "__main__":
+    unittest.main()

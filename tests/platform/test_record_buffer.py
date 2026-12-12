@@ -68,3 +68,6 @@ int main(void) {
                             '-I', str(root / 'src/runtime/core/include'), str(src), '-o', str(exe)],
                            check=True, timeout=30)
             subprocess.run([str(exe)], check=True, timeout=5)
+
+if __name__ == "__main__":
+    unittest.main()

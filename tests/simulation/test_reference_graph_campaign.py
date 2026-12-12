@@ -103,3 +103,6 @@ class ReferenceGraphTests(unittest.TestCase):
         self.models["c"].step=fail
         with self.assertRaisesRegex(RuntimeError,"fixture unavailable"):
             self.run_graph()
+
+if __name__ == "__main__":
+    unittest.main()

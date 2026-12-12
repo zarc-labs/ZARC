@@ -123,3 +123,6 @@ class IntegratedStudioTests(unittest.TestCase):
         self.assertIsNone(session.snapshot()["delivery"])
         self.assertIsNone(session.snapshot()["communication"])
         self.assertIsNone(session.transport_recording())
+
+if __name__ == "__main__":
+    unittest.main()

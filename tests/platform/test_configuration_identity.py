@@ -108,3 +108,6 @@ class ConfigurationIdentityTests(unittest.TestCase):
             e.write_text('{"schema":"one","schema":"two"}')
             with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
                 main(args)
+
+if __name__ == "__main__":
+    unittest.main()

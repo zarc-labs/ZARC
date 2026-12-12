@@ -39,3 +39,6 @@ class MobilityFormatsTests(unittest.TestCase):
         for value in ("$GPRMC,123519*00", sentence("GPRMC,123519,A,4860.038,N,01131.000,E,0,0,230394,,")):
             with self.assertRaises(ValueError):
                 inspect_position(value)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -27,3 +27,6 @@ class TwinTests(unittest.TestCase):
         for raw in [RAW.replace(b"32768",b"32767"), RAW.replace(b"220",b"200"), RAW+b"ZARC-TWIN FAIL io\n", RAW.splitlines()[1], RAW.replace(b"1 220",b"2 220")]:
             with self.subTest(raw=raw),self.assertRaises(ValueError):
                 parse(raw)
+
+if __name__ == "__main__":
+    unittest.main()

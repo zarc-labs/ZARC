@@ -40,3 +40,6 @@ class BindingAdmissionTests(unittest.TestCase):
         self.assertEqual(registry.admit(replace(self.request, version='2')), v2)
         self.assertEqual(registry.admit(replace(self.request, placement='native')), native)
         self.assertEqual(len(registry.describe()), 3)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -23,3 +23,6 @@ class NativeFixtureTests(unittest.TestCase):
         with patch.object(fixture,"exchange",return_value={"observations":[]}):
             with self.assertRaises(ValueError):
                 fixture.acquire_fixture()
+
+if __name__ == "__main__":
+    unittest.main()

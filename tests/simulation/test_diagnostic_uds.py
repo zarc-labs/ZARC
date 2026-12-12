@@ -33,3 +33,6 @@ class ReadOnlyUDSTests(unittest.TestCase):
         for request in (b'', b'x' * 66, bytearray(b'x')):
             with self.assertRaises(ValueError):
                 endpoint.exchange(request, authorized=True)
+
+if __name__ == "__main__":
+    unittest.main()

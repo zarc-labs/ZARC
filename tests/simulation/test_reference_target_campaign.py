@@ -32,3 +32,6 @@ class ReferenceTargetTests(unittest.TestCase):
             self.assertEqual(record["acceptance"],"NOT RUN")
             with self.assertRaises(ValueError):
                 build_targets(output)
+
+if __name__ == "__main__":
+    unittest.main()

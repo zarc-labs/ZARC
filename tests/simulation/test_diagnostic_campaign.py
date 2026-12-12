@@ -197,3 +197,6 @@ class VerifiedBundleIntegrationTests(unittest.TestCase):
             (bundle / "revised/elfs/body.elf").write_bytes(b"altered")
             with self.assertRaises(ValueError):
                 campaign.build(*args)
+
+if __name__ == "__main__":
+    unittest.main()

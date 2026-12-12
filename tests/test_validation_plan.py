@@ -91,3 +91,6 @@ class ValidationInputTests(unittest.TestCase):
             subprocess.run(["git", "add", "input.csv"], cwd=root, check=True)
             with self.assertRaisesRegex(ValueError, "differs from HEAD"):
                 clean_checkout_commit(root)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,3 +22,6 @@ class JournalTests(unittest.TestCase):
             path.write_text(path.read_text().replace("catalog","changed"))
             with self.assertRaises(ValueError):
                 journal.read(identity)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -121,3 +121,6 @@ class QualificationReviewTests(unittest.TestCase):
         case["reviewer"] = deepcopy(case["producer"])
         with self.assertRaisesRegex(ValueError, "separately allocated"):
             self.review([])
+
+if __name__ == "__main__":
+    unittest.main()

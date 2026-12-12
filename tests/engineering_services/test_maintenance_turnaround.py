@@ -81,3 +81,6 @@ class MaintenanceTurnaroundTests(unittest.TestCase):
             plan[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.run_report(plan=plan)
+
+if __name__ == "__main__":
+    unittest.main()

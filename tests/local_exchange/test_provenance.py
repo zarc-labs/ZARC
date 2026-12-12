@@ -100,3 +100,6 @@ class ProvenanceTests(unittest.TestCase):
         facts.reverse()
         inventories.reverse()
         self.assertEqual(first, assess_provenance(manifest, inventories))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,3 +18,6 @@ class GateTests(unittest.TestCase):
             g.admit(2, 2100, 100, synchronized=True)
         with self.assertRaises(ValueError):
             GateSchedule((Entry(4, 1),), classes=2, base_ns=0, rate_bps=1)
+
+if __name__ == "__main__":
+    unittest.main()

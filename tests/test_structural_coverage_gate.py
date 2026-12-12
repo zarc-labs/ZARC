@@ -76,3 +76,6 @@ class StructuralCoverageGateTests(unittest.TestCase):
     def test_empty_measurable_scope_cannot_pass(self):
         self.coverage['files']['src/example.py']['executed_lines'] = []
         self.assertIn('EMPTY_MEASURABLE_SCOPE', self.check()['rows'][0]['reasons'])
+
+if __name__ == "__main__":
+    unittest.main()

@@ -44,3 +44,6 @@ class ReferenceSocketTests(unittest.TestCase):
         self.assertEqual(master.state, "INVALID")
         with self.assertRaises(ValueError):
             master.report()
+
+if __name__ == "__main__":
+    unittest.main()

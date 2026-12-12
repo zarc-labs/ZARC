@@ -107,3 +107,6 @@ class ProtocolRuntimeTests(unittest.TestCase):
         ):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 options_for(key, options)
+
+if __name__ == "__main__":
+    unittest.main()
