@@ -240,3 +240,7 @@ workflow and native per-file definition-anchor review. A missing definition
 anchor is a review task, not proof of missing functionality; source-only
 links do not change the assessment or acceptance state. A declared primary
 workflow also remains execution-not-joined when no workflow selector exists.
+
+### Revision-bound trace refresh at 7313f483
+
+The [obligation ledger](traceability-audit-7313f483.csv), [reverse artifact ledger](traceability-reverse-audit-7313f483.csv) and [summary](traceability-audit-7313f483-summary.json) record the exact pre-change main tree, 7313f483f1a0d4260bbe9ab1faddca5fc875d755. This is a structural screen of all 426 obligations and 2125 tracked artifacts, not completed semantic source review. It preserves historical assessments and does not change controlled acceptance. The audit branch additionally links CON-033 to the scoped Studio MDF 4.10 writer and separately pinned reader, with the two exact mdf-peer fixture selectors; no execution is joined. General interchange, loss mapping and independent acceptance remain open. Use the existing generators on the actual merge revision; these snapshots are historical and must not be used as live status.
