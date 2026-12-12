@@ -43,8 +43,12 @@ class RetainedP01Tests(unittest.TestCase):
                        "native_execution": "PASS_SCOPED", "network_cleanup": "LOOPBACK_ONLY",
                        "acceptance": "NOT RUN", "physical_timing": "NOT ASSERTED",
                        "source_authentication": "NOT VERIFIED", "observations": deepcopy(self.observed)}
-        self.check = self.enterContext(patch.object(retained, "check_source"))
-        self.derive = self.enterContext(patch.object(retained, "verify_output", return_value=self.observed))
+        check = patch.object(retained, "check_source")
+        derive = patch.object(retained, "verify_output", return_value=self.observed)
+        self.check = check.start()
+        self.addCleanup(check.stop)
+        self.derive = derive.start()
+        self.addCleanup(derive.stop)
 
     def publish(self):
         raw = retained.canonical(self.report) + b"\n"
