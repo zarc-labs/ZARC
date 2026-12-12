@@ -9031,17 +9031,35 @@
       "requirement_id": "ZARC-ENG-035",
       "requirement": "ZARC shall measure allocated diagnostic and maintenance turnaround and restoration behavior for a selected commercial or off-highway service workflow.",
       "acceptance_criteria": "Predefine benign maintenance scenario, responsible roles, target identity, scoped availability and timing budgets; independently measure diagnosis, authorized replacement/recovery, unavailable states and elapsed restoration time; no whole-vehicle uptime guarantee.",
-      "disposition": "NOT_DEMONSTRATED",
-      "finding": "Evidence-adequacy disposition, not a source-level semantic review. No explicit candidate mapping exists for this requirement in the current canonical candidate inventory. Allocation: CMP-018; scope PORT, gate G5; allocated owner: Program Owner. Required evidence: Predefine benign maintenance scenario, responsible roles, target identity, scoped availability and timing budgets; independently measure diagnosis, authorized replacement/recovery, unavailable states and elapsed restoration time; no whole-vehicle uptime guarantee. Discover a revision-bound implementation or accountable external evidence specific to this obligation and assess it against that criterion. Absence of a mapping is not proof of absent implementation or inapplicability; no approval or acceptance inferred.",
-      "review_method": "Evidence adequacy review — controlled text, allocation, candidate declaration and tracked path identities; source-level semantic review pending; no exact-revision execution or independent review verified; integration checked unchanged individual candidate-link record against merged registry (metadata pin only); individual historical/current candidate entry compared at c921466a953ce310589ef58421b4c172eecb83fe (register pin only; other reviewed-file identities unchanged unless separately reviewed); unchanged individual candidate entry verified after ENG-025-only registry addition (registry identity only); unchanged individual candidate entry verified after 23 additive mapping recoveries (registry identity only)",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "candidate_link": null,
+      "disposition": "PARTIAL",
+      "finding": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
+      "review_method": "AI-assisted scoped source and test inspection; five focused synthetic unit tests passed in isolated runtime on exact Git blobs; integrated CI and independent measurement NOT RUN.",
+      "reviewed_base": "a2c9e05d03ce01745157f5cefdbb44ce8fa4001a",
+      "candidate_link": {
+        "requirement_id": "ZARC-ENG-035",
+        "design": "docs/design/maintenance-turnaround.md",
+        "source_paths": [
+          "src/engineering/services/maintenance_turnaround.py"
+        ],
+        "test_paths": [
+          "tests/engineering_services/test_maintenance_turnaround.py"
+        ],
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
+        "workflow_test_refs": [],
+        "unit_test_ids": [
+          "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",
+          "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_phase_and_total_budget_exceeded",
+          "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_incomplete_and_unavailable_never_restore",
+          "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_refuses_wrong_identity_order_role_and_clock",
+          "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_rejects_bad_plan"
+        ]
+      },
       "reviewed_files": {
-        "docs/requirements/5.0.0/requirements.csv": "2ef276eb347b65f376cb79b1c10a5c76bb8290efa9169c533a2d02f89b3a53ae",
-        "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
-        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "b71f75d2af9dd8589d3304f4a22b559deba60e35e812aa06d4e426d2af6b976e",
-        "docs/architecture/5.0.0/traceability/clause-traceability.csv": "a6026b2dc3524d0c6c86633a2e0bb0ab66c5adfb9d1797a5fdea8e92e4854361",
-        "docs/design/engineering-services/candidate-implementation-links.json": "7c0e60361b2ea915f49e0945da4cc516c14bc669a32f294ebd1eafbd0b85755c"
+        "docs/design/maintenance-turnaround.md": "1d41f630b2f04b70e1e8b23ffc2d2d59b07687b9",
+        "src/engineering/services/maintenance_turnaround.py": "4fe85063788f3eefd749d64cb990ae21063bd588",
+        "tests/engineering_services/test_maintenance_turnaround.py": "bd145cabb590e6fabcef1d48024a83f4c5c786a3",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624"
       },
       "reviewed_allocation": {
         "kind": "requirement",

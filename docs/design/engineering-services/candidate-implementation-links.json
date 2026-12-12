@@ -11293,35 +11293,23 @@
     },
     {
       "requirement_id": "ZARC-ENG-035",
-      "design": "docs/architecture/5.0.0/06-software-design.md",
+      "design": "docs/design/maintenance-turnaround.md",
       "source_paths": [
-        "src/engineering/simulation/diagnostic_events.py",
-        "src/engineering/simulation/diagnostic_uds.py",
-        "src/engineering/simulation/diagnostic_doip.py",
-        "src/engineering/simulation/diagnostic_campaign.py",
-        "src/engineering/simulation/diagnostic_workflow.py",
-        "src/runtime/core/include/zarc/diagnostic_event.h",
-        "src/runtime/core/include/zarc/diagnostic_history_codec.h"
+        "src/engineering/services/maintenance_turnaround.py"
       ],
       "test_paths": [
-        "src/runtime/core/tests/test_diagnostic_event.h"
+        "tests/engineering_services/test_maintenance_turnaround.py"
       ],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ENG-035 allocated to CMP-018; interfaces INT-014; gate G5; scope PORT; candidate source exists; integrated execution not demonstrated.",
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
       "workflow_test_refs": [],
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
-      "reviewed_files": {
-        "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
-        "src/engineering/simulation/diagnostic_events.py": "ebec41154f5205e4617bbcf140bd01e3aacff433b3bb8e63f8db5593e7a83436",
-        "src/engineering/simulation/diagnostic_uds.py": "786091e50472b0053e2e70f0c4966fa534442d8771d65e49172e4b0cbe56d978",
-        "src/engineering/simulation/diagnostic_doip.py": "fe9c86a0ae751ba93a48c9b8480d663c2b7376b5c61776dad7d668a0794b9d99",
-        "src/engineering/simulation/diagnostic_campaign.py": "c3c4c5215d0af2701a6329ee605f203c084ca51e6c4806319605312ee9cd792e",
-        "src/engineering/simulation/diagnostic_workflow.py": "64fba36d231f43886c45e8195b01f7181b4303e4f89fc14b8ce32c45c4b7b0de",
-        "src/runtime/core/include/zarc/diagnostic_event.h": "6b5d4aa696cdc866231a048e62d808601d3f49f72fbfa7c1244df0f9d26d3089",
-        "src/runtime/core/include/zarc/diagnostic_history_codec.h": "19baf6f0abc7f67838c5fa4d5b6465f74448d9b1a618eb6e59ef8f66f9dd86c9",
-        "src/runtime/core/tests/test_diagnostic_event.h": "cc45599d5a4b4ad7f5717c4cf0b395c16fa256a889e8a944d5543e224e3a72c3"
-      },
-      "retired_workflow": ".github/workflows/verify-native-core.yml"
+      "unit_test_ids": [
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_phase_and_total_budget_exceeded",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_incomplete_and_unavailable_never_restore",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_refuses_wrong_identity_order_role_and_clock",
+        "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_rejects_bad_plan"
+      ]
     },
     {
       "requirement_id": "ZARC-EVD-003.1",
