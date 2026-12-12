@@ -23,6 +23,8 @@ MODEL = ("lin", "flexray", "ethernet", "tsn")
 
 
 def selected_protocols(profile):
+    if type(profile) is not str or profile not in PROFILES:
+        raise ValueError("unsupported communication profile")
     if profile == "virtual-kernel":
         return tuple(NATIVE)
     if profile == "regression":
@@ -112,10 +114,12 @@ def execute_providers(profile):
                 data = model_probe(protocol)
             record = {"protocol": protocol, "scope": scope, "status": "COMPLETED",
                       "observation": data, "acceptance": "NOT RUN"}
-        except (ValueError, RuntimeError, OSError, ImportError) as error:
+            record_digest = fingerprint(record)
+        except (ValueError, RuntimeError, OSError, ImportError, TypeError) as error:
             record = {"protocol": protocol, "scope": scope, "status": "FAILED_OR_UNAVAILABLE",
                       "error_type": type(error).__name__, "acceptance": "NOT RUN"}
-        results[protocol] = {"record": record, "sha256": fingerprint(record)}
+            record_digest = fingerprint(record)
+        results[protocol] = {"record": record, "sha256": record_digest}
     return results
 
 
@@ -136,7 +140,7 @@ CANDIDATES = (
 
 
 def provider_assessment(topology, profile):
-    if profile not in PROFILES:
+    if type(profile) is not str or profile not in PROFILES:
         raise ValueError("unsupported communication profile")
     declared = {n["protocol"] for n in topology["networks"]}
     return [{"protocol": protocol, "candidate": candidate, "candidate_scope": scope,
@@ -149,14 +153,17 @@ def provider_assessment(topology, profile):
             for protocol, candidate, scope in CANDIDATES]
 
 
-def build_report(topology, components, frames, transcript, transport_digest, profile, *, database=None, recorded=False):
+def build_report(topology, components, frames, transcript, transport_digest, profile, *,
+                 database=None, recorded=False, host_digest=None):
     """Project only a completed host run. Keep independent logical clocks separate."""
     providers = provider_assessment(topology, profile)
     labels = database_mapping(database, components)
-    provider_results = execute_providers(profile)
-    for p in providers:
-        if p["protocol"] in provider_results:
-            p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
+    if type(recorded) is not bool:
+        raise ValueError("invalid recorded observation mode")
+    if recorded and (profile != "host-only" or transcript is not None):
+        raise ValueError("recorded host evidence cannot execute providers or claim datagrams")
+    if (frames or recorded or transcript is not None or host_digest is not None) and not digest(host_digest):
+        raise ValueError("host evidence digest required for captured observations")
     if (transcript is None) != (transport_digest is None):
         raise ValueError("transport transcript and digest must be paired")
     records = []
@@ -209,10 +216,16 @@ def build_report(topology, components, frames, transcript, transport_digest, pro
                                     "declared_protocol": networks[net]["protocol"],
                                     "actual_transport": "NOT OBSERVED",
                                     "verification": "RECORDED_LOGICAL_INPUT_ONLY" if recorded else "LOGICAL_INPUT_ONLY"})
+    # Complete evidence admission before executing any separately selected fixture.
+    provider_results = execute_providers(profile)
+    for p in providers:
+        if p["protocol"] in provider_results:
+            p["protocol_provider_execution"] = provider_results[p["protocol"]]["record"]["status"]
     separate = list(functional_observations()) if profile == "functional-reference" else None
     report = {
         "schema": "zarc.studio-communication/1", "profile": profile,
         "topology_sha256": fingerprint(topology),
+        "host_evidence_sha256": host_digest,
         "transport_evidence_sha256": transport_digest,
         "source": "MATCHED_LOCAL_DATAGRAM_TRANSCRIPT" if transcript is not None else "NO_DATAGRAM_TRANSCRIPT",
         "observations": records, "providers": providers, "provider_results": provider_results,

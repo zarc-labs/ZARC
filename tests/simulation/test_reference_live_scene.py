@@ -206,6 +206,17 @@ class ReferenceVehicleInterchangeTests(unittest.TestCase):
                     state = json.load(response)
                     self.assertEqual(state["evidence_sha256"], report["record_sha256"])
                     self.assertEqual(len(state["frames"]), 24)
+                with self.assertRaises(HTTPError) as pending:
+                    urlopen(base + "/communication", timeout=3)
+                self.assertEqual(pending.exception.code, 409)
+                with urlopen(base + "/recorded/communication", timeout=3) as response:
+                    communication = json.load(response)["report"]
+                self.assertEqual(communication["host_evidence_sha256"], report["record_sha256"])
+                self.assertEqual(communication["source"], "NO_DATAGRAM_TRANSCRIPT")
+                self.assertEqual(communication["provider_campaign"], "NOT RUN")
+                self.assertTrue(communication["observations"])
+                self.assertTrue(all(row["verification"] == "RECORDED_LOGICAL_INPUT_ONLY"
+                                    for row in communication["observations"]))
                 with urlopen(base + "/recorded/geometry/reference", timeout=3) as response:
                     self.assertEqual(json.load(response)["schema"], "zarc.vehicle-box-geometry/1")
             finally:
