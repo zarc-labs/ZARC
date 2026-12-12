@@ -1,8 +1,14 @@
-# ZARC
+# ZARC | Automotive software engineering and verification
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
 ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The project owner recorded approval of the engineering deliverables at the reviewed source snapshot on 2026-12-08. See the [maintainer decision](docs/architecture/5.0.0/baseline.json) and [review record](docs/architecture/5.0.0/review-record.md). Formal requirements signing, independent review and formal freeze remain outstanding.
+
+## Explore ZARC
+
+ZARC is an open-source engineering project for software-defined vehicle (SDV) development, supplier interoperability, embedded software and requirements traceability. The project provides controlled engineering documentation, candidate portable runtime software and virtual verification fixtures for engineers evaluating automotive software architectures.
+
+For visual vehicle engineering, synthetic vehicle simulation and signal exploration, see the separate [ZARC Studio project](https://github.com/zarc-labs/ZARC-Studio). Explore both projects at [ZARC Labs](https://github.com/zarc-labs).
 
 | Start here | Source |
 | --- | --- |
