@@ -1,0 +1,110 @@
+{
+  "schema": "zarc.diagnostic-binding-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-005",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Unified diagnostic service semantics with selectable ISO-TP and DoIP bindings, controlled coexistence and shared product-allocated diagnostic authority. Preserve backward compatibility through admitted mappings.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "c3465e4fab4cb1b037ffb85bf9f21ce9e81de81c",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/adr/ADR-0012-update-diagnostics.md": "796a012804c4eedc0cc6bec25bec044de82b213e",
+      "simulation/vehicle/diagnostic-isotp.md": "18e07dc3ef6633ed6a3e82d940b9df7e571c3429",
+      "simulation/vehicle/diagnostic-doip.md": "ac5be79412d2520ca1a63f78e191e9db969e5ce9",
+      "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md": "3cdafd1d24aa5f912d1cb5816c543257def6528e"
+    }
+  },
+  "requirements": [
+    "ZARC-CON-019",
+    "ZARC-CON-020",
+    "ZARC-SVC-008",
+    "ZARC-SVC-025",
+    "ZARC-SVC-016"
+  ],
+  "architecture": [
+    "ARC-008",
+    "ADR-0012",
+    "ICD-014"
+  ],
+  "candidate_profile_selection": [
+    {
+      "profile": "No diagnostics selected",
+      "bindings": [],
+      "disposition": "No mandatory diagnostic runtime dependency."
+    },
+    {
+      "profile": "CAN diagnostics selected",
+      "bindings": [
+        "ISO-TP"
+      ],
+      "disposition": "Allocate only the admitted CAN profile; preserve explicit authority and bounds."
+    },
+    {
+      "profile": "Ethernet diagnostics selected",
+      "bindings": [
+        "DoIP"
+      ],
+      "disposition": "Allocate only the admitted Ethernet profile; preserve routing policy and resource bounds."
+    },
+    {
+      "profile": "Both diagnostics selected",
+      "bindings": [
+        "ISO-TP",
+        "DoIP"
+      ],
+      "disposition": "Explicit configuration-specific coexistence allocation, shared diagnostic service authority, separate link lifecycle, bounded per-binding and aggregate resources."
+    }
+  ],
+  "rules": [
+    "The product owns diagnostic authority and selects the permitted services, target and operational scope. Transport selection never grants additional authority.",
+    "Changing bindings requires configuration review, affected-session invalidation, re-admission and applicable regression evidence. No implicit session or authorization transfer.",
+    "Both selected bindings require separate and coexistence evidence; shared data retains source, epoch, quality and configuration identity. Disabled storage must not imply healthy status or remove required evidence.",
+    "SOVD integration and ODX metadata exchange remain optional admitted capabilities, not claimed standardized conformance.",
+    "Studio remains offline/virtual by default; physical integrations remain read-only by default and separate from simulation controls."
+  ],
+  "existing_candidates": [
+    {
+      "scope": "ISO-TP",
+      "reference": "simulation/vehicle/diagnostic-isotp.md",
+      "classification": "Native virtual CAN fixture with read-only synthetic UDS; physical and independent peer qualification outstanding."
+    },
+    {
+      "scope": "DoIP",
+      "reference": "simulation/vehicle/diagnostic-doip.md",
+      "classification": "Bounded local fixture; production connection allocation, approved edition and independent peer qualification outstanding."
+    },
+    {
+      "scope": "Shared diagnostic sessions",
+      "reference": "docs/design/engineering-services/svc-016-diagnostic-protocol-integration.md",
+      "classification": "Host-only read-only candidate; integration and qualified evidence outstanding."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIG-001",
+      "STU-SIG-008",
+      "STU-SIM-001",
+      "STU-SIM-007",
+      "STU-TEST-002",
+      "STU-SAFE-001"
+    ],
+    "existing_paths": [
+      "diagnostics/README.md",
+      "diagnostics/virtual-ecu.mjs",
+      "diagnostics/odx_metadata.py",
+      "diagnostics/review.mjs"
+    ],
+    "allocation": "CANDIDATE; formal applicability review pending"
+  },
+  "remaining": [
+    "Pin selected deployment binding editions, selection criteria, authority and resource budgets in ICD-014.",
+    "Complete shared service integration and controlled coexistence/transition review.",
+    "Exercise independent benign isolated conformance and negative cases, including inactive authority, resource limits and session separation.",
+    "Reconcile Studio offline diagnostics and metadata integration with selected upstream scope; retain evidence classifications."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}
