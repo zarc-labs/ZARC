@@ -1,0 +1,134 @@
+{
+  "schema": "zarc.sotif-applicability-direction/1",
+  "date": "2026-12-12",
+  "change_request": "CR-017",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Configuration-specific intended-functionality safety applicability assessment, mandatory applicable allocated work products, virtual-first scenario verification and qualified independent safety review.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "9229273316bcf1757198c93a8efb0fe9449a2058",
+    "files": {
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/architecture/5.0.0/24-change-requests.md": "55eee9b6993cb39b57e6440d4518ca115111d416",
+      "docs/architecture/5.0.0/12-safety.md": "ae5f4e14e8d5150a559dd53bf19ee0297c25c93d",
+      "docs/architecture/5.0.0/15-ai.md": "5b241505f214748eefdb329df5f6074e5a8a1ec7",
+      "docs/design/assurance-review-inputs.md": "5550db7301ceb8039049270a7ad5061d2410be34",
+      "src/engineering/services/assurance_review.py": "5d244a560fe04dc7eeddf09566313a1201519f25",
+      "tests/engineering_services/test_assurance_review.py": "f42634e0b5ed341b690564772f888aa9e6ed1dc3",
+      "docs/design/engineering-services/model-drift-candidate.md": "dd8a13122d82dd6cba4e6e4cb0b2f40443d1ddf0"
+    }
+  },
+  "requirements": [
+    "ZARC-ADOPT-069",
+    "ZARC-SAF-001",
+    "ZARC-ENG-036",
+    "ZARC-ADOPT-064",
+    "ZARC-VER-005",
+    "ZARC-ENG-012",
+    "ZARC-ADOPT-033"
+  ],
+  "architecture": [
+    "ARC-012",
+    "ARC-015",
+    "ARC-029"
+  ],
+  "candidate_applicability": [
+    "APPLICABLE",
+    "NOT_APPLICABLE_WITH_REVIEWED_RATIONALE",
+    "UNRESOLVED"
+  ],
+  "rules": [
+    "The accountable product safety owner determines applicability for exact selected functions and configuration, including safety-relevant sensing, perception and judgment-dependent functions whether or not AI is selected. Record selected standard scope and edition, rationale, dependencies and independent review.",
+    "Unresolved applicability remains open. A non-applicable decision requires documented rationale and accountable review; AI-disabled status alone does not determine applicability.",
+    "Preserve allocated safety obligations, operating domain, intended behavior, known performance limitations and insufficiencies, triggering conditions, reasonably foreseeable misuse, uncertainty, mitigation and residual risks.",
+    "Plan scenario coverage and investigation of insufficiently understood hazardous conditions; preserve unknown and unvalidated scope and negative findings rather than claiming completeness from scenario count.",
+    "Use virtual-first evaluation with versioned models, stimuli, tolerances, fidelity and provenance. Actual physical correlation and tool-confidence assessment remain required wherever allocated.",
+    "Retain deterministic authority boundaries; product manufacturer owns vehicle-level safety case, applicable approval and risk decisions. No claim of ISO 21448 conformity, safety qualification or product acceptance follows from an advisory checklist."
+  ],
+  "candidate_review_groups": [
+    {
+      "id": "CR017-R1",
+      "scope": "Configuration identity, selected functions and applicability rationale",
+      "owner_role": "Product Safety Owner with allocated AI and Verification Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR017-R2",
+      "scope": "Intended operation, operating-domain assumptions, functional insufficiencies and triggering conditions",
+      "owner_role": "Product Safety Owner with allocated AI and Verification Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR017-R3",
+      "scope": "Foreseeable misuse, uncertainty, limitations and allocated mitigations",
+      "owner_role": "Product Safety Owner with allocated AI and Verification Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR017-R4",
+      "scope": "Scenario coverage, unknown conditions, model limits and physical correlation",
+      "owner_role": "Product Safety Owner with allocated AI and Verification Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    },
+    {
+      "id": "CR017-R5",
+      "scope": "Tool confidence, traceable evidence, unresolved risk and qualified review",
+      "owner_role": "Product Safety Owner with allocated AI and Verification Owners",
+      "applicability": "PENDING CONFIGURATION ASSESSMENT",
+      "execution": "NOT RUN",
+      "review": "NOT RECORDED"
+    }
+  ],
+  "existing_candidates": [
+    {
+      "path": "docs/design/assurance-review-inputs.md",
+      "scope": "Existing assurance review input design; not qualified SOTIF assessment."
+    },
+    {
+      "path": "src/engineering/services/assurance_review.py",
+      "scope": "Existing assurance input evaluator; review exact coverage before extending."
+    },
+    {
+      "path": "tests/engineering_services/test_assurance_review.py",
+      "scope": "Existing internal regression route; exact-head execution not verified."
+    },
+    {
+      "path": "docs/design/engineering-services/model-drift-candidate.md",
+      "scope": "Existing model drift candidate; does not establish safety acceptance."
+    }
+  ],
+  "studio": {
+    "requirements": [
+      "STU-SIM-001",
+      "STU-SIM-004",
+      "STU-SIM-006",
+      "STU-SIM-007",
+      "STU-TEST-001",
+      "STU-TEST-002",
+      "STU-SAFE-002",
+      "STU-SAFE-005"
+    ],
+    "direction": "Reuse existing offline safety project and scenario/provider models for applicability, limitations, scenario and evidence visualization. Keep safety decisions and physical control authority outside advisory tooling.",
+    "existing_paths": [
+      "docs/agent04-safety-project.md",
+      "lab/safety-project.mjs"
+    ],
+    "allocation": "CANDIDATE; formal applicability pending"
+  },
+  "remaining": [
+    "Prepare controlled requirements amendment or explicitly reviewed allocation for the missing SOTIF work-product applicability expectation; preserve existing SRS until approved.",
+    "Review current assurance and Studio models, allocate exact selected functions and required work products, implement missing integrations.",
+    "Execute applicable virtual scenarios and required physical correlation, obtain tool-confidence and independent safety review, retain unresolved risks."
+  ],
+  "formal_change_request_disposition": "OPEN",
+  "acceptance": "NOT RUN"
+}

@@ -70,3 +70,7 @@ The [configuration-specific candidate checklist](../../governance/cr-001-safety-
 ## 10. Verification linkage
 
 Every safety mechanism maps to requirements and to a verification strategy in the traceability register (ARC-019). Safety-related requirements are verified at the level the product allocates (unit, integration, HIL, analysis). Simulated results are labelled simulated and never promoted to physical evidence without a physical run.
+
+## CR-017 owner direction
+
+The [intended-functionality safety direction](../../governance/cr-017-sotif-applicability-direction.json) records the approved configuration-specific applicability and allocated work-product strategy. Assessment must consider selected safety-relevant functions, not AI presence alone. Missing or unresolved applicability cannot be treated as non-applicable. Virtual evidence does not replace required correlation or qualified review. The missing explicit work-product expectation requires controlled requirements review; no ISO 21448 conformity or qualification claim is made. CR-017 remains open.
