@@ -48,13 +48,30 @@ def verify_recording(path, frames, revision, replay_path):
             "integrity": "PASS_SCOPED"}
 
 
-def select_campaign(root, revision, count, timeout, project):
+def select_campaign(root, revision, count, timeout, project, project_sha256=None):
     """Admit an explicit project before creating any recording output."""
     if project is None:
+        rec.require(project_sha256 is None, "Project digest requires an explicit project")
         return scenario(3600 if count is None else count), None
     rec.require(count is None, "Select a native project or an explicit grant count, not both")
     check_source(root, revision)
-    selected = read_project(project, root, revision)
+    project = Path(project)
+    if project_sha256 is not None:
+        rec.require(type(project_sha256) is str and len(project_sha256) == 64 and
+                    all(c in "0123456789abcdef" for c in project_sha256), "Invalid project digest")
+        rec.require(project.is_file() and not project.is_symlink(), "Invalid native project file")
+        with project.open("rb") as stream:
+            raw = stream.read(256 * 1024 + 32769)
+        rec.require(0 < len(raw) <= 256 * 1024 + 32768 and digest(raw) == project_sha256,
+                    "Native project digest mismatch")
+        # Admit exactly the pinned bytes, not a second read of a mutable path.
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            retained = Path(directory) / "project.json"
+            retained.write_bytes(raw)
+            selected = read_project(retained, root, revision)
+    else:
+        selected = read_project(project, root, revision)
     plan = selected["scenario"]
     rec.require(plan is not None, "Native recording requires an explicit project demand schedule")
     rec.require(timeout <= 3600 or plan["schema"] == SCHEMA,
@@ -83,10 +100,10 @@ def verify_campaign_inputs(output, campaign, plan, selected):
             rec.require(stream.read(len(expected) + 1) == expected, "Retained native input differs: " + name)
 
 
-def run(root, revision, output, count=None, timeout=10800, *, project=None):
+def run(root, revision, output, count=None, timeout=10800, *, project=None, project_sha256=None):
     """Use the existing isolated native runner; no substitute firmware or host oracle output."""
     root, revision, output, timeout = configuration(root, revision, output, timeout, extended=True)
-    plan, selected = select_campaign(root, revision, count, timeout, project)
+    plan, selected = select_campaign(root, revision, count, timeout, project, project_sha256)
     count = len(plan["demands"])
     output.mkdir(mode=0o700, exist_ok=False)
     plan_path = output / "scenario.json"
@@ -110,7 +127,8 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None):
               "requested_grants": count, "requested_application_ms": count * 1000,
               "native_execution": "NOT RUN", "integrity": "NOT RUN", "acceptance": "NOT RUN",
               "physical_timing": "NOT ASSERTED", "cross_clock_order": "NOT ASSERTED",
-              "scenario_sha256": expected_scenario, "project_sha256": expected_project}
+              "scenario_sha256": expected_scenario, "project_sha256": expected_project,
+              "project_input_sha256": project_sha256}
     started = time.monotonic()
     deadline = started + timeout + 60
 
@@ -184,9 +202,13 @@ def main():
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--grants", type=int, help="Generated sustained schedule (default: 3600)")
     selection.add_argument("--project", type=Path, help="Exact-revision native project with explicit demands")
+    parser.add_argument("--project-sha256", help="Independent SHA-256 of exact Studio project export bytes")
     parser.add_argument("--timeout", type=int, default=10800)
     args = parser.parse_args()
-    result = run(args.source, args.commit, args.output, args.grants, args.timeout, project=args.project)
+    if args.project_sha256 and not args.project:
+        parser.error("--project-sha256 requires --project")
+    result = run(args.source, args.commit, args.output, args.grants, args.timeout,
+                 project=args.project, project_sha256=args.project_sha256)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["integrity"] == result["native_execution"] == "PASS_SCOPED" else 1
 
