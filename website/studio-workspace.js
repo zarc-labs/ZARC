@@ -85,6 +85,22 @@
     const p=validate(value,revision);
     return {nodes:p.configuration.map(x=>({id:x.id,label:x.isa,detail:x})),links:[],buses:[]};
   }
+  function addPeripheral(value,revision,id,port,kind){
+    const next=validate(value,revision);
+    const ecu=next.configuration.find(x=>x.id===id);
+    require(ecu&&name(port)&&typeof kind==='string'&&Object.hasOwn(limits,kind),'Unknown ECU or invalid peripheral');
+    require(!Object.hasOwn(ecu.peripherals,port),'Duplicate peripheral name');
+    Object.defineProperty(ecu.peripherals,port,{value:kind,enumerable:true,writable:true,configurable:true});
+    return validate(next,revision);
+  }
+  function removePeripheral(value,revision,id,port){
+    const next=validate(value,revision);
+    const ecu=next.configuration.find(x=>x.id===id);
+    require(ecu&&Object.hasOwn(ecu.peripherals,port),'Unknown allocated peripheral');
+    require(!next.events.some(x=>x.ecu===id&&x.port===port),'Remove dependent stimuli first');
+    delete ecu.peripherals[port];
+    return validate(next,revision);
+  }
   function addEvent(value,revision,event){
     const next=validate(value,revision);
     next.events.push(event);
@@ -109,7 +125,7 @@
     }
     return rows;
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent};
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,fresh,addEcu,removeEcu,store,architecture,architectureRows,addEvent,removeEvent,addPeripheral,removePeripheral};
   if(typeof document==='undefined')return;
   const $=id=>document.getElementById(id);
   const root=$('workspace-editor');
@@ -148,6 +164,7 @@
   const eventTick=$('workspace-event-tick'), eventValue=$('workspace-event-value');
   const eventAdd=$('workspace-event-add'), eventRows=$('workspace-event-rows');
   const eventList=$('workspace-event-list'), eventRange=$('workspace-event-range');
+  const portAdd=$('workspace-port-add'), portRemove=$('workspace-port-remove');
   let authored=null;
   function setOptions(select,items){
     const prior=select.value;
@@ -160,6 +177,7 @@
   }
   function clearEvents(){
     authored=null;eventRows.replaceChildren();eventList.hidden=true;eventAdd.disabled=true;
+    portAdd.disabled=true;portRemove.disabled=true;eventEcu.disabled=true;eventPort.disabled=true;
     eventEcu.replaceChildren();eventPort.replaceChildren();
     eventRange.textContent='Validate a functional workspace to edit stimuli.';
   }
@@ -172,12 +190,15 @@
     const ecu=authored&&authored.configuration.find(x=>x.id===eventEcu.value);
     const kind=ecu&&Object.hasOwn(ecu.peripherals,eventPort.value)?ecu.peripherals[eventPort.value]:null;
     eventAdd.disabled=!kind||mode.value!=='functional'||authored.events.length>=1024;
+    portAdd.disabled=!ecu||mode.value!=='functional'||Object.keys(ecu.peripherals).length>=128;
+    portRemove.disabled=!kind||mode.value!=='functional'||Object.keys(ecu.peripherals).length<=1||
+      authored.events.some(x=>x.ecu===ecu.id&&x.port===eventPort.value);
     if(kind){eventValue.max=String(limits[kind]);eventRange.textContent=kind+' raw range: 0–'+limits[kind]+'.';}
     else{eventValue.removeAttribute('max');eventRange.textContent='No allocated peripheral selected.';}
   }
   function showEvents(value){
     if(mode.value!=='functional'){clearEvents();eventRange.textContent='Native fixture is read-only in this editor.';return;}
-    authored=value;
+    authored=value;eventEcu.disabled=false;eventPort.disabled=false;
     setOptions(eventEcu,value.configuration.map(x=>x.id));eventPorts();
     eventRows.replaceChildren();
     for(const [index,event] of value.events.entries()){
@@ -304,11 +325,21 @@
   });
   $('workspace-update').addEventListener('click',update);
   $('workspace-new').addEventListener('click',()=>apply(fresh(revision)));
-  $('workspace-add').addEventListener('click',()=>action(()=>apply(addEcu(current(),revision,
-    $('workspace-id').value,$('workspace-isa').value,Number($('workspace-memory').value)))));
+  $('workspace-add').addEventListener('click',()=>action(()=>{
+    require(mode.value==='functional','Switch to functional architecture to add an ECU');
+    apply(addEcu(current(),revision,$('workspace-id').value,$('workspace-isa').value,Number($('workspace-memory').value)));
+  }));
   $('workspace-remove').addEventListener('click',()=>action(()=>{
     require(mode.value==='functional'&&selection.value.startsWith('ecu:'),'Select a functional ECU');
     apply(removeEcu(current(),revision,selection.value.slice(4)));
+  }));
+  portAdd.addEventListener('click',()=>action(()=>{
+    require(mode.value==='functional'&&authored,'Validate a functional workspace first');
+    apply(addPeripheral(current(),revision,eventEcu.value,$('workspace-port-name').value,$('workspace-port-kind').value));
+  }));
+  portRemove.addEventListener('click',()=>action(()=>{
+    require(mode.value==='functional'&&authored,'Validate a functional workspace first');
+    apply(removePeripheral(current(),revision,eventEcu.value,eventPort.value));
   }));
   eventEcu.addEventListener('change',eventPorts);
   eventPort.addEventListener('change',eventBounds);

@@ -39,6 +39,16 @@ class TopologyWindow:
         ttk.Label(row,text="Capabilities (comma-separated)").grid(row=2,column=0,sticky="w")
         ttk.Entry(row,textvariable=self.capabilities).grid(row=2,column=1,sticky="ew")
         ttk.Button(row,text="Allocate selected firmware",command=lambda:self.guard(self.allocate)).grid(row=3,column=1,sticky="w")
+        self.network = tk.StringVar()
+        self.member = tk.StringVar()
+        ttk.Label(row,text="Network").grid(row=4,column=0,sticky="w")
+        self.network_box=ttk.Combobox(row,textvariable=self.network,state="readonly")
+        self.network_box.grid(row=4,column=1,sticky="ew")
+        ttk.Label(row,text="ECU membership").grid(row=5,column=0,sticky="w")
+        self.member_box=ttk.Combobox(row,textvariable=self.member,state="readonly")
+        self.member_box.grid(row=5,column=1,sticky="ew")
+        ttk.Button(row,text="Connect ECU",command=lambda:self.guard(lambda:self.membership(True))).grid(row=6,column=0,sticky="w")
+        ttk.Button(row,text="Disconnect ECU",command=lambda:self.guard(lambda:self.membership(False))).grid(row=6,column=1,sticky="w")
         row.columnconfigure(1,weight=1)
         ttk.Label(root,text="Edit ECU, network and route inventories together; commit validates every dependency.").pack(anchor="w",padx=10)
         self.draft=tk.Text(root,height=12,wrap="none",undo=True)
@@ -58,6 +68,11 @@ class TopologyWindow:
 
     def refresh(self):
         value=self.editor.snapshot()
+        for variable, combo, values in ((self.network,self.network_box,[n["id"] for n in value["networks"]]),
+                                        (self.member,self.member_box,[e["id"] for e in value["ecus"]])):
+            combo.configure(values=values)
+            if variable.get() not in values:
+                variable.set(values[0] if values else "")
         self.draft.delete("1.0","end")
         self.draft.insert("1.0",json.dumps({k:value[k] for k in ("ecus","networks","routes")},indent=2))
         self.draw()
@@ -89,6 +104,7 @@ class TopologyWindow:
     def select(self, ident):
         ecu=next(e for e in self.editor.snapshot()["ecus"] if e["id"]==ident)
         self.selection.set(ident)
+        self.member.set(ident)
         self.profile.set(ecu["profile"])
         self.capabilities.set(",".join(ecu["capabilities"]))
 
@@ -101,7 +117,19 @@ class TopologyWindow:
         self.refresh()
         self.status.set("Validated configuration — native execution NOT RUN")
 
+    def require_clean_draft(self):
+        current = self.editor.snapshot()
+        if json.loads(self.draft.get("1.0","end")) != {k:current[k] for k in ("ecus","networks","routes")}:
+            raise ValueError("Apply or revert the pending JSON draft first")
+
+    def membership(self, connected):
+        self.require_clean_draft()
+        self.editor.set_membership(self.network.get(), self.member.get(), connected)
+        self.refresh()
+        self.status.set("Validated network membership — native execution NOT RUN")
+
     def allocate(self):
+        self.require_clean_draft()
         self.editor.allocate(self.selection.get(),self.profile.get(),
                              [s.strip() for s in self.capabilities.get().split(",") if s.strip()])
         self.refresh()

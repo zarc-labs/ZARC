@@ -91,3 +91,14 @@ frozen requirements and their acceptance records are unchanged.
 The existing browser journey now exercises inventory updates, guided stimulus
 addition/removal, native-mode refusal and stale display invalidation. The
 journey is a test definition, not an observed browser pass.
+
+## Guided peripheral and network membership editing
+
+The functional browser editor now supports peripheral allocation/removal with
+existing type/range validation and refuses deletion of dependent stimuli. The
+local topology editor admits individual network membership edits through the
+same transactional topology validator, refuses unreachable routes and preserves
+pending JSON edits. Native execution and physical wiring are not established
+by these configuration operations. Unit and browser journey definitions are
+extended; actual execution and independent acceptance remain open. Candidate
+links for ZARC-ADOPT-052, ZARC-VER-024 and ZARC-SYS-014 retain these limits.
