@@ -1,4 +1,5 @@
 """Scoped state and real local stream regression."""
+# SPDX-License-Identifier: MIT
 import socket
 import hashlib
 import unittest

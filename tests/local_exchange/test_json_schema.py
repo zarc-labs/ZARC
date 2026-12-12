@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 
 from engineering.local_exchange.json_schema import SchemaDefinitionError, validate

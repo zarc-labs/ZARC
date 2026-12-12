@@ -1,4 +1,5 @@
 """Exercise bounded platform admission, refusal and local report entry points."""
+# SPDX-License-Identifier: MIT
 import hashlib
 import json
 from pathlib import Path

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import hashlib
 import unittest
 from engineering.platform.update_review import VirtualUpdate, review_image
