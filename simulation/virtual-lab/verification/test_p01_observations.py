@@ -2,8 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from p01_studio import snapshot
-class StudioTests(unittest.TestCase):
+from p01_observations import snapshot
+class ObservationTests(unittest.TestCase):
     def test_missing_is_unknown(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); s=snapshot(p,p/"hpc")

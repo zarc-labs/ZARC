@@ -59,3 +59,5 @@ for human review and is not verification evidence.
 ## Retired standalone tooling
 
 The standalone synthetic telemetry bridge has been retired from the active tree. Current revision-bound P01 and vehicle observation adapters remain available; the retired bridge was not required by active CI or its tests.
+
+The P01 UART browser viewer is transferred to [ZARC-Studio](https://github.com/zarc-labs/ZARC-Studio/pull/140); product snapshot parsing and CLI export remain in `../verification/p01_observations.py`. The other reference vehicle view remains here while its `TraceProvider` and Docker consumers are reconciled.
