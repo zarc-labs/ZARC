@@ -270,3 +270,42 @@ class MappedMeshInterchangeTests(unittest.TestCase):
                     self.assertEqual(import_geometry(response.read(), fmt, profile), profile)
         finally:
             server.shutdown(); server.server_close(); thread.join()
+
+
+class NativeSharedViewerTests(unittest.TestCase):
+    def test_native_provider_reuses_verifier_and_real_sequence_inventory(self):
+        from unittest.mock import patch
+        from engineering.simulation.reference_native_view import NativeRecordingProvider
+        from tests.simulation.test_vehicle_scene import fixture
+        data = fixture()
+        data.update(integrity="PASS", mode="RECORDED_REPLAY")
+        # A mocked verifier and synthetic fixture test adapter logic only.
+        with patch("engineering.simulation.reference_native_view.presentation", return_value=data) as verify:
+            provider = NativeRecordingProvider("fixture", data["manifest_sha256"], "revised", "first")
+        verify.assert_called_once()
+        state = provider.snapshot()
+        self.assertEqual([frame["sequence"] for frame in state["frames"]], [0, 1, 2])
+        self.assertEqual([f["outputs"]["body"]["duty"] for f in state["frames"]], [0, 25, 0])
+        self.assertEqual(state["frames"][1]["outputs"]["sensor"]["clock_domain"], "sensor.device-uptime")
+        self.assertIn("not synchronized", state["time_basis"])
+        self.assertEqual(state["vehicle_view"]["source"], "VERIFIED_NATIVE_RECORDING")
+        self.assertEqual(state["vehicle_view"]["motion"], [])
+        self.assertTrue(all(c["result"] == "MATCH" for c in state["vehicle_view"]["comparisons"]))
+        self.assertEqual(state["acceptance"], "NOT RUN")
+        self.assertFalse(state["reverse_authority"])
+        server = make_server(StudioRun(), native_provider=provider)
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            import json
+            base = f"http://127.0.0.1:{server.server_port}"
+            with urlopen(base + "/native/state", timeout=3) as response:
+                self.assertTrue(json.load(response)["native_available"])
+            with urlopen(base + "/native/geometry/native-reference.glb", timeout=3) as response:
+                self.assertEqual(response.read()[:4], b"glTF")
+            for path, code in (("/native/scene/0", 404), ("/native/communication", 409)):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + path, timeout=3)
+                self.assertEqual(error.exception.code, code)
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
