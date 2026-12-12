@@ -113,3 +113,29 @@ not emulator time; exact captured timestamp equality is not asserted.
 Native binaries/build provenance are selected and hashed, not independently
 authenticated. No arbitrary stimulus, native combined pause/reset-in-place,
 or general-purpose synchronization is offered.
+
+
+## Live native ECU and pinned peripheral profiles
+
+The common envelope also admits mode "qemu-live" with configuration fields
+ecu (the WP04 live ECU declaration), image, binary, metadata (caller-pinned
+build metadata), output (fresh directory), and lifetime_seconds (1–120).
+Start opens the actual QEMU instance paused; resume/pause are acknowledged
+QMP operations, reset is an acknowledged paused system reset and creates a
+new run ID, and stop closes and retains the session report. Use progress
+to refresh actual QMP status; an expired or unresponsive instance is marked
+failed and closed. sample_ram accepts only address and size within the
+declared virtual RAM window. A fresh configuration is required after close
+or failure. Independent live ECU processes can remain open together.
+No RAM sample is represented as an input stimulus or a measured allocation.
+
+Mode "renode-case-native" uses the WP04 pinned Renode peripheral oracle.
+Configuration fields are ecu (the Renode case declaration), image,
+source_root, runner, metadata and output. For the admitted GPIO and ADC
+cases only, native_stimulus with empty arguments runs the actual fixed
+peripheral stimulus script and returns its verified native observations.
+Other cases use run_batch. Arbitrary live injection, physical timing, and
+Renode batch pause are refused. Native replay supports the case reports
+and selected combined grant campaign in addition to the prior fixture
+profiles. Tests exercise coordinator dispatch with mock native providers;
+native runtime acceptance remains NOT RUN.

@@ -427,8 +427,11 @@ def verify_native_replay(first, second):
                 and left.get("mapped_ports") is not None
                 and left["mapped_ports"] == right.get("mapped_ports"), "native case replay mismatch")
         comparison = left["mapped_ports"]
+        require(any(row.get("status") == "CASE_ORACLE_PASS" for row in comparison.values()),
+                "no admitted native port observation to compare")
     elif mode == "combined-native":
-        require(left.get("source_commit") == right.get("source_commit")
+        require(bool(left.get("source_commit")) and bool(left.get("input_sha256"))
+                and left.get("source_commit") == right.get("source_commit")
                 and left.get("input_sha256") == right.get("input_sha256")
                 and left.get("logical_replay") == right.get("logical_replay") == "MATCH",
                 "combined replay identity mismatch")
