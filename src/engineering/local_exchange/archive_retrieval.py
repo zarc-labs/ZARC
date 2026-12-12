@@ -46,9 +46,15 @@ def _check_names(names):
     _require(len({name.casefold() for name in names}) == len(names),
              "duplicate or case-colliding member")
     folded = {name.casefold() for name in names}
-    _require(not any("/".join(name.casefold().split("/")[:i]) in folded
-                     for name in names for i in range(1, len(name.split("/")))),
-             "file/directory conflict")
+    directories = {}
+    for name in names:
+        parts = name.split("/")
+        for i in range(1, len(parts)):
+            prefix = "/".join(parts[:i])
+            key = prefix.casefold()
+            _require(key not in folded, "file/directory conflict")
+            _require(directories.setdefault(key, prefix) == prefix,
+                     "case-colliding directory")
 
 
 def _encode(files):
@@ -72,7 +78,8 @@ def _decode(raw, expected_sha256):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             members = archive.infolist()
             _check_names([member.filename for member in members])
-            _require(all(member.compress_type == zipfile.ZIP_STORED
+            _require(all(member.orig_filename == member.filename
+                         and member.compress_type == zipfile.ZIP_STORED
                          and member.file_size == member.compress_size
                          and (member.external_attr >> 16) & 0o170000 == 0o100000
                          and not member.flag_bits & 1 for member in members),
@@ -99,8 +106,10 @@ def _report(files, expected_manifest_sha256):
             target.write_bytes(raw)
         manifest = load_json(root / "manifest.json")
         _require(isinstance(manifest, dict) and manifest.get("schema") == SCHEMA_ID
-                 and manifest.get("scope", {}).get("profile") == "H0"
-                 and manifest.get("conformance", {}).get("level") == "C0",
+                 and isinstance(manifest.get("scope"), dict)
+                 and manifest["scope"].get("profile") == "H0"
+                 and isinstance(manifest.get("conformance"), dict)
+                 and manifest["conformance"].get("level") == "C0",
                  "only synthetic H0/C0 packages are supported")
         artifacts = manifest.get("artifacts")
         _require(isinstance(artifacts, list)
