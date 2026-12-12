@@ -166,8 +166,9 @@ def make(root):
             # Retain discovery candidates explicitly; never count a source-only
             # or empty record as a validated source/test implementation link.
             discovery_only.append({"id": rid, "source_paths": link["source_paths"],
-                                   "test_paths": link["test_paths"],
-                                   "scope": link["scope"], "state": "TEST LINK OPEN"})
+                                   "test_paths": link["test_paths"], "design": link["design"],
+                                   "scope": link["scope"], "state": "TEST LINK OPEN",
+                                   "candidate_link": link})
             continue
         if rid not in candidates:
             candidates[rid] = {"paths": link["source_paths"], "design": link["design"],

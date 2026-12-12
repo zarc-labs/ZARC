@@ -18,6 +18,15 @@ def build_trace(register, needs, requirements, clauses, verification):
         "needs", "components", "interfaces", "design_paths", "source_paths",
         "test_paths", "unit_tests", "verification_ids", "native_symbols",
         "adrs", "owners", "profiles", "clauses")}
+    # Discovery links are traceable without promoting them to source/test implementation.
+    discovery = {}
+    for entry in register.get("discovery_only", []):
+        rid = entry["id"]
+        if rid not in indexed or rid in discovery or (indexed[rid]["candidate"] or {}).get("additional_links"):
+            raise ValueError("invalid discovery-only identity: " + rid)
+        discovery[rid] = entry
+    for key in ("discovery_source_paths", "discovery_test_paths", "discovery_design_paths", "discovery_workflows"):
+        reverse[key] = defaultdict(set)
     workflow_reverse = defaultdict(set)
     forward = []
     without_selectors = []
@@ -76,6 +85,7 @@ def build_trace(register, needs, requirements, clauses, verification):
             "native_source_anchors": link.get("native_source_anchors", []),
             "candidate_scope": link.get("scope", candidate.get("scope")),
             "candidate_reference": candidate.get("test_reference"),
+            "discovery_only": discovery.get(rid),
             "test_link_state": "SELECTOR LINKED" if unit_tests or workflow_refs else "NOT LINKED",
             "execution": "NOT JOINED", "acceptance": "NOT RUN",
         }
@@ -92,6 +102,19 @@ def build_trace(register, needs, requirements, clauses, verification):
                 reverse[key][value].add(rid)
         if is_clause:
             reverse["clauses"][parent].add(rid)
+        if rid in discovery:
+            entry = discovery[rid]
+            for key, values in (
+                ("discovery_source_paths", entry["source_paths"]),
+                ("discovery_test_paths", entry["test_paths"]),
+                ("discovery_design_paths", [entry["design"]]),
+                ("discovery_workflows", [entry["candidate_link"]["workflow"]]
+                 if entry["candidate_link"]["workflow"] else []),
+            ):
+                for value in values:
+                    reverse[key][value].add(rid)
+            for ref in entry["candidate_link"].get("workflow_test_refs", []):
+                reverse["discovery_workflows"][ref.get("workflow", entry["candidate_link"]["workflow"])].add(rid)
         for anchor in row["native_source_anchors"]:
             reverse["native_symbols"][anchor["path"] + "::" + anchor["symbol"]].add(rid)
         if row["component"] != "-":

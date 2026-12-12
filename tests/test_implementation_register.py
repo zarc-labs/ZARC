@@ -51,6 +51,8 @@ class ImplementationTraceTests(unittest.TestCase):
         for discovery in register["discovery_only"]:
             candidate = by_id[discovery["id"]]["candidate"] or {}
             self.assertNotIn("additional_links", candidate)
+            self.assertEqual(discovery["candidate_link"]["source_paths"], discovery["source_paths"])
+            self.assertEqual(discovery["candidate_link"]["design"], discovery["design"])
             self.assertEqual(by_id[discovery["id"]]["acceptance"], "NOT RUN")
         self.assertEqual(len(register["rows"]), 426)
 

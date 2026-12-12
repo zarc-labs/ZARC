@@ -109,6 +109,22 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.assertEqual(report["rows"][1]["native_source_anchors"], [])
         self.assertEqual(report["acceptance"], "NOT RUN")
 
+    def test_discovery_only_trace_does_not_promote_implementation(self):
+        self.register["discovery_only"] = [{"id": "R1.1", "design": "docs/discovery.md",
+            "source_paths": ["src/discovery.c"], "test_paths": [], "state": "TEST LINK OPEN",
+            "candidate_link": {"workflow": None}}]
+        report = self.build()
+        row = report["rows"][1]
+        self.assertEqual(row["discovery_only"]["source_paths"], ["src/discovery.c"])
+        self.assertEqual(row["source_paths"], [])
+        self.assertEqual(report["reverse"]["discovery_source_paths"]["src/discovery.c"], ["R1.1"])
+        self.assertNotIn("src/discovery.c", report["reverse"]["source_paths"])
+        self.assertIn("R1.1", report["without_test_selectors"])
+        self.assertEqual(row["acceptance"], "NOT RUN")
+        self.register["discovery_only"].append(self.register["discovery_only"][0])
+        with self.assertRaisesRegex(ValueError, "invalid discovery-only identity"):
+            self.build()
+
     def test_multiple_workflows_preserve_reverse_identity(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]
         link["workflow_test_refs"].append(dict(link["workflow_test_refs"][0],
