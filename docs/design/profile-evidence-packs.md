@@ -26,3 +26,7 @@ Run the scoped host regressions:
 The four tests exercise all four selections, shared-artifact separation,
 determinism, missing work products, and malformed or out-of-scope evidence.
 They are synthetic contract tests, not independent product qualification.
+
+## CR-009 owner direction
+
+The [evidence scope direction](../governance/cr-009-evidence-scope-direction.json) confirms shared evidence infrastructure with independent safety and security selection and conclusions. The existing four-selection pack builder is the candidate implementation route. Other evidence families follow their own applicable requirements; they are not added as mandatory EVD-003 domains. Product-level responsibility does not remove allocated platform work products. CR-009 remains open pending detailed review and evidence.
