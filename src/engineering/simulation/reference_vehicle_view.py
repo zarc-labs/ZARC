@@ -340,6 +340,8 @@ VIEW_SCRIPT = r"""
 
     function color(part) {
         const observed = value(part);
+        if (current.vehicle_view.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" && part.id.startsWith("actuator:"))
+            return observed === 1 ? "#42b9a2" : observed === 0 ? "#526273" : part.color;
         if (part.id.startsWith("headlamp:")) return observed > 0 ? "#fff4b0" : part.color;
         if (part.id.startsWith("brakelamp:") || part.id === "actuator:brake") return observed > 0 ? "#fb5757" : part.color;
         if (part.id.startsWith("light:")) return observed > 0 ? "#fff4b0" : part.color;
@@ -426,7 +428,8 @@ VIEW_SCRIPT = r"""
         const selected = profile.components.find(p => p.id === component.value) || profile.components[0];
         const matched = state.state === "COMPLETED" && state.quality === "MATCHED_HOST_FIXTURE" &&
             typeof state.evidence_sha256 === "string" && /^[0-9a-f]{64}$/.test(state.evidence_sha256);
-        $("vehicleMode").textContent = matched ? "RECORDED_HOST_MATCHED — not live" :
+        $("vehicleMode").textContent = data.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" ?
+            "P01 NATIVE UART / APPLICATION GRANT — producer liveness unverified" : matched ? "RECORDED_HOST_MATCHED — not live" :
             ["RUNNING", "FOLLOWING_TRACE"].includes(state.state) && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
                 "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
         $("vehicleGeometry").href = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
@@ -439,7 +442,7 @@ VIEW_SCRIPT = r"""
         }, null, 2);
         const comparison = data.comparisons.find(item => item.sequence === frame.sequence);
         $("vehicleComparison").textContent = JSON.stringify({
-            frame: frame.sequence, role, quality: matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
+            frame: frame.sequence, role, quality: data.source === "P01_NATIVE_CAPTURE_OBSERVATIONS" ? state.quality : matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
             whole_frame: comparison?.result || "UNAVAILABLE",
             expected_input: comparison?.expected_inputs[role] ?? null,
             observed_input: frame.inputs[role] ?? null,
