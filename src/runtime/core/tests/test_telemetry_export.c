@@ -121,6 +121,37 @@ static void test_delayed(void)
     CHECK(zarc_telemetry_export(&exporter, 300u, &snapshot) == ZARC_INVALID);
 }
 
+static void test_export_retry(void)
+{
+    struct zarc_telemetry_exporter exporter;
+    struct zarc_telemetry_snapshot snapshot;
+    publish(&exporter, 0xFu, 0u);
+    CHECK(zarc_telemetry_field(&exporter, 10u) == ZARC_OK);
+    CHECK(zarc_telemetry_field(&exporter, 11u) == ZARC_OK);
+    CHECK(zarc_telemetry_record(&exporter, 10u, 42u, 100u) == ZARC_OK);
+    CHECK(zarc_telemetry_export(&exporter, 150u, &snapshot) == ZARC_OK);
+    CHECK(zarc_telemetry_record(&exporter, 10u, 43u, 175u) == ZARC_OK);
+    CHECK(zarc_telemetry_record(&exporter, 11u, 44u, 250u) == ZARC_OK);
+
+    /* A rejected snapshot must leave all staged values available for retry. */
+    CHECK(zarc_telemetry_export(&exporter, 200u, &snapshot) == ZARC_INVALID);
+    CHECK(exporter.fields[0].value == 42u);
+    CHECK(exporter.fields[0].timestamp_ms == 100u);
+    CHECK(exporter.fields[1].reported == false);
+    CHECK(exporter.pending_count == 2u);
+    CHECK(exporter.refusals == 1u);
+    CHECK(exporter.exports == 1u);
+    CHECK(snapshot.exported_ms == 150u);
+    CHECK(snapshot.fields[0].value == 42u);
+
+    CHECK(zarc_telemetry_export(&exporter, 250u, &snapshot) == ZARC_OK);
+    CHECK(snapshot.fields[0].value == 43u);
+    CHECK(snapshot.fields[1].value == 44u);
+    CHECK(exporter.pending_count == 0u);
+    CHECK(exporter.delayed == 0u);
+    CHECK(exporter.exports == 2u);
+}
+
 static void test_pressure(void)
 {
     struct zarc_telemetry_exporter exporter;
@@ -162,6 +193,7 @@ int main(void)
     test_scope();
     test_freshness();
     test_delayed();
+    test_export_retry();
     test_pressure();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
     printf("ZARC-TELEMETRY-EXPORT PASS\n");
