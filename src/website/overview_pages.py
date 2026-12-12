@@ -758,7 +758,11 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
     candidate = site.candidate_links_by_id.get(row["ID"])
     candidate_html = ""
     if candidate:
-        paths = [candidate["design"], *candidate["source_paths"], *candidate["test_paths"], candidate["workflow"]]
+        paths = [candidate["design"], *candidate["source_paths"], *candidate["test_paths"]]
+        if candidate.get("workflow"):
+            paths.append(candidate["workflow"])
+        workflow_note = ('<p>Current workflow reference remains open; historical references are not current execution evidence.</p>'
+                         if not candidate.get("workflow") else "")
         source_links = "".join(
             f'<li><a href="{REPO}/blob/{site.checkout}/{e(path)}">{e(path)}</a></li>'
             for path in dict.fromkeys(paths)
@@ -767,7 +771,7 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
             '<h3>Scoped development references</h3>'
             f'<p>{e(candidate["scope"])}</p>'
             '<p>These links identify candidate code and tests. The controlled evidence state remains the register value shown above.</p>'
-            f'<ul class="link-list">{source_links}</ul>'
+            + workflow_note + f'<ul class="link-list">{source_links}</ul>'
         )
     body = f"""
 <section class="page-head">

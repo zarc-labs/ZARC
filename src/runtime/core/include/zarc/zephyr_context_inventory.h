@@ -84,4 +84,47 @@ static inline struct zarc_native_callback_record zarc_native_callback_snapshot(
     k_spin_unlock(&probe->lock,key);
     return result;
 }
+/* RT-002/019: map every actual named native thread to a supplied
+ * approved allocation, rather than only checking selected test threads.
+ * Kernel, vendor and workqueue threads must be included explicitly.
+ * Stack reservations are full allocation values, usable native stack
+ * observations are lower bounds; reconcile linker/ISR reserves separately.
+ * The caller pins the approved build manifest and names. */
+struct zarc_native_thread_allocation {
+    char name[ZARC_NATIVE_CONTEXT_NAME];
+    uint32_t id,owner,trigger;
+    int priority;
+    size_t reserved_stack_bytes;
+    uint64_t deadline_ticks,cpu_ticks,max_blocking_ticks;
+    bool blocking_not_applicable;
+};
+static inline enum zarc_result zarc_native_reconcile_threads(
+    const struct zarc_native_thread_inventory *inventory,
+    const struct zarc_native_thread_allocation *allocations,size_t count)
+{
+    if (!inventory || !allocations || !count || count>ZARC_NATIVE_CONTEXT_CAPACITY ||
+        inventory->count>ZARC_NATIVE_CONTEXT_CAPACITY) return ZARC_INVALID;
+    if (inventory->overflow || inventory->unnamed || inventory->duplicate ||
+        inventory->count!=count) return ZARC_UNAVAILABLE;
+    uint32_t seen=0;
+    for (size_t i=0;i<count;++i) {
+        const struct zarc_native_thread_allocation *a=&allocations[i];
+        if (!a->name[0] || !memchr(a->name,0,sizeof a->name) ||
+            !a->id || !a->owner || !a->trigger || !a->reserved_stack_bytes ||
+            !a->deadline_ticks || !a->cpu_ticks || a->cpu_ticks>a->deadline_ticks ||
+            (!a->max_blocking_ticks && !a->blocking_not_applicable)) return ZARC_INVALID;
+        for (size_t j=0;j<i;++j)
+            if (a->id==allocations[j].id || !strcmp(a->name,allocations[j].name))
+                return ZARC_CONFLICT;
+        size_t j=0;
+        while (j<inventory->count && strcmp(a->name,inventory->records[j].name)) ++j;
+        if (j==inventory->count || (seen&(UINT32_C(1)<<j))) return ZARC_UNAVAILABLE;
+        seen|=UINT32_C(1)<<j;
+        if (a->priority!=inventory->records[j].priority ||
+            !inventory->records[j].usable_stack_bytes ||
+            inventory->records[j].usable_stack_bytes>a->reserved_stack_bytes)
+            return ZARC_UNAVAILABLE;
+    }
+    return ZARC_OK;
+}
 #endif

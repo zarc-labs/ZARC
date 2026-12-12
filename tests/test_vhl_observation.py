@@ -367,17 +367,26 @@ class EvidenceOracleTests(unittest.TestCase):
     def test_lockstep_robot_asserts_whole_marker_lines(self):
         suite = (ROOT / "simulation" / "providers" / "lockstep" / "lockstep.robot")
         lines = [line.strip() for line in suite.read_text(encoding="utf-8").splitlines()]
-        self.assertIn("${grant_lines}=    Get File Lines    ${OUT}/grants.txt", lines)
-        self.assertIn("${uart_lines}=    Get File Lines    ${OUT}/native.uart", lines)
+        self.assertIn("Library    String", lines)
+        self.assertIn("${grant_text}=    Get File    ${OUT}/grants.txt", lines)
+        self.assertIn("${uart_text}=    Get File    ${OUT}/native.uart", lines)
+        self.assertIn("${grant_lines}=    Split To Lines    ${grant_text}", lines)
+        self.assertIn("${uart_lines}=    Split To Lines    ${uart_text}", lines)
+        self.assertFalse(any("Get File Lines" in line for line in lines))
         self.assertNotIn("${grant_lines}=    Get File    ${OUT}/grants.txt", lines)
         self.assertNotIn("${uart_lines}=    Get File    ${OUT}/native.uart", lines)
         # A marker must be counted as a whole line exactly once. List membership
         # would accept the same marker retained twice, and a blob match would
         # accept one quoted inside another message.
-        self.assertIn(
-            "Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS    1", lines)
-        self.assertIn(
-            "Count Values In List    ${uart_lines}    ${marker}    1", lines)
+        # Robot's third argument is a start index, not an expected count.
+        # Require the returned count to be asserted immediately for both lists.
+        for count_line in (
+            "${count}=    Count Values In List    ${grant_lines}    ZARC-LOCKSTEP CLOCK PASS",
+            "${count}=    Count Values In List    ${uart_lines}    ${marker}",
+        ):
+            self.assertEqual(lines.count(count_line), 1)
+            index = lines.index(count_line)
+            self.assertEqual(lines[index + 1], "Should Be Equal As Integers    ${count}    1")
         text = "\n".join(lines)
         for marker in ("ZARC-SIL BOOT",
                        "ZARC-SIL CODEC ROUNDTRIP OK",

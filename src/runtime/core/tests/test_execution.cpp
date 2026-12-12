@@ -3,6 +3,8 @@
 #include "test_check.h"
 #include <atomic>
 #include <thread>
+#include <cstdio>
+#include <cstring>
 using namespace zarc;
 namespace {
 struct Peer : Provider {
@@ -107,9 +109,7 @@ static void test_queue_lifecycle() {
     ZARC_TEST_CHECK(e.shutdown()==Result::ok);
 }
 int zarc_execution_teardown_test();
-int main() {
-    ZARC_TEST_CHECK(zarc_execution_teardown_test()==0);
-    test_queue_lifecycle();
+static void test_execution_scenarios() {
     Peer a,b,c;
     Execution e({2,3,3});
     ZARC_TEST_CHECK(e.add(2,2,b)==Result::ok);
@@ -250,4 +250,24 @@ int main() {
     ZARC_TEST_CHECK(routes.submit(1,1,{3,3,1,2,8})==Result::full);
     ZARC_TEST_CHECK(routes.submit(2,2,{3,1,2,1,9})==Result::ok);
     ZARC_TEST_CHECK(routes.advance(3)==Result::ok && routes.shutdown()==Result::ok);
+}
+
+static void test_teardown_scenarios() { ZARC_TEST_CHECK(zarc_execution_teardown_test()==0); }
+int main(int argc,char** argv) {
+    const struct { const char* name; void (*run)(); } cases[]={
+        {"teardown",test_teardown_scenarios},
+        {"queue-lifecycle",test_queue_lifecycle},
+        {"execution-scenarios",test_execution_scenarios}
+    };
+    if (argc>2) return 2;
+    bool matched=false;
+    for (const auto& test:cases) {
+        if (argc==2 && std::strcmp(argv[1],test.name)) continue;
+        matched=true;
+        std::printf("ZARC-EXECUTION-CASE START %s\n",test.name);
+        std::fflush(stdout);
+        test.run();
+        std::printf("ZARC-EXECUTION-CASE PASS %s\n",test.name);
+    }
+    return matched?0:2;
 }

@@ -18,6 +18,7 @@ class DependencyImportUsageTests(unittest.TestCase):
                 result = report([root])
             self.assertIn("Demo", result["observed"])
             self.assertEqual(result["review_candidates"], ["CLI"])
+            self.assertEqual(result["environment"]["distributions"], {"CLI": "NOT RECORDED", "Demo": "NOT RECORDED"})
 
     def test_empty_tree_refused(self):
         with TemporaryDirectory() as tmp, self.assertRaises(ValueError):

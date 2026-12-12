@@ -22,9 +22,7 @@ struct zarc_dma_owner {
  * Buffer and policy must remain live for the owner lifetime. Length and
  * address must both be multiples of the selected cache/transfer alignment.
  * The provider's prepare and finish functions must include the approved
- * ordering barriers even for coherent memory. Zero initialize the owner
- * before the first call: initialization reads the existing configured state,
- * so uninitialized storage is not a supported starting point. */
+ * ordering barriers even for coherent memory. */
 static inline enum zarc_result zarc_dma_init(struct zarc_dma_owner *o,
     void *buffer,size_t size,size_t alignment,void *context,
     zarc_dma_boundary prepare,zarc_dma_boundary finish)
@@ -89,9 +87,7 @@ static inline bool zarc_dma_cpu_owned(const struct zarc_dma_owner *o)
  * Controller-owned registry: channel and buffer regions are exclusive.
  * Trusted target composition supplies physical channel identifiers and
  * the caller identity; native driver/MPU enforcement remains a platform
- * obligation. Register once, seal before use, serialize in the owner.
- * Zero initialize the registry before the first registration: the stored
- * count and seal flag are read, so uninitialized storage is unsupported. */
+ * obligation. Register once, seal before use, serialize in the owner. */
 struct zarc_dma_binding {
     uint32_t channel,service;
     struct zarc_dma_owner *owner;

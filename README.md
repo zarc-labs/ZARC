@@ -9,6 +9,7 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 | Read or search the requirements | [Engineering portal](https://zarc-labs.github.io/ZARC/) |
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
 | Review the 5.0.0 system architecture (maintainer decision recorded) | [Architecture package](docs/architecture/5.0.0/README.md) |
+| Review confirmed strategic decisions and their boundaries | [Owner decision register](docs/architecture/5.0.0/owner-decisions.json) |
 | Review implementation and design | [Development plan](docs/overview/development-plan.md) · [Engineering work packages](docs/design/engineering-services/work-packages.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
@@ -53,5 +54,6 @@ Standalone manual campaign launchers and report-generation scripts not required 
 | OEM and supplier engineers | [Supplier adoption guide](docs/guides/supplier-adoption.md) |
 | Developers | [Getting started](docs/guides/getting-started.md) |
 | Quality and verification reviewers | [Source quality verification](docs/design/source-quality-verification.md) |
+| AI-assisted development and provenance | [Candidate project disclosure](docs/verification/ai-development-provenance.md) |
 
 See [governance](GOVERNANCE.md), [support](SUPPORT.md), [community standards](CODE_OF_CONDUCT.md), [change history](CHANGELOG.md), and [security reporting](SECURITY.md). The source package lives under `src/engineering/`, `src/runtime/` and `src/website/`; verification fixtures live under `simulation/` and `tests/`. The canonical engineering tooling is grouped under `src/engineering/tooling/`, with existing pipeline implementations under `src/engineering/pipeline/`. The standalone tools directory and compatibility entry points have been removed. CI provisioning scripts and dependency manifests are under `.github/scripts/` and `.github/dependencies/`. Run `python -m engineering --help` or `python -m engineering list`; see [Python tooling layout](docs/guides/python-tooling.md).

@@ -36,8 +36,9 @@ def module_paths(root):
     return modules
 
 
-def graph(root):
-    modules = module_paths(root)
+def graph(root, modules=None, sources=None):
+    modules = module_paths(root) if modules is None else modules
+    sources = {name: path.read_bytes() for name, path in modules.items()} if sources is None else sources
     edges = {name: set() for name in modules}
     for name, path in modules.items():
         package = name if path.name == "__init__.py" else name.rpartition(".")[0]
@@ -47,7 +48,7 @@ def graph(root):
             parent = ".".join(parts[:depth])
             if parent in modules:
                 edges[name].add(parent)
-        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
+        for node in ast.walk(ast.parse(sources[name], filename=str(path))):
             targets = []
             if isinstance(node, ast.Import):
                 targets = [a.name for a in node.names]
@@ -97,17 +98,16 @@ def components(edges):
     return sorted(groups)
 
 
-def source_identity(root):
-    """The commit and the exact bytes the graph was derived from."""
+def source_identity(root, modules, sources):
+    """Record checkout context and the exact working bytes used by the graph."""
     try:
         commit = git(root, "rev-parse", "HEAD").decode("ascii").strip()
     except (OSError, subprocess.CalledProcessError):
         commit = "NOT RECORDED"
-    modules = module_paths(root)
     digest = hashlib.sha256()
     artifacts = {}
     for name, path in sorted(modules.items()):
-        file_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        file_digest = hashlib.sha256(sources[name]).hexdigest()
         artifacts[name] = {"path": path.relative_to(root).as_posix(), "sha256": file_digest}
         digest.update(name.encode("utf-8") + b"\0" + file_digest.encode("ascii") + b"\n")
     return commit, digest.hexdigest(), artifacts
@@ -118,12 +118,15 @@ def main():
     p.add_argument("--root", type=Path, default=Path("src"))
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    edges = graph(a.root)
+    modules = module_paths(a.root)
+    sources = {name: path.read_bytes() for name, path in modules.items()}
+    edges = graph(a.root, modules, sources)
     if not edges:
         raise ValueError("no Python modules discovered")
-    commit, digest, artifacts = source_identity(a.root)
+    commit, digest, artifacts = source_identity(a.root, modules, sources)
     result = {"scope": "static Python imports including parent-package initialisation; candidate cycles only",
-              "source_commit": commit, "artifact_digest": digest, "artifacts": artifacts,
+              "checkout_head": commit, "source_commit": "NOT VERIFIED",
+              "artifact_basis": "WORKING_TREE_BYTES", "artifact_digest": digest, "artifacts": artifacts,
               "edges": {k: sorted(v) for k, v in edges.items()},
               "cycles": components(edges)}
     a.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

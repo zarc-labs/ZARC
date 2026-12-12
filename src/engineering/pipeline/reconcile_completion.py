@@ -3,22 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import json
 from collections import Counter
+import json
 from pathlib import Path
 
 from .generate_implementation_register import make, make_test_trace
-from .record_unit_execution import UNSUCCESSFUL, checkout_identity, join_outcomes
-
-
-def development_verdict(execution, trace):
-    """Recompute the verdict from recorded outcomes instead of carrying it forward."""
-    states = execution["test_outcomes"].values()
-    failed = any(state in UNSUCCESSFUL for state in states)
-    incomplete = any(state == "INCOMPLETE" for state in states)
-    unresolved = sum(trace["summary"].get(state, 0) for state in
-                     ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED"))
-    return "FAIL" if failed or incomplete or unresolved else "PASS"
+from .record_unit_execution import checkout_identity, development_verdict, join_outcomes
 
 
 def reconcile(register, execution):
@@ -38,14 +28,13 @@ def reconcile(register, execution):
         raise ValueError("execution trace differs from recomputed outcomes")
     if execution["test_summary"] != dict(Counter(outcomes.values())):
         raise ValueError("execution summary differs from recorded outcomes")
-    # A carried verdict that disagrees with the outcomes it summarises is not evidence.
-    verdict = development_verdict(execution, expected)
-    if execution["development_verdict"] != verdict:
+    verdict = development_verdict(outcomes, expected["summary"])
+    if execution.get("development_verdict") != verdict:
         raise ValueError("development verdict contradicts recorded outcomes")
     if len(register["rows"]) != 426 or len({r["id"] for r in register["rows"]}) != 426:
         raise ValueError("incomplete or duplicate controlled inventory")
     counts = Counter(r["kind"] for r in register["rows"])
-    if dict(counts) != {"requirement": 380, "clause": 46}:
+    if counts != {"requirement": 380, "clause": 46}:
         raise ValueError("parent and clause inventory mismatch")
     states = {row["requirement_id"]: row for row in expected["rows"]}
     rows = []
@@ -57,19 +46,15 @@ def reconcile(register, execution):
         state = row["execution_state"]
         link = (candidate or {}).get("additional_links", {})
         workflow_refs = link.get("workflow_test_refs", [])
-        actions = []
         if candidate is None:
-            actions.append("IDENTIFY_IMPLEMENTATION_AND_VERIFICATION_SCOPE")
-        elif row["test_execution"]:
-            actions.append("REVIEW_FULL_ACCEPTANCE_CRITERIA_AND_OTHER_REQUIRED_EVIDENCE"
-                           if state == "LINKED UNIT TESTS PASSED"
-                           else "RESOLVE_MISSING_OR_NONPASSING_TEST_EXECUTION")
+            action = "IDENTIFY_IMPLEMENTATION_AND_VERIFICATION_SCOPE"
+        elif not row["test_execution"]:
+            action = ("COLLECT_EXACT_WORKFLOW_TEST_EVIDENCE_AND_REVIEW_CRITERIA" if workflow_refs
+                      else "MAP_EXECUTABLE_TESTS_OR_OTHER_APPLICABLE_EVIDENCE")
+        elif state != "LINKED UNIT TESTS PASSED":
+            action = "RESOLVE_MISSING_OR_NONPASSING_TEST_EXECUTION"
         else:
-            actions.append("MAP_EXECUTABLE_TESTS_OR_OTHER_APPLICABLE_EVIDENCE")
-        if workflow_refs:
-            # Workflow evidence is never joined by this inventory, so it stays an
-            # independent obligation even where the unit selectors already passed.
-            actions.append("COLLECT_EXACT_WORKFLOW_TEST_EVIDENCE_AND_REVIEW_CRITERIA")
+            action = "REVIEW_FULL_ACCEPTANCE_CRITERIA_AND_OTHER_REQUIRED_EVIDENCE"
         rows.append({"requirement_id": item["id"], "parent_id": item["parent_id"],
                      "kind": item["kind"], "scope": item["scope"], "gate": item["gate"],
                      "requirement": item["requirement"], "acceptance_criteria": item["acceptance_criteria"],
@@ -80,19 +65,17 @@ def reconcile(register, execution):
                      "test_execution": row["test_execution"], "execution_state": state,
                      "workflow": link.get("workflow"), "workflow_test_refs": workflow_refs,
                      "workflow_execution": "NOT JOINED" if workflow_refs else "NOT LINKED",
-                     "next_action": actions, "semantic_review": "NOT REVIEWED",
+                     "next_action": action, "semantic_review": "NOT REVIEWED",
                      "independent_review": "NOT RECORDED", "acceptance": "NOT RUN"})
     return {"schema": "zarc.completion-inventory/1", "source_commit": revision,
             "requirements_manifest_sha256": manifest, "rows": rows,
             "inventory_counts": dict(counts),
-            "next_action_counts": dict(Counter(action for row in rows
-                                               for action in row["next_action"])),
+            "next_action_counts": dict(Counter(r["next_action"] for r in rows)),
             "execution_state_counts": dict(Counter(r["execution_state"] for r in rows)),
             "development_verdict": verdict,
             "acceptance": "NOT RUN",
             "limitations": ["Complete structural inventory is not complete semantic assessment.",
                             "Execution report must come from a trusted exact-revision run.",
-                            "Each obligation carries every independent next action, not one.",
                             "Workflow references are not joined to execution results by this unit inventory.",
                             "No parent-to-clause inference and no acceptance inferred from linked tests."]}
 

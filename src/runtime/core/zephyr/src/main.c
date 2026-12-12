@@ -68,6 +68,7 @@ static int native_occurrence_test(void)
 }
 int main(void)
 {
+    printk("ZARC-CORE START\n");
     int result=zarc_core_test();
     if (!result) result=native_occurrence_test();
     size_t unused=0;

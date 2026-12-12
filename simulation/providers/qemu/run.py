@@ -27,8 +27,20 @@ def command(binary, elf, board=BOARDS[0]):
     return [str(binary), *target, "-nographic", "-monitor", "none", "-serial", "stdio", "-kernel", str(elf)]
 
 
-def run(binary, elf, out, board=BOARDS[0]):
+def run(binary, elf, out, board=BOARDS[0], *, qmp_socket=None):
     argv = command(binary, elf, board)
+    if qmp_socket is not None:
+        import os
+        import stat
+        endpoint = Path(qmp_socket)
+        if (os.name != 'posix' or not endpoint.is_absolute() or endpoint.exists()
+                or endpoint.is_symlink() or ',' in str(endpoint)
+                or endpoint.parent.stat().st_uid != os.getuid()
+                or stat.S_IMODE(endpoint.parent.stat().st_mode) != 0o700
+                or Path(binary).suffix.lower() == '.py'):
+            raise ValueError('private native QMP endpoint required')
+        # A controlled run starts stopped so an explicit resume can be observed.
+        argv.extend(('-S', '-qmp', f'unix:{endpoint},server=on,wait=off'))
     # Allow a Python fixture executable for portable host-side subprocess tests.
     # Real QEMU binaries continue to receive the native argument vector unchanged.
     if Path(binary).suffix.lower() == ".py":
@@ -121,5 +133,6 @@ if __name__ == "__main__":
     p.add_argument("elf", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--board", choices=BOARDS, default=BOARDS[0])
+    p.add_argument("--qmp-socket", type=Path)
     a = p.parse_args()
-    run(a.binary, a.elf, a.out, a.board)
+    run(a.binary, a.elf, a.out, a.board, qmp_socket=a.qmp_socket)

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+name: Verify architecture clause review inventory
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  verify-clause-review:
+    name: Clause review inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select supported verification Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify every clause carries its own review record
+        run: python3 -m engineering architecture verify-clause-review
+      - name: Exercise clause review verifier regressions
+        run: python3 -m unittest -v tests.test_clause_review_verifier
+      - name: Record scope
+        if: always()
+        run: |
+          {
+            echo "## Clause review gate"
+            echo "Scope: one candidate clause review record per independently scoped clause."
+            echo "Independent approval and acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"

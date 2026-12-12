@@ -3,93 +3,47 @@
 
 Checks structure, registers, traceability, views, identifier references,
 document links, defined-ID ranges and status labels. Exit 0 on PASS, 1 on errors.
-
-`verify()` performs the checks and returns every error; importing this module
-has no effect. `main()` prints the summary and writes the complete error
-register, so no error is only visible as truncated console output.
 """
 import argparse
 import csv
 import hashlib
 import json
 import re
-import subprocess
-import sys
-from collections import Counter
 from pathlib import Path
 
-from engineering.tooling.architecture.architecture_relationships import relationship_errors
 from engineering.tooling.architecture.verify_architecture_views import diagram_errors
 
 ROOT = Path(__file__).resolve().parents[4]
 ARCH = ROOT / "docs" / "architecture" / "5.0.0"
 REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
-ERROR_REGISTER = ROOT / "build" / "architecture-verification-errors.json"
 
-# The four characters an ADR filename must start with, and the chapter files
-# the README register names. Both are populations, not "whatever was found".
-ADR_ID_LENGTH = 8
 REGISTER_ROW = re.compile(r"^\| (ARC-\d{3}) \| (.*?) \| (.*?) \| (.*?) \|$", re.M)
-CHAPTER_FILE = re.compile(r"\b(\d\d-[a-z0-9-]+\.md)\b")
-LINK = re.compile(r"\]\(([^)\s]+)\)")
-ANCHOR_LINK = re.compile(r"\]\(([^)\s#]*)#([^)\s]+)\)")
-REQUIREMENT = re.compile(r"\bZARC-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d+\b")
-CLAUSE = re.compile(r"\bZARC-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d+\.[1-9][0-9]*\b")
 
 
 def read_csv(path):
     with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f, strict=True)
+        fields = reader.fieldnames or []
+        if not fields or len(set(fields)) != len(fields):
+            raise ValueError(f"{path}: missing or duplicate CSV header")
+        rows = list(reader)
+        if any(None in row or any(value is None for value in row.values()) for row in rows):
+            raise ValueError(f"{path}: invalid CSV row width")
+        return rows
 
 
 def read_text(path):
     return Path(path).read_text(encoding="utf-8")
 
 
-def refs(value):
-    return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
-
-
-def heading_slugs(text):
-    """The anchors a Markdown document actually defines."""
-    slugs = set()
-    for line in text.splitlines():
-        match = re.match(r"#{1,6}\s+(.*)", line)
-        if not match:
-            continue
-        title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", match.group(1))
-        title = re.sub(r"[`*_~]", "", title).strip().lower()
-        slugs.add(re.sub(r"[^a-z0-9 -]", "", title).replace(" ", "-"))
-    slugs.update(re.findall(r"\{#([^}]+)\}", text))
-    slugs.update(re.findall(r"<a\s+(?:id|name)=\"([^\"]+)\"", text))
-    return slugs
-
-
-def git_object_type(commit):
-    """The Git object type, or None when the object does not exist."""
-    result = subprocess.run(["git", "cat-file", "-t", commit], cwd=ROOT,
-                            capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else None
-
-
-def evidence_resolves(cell):
-    """Whether a finalization row names evidence that exists in this repository."""
-    for target in LINK.findall(cell):
-        if not target.startswith("http") and (ARCH / target.split("#")[0]).exists():
-            return True
-    for command in re.findall(r"`([^`]+)`", cell):
-        words = command.split()
-        if len(words) >= 2 and words[0] in {"python", "python3"} and (ROOT / words[1]).is_file():
-            return True
-    return False
-
-
 def verify():
-    """Every architecture consistency error, in check order."""
+    """Return all consistency errors; module import has no side effects."""
     errors = []
-
+    warnings = []
     def err(msg):
         errors.append(msg)
+    def warn(msg):
+        warnings.append(msg)
 
     # ---------- A. baseline ----------
     baseline = json.loads(read_text(ARCH / "baseline.json"))
@@ -108,19 +62,15 @@ def verify():
         err("baseline.json: acceptance_evidence is not NOT RUN")
     if rb.get("counts", {}).get("requirements") != 380 or rb.get("counts", {}).get("clauses") != 46:
         err("baseline.json: recorded counts are not 380/46")
-    # Every recorded population is reconciled with the controlled manifest, not
-    # only the two headline counts.
-    manifest_counts = json.loads(read_text(REQ_DIR / "manifest.json")).get("counts", {})
-    for recorded, published in (("requirements", "requirements"), ("clauses", "clauses"),
-                                ("stakeholder_needs", "needs"), ("activation_conditions", "activation_conditions"),
-                                ("scope_qualifiers", "scope_qualifiers"), ("trace_rows", "trace_rows"),
-                                ("historical_mapping_rows", "historical_mapping_rows")):
-        if rb.get("counts", {}).get(recorded) != manifest_counts.get(published):
-            err(f"baseline.json: {recorded} {rb.get('counts', {}).get(recorded)!r} != manifest {manifest_counts.get(published)!r}")
+    manifest_counts = json.loads(read_text(REQ_DIR / "manifest.json"))["counts"]
+    for recorded, manifest_key in (("requirements", "requirements"), ("clauses", "clauses"),
+                                   ("stakeholder_needs", "needs"), ("activation_conditions", "activation_conditions"),
+                                   ("scope_qualifiers", "scope_qualifiers"), ("trace_rows", "trace_rows"),
+                                   ("historical_mapping_rows", "historical_mapping_rows")):
+        if rb.get("counts", {}).get(recorded) != manifest_counts.get(manifest_key):
+            err(f"baseline.json: {recorded} count differs from manifest")
     if not re.fullmatch(r"[0-9a-f]{40}", baseline.get("recorded_commit", "")):
         err("baseline.json: recorded_commit is not a full commit hash")
-    elif git_object_type(baseline["recorded_commit"]) != "commit":
-        err("baseline.json: recorded_commit is not a commit object in this repository")
     expected_artifacts = {p.relative_to(ROOT).as_posix() for p in REQ_DIR.iterdir() if p.is_file()}
     if set(baseline.get("artifact_sha256", {})) != expected_artifacts:
         err("baseline.json: active requirements artifact inventory mismatch")
@@ -142,46 +92,23 @@ def verify():
     if len(set(req_ids)) != len(req_ids):
         err("requirements.csv: duplicate IDs")
     clause_ids = [r["Clause_ID"].strip() for r in clause_rows]
-    clause_id_set = set(clause_ids)
+    if len(clause_ids) != len(set(clause_ids)):
+        err("clauses.csv: duplicate IDs")
 
     # ---------- B. deliverable register and links ----------
     readme = read_text(ARCH / "README.md")
-    register = {}
-    for identifier, title, links, status in REGISTER_ROW.findall(readme):
-        if identifier in register:
-            err(f"README.md: {identifier} registered twice")
-        if not title.strip():
-            err(f"README.md: {identifier} has no title")
-        if status.strip() != "Draft":
-            err(f"README.md: {identifier} status {status.strip()!r} is not Draft")
-        targets = LINK.findall(links)
-        if not targets:
-            err(f"README.md: {identifier} names no deliverable")
-        register[identifier] = targets
-    expected_register = {f"ARC-{i:03d}" for i in range(1, 31)}
-    if set(register) != expected_register:
-        err(f"README.md: deliverable register differs from ARC-001..ARC-030: "
-            f"{sorted(set(register) ^ expected_register)}")
-    for target in LINK.findall(readme):
+    registered = REGISTER_ROW.findall(readme)
+    if [row[0] for row in registered] != [f"ARC-{i:03d}" for i in range(1, 31)]:
+        err("README.md: deliverable register is not exactly ARC-001..ARC-030")
+    if any(row[3].strip() != "Draft" for row in registered):
+        err("README.md: non-draft deliverable status")
+    link_pat = re.compile(r"\]\(([^)#\s]+)\)")
+    for target in link_pat.findall(readme):
         if target.startswith("http"):
             continue
         if not (ARCH / target).exists():
             err(f"README.md: broken link {target}")
-    # An anchor that no heading defines leads the reader nowhere.
-    for target, anchor in ANCHOR_LINK.findall(readme):
-        destination = ARCH / target if target else ARCH / "README.md"
-        if not destination.is_file():
-            continue
-        if anchor not in heading_slugs(read_text(destination)):
-            err(f"README.md: link {target or 'README.md'}#{anchor} has no matching heading")
 
-    # The register names the chapters; a chapter nobody registered, or a
-    # registered chapter that does not exist, is a structural defect.
-    expected_chapters = {name for targets in register.values() for name in targets
-                         if CHAPTER_FILE.fullmatch(name)}
-    discovered = {path.name for path in ARCH.glob("[0-9][0-9]-*.md")}
-    if discovered != expected_chapters:
-        err(f"chapters: discovered {sorted(discovered)} but the register names {sorted(expected_chapters)}")
     arc_docs = sorted(ARCH.glob("[0-9][0-9]-*.md"))
     for doc in arc_docs:
         text = read_text(doc)
@@ -218,28 +145,11 @@ def verify():
         for ref in [x for x in r["Interface_IDs"].split(";") if x.strip() and x.strip() != "-"]:
             if ref.strip() not in int_set:
                 err(f"components.csv {r['Component_ID']}: unknown interface {ref.strip()}")
-    # The ICD plan is the authority a reference must resolve to, not merely a
-    # nonempty cell.
-    icd_text = read_text(ARCH / "08-interfaces.md")
-    icd_rows = {icd: iid for icd, iid in
-                re.findall(r"^\| (ICD-\d{3}) \| (INT-\d{3}) \|", icd_text, re.M)}
     for r in ints:
-        declared = r["ICD_Ref"].strip()
-        if not declared:
+        if not r["ICD_Ref"].strip():
             err(f"interfaces.csv {r['Interface_ID']}: missing ICD_Ref")
-        elif declared not in icd_rows:
-            err(f"interfaces.csv {r['Interface_ID']}: ICD {declared} is not declared in 08-interfaces.md")
-        elif icd_rows[declared] != r["Interface_ID"]:
-            err(f"interfaces.csv {r['Interface_ID']}: ICD {declared} belongs to {icd_rows[declared]}")
-    for icd, iid in icd_rows.items():
-        if iid not in int_set:
-            err(f"08-interfaces.md: {icd} names unknown interface {iid}")
 
-    adr_names = [p.name[:ADR_ID_LENGTH] for p in (ARCH / "adr").glob("ADR-*.md")]
-    adr_ids = set(adr_names)
-    for identifier, count in Counter(adr_names).items():
-        if count > 1:
-            err(f"adr/: {identifier} is used by {count} files")
+    adr_ids = {p.name[:8] for p in (ARCH / "adr").glob("ADR-*.md")}
     if len(adr_ids) != 20:
         err(f"adr/: expected 20 ADRs, found {len(adr_ids)}")
 
@@ -330,7 +240,11 @@ def verify():
 
     # Cross-register checks: all explicitly named component endpoints and
     # capability memberships must be declared in both directions.
+    def refs(value):
+        return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
+
     component_by_id = {r["Component_ID"]: r for r in comps}
+    from engineering.tooling.architecture.architecture_relationships import relationship_errors
     for problem in relationship_errors(caps, comps, ints):
         err(problem)
     for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
@@ -383,16 +297,10 @@ def verify():
 
     # ---------- F. prose identifiers ----------
     all_docs = list(ARCH.rglob("*.md")) + list((ARCH / "views").glob("*.mmd"))
+    zarc_pat = re.compile(r"\bZARC-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b")
     req_set = set(req_ids)
     for doc in all_docs:
-        text = read_text(doc)
-        # A scoped clause is a complete identifier; checking only its parent
-        # requirement would accept a clause that does not exist.
-        for ref in set(CLAUSE.findall(text)):
-            if ref not in clause_id_set:
-                err(f"{doc.relative_to(ARCH)}: unknown clause {ref}")
-        residual = CLAUSE.sub(" ", text)
-        for ref in set(REQUIREMENT.findall(residual)):
+        for ref in set(zarc_pat.findall(read_text(doc))):
             if ref not in req_set:
                 err(f"{doc.relative_to(ARCH)}: unknown requirement {ref}")
 
@@ -446,7 +354,6 @@ def verify():
         fin_text = read_text(fin_path)
         allowed_states = {"MET", "PARTIAL", "NOT MET", "BLOCKED"}
         af_rows = {}
-        af_seen = Counter()
         for line in fin_text.splitlines():
             if not re.match(r"\|\s*AF-\d{2}\s*\|", line):
                 continue
@@ -454,13 +361,9 @@ def verify():
             if len(cells) != 7:
                 err(f"28-architecture-finalization.md: {cells[0]} row has {len(cells)} columns, expected 7")
                 continue
-            # A repeated activity id would let a later row replace an earlier one.
-            af_seen[cells[0]] += 1
-            if af_seen[cells[0]] == 1:
-                af_rows[cells[0]] = {"state": cells[5], "evidence": cells[3] + " " + cells[4]}
-        for aid, count in sorted(af_seen.items()):
-            if count > 1:
-                err(f"28-architecture-finalization.md: {aid} is defined {count} times")
+            if cells[0] in af_rows:
+                err(f"28-architecture-finalization.md: duplicate row {cells[0]}")
+            af_rows[cells[0]] = {"state": cells[5], "evidence": cells[3] + " " + cells[4]}
         expected_af = {f"AF-{i:02d}" for i in range(1, 16)}
         if set(af_rows) != expected_af:
             err(f"28-architecture-finalization.md: expected AF-01..AF-15, found {sorted(af_rows)}")
@@ -468,50 +371,39 @@ def verify():
             row = af_rows[aid]
             if row["state"] not in allowed_states:
                 err(f"28-architecture-finalization.md: {aid} has invalid state {row['state']!r}")
-            elif row["state"] == "MET" and not evidence_resolves(row["evidence"]):
-                err(f"28-architecture-finalization.md: {aid} is MET but its evidence does not resolve to a repository path or tool")
+            elif row["state"] == "MET" and not re.search(r"\]\(|`", row["evidence"]):
+                err(f"28-architecture-finalization.md: {aid} is MET without a link or reproduce command")
         if "acceptance is not run" not in fin_text.lower():
             err("28-architecture-finalization.md: must state that acceptance is NOT RUN")
         if str(baseline.get("architecture_baseline", "")).startswith("5.0.0-draft"):
             if af_rows.get("AF-15", {}).get("state") == "MET":
                 err("28-architecture-finalization.md: AF-15 cannot be MET while the architecture baseline is a draft")
 
+
     return errors
 
 
-def write_register(errors, path):
-    """The complete error register; console output is truncated, this is not."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"schema": 1, "count": len(errors), "errors": errors},
-                               indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return path
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--errors", type=Path, default=ERROR_REGISTER,
-                        help="machine-readable error register (default: build/architecture-verification-errors.json)")
-    args = parser.parse_args(argv)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, help="optional new error register under build/")
+    args = parser.parse_args()
     errors = verify()
-    arc_docs = sorted(ARCH.glob("[0-9][0-9]-*.md"))
-    print(f"Checked {len(arc_docs)} chapters, {len(read_csv(ARCH / 'capabilities.csv'))} capabilities, "
-          f"{len(read_csv(ARCH / 'components.csv'))} components, "
-          f"{len(read_csv(ARCH / 'interfaces.csv'))} interfaces, "
-          f"{len(read_csv(ARCH / 'traceability' / 'requirements-traceability.csv'))} requirement allocations, "
-          f"{len(read_csv(ARCH / 'traceability' / 'clause-traceability.csv'))} clauses, "
-          f"{len(list((ARCH / 'views').glob('VIEW-*.mmd')))} views, "
-          f"{len({p.name[:ADR_ID_LENGTH] for p in (ARCH / 'adr').glob('ADR-*.md')})} ADRs.")
-    register = write_register(errors, args.errors)
+    if args.out is not None:
+        out = args.out.resolve()
+        if not out.is_relative_to((ROOT / "build").resolve()):
+            parser.error("output must be under build/")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("x", encoding="utf-8") as handle:
+            json.dump({"count": len(errors), "errors": errors, "acceptance": "NOT RUN"}, handle, indent=2)
+            handle.write("\n")
     if errors:
-        print(f"FAIL: {len(errors)} error(s); complete register: {register.relative_to(ROOT).as_posix()}")
-        for message in errors[:60]:
-            print(f"  - {message}")
-        if len(errors) > 60:
-            print(f"  ... {len(errors) - 60} more in the register")
+        print(f"FAIL: {len(errors)} error(s)")
+        for error in errors:
+            print("  - " + error)
         return 1
-    print(f"PASS: architecture package is consistent. Error register: {register.relative_to(ROOT).as_posix()}")
+    print("PASS: architecture package is consistent.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

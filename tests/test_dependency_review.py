@@ -1,11 +1,9 @@
-import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from engineering.tooling.dependencies.dependency_review import date, evaluate, main, parse_register, unique_object, write_record
 
-from engineering.tooling.dependencies.dependency_review import date, evaluate, main, parse_register, unique_object
 
 REGISTER = "| DEP-001 | Example | Tool | MIT | Notice | None | Cited | Lead |"
 ITEM = dict(id="DEP-001", version="1", latest="1", owner="Lead", checked="2026-12-01",
@@ -55,28 +53,27 @@ class DependencyReviewTests(unittest.TestCase):
 
 
 class DependencyReviewSnapshotTests(unittest.TestCase):
-    def test_existing_review_snapshot_is_preserved(self):
+    def test_existing_outputs_are_preserved(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "register.md").write_text(REGISTER + "\n", encoding="utf-8")
-            (root / "inventory.json").write_text(json.dumps([ITEM]), encoding="utf-8")
+            register, inventory = root / "register.md", root / "inventory.json"
+            register.write_text(REGISTER + "\n", encoding="utf-8")
+            inventory.write_text(json.dumps([ITEM]), encoding="utf-8")
             report, notice = root / "report.json", root / "notice.txt"
-            report.write_text("previous review\n", encoding="utf-8")
-
-            def run():
-                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                    return main(["--register", str(root / "register.md"),
-                                 "--inventory", str(root / "inventory.json"),
-                                 "--as-of", "2026-12-06", "--report", str(report),
-                                 "--notice", str(notice)])
-
-            with self.assertRaisesRegex(ValueError, "existing review record preserved"):
-                run()
-            self.assertEqual(report.read_text(encoding="utf-8"), "previous review\n")
-            self.assertFalse(notice.exists())
-            report.unlink()
-            self.assertEqual(run(), 0)
-            self.assertIn("release_approved", json.loads(report.read_text(encoding="utf-8")))
+            args = ["--register", str(register), "--inventory", str(inventory),
+                    "--as-of", "2026-12-06", "--report", str(report), "--notice", str(notice)]
+            for existing, other in ((report, notice), (notice, report)):
+                existing.write_text("previous review\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "existing review record preserved"):
+                    main(args)
+                self.assertEqual(existing.read_text(encoding="utf-8"), "previous review\n")
+                self.assertFalse(other.exists())
+                with self.assertRaisesRegex(ValueError, "existing review record preserved"):
+                    write_record(existing, "replacement")
+                self.assertEqual(existing.read_text(encoding="utf-8"), "previous review\n")
+                existing.unlink()
+            self.assertEqual(main(args), 0)
+            self.assertFalse(json.loads(report.read_text(encoding="utf-8"))["release_approved"])
             self.assertIn("Example attribution", notice.read_text(encoding="utf-8"))
 
 

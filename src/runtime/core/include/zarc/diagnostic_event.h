@@ -5,12 +5,10 @@
 
 /* Single-owner candidate. The product integrator supplies a reviewed immutable
  * policy, a durable independent evidence sink and a serialized clock. No
- * approval or target persistence is inferred by this header.
- *
- * Initial state: every zarc_diag_event and every zarc_diag_history value must be
- * zero-initialized before it is first passed to this interface. An all-zero
- * object means "no observation yet"; sample, save, restore and recover all rely
- * on that meaning, and a partially initialized event is not supported. */
+ * approval or target persistence is inferred by this header. Zero-initialize
+ * an event before first use. Time must increase without wrap for this event
+ * lifetime; a clock restart requires a new owner/event and explicit history
+ * disposition rather than treating a wrapped timestamp as fresh evidence. */
 enum zarc_diag_quality { ZARC_DIAG_UNKNOWN, ZARC_DIAG_PASS, ZARC_DIAG_FAIL };
 enum zarc_diag_status { ZARC_DIAG_UNQUALIFIED, ZARC_DIAG_PENDING, ZARC_DIAG_CONFIRMED, ZARC_DIAG_PASSED };
 struct zarc_diag_policy {
@@ -22,12 +20,13 @@ struct zarc_diag_event {
     enum zarc_diag_quality measured;
     enum zarc_diag_status status;
     uint16_t fails, passes, age, occurrences;
-    uint32_t last_ms, frame_ms, frame_epoch;
+    uint32_t last_ms, frame_ms;
     int32_t frame;
     bool seen, stored, counted, episode_stored, saturated, evidence_failed;
     bool enabled, storage;
     struct zarc_diag_policy bound_policy;
     bool policy_bound;
+    uint32_t frame_epoch; /* trusted capture identity, zero until associated */
 };
 typedef bool (*zarc_diag_evidence)(void *, uint16_t, uint32_t,
                                    enum zarc_diag_quality, bool, bool, int32_t);
@@ -58,13 +57,6 @@ static inline void zarc_diag_unqualify(struct zarc_diag_event *e)
  * After a sink failure, in-memory history is incomplete evidence even if
  * later samples succeed; evidence_failed remains latched. Preserve it for
  * disposition and create a fresh event only under an approved owner reset. */
- *
- * Clock lifecycle: now is a single 32-bit millisecond counter that must
- * increase strictly between consecutive samples. This interface never wraps a
- * counter in place. A counter rollover or a boot restart is a discontinuity:
- * the owner must persist history with zarc_diag_save_history, then restore it
- * into a freshly zero-initialized event driven by the new serialized clock.
- * Feeding a wrapped counter would alias old and new evidence and is refused. */
 static inline enum zarc_result zarc_diag_sample(
     struct zarc_diag_event *e, const struct zarc_diag_policy *p,
     uint32_t now, enum zarc_diag_quality quality, bool enabled, bool storage,
@@ -101,7 +93,7 @@ static inline enum zarc_result zarc_diag_sample(
                 e->stored = e->episode_stored = true;
                 e->frame_ms = now;
                 e->frame = measurement;
-                e->frame_epoch = 0; /* a new capture must reassert its trusted epoch */
+                e->frame_epoch = 0;
             }
         } else if (e->status != ZARC_DIAG_CONFIRMED) {
             e->status = ZARC_DIAG_PENDING;
@@ -128,6 +120,35 @@ static inline enum zarc_result zarc_diag_sample(
     }
     return e->evidence_failed ? ZARC_UNAVAILABLE : ZARC_OK;
 }
+/* Associate retained freeze-frame provenance at the sample boundary.
+ * The serialized trusted owner supplies the current epoch; this does not
+ * authenticate epoch identity. Refusal leaves the prior frame association. */
+static inline enum zarc_result zarc_diag_sample_at_epoch(
+    struct zarc_diag_event *e,const struct zarc_diag_policy *p,
+    uint32_t epoch,uint32_t *frame_epoch,uint32_t now,
+    enum zarc_diag_quality quality,bool enabled,bool storage,
+    int32_t measurement,zarc_diag_evidence sink,void *ctx)
+{
+    if (!e || !epoch || !frame_epoch || !zarc_diag_policy_valid(p) ||
+        (e->stored != (*frame_epoch!=0))) return ZARC_INVALID;
+    if (e->frame_epoch && e->frame_epoch != *frame_epoch) return ZARC_CONFLICT;
+    const bool new_episode=!e->episode_stored ||
+        (e->seen && now>=e->last_ms && now-e->last_ms>=p->stale_ms);
+    const enum zarc_result result=zarc_diag_sample(e,p,now,quality,enabled,
+        storage,measurement,sink,ctx);
+    if (result==ZARC_OK || result==ZARC_UNAVAILABLE) {
+        if (!e->stored) *frame_epoch=0;
+        else if (new_episode && e->episode_stored) {
+            e->frame_epoch=epoch;
+            *frame_epoch=epoch;
+        } else if (!e->frame_epoch) {
+            /* Legacy direct-sample owner supplies the retained association. */
+            e->frame_epoch=*frame_epoch;
+        }
+    }
+    return result;
+}
+
 static inline bool zarc_diag_available(const struct zarc_diag_event *e,
                                         const struct zarc_diag_policy *p, uint32_t now)
 {
@@ -141,6 +162,7 @@ static inline bool zarc_diag_available(const struct zarc_diag_event *e,
  * authenticate the record and protect against rollback; never persist C padding.
  * The frame epoch is assigned by the trusted capture owner, not inferred from
  * a reset clock. A selected product defines the storage implementation. */
+#define ZARC_DIAG_HISTORY_VERSION_LEGACY 1u
 #define ZARC_DIAG_HISTORY_VERSION 2u
 struct zarc_diag_history {
     uint32_t version, frame_epoch, frame_ms;
@@ -148,10 +170,7 @@ struct zarc_diag_history {
     uint16_t occurrences;
     int32_t frame;
     bool stored, saturated;
-    /* True when the evidence sink or a prior record could not be trusted while
-     * the recorded episode was captured. An incomplete record is historical
-     * only: it must never be read back as a fully recorded episode. */
-    bool incomplete;
+    bool incomplete; /* v2: sticky loss of evidence completeness */
 };
 typedef bool (*zarc_diag_history_write)(void *, const struct zarc_diag_history *);
 typedef bool (*zarc_diag_history_read)(void *, struct zarc_diag_history *);
@@ -159,24 +178,23 @@ static inline bool zarc_diag_history_valid(const struct zarc_diag_history *h,
                                             const struct zarc_diag_policy *p)
 {
     return h && zarc_diag_policy_valid(p) &&
-           h->version == ZARC_DIAG_HISTORY_VERSION &&
+           (h->version == ZARC_DIAG_HISTORY_VERSION ||
+            (h->version == ZARC_DIAG_HISTORY_VERSION_LEGACY && !h->incomplete)) &&
            zarc_diag_policy_equal(&h->policy, p) &&
            (!h->saturated || h->occurrences == UINT16_MAX) &&
            (h->stored ? (h->frame_epoch && h->occurrences) :
             (!h->frame_epoch && !h->frame_ms && !h->frame));
 }
 /* frame_epoch tracks the source of the retained freeze frame, not the current
- * boot epoch. The owner supplies it from its trusted capture record and must
- * retain it across restarts until frame replacement. The event keeps the epoch
- * it accepted, so re-saving the same frame under a different epoch is refused
- * instead of silently re-associating the measurement with another capture. */
+ * boot epoch. The owner supplies a trusted epoch; once associated it cannot
+ * relabel that frame. A replacement or aging-out clears the association. */
 static inline enum zarc_result zarc_diag_save_history(
     struct zarc_diag_event *e, uint32_t frame_epoch,
     zarc_diag_history_write write, void *ctx)
 {
     if (!e || !e->policy_bound || !write) return ZARC_INVALID;
     if (e->stored && !frame_epoch) return ZARC_INVALID;
-    if (e->stored && e->frame_epoch && e->frame_epoch != frame_epoch)
+    if (e->stored && e->frame_epoch && e->frame_epoch!=frame_epoch)
         return ZARC_CONFLICT;
     const struct zarc_diag_history h = {
         .version=ZARC_DIAG_HISTORY_VERSION,
@@ -184,19 +202,22 @@ static inline enum zarc_result zarc_diag_save_history(
         .frame_ms=e->stored ? e->frame_ms : 0,
         .policy=e->bound_policy, .occurrences=e->occurrences,
         .frame=e->stored ? e->frame : 0,
-        .stored=e->stored, .saturated=e->saturated,
-        .incomplete=e->evidence_failed
+        .stored=e->stored, .saturated=e->saturated, .incomplete=e->evidence_failed
     };
     if (!zarc_diag_history_valid(&h, &e->bound_policy)) return ZARC_INVALID;
+    /* Bind even on write failure: a later retry cannot relabel a frame. */
+    e->frame_epoch=h.frame_epoch;
     if (!write(ctx, &h)) {
         e->evidence_failed = true;
         return ZARC_UNAVAILABLE;
     }
-    e->frame_epoch = e->stored ? frame_epoch : 0;
     return ZARC_OK;
 }
 /* Zero-initialized reset state only. The reader must establish integrity and
- * authorized freshness before returning true. No stored health is restored. */
+ * authorized freshness before returning true. No stored health is restored.
+ * Legacy v1 has no completeness marker and is historical-only; v2 incomplete
+ * history is retained but latches evidence failure. Neither may authorize
+ * a function after fresh samples without controlled owner disposition. */
 static inline enum zarc_result zarc_diag_restore_history(
     struct zarc_diag_event *e, const struct zarc_diag_policy *p,
     zarc_diag_history_read read, void *ctx, uint32_t *frame_epoch)
@@ -213,33 +234,13 @@ static inline enum zarc_result zarc_diag_restore_history(
         e->evidence_failed = true;
         return ZARC_INCOMPATIBLE;
     }
-    /* An incomplete record restores its frame and counters, but it re-latches
-     * the evidence failure so restored history is never mistaken for a fully
-     * recorded episode. */
     *e = (struct zarc_diag_event){
         .bound_policy=*p, .policy_bound=true, .occurrences=h.occurrences,
         .stored=h.stored, .saturated=h.saturated, .frame_ms=h.frame_ms, .frame=h.frame,
-        .frame_epoch=h.frame_epoch, .evidence_failed=h.incomplete
+        .frame_epoch=h.frame_epoch,
+        .evidence_failed=h.incomplete || h.version==ZARC_DIAG_HISTORY_VERSION_LEGACY
     };
     *frame_epoch = h.frame_epoch;
-    return ZARC_OK;
-}
-/* Controlled recovery after a latched evidence failure, whether the failure
- * came from the sample sink, history storage or history restoration. The owner
- * must verify the replacement sink or storage provider independently; this call
- * only records that decision. The incomplete occurrence count and freeze frame
- * are discarded because their evidence chain cannot be repaired, live
- * qualification is cleared, and the policy binding is retained so a different
- * policy still conflicts. Fresh samples are required before anything is usable. */
-static inline enum zarc_result zarc_diag_recover(struct zarc_diag_event *e,
-                                                 bool replacement_verified)
-{
-    if (!e) return ZARC_INVALID;
-    if (!e->evidence_failed) return ZARC_CONFLICT;
-    if (!replacement_verified) return ZARC_DENIED;
-    const struct zarc_diag_policy policy = e->bound_policy;
-    const bool policy_bound = e->policy_bound;
-    *e = (struct zarc_diag_event){.bound_policy=policy, .policy_bound=policy_bound};
     return ZARC_OK;
 }
 /* Dispatch for an allocated benign function. Each dependency must have fresh

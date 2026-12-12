@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Validate a candidate alpha work-package schedule without inferring completion."""
 import argparse
 from datetime import date
@@ -29,7 +30,7 @@ def parse_register(raw):
         key = int(cells[0])
         require(key not in rows, 'duplicate package')
         rows[key] = {'name': cells[1], 'exit_evidence': cells[2]}
-    require(rows, 'empty package register')
+    require(set(rows) == set(range(1, 19)), 'alpha package inventory changed')
     return rows
 
 
@@ -94,7 +95,7 @@ def parse_evidence(document, rows, as_of):
     """
     require(isinstance(document, dict) and set(document) == {'revision', 'entries'},
             'invalid evidence register')
-    require(re.fullmatch(r'[0-9a-f]{40}', document['revision']), 'invalid evidence revision')
+    require(isinstance(document['revision'], str) and re.fullmatch(r'[0-9a-f]{40}', document['revision']), 'invalid evidence revision')
     require(isinstance(document['entries'], list), 'evidence entries must be a list')
     verified = {}
     for item in document['entries']:
@@ -123,7 +124,9 @@ def prerequisite_readiness(key, sequence, supplied, verified):
 
     A prerequisite is ready only when its plan record claims scoped
     verification, the claimed digest is the digest a named verifier recorded,
-    that verifier is not the package owner, and the record predates this report.
+    that verifier is named differently from the declared package owner, and the
+    record is not dated after this report. These declarations do not authenticate
+    verifier identity, independence, evidence authenticity or acceptance.
     """
     readiness = []
     for dependency in sequence[key]['dependencies']:
@@ -139,7 +142,9 @@ def prerequisite_readiness(key, sequence, supplied, verified):
             reason = 'prerequisite evidence not independently validated'
         elif entry['digest'] != item['evidence']:
             reason = 'validated digest differs from declared digest'
-        elif item['owner'] and entry['verified_by'].strip().lower() == item['owner'].strip().lower():
+        elif not item['owner']:
+            reason = 'prerequisite owner not recorded'
+        elif entry['verified_by'].strip().casefold() == item['owner'].strip().casefold():
             reason = 'prerequisite evidence verified by its own owner'
         else:
             reason = None
@@ -222,6 +227,7 @@ def main():
     result = report(raw, sequence_raw, json.loads(plan_raw, object_pairs_hook=unique_object),
                     json.loads(evidence_raw, object_pairs_hook=unique_object), args.revision, day(args.as_of))
     result['plan_sha256'] = hashlib.sha256(plan_raw).hexdigest()
+    result['evidence_file_sha256'] = hashlib.sha256(evidence_raw).hexdigest()
     with paths[4].open('x', encoding='utf-8') as out:
         json.dump(result, out, sort_keys=True, indent=2)
         out.write('\n')

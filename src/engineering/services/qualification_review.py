@@ -2,13 +2,8 @@
 """Validate signed, scope-bound qualification review inputs without approving them."""
 import re
 
-from engineering.local_exchange.serialization import (
-    canonical_bytes,
-    sha256_bytes,
-    sha256_object,
-)
-
-from .trust import MAX_RECORD, verify_detached
+from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
+from .trust import verify_detached, MAX_RECORD
 
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 MAX_ARTIFACTS_PER_CASE = 32
@@ -16,6 +11,8 @@ SCOPES = {"H0", "H1", "D", "LAB", "P", "PORT", "R", "H1 scope review"}
 ENVIRONMENTS = {"SYNTHETIC_HOST", "SIL", "HIL", "PHYSICAL", "ENGINEERING_REVIEW", "INDEPENDENT_WORKFLOW"}
 VERDICTS = {"PASS", "FAIL", "INCONCLUSIVE", "UNAVAILABLE", "NOT RUN"}
 DECISIONS = {"CONCUR", "REJECT", "HOLD"}
+RECORDED_BASIS = "RECORDED_REQUIREMENT"
+INHERITED_BASIS = "INHERITED_PARENT_CONTEXT; INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED"
 
 
 def require(condition, reason):
@@ -38,17 +35,17 @@ def exact(value, fields, reason):
 def validate_worklist(rows):
     require(isinstance(rows, list) and len(rows) == 426, "incomplete qualification worklist")
     by_id = {}
-    fields = ("id", "parent_id", "scope", "gate", "profile", "planning_basis", "component",
-              "interfaces", "method", "acceptance_criterion", "execution", "approval")
+    fields = ("id", "parent_id", "scope", "gate", "profile", "component", "interfaces",
+              "method", "acceptance_criterion", "execution", "approval")
+    # Previously pinned worklists have no planning_basis field. Keep their
+    # serialized values intact and accept one consistent shape per worklist.
+    explicit_basis = isinstance(rows[0], dict) and "planning_basis" in rows[0]
+    if explicit_basis:
+        fields += ("planning_basis",)
     for row in rows:
         exact(row, fields, "invalid qualification worklist row")
-        # A clause worklist row inherits the parent gate and profile, so the row must
-        # say so; a requirement row must not claim unattempted clause planning.
-        clause = bool(row["parent_id"])
         require(all(isinstance(value, str) for value in row.values())
                 and identifier(row["id"]) and row["id"] not in by_id and row["scope"] in SCOPES
-                and row["gate"] and row["planning_basis"]
-                and clause == ("INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED" in row["planning_basis"])
                 and row["acceptance_criterion"].strip() and row["method"].strip()
                 and row["execution"] == "NOT RUN" and row["approval"] == "NOT RECORDED",
                 "invalid or duplicate planned item")
@@ -58,6 +55,17 @@ def validate_worklist(rows):
     require(len(parents) == 380 and len(clauses) == 46
             and all(by_id[key]["parent_id"] in parents for key in clauses),
             "requirement and clause inventory mismatch")
+    if explicit_basis:
+        for key in parents:
+            row = by_id[key]
+            require(row["gate"].strip() and row["planning_basis"] == RECORDED_BASIS,
+                    "invalid requirement planning basis")
+        for key in clauses:
+            row = by_id[key]
+            parent = by_id[row["parent_id"]]
+            require(row["planning_basis"] == INHERITED_BASIS
+                    and row["gate"] == parent["gate"] and row["profile"] == parent["profile"],
+                    "invalid inherited clause planning context")
     return by_id
 
 

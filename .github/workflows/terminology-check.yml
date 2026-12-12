@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+name: Check repository terminology
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  terminology:
+    # Pin the supported Ubuntu LTS rather than the rolling runner image.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision document extraction tools
+        run: |
+          if ! command -v pdftotext >/dev/null 2>&1; then
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y poppler-utils
+          fi
+          pdftotext -v
+      - run: python3 -m unittest tests.test_repository_naming tests.test_terminology_inventory tests.test_review_inventory tests.test_review_context_findings -v
+      - name: Inventory every tracked file for terminology and naming candidates
+        run: python3 -m engineering publication check-terminology --enforce --out build/terminology-audit.json
+      - name: Reconcile the inventory against this exact revision
+        run: python3 -m engineering publication verify-review-inventory build/terminology-audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: terminology-audit
+          path: build/terminology-audit.json
+          if-no-files-found: error

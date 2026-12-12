@@ -84,6 +84,9 @@ class ProjectPlanTests(unittest.TestCase):
         self_verified = self.evaluate([package(3), package(4)], evidence(validated(3, verified_by='Lead')))
         self.assertEqual(self_verified['packages'][3]['prerequisite_readiness'][0]['reason'],
                          'prerequisite evidence verified by its own owner')
+        unnamed = self.evaluate([package(3, owner=None), package(4)], evidence(validated(3)))
+        self.assertEqual(unnamed['packages'][3]['prerequisite_readiness'][0]['reason'],
+                         'prerequisite owner not recorded')
         mismatched = self.evaluate([package(3), package(4)], evidence(validated(3, digest='c' * 64)))
         self.assertEqual(mismatched['packages'][3]['prerequisite_readiness'][0]['reason'],
                          'validated digest differs from declared digest')

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from engineering.local_exchange.serialization import sha256_file, sha256_object
 from engineering.simulation.provider import ROLES
@@ -106,6 +107,16 @@ class DiagnosticSessionTests(unittest.TestCase):
         token = self.api.open("bob", "sensor")
         self.assertEqual(self.api.request("bob", token, "events")["payload"], [])
         self.assertEqual(self.api.request("bob", token, "availability")["payload"]["current_health"], "UNKNOWN")
+
+    def test_selected_payload_does_not_build_unrequested_capture(self):
+        token = self.api.open("alice", "body")
+        with patch.object(self.api, "_records", side_effect=AssertionError("unexpected capture")):
+            for operation in ("catalog", "inventory", "availability"):
+                self.assertEqual(self.api.request("alice", token, operation)["operation"], operation)
+        self.assertEqual(len(self.api.request("alice", token, "observations")["payload"]), 3)
+        exported = self.api.request("alice", token, "export")["record"]
+        self.assertEqual([row["operation"] for row in exported["audit"]],
+                         ["catalog", "inventory", "availability", "observations", "export"])
 
     def test_audit_limit(self):
         token = self.api.open("alice", "body")

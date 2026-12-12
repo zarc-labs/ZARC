@@ -1,11 +1,13 @@
 """Scoped local Studio application service regression tests (no GUI or native run)."""
 # SPDX-License-Identifier: MIT
+import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from engineering.local_exchange import studio_project as studio
+from engineering.local_exchange import studio_desktop as desktop
 from engineering.local_exchange.studio_desktop import functional_run, twin_view, write_new, export_twin, exchange_view, functional_workspace, native_topology_view, static_resource_view
 
 
@@ -17,6 +19,40 @@ class StudioDesktopTests(unittest.TestCase):
                        {"tick": 2, "ecu": "body", "port": "lamp", "value": 0}]
         self.project = {"schema": studio.SCHEMA, "name": "local", "source_commit": "a" * 40,
                         "cases": ["smoke"], "timeout": 20}
+
+    def test_functional_button_uses_revision_checked_workspace(self):
+        ui = Mock()
+        ui.functional_input.side_effect = ValueError("Checkout revision changed")
+        with self.assertRaisesRegex(ValueError, "revision changed"):
+            desktop.Desktop.run_functional(ui)
+        ui.background.assert_not_called()
+        ui.functional_input.side_effect = None
+        ui.functional_input.return_value = {"configuration": self.ecus, "events": self.events}
+        desktop.Desktop.run_functional(ui)
+        with patch.object(desktop, "functional_run") as run:
+            ui.background.call_args.args[0]()
+            run.assert_called_once_with(self.ecus, self.events)
+
+    def test_diagnostic_button_requires_current_project(self):
+        ui = Mock()
+        ui.current_project.side_effect = ValueError("Checkout revision changed")
+        with self.assertRaisesRegex(ValueError, "revision changed"):
+            desktop.Desktop.run_diagnostic(ui)
+        ui.required.assert_not_called()
+        ui.background.assert_not_called()
+
+    def test_exchange_button_enforces_service_limit(self):
+        ui = Mock()
+        for value in ("0", "11", "100", "invalid"):
+            ui.repeats.get.return_value = value
+            desktop.Desktop.run_exchange(ui)
+        ui.background.assert_not_called()
+        self.assertEqual(ui.message.showerror.call_count, 4)
+        ui.repeats.get.return_value = str(desktop.EXCHANGE_MAX_REPEATS)
+        desktop.Desktop.run_exchange(ui)
+        with patch.object(desktop, "exchange_view") as run:
+            ui.background.call_args.args[0]()
+            run.assert_called_once_with(desktop.EXCHANGE_MAX_REPEATS)
 
     def test_functional_execution_deterministic(self):
         value = functional_run(self.ecus, self.events)
@@ -102,6 +138,34 @@ class StudioDesktopTests(unittest.TestCase):
             self.assertEqual(studio.read(path), self.project)
             with self.assertRaises(FileExistsError):
                 write_new(path, {})
+
+    def test_write_new_refuses_invalid_without_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.json"
+            with self.assertRaises(ValueError):
+                write_new(path, {"value": float("nan")})
+            self.assertFalse(path.exists())
+            write_new(path, {"value": 1})
+            with self.assertRaises(FileExistsError):
+                write_new(path, {"value": 2})
+            self.assertEqual(studio.read(path), {"value": 1})
+
+    def test_display_retains_snapshot(self):
+        ui = Mock()
+        original = {"record": {"native_execution": "NOT RUN", "rows": [1]}}
+        desktop.Desktop.display(ui, original, select=False)
+        original["record"]["rows"].append(2)
+        self.assertEqual(ui.last, {"record": {"native_execution": "NOT RUN", "rows": [1]}})
+        self.assertEqual(json.loads(ui.results.insert.call_args.args[1]), ui.last)
+        ui.tabs.select.assert_not_called()
+
+    def test_invalid_display_preserves_previous_snapshot(self):
+        ui = Mock()
+        ui.last = {"previous": True}
+        with self.assertRaises(ValueError):
+            desktop.Desktop.display(ui, {"record": {"invalid": float("nan")}})
+        self.assertEqual(ui.last, {"previous": True})
+        ui.results.configure.assert_not_called()
 
     @patch("engineering.local_exchange.studio_desktop.render", return_value="<html>fixture</html>")
     def test_twin_export_new_only(self, _render):

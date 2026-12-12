@@ -97,18 +97,11 @@ enum zarc_result zarc_invocation_close(struct zarc_invocation *);
 enum zarc_result zarc_invoke(struct zarc_invocation *,const struct zarc_request *,struct zarc_invocation_result *);
 enum zarc_result zarc_reconcile(const struct zarc_observation *obs,uint32_t expected_epoch,
     uint32_t previous_generation);
-/* Zero-initialize rt before first composition. Composition is refused while a
- * composition is admitted. zarc_stop only stops services; zarc_decompose is the
- * dedicated operation that releases admission so the runtime may be composed
- * again. */
+/* Zero-initialize before first composition. Stop retains the admitted
+ * composition; replacement requires a fresh object after owner shutdown. */
 enum zarc_result zarc_compose(struct zarc_runtime *rt,const struct zarc_service *services,size_t count);
 enum zarc_result zarc_start(struct zarc_runtime *rt);
-/* Logical stop of every service. Admission is retained; use zarc_decompose to
- * release the admitted composition. */
 void zarc_stop(struct zarc_runtime *rt);
-/* Release an admitted composition. Refused with ZARC_CONFLICT unless every
- * service is STOPPED; on ZARC_OK rt is restored to its zero-initialized state. */
-enum zarc_result zarc_decompose(struct zarc_runtime *rt);
 enum zarc_result zarc_quiesce(struct zarc_runtime *rt,uint8_t service);
 enum zarc_result zarc_resume(struct zarc_runtime *rt,uint8_t service);
 void zarc_fault(struct zarc_runtime *rt,uint8_t service);

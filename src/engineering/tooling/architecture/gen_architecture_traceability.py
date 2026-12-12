@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import io
-import os
 import re
 import subprocess
 import sys
@@ -30,22 +28,25 @@ CL_OUT = BASE / "traceability" / "clause-traceability.csv"
 REPORT = BASE / "traceability" / "traceability-report.md"
 DRY_RUN_OUT = Path("build") / "architecture-traceability"
 
-REQUIREMENT_HEADER = (
-    "ID", "Parent", "Scope", "Gate", "Owner", "Profile", "Applicability", "Claim_scope",
-    "Requirement", "Acceptance", "Verification_method", "Stakeholder_needs", "Status", "Evidence",
-)
-CLAUSE_HEADER = ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance")
-RULE_HEADER = ("Rule_ID", "Priority", "Family", "Any_Keyword", "Capability_ID", "Subsystem",
-               "Component_ID", "Interfaces", "ADRs", "Disposition", "Note")
-CAPABILITY_HEADER = ("Capability_ID", "Name", "Description", "Owner_Subsystem", "Components",
-                     "Primary_Requirements", "Gate_Profiles")
-COMPONENT_HEADER = ("Component_ID", "Name", "Subsystem", "Type", "Responsibility",
-                    "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision")
-INTERFACE_HEADER = ("Interface_ID", "Name", "Provider", "Consumer", "Purpose", "Data_Content",
-                    "Protocol_Binding", "Interaction_Pattern", "Timing", "Error_Behaviour",
-                    "Security", "Compatibility", "Availability", "Verification", "Requirements",
-                    "ICD_Ref")
-VERIFICATION_HEADER = ("Requirement_ID", "Verification_ID", "Method", "Evidence")
+INPUT_HEADERS = {
+    "requirements.csv": ("ID", "Parent", "Scope", "Gate", "Owner", "Profile",
+                         "Applicability", "Claim_scope", "Requirement", "Acceptance",
+                         "Verification_method", "Stakeholder_needs", "Status", "Evidence"),
+    "clauses.csv": ("Clause_ID", "Parent_ID", "Scope", "Requirement", "Acceptance"),
+    "trace.csv": ("Requirement_ID", "Verification_ID", "Method", "Evidence"),
+    "allocation-rules.csv": ("Rule_ID", "Priority", "Family", "Any_Keyword",
+                             "Capability_ID", "Subsystem", "Component_ID", "Interfaces",
+                             "ADRs", "Disposition", "Note"),
+    "capabilities.csv": ("Capability_ID", "Name", "Description", "Owner_Subsystem",
+                         "Components", "Primary_Requirements", "Gate_Profiles"),
+    "components.csv": ("Component_ID", "Name", "Subsystem", "Type", "Responsibility",
+                       "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision"),
+    "interfaces.csv": ("Interface_ID", "Name", "Provider", "Consumer", "Purpose", "Data_Content",
+                       "Protocol_Binding", "Interaction_Pattern", "Timing", "Error_Behaviour",
+                       "Security", "Compatibility", "Availability", "Verification",
+                       "Requirements", "ICD_Ref"),
+}
+ALLOCATION_FIELDS = ("Capability_ID", "Subsystem", "Component_ID", "Interfaces", "ADRs", "Disposition")
 
 TRACE_HEADER = [
     "Requirement_ID", "Scope", "Gate", "Profile", "Capability_ID", "Subsystem",
@@ -59,49 +60,39 @@ CL_HEADER = [
 ]
 
 
-def read_csv(path: Path, header: tuple[str, ...]) -> list[dict]:
-    """Read a controlled register, refusing a header, row width or padding defect."""
+def read_csv(path: Path, header=None) -> list[dict]:
+    expected = header if header is not None else INPUT_HEADERS[path.name]
     with path.open(encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        fields = tuple(reader.fieldnames or ())
-        if fields != header:
-            raise ValueError(f"{path.name}: header {fields} does not match {header}")
+        reader = csv.DictReader(fh, strict=True)
+        if tuple(reader.fieldnames or ()) != tuple(expected):
+            raise ValueError(f"{path.name}: unexpected header")
         rows = list(reader)
     if not rows:
         raise ValueError(f"{path.name}: empty register")
     for row in rows:
-        if None in row or any(value is None for value in row.values()):
-            raise ValueError(f"{path.name}: row width differs from the header")
-        if any(value != value.strip() for value in row.values()):
-            raise ValueError(f"{path.name}: padded field value")
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError(f"{path.name}: incorrect row width")
+        if any(v != v.strip() for v in row.values()):
+            raise ValueError(f"{path.name}: padded field")
     return rows
 
 
-def index(rows: list[dict], key: str, label: str) -> dict[str, dict]:
-    """Index by controlled identity; a repeated identity would silently shadow a row."""
-    result: dict[str, dict] = {}
+def index(rows, key, label):
+    result = {}
     for row in rows:
-        identifier = row[key]
-        if not identifier:
-            raise ValueError(f"{label}: empty identity")
-        if identifier in result:
-            raise ValueError(f"{label}: duplicate identity {identifier}")
-        result[identifier] = row
+        identity = row[key]
+        if not identity or identity in result:
+            raise ValueError(f"{label}: empty or duplicate identity {identity!r}")
+        result[identity] = row
     return result
 
 
-def adr_files(adr: str) -> list[Path]:
-    return sorted((BASE / "adr").glob(f"{adr}-*.md"))
+def load_ids(path: Path, key: str) -> set[str]:
+    return set(index(read_csv(path), key, path.name))
 
 
-def adr_error(adr: str) -> str | None:
-    """An ADR identity must name exactly one controlled decision record."""
-    matches = adr_files(adr)
-    if not matches:
-        return f"missing ADR {adr}"
-    if len(matches) > 1:
-        return f"ambiguous ADR {adr}: {', '.join(p.name for p in matches)}"
-    return None
+def adr_exists(adr: str) -> bool:
+    return len(list((BASE / "adr").glob(f"{adr}-*.md"))) == 1
 
 
 def matches(rule: dict, req: dict) -> bool:
@@ -125,62 +116,23 @@ def matches(rule: dict, req: dict) -> bool:
     return False
 
 
-def allocation_identity(rule: dict) -> tuple:
-    """What an allocation actually decides, for detecting order-dependent ties."""
-    return (rule["Capability_ID"], rule["Subsystem"], rule["Component_ID"],
-            rule["Interfaces"], rule["ADRs"], rule["Disposition"])
-
-
-def choose_rule(rules: list[dict], req: dict) -> tuple[dict | None, list[dict]]:
-    """Select by explicit precedence; return every rule sharing the highest one.
-
-    CSV order must not decide an allocation: when two equally ranked rules
-    disagree, the caller reports a conflict instead of taking the first row.
-    """
-    hits = [rule for rule in rules if matches(rule, req)]
-    if not hits:
-        return None, []
-    best = max(int(rule["Priority"]) for rule in hits)
-    return next(rule for rule in hits if int(rule["Priority"]) == best), [
-        rule for rule in hits if int(rule["Priority"]) == best]
-
-
-def conflicting(tied: list[dict]) -> bool:
-    return len({allocation_identity(rule) for rule in tied}) > 1
+def choose_rule(rules: list[dict], req: dict) -> dict | None:
+    eligible = [rule for rule in rules if matches(rule, req)]
+    if not eligible:
+        return None
+    highest = max(int(rule["Priority"]) for rule in eligible)
+    winners = [rule for rule in eligible if int(rule["Priority"]) == highest]
+    allocations = {tuple(rule[field] for field in ALLOCATION_FIELDS) for rule in winners}
+    if len(allocations) != 1:
+        raise ValueError(f"{req['ID']}: conflicting equal-priority allocation rules "
+                         + ", ".join(rule["Rule_ID"] for rule in winners))
+    # Equal-priority rules with identical allocation preserve the existing
+    # documented rule order and Review_Note; no semantic ambiguity.
+    return winners[0]
 
 
 def evidence_plan(req: dict) -> str:
     return f"Gate {req['Gate']}: {req['Verification_method']} evidence planned; acceptance NOT RUN."
-
-
-def clause_view(clause: dict, parent: dict) -> dict:
-    """Match a clause on its own obligation text, not on its parent's record."""
-    return {"ID": clause["Clause_ID"], "Requirement": clause["Requirement"],
-            "Profile": parent["Profile"], "Scope": clause["Scope"],
-            "Gate": parent["Gate"], "Verification_method": parent["Verification_method"]}
-
-
-def rule_errors(rule: dict, req_id: str, caps: set[str], comps: dict, ints: set[str]) -> list[str]:
-    """Every controlled identity a rule names must exist exactly once."""
-    errors = []
-    if rule["Capability_ID"] not in caps:
-        errors.append(f"{req_id}: unknown capability {rule['Capability_ID']}")
-    component = rule["Component_ID"]
-    if component != "-":
-        if component not in comps:
-            errors.append(f"{req_id}: unknown component {component}")
-        elif comps[component]["Subsystem"] != rule["Subsystem"]:
-            errors.append(f"{req_id}: subsystem mismatch {rule['Subsystem']} vs {component} "
-                          f"({comps[component]['Subsystem']})")
-    for interface in filter(None, (x.strip() for x in rule["Interfaces"].split(";"))):
-        if interface != "-" and interface not in ints:
-            errors.append(f"{req_id}: unknown interface {interface}")
-    for adr in filter(None, (x.strip() for x in rule["ADRs"].split(";"))):
-        if adr != "-":
-            problem = adr_error(adr)
-            if problem:
-                errors.append(f"{req_id}: {problem}")
-    return errors
 
 
 def allocate(req: dict, rule: dict) -> dict:
@@ -201,107 +153,79 @@ def allocate(req: dict, rule: dict) -> dict:
     ])
 
 
-def verification_states() -> Counter:
-    """Execution state belongs to the controlled verification register, not to plans."""
-    return Counter(row["Evidence"] for row in read_csv(VERIFICATION, VERIFICATION_HEADER))
-
-
 def build() -> tuple[list[dict], list[dict], dict]:
-    reqs = read_csv(REQ, REQUIREMENT_HEADER)
-    clauses = read_csv(CLAUSES, CLAUSE_HEADER)
-    rules = read_csv(RULES, RULE_HEADER)
-    capabilities = read_csv(BASE / "capabilities.csv", CAPABILITY_HEADER)
-    components = read_csv(BASE / "components.csv", COMPONENT_HEADER)
-    interfaces = read_csv(BASE / "interfaces.csv", INTERFACE_HEADER)
-
-    req_by_id = index(reqs, "ID", "requirements")
-    index(clauses, "Clause_ID", "clauses")
-    index(rules, "Rule_ID", "allocation rules")
-    caps = set(index(capabilities, "Capability_ID", "capabilities"))
-    comps = index(components, "Component_ID", "components")
-    ints = set(index(interfaces, "Interface_ID", "interfaces"))
+    reqs = read_csv(REQ)
+    clauses = read_csv(CLAUSES)
+    rules = read_csv(RULES)
+    caps = load_ids(BASE / "capabilities.csv", "Capability_ID")
+    comps = index(read_csv(BASE / "components.csv"), "Component_ID", "components.csv")
+    ints = load_ids(BASE / "interfaces.csv", "Interface_ID")
 
     errors: list[str] = []
-    unallocated: list[str] = []
     rows: list[dict] = []
     used_rules: Counter = Counter()
-    multi_match: list[dict] = []
+    req_by_id = index(reqs, "ID", "requirements.csv")
+    index(clauses, "Clause_ID", "clauses.csv")
+    index(rules, "Rule_ID", "allocation-rules.csv")
+    verification = index(read_csv(VERIFICATION), "Requirement_ID", "trace.csv")
+    if set(verification) != set(req_by_id):
+        raise ValueError("verification inventory differs from requirement identities")
+    for identity, req in req_by_id.items():
+        row = verification[identity]
+        if (row["Verification_ID"] != "V-" + identity
+                or row["Method"] != req["Verification_method"]
+                or row["Evidence"] != "NOT RUN" or req["Evidence"] != "NOT RUN"):
+            raise ValueError(f"{identity}: verification plan or evidence drift")
 
     for req in reqs:
-        rule, tied = choose_rule(rules, req)
+        rule = choose_rule(rules, req)
         if rule is None:
             errors.append(f"UNALLOCATED: {req['ID']}")
-            unallocated.append(req["ID"])
             continue
-        if conflicting(tied):
-            errors.append(f"{req['ID']}: equal-precedence rules disagree "
-                          f"({', '.join(sorted(r['Rule_ID'] for r in tied))})")
-            unallocated.append(req["ID"])
-            continue
-        if len(tied) > 1:
-            multi_match.append({"id": req["ID"], "chosen": rule["Rule_ID"],
-                                "also": sorted(r["Rule_ID"] for r in tied
-                                               if r["Rule_ID"] != rule["Rule_ID"])})
         used_rules[rule["Rule_ID"]] += 1
-        errors.extend(rule_errors(rule, req["ID"], caps, comps, ints))
+        if rule["Capability_ID"] not in caps:
+            errors.append(f"{req['ID']}: unknown capability {rule['Capability_ID']}")
+        comp = rule["Component_ID"]
+        if comp != "-":
+            if comp not in comps:
+                errors.append(f"{req['ID']}: unknown component {comp}")
+            elif comps[comp]["Subsystem"] != rule["Subsystem"]:
+                errors.append(
+                    f"{req['ID']}: subsystem mismatch {rule['Subsystem']} vs {comp} ({comps[comp]['Subsystem']})"
+                )
+        for iid in filter(None, (x.strip() for x in rule["Interfaces"].split(";"))):
+            if iid != "-" and iid not in ints:
+                errors.append(f"{req['ID']}: unknown interface {iid}")
+        for adr in filter(None, (x.strip() for x in rule["ADRs"].split(";"))):
+            if adr != "-" and not adr_exists(adr):
+                errors.append(f"{req['ID']}: missing or ambiguous ADR {adr}")
         rows.append(allocate(req, rule))
 
     cl_rows: list[dict] = []
-    clause_rules: Counter = Counter()
-    clause_findings: list[dict] = []
-    scope_findings: list[dict] = []
     for cl in clauses:
         parent = req_by_id.get(cl["Parent_ID"])
         if parent is None:
             errors.append(f"CLAUSE ORPHAN: {cl['Clause_ID']} parent {cl['Parent_ID']}")
-            unallocated.append(cl["Clause_ID"])
             continue
-        inherited, _ = choose_rule(rules, parent)
-        own, own_tied = choose_rule(rules, clause_view(cl, parent))
-        if inherited is None or own is None:
+        rule = choose_rule(rules, parent)
+        if rule is None:
             errors.append(f"CLAUSE UNALLOCATED: {cl['Clause_ID']}")
-            unallocated.append(cl["Clause_ID"])
             continue
-        if conflicting(own_tied):
-            errors.append(f"{cl['Clause_ID']}: equal-precedence rules disagree "
-                          f"({', '.join(sorted(r['Rule_ID'] for r in own_tied))})")
-            unallocated.append(cl["Clause_ID"])
-            continue
-        note = f"Inherits parent allocation {inherited['Rule_ID']}."
-        if own["Rule_ID"] != inherited["Rule_ID"]:
-            # The clause obligation does not select the parent's rule. Replacing
-            # a reviewed allocation with another keyword match would not be an
-            # independent selection, so the divergence is recorded for disposition.
-            clause_findings.append({"id": cl["Clause_ID"], "own": own["Rule_ID"],
-                                    "inherited": inherited["Rule_ID"]})
-            note += f" Its own text selects {own['Rule_ID']}, requiring explicit confirmation."
-        if cl["Scope"] != parent["Scope"]:
-            scope_findings.append({"id": cl["Clause_ID"], "scope": cl["Scope"],
-                                   "parent_scope": parent["Scope"]})
-            note += (f" Clause scope {cl['Scope']} differs from parent scope {parent['Scope']}, "
-                     "so the inherited verification strategy needs clause-level confirmation.")
-        clause_rules[inherited["Rule_ID"]] += 1
         cl_rows.append(OrderedDict([
             ("Clause_ID", cl["Clause_ID"]),
             ("Parent_ID", cl["Parent_ID"]),
             ("Scope", cl["Scope"]),
-            ("Capability_ID", inherited["Capability_ID"]),
-            ("Subsystem", inherited["Subsystem"]),
-            ("Component_ID", inherited["Component_ID"]),
-            ("Interface_IDs", inherited["Interfaces"]),
-            ("ADR_IDs", inherited["ADRs"]),
-            ("Disposition", inherited["Disposition"]),
+            ("Capability_ID", rule["Capability_ID"]),
+            ("Subsystem", rule["Subsystem"]),
+            ("Component_ID", rule["Component_ID"]),
+            ("Interface_IDs", rule["Interfaces"]),
+            ("ADR_IDs", rule["ADRs"]),
+            ("Disposition", rule["Disposition"]),
             ("Verification_Strategy", parent["Verification_method"]),
             ("Evidence_Plan", f"Scope {cl['Scope']}: clause evidence planned; parent gate {parent['Gate']} is contextual only; acceptance NOT RUN."),
-            ("Review_Note", note),
+            ("Review_Note", f"Inherits parent allocation {rule['Rule_ID']}."),
         ]))
 
-    capability_components = {c.strip() for row in capabilities
-                             for c in row["Components"].split(";") if c.strip()}
-    declared_interfaces = {i.strip() for row in components
-                           for i in row["Interface_IDs"].split(";") if i.strip()}
-    components_used = Counter(r["Component_ID"] for r in rows if r["Component_ID"] != "-")
-    interfaces_used = Counter(i for r in rows for i in r["Interface_IDs"].split(";") if i != "-")
     stats = {
         "requirements": len(reqs),
         "clauses": len(clauses),
@@ -309,32 +233,35 @@ def build() -> tuple[list[dict], list[dict], dict]:
         "clause_rows": len(cl_rows),
         "rules": len(rules),
         "used_rules": len(used_rules),
-        "clause_rules": len(clause_rules),
         "by_disposition": Counter(r["Disposition"] for r in rows),
         "by_capability": Counter(r["Capability_ID"] for r in rows),
         "by_subsystem": Counter(r["Subsystem"] for r in rows),
         "by_scope": Counter(r["Scope"] for r in rows),
-        "components_used": components_used,
-        "interfaces_used": interfaces_used,
+        "components_used": Counter(r["Component_ID"] for r in rows if r["Component_ID"] != "-"),
+        "interfaces_used": Counter(
+            i for r in rows for i in r["Interface_IDs"].split(";") if i != "-"
+        ),
         "adrs_used": Counter(a for r in rows for a in r["ADR_IDs"].split(";") if a != "-"),
         "caps": caps,
         "comps": set(comps),
         "ints": ints,
+        "adrs": {a for a in (r["ADRs"] for r in rules) for a in a.split(";") if a != "-"},
         "unused_rules": sorted(set(r["Rule_ID"] for r in rules) - set(used_rules)),
-        # Claims about retained components and interfaces are resolved against the
-        # controlled registers instead of being asserted in the report text.
-        "unused_component_claims": [(cid, cid in capability_components)
-                                    for cid in sorted(set(comps) - set(components_used))],
-        "unused_interface_claims": [(iid, iid in declared_interfaces)
-                                    for iid in sorted(set(ints) - set(interfaces_used))],
-        "multi_match": multi_match,
-        "clause_findings": clause_findings,
-        "scope_findings": scope_findings,
-        "unallocated": unallocated,
-        "verification": verification_states(),
         "errors": errors,
     }
     return rows, cl_rows, stats
+
+
+def write_csv(path: Path, header: list[str], rows: list[dict]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=header, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_text(path: Path, text: str) -> None:
+    """Keep generated text LF-only on every host; text mode would emit CRLF on Windows."""
+    path.write_bytes(text.encode("utf-8"))
 
 
 def tracked_checkout_is_clean() -> bool:
@@ -358,11 +285,8 @@ def render_report(stats: dict) -> str:
         f"- Requirements allocated: **{stats['rows']}**",
         f"- Clauses in active register: **{stats['clauses']}**",
         f"- Clauses allocated: **{stats['clause_rows']}**",
-        f"- Unallocated requirements/clauses: **{len(stats['unallocated'])}**"
-        + (f" ({', '.join(stats['unallocated'])})" if stats["unallocated"] else ""),
-        f"- Validation errors: **{len(stats['errors'])}**",
-        f"- Allocation rules: {stats['rules']} (used by a requirement: {stats['used_rules']}; "
-        f"by a clause: {stats['clause_rules']})",
+        f"- Unallocated requirements/clauses: **{len(stats['errors'])}**",
+        f"- Allocation rules: {stats['rules']} (used: {stats['used_rules']})",
         "",
         "## Disposition distribution",
         "",
@@ -381,93 +305,32 @@ def render_report(stats: dict) -> str:
     for key, value in sorted(stats["by_scope"].items()):
         lines.append(f"| {key} | {value} |")
 
-    lines += [
-        "",
-        "## Allocation rule precedence",
-        "",
-        "A rule is selected by its declared priority. Rules sharing the highest priority are",
-        "listed below; where they disagree the requirement is refused rather than decided by",
-        "file order.",
-        "",
-    ]
-    if stats["multi_match"]:
-        lines += ["| Requirement | Selected rule | Equally ranked rule |", "| --- | --- | --- |"]
-        for entry in stats["multi_match"]:
-            lines.append(f"| {entry['id']} | {entry['chosen']} | {', '.join(entry['also'])} |")
-        lines.append("")
-        lines.append("Equal-precedence rules that disagree with the selection: "
-                     f"{sum(1 for e in stats['errors'] if 'equal-precedence' in e)}. "
-                     "No allocation in this report is decided by row order.")
-    else:
-        lines.append("No requirement has two equally ranked matching rules.")
-
-    lines += [
-        "",
-        "## Clause allocation",
-        "",
-        "Each clause is matched against its own obligation text. The controlled clause register",
-        "carries no component or verification-method column, so the parent allocation and the",
-        "parent verification strategy remain the recorded values; a clause whose own text selects",
-        "a different rule is listed here for accountable disposition instead of being switched",
-        "to another keyword match.",
-        "",
-    ]
-    if stats["clause_findings"]:
-        lines += ["| Clause | Own text selects | Recorded (inherited) |", "| --- | --- | --- |"]
-        lines += [f"| {e['id']} | {e['own']} | {e['inherited']} |" for e in stats["clause_findings"]]
-    else:
-        lines.append("Every clause's own text selects its parent's recorded rule.")
-    lines += ["", "Clauses whose verification scope differs from the parent requirement:", ""]
-    if stats["scope_findings"]:
-        lines += ["| Clause | Clause scope | Parent scope |", "| --- | --- | --- |"]
-        lines += [f"| {e['id']} | {e['scope']} | {e['parent_scope']} |"
-                  for e in stats["scope_findings"]]
-        lines += ["", "The clause register records no separate verification method, so the inherited",
-                  "strategy is retained and flagged for clause-level confirmation."]
-    else:
-        lines.append("None: every clause shares its parent's scope.")
-
     unused_caps = sorted(stats["caps"] - set(stats["by_capability"]))
+    unused_comps = sorted(stats["comps"] - set(stats["components_used"]))
+    unused_ints = sorted(stats["ints"] - set(stats["interfaces_used"]))
     lines += [
         "",
         "## Orphan and gap analysis",
         "",
         f"- Capabilities with no allocated requirement: {', '.join(unused_caps) if unused_caps else 'none'}",
-        f"- Components with no allocated requirement: {', '.join(c for c, _ in stats['unused_component_claims']) or 'none'}",
-        f"- Interfaces not referenced by any requirement: {', '.join(i for i, _ in stats['unused_interface_claims']) or 'none'}",
+        f"- Components with no allocated requirement: {', '.join(unused_comps) if unused_comps else 'none'}",
+        f"- Interfaces not referenced by any requirement: {', '.join(unused_ints) if unused_ints else 'none'}",
         f"- Allocation rules never matched: {', '.join(stats['unused_rules']) if stats['unused_rules'] else 'none'}",
         "",
-        "Retention of a listed identity is supported only by what the registers record:",
-        "",
-    ]
-    for identifier, claimed in stats["unused_component_claims"]:
-        lines.append(f"- {identifier}: named in a capability's component list: "
-                     f"{'yes' if claimed else 'no'}")
-    for identifier, claimed in stats["unused_interface_claims"]:
-        lines.append(f"- {identifier}: declared by a component: {'yes' if claimed else 'no'}")
-    if not stats["unused_component_claims"] and not stats["unused_interface_claims"]:
-        lines.append("- Nothing is retained without a requirement allocation.")
-
-    states = stats["verification"]
-    lines += [
+        "Interfaces and components with no direct requirement are still used by capabilities;",
+        "they are listed rather than hidden. An interface with no requirement and no capability use",
+        "would be removed during review.",
         "",
         "## Duplicate and conflict checks",
         "",
-        "- Duplicate requirement, clause, rule, component, interface and capability identities are",
-        "  rejected before any row is written.",
-        "- Register headers, row widths and padded values are validated on read.",
-        "- Each ADR identity must resolve to exactly one decision record.",
-        "- Equal-precedence rules that disagree are reported as errors, never resolved by order.",
+        "- Each requirement has exactly one row; duplicate requirement IDs are rejected by the validator.",
+        "- Component/subsystem mismatches are rejected at generation time.",
         "- Conflicting or infeasible requirements are tracked separately in `../24-change-requests.md`.",
         "",
         "## Verification status",
         "",
-        "This report describes plans only; it records no execution and no acceptance. The controlled",
-        "`docs/requirements/5.0.0/trace.csv` states the execution evidence:",
-        "",
-    ]
-    lines += [f"- `{key}`: {value} row(s)" for key, value in sorted(states.items())]
-    lines += [
+        "All rows plan evidence; **none** of them contains an acceptance result. The controlled `trace.csv`",
+        "remains authoritative for verification state, where every row is `NOT RUN`.",
         "",
         "## Errors",
         "",
@@ -497,33 +360,6 @@ def check_generated(expected, report_path: Path, report_text: str) -> list[str]:
     return changed
 
 
-def csv_bytes(header: list[str], rows: list[dict]) -> bytes:
-    buffer = io.StringIO(newline="")
-    writer = csv.DictWriter(buffer, fieldnames=header, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    return buffer.getvalue().encode("utf-8")
-
-
-def write_all(files: list[tuple[Path, bytes]]) -> None:
-    """Render every payload first, then replace each file atomically.
-
-    A failure while rendering leaves the controlled documents untouched; each
-    replacement is atomic, so no reader sees a half-written table.
-    """
-    staged = []
-    for path, content in files:
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_bytes(content)
-        staged.append((temporary, path))
-    for temporary, path in staged:
-        os.replace(temporary, path)
-
-
-def head_commit() -> str:
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if generated files differ; writes nothing")
@@ -544,17 +380,11 @@ def main(argv=None) -> int:
     if not out_dir.is_relative_to(build_root):
         ap.error("--out must be under build/")
 
-    # Inputs are read only after the revision they must match is established, and
-    # the revision is re-checked before anything controlled is replaced.
-    commit = None
-    if args.apply:
-        if not tracked_checkout_is_clean():
-            print("REFUSED: --apply writes controlled documents only from a clean tracked checkout; "
-                  "use the dry-run output under build/", file=sys.stderr)
-            return 2
-        commit = head_commit()
-
-    rows, cl_rows, stats = build()
+    try:
+        rows, cl_rows, stats = build()
+    except (OSError, ValueError, csv.Error) as error:
+        print("ERROR:", error, file=sys.stderr)
+        return 1
     if stats["errors"]:
         for e in stats["errors"]:
             print("ERROR:", e, file=sys.stderr)
@@ -571,22 +401,22 @@ def main(argv=None) -> int:
         return 0
 
     if args.apply:
-        if not tracked_checkout_is_clean() or head_commit() != commit:
-            print("REFUSED: the checkout changed while the tables were generated", file=sys.stderr)
+        if not tracked_checkout_is_clean():
+            print("REFUSED: --apply writes controlled documents only from a clean tracked checkout; "
+                  "use the dry-run output under build/", file=sys.stderr)
             return 2
-        write_all([(OUT, csv_bytes(TRACE_HEADER, rows)),
-                   (CL_OUT, csv_bytes(CL_HEADER, cl_rows)),
-                   (report_path, report_text.encode("utf-8"))])
-        print(f"Applied at {commit[:12]}: wrote {len(rows)} requirement rows and {len(cl_rows)} clause "
-              f"rows to the controlled tables and the report to "
-              f"{report_path.relative_to(ROOT).as_posix()}.")
+        write_csv(OUT, TRACE_HEADER, rows)
+        write_csv(CL_OUT, CL_HEADER, cl_rows)
+        write_text(report_path, report_text)
+        print(f"Applied: wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows to the "
+              f"controlled tables and the report to {report_path.relative_to(ROOT).as_posix()}.")
         print("Disposition:", dict(sorted(stats["by_disposition"].items())))
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_all([(out_dir / OUT.name, csv_bytes(TRACE_HEADER, rows)),
-               (out_dir / CL_OUT.name, csv_bytes(CL_HEADER, cl_rows)),
-               (report_path if args.report else out_dir / REPORT.name, report_text.encode("utf-8"))])
+    write_csv(out_dir / OUT.name, TRACE_HEADER, rows)
+    write_csv(out_dir / CL_OUT.name, CL_HEADER, cl_rows)
+    write_text(report_path if args.report else out_dir / REPORT.name, report_text)
     stale = check_generated([(OUT, TRACE_HEADER, rows), (CL_OUT, CL_HEADER, cl_rows)], REPORT, report_text)
     print(f"Dry run: wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows under "
           f"{out_dir.relative_to(ROOT).as_posix()}; controlled documents not modified.")

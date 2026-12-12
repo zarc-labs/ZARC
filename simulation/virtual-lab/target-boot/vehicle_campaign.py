@@ -161,6 +161,9 @@ def main():
         code=0
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError) as error:
         report={"result":"FAIL","source_commit":args.commit,"error":str(error),"full_virtual_acceptance":"BLOCKED"}
+        # The retained report carries the reason; the console has to carry it
+        # too, or a failing gate leaves no trace in a CI or container log.
+        print(f"native vehicle campaign failed: {error}",file=sys.stderr)
         code=1
     out.mkdir(parents=True,exist_ok=True)
     with (out/"summary.json").open("x",encoding="utf-8") as stream:

@@ -1,24 +1,12 @@
 """Validate generated need and qualification planning coverage."""
 # SPDX-License-Identifier: MIT
-import io
 import subprocess
 import tempfile
-import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+import unittest
 
-from engineering.tooling.requirements.generate_validation_plan import (
-    INHERITED_BASIS,
-    OUTPUT_FILES,
-    REQ,
-    ROOT,
-    TRACE,
-    build,
-    clean_checkout_commit,
-    main,
-    output_directory,
-    read,
-)
+from engineering.services.qualification_review import INHERITED_BASIS, RECORDED_BASIS
+from engineering.tooling.requirements.generate_validation_plan import REQ, ROOT, TRACE, build, clean_checkout_commit, read
 
 
 class ValidationPlanTests(unittest.TestCase):
@@ -30,13 +18,13 @@ class ValidationPlanTests(unittest.TestCase):
         self.assertTrue(all(r["execution"] == "NOT RUN" for r in verification))
         self.assertTrue(all(r["semantic_coverage"] == "NOT ASSESSED" for r in validation))
         self.assertEqual(sum(bool(r["parent_id"]) for r in verification), 46)
-        # A clause plan carries the parent gate as context and says so, so no row
-        # presents a blank gate as if it had been planned independently.
-        self.assertTrue(all(r["gate"] for r in verification))
-        clauses = [r for r in verification if r["parent_id"]]
-        self.assertTrue(all(r["planning_basis"] == INHERITED_BASIS for r in clauses))
-        parents = {r["id"]: r for r in verification if not r["parent_id"]}
-        self.assertTrue(all(r["gate"] == parents[r["parent_id"]]["gate"] for r in clauses))
+        parents = {row["id"]: row for row in verification if not row["parent_id"]}
+        self.assertTrue(all(row["planning_basis"] == RECORDED_BASIS for row in parents.values()))
+        for row in verification:
+            if row["parent_id"]:
+                parent = parents[row["parent_id"]]
+                self.assertEqual(row["planning_basis"], INHERITED_BASIS)
+                self.assertEqual((row["gate"], row["profile"]), (parent["gate"], parent["profile"]))
 
 
 class ValidationInputTests(unittest.TestCase):
@@ -82,35 +70,8 @@ class ValidationInputTests(unittest.TestCase):
             self.assertTrue(all(row["validation"] == "NOT RUN" for row in validation))
             self.assertEqual(verification[1]["gate"], "H0")
             self.assertEqual(verification[1]["planning_basis"], INHERITED_BASIS)
-            self.assertEqual(verification[0]["planning_basis"], "RECORDED_REQUIREMENT")
 
 
-    def test_output_is_confined_to_build_and_never_overwritten(self):
-        with self.assertRaisesRegex(ValueError, "under build/"):
-            output_directory(ROOT, Path("docs/verification/plan"))
-        self.assertEqual(output_directory(ROOT, Path("build/plan-snapshot")),
-                         (ROOT / "build" / "plan-snapshot").resolve())
-
-        def run(out):
-            stdout, stderr = io.StringIO(), io.StringIO()
-            with redirect_stdout(stdout), redirect_stderr(stderr):
-                return main(["--out", str(out)]), stdout.getvalue() + stderr.getvalue()
-
-        code, output = run("docs/verification/plan")
-        self.assertEqual(code, 2)
-        self.assertIn("generated plans must be written under build/", output)
-        self.assertFalse((ROOT / "docs" / "verification" / "plan").exists())
-        folder = Path(tempfile.mkdtemp(dir=ROOT / "build"))
-        self.addCleanup(folder.rmdir)
-        self.addCleanup(lambda: [p.unlink() for p in folder.iterdir()] and None)
-        (folder / OUTPUT_FILES[1]).write_text("recorded\n", encoding="utf-8")
-        code, output = run(folder)
-        self.assertEqual(code, 2)
-        self.assertIn("REFUSED: would overwrite qualification-plan.csv", output)
-        self.assertEqual((folder / OUTPUT_FILES[1]).read_text(encoding="utf-8"), "recorded\n")
-
-
-class RevisionTests(unittest.TestCase):
     def test_revision_requires_clean_tracked_inputs(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

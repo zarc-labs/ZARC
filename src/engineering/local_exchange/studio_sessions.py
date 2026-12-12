@@ -11,7 +11,7 @@ from engineering.simulation.provider_session import ProviderSession
 from engineering.simulation.multi_telemetry import stream
 from engineering.simulation.diagnostic_session import DiagnosticSessions
 from engineering.simulation import diagnostic_dashboard
-from engineering.simulation.twin_viewer import render_viewer, functional_viewer
+from engineering.simulation.twin_viewer import render_viewer, functional_viewer, recorded_frames
 from engineering.simulation.interchange import inspect_gltf, MAX_BYTES
 from engineering.simulation.twin_assets import to_glb
 
@@ -84,10 +84,7 @@ def dashboard(root, capture, variant, pins, policy, principal, role, output):
 
 def write_replay(output, scene):
     """Only call with a scene generated from the existing verified twin path."""
-    records = scene["extras"]["observations"]
-    frames = [{"sequence": index, "signals": [row for row in records
-               if row["sequence"] == index]} for index in range(3)]
-    page = render_viewer(scene, frames)
+    page = render_viewer(scene, recorded_frames(scene))
     with Path(output).open("x", encoding="utf-8") as file:
         file.write(page)
 
@@ -135,3 +132,38 @@ def host_readiness():
                 "git", "west", "cmake", "ninja", "qemu-system-arm", "qemu-system-riscv32", "renode")},
             "toolchain_compatibility": "NOT VERIFIED", "native_execution": "NOT RUN",
             "acceptance": "NOT RUN"}
+
+
+def provider_coordinator():
+    """Create an independent multi-provider controller for a local Studio owner."""
+    from engineering.simulation.provider_coordinator import ProviderCoordinator
+    return ProviderCoordinator()
+
+
+def synchronized_replay(root, expected_commit, expected_digest):
+    """Verify retained synchronized evidence, not live cross-provider execution."""
+    from engineering.simulation.synchronized_campaign import verify
+    return verify(root, expected_commit, expected_digest)
+
+
+def logical_graph(graph, participants, *, transport=None):
+    """Existing logical grant master; participants must be locally provisioned."""
+    from engineering.simulation.cosim_master import GraphMaster
+    return GraphMaster(graph, participants, transport=transport)
+
+
+def native_replay(first, second):
+    """Execute two separately retained fixture batches and compare logical evidence."""
+    from engineering.simulation.provider_coordinator import verify_native_replay
+    return verify_native_replay(first, second)
+
+
+def logical_replay(config, events):
+    from engineering.simulation.provider_coordinator import verify_logical_replay
+    return verify_logical_replay(config, events)
+
+
+def combined_native_campaign(config):
+    """Run the existing native three-provider scalar exchange and logical replay."""
+    from engineering.simulation.combined_native_campaign import run
+    return run(config)

@@ -6,20 +6,16 @@
 /* Append-only, fixed-slot diagnostic storage contract. Single consumer owner.
  * Backend must supply erased (0xff) slots and guarantee write/sync semantics
  * for its medium. No erasure, rollover, blocking producer, or flash layout
- * assumption. A torn or corrupt slot blocks further writes until disposition:
- * the failing call clears readiness, every later call except a fresh open then
- * returns ZARC_DIAG_INVALID, and the owner decides whether to archive or erase.
+ * assumption. A torn or corrupt slot blocks further writes until disposition.
+ * A detected storage fault clears readiness; fresh open must revalidate the
+ * medium. A full journal remains readable and is never silently overwritten.
  * CRC detects accidental corruption only; this is not authenticated storage.
  * Opening verifies contiguous individually valid slots, not the global
  * identity/order of records from different producers. The owner must
  * reconcile those identities and archive or retire full media explicitly.
+ * The declared maximum is ZARC_DIAG_MAX_SLOTS; a larger backend is refused.
+ * CRC and contiguous slots alone do not establish physical persistence.
  */
- *
- * Capacity: at most ZARC_DIAG_MAX_SLOTS slots are available, after which
- * append stops with ZARC_DIAG_FULL. There is no automatic rollover or archival,
- * so retention is a product-level procedure: the owner archives the surviving
- * records, erases the medium and re-opens before appending again. Reaching the
- * limit is a qualified stop, not silent data loss or overwrite. */
 #define ZARC_DIAG_SLOT_SIZE 40u
 #define ZARC_DIAG_MAX_SLOTS 1024u
 enum zarc_journal_status { ZARC_DIAG_OK, ZARC_DIAG_EMPTY, ZARC_DIAG_FULL,
@@ -94,12 +90,6 @@ static inline enum zarc_journal_status zarc_diag_decode(const uint8_t *p, struct
     *r=candidate;
     return ZARC_DIAG_OK;
 }
-/* Open validates every slot and refuses an interrupted layout: a valid record
- * after an erased slot means the append point is ambiguous, so the journal is
- * reported as corrupt instead of being silently repaired. It establishes slot
- * integrity and contiguity only. Reconstructing historical identity and
- * ordering across boot boundaries, services or per-class record sequences stays
- * the caller's responsibility, using the boot records of zarc_diag_begin_epoch. */
 static inline enum zarc_journal_status zarc_diag_open(struct zarc_diag_journal *j,
     const struct zarc_diag_backend *backend)
 {
@@ -120,9 +110,6 @@ static inline enum zarc_journal_status zarc_diag_open(struct zarc_diag_journal *
     j->ready=true;
     return ZARC_DIAG_OK;
 }
-/* Returns ZARC_DIAG_FULL when every slot is consumed: the record is not written
- * and the journal remains ready, so retained records can still be read and
- * archived before the product erases the medium. */
 static inline enum zarc_journal_status zarc_diag_append(struct zarc_diag_journal *j,
     const struct zarc_record *record)
 {
@@ -143,19 +130,21 @@ static inline enum zarc_journal_status zarc_diag_append(struct zarc_diag_journal
     ++j->next;
     return ZARC_DIAG_OK;
 }
-/* A record that fails integrity checks while being read is a storage fault, not
- * a local read miss: readiness is cleared so further appends are refused until
- * the journal is re-opened. */
 static inline enum zarc_journal_status zarc_diag_read(struct zarc_diag_journal *j,
     uint32_t index, struct zarc_record *record)
 {
     uint8_t data[ZARC_DIAG_SLOT_SIZE];
     if (!j || !j->ready || !record || index>=j->backend.slots) return ZARC_DIAG_INVALID;
     if (index>=j->next) return ZARC_DIAG_EMPTY;
-    if (!j->backend.read(j->backend.context,index,data)) { j->ready=false; return ZARC_DIAG_IO; }
+    if (!j->backend.read(j->backend.context,index,data)) {
+        j->ready=false; return ZARC_DIAG_IO;
+    }
     enum zarc_journal_status status=zarc_diag_decode(data,record);
-    if (status!=ZARC_DIAG_OK) j->ready=false;
-    return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
+    if (status!=ZARC_DIAG_OK) {
+        j->ready=false;
+        return status==ZARC_DIAG_EMPTY?ZARC_DIAG_CORRUPT:status;
+    }
+    return ZARC_DIAG_OK;
 }
 
 /* Reserved journal-local identity; not a runtime service or a wire event.

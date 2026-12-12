@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from engineering.tooling.evidence.execution_benchmark_report import measure, parse_output
+from engineering.tooling.evidence.execution_benchmark_report import measure, parse_output, parse_run
 
 OUTPUT = "object_bytes=1024 grants=100000 queue_high_water=1 elapsed_ns=1000000 ns_per_submit_grant=10\n"
 
@@ -34,6 +34,22 @@ class BenchmarkReportTests(unittest.TestCase):
             self.assertEqual(report["ns_per_submit_grant"]["median"], 15)
             self.assertEqual(report["budget_verdict"], "NOT ASSESSED")
             self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_current_repeated_run_checks_summary_and_retains_cpu_ticks(self):
+        accounting = ("profile_enabled=0 cpu_clock_ticks=2 cpu_ticks_per_second=1000 "
+                      "trace_storage_bytes=0 collection_bytes=0\n")
+        current = ("benchmark_repetitions=5 compiler=gcc 16.2.0 cplusplus=201703 pointer_bytes=8 "
+                   "assertions=enabled revision_and_environment=external_runner_metadata\n"
+                   + (accounting + OUTPUT) * 5
+                   + "min_elapsed_ns=1000000 median_elapsed_ns=1000000 max_elapsed_ns=1000000\n")
+        samples = parse_run(current)
+        self.assertEqual(len(samples), 5)
+        self.assertTrue(all(sample["cpu_clock_ticks"] == 2 for sample in samples))
+        for corrupted in (current.replace("median_elapsed_ns=1000000", "median_elapsed_ns=1"),
+                          current.replace("trace_storage_bytes=0", "trace_storage_bytes=1"),
+                          current.replace("benchmark_repetitions=5", "benchmark_repetitions=4")):
+            with self.assertRaises(ValueError):
+                parse_run(corrupted)
 
     def test_process_failure_propagates(self):
         with tempfile.TemporaryDirectory() as temp:

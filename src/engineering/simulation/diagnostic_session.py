@@ -103,10 +103,8 @@ class DiagnosticSessions:
         return session
 
     def close(self, principal, token):
-        """Close a session. Its audit trail goes with it; export first if the
-        retained records must survive closure. Persistent session evidence is
-        outside this candidate's scope."""
-        now = self._time()
+        """Close and discard the volatile audit; export first to retain evidence."""
+        self._time()
         self._session(principal, token)
         del self._sessions[token]
         return {"status": "CLOSED"}
@@ -152,35 +150,32 @@ class DiagnosticSessions:
         role = session["role"]
         identity = dict(self._identity, source=role,
                         capture_sha256=self._nodes[role]["sha256"])
-        audit = {"sequence": len(session["audit"]), "operation": operation,
-                 "session_clock_ms": now, "result": "OK"}
-        session["audit"].append(audit)
-        session["idle_deadline"] = min(now + self._limits[1], session["deadline"])
-        if operation == "export":
+        availability = {"capture": "AVAILABLE", "live_ecu": "UNAVAILABLE",
+                        "current_health": "UNKNOWN", "function_availability": "UNKNOWN",
+                        "dtc_catalog": "UNAVAILABLE", "persistent_event_memory": "UNAVAILABLE"}
+        if operation in ("observations", "events", "export"):
             observations, events = self._records(role)
-            record = {"schema": SCHEMA, "identity": identity, "catalog": self._catalog(),
-                      "observations": observations, "events": events,
-                      "availability": {"capture": "AVAILABLE", "live_ecu": "UNAVAILABLE",
-                                       "current_health": "UNKNOWN", "function_availability": "UNKNOWN",
-                                       "dtc_catalog": "UNAVAILABLE", "persistent_event_memory": "UNAVAILABLE"},
-                      "audit": session["audit"],
-                      "mode": "RECORDED_REPLAY", "conformance": "C0",
-                      "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
-            return deepcopy({"record": record, "record_sha256": sha256_object(record)})
-        # Build only the payload the operation names: every other response shape
-        # stays untouched.
         if operation == "catalog":
             payload = self._catalog()
         elif operation == "inventory":
             payload = {"role": role, "identity": identity}
         elif operation == "observations":
-            payload = self._records(role)[0]
+            payload = observations
         elif operation == "events":
-            payload = self._records(role)[1]
+            payload = events
         else:
-            payload = {"capture": "AVAILABLE", "live_ecu": "UNAVAILABLE",
-                       "current_health": "UNKNOWN", "function_availability": "UNKNOWN",
-                       "dtc_catalog": "UNAVAILABLE", "persistent_event_memory": "UNAVAILABLE"}
+            payload = availability
+        audit = {"sequence": len(session["audit"]), "operation": operation,
+                 "session_clock_ms": now, "result": "OK"}
+        session["audit"].append(audit)
+        session["idle_deadline"] = min(now + self._limits[1], session["deadline"])
+        if operation == "export":
+            record = {"schema": SCHEMA, "identity": identity, "catalog": self._catalog(),
+                      "observations": observations, "events": events,
+                      "availability": availability, "audit": session["audit"],
+                      "mode": "RECORDED_REPLAY", "conformance": "C0",
+                      "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
+            return deepcopy({"record": record, "record_sha256": sha256_object(record)})
         return deepcopy({"schema": SCHEMA, "status": "OK", "identity": identity,
                          "operation": operation, "payload": payload,
                          "acceptance": "NOT RUN"})

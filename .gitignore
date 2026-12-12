@@ -27,5 +27,7 @@ Thumbs.db
 /website/local-assets/
 /simulation/build/
 
-# Local agent worktrees and scratch state created by tooling.
-/.qoder/
+# Local agent worktrees and scratch state created by tooling. Unanchored on
+# purpose: a .qoder directory is ignored at any depth, including the nested
+# worktrees that agent sessions create under .qoder/worktrees/.
+.qoder/

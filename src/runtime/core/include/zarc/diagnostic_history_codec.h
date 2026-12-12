@@ -5,7 +5,9 @@
 
 /* Candidate canonical 40-byte record for storage providers, little endian.
  * Format and identity checks do not provide authentication, freshness,
- * rollback protection or atomicity; the storage provider owns those duties. */
+ * rollback protection or atomicity; the storage provider owns those duties.
+ * v1 is retained for reading/archival round trips; v2 adds the incomplete bit.
+ * New captures use v2. An older reader must refuse v2 rather than reinterpret it. */
 #define ZARC_DIAG_HISTORY_BYTES 40u
 static inline void zarc_diag_put16(uint8_t *p,uint16_t n)
 {
@@ -46,8 +48,7 @@ static inline enum zarc_result zarc_diag_history_encode(
     zarc_diag_put16(out+30,h->policy.aging_samples);
     zarc_diag_put16(out+32,h->occurrences);
     out[34]=(uint8_t)((h->stored?1u:0u)|(h->saturated?2u:0u)|
-                      (h->policy.count_without_storage?4u:0u)|
-                      (h->incomplete?8u:0u));
+                      (h->policy.count_without_storage?4u:0u)|(h->incomplete?8u:0u));
     out[35]=0;
     zarc_diag_put32(out+36,(uint32_t)h->frame);
     return ZARC_OK;

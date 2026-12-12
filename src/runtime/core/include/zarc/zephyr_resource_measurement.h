@@ -3,6 +3,7 @@
 #define ZARC_ZEPHYR_RESOURCE_MEASUREMENT_H
 #include <zephyr/kernel.h>
 #include "zarc/core.h"
+#include "zarc/rt_memory_map.h"
 
 /* Stable, owner-admitted live thread/slab objects only. Stack scanning
  * is not a critical-path operation. The caller supplies full reservations
@@ -59,5 +60,36 @@ static inline enum zarc_result zarc_measure_thread_cpu(k_tid_t thread,struct zar
 #else
     return ZARC_UNAVAILABLE;
 #endif
+}
+/* RT-012: native high-water adapters for distinct map reservations.
+ * Use exact linker region IDs and full reservations supplied by owner.
+ * The native usable stack may exclude guard/metadata; count full
+ * reservation in map, not the measured high-water value. */
+static inline enum zarc_result zarc_measure_stack_region(k_tid_t thread,
+    uint32_t region,uint64_t reserved,uint64_t evidence,
+    struct zarc_rt_memory_watermark *out)
+{
+    if (!region || !reserved || !evidence || !out) return ZARC_INVALID;
+    struct zarc_stack_measurement m;
+    enum zarc_result r=zarc_measure_stack(thread,&m);
+    if (r!=ZARC_OK) return r;
+    if (m.usable>reserved) return ZARC_UNAVAILABLE;
+    *out=(struct zarc_rt_memory_watermark){region,reserved,
+        reserved-m.usable+m.used_peak,evidence};
+    return ZARC_OK;
+}
+static inline enum zarc_result zarc_measure_slab_region(struct k_mem_slab *slab,
+    uint32_t region,uint64_t reserved,uint64_t evidence,
+    struct zarc_rt_memory_watermark *out)
+{
+    if (!region || !reserved || !evidence || !out) return ZARC_INVALID;
+    struct zarc_slab_measurement m;
+    enum zarc_result r=zarc_measure_slab(slab,&m);
+    if (r!=ZARC_OK) return r;
+    const uint64_t block=slab->info.block_size;
+    if (!block || m.capacity>reserved/block) return ZARC_UNAVAILABLE;
+    *out=(struct zarc_rt_memory_watermark){region,reserved,
+        reserved-m.capacity*block+m.peak*block,evidence};
+    return ZARC_OK;
 }
 #endif

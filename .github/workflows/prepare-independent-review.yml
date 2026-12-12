@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+# Restored aggregate gate. The command sequence is the one this gate ran before
+# ef59a7b5 withdrew it, ported to the current module layout; each step was run on
+# the branch that restored it.
+name: Prepare independent architecture review inputs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: python docs/verify_requirements_5.py
+      - run: python -m engineering architecture gen-architecture-traceability --check
+      - run: python -m engineering architecture verify
+      - run: python -m engineering pipeline generate-independent-review-pack --out build/review-inputs
+      - run: python -m engineering pipeline generate-independent-review-pack --out build/review-inputs-repeat
+      - run: diff -ru build/review-inputs build/review-inputs-repeat
+      - run: python -m engineering requirements generate-validation-plan --out build/validation-plan
+      - run: python -m engineering requirements generate-validation-plan --out build/validation-plan-repeat
+      - run: diff -ru build/validation-plan build/validation-plan-repeat

@@ -76,25 +76,16 @@ class EventManager:
     def _empty():
         return dict(status="UNKNOWN", measured="UNKNOWN", last_ms=None,
                     failures=0, passes=0, age=0, occurrences=0,
-                    occurrences_saturated=False,
                     stored=False, freeze_frame=None, enabled=True, storage=True,
                     episode_recorded=False)
 
-    def _advance(self, now):
+    def _validate_time(self, now):
         require(integer(now, 0, MAX_TIME) and (self._time is None or now >= self._time),
                 "invalid monotonic fixture time")
-        self._time = now
 
-    def _commit_time(self, now):
-        """Advance the fixture clock only after an operation actually completed."""
+    def _advance(self, now):
+        self._validate_time(now)
         self._time = now
-
-    def _event_view(self, code, now):
-        event = deepcopy(self._events[code])
-        if event["last_ms"] is None or now - event["last_ms"] >= self._policies[code].stale_ms:
-            event["status"] = "UNKNOWN"
-            event["measured"] = "UNKNOWN"
-        return event
 
     def _get(self, code):
         require(type(code) is str and code in self._policies, "unmapped synthetic event")
@@ -119,19 +110,9 @@ class EventManager:
             event.update(failures=min(MAX_COUNT, event["failures"] + 1), passes=0, age=0)
             if event["failures"] >= policy.fail_samples:
                 event["status"] = "CONFIRMED"
-                if not event["episode_recorded"]:
-                    # Occurrence counting is independent of retention: a
-                    # confirmed episode counts once even when storage is off.
-                    event["episode_recorded"] = True
-                    if event["occurrences"] >= MAX_COUNT:
-                        event["occurrences_saturated"] = True
-                    else:
-                        event["occurrences"] += 1
-                        event["occurrences_saturated"] = event["occurrences"] == MAX_COUNT
-                if storage and not event["stored"]:
-                    # Enabling storage during a confirmed episode retains a frame
-                    # without claiming a further occurrence.
-                    event.update(stored=True,
+                if storage and not event["episode_recorded"]:
+                    event.update(stored=True, episode_recorded=True,
+                                 occurrences=min(MAX_COUNT, event["occurrences"] + 1),
                                  freeze_frame={"fixture_time_ms": now, "measurement": measurement})
             elif event["status"] != "CONFIRMED":
                 event["status"] = "PENDING"
@@ -147,6 +128,13 @@ class EventManager:
             elif event["status"] != "CONFIRMED":
                 event["status"] = "UNKNOWN"
         return self._event_view(code, now)
+
+    def _event_view(self, code, now):
+        event = deepcopy(self._events[code])
+        if event["last_ms"] is None or now - event["last_ms"] >= self._policies[code].stale_ms:
+            event["status"] = "UNKNOWN"
+            event["measured"] = "UNKNOWN"
+        return event
 
     def observe(self, now):
         self._advance(now)
@@ -179,23 +167,23 @@ class EventManager:
                              "functions": self._functions})
 
     def snapshot(self, now):
-        """Export bounded synthetic historical state without advancing the clock.
+        """Export bounded synthetic historical state and advance fixture time."""
+        result = self._snapshot(now)
+        self._advance(now)
+        return result
 
-        The caller advances its own clock only once the export is persisted; the
-        digest is not a signature.
-        """
-        require(integer(now, 0, MAX_TIME) and (self._time is None or now >= self._time),
-                "invalid monotonic fixture time")
-        record = {"schema": "zarc.synthetic-diagnostic-memory/2", "policy_sha256": self._identity(),
+    def _snapshot(self, now):
+        """Prepare the existing v1 record without committing fixture time."""
+        self._validate_time(now)
+        record = {"schema": "zarc.synthetic-diagnostic-memory/1", "policy_sha256": self._identity(),
                   "fixture_time_ms": now, "history": {c: {k: deepcopy(e[k]) for k in
-                  ("stored", "occurrences", "occurrences_saturated", "freeze_frame")}
-                  for c, e in self._events.items()}}
+                  ("stored", "occurrences", "freeze_frame")} for c, e in self._events.items()}}
         return {"record": record, "sha256": self._digest(record)}
 
     def restore(self, record, expected_sha256, now):
         """Restore history on a reset fixture; measured health remains unknown."""
         require(type(record) is dict and set(record) == {"schema", "policy_sha256", "fixture_time_ms", "history"}
-                and record["schema"] == "zarc.synthetic-diagnostic-memory/2"
+                and record["schema"] == "zarc.synthetic-diagnostic-memory/1"
                 and record["policy_sha256"] == self._identity()
                 and integer(record["fixture_time_ms"], 0, MAX_TIME), "invalid snapshot identity")
         require(integer(now, record["fixture_time_ms"], MAX_TIME), "invalid restore time")
@@ -203,11 +191,8 @@ class EventManager:
         require(type(history) is dict and set(history) == set(self._policies), "invalid history inventory")
         candidate = {code: self._empty() for code in self._policies}
         for code, entry in history.items():
-            require(type(entry) is dict and set(entry) == {"stored", "occurrences",
-                                                           "occurrences_saturated", "freeze_frame"}
-                    and type(entry["stored"]) is bool and type(entry["occurrences_saturated"]) is bool
-                    and integer(entry["occurrences"], 0, MAX_COUNT)
-                    and entry["occurrences_saturated"] == (entry["occurrences"] == MAX_COUNT),
+            require(type(entry) is dict and set(entry) == {"stored", "occurrences", "freeze_frame"}
+                    and type(entry["stored"]) is bool and integer(entry["occurrences"], 0, MAX_COUNT),
                     "invalid history record")
             frame = entry["freeze_frame"]
             if entry["stored"]:
@@ -230,23 +215,18 @@ MAX_SNAPSHOT_BYTES = 64 * 1024
 
 
 def _sync_directory(directory):
-    """Confirm that a completed replacement is also durable in its directory.
-
-    Replacement and directory synchronisation are separate host operations. When
-    the second fails, the new file is already visible but its durability is
-    unknown, so the caller must be told instead of receiving a digest for history
-    that may not survive a crash. Hosts without POSIX directory handles skip the
-    confirmation; neither branch proves physical ECU persistence.
-    """
+    """Confirm directory synchronization after a successful host replacement."""
     if os.name != "posix":
         return
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    fd = None
     try:
+        fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
         os.fsync(fd)
     except OSError as exc:
         raise ValueError("history replaced but directory durability is unconfirmed") from exc
     finally:
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
 
 
 def save_event_history(manager, path, *, now):
@@ -261,7 +241,7 @@ def save_event_history(manager, path, *, now):
     path = Path(path)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError("invalid history destination")
-    snapshot = manager.snapshot(now)
+    snapshot = manager._snapshot(now)
     raw = json.dumps(snapshot["record"], sort_keys=True, separators=(",", ":"),
                      allow_nan=False).encode("utf-8")
     if len(raw) > MAX_SNAPSHOT_BYTES:
@@ -279,7 +259,7 @@ def save_event_history(manager, path, *, now):
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-    manager._commit_time(now)
+    manager._advance(now)
     return snapshot["sha256"]
 
 

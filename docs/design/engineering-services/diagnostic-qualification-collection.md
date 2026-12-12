@@ -22,15 +22,7 @@ dispatch is single-owner and calls only the allocated benign callback; it is not
 physical safety mechanism. The supplied admission boolean is trusted composition input,
 not proof of policy approval. No external diagnostic endpoint is added.
 
-Tests: the native fixtures run only where they are registered. `src/runtime/core/tests/CMakeLists.txt` registers `host_core_regression` plus one `host_core_<fixture>`
-result for each subordinate fixture, including `diagnostic_event`,
-`diagnostic_history`, `diagnostic_history_codec`, `diagnostic_transition_matrix`,
-`diagnostic_recovery` and `diagnostic_direct_transition`; the packaged build
-registers `core_regression`. The smoke workflow fails when a named result is
-missing. The journal, file and read-only application fixtures under
-`applications/` are host-only builds that this inventory does not compile, so
-their results are recorded separately and are not claimed here.
-Python tests:
+Tests: existing native core CI runs the new C test; Python tests:
 `PYTHONPATH=src:. python -m unittest discover -s tests/simulation -p 'test_diagnostic*.py' -v`.
 Clock calibration inputs must be independently pinned; the collector does not measure
 or assert actual synchronization. Capture streams are finite, not live transport.
@@ -38,23 +30,14 @@ All acceptance remains NOT RUN until the approved evidence is available.
 
 Native history increment: policy identity is bound on first sample or restore;
 substituting another code, threshold or policy is refused. Versioned historical
-records contain occurrence count, saturation, incomplete-evidence marking, freeze
-frame and frame epoch. The event keeps the frame epoch it accepted, so the same
-frame cannot be re-saved under another capture identity; a new capture or an
-aging expiry clears the association. The storage provider owns authenticated,
-rollback-protected serialization; failed read/write leaves an explicit
-unavailable state. Such a failure is recovered only through an explicitly
-verified replacement sink, which discards the unrepairable occurrence count and
-freeze frame and keeps the policy binding. Reset never restores measured health
-or function authority. Tests cover 96 combinations of previous and next
-enable/storage conditions, measured quality and occurrence policies, plus every
-direct transition between qualified states. The in-memory test provider is not
-evidence of physical persistence. Timestamps are one strictly increasing 32-bit
-millisecond counter per run: a counter rollover or restart is a discontinuity
-handled by saving history and restoring into a fresh zero-initialized event. The
+records contain occurrence count, saturation, freeze frame and frame epoch.
+Version 2 additionally records sticky evidence incompleteness. The storage provider owns authenticated, rollback-protected serialization;
+failed read/write leaves an explicit unavailable state. Reset never restores
+measured health or function authority. Tests cover 96 combinations of previous
+and next enable/storage conditions, measured quality and occurrence policies.
+The in-memory test provider is not evidence of physical persistence. The
 capture owner supplies the retained frame epoch; product integration must bind
-it to actual source records and to the reset identity of the clock. No product
-approval or acceptance is asserted.
+it to actual source records. No product approval or acceptance is asserted.
 
 Native SIL collection integration: the existing vehicle evidence campaign now
 projects both actual four-role UART captures into metadata-only correlation
@@ -93,7 +76,7 @@ Native selected history-provider integration: bind one storage provider before
 first start; restore versioned per-service/event history without restoring
 current quality or authority, and persist changes to count, saturation or
 freeze-frame history automatically. Identical repeated samples do not write
-history. Explicit empty records are distinct from unavailable storage.
+history unless a sticky evidence failure is newly latched. Explicit empty records are distinct from unavailable storage. A newly failed evidence sink or regressed event clock triggers persistence of incompleteness even when the frame/count did not change.
 Read/write failures latch evidence unavailability and deny selected function
 access; raw measured evidence remains independently handled. Tests recreate
 the runtime, restore history and exercise both read and write failure.
@@ -108,7 +91,7 @@ restore. Later measurements are still offered to the independent evidence
 sink, but cannot overwrite unavailable history. The native codec defines a
 canonical 40-byte little-endian record with service identity, version, policy,
 count, frame epoch and frame, and rejects mismatched identity, reserved fields
-and invalid record sizes. It excludes live health and authority. The codec is
+and invalid record sizes. It excludes live health and authority. Version 1 remains decodable for historical retention, but it contains no completeness marker, so restoration conservatively latches evidence failure even for a structurally valid legacy record. Version 2 uses the same length and adds bit 3 of the flags byte; older readers refuse the new version. Complete provider upgrades and controlled disposition of legacy history before resuming functions; no implicit downgrade or clearing of the sticky latch. An unsuccessful or uncertain write cannot prove that a failure marker reached durable storage: the selected provider and owner must establish safe restart disposition externally. The codec is
 an optional provider building block, not authentication or physical
 persistence. Tests cover golden bytes, signed frame extremes, invalid records
 and refusal of subsequent writes after storage failures. Format and

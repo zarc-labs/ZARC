@@ -52,31 +52,6 @@ static int dma_registry_test(void)
     CHECK(zarc_dma_cpu_owned(&b) && fa.after==1 && fb.after==1);
     return 0;
 }
-static int dma_capacity_test(void)
-{
-    _Alignas(32) uint8_t region[32u*ZARC_MAX_RESOURCES]={0};
-    _Alignas(32) uint8_t spare[32]={0};
-    struct zarc_dma_owner owners[ZARC_MAX_RESOURCES]={0}, extra={0}, exhausted={0};
-    struct dma_fixture f={.expected=region};
-    struct zarc_dma_registry registry={0};
-    uint32_t token=0;
-    for (uint32_t i=0;i<ZARC_MAX_RESOURCES;++i)
-        CHECK(zarc_dma_init(&owners[i],region+32u*i,32,32,&f,dma_prepare,dma_finish)==ZARC_OK);
-    CHECK(zarc_dma_init(&extra,spare,32,32,&f,dma_prepare,dma_finish)==ZARC_OK);
-    for (uint32_t i=0;i<ZARC_MAX_RESOURCES;++i)
-        CHECK(zarc_dma_register(&registry,i+1u,100u+i,&owners[i])==ZARC_OK);
-    /* The maximum supported population is accepted and the next binding is
-     * refused as full rather than silently reused. */
-    CHECK(registry.count==ZARC_MAX_RESOURCES);
-    CHECK(zarc_dma_register(&registry,ZARC_MAX_RESOURCES+1u,999u,&extra)==ZARC_FULL);
-    CHECK(registry.count==ZARC_MAX_RESOURCES);
-    /* Generation exhaustion is a distinct permanent result, not a conflict. */
-    CHECK(zarc_dma_init(&exhausted,spare,32,32,&f,dma_prepare,dma_finish)==ZARC_OK);
-    exhausted.generation=UINT32_MAX;
-    CHECK(zarc_dma_begin(&exhausted,ZARC_DMA_TO_DEVICE,&token)==ZARC_FULL);
-    CHECK(token==0 && zarc_dma_cpu_owned(&exhausted) && f.before==0);
-    return 0;
-}
 static int dma_ownership_test(void)
 {
     _Alignas(32) uint8_t bytes[64]={0};
@@ -112,9 +87,21 @@ static int dma_ownership_test(void)
     CHECK(zarc_dma_begin(&after,ZARC_DMA_FROM_DEVICE,&second)==ZARC_CONFLICT);
     o.generation=UINT32_MAX;
     unsigned before=f.before;
+    uint32_t previous=second;
     CHECK(zarc_dma_begin(&o,ZARC_DMA_TO_DEVICE,&second)==ZARC_FULL && f.before==before);
+    CHECK(second==previous && zarc_dma_cpu_owned(&o));
     CHECK(dma_registry_test()==0);
-    CHECK(dma_capacity_test()==0);
+    _Alignas(32) uint8_t regions[ZARC_MAX_RESOURCES+1u][32]={0};
+    struct zarc_dma_owner owners[ZARC_MAX_RESOURCES+1u]={0};
+    struct dma_fixture fixtures[ZARC_MAX_RESOURCES+1u]={0};
+    struct zarc_dma_registry registry={0};
+    for (unsigned i=0;i<ZARC_MAX_RESOURCES+1u;++i) {
+        fixtures[i].expected=regions[i];
+        CHECK(zarc_dma_init(&owners[i],regions[i],32,32,&fixtures[i],dma_prepare,dma_finish)==ZARC_OK);
+        CHECK(zarc_dma_register(&registry,i+1u,1,&owners[i])==
+              (i<ZARC_MAX_RESOURCES?ZARC_OK:ZARC_FULL));
+    }
+    CHECK(registry.count==ZARC_MAX_RESOURCES && zarc_dma_seal(&registry)==ZARC_OK);
     return 0;
 }
 #endif

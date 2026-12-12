@@ -28,7 +28,7 @@ OBJECT_ID = re.compile(r"[0-9a-f]{40,64}")
 # only an accountable reviewer can settle, so they are counted and retained
 # without being presented as a passed review.
 GATING_ACTIONS = ("avoid", "review")
-ACTIONS = ("avoid", "review", "context-review", "predicate-review", "acronym-review")
+ACTIONS = ("avoid", "review", "context-review", "predicate-review", "identifier-review", "acronym-review")
 # A corrupt archive or a failed extractor must be recorded for that path instead of
 # aborting the whole scan; the same tuple lets a verifier re-derive extraction.
 EXTRACTION_ERRORS = (OSError, ValueError, UnicodeError, SyntaxError, ET.ParseError, KeyError,
@@ -62,7 +62,7 @@ def git(root, *arguments):
 
 def resolve_commit(root, revision="HEAD"):
     """Resolve a revision to the exact commit whose bytes this scan describes."""
-    text = git(root, "rev-parse", "--verify", str(revision) + "^{commit}").decode("ascii").strip()
+    text = git(root, "rev-parse", "--verify", "--end-of-options", str(revision) + "^{commit}").decode("ascii").strip()
     require(OBJECT_ID.fullmatch(text) is not None, "revision does not resolve to a commit")
     return text
 
@@ -84,18 +84,25 @@ class Revision:
     def __init__(self, root, revision="HEAD"):
         self.root = Path(root)
         self.commit = resolve_commit(self.root, revision)
+        self.modes = {}
+        for entry in git(self.root, "ls-tree", "-r", "-z", "--full-tree", self.commit).split(b"\0"):
+            if entry:
+                metadata, name = entry.split(b"\t", 1)
+                self.modes[name.decode("utf-8")] = metadata.split()[0]
         self._process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=self.root,
                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                          stderr=subprocess.DEVNULL)
 
     def read(self, rel):
+        require(self.modes.get(rel) in {b"100644", b"100755"}, "not a regular committed file")
+        require("\n" not in rel and "\r" not in rel, "unsupported newline in path")
         self._process.stdin.write(f"{self.commit}:{rel}\n".encode("utf-8"))
         self._process.stdin.flush()
         header = self._process.stdout.readline().split()
         if header and header[-1] == b"missing":
             raise ValueError("path is not present at the scanned revision")
         require(len(header) == 3 and header[1] == b"blob", "path is not a file at the scanned revision")
-        blob, size = header[1].decode("ascii"), int(header[2])
+        blob, size = header[0].decode("ascii"), int(header[2])
         data = self._process.stdout.read(size)
         self._process.stdout.read(1)
         require(len(data) == size, "truncated object read for " + rel)
@@ -205,18 +212,17 @@ def extract(rel, data):
     suffix = Path(rel).suffix.lower()
     if suffix == ".docx":
         return "word-paragraphs", docx_text(data), (
-            "WordprocessingML paragraph text only; drawing text, alt text, comments, "
-            "footnotes and embedded images are not extracted")
+            "WordprocessingML paragraph text only; visual elements and embedded image text are not established",)
     if suffix == ".pdf":
         return "pdf-text-lines", pdf_text(data), (
-            "Extracted text only; scanned glyphs and visual layout are not verified")
+            "Extracted text only; scanned glyphs and visual layout are not verified",)
     if suffix == ".glb":
         return "gltf-json-lines", glb_text(data), (
-            "JSON document and container structure only; binary geometry is not decoded")
+            "JSON document and container structure only; binary geometry is not decoded",)
     if suffix == ".webp":
         return "webp-metadata-lines", webp_text(data), (
             "Container chunks and XMP text only; image decoding and visual correctness "
-            "are not established")
+            "are not established",)
     if b"\0" in data:
         raise ValueError("binary format needs an explicit content extractor")
     return "text-lines", data.decode("utf-8-sig").splitlines(), ()
@@ -272,9 +278,9 @@ def load_policy(raw):
     return {"schema": 1, "terms": terms, "review_words": words, "acronyms": acronyms}
 
 
-def load_exceptions(root):
+def load_exceptions(root, raw=None):
     """Every exact-path naming exception must carry its reason and owner."""
-    document = json.loads((Path(root) / EXCEPTIONS).read_text(encoding="utf-8"),
+    document = json.loads((Path(root) / EXCEPTIONS).read_bytes() if raw is None else raw,
                           object_pairs_hook=strict_object)
     require(isinstance(document, dict) and set(document) == {"schema", "files", "directories"},
             "invalid naming exception register")
@@ -306,7 +312,7 @@ def exceptions():
     return _REGISTER
 
 
-def valid_directory(root, rel, register=None):
+def valid_directory(root, rel, register=None, revision=None, paths=None):
     register = exceptions() if register is None else register
     name = Path(rel).name
     recorded = register.get("directories", {}).get(rel)
@@ -315,13 +321,15 @@ def valid_directory(root, rel, register=None):
             return True
         # ROS package paths retain their declared package names.
         try:
-            package = ET.parse(Path(root) / rel / "package.xml").getroot()
+            package = (ET.fromstring(git(root, "show", revision + ":" + rel + "/package.xml"))
+                       if revision is not None else ET.parse(Path(root) / rel / "package.xml").getroot())
             return package.tag == "package" and package.findtext("name") == name
-        except (OSError, ET.ParseError):
+        except (OSError, ET.ParseError, subprocess.CalledProcessError):
             return False
     if re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", name):
         return True
-    if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (Path(root) / rel / "__init__.py").is_file():
+    package_marker = rel + "/__init__.py"
+    if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (package_marker in paths if paths is not None else (Path(root) / package_marker).is_file()):
         return True
     return re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is not None
 
@@ -350,6 +358,8 @@ FRAMEWORK_METHODS = {
     "TestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
                    "addFailure", "addError", "addSkip", "addExpectedFailure",
                    "addUnexpectedSuccess", "addSubTest"},
+    # HTTP handlers use verb-specific framework callbacks (see declaration check).
+    "BaseHTTPRequestHandler": set(),
     "TextTestResult": {"startTest", "stopTest", "startTestRun", "stopTestRun", "addSuccess",
                        "addFailure", "addError", "addSkip", "addExpectedFailure",
                        "addUnexpectedSuccess", "addSubTest"},
@@ -562,23 +572,25 @@ def acronym_issues(rel, lines, acronyms):
                "preferred": "introduce " + entry["expansion"] + " on first use"}
 
 
-def naming_snapshot(root):
-    path = Path(root) / EXCEPTIONS
-    if not path.is_file():
+def naming_snapshot(root, source):
+    if EXCEPTIONS not in source.modes:
         return {"files": {}, "directories": {}}, {"state": "NOT RECORDED"}
-    return load_exceptions(root), {"state": "LOADED", "path": EXCEPTIONS,
-                                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    _, raw = source.read(EXCEPTIONS)
+    return load_exceptions(root, raw), {"state": "LOADED", "path": EXCEPTIONS,
+                                       "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def scan(root, revision="HEAD"):
     root = Path(root)
-    register, register_snapshot = naming_snapshot(root)
-    policy_raw = (root / POLICY).read_bytes()
+    commit = resolve_commit(root, revision)
+    with Revision(root, commit) as source:
+        register, register_snapshot = naming_snapshot(root, source)
+        _, policy_raw = source.read(POLICY)
     policy = load_policy(policy_raw)
     patterns = [(entry, phrase(entry["term"])) for entry in policy["terms"]]
     review = [(word, phrase(word)) for word in policy["review_words"]]
     files, findings, errors = [], [], []
-    paths = tracked_paths(root, revision)
+    paths = tracked_paths(root, commit)
     # One pass builds every directory's descendant list; the previous version
     # rescanned the whole population once per directory.
     descendants = defaultdict(list)
@@ -588,12 +600,10 @@ def scan(root, revision="HEAD"):
             if name != ".":
                 descendants[name].append(rel)
     directories = sorted(descendants)
-    with Revision(root, revision) as source:
+    with Revision(root, commit) as source:
         for rel in paths:
             path = root / rel
             try:
-                if path.is_symlink():
-                    raise ValueError("not a regular tracked file")
                 blob, data = source.read(rel)
                 kind, lines, limits = extract(rel, data)
                 record = {"path": rel, "blob": blob, "sha256": hashlib.sha256(data).hexdigest(),
@@ -606,7 +616,9 @@ def scan(root, revision="HEAD"):
                 files.append(record)
                 if path.suffix == ".py":
                     for number, name, preferred in python_identifier_issues("\n".join(lines)):
-                        action = "predicate-review" if preferred.startswith("predicate name") else "avoid"
+                        action = ("predicate-review" if preferred.startswith("predicate name") else
+                                  "identifier-review" if preferred in {"UPPER_SNAKE_CASE constant", "snake_case variable"}
+                                  else "avoid")
                         findings.append({"path": rel, "line": number, "column": 0, "term": name,
                                          "preferred": preferred, "action": action})
                 if rel.startswith("interfaces/schemas/") and path.suffix == ".json":
@@ -634,13 +646,16 @@ def scan(root, revision="HEAD"):
                                              "text_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest()})
                 findings.extend(acronym_issues(rel, lines, policy["acronyms"]))
             except EXTRACTION_ERRORS as error:
+                if files and files[-1]["path"] == rel:
+                    files.pop()
+                findings[:] = [finding for finding in findings if finding["path"] != rel]
                 errors.append({"path": rel, "error": str(error)})
     for rel in paths:
         if not valid_filename(rel, register):
             findings.append({"path": rel, "line": 0, "column": 0, "term": "filename convention",
                              "preferred": "standard descriptive filename", "action": "avoid"})
     for rel in directories:
-        if not valid_directory(root, rel, register):
+        if not valid_directory(root, rel, register, revision=commit, paths=paths):
             findings.append({"path": rel, "line": 0, "column": 0, "term": "directory convention",
                              "preferred": "standard descriptive directory", "action": "avoid"})
     for rel in paths + directories:
@@ -671,9 +686,9 @@ def scan(root, revision="HEAD"):
                                                  "failed extraction are listed, not digested"})
     counts = {action: sum(item["action"] == action for item in findings) for action in ACTIONS}
     unresolved = [item for item in findings if item.get("disposition") == "UNRESOLVED"]
-    candidates = counts["context-review"] + counts["predicate-review"] + counts["acronym-review"]
+    candidates = sum(counts[action] for action in ("context-review", "predicate-review", "identifier-review", "acronym-review"))
     worktree = git(root, "status", "--porcelain=v1", "--untracked-files=no").strip()
-    return {"schema": 1, "requested_revision": str(revision), "commit": source.commit,
+    return {"schema": 1, "requested_revision": commit, "commit": commit,
             "worktree": "MODIFIED" if worktree else "CLEAN",
             "policy": {"path": POLICY, "sha256": hashlib.sha256(policy_raw).hexdigest(),
                        "terms": len(policy["terms"]), "review_words": len(policy["review_words"]),
@@ -695,7 +710,7 @@ def scan(root, revision="HEAD"):
             "review_status": "INCOMPLETE" if candidates or errors else "CANDIDATES NONE RECORDED",
             "enforcement": {"fails_on": list(GATING_ACTIONS) + ["incomplete extraction"],
                             "does_not_establish": ["contextual dispositions", "acronym introduction",
-                                                   "boolean predicate names", "semantic or visual review"],
+                                                   "boolean predicate names", "heuristic constant and variable names", "semantic or visual review"],
                             "candidate_findings": candidates},
             "semantic_review_complete": False,
             "limitations": ["Automated line matching is not semantic or visual review.",
@@ -724,7 +739,9 @@ def main():
     if out.exists():
         raise SystemExit("refusing to overwrite an existing audit report: " + str(out))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with out.open("x", encoding="utf-8") as handle:
+        json.dump(report, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
     print(json.dumps({key: report[key] for key in ("commit", "tracked_files",
                      "scanned_files", "scanned_lines", "counts", "unresolved_findings",
                      "directories_with_unrecorded_members", "review_status", "errors")}, indent=2))
@@ -745,11 +762,11 @@ def main():
     if len(unresolved) > PRINT_UNRESOLVED:
         print(f"UNRESOLVED {len(unresolved) - PRINT_UNRESOLVED} further dispositions are "
               f"retained in {out}")
-    for action in ("acronym-review", "predicate-review"):
+    for action in ("acronym-review", "predicate-review", "identifier-review"):
         if report["counts"][action]:
             print(f"{action.upper()}: {report['counts'][action]} candidates retained in {out}")
     failed = bool(report["errors"]) or (args.enforce and any(report["counts"][a] for a in GATING_ACTIONS))
-    if args.require_review_complete and report["review_status"] != "COMPLETE":
+    if args.require_review_complete and not report["semantic_review_complete"]:
         failed = True
     return int(failed)
 

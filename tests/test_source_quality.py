@@ -2,15 +2,13 @@
 # SPDX-License-Identifier: MIT
 from pathlib import Path
 import subprocess
-import sys
 from threading import Barrier
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
-                                  coding_findings, coverage, identical_blob_groups, inventory,
-                                  load_json)
+                                  coding_findings, coverage, identical_blob_groups, inventory, load_json)
 
 
 class SourceQualityTests(unittest.TestCase):
@@ -29,9 +27,7 @@ class SourceQualityTests(unittest.TestCase):
         self.revision, self.files = inventory(self.root)
 
     def git(self, *args):
-        # Inherited commit-signing configuration must not decide whether the fixture commits.
-        return subprocess.check_output(["git", "-c", "commit.gpgsign=false", *args],
-                                       cwd=self.root)
+        return subprocess.check_output(["git", "-c", "commit.gpgsign=false", *args], cwd=self.root)
 
     def test_inventory_and_clean_checkout(self):
         self.assertEqual(len(self.files), 3)
@@ -107,33 +103,13 @@ class SourceQualityTests(unittest.TestCase):
     def test_static_scope_and_tool_failures(self):
         commands = analysis_commands(self.files)
         self.assertEqual(commands["python"][1], ["./a.py"])
-        self.assertEqual(commands["python"][0][0], sys.executable)
         self.assertEqual(commands["misra_c_screening"][1], ["./b.c"])
-        self.assertIn("-I", commands["native_c"][0])
-        self.assertIn("src/runtime/core/include", commands["native_c"][0])
         out = self.root / "evidence"
         out.mkdir()
         with patch("engineering.tooling.verification.source_quality.subprocess.run", side_effect=FileNotFoundError("missing")):
             report = analyze(self.root, out, self.files)
         self.assertEqual(report["native_c"]["status"], "ERROR")
         self.assertEqual(report["javascript"]["status"], "NOT APPLICABLE")
-
-    def test_coverage_counts_the_unmeasured_formats(self):
-        (self.root / "notes.md").write_bytes(b"text\n")
-        (self.root / "data.json").write_bytes(b"{}\n")
-        self.git("add", ".")
-        self.git("commit", "-qm", "coverage fixture")
-        _, files = inventory(self.root)
-        summary = coverage(files)
-        self.assertEqual(summary["tracked_files"], len(files))
-        self.assertEqual(summary["by_format"][".md"], 1)
-        self.assertEqual(summary["unmeasured_formats"], {".bin": 1, ".json": 1, ".md": 1})
-        self.assertEqual(summary["unmeasured_files"], 3)
-        self.assertIn("hygiene only", summary["coding_scope"])
-        rows = {row["path"]: row for row in files}
-        self.assertEqual(rows["a.py"]["format_check"], "python")
-        self.assertIsNone(rows["notes.md"]["format_check"])
-        self.assertEqual(rows["notes.md"]["format_family"], "documentation")
 
     def test_exact_line_count_type(self):
         row = dict(path="a.py", blob=self.files[0]["blob"], lines=True,
@@ -166,13 +142,30 @@ class SourceQualityTests(unittest.TestCase):
             report = analyze(self.root, out, self.files, jobs=3)
         self.assertEqual(list(report), list(analysis_commands(self.files)))
         self.assertEqual(sum(row["status"] == "PASS" for row in report.values()), 3)
-        self.assertEqual(sum(row["status"] == "NOT APPLICABLE" for row in report.values()), 4)
-        self.assertEqual((out / "python.log").read_bytes(), sys.executable.encode("utf-8"))
+        self.assertEqual(sum(row["status"] == "NOT APPLICABLE" for row in report.values()), 3)
+        self.assertEqual((out / "python.log").read_bytes(), analysis_commands(self.files)["python"][0][0].encode("utf-8"))
         self.assertEqual((out / "native_c.log").read_bytes(), b"cppcheck")
-        self.assertEqual(report["python"]["declared_command"][0], sys.executable)
-        self.assertIsNotNone(report["python"]["analyzer"]["reported_version"])
 
-    def test_duplicate_attestation_field_is_refused(self):
+    def test_hygiene_coverage_and_external_scope(self):
+        (self.root / "notes.md").write_bytes(b"fixture\n")
+        (self.root / "module.mjs").write_bytes(b"export const value = 1;\n")
+        vendor = self.root / "website/vendor/three.min.js"
+        vendor.parent.mkdir(parents=True)
+        vendor.write_bytes(b"external fixture")
+        self.git("add", ".")
+        self.git("commit", "-qm", "coverage fixture")
+        _, files = inventory(self.root)
+        summary = coverage(files)
+        self.assertEqual(summary["tracked_files"], len(files))
+        self.assertEqual(summary["unmeasured_formats"], {".bin": 1, ".md": 1})
+        self.assertEqual(summary["external_formats"], {".js": 1})
+        self.assertEqual(summary["hygiene_checked"] + summary["external_files"]
+                         + summary["unmeasured_files"], len(files))
+        self.assertEqual(analysis_commands(files, python_executable="fixture-python")["python"][0][0],
+                         "fixture-python")
+        self.assertEqual(analysis_commands(files)["javascript"][1], ["./module.mjs"])
+
+    def test_duplicate_attestation_field_refused(self):
         path = self.root / "attestations.json"
         path.write_text('{"source_commit": "a", "source_commit": "b"}', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "duplicate JSON field: source_commit"):

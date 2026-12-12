@@ -89,25 +89,135 @@ def inventory(register, entries):
                             "Every tracked object remains subject to review; generated reports do not certify review."]}
 
 
+
+NATIVE_SUFFIXES = frozenset((".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"))
+CANDIDATE_PATH = "docs/design/engineering-services/candidate-implementation-links.json"
+
+
+def native_runtime_path(path):
+    parts = Path(path).parts
+    return (path.startswith("src/runtime/") and Path(path).suffix.lower() in NATIVE_SUFFIXES
+            and not {"tests", "zephyr-tests"}.intersection(parts)
+            and not Path(path).name.startswith("test_"))
+
+
+def candidate_preflight(candidate, entries, revision):
+    """Report raw link defects even when strict register generation cannot run.
+
+    Missing references remain missing. This is discovery, not a replacement
+    for the validated register, test execution or semantic assessment.
+    """
+    if candidate.get("schema") != 1 or not isinstance(candidate.get("links"), list):
+        raise ValueError("unsupported candidate link format")
+    if not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError("invalid source revision")
+    tracked = {path for path, obj in entries.items() if obj["kind"] == "blob"}
+    reverse = defaultdict(set)
+    missing = defaultdict(lambda: defaultdict(set))
+    rows = []
+    seen = set()
+    missing_test_refs = 0
+
+    def inspect(path, role, rid):
+        if not isinstance(path, str) or not path:
+            raise ValueError("invalid candidate path")
+        if path not in tracked:
+            missing[path][role].add(rid)
+            return False
+        return True
+
+    for item in candidate["links"]:
+        rid = item["requirement_id"]
+        if not isinstance(rid, str) or not rid or rid in seen:
+            raise ValueError("duplicate or invalid candidate identity")
+        seen.add(rid)
+        for key in ("source_paths", "test_paths"):
+            values = item[key]
+            if (not isinstance(values, list) or
+                    any(not isinstance(value, str) or not value for value in values)
+                    or len(values) != len(set(values))):
+                raise ValueError("invalid candidate path list: " + rid)
+        design_ok = inspect(item["design"], "design", rid)
+        unassigned_workflow = item["workflow"] is None and bool(item.get("retired_workflow"))
+        workflow_ok = unassigned_workflow or inspect(item["workflow"], "primary_workflow", rid)
+        absent_sources = []
+        native_sources = []
+        for path in item["source_paths"]:
+            if not inspect(path, "source", rid):
+                absent_sources.append(path)
+            elif native_runtime_path(path):
+                native_sources.append(path)
+                reverse[path].add(rid)
+        absent_tests = [path for path in item["test_paths"]
+                        if not inspect(path, "test", rid)]
+        absent_refs = []
+        for test_ref in item.get("workflow_test_refs", []):
+            path = test_ref.get("workflow", item["workflow"])
+            if not inspect(path, "test_workflow", rid):
+                absent_refs.append(path)
+                missing_test_refs += 1
+        rows.append({"id": rid, "native_source_paths": sorted(native_sources),
+                     "missing_source_paths": sorted(absent_sources),
+                     "missing_test_paths": sorted(absent_tests),
+                     "missing_primary_workflow": not workflow_ok,
+                     "unassigned_primary_workflow": unassigned_workflow,
+                     "retired_workflow": item.get("retired_workflow"),
+                     "retired_workflow_test_ref_count": len(item.get("retired_workflow_test_refs", [])),
+                     "missing_design": not design_ok,
+                     "missing_test_workflow_paths": sorted(set(absent_refs)),
+                     "semantic_review": "NOT REVIEWED",
+                     "implementation_disposition": "NOT ASSESSED"})
+    native = [{"path": path, "git_object": entries[path]["git_object"],
+               "explicit_source_ids": sorted(reverse[path])}
+              for path in sorted(tracked) if native_runtime_path(path)]
+    defects = [{"path": path, "roles": {role: sorted(ids)
+                                        for role, ids in sorted(roles.items())}}
+               for path, roles in sorted(missing.items())]
+    affected = {rid for roles in missing.values() for ids in roles.values() for rid in ids}
+    return {"schema": "zarc.candidate-link-preflight/1", "source_commit": revision,
+            "candidate_records": len(rows), "affected_records": len(affected),
+            "missing_primary_workflow_records": sum(row["missing_primary_workflow"] for row in rows),
+            "missing_test_workflow_references": missing_test_refs,
+            "unassigned_primary_workflow_records": sum(row["unassigned_primary_workflow"] for row in rows),
+            "missing_paths": defects, "rows": sorted(rows, key=lambda row: row["id"]),
+            "native_runtime_artifacts": native,
+            "semantic_review_complete": False, "acceptance": "NOT RUN",
+            "limitations": ["Only explicit candidate paths are screened, not functional completeness.",
+                            "An unlinked native artifact is a review candidate, not an implementation defect by itself.",
+                            "A tracked workflow path is not a validated job, selector or execution result."]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--candidate-preflight", action="store_true",
+                        help="report missing raw candidate references before strict register generation")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     out = args.out.resolve()
     if not out.is_relative_to(root / "build"):
         parser.error("output must be under build/")
     revision = checkout_identity(root)
-    register = make(root)
-    if register["source_commit"] != revision or len(register["rows"]) != 426:
-        raise ValueError("incomplete or changed controlled inventory")
-    report = inventory(register, tracked_blobs(root, revision))
+    if args.candidate_preflight:
+        candidate = json.loads(subprocess.check_output(
+            ["git", "show", f"{revision}:{CANDIDATE_PATH}"], cwd=root))
+        report = candidate_preflight(candidate, tracked_blobs(root, revision), revision)
+        if report["candidate_records"] != 426:
+            raise ValueError("incomplete controlled candidate inventory")
+    else:
+        register = make(root)
+        if register["source_commit"] != revision or len(register["rows"]) != 426:
+            raise ValueError("incomplete or changed controlled inventory")
+        report = inventory(register, tracked_blobs(root, revision))
     if checkout_identity(root) != revision:
         raise ValueError("checkout changed during discovery")
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, sort_keys=True, indent=2)
         handle.write("\n")
+    if args.candidate_preflight:
+        print(f'{report["affected_records"]} candidate records have missing paths; semantic review remains open')
+        return int(bool(report["missing_paths"] or report["unassigned_primary_workflow_records"]))
     print(f'{report["tracked_files"]} tracked artifacts inventoried; semantic review remains open')
     return 0
 

@@ -30,3 +30,92 @@ The browser edits the existing `zarc.studio-functional-workspace/1` schema and e
 ## Desktop architecture and local tools
 
 Architecture is the initial desktop tab. The admitted four-ECU CAN FD topology is a schematic projection of the validated fixture, not a physical vehicle. The monitor renders actual provider stream rows as provisional, per-ECU observations and a separate device-uptime command chart; completed records are historical and incomplete captures are stale. The UI does not synchronize clocks or verify provenance. The native QEMU batch delegates to the existing admitted board provider after explicit local confirmation. The local tool report discovers executable paths only. Verified recorded scenes can be exported as GLB; arbitrary glTF/GLB imports are limited to read-only inventory inspection with no external resource resolution or geometry validation. No new native or hosted authority is introduced.
+
+
+## WP10 capture projection — scoped candidate
+
+The existing admitted UART fixture supports a read-only arrival-order timeline
+including lifecycle markers and the three observations per ECU. The view retains
+at most 21 records (12 signal observations, eight ready/done markers and one
+gateway rejection marker); excess records fail the existing fixture validator.
+No records are silently evicted. The desktop architecture chart selects PWM,
+button, or both in separate lanes on a single ECU's local uptime axis. The
+projection API filters by role, signal and inclusive local uptime range, and
+compares two distinct completed recordings without aligning their clocks.
+Lifecycle markers have no device timestamp; arrival order is not device time.
+No source authentication, physical timing, reverse authority or acceptance is
+asserted.
+
+Regression selector: `python -m unittest tests.local_exchange.test_studio_capture_projection -v`.
+This fixed fixture projection remains distinct from the scalar recorder described below.
+Native continuous acquisition, integrated GUI and independent MDF verification remain open.
+
+
+## WP10 persistent recordings
+
+The Recordings tab captures a fresh functional workspace, the existing
+validated UART source, or both. It records scalar samples from the selected
+sources in pull order, with explicit source, provider, independent clock domain,
+integer local timestamp, signal, unit and quality. Functional values remain
+model observations, not firmware measurements. UART samples retain unverified
+provenance; the original fixture report retains lifecycle markers. The recorder
+does not invent a timestamp for lifecycle markers or synchronize source clocks.
+
+The exclusive-create JSON Lines file has a revision-bound header, sequential
+ordinals and a SHA-256 footer. The complete file is validated before any query
+result is returned. A source error, channel/clock conflict, corruption or
+capacity exhaustion cannot produce a successful seal. Bounds are 32 sources,
+4096 channels, one million rows and 128 MiB per recording, whichever limit is
+reached first; the operator can select lower row/byte bounds and use a new file
+for the next acquisition. No automatic deletion or silent eviction. The seal
+detects modification but does not authenticate the producer.
+
+Search supports source, clock domain, signal, free text, local timestamp range
+and pagination. Time ranges require a single source and domain. The desktop
+can compare two distinct recordings and create new offline HTML plots with
+independent per-channel axes; selected pages and truncation are shown. It
+does not align recordings, interpolate values or assert synchronized time.
+
+### Interchange assessment (ZARC-CON-033)
+
+The selected candidate is ASAM MDF 4.10 scalar measurement export using the
+optional pinned asammdf 8.8.35 library (LGPL-3.0-or-later; distribution and
+dependency review still required). Sources:
+https://www.asam.net/standards/detail/mdf/ ,
+https://asammdf.readthedocs.io/en/stable/api.html ,
+https://pypi.org/project/asammdf/8.8.35/ .
+The exporter accepts at most 10,000 selected samples from one device-uptime
+domain, maps milliseconds to seconds, writes independent groups without
+resampling, and records the source seal, channel units, sample counts, value
+types, file digest and unsupported semantics in a manifest. Logical ticks,
+cross-domain alignment, lifecycle markers, source authentication and global
+arrival order are not represented in MDF. No general MDF import, TDF or ODX
+binding, independent consumer result or conformance claim is made. The core
+recorder does not require the optional library.
+
+Independent acceptance requires a separately selected and version-pinned MDF
+consumer, with its licence and provenance reviewed. Compare the file digest,
+channel names, sample counts, typed values, declared units and millisecond-to-
+second timestamps with the original sealed recording. Retain the reader
+version, input and report digests, loss inventory and reviewer disposition.
+Do not treat a round trip through the writer library as independent evidence.
+
+### Verification scope
+
+Run `python -m unittest tests.local_exchange.test_studio_recording -v`.
+Seven scoped tests passed in an isolated Python 3.13.5 environment using source
+copies matched to repository Git blob hashes. A separate two-source synthetic
+stress run retained 400,000 scalar samples (82,831,282 bytes), recorded in
+5.152 s and queried in 7.031 s on the execution host. The last filtered page
+and count were correct; peak process RSS was 98,704 KiB. These are development
+measurements, not timing guarantees or native evidence. The 20,000-row
+regression is reproducible in the test suite. For duration-based synthetic
+acquisition use:
+
+    python -m tests.local_exchange.studio_recording_soak build/wp10-soak.jsonl --revision COMMIT --seconds 3600 --rate 25 --sources 2
+
+Use an existing output parent and a new filename; replace COMMIT with the
+actual source revision. The script reports elapsed time, sample integrity,
+lateness and traced Python allocation peak. A native continuous producer,
+duration-based native soak, full GUI journey, exact-main CI and independent
+MDF reader remain open; the optional writer was not installed on the test host.

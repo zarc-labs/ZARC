@@ -23,23 +23,6 @@ static void erase_fixture(struct storage *s)
     memset(s->slots,0xff,sizeof s->slots);
     s->tear=false; s->fail_sync=false;
 }
-/* Maximum-capacity fixture. This is still host memory, not storage media: it
- * establishes the documented exhaustion behaviour, not physical persistence or
- * power-loss retention, which remain separate host and target activities. */
-static uint8_t capacity_slots[ZARC_DIAG_MAX_SLOTS][ZARC_DIAG_SLOT_SIZE];
-static bool capacity_read(void *ctx,uint32_t index,uint8_t *out)
-{
-    (void)ctx;
-    if (index>=ZARC_DIAG_MAX_SLOTS) return false;
-    memcpy(out,capacity_slots[index],ZARC_DIAG_SLOT_SIZE); return true;
-}
-static bool capacity_write(void *ctx,uint32_t index,const uint8_t *data)
-{
-    (void)ctx;
-    if (index>=ZARC_DIAG_MAX_SLOTS) return false;
-    memcpy(capacity_slots[index],data,ZARC_DIAG_SLOT_SIZE); return true;
-}
-static bool capacity_sync(void *ctx) { (void)ctx; return true; }
 int main(void)
 {
     static struct storage s; erase_fixture(&s);
@@ -113,34 +96,13 @@ int main(void)
     }
     const struct zarc_record extra={.epoch=1,.service=1,.sequence=ZARC_DIAG_MAX_SLOTS+1u,.kind=ZARC_RECORD_LOG};
     ZARC_TEST_CHECK(zarc_diag_append(&j,&extra)==ZARC_DIAG_FULL);
+    ZARC_TEST_CHECK(j.ready && j.next==ZARC_DIAG_MAX_SLOTS);
+    ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_OK && out.sequence==1);
     ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_OK && j.next==ZARC_DIAG_MAX_SLOTS);
     ZARC_TEST_CHECK(zarc_diag_read(&j,ZARC_DIAG_MAX_SLOTS-1u,&out)==ZARC_DIAG_OK && out.sequence==ZARC_DIAG_MAX_SLOTS);
+    b.slots=ZARC_DIAG_MAX_SLOTS+1u;
+    ZARC_TEST_CHECK(zarc_diag_open(&j,&b)==ZARC_DIAG_INVALID && !j.ready);
     ZARC_TEST_CHECK(zarc_diag_open(&j,NULL)==ZARC_DIAG_INVALID && !j.ready);
     ZARC_TEST_CHECK(zarc_diag_read(&j,0,&out)==ZARC_DIAG_INVALID);
-
-    /* Maximum capacity: exactly ZARC_DIAG_MAX_SLOTS records are accepted, the
-     * next append is a qualified FULL stop, and every retained slot stays
-     * readable afterwards instead of being overwritten. */
-    memset(capacity_slots,0xff,sizeof capacity_slots);
-    struct zarc_diag_backend full_backend={NULL,capacity_read,capacity_write,
-        capacity_sync,ZARC_DIAG_MAX_SLOTS};
-    struct zarc_diag_journal full={0};
-    struct zarc_record entry={.epoch=1,.tick=0,.service=1,.code=1,.value=0,
-        .sequence=1,.kind=ZARC_RECORD_LOG};
-    ZARC_TEST_CHECK(zarc_diag_open(&full,&full_backend)==ZARC_DIAG_OK);
-    for (uint32_t i=0;i<ZARC_DIAG_MAX_SLOTS;i++) {
-        entry.tick=i; entry.sequence=(uint64_t)i+1u;
-        ZARC_TEST_CHECK(zarc_diag_append(&full,&entry)==ZARC_DIAG_OK);
-    }
-    ZARC_TEST_CHECK(full.ready && full.next==ZARC_DIAG_MAX_SLOTS);
-    entry.sequence++;
-    ZARC_TEST_CHECK(zarc_diag_append(&full,&entry)==ZARC_DIAG_FULL && full.ready);
-    ZARC_TEST_CHECK(zarc_diag_read(&full,0,&out)==ZARC_DIAG_OK && out.sequence==1);
-    ZARC_TEST_CHECK(zarc_diag_read(&full,ZARC_DIAG_MAX_SLOTS-1,&out)==ZARC_DIAG_OK &&
-        out.sequence==ZARC_DIAG_MAX_SLOTS && out.tick==ZARC_DIAG_MAX_SLOTS-1);
-    /* One slot beyond the contract is refused, never clamped. */
-    struct zarc_diag_backend oversized={NULL,capacity_read,capacity_write,capacity_sync,
-        ZARC_DIAG_MAX_SLOTS+1u};
-    ZARC_TEST_CHECK(zarc_diag_open(&full,&oversized)==ZARC_DIAG_INVALID && !full.ready);
     return 0;
 }

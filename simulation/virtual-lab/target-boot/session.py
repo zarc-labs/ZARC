@@ -13,6 +13,7 @@ import re
 import select
 import signal
 import subprocess
+import sys
 import time
 
 from run import PROFILES, ZEPHYR, capture, digest, verify_identity
@@ -45,12 +46,16 @@ def expected(role, row):
     seq, _, _, request, _, mode, eligible, accepted = row
     if role == "safety":
         eligible = 0
-        # Only the safety observer reports DEGRADED (mode 2) where the other
-        # roles report HOLD (mode 0); it never publishes eligibility.
-        if not mode and accepted:
+        # The safety observer never publishes HOLD (mode 0) and never
+        # publishes eligibility: it reports DEGRADED (mode 2) whenever it has
+        # no usable observation, including the stale sample it latched.
+        if not mode:
             mode = 2
     if not accepted:
-        request = 0
+        # A refused sample is still an observation: role_service.c publishes
+        # the request it carried and withholds eligibility rather than
+        # defaulting the field to zero.
+        eligible = 0
     return (role, seq, mode, request, eligible, accepted)
 
 
@@ -235,6 +240,9 @@ def main():
         code = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         report = {"result":"FAIL","source_commit":args.commit,"error":str(error),"full_virtual_acceptance":"BLOCKED"}
+        # The retained report carries the reason; the console has to carry it
+        # too, or a failing gate leaves no trace in a CI or container log.
+        print(f"native session failed: {error}", file=sys.stderr)
         code = 1
     out.mkdir(parents=True,exist_ok=True)
     with (out / "session.json").open("x",encoding="utf-8") as stream:

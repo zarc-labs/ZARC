@@ -7,7 +7,7 @@ case "${1:?scenario required}" in
   watchdog) source="$GITHUB_WORKSPACE/simulation/renode/peripherals/watchdog" ;;
   can) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
   can-network) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
-  canfd|flash|i2c|spi|adc-voltage|pwm-duty|canfd-peer|integrated|silkit) source="$GITHUB_WORKSPACE/simulation/renode/peripherals/$1" ;;
+  canfd|flash|i2c|spi|adc-voltage|pwm-duty|canfd-peer|integrated|silkit|dac|io-control) source="$GITHUB_WORKSPACE/simulation/renode/peripherals/$1" ;;
   adc) source="$ZEPHYR_BASE/tests/drivers/adc/adc_api" ;;
   ethernet-server) source="$ZEPHYR_BASE/samples/net/sockets/echo_server" ;;
   ethernet-client) source="$ZEPHYR_BASE/samples/net/sockets/echo_client" ;;

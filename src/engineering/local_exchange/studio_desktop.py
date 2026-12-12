@@ -13,6 +13,8 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
+from .studio_review import dependency_view, trace_view
+from . import studio_recording as recordings
 from .engineering_studio import build_preview
 from .serialization import canonical_bytes
 from .one_to_many import FIXTURES, PROFILES, verify_record
@@ -115,10 +117,13 @@ def twin_view(project, bundle, pin, variant, run):
     return data, make_scene(data, variant, run)
 
 
+EXCHANGE_MAX_REPEATS = 10
+
+
 def exchange_view(repeats):
     """Expose the existing synthetic overview only, not internal recipient packages."""
-    if type(repeats) is not int or not 1 <= repeats <= 10:
-        raise ValueError("Select 1–10 synthetic repetitions")
+    if type(repeats) is not int or not 1 <= repeats <= EXCHANGE_MAX_REPEATS:
+        raise ValueError(f"Select 1–{EXCHANGE_MAX_REPEATS} synthetic repetitions")
     result = build_preview(FIXTURES / "supplier-workspace", PROFILES,
                            FIXTURES / "cases" / "H0-03.json", repeats)
     overview = result["overview"]
@@ -133,8 +138,9 @@ def exchange_view(repeats):
 
 
 def write_new(path, value):
+    data = canonical_bytes(value) + b"\n"
     with Path(path).open("xb") as stream:
-        stream.write(canonical_bytes(value) + b"\n")
+        stream.write(data)
 
 
 def export_twin(folder, data, scene):
@@ -158,6 +164,10 @@ class Desktop:
         self.pending = queue.Queue()
         self.progress = queue.Queue()
         self.session = None
+        self.providers = sessions.provider_coordinator()
+        self.active_provider = None
+        self.demo = None
+        self.demo_previous = None
         self.capture_view = None
         self.capture_active = False
         self.busy = False
@@ -172,13 +182,17 @@ class Desktop:
         tabs.pack(fill="both", expand=True, padx=10, pady=8)
         self.architecture_tab = self.tab(tabs, "Architecture")
         self.project_tab = self.tab(tabs, "Project")
+        self.demo_tab = self.tab(tabs, "Native vehicle demo")
         self.functional_tab = self.tab(tabs, "Functional ECU lab")
         self.session_tab = self.tab(tabs, "Simulator sessions")
+        self.recording_tab = self.tab(tabs, "Recordings")
+        self.provider_tab = self.tab(tabs, "Provider coordination")
         self.scenario_tab = self.tab(tabs, "Scenario")
         self.tools_tab = self.tab(tabs, "Local tools")
         self.diagnostic_tab = self.tab(tabs, "Recorded diagnostics")
         self.twin_tab = self.tab(tabs, "Recorded digital twin")
         self.exchange_tab = self.tab(tabs, "Supplier exchange")
+        self.trace_tab = self.tab(tabs, "Requirements trace")
         results = self.tab(tabs, "Evidence")
         self.results = tk.Text(results, wrap="word", state="disabled")
         scroll = ttk.Scrollbar(results, command=self.results.yview)
@@ -190,13 +204,17 @@ class Desktop:
         self.results_tab = results
         self.make_architecture()
         self.make_project()
+        self.make_demo()
         self.make_functional()
         self.make_sessions()
+        self.make_recordings()
+        self.make_providers()
         self.make_scenario()
         self.make_tools()
         self.make_diagnostic()
         self.make_twin()
         self.make_exchange()
+        self.make_trace()
         self.tabs.select(self.architecture_tab)
 
     def tab(self, tabs, label):
@@ -269,6 +287,8 @@ class Desktop:
 
     def poll(self):
         self.drain_progress()
+        if self.active_provider is not None:
+            self.update_provider_progress()
         try:
             ok, value = self.pending.get_nowait()
         except queue.Empty:
@@ -276,6 +296,7 @@ class Desktop:
             return
         self.drain_progress()
         self.busy = False
+        self.active_provider = None
         capture = self.capture_active
         if capture:
             self.capture_active = False
@@ -288,16 +309,19 @@ class Desktop:
             self.message.showerror("Studio", value)
 
     def display(self, value, select=True):
-        self.last = value
+        snapshot = json.loads(canonical_bytes(value))
+        rendered = json.dumps(snapshot, indent=2, ensure_ascii=True, allow_nan=False)
+        record = snapshot.get("record", snapshot)
+        status = ("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
+                  + " | Acceptance NOT RUN")
         self.results.configure(state="normal")
         self.results.delete("1.0", "end")
-        self.results.insert("1.0", json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False))
+        self.results.insert("1.0", rendered)
         self.results.configure(state="disabled")
+        self.last = snapshot
         if select:
             self.tabs.select(self.results_tab)
-        record = value.get("record", value)
-        self.status.set("Result: " + str(record.get("native_execution", "RECORDED / LOCAL"))
-                        + " | Acceptance NOT RUN")
+        self.status.set(status)
 
     def save_evidence(self):
         if self.last is None:
@@ -334,6 +358,8 @@ class Desktop:
         self.capture_table.pack(fill="x")
         self.capture_role = self.field(frame, "Per-ECU signal chart", ROLES[2], ROLES)
         self.capture_role.trace_add("write", lambda *_: self.draw_architecture())
+        self.capture_signal = self.field(frame, "Signals", "Both", ("Both", "PWM command", "Button"))
+        self.capture_signal.trace_add("write", lambda *_: self.draw_architecture())
         self.capture_chart = self.tk.Canvas(frame, height=125, background="#17283c", highlightthickness=0)
         self.capture_chart.pack(fill="x")
         self.capture_chart.bind("<Configure>", lambda event: self.draw_architecture())
@@ -396,21 +422,47 @@ class Desktop:
                 event.get("sequence", "—"), event.get("device_uptime_ms", "—"),
                 event.get("button", "—"), event.get("duty", "—")))
         role = self.capture_role.get()
-        observations = nodes.get(role, {}).get("observations", [])
-        chart.create_text(12, 12, anchor="w", fill="white", text=role + " PWM command | " + freshness)
-        if not observations:
+        selection = self.capture_signal.get()
+        selected = {"Both": ("duty", "button"), "PWM command": ("duty",),
+                    "Button": ("button",)}.get(selection, ("duty", "button"))
+        chart.create_text(12, 12, anchor="w", fill="white", text=role + " | " + selection + " | " + freshness)
+        if self.capture_view is None:
+            chart.create_text(12, 40, anchor="w", fill="white", text="No observations")
+            return
+        projection = self.capture_view.signal_series(role, selected)
+        series = projection["series"]
+        if not series[0]["points"]:
             chart.create_text(12, 40, anchor="w", fill="white", text="No observations")
             return
         cw, ch = max(chart.winfo_width(), 280), max(chart.winfo_height(), 100)
-        t0, t1 = observations[0]["device_uptime_ms"], observations[-1]["device_uptime_ms"]
-        points = [(45 + (event["device_uptime_ms"]-t0)/max(1,t1-t0)*(cw-85),
-                   ch-25-event["duty"]*(ch-55)/100) for event in observations]
-        if len(points) > 1:
-            chart.create_line(*[v for point in points for v in point], fill="#74d9d4", width=2)
-        for (x,y), event in zip(points, observations):
-            chart.create_oval(x-3,y-3,x+3,y+3,fill="#74d9d4",outline="")
-            chart.create_text(x,y-10,fill="white",text=str(event["duty"])+"%")
-        chart.create_text(12,ch-10,anchor="w",fill="white",
+        t0 = series[0]["points"][0]["device_uptime_ms"]
+        t1 = series[0]["points"][-1]["device_uptime_ms"]
+        for index, item in enumerate(series):
+            name, samples = item["signal"], item["points"]
+            color = "#74d9d4" if name == "duty" else "#edae49"
+            # Separate lanes when both are selected; use the same local uptime axis.
+            lane_height = (ch - 48) / len(series)
+            bottom = 25 + (index + 1) * lane_height
+            top = bottom - lane_height + 12
+            points = []
+            for sample in samples:
+                x = 70 + (sample["device_uptime_ms"] - t0) / max(1, t1 - t0) * (cw - 105)
+                fraction = sample["value"] / 100 if name == "duty" else int(sample["value"])
+                y = bottom - fraction * (bottom - top)
+                points.append((x, y))
+            chart.create_text(12, (top + bottom) / 2, anchor="w", fill=color,
+                              text="PWM %" if name == "duty" else "Button")
+            if len(points) > 1:
+                if name == "button":
+                    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+                        chart.create_line(x0, y0, x1, y0, x1, y1, fill=color, width=2)
+                else:
+                    chart.create_line(*[v for point in points for v in point], fill=color, width=2)
+            for (x, y), sample in zip(points, samples):
+                chart.create_oval(x-3, y-3, x+3, y+3, fill=color, outline="")
+                label = str(sample["value"]) + "%" if name == "duty" else str(int(sample["value"]))
+                chart.create_text(x, y-8, fill="white", text=label)
+        chart.create_text(12, ch-10, anchor="w", fill="white",
                           text=str(t0)+"–"+str(t1)+" ms, this ECU only")
 
     def make_project(self):
@@ -500,6 +552,61 @@ class Desktop:
         output, = self.required(self.output)
         self.background(lambda: studio.verify_native(p, output, self.root))
 
+    def make_demo(self):
+        frame = self.demo_tab
+        self.ttk.Label(frame, text="Selected five-node P01 native vehicle: CAN FD/Ethernet followed by "
+                       "thermal feedback. Requires an already provisioned isolated Linux runner, "
+                       "matching native builds and noninteractive network permissions. No physical "
+                       "hardware or shared emulator clock. Acceptance NOT RUN.", wraplength=850).pack(anchor="w")
+        self.demo_output = self.field(frame, "New output directory outside checkout")
+        self.demo_timeout = self.field(frame, "Campaign timeout (seconds)", "900")
+        self.demo_url = self.tk.StringVar(value="No observation viewer")
+        self.ttk.Label(frame, textvariable=self.demo_url, wraplength=850).pack(anchor="w")
+        self.button(frame, "Start fresh native vehicle demonstration", self.start_demo)
+        self.ttk.Button(frame, text="Open read-only 3D viewer",
+                        command=self.open_demo_view).pack(anchor="w", pady=3)
+        self.ttk.Button(frame, text="Cancel native demonstration",
+                        command=self.cancel_demo).pack(anchor="w", pady=3)
+        self.button(frame, "Compare last two completed native runs", self.compare_demo)
+
+    def start_demo(self):
+        from engineering.simulation.p01_demo import P01Demo
+        self.current_project()
+        output, = self.required(self.demo_output)
+        candidate = P01Demo(self.root, self.head, output, int(self.demo_timeout.get()))
+        if not self.message.askyesno("Native P01 SIL",
+                                    "Run selected five-node native fixtures in the isolated local runner?"):
+            return
+        if self.demo is not None:
+            self.demo_previous = self.demo.report()
+            self.demo.close_viewer()
+        self.demo = candidate
+        self.demo_url.set("Open read-only 3D viewer to observe this run")
+        self.background(candidate.run)
+
+    def open_demo_view(self):
+        try:
+            if self.demo is None:
+                raise ValueError("Start a native vehicle demo first")
+            url = self.demo.viewer_url()
+            self.demo_url.set(url)
+            webbrowser.open(url)
+        except Exception as error:
+            self.message.showerror("Native P01 viewer", str(error))
+
+    def cancel_demo(self):
+        if self.demo is None or self.demo.report() is not None:
+            self.message.showinfo("Native P01", "No active native demonstration")
+        elif self.message.askyesno("Native P01", "Cancel the active native demonstration?"):
+            self.demo.cancel()
+            self.status.set("Native cancellation requested; awaiting process cleanup")
+
+    def compare_demo(self):
+        from engineering.simulation.p01_demo import compare
+        if self.demo is None or self.demo_previous is None:
+            raise ValueError("Two completed native demonstrations are required")
+        self.display(compare(self.demo_previous, self.demo.report()))
+
     def make_functional(self):
         frame = self.functional_tab
         self.ttk.Label(frame, text="Editable logical ECU allocation — no CPU emulation").pack(anchor="w")
@@ -543,9 +650,8 @@ class Desktop:
             widget.insert("1.0", json.dumps(value[field], indent=2))
 
     def run_functional(self):
-        config = json.loads(self.configuration.get("1.0", "end"))
-        events = json.loads(self.events.get("1.0", "end"))
-        self.background(lambda: functional_run(config, events))
+        workspace = self.functional_input()
+        self.background(lambda: functional_run(workspace["configuration"], workspace["events"]))
 
     def make_sessions(self):
         frame = self.session_tab
@@ -571,6 +677,121 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.capture_mode = self.field(frame, "Capture mode", "recorded", ("recorded", "live"))
         self.button(frame, "Monitor capture locally", self.monitor_capture)
+
+    def make_recordings(self):
+        frame = self.recording_tab
+        self.ttk.Label(frame, text="Local scalar recordings; sealed only after all selected sources finish. "
+                       "Separate clocks; no native continuous-stream or physical timing claim.",
+                       wraplength=850).pack(anchor="w")
+        self.rec_mode = self.field(frame, "Acquisition sources", "functional",
+                                   ("functional", "uart", "both"))
+        self.rec_first = self.field(frame, "Recording A / new path", picker="file")
+        self.rec_second = self.field(frame, "Recording B", picker="file")
+        self.rec_max_rows = self.field(frame, "Maximum rows", str(recordings.MAX_ROWS))
+        self.rec_max_mib = self.field(frame, "Maximum MiB", "128")
+        self.button(frame, "Acquire into new recording", self.acquire_recording)
+        self.ttk.Label(frame, text="UART uses the Simulator sessions folder, variant and capture mode. "
+                       "Functional acquisition uses a fresh instance of the Functional ECU lab workspace. "
+                       "Sources: functional or uart-baseline / uart-revised.",
+                       wraplength=850).pack(anchor="w")
+        self.rec_source = self.field(frame, "Filter source")
+        self.rec_domain = self.field(frame, "Filter clock domain")
+        self.rec_signal = self.field(frame, "Filter signal")
+        self.rec_search = self.field(frame, "Search text")
+        self.rec_start = self.field(frame, "Local time start")
+        self.rec_end = self.field(frame, "Local time end")
+        self.rec_offset = self.field(frame, "Result offset", "0")
+        actions = self.ttk.Frame(frame)
+        actions.pack(fill="x")
+        for label, fn in (("Search A", self.search_recording), ("Compare A / B", self.compare_recordings),
+                          ("Plot A", self.plot_recording), ("Plot A / B", self.plot_comparison)):
+            self.ttk.Button(actions, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        self.rec_mdf_folder = self.field(frame, "New MDF output folder")
+        self.button(frame, "Export selected UART domain (optional MDF)", self.export_recording_mdf)
+
+    def recording_filters(self):
+        def optional(variable):
+            return variable.get().strip() or None
+        start, end = optional(self.rec_start), optional(self.rec_end)
+        return {"source": optional(self.rec_source), "domain": optional(self.rec_domain),
+                "signal": optional(self.rec_signal), "search": self.rec_search.get(),
+                "start": int(start) if start is not None else None,
+                "end": int(end) if end is not None else None,
+                "offset": int(self.rec_offset.get()), "limit": 1000}
+
+    def acquire_recording(self):
+        self.current_project()
+        mode = self.rec_mode.get()
+        if mode not in ("functional", "uart", "both"):
+            raise ValueError("Invalid acquisition source selection")
+        workspace = self.functional_input() if mode in ("functional", "both") else None
+        capture = None
+        if mode in ("uart", "both"):
+            capture, variant, capture_mode = self.required(self.session_capture, self.session_variant,
+                                                          self.capture_mode)
+            if capture_mode not in ("recorded", "live"):
+                raise ValueError("Invalid UART mode")
+        max_rows = int(self.rec_max_rows.get())
+        max_bytes = int(self.rec_max_mib.get()) * 1024 * 1024
+        filename = self.dialog.asksaveasfilename(defaultextension=".jsonl")
+        if not filename:
+            return
+        revision = self.head
+        self.rec_first.set(filename)
+
+        def acquire():
+            if studio.git_head(self.root) != revision:
+                raise ValueError("Checkout revision changed; restart Studio")
+            sources = []
+            if workspace is not None:
+                sources.append(recordings.functional_source(sessions.functional_session(workspace, revision)))
+            if capture is not None:
+                live = capture_mode == "live"
+                rows = sessions.stream(Path(capture), variant, live)
+                sources.append(recordings.uart_source(rows, variant, live, "uart-" + variant))
+            return recordings.record(filename, sources, revision, max_rows=max_rows, max_bytes=max_bytes)
+
+        self.background(acquire)
+
+    def search_recording(self):
+        path, = self.required(self.rec_first)
+        filters = self.recording_filters()
+        self.background(lambda: recordings.query(path, **filters))
+
+    def compare_recordings(self):
+        first, second = self.required(self.rec_first, self.rec_second)
+        filters = self.recording_filters()
+        self.background(lambda: recordings.compare(first, second, **filters))
+
+    def plot_recording(self):
+        self.write_recording_plot(False)
+
+    def plot_comparison(self):
+        self.write_recording_plot(True)
+
+    def write_recording_plot(self, comparison):
+        first, = self.required(self.rec_first)
+        second = self.required(self.rec_second)[0] if comparison else None
+        filters = self.recording_filters()
+        filename = self.dialog.asksaveasfilename(defaultextension=".html")
+        if not filename:
+            return
+
+        def write():
+            results = (recordings.compare(first, second, **filters)["recordings"] if comparison else
+                       [recordings.query(first, **filters)])
+            page = recordings.chart_html(results)
+            with Path(filename).open("x", encoding="utf-8") as output:
+                output.write(page)
+            return {"output": filename, "recordings": [result["recording"] for result in results],
+                    "alignment": "NOT ASSERTED", "acceptance": "NOT RUN"}
+
+        self.background(write)
+
+    def export_recording_mdf(self):
+        path, source, domain, folder = self.required(self.rec_first, self.rec_source,
+                                                     self.rec_domain, self.rec_mdf_folder)
+        self.background(lambda: recordings.export_mdf(path, folder, source, domain))
 
     def set_session(self, session):
         if self.session is not None and self.session.observe()["state"] == "RUNNING":
@@ -626,6 +847,126 @@ class Desktop:
         self.background(lambda: sessions.capture_observations(
             capture, variant, mode == "live", self.progress.put))
 
+    def make_providers(self):
+        frame = self.provider_tab
+        self.ttk.Label(frame, text="Independent provider sessions. Native batch progress is a runner stage, "
+                       "not synchronized simulator time. Opt-in QEMU QMP control starts paused; resume within 30 seconds.",
+                       wraplength=850).pack(anchor="w")
+        self.provider_id = self.field(frame, "Session ID", "session-1")
+        self.provider_config = self.field(frame, "Trusted local config JSON", picker="file")
+        self.provider_args = self.field(frame, "Operation arguments JSON", "{}")
+        self.provider_operation = self.field(frame, "Operation", "start", (
+            "start", "stop", "step", "schedule", "reset", "restart", "run_batch",
+            "native_stimulus", "pause", "resume", "cross_provider_sync", "sample_ram", "progress", "physical_timing"))
+        row = self.ttk.Frame(frame)
+        row.pack(fill="x")
+        for label, fn in (("Configure", self.configure_provider), ("Execute operation", self.operate_provider),
+                          ("Remove stopped session", self.remove_provider)):
+            self.ttk.Button(row, text=label, command=lambda f=fn: self.guard(f)).pack(side="left", padx=3)
+        control_row = self.ttk.Frame(frame)
+        control_row.pack(fill="x")
+        for label, operation in (("Confirm / pause QEMU", "pause"), ("Resume QEMU", "resume")):
+            self.ttk.Button(control_row, text=label, command=lambda op=operation:
+                            self.control_native_provider(op)).pack(side="left", padx=3)
+        self.provider_status = self.tk.StringVar(value="No active native batch")
+        self.ttk.Label(frame, textvariable=self.provider_status, wraplength=850).pack(anchor="w")
+        self.button(frame, "Inspect session inventory / capabilities",
+                    lambda: self.display(self.providers.inventory()))
+        self.replay_config = self.field(frame, "Second native config JSON", picker="file")
+        self.button(frame, "Compare two native fixture runs", self.run_provider_replay)
+        self.sync_root = self.field(frame, "Synchronized capture folder", picker="dir")
+        self.sync_digest = self.field(frame, "Expected manifest SHA-256")
+        self.sync_commit = self.field(frame, "Expected source commit", self.head)
+        self.button(frame, "Verify recorded synchronization campaign", self.run_synchronized_replay)
+        self.combined_config = self.field(frame, "Combined native config JSON", picker="file")
+        self.button(frame, "Run native Renode / SIL Kit / QEMU exchange", self.run_combined_native)
+
+    def trusted_provider_config(self, value):
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        if type(value) is not dict:
+            raise ValueError("Invalid provider configuration")
+        if value.get("mode") in ("renode-native", "qemu-native", "combined-native", "renode-case-native"):
+            cfg = value.get("configuration")
+            if type(cfg) is not dict or not isinstance(cfg.get("source_root"), str):
+                raise ValueError("Native source root required")
+            if Path(cfg["source_root"]).resolve() != self.root.resolve():
+                raise ValueError("Native source must be the current Studio checkout")
+            if value["mode"] in ("qemu-native", "combined-native") and cfg.get("source_commit") != self.head:
+                raise ValueError("Native source revision mismatch")
+        if value.get("mode") in ("qemu-live", "renode-case-native"):
+            cfg = value.get("configuration")
+            if type(cfg) is not dict or type(cfg.get("metadata")) is not dict or cfg["metadata"].get("source_commit") != self.head:
+                raise ValueError("Native firmware metadata must pin the current Studio revision")
+        return value
+
+    def configure_provider(self):
+        name, path = self.required(self.provider_id, self.provider_config)
+        self.display(self.providers.configure(name, self.trusted_provider_config(studio.read(path))))
+
+    def update_provider_progress(self):
+        progress = self.providers.observe(self.active_provider)["progress"]
+        self.provider_status.set(self.active_provider + " | " + progress["state"]
+                                 + " | " + str(progress["stage"])
+                                 + " | VM: " + str(progress["native_vm_state"]))
+
+    def control_native_provider(self, operation):
+        # The normal guard rejects work during a batch; only this fixed,
+        # acknowledged control path may run concurrently with that batch.
+        if self.active_provider is None:
+            self.message.showerror("Studio", "No active provider batch")
+            return
+        try:
+            self.providers.operate(self.active_provider, operation)
+            self.update_provider_progress()
+        except (OSError, ValueError) as error:
+            self.message.showerror("Studio", str(error))
+
+    def operate_provider(self):
+        name, operation = self.required(self.provider_id, self.provider_operation)
+        arguments = json.loads(self.provider_args.get())
+        observation = self.providers.observe(name)
+        if operation == "restart":
+            if type(arguments) is not dict or set(arguments) != {"configuration"}:
+                raise ValueError("Restart requires a fresh configuration")
+            self.trusted_provider_config({"mode": observation["provider"]["provider_mode"],
+                                          "configuration": arguments["configuration"]})
+        mode = observation["provider"]["provider_mode"]
+        if operation in ("run_batch", "cross_provider_sync") or (operation == "native_stimulus" and mode == "renode-case-native") or (operation == "start" and mode == "qemu-live"):
+            if studio.git_head(self.root) != self.head:
+                raise ValueError("Checkout revision changed; restart Studio")
+            if self.message.askyesno("Native SIL", "Run the admitted local fixture? No physical target."):
+                self.active_provider = name
+                self.background(lambda: self.providers.operate(name, operation, arguments))
+        else:
+            self.display(self.providers.operate(name, operation, arguments))
+
+    def remove_provider(self):
+        self.providers.remove(self.provider_id.get())
+        self.display(self.providers.inventory())
+
+    def run_provider_replay(self):
+        first, second = self.required(self.provider_config, self.replay_config)
+        a, b = [self.trusted_provider_config(studio.read(path)) for path in (first, second)]
+        if self.message.askyesno("Native SIL", "Run two native fixtures into distinct new output directories?"):
+            self.background(lambda: sessions.native_replay(a, b))
+
+    def run_synchronized_replay(self):
+        root, commit, digest = self.required(self.sync_root, self.sync_commit, self.sync_digest)
+        self.background(lambda: sessions.synchronized_replay(root, commit, digest))
+
+    def run_combined_native(self):
+        path, = self.required(self.combined_config)
+        config = studio.read(path)
+        from engineering.simulation.combined_native_campaign import configuration
+        checked = configuration(config)
+        if checked["source_root"] != self.root.resolve() or checked["source_commit"] != self.head:
+            raise ValueError("Combined campaign requires the current Studio checkout")
+        if studio.git_head(self.root) != self.head:
+            raise ValueError("Checkout revision changed; restart Studio")
+        if self.message.askyesno("Native SIL", "Run the existing isolated native three-provider fixture twice or more?"):
+            self.background(lambda: sessions.combined_native_campaign(config))
+
     def make_scenario(self):
         frame = self.scenario_tab
         self.ttk.Label(frame, text="Existing longitudinal functional scenario + host C++ peer. "
@@ -678,6 +1019,7 @@ class Desktop:
         self.button(frame, "Export interactive diagnostic dashboard", self.run_dashboard)
 
     def run_diagnostic(self):
+        self.current_project()
         capture, variant, pins, policy, principal, role = self.required(
             self.capture, self.diag_variant, self.pins, self.policy, self.principal, self.role)
         self.background(lambda: diagnostic_view(self.root, capture, variant, pins, policy, principal, role))
@@ -769,21 +1111,54 @@ class Desktop:
                        wraplength=850).pack(anchor="w")
         self.repeats = self.field(frame, "Synthetic repetitions", "3")
         self.button(frame, "Run synthetic exchange overview", self.run_exchange)
+        self.ttk.Separator(frame).pack(fill="x", pady=12)
+        self.ttk.Label(frame, text="Local declared dependency comparison — no supplier approval or reuse authorization.",
+                       wraplength=850).pack(anchor="w")
+        self.baseline_dependencies = self.field(frame, "Baseline dependency JSON", picker="file")
+        self.active_dependencies = self.field(frame, "Active dependency JSON", picker="file")
+        self.dependency_checks = self.field(frame, "Check inventory JSON", picker="file")
+        self.button(frame, "Assess declared changes", self.run_dependency_review)
 
     def run_exchange(self):
         try:
             repeats = int(self.repeats.get())
-            if not 1 <= repeats <= 100:
-                raise ValueError("repeats must be between 1 and 100")
+            if not 1 <= repeats <= EXCHANGE_MAX_REPEATS:
+                raise ValueError(f"repeats must be between 1 and {EXCHANGE_MAX_REPEATS}")
         except ValueError as exc:
             self.message.showerror("Studio", str(exc))
             return
         self.background(lambda: exchange_view(repeats))
 
+    def run_dependency_review(self):
+        project = self.current_project()
+        baseline, active, checks = self.required(
+            self.baseline_dependencies, self.active_dependencies, self.dependency_checks)
+        self.background(lambda: dependency_view(project, baseline, active, checks))
+
+    def make_trace(self):
+        frame = self.trace_tab
+        self.ttk.Label(frame, text="Navigate the controlled register and partial source/test links. "
+                       "Execution is not joined; acceptance remains NOT RUN.",
+                       wraplength=850).pack(anchor="w")
+        self.trace_identity = self.field(frame, "Requirement / clause / need / verification ID", "ZARC-VER-001")
+        self.button(frame, "Inspect trace", self.run_trace_review)
+
+    def run_trace_review(self):
+        project = self.current_project()
+        identity, = self.required(self.trace_identity)
+        self.background(lambda: trace_view(project, self.root, identity))
+
     def close(self):
         if self.busy:
             self.message.showinfo("Studio", "Local operation still running; closing is disabled.")
         else:
+            try:
+                self.providers.close()
+                if self.demo is not None:
+                    self.demo.close_viewer()
+            except Exception as error:
+                self.message.showerror("Studio", str(error))
+                return
             self.window.destroy()
 
 

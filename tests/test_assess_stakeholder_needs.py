@@ -61,12 +61,15 @@ class StakeholderNeedAssessmentTests(unittest.TestCase):
 
     def test_refuses_uncontrolled_status_or_disposition(self):
         pairs = [("REVIEWED", "PARTIAL"), ("RECORDED", "ACCEPTED"), ("STALE", "PARTIAL"),
-                 ("PENDING", "PARTIAL"), ("RECORDED", "NOT ASSESSED")]
+                 ("PENDING", "PARTIAL"), ("RECORDED", "NOT ASSESSED"),
+                 ("REQUIRES_EVIDENCE", "IMPLEMENTED"), ([], "PARTIAL"), ("RECORDED", [])]
         for status, disposition in pairs:
             with self.subTest(status=status, disposition=disposition):
                 self.report["rows"][1].update(review_status=status, disposition=disposition)
                 with self.assertRaises(ValueError):
                     self.assess()
+        self.report["rows"][1].update(review_status="REQUIRES_EVIDENCE", disposition="NOT_VERIFIED")
+        self.assertIn("R2", self.assess()["rows"][0]["requirements"]["pending_ids"])
 
     def test_refuses_invalid_linkage(self):
         for linkage in ("N01;N99", "N02;N01", "N01;N01"):

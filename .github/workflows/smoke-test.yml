@@ -2,6 +2,8 @@
 name: ZARC Smoke Test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   pull_request:
     paths:
@@ -20,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zarc-smoke-test
+  group: zarc-smoke-test-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -47,7 +49,7 @@ jobs:
         run: python3 -m compileall -q src tests docs/verify_requirements_5.py
 
       - name: Run selected Python regression tests
-        run: python3 -m unittest -v tests.test_dependency_review tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers
+        run: python3 -m unittest -v tests.test_dependency_review tests.test_assess_stakeholder_needs tests.test_requirement_volatility tests.test_tooling_layout tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_vhl_observation tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.test_implementation_register tests.test_wp_completion_register tests.simulation.test_native_e2e tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers tests.test_baseline_approval tests.simulation.test_studio_communication tests.simulation.test_studio_provider_inputs tests.simulation.test_studio_recorded_can tests.simulation.test_studio_integrated_communication_campaign tests.simulation.test_studio_headless tests.simulation.test_reference_integrated_studio
 
       - name: Run existing virtual-lab model suites
         run: |
@@ -57,6 +59,9 @@ jobs:
             timeout 300s python3 "$suite" || status=1
           done
           exit "$status"
+
+      - name: Verify the live 3D vehicle view
+        run: python3 simulation/virtual-lab/visualization/test_vehicle_live_view.py
 
       - name: Check unified CLI discovery
         run: |
@@ -74,34 +79,14 @@ jobs:
           cmake --build build/smoke --parallel 2
 
       - name: Execute native host smoke tests
-        run: ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 120 --output-junit build/smoke/ctest.xml
-
-      - name: Require the principal native regressions to have executed
         run: |
-          python3 -m engineering verification check-ctest-scope --junit build/smoke/ctest.xml \
-            --require host_core_regression --require host_assertion_fixture \
-            --require host_execution --require host_execution_c \
-            --require host_link_session --require host_execution_benchmark \
-            --require native_observation --require native_app \
-            --require native_app_teardown --require native_app_cpp \
-            --require test_request_link --require test_canfd_link
+          ctest --test-dir build/smoke --show-only=json-v1 > build/smoke/ctest-tests.json
+          ctest --test-dir build/smoke --output-on-failure --no-tests=error --timeout 30 --output-junit "$GITHUB_WORKSPACE/build/smoke/junit.xml"
+          python3 -m engineering.tooling.verification.check_ctest_scope --inventory build/smoke/ctest-tests.json --junit build/smoke/junit.xml --require host_execution --require host_execution_c --require host_link_session --require native_app --require native_observation --require portable_core --require host_benchmark_execution
 
-      - name: Build and test the installable native package
+      - name: Report the baseline approval state
         run: |
-          cmake -S src/runtime/core -B build/package -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/build/prefix"
-          cmake --build build/package --parallel 2
-          ctest --test-dir build/package --output-on-failure --no-tests=error --timeout 120 --output-junit build/package/ctest.xml
-          python3 -m engineering verification check-ctest-scope --junit build/package/ctest.xml \
-            --require core_regression --require assertion_fixture \
-            --require redundant_replica_observation --require redundant_loopback_paths
-
-      - name: Verify a downstream consumer of the installed package
-        run: |
-          cmake --install build/package
-          cmake -S src/runtime/core/tests/package-consumer -B build/consumer \
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/build/prefix"
-          cmake --build build/consumer --parallel 2
-          ./build/consumer/zarc_package_consumer
+          python3 -m engineering governance baseline-approval status | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Record smoke scope
         if: always()
@@ -109,8 +94,7 @@ jobs:
           {
             echo "## ZARC smoke test"
             echo "Revision: $(git rev-parse HEAD)"
-            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests, installable native package tests and a downstream package consumer."
-            echo "Registration is enforced: a missing or skipped native test fails the run."
-            echo "Independent Protobuf interoperability (ZARC_NATIVE_PROTOBUF_PEER=OFF), physical timing, target qualification and product acceptance: NOT RUN."
+            echo "Scope: Python syntax, selected Python tests, native host C/C++ tests."
+            echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"

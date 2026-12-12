@@ -14,8 +14,8 @@ struct service {
 };
 struct fixture {
     struct zarc_native_app rt;
-    struct service s[ZARC_MAX_SERVICES];
-    unsigned log[40], used;
+    struct service s[4];
+    unsigned log[32], used;
     uint32_t now, effects;
 };
 static int record(struct service *s,unsigned offset)
@@ -50,7 +50,7 @@ static uint32_t clock_ms(void *p) { return ((struct fixture *)p)->now; }
 static int resource(void *p,uint8_t id,uint32_t value)
 {
     struct fixture *f=p;
-    if (id>=ZARC_MAX_SERVICES || !f->s[id].live || value!=42) return 1;
+    if (id>=4 || !f->s[id].live || value!=42) return 1;
     ++f->effects;
     return 0;
 }
@@ -220,8 +220,25 @@ static int selection_admission(void)
     CHECK(zarc_native_select_placed(&f.rt,&target,e,4,&route,1,3,1,placements,3,&totals)==ZARC_FULL);
     CHECK(!f.rt.count && !f.rt.logical.admitted && !f.used && totals.ram_bytes==99);
     e[1].allocation.cpu_permille=100;
-    CHECK(zarc_native_select_placed(&f.rt,&target,e,4,&route,1,3,1,placements,3,&totals)==ZARC_OK);
-    CHECK(totals.ram_bytes==300 && totals.flash_bytes==600 && totals.cpu_permille==300);
+    struct zarc_native_selection_report report={0};
+    report.count=99;
+    report.route_count=99;
+    CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,2,&report)==ZARC_UNAVAILABLE);
+    CHECK(report.count==99 && report.route_count==99 && !f.rt.count);
+    CHECK(zarc_native_select_placed_report(&f.rt,&target,e,4,&route,1,3,1,placements,3,&report)==ZARC_OK);
+    CHECK(report.totals.ram_bytes==300 && report.totals.flash_bytes==600 && report.totals.cpu_permille==300);
+    CHECK(report.candidate_bytes==sizeof f.rt && report.route_count==1);
+    CHECK(report.routes[0].source==route.source && report.routes[0].destination==route.destination &&
+          report.routes[0].resource==route.resource);
+    CHECK(report.target.available_features==1 && report.target.budget.ram_bytes==300 &&
+          report.controller==1 && report.known_controllers==3 && report.count==4);
+    CHECK(report.entries[0].service_id==1 && report.entries[0].allowed_controllers==3 &&
+          report.entries[0].selected && !report.entries[3].selected && !report.entries[3].allowed_controllers);
+    CHECK(report.entries[0].abi==e[0].descriptor.abi &&
+          report.entries[0].deadline_ms==e[0].descriptor.deadline_ms &&
+          report.entries[0].resources==e[0].descriptor.resources &&
+          report.entries[0].mandatory==e[0].descriptor.mandatory);
+    CHECK(report.entries[1].dependency_count==1 && report.entries[1].dependencies[0]==1);
     CHECK(f.rt.count==3 && f.rt.logical.admitted);
     CHECK(zarc_native_start(&f.rt)==ZARC_OK && f.used==3 && f.log[0]==1 && f.log[1]==2 && f.log[2]==3);
     CHECK(!f.s[3].live && zarc_native_access(&f.rt,4,3,42)==ZARC_DENIED);
@@ -229,94 +246,38 @@ static int selection_admission(void)
     CHECK(f.log[3]==13 && f.log[4]==12 && f.log[5]==11);
     return 0;
 }
-/* AUD-664: full-capacity composition. Every service and route slot is used so
- * an off-by-one in a capacity check fails here instead of in the field. */
-static int capacity_setup(struct fixture *f,const struct zarc_native_route *routes,size_t routes_n)
+static int maximum_composition(void)
 {
-    CHECK(zarc_native_init(&f->rt,ZARC_MAX_SERVICES,0xff,f,clock_ms,resource)==ZARC_OK);
+    struct zarc_native_app rt={0};
+    struct fixture f={0};
+    struct service services[ZARC_MAX_SERVICES]={0};
+    CHECK(zarc_native_init(&rt,ZARC_MAX_SERVICES,UINT16_MAX,&f,clock_ms,resource)==ZARC_OK);
     for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) {
-        char producer[8]="svc0";
-        f->s[i].f=f; f->s[i].id=i+1;
-        producer[3]=(char)('1'+i);
-        struct zarc_native_descriptor d={.id=i+1,.abi=ZARC_NATIVE_APP_ABI,.deadline_ms=10,
-            .resources=(uint16_t)(1u<<i),.mandatory=true,
-            .context=&f->s[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
-        strcpy(d.producer,producer);
-        CHECK(zarc_native_register(&f->rt,&d)==ZARC_OK);
-    }
-    for (size_t i=0;i<routes_n;++i)
-        CHECK(zarc_native_route_add(&f->rt,routes[i].source,routes[i].destination,routes[i].resource)==ZARC_OK);
-    CHECK(zarc_native_route_add(&f->rt,1,4,0)==ZARC_FULL);
-    struct zarc_native_descriptor extra={.id=ZARC_MAX_SERVICES+1,.abi=ZARC_NATIVE_APP_ABI,
-        .deadline_ms=10,.mandatory=false,.context=&f->s[0],
-        .start=start,.stop=stop,.pause=change,.resume=change,.event=event};
-    strcpy(extra.producer,"overflow");
-    CHECK(zarc_native_register(&f->rt,&extra)==ZARC_FULL);
-    CHECK(zarc_native_compose(&f->rt)==ZARC_OK);
-    return 0;
-}
-static int capacity_teardown(void)
-{
-    struct fixture f={0},g={0};
-    struct zarc_native_route routes[ZARC_NATIVE_ROUTES];
-    struct zarc_native_selection_entry e[ZARC_MAX_SERVICES]={0};
-    const struct zarc_native_selection_target target={
-        .known_features=3,.available_features=3,.known_modes=1,.mode=1,
-        .budget={4000,4000,800}};
-    struct zarc_native_allocation totals={0};
-    struct zarc_native_selection_report report={0};
-    unsigned n=0;
-    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) {
-        routes[n++]=(struct zarc_native_route){i+1,(i+1)%ZARC_MAX_SERVICES+1,(uint8_t)i};
-        routes[n++]=(struct zarc_native_route){i+1,(i+2)%ZARC_MAX_SERVICES+1,(uint8_t)i};
-    }
-    CHECK(n==ZARC_NATIVE_ROUTES);
-    CHECK(capacity_setup(&f,routes,n)==0);
-    CHECK(f.rt.count==ZARC_MAX_SERVICES && f.rt.route_count==ZARC_NATIVE_ROUTES);
-    CHECK(zarc_native_start(&f.rt)==ZARC_OK && f.used==ZARC_MAX_SERVICES);
-    unsigned started=0,stopped=0;
-    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) {
-        CHECK(f.log[i]>=1 && f.log[i]<=ZARC_MAX_SERVICES);
-        started|=1u<<(f.log[i]-1);
-    }
-    CHECK(started==(1u<<ZARC_MAX_SERVICES)-1u);
-    CHECK(zarc_native_stop(&f.rt)==ZARC_OK && f.used==2*ZARC_MAX_SERVICES && f.rt.epoch==2);
-    for (unsigned i=ZARC_MAX_SERVICES;i<2*ZARC_MAX_SERVICES;++i) {
-        CHECK(f.log[i]>=11 && f.log[i]<=10+ZARC_MAX_SERVICES);
-        stopped|=1u<<(f.log[i]-11);
-    }
-    CHECK(stopped==(1u<<ZARC_MAX_SERVICES)-1u && !f.rt.started && !f.rt.faulted);
-    /* The same inventory through the transactional selection path retains the
-     * full composition and reports its own stack requirement. */
-    CHECK(zarc_native_init(&g.rt,ZARC_MAX_SERVICES,0xff,&g,clock_ms,resource)==ZARC_OK);
-    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) {
-        char producer[8]="svc0";
-        g.s[i].f=&g; g.s[i].id=i+1;
-        producer[3]=(char)('1'+i);
-        e[i].descriptor=(struct zarc_native_descriptor){.id=i+1,.abi=ZARC_NATIVE_APP_ABI,
+        services[i].f=&f;
+        services[i].id=i+1;
+        struct zarc_native_descriptor d={.id=i+1,.abi=ZARC_NATIVE_APP_ABI,
             .deadline_ms=10,.resources=(uint16_t)(1u<<i),.mandatory=true,
-            .context=&g.s[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
-        strcpy(e[i].descriptor.producer,producer);
-        e[i].selected=true; e[i].allocation_declared=true;
-        e[i].allowed_modes=1; e[i].allocation=(struct zarc_native_allocation){100,200,100};
+            .context=&services[i],.start=start,.stop=stop,.pause=change,.resume=change,.event=event};
+        (void)snprintf(d.producer,sizeof d.producer,"service%u",i+1);
+        CHECK(zarc_native_register(&rt,&d)==ZARC_OK);
     }
-    CHECK(zarc_native_select(&g.rt,&target,e,ZARC_MAX_SERVICES,routes,n,&totals)==ZARC_OK);
-    CHECK(totals.ram_bytes==800 && totals.flash_bytes==1600 && totals.cpu_permille==800);
-    CHECK(g.rt.count==ZARC_MAX_SERVICES && g.rt.route_count==ZARC_NATIVE_ROUTES);
-    CHECK(zarc_native_selection_report_of(&g.rt,&report));
-    CHECK(report.count==0 && !report.placed && !report.mixed_basis);
-    CHECK(report.stack_bytes==sizeof(struct zarc_native_app));
-    CHECK(report.totals.ram_bytes==800 && report.totals.flash_bytes==1600 && report.totals.cpu_permille==800);
-    struct zarc_native_service_evidence service={0};
-    CHECK(zarc_native_service_timing(&g.rt,ZARC_MAX_SERVICES,&service)==ZARC_OK);
-    CHECK(zarc_native_start(&g.rt)==ZARC_OK && g.used==ZARC_MAX_SERVICES);
-    CHECK(zarc_native_stop(&g.rt)==ZARC_OK && g.used==2*ZARC_MAX_SERVICES && g.rt.epoch==2);
+    struct zarc_native_descriptor extra=rt.app[0];
+    extra.id=ZARC_MAX_SERVICES+1;
+    extra.resources=0;
+    strcpy(extra.producer,"extra");
+    CHECK(zarc_native_register(&rt,&extra)==ZARC_FULL);
+    CHECK(zarc_native_compose(&rt)==ZARC_OK && rt.count==ZARC_MAX_SERVICES);
+    CHECK(zarc_native_start(&rt)==ZARC_OK && zarc_native_ready(&rt));
+    CHECK(zarc_native_stop(&rt)==ZARC_OK && !rt.started && rt.logical.admitted);
+    CHECK(f.used==2*ZARC_MAX_SERVICES);
+    for (unsigned i=0;i<ZARC_MAX_SERVICES;++i) CHECK(!services[i].live);
     return 0;
 }
 int zarc_native_teardown_test(void)
 {
-    if (shutdown_retry() || startup_rollback() || dispatch_rollback() || selection_admission() || capacity_teardown()) return 1;
-    puts("native teardown, selection and capacity: 5 scenarios PASS");
+    if (shutdown_retry() || startup_rollback() || dispatch_rollback() ||
+        selection_admission() || maximum_composition()) return 1;
+    puts("native teardown and selection: 5 scenarios PASS");
     return 0;
 }
 

@@ -1,0 +1,208 @@
+# ZARC local virtual hardware lab (container)
+
+One image that runs the repository's own virtual lab end to end on any Docker
+host: pinned Zephyr, pinned Zephyr SDK, pinned Renode, the repository at the
+built revision, and one driver that executes every lab campaign with a
+retained log per step.
+
+Nothing here re-implements a check. `docker/entrypoint.sh` only invokes
+`simulation/renode/lab.py`, `simulation/renode/build-p01-network.sh` with
+`simulation/renode/p01-network.robot`, `simulation/virtual-lab/target-boot/**`,
+`simulation/virtual-lab/verification/p01_replay.py`,
+`simulation/virtual-lab/visualization/**` and `python -m engineering ...` —
+the same entry points the repository's gates use — then renders what those
+tools wrote.
+
+## Quick start
+
+```bash
+docker build -f docker/dockerfile -t zarc-lab:local .
+docker run --rm zarc-lab:local doctor        # toolchain identity first
+docker run --rm zarc-lab:local quick         # fast campaign, ~10 min
+docker run --rm zarc-lab:local all           # complete campaign, about an hour
+```
+
+Or with Compose:
+
+```bash
+docker compose -f docker/compose.yaml build
+docker compose -f docker/compose.yaml run --rm lab quick
+docker compose -f docker/compose.yaml run --rm --service-ports lab serve
+```
+
+Then open <http://localhost:8080/> for the run report and
+<http://localhost:8767/> for the vehicle studio.
+
+## What is inside the image
+
+| Component | Pin | Provisioned by |
+| --- | --- | --- |
+| Zephyr | `v4.2.0` = `413b789deb391d3a37d06b463288a5fe765ee57e` | `west init/update`, verified by `.github/scripts/verify-dependency-source.sh` |
+| Zephyr SDK | `0.17.2` (`arm-zephyr-eabi` + host tools, so the Xilinx R5 QEMU is SDK-provided) | `simulation/renode/install-sdk.sh` |
+| Renode | `1.17.1` linux-portable, sha256 pinned | release tarball, digest checked in the Dockerfile |
+| west / cmake | `1.4.0` / `3.27.7` | virtual environment at `/opt/lab-venv` |
+| Source | the revision in the build context | `COPY . /lab/repo` |
+
+The repository is committed inside the image, so the lab's "clean tracked
+tree" precondition is satisfied by the image itself rather than by the host
+working directory.
+
+## Commands
+
+| Command | Runs |
+| --- | --- |
+| `doctor` | toolchain identity, pinned revisions, required paths |
+| `p01-host` | host regression suite from `verify-renode.yml` (C units + Python) |
+| `vhl-host` | portable firmware/plant checks from `verify-vhl-target-boot.yml` |
+| `trace` | requirement → scenario → clause trace |
+| `smoke` | one Renode case (`nucleo_h743zi`) |
+| `matrix` | all fifteen Renode peripheral cases |
+| `vehicle` | both Renode vehicle variants plus the variant exchange |
+| `p01-network` | four connected native ECUs: CAN FD segments, Ethernet peer signals, ADC/PWM thermal loop, logical replay |
+| `target-boot` | three native ECU boot probes (Cortex-M3, M4, R5) in QEMU |
+| `session` | three concurrent native role sessions over logical grants |
+| `vehicle-campaign` | native role observations coupled to the vehicle model |
+| `studio` | retained vehicle studio snapshot |
+| `completion` | virtual lab completion dashboard (12 criteria) |
+| `portal` | build and verify the public portal |
+| `report` | render `index.html` from whatever the run retained |
+| `quick` | fast campaign: no peripheral matrix, no Renode vehicle variants |
+| `all` | complete campaign: every command above |
+| `serve` | dashboard on 8080, vehicle studio on 8767, logs on 8080 |
+| `shell` | interactive bash inside the image |
+
+## Where the output goes
+
+```
+/lab/out/run/                  retained run
+  steps.tsv                    one row per step: name, exit code, seconds, command
+  logs/<step>.log              full stdout/stderr of that step
+  doctor.json                  toolchain identity
+  renode-smoke/                summary.json + per-case console.log, result.json
+  renode-matrix/               fifteen cases
+  renode-vehicle/              both variants + exchange
+  p01-network/                 Robot reports, plant traces, replay compare
+  target-boot/                 per-role result.json, uart.log, build.log, ELF
+  session/                     session.json + per-role UART captures
+  vehicle-campaign/            summary.json + vehicle.jsonl trace
+  studio/studio.json           retained studio frame
+  completion/                  completion dashboard JSON
+  site/                        verified public portal
+  index.html                   the rendered report
+/lab/published/                copies of the reports and logs above
+```
+
+`/lab/published` is bind-mounted to `build/local-lab` by the Compose file, so
+the host keeps the report, logs and summaries after the container is removed.
+Source worktrees and ELF output stay in the named volume because they are
+large and reproducible.
+
+## The connected vehicle inside the lab
+
+`lab p01-network` (part of `lab all`) is the repository's own connected
+campaign, not a second implementation:
+
+1. `simulation/renode/build-p01-network.sh` builds the four ZARC runtime
+   applications from `src/runtime/core/applications/p01-network` once, plus
+   the configuration and feedback variants, and records
+   `build/p01-network-evidence/images.sha256`.
+2. `renode-test --include embedded simulation/renode/p01-network.robot` runs
+   the eight retained embedded scenarios with `front`+`body` on `frontbus`,
+   `rear`+`power` on `rearbus`, and both segments bridged by the emulated
+   Ethernet switch, so a demand on one segment is observable as a peer signal
+   on the other.
+3. The thermal scenario holds demand asserted while the plant moves the ADC
+   voltage; the firmware produces inhibit/recover itself and the retained
+   grant trace records every native ADC sample.
+4. The thermal scenario is repeated in a fresh simulator and
+   `p01_replay.py` requires the two logical traces to match. The image hashes
+   are verified before and after every suite.
+
+The report renders the per-case results, the seven-step thermal trace and the
+replay verdict from the retained files. The five-node variant that adds the
+ARM64 Linux HPC guest needs a Buildroot image and a TAP bridge; it runs only in
+`verify-renode.yml` and is named as not run in the report.
+
+## Reading the result
+
+- The report lists every step with its exit code and a link to its log, so a
+  red step cannot be hidden behind a green summary.
+- `completion` is shown as `OBSERVED <n>` rather than `PASS`: the dashboard
+  exits 1 while the VHL scope is incomplete (the honest baseline here, `0 of
+  12`), so that exit is a measured verdict, not a failed run. Its JSON is
+  retained in `completion/` and the raw code stays in `steps.tsv`. A dashboard
+  that cannot measure at all (exit 2 or worse) still fails the campaign.
+- `/lab/out/run/index.html` is self-contained and can be archived.
+- `serve` publishes the report on 8080 and the read-only vehicle studio on
+  8767. The studio binds loopback inside the image; `socat` bridges the
+  published port to it, which is why `socat` is part of the image.
+
+## Scope: what a green run means
+
+A passing run means the pinned toolchain for this revision builds the
+repository's native firmware and models, and every retained log and summary
+agrees with the exit status shown. It does **not** establish
+binary-equivalent virtual hardware, physical or HIL acceptance, recipient
+network isolation, or any production safety claim. The complete virtual lab
+remains `BLOCKED` (0 of 12 criteria) until independent evidence is admitted;
+the completion step in the report says so in its own words.
+
+## Requirements
+
+- Docker with BuildKit (any recent Docker Desktop or Engine).
+- `linux/amd64`; the image downloads x86-64 toolchains by design.
+- About 20 GB of disk for the image (18.3 GB) and one complete campaign.
+- 8 GB of RAM is enough; the campaigns run one emulator set at a time.
+- Network access during `docker build` only (toolchain download). A built
+  image runs offline.
+
+## Rebuilding after a source change
+
+The toolchain layers are cached above `COPY .`, so a source edit only
+rebuilds the last layers:
+
+```bash
+docker build -f docker/dockerfile -t zarc-lab:local .
+```
+
+The image records its revision in `/opt/image-version` and the report shows
+`source_commit` from `git rev-parse HEAD` inside the image.
+
+## What the local campaign does not run
+
+These are boundaries of the local image, recorded rather than hidden:
+
+1. **Five-node HPC variant.** `p01-network.robot` also defines a scenario in
+   which the four native ECUs exchange Ethernet telemetry with an ARM64 Linux
+   HPC guest. It needs a Buildroot image and a TAP bridge, so it runs in
+   `verify-renode.yml`; the local report names it as not run. The three
+   additional CPU-profile boots (Cortex-M3, M4, R5) still run here as isolated
+   `target-boot` probes and sessions.
+2. **Physical device testing.** No board, HIL rig or bus hardware is touched;
+   every verdict above is SIL development evidence.
+3. **Full acceptance.** `completion` stays at 0 of 12 criteria and exits 1 by
+   design: independently admitted evidence has not been supplied. The step is
+   reported as `OBSERVED`, with its code retained in `steps.tsv`.
+
+## Troubleshooting
+
+- `doctor` fails on a missing path: the image was built with
+  `--no-cache` against a network without access to GitHub; rebuild.
+- A Renode case fails: read `/lab/out/run/logs/<step>.log` and the per-case
+  `console.log`; the report links both.
+- `target-boot` reports `exactly one SDK-provided <qemu> required`: the SDK
+  host tools did not unpack; rebuild the SDK layer.
+- `p01-network` reports a Robot failure: read
+  `/lab/out/run/logs/p01-network.log` for the full console, then
+  `/lab/out/run/p01-network/console.log` for the retained Robot run.
+- `serve` shows an empty studio: the studio needs a retained
+  `vehicle-campaign/vehicle.jsonl`. Run `lab vehicle-campaign` first, or start
+  `serve` after `lab quick` / `lab all`.
+
+## Why the files are named this way
+
+The repository enforces a file-naming convention that rejects a capitalised
+`Dockerfile` at the root and a root `.dockerignore`. The image therefore uses
+`docker/dockerfile` (passed with `-f`) and `docker/dockerfile.dockerignore`,
+which Docker reads automatically for that file name. The names are checked by
+`tests/test_repository_naming.py` conventions and pass it.

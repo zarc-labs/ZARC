@@ -6,13 +6,9 @@ gate, scope, mandatory test selectors, authors and separate reviewer identities.
 It accepts a pinned AI proposal with model, input and assessment digests, and
 reuses exact-revision unit execution records and the existing VER-022 verdict
 metadata evaluator. The human verdict must bind the policy, proposal and
-execution digests together. The execution record must carry the policy's
-`configuration_sha256`; a record that omits it leaves configuration
-correspondence unestablished and holds the decision OPEN, and a record that
-confirms a different configuration is refused as an identity mismatch.
-Missing/nonpassing tests, missing or out-of-scope review, nonpassing human
-verdict, undeclared independence, conflict or stale artifact identity hold the
-decision OPEN.
+execution digests together. Missing or mismatched execution configuration cannot establish review readiness: an absent configuration leaves the decision OPEN, and a conflicting configuration is refused. Missing/nonpassing tests, missing or out-of-scope
+review, nonpassing human verdict, undeclared independence, conflict or stale
+artifact identity hold the decision OPEN.
 
 READY_FOR_AUTHORIZED_DECISION means the supplied records are internally
 consistent, not that acceptance was granted. The caller must independently

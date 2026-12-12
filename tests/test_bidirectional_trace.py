@@ -18,7 +18,7 @@ class BidirectionalTraceTests(unittest.TestCase):
         self.register = {"source_commit": "a" * 40, "requirements_manifest_sha256": "b" * 64, "rows": [
             {"id": "R1", "kind": "requirement", "parent_id": "", "scope": "LAB", "gate": "G2",
              "requirement": "Required behavior", "acceptance_criteria": "Check behavior",
-             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": ["ADR-0001"],
+             "component": "CMP-001", "interfaces": ["INT-001"], "adrs": [],
              "verification_strategy": "Test", "acceptance": "NOT RUN",
              "candidate": {"design": "docs/design.md", "paths": ["src/a.py"], "additional_links": {
                  "design": "docs/detail.md", "test_paths": ["tests/test_a.py"],
@@ -72,31 +72,21 @@ class BidirectionalTraceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build()
 
-    def test_withdrawn_workflow_reference_is_unresolved(self):
-        link = self.register["rows"][0]["candidate"]["additional_links"]
-        link["unit_test_ids"] = []
-        linked = self.build()
-        self.assertEqual(linked["rows"][0]["test_link_state"], "SELECTOR UNRESOLVED")
-        self.assertEqual(linked["workflow_reverse"][0]["state"], "PRESENT")
-        report = build_trace(self.register, self.needs, self.requirements, self.clauses,
-                             self.verification, withdrawn={".github/workflows/test.yml"})
-        self.assertEqual(report["rows"][0]["test_link_state"], "SELECTOR UNRESOLVED")
-        self.assertEqual(report["workflow_reverse"][0]["state"], "WITHDRAWN")
-        # The reference is still recorded, so the obligation is not selector-free.
-        self.assertEqual(report["without_test_selectors"], ["R1.1"])
-        self.register["rows"][0]["candidate"]["workflow_state"] = "PRESENT"
-        self.assertEqual(self.build()["rows"][0]["test_link_state"], "SELECTOR LINKED")
-
-    def test_reverse_indexes_every_forward_relationship(self):
+    def test_reverse_architecture_links_keep_parent_context_separate(self):
+        self.register["rows"][0]["adrs"] = ["ADR-0001"]
         reverse = self.build()["reverse"]
         self.assertEqual(reverse["owners"], {"Quality": ["R1"]})
         self.assertEqual(reverse["profiles"], {"Core": ["R1"]})
         self.assertEqual(reverse["adrs"], {"ADR-0001": ["R1"]})
         self.assertEqual(reverse["clauses"], {"R1": ["R1.1"]})
 
-    def test_gate_verification_identity_and_method_are_independently_checked(self):
+    def test_gate_identity_and_method_drift_refused(self):
         before = copy.deepcopy(self.register)
         self.register["rows"][0]["gate"] = "G0"
+        with self.assertRaisesRegex(ValueError, "controlled gate drift"):
+            self.build()
+        self.register = copy.deepcopy(before)
+        self.register["rows"][1]["gate"] = "G2"
         with self.assertRaisesRegex(ValueError, "controlled gate drift"):
             self.build()
         self.register = copy.deepcopy(before)
@@ -109,6 +99,15 @@ class BidirectionalTraceTests(unittest.TestCase):
             self.build()
         self.register = copy.deepcopy(before)
         self.assertEqual(self.build()["rows"][0]["gate"], "G2")
+
+    def test_native_symbol_reverse_does_not_inherit_clause(self):
+        link = self.register["rows"][0]["candidate"]["additional_links"]
+        link["native_source_anchors"] = [{"path": "src/a.c", "symbol": "zarc_f",
+                                           "anchor": "int zarc_f(void)", "scope": "fixture"}]
+        report = self.build()
+        self.assertEqual(report["reverse"]["native_symbols"], {"src/a.c::zarc_f": ["R1"]})
+        self.assertEqual(report["rows"][1]["native_source_anchors"], [])
+        self.assertEqual(report["acceptance"], "NOT RUN")
 
     def test_multiple_workflows_preserve_reverse_identity(self):
         link = self.register["rows"][0]["candidate"]["additional_links"]

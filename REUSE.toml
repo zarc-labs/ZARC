@@ -16,7 +16,6 @@ path = [
   "CONTRIBUTING.md",
   "GOVERNANCE.md",
   "README.md",
-  "requirements-gap-analysis.md",
   "REUSE.toml",
   "SECURITY.md",
   "SUPPORT.md",
@@ -27,6 +26,7 @@ path = [
   "website/**",
   "tests/**",
   "simulation/**",
+  "docker/**",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"

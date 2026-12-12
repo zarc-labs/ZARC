@@ -49,6 +49,9 @@ class QemuHarnessTests(unittest.TestCase):
             output=Path(temp)/"images"
             record=build_targets(output,qemu=True)["record"]
             self.assertTrue(record["qemu_semihosting"])
+            self.assertEqual(record["vector_count"],504)
             self.assertEqual(record["target_execution"],"NOT RUN")
             for name in ("arm-m3","arm-m4","riscv32"):
-                self.assertIn(b"ZARC TARGET VECTOR MATCH 504",(output/(name+".elf")).read_bytes())
+                # The firmware emits the count from the generated vector inventory at
+                # runtime. Only the text prefix is a literal in the built image.
+                self.assertIn(b"ZARC TARGET VECTOR MATCH ",(output/(name+".elf")).read_bytes())

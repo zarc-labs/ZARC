@@ -1,23 +1,13 @@
 """Candidate execution trace must preserve individual outcomes and scope."""
 # SPDX-License-Identifier: MIT
 import io
-import os
-import platform
-import shutil
+from pathlib import Path
+import sys
 import tempfile
 import unittest
-from pathlib import Path
-from unittest import mock
 
-from engineering.pipeline.generate_implementation_register import ROOT
 from engineering.pipeline.record_unit_execution import (
-    RecordedResult,
-    confined_output,
-    discovered_test_ids,
-    environment,
-    join_outcomes,
-    measured,
-    run,
+    RecordedResult, development_verdict, discovered_test_ids, join_outcomes, linked_suite,
 )
 
 
@@ -62,6 +52,14 @@ class UnitExecutionRecordTests(unittest.TestCase):
                                   "test_expected": "EXPECTED_FAILURE",
                                   "test_unexpected": "UNEXPECTED_SUCCESS"})
 
+    def test_development_verdict_holds_unfinished_or_unexpected_results(self):
+        for state in ("INCOMPLETE", "UNEXPECTED_SUCCESS", "ERROR", "FAIL"):
+            with self.subTest(state=state):
+                self.assertEqual(development_verdict({"fixture": state}, {}), "FAIL")
+        for linked_state in ("MISSING EXECUTION", "LINKED UNIT TESTS NOT ALL PASSED"):
+            self.assertEqual(development_verdict({"fixture": "PASS"}, {linked_state: 1}), "FAIL")
+        self.assertEqual(development_verdict({"fixture": "SKIPPED"}, {}), "PASS")
+
     def test_join_does_not_inherit_parent_result(self):
         base = {"candidate_scope": "partial candidate", "kind": "requirement", "parent_id": ""}
         trace = {"source_commit": "a" * 40, "requirements_manifest_sha256": "b" * 64,
@@ -78,6 +76,43 @@ class UnitExecutionRecordTests(unittest.TestCase):
         self.assertTrue(all(r["acceptance"] == "NOT RUN" for r in report["rows"]))
         with self.assertRaisesRegex(ValueError, "revision"):
             join_outcomes(trace, {"a": "PASS"}, "c" * 40)
+
+    def test_linked_suite_deduplicates_shared_selectors(self):
+        name = self.id()
+        trace = {"rows": [{"unit_test_ids": [name]}, {"unit_test_ids": [name]}]}
+        self.assertEqual(discovered_test_ids(linked_suite(trace)), [name])
+
+    def test_linked_suite_names_a_selector_that_yields_other_identities(self):
+        # A class selector imports cleanly but expands to many identities, so the
+        # declared inventory and the discovery disagree about the selector itself.
+        with self.assertRaisesRegex(ValueError, "discovery differs.*UnitExecutionRecordTests"):
+            linked_suite({"rows": [{"unit_test_ids": [
+                "tests.test_unit_execution_record.UnitExecutionRecordTests"]}]})
+
+    def test_linked_suite_reports_the_import_failure_instead_of_a_duplicate(self):
+        # Two selectors from one module whose import fails used to collapse onto a
+        # single synthetic loader identity, so the refusal read "duplicate discovered
+        # unit test identity" and named neither the module nor the missing dependency.
+        module = "zarc_absent_dependency_probe"
+        dependency = "zarc_missing_dependency_for_test"
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, module + ".py").write_text(
+                "import " + dependency + "\n"
+                "import unittest\n\n\n"
+                "class Case(unittest.TestCase):\n"
+                "    def test_probe(self):\n"
+                "        pass\n", encoding="utf-8")
+            sys.path.insert(0, directory)
+            try:
+                trace = {"rows": [{"unit_test_ids": [module + ".Case.test_probe",
+                                                     module + ".Case.test_other"]}]}
+                with self.assertRaisesRegex(ValueError, "could not be imported") as raised:
+                    linked_suite(trace)
+            finally:
+                sys.path.remove(directory)
+                sys.modules.pop(module, None)
+        self.assertIn(dependency, str(raised.exception))
+        self.assertNotIn("duplicate", str(raised.exception))
 
     def test_unknown_execution_state_is_refused(self):
         trace = {"source_commit": "a", "requirements_manifest_sha256": "b", "rows": []}
@@ -113,46 +148,6 @@ class UnitExecutionRecordTests(unittest.TestCase):
             trace["rows"][0]["unit_test_ids"] = selectors
             with self.subTest(selectors=selectors), self.assertRaisesRegex(ValueError, "selector"):
                 join_outcomes(trace, {"a": "PASS"}, "a")
-
-    def test_environment_records_the_reproducing_interpreter(self):
-        record = environment()
-        self.assertEqual(record["python_version"], platform.python_version())
-        self.assertTrue(record["python_implementation"])
-        self.assertTrue(record["platform"])
-        distributions = record["distributions"]
-        self.assertEqual(list(distributions), sorted(distributions))
-        self.assertTrue(all(name == name.lower() for name in distributions))
-
-    def test_reports_are_confined_to_build(self):
-        root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, root)
-        self.assertEqual(confined_output(root, root / "build" / "execution.json"),
-                         (root / "build" / "execution.json").resolve())
-        for outside in (root / "build", root / "docs" / "execution.json", root):
-            with self.subTest(outside=outside), self.assertRaisesRegex(ValueError, "under build"):
-                confined_output(root, outside)
-
-    def test_child_process_records_discovery_and_environment(self):
-        root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, root)
-        (root / "tests").mkdir()
-        (root / "tests" / "__init__.py").write_text("")
-        (root / "tests" / "test_fixture.py").write_text(
-            "import unittest\n\n\nclass Fixture(unittest.TestCase):\n"
-            "    def test_pass(self):\n        self.assertTrue(True)\n")
-        search = [str(ROOT / "src"), str(ROOT)]
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.pathsep.join(search)}):
-            record = measured(root, 300)
-        self.assertEqual(record["discovered"], 1)
-        self.assertEqual(record["outcomes"], {"tests.test_fixture.Fixture.test_pass": "PASS"})
-        self.assertTrue(record["successful"])
-        self.assertEqual(record["environment"]["python_version"], platform.python_version())
-
-    def test_execution_deadline_stops_a_nonterminating_run(self):
-        with self.assertRaisesRegex(ValueError, "overall deadline"):
-            measured(ROOT, 0.001)
-        with self.assertRaisesRegex(ValueError, "deadline must be positive"):
-            run(ROOT, ROOT / "build" / "unit-execution.json", 0)
 
 
 if __name__ == "__main__":

@@ -105,9 +105,9 @@ class QualityGateCliTests(unittest.TestCase):
 
     def test_syntax_missing_tool_is_not_a_pass(self):
         with patch.object(verify_source_syntax.subprocess, "run", side_effect=FileNotFoundError("node unavailable")):
-            status, parser, detail = verify_source_syntax.parse(self.root / "fixture.js", b"", "javascript")
+            status, parser, detail = verify_source_syntax.parse(self.root / "fixture.js", b"", "javascript", self.root)
             self.assertEqual((status, parser), ("SKIP", "node"))
-            self.assertIn("node unavailable", detail)
+            self.assertEqual(detail, "node could not be started on this host")
 
     def test_campaign_cli_exit_status(self):
         self.assertEqual(self.invoke(virtual_lab_campaign_verdict, "smoke", "success", *(["skipped"] * 4)), 0)

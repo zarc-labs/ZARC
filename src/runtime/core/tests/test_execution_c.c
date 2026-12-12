@@ -2,18 +2,18 @@
 #include "zarc/execution_c.h"
 #include "test_check.h"
 #include <stdlib.h>
-#ifdef _MSC_VER
+#ifdef _WIN32
 #include <malloc.h>
 #endif
 static void *allocate_storage(size_t alignment,size_t size) {
-#ifdef _MSC_VER
+#ifdef _WIN32
     return _aligned_malloc(size,alignment);
 #else
     return aligned_alloc(alignment,((size+alignment-1)/alignment)*alignment);
 #endif
 }
 static void free_storage(void *storage) {
-#ifdef _MSC_VER
+#ifdef _WIN32
     _aligned_free(storage);
 #else
     free(storage);

@@ -36,6 +36,8 @@ def scope_gaps(root, scopes):
 
 
 def graph(root, scopes):
+    if not scopes or any(not scope or Path(scope).is_absolute() or ".." in Path(scope).parts or "\\" in scope for scope in scopes):
+        raise ValueError("native scope must be relative to the analysis root")
     files = sorted({path for scope in scopes for path in (root / scope).rglob("*")
                     if path.is_file() and path.suffix in SUFFIXES})
     relative = {path.relative_to(root).as_posix(): path for path in files}
@@ -48,9 +50,10 @@ def graph(root, scopes):
     unresolved = []
     digest = hashlib.sha256()
     for name, path in relative.items():
-        source = path.read_text(encoding="utf-8")
+        raw = path.read_bytes()
+        source = raw.decode("utf-8")
         digest.update(name.encode("utf-8") + b"\0"
-                      + hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii") + b"\n")
+                      + hashlib.sha256(raw).hexdigest().encode("ascii") + b"\n")
         for match in INCLUDE.finditer(source):
             target = match.group(1)
             local = (path.parent / target).resolve()
@@ -73,7 +76,8 @@ def graph(root, scopes):
     except (OSError, subprocess.CalledProcessError):
         commit = "NOT RECORDED"
     return {"scope": "literal local include candidates; preprocessor and linker resolution not evaluated",
-            "source_commit": commit, "artifact_digest": digest.hexdigest(),
+            "checkout_head": commit, "source_commit": "NOT VERIFIED",
+            "artifact_basis": "WORKING_TREE_BYTES", "artifact_digest": digest.hexdigest(),
             "resolution_excluded": ["preprocessor conditionals", "compiler include paths",
                                     "linker and library dependencies", "generated headers"],
             "scope_gaps": scope_gaps(root, scopes),

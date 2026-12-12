@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 name: Verify VHL target boot probes
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'simulation/virtual-lab/target-boot/**'
@@ -10,6 +12,7 @@ on:
       - 'simulation/virtual-lab/scenarios/**'
       - 'simulation/virtual-lab/visualization/vehicle*'
       - 'simulation/virtual-lab/visualization/test_vehicle_studio.py'
+      - 'simulation/virtual-lab/visualization/test_vehicle_live_view.py'
       - 'src/engineering/simulation/**'
       - '.github/workflows/verify-vhl-target-boot.yml'
       - 'src/runtime/core/include/zarc/core.h'
@@ -20,6 +23,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: vhl-target-boot-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
@@ -43,12 +49,15 @@ jobs:
           python3 simulation/virtual-lab/models/vehicle-plant/test_p01_vehicle_lab.py
       - name: Verify read-only vehicle observation adapter
         run: python3 simulation/virtual-lab/visualization/test_vehicle_studio.py
+      - name: Verify the live 3D vehicle view
+        run: python3 simulation/virtual-lab/visualization/test_vehicle_live_view.py
       - name: Verify recovered STM32 firmware image parser
         run: python3 simulation/virtual-lab/verification/test_p01_images.py
   native:
     needs: host
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # Bounded initial budget for pinned provisioning, three builds and native campaigns.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -56,7 +65,18 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - name: Restore dependency downloads and pinned source checkouts
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.temp }}/zephyr-workspace
+            ${{ runner.temp }}/vhl-sdk-downloads
+            ~/.cache/pip
+          key: vhl-dependencies-v1-${{ runner.os }}-${{ runner.arch }}-py312-413b789deb391d3a37d06b463288a5fe765ee57e-${{ hashFiles('simulation/renode/install-sdk.sh', '.github/workflows/verify-vhl-target-boot.yml') }}
       - name: Provision pinned native build environment
+        timeout-minutes: 6
+        env:
+          ZARC_SDK_DOWNLOAD_CACHE: ${{ runner.temp }}/vhl-sdk-downloads
         run: |
           set -euxo pipefail
           bash .github/scripts/install-native-host-tools.sh
@@ -67,16 +87,26 @@ jobs:
           which cmake
           cmake --version
           pip install west==1.4.0
-          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          if [[ ! -d "$RUNNER_TEMP/zephyr-workspace/.west" ]]; then
+            west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          fi
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$GITHUB_WORKSPACE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
+          test "$(west config manifest.path)" = zephyr
+          git -C zephyr diff --quiet HEAD --
+          west config manifest.group-filter "+optional,+babblesim"
           west update
+          west forall -c 'git diff --quiet HEAD --'
+          west manifest --freeze > "$RUNNER_TEMP/vhl-frozen-manifest.yml"
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
           bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
-      - name: Build once and observe target boot
+      - name: Build once and observe target boot in parallel
+        timeout-minutes: 3
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: "2"
         run: |
-          python3 simulation/virtual-lab/target-boot/run.py --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --out "$RUNNER_TEMP/vhl-boot"
+          python3 simulation/virtual-lab/target-boot/run.py --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --out "$RUNNER_TEMP/vhl-boot" --jobs 3
       - name: Execute concurrent native role sessions with original firmware
         run: |
           python3 simulation/virtual-lab/target-boot/session.py --targets "$RUNNER_TEMP/vhl-boot" --workspace "$RUNNER_TEMP/zephyr-workspace" --sdk "$RUNNER_TEMP/zephyr-sdk" --commit "$(git rev-parse HEAD)" --out "$RUNNER_TEMP/vhl-session"

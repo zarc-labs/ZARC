@@ -6,8 +6,22 @@ trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 base=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2
 download() {
-  curl --fail --location --retry 4 "$base/$1" -o "$1"
+  local cache="${ZARC_SDK_DOWNLOAD_CACHE:-}"
+  if [[ -n "$cache" ]]; then
+    mkdir -p "$cache"
+    if [[ -f "$cache/$1" ]] && printf '%s  %s\n' "$2" "$cache/$1" | sha256sum -c -; then
+      cp -- "$cache/$1" "$1"
+    else
+      curl --fail --location --retry 4 "$base/$1" -o "$1"
+    fi
+  else
+    curl --fail --location --retry 4 "$base/$1" -o "$1"
+  fi
   printf '%s  %s\n' "$2" "$1" | sha256sum -c -
+  if [[ -n "$cache" ]]; then
+    cp -- "$1" "$cache/$1.tmp"
+    mv -- "$cache/$1.tmp" "$cache/$1"
+  fi
 }
 download zephyr-sdk-0.17.2_linux-x86_64_minimal.tar.xz a95082150d5df6255f682f05eab00228b858444b581db90ec47e5ded090ca74d
 download toolchain_linux-x86_64_arm-zephyr-eabi.tar.xz ecbfb362a9347b247848d5d8ffa7bd7ff566689bbb47cddeb7e504c87f143d17

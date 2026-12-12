@@ -95,8 +95,7 @@ static inline enum zarc_result zarc_periodic_complete(struct zarc_periodic *m,
 /* Candidate watchdog permission: each required context must have made fresh
  * healthy progress since the last permission. Check all before consuming
  * any. Permission is consumed at this boundary, not after hardware feed.
- * Caller owns hardware policy, feed execution, result recording and independence. */
- * any. Caller owns hardware policy, feed execution and independence.
+ * Caller owns hardware policy, feed execution, result recording and independence.
  * The returned permission is not evidence that a watchdog was fed: it only
  * means the monitored contexts had progressed when the check ran. Hardware
  * feeding, and any claim that feeding happened, is a separate caller step

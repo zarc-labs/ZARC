@@ -2,10 +2,28 @@
 from pathlib import Path
 import tempfile
 import unittest
-from run import ARTIFACTS, capture, marker, verify_identity
+from unittest.mock import patch
+from threading import Barrier
+from run import ARTIFACTS, capture, marker, run_roles, verify_identity
 
 
 class BootEvidenceTests(unittest.TestCase):
+    def test_parallel_roles_preserve_order_and_distinct_directories(self):
+        roles = ["body", "power", "safety"]
+        barrier = Barrier(len(roles), timeout=5)
+
+        def fake_role(root, workspace, sdk, destination, role, commit):
+            barrier.wait()
+            self.assertEqual(destination, Path("out") / role)
+            self.assertEqual(commit, "fixture")
+            return {"role": role, "status": "FAIL" if role == "power" else "PASS_SCOPED"}
+
+        with patch("run.run_role", side_effect=fake_role):
+            results = run_roles(Path("repo"), Path("workspace"), Path("sdk"),
+                                Path("out"), roles, "fixture", 3)
+        self.assertEqual([item["role"] for item in results], roles)
+        self.assertEqual(results[1]["status"], "FAIL")
+
     def test_exact_native_record(self):
         good = b"*** Booting Zephyr ***\r\nZARC-VHL BOOT PASS role=power codec=1 runtime=1 timer=1\r\n"
         self.assertTrue(marker("power", good))

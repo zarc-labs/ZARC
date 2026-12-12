@@ -4,6 +4,8 @@ AI-assisted review of the declared decision/context of all 20 ADRs and
 the 20 original risk records at cb7caf89cccff5c67e3c459f3a856fedb718d71a, extended to all 23 risks at e324f3d6534ba5f63bdec465281462cce9a107a8. No owner disposition, approval or risk
 acceptance is asserted. Preserve ADR identifiers and controlling SRS.
 
+The [owner decision register](../owner-decisions.json) now reconciles strategic direction against all 20 ADRs and 23 risks. The detailed assessments below remain review inputs; none of their closure evidence or risk acceptance is inferred from that mapping.
+
 ## Architecture decisions
 
 | ADR | Candidate assessment | Remaining closure |

@@ -8,7 +8,7 @@ or an untrusted source is refused without executing the operation. One
 trusted notification consumes the response opportunity; late admission,
 failed operation, time regression and overrun do not cause retries.
 
-The selected operation is copied at binding. The owner samples the clock
+The selected operation is copied at binding and immutable for the bound epoch. After the notification has fully completed and the serialized owner has retained or dispositioned its report, the binding may be retired. A callback cannot retire its still-running notification; an unconsumed binding cannot retire. A subsequently admitted policy must use a strictly greater epoch; retired epochs remain in owner storage to refuse replay. A new boot still requires a trusted externally established epoch and recovery policy. The owner samples the clock
 before and after the synchronous operation; it admits only when the full
 allocated budget remains strictly inside the hold-up window. Reports
 distinguish attempted work, callback result, timing validity and uncertain
@@ -24,8 +24,3 @@ Native unit fixture covers untrusted/stale notification, copied action,
 exact admitted work budget, repeated notification, late admission, failure,
 overrun and clock regression. Both host and native-core workflow jobs compile
 and invoke the test; results require execution at the exact revision.
-
-A completed binding is retired explicitly: release is refused until the one
-accepted notification has been consumed, and a newly approved policy after
-recovery must carry a strictly greater epoch. An older notification is then
-refused by construction rather than replayed against the new policy.

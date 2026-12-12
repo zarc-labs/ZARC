@@ -1,91 +1,76 @@
 """Check exact-commit selection and incomplete CI verdicts."""
 # SPDX-License-Identifier: MIT
 import unittest
+import io
+import json
 from pathlib import Path
-from engineering.tooling.verification.aggregate_verification import (EXPECTED, GATE_WORKFLOWS, absent_gate_workflows,
-                                          aggregate, gate_states, manual_only_gate_workflows,
-                                          push_state, trigger_block, unattainable_gates,
-                                          unresolved_workflows)
+from urllib.parse import parse_qs, urlsplit
+from unittest.mock import patch
+
+from engineering.tooling.verification.aggregate_verification import (
+    EXPECTED,
+    GATE_WORKFLOWS,
+    absent_gate_workflows,
+    aggregate,
+    fetch_runs,
+    manual_only_gate_workflows,
+    push_triggered_gate_workflows,
+    unresolved_workflows,
+)
 
 # Gates whose defining workflow file was withdrawn from the tree. Restoring one is a
 # deliberate act: remove it from this tuple in the same change that adds the file back.
-DEFERRED_GATES = (
-    "Check repository terminology",
-    "Prepare implementation register",
-    "Prepare independent architecture review inputs",
-    "Verify 5.0.0 requirements",
-    "Verify architecture package",
-    "Verify architecture clause review inventory",
-    "Verify requirement semantic review",
-    "Verify engineering services",
-    "Verify local engineering workflow",
-    "Verify native alpha CAN FD binding",
-    "Verify candidate native core",
-    "Verify virtual Zephyr runtime",
-    "Verify Renode host evidence tooling",
-    "Verify parallel Renode peripherals",
-    "Verify signed records and update validation",
-    "Verify portable simulator checks",
-    "Verify isolated Renode SIL Kit clock bridge",
-    "Verify integrated virtual vehicle demonstrator",
-    "Verify priority host and virtual regressions",
-    "Verify isolated native CANopen",
-    "Verify isolated native CAN XL",
-    "Verify isolated native FlexRay SIL Kit event path",
-    "Verify isolated native ISOBUS gateway",
-    "Verify isolated native ISO-TP",
-    "Verify isolated native J1939",
-    "Verify isolated native TAPRIO",
-)
+#
+# Empty since the 2026-12 restoration: all 27 gates have a workflow file that triggers
+# on a main push. Two of them needed reconciliation rather than a verbatim re-add.
+#   Verify 5.0.0 requirements       restored as a focused gate (register, rendered
+#                                   publications, rebuilt portal); the umbrella
+#                                   workflow's portable-host matrix and source-quality
+#                                   jobs already live in native-review.yml.
+#   Verify requirement semantic      the retired tools/verify_requirement_review.py was
+#   review                          ported to engineering.tooling.verification so the
+#                                   bounded candidate review records stay checked.
+DEFERRED_GATES = ()
 
 
 class AggregateVerificationTests(unittest.TestCase):
     def runs(self):
-        return [{"name": name, "path": ".github/workflows/" + GATE_WORKFLOWS[name]
-                                        + "@refs/heads/main",
-                 "head_sha": "a", "head_branch": "main", "event": "push",
+        return [{"name": name, "path": ".github/workflows/" + GATE_WORKFLOWS[name], "head_sha": "a", "head_branch": "main", "event": "push",
                  "status": "completed", "conclusion": "success", "id": index,
                  "run_number": 1, "html_url": "https://github.com/zarc-labs/ZARC/actions"}
                 for index, name in enumerate(EXPECTED)]
 
-    def test_display_names_alone_are_not_workflow_identity(self):
-        runs = [{**run, "path": ".github/workflows/other.yml@refs/heads/main"} for run in self.runs()]
-        result = aggregate("a", runs)
-        self.assertEqual(result["verdict"], "INCOMPLETE")
-        self.assertTrue(all(row["state"] == "MISSING" for row in result["workflows"]))
+    def test_display_name_cannot_substitute_for_workflow_identity(self):
+        for wrong in ("other/" + GATE_WORKFLOWS[EXPECTED[0]],
+                      ".github/workflows/other.yml",
+                      ".github/workflows/" + GATE_WORKFLOWS[EXPECTED[0]] + "@refs/heads/other", None):
+            runs = self.runs()
+            runs[0]["path"] = wrong
+            self.assertEqual(aggregate("a", runs)["verdict"], "INCOMPLETE")
+        runs = self.runs()
+        runs[0]["path"] += "@refs/heads/main"
+        self.assertEqual(aggregate("a", runs)["verdict"], "PASS")
 
-    def test_trigger_section_is_interpreted_not_pattern_matched(self):
-        self.assertEqual(trigger_block("on:\n  push:\n    branches: [main]\n"),
-                         {"push": {"branches": ["main"]}})
-        self.assertEqual(trigger_block('"on": [push, pull_request]\n'), ["push", "pull_request"])
-        self.assertEqual(trigger_block("on:\n  workflow_dispatch:\n"), {"workflow_dispatch": None})
-        with self.assertRaisesRegex(ValueError, "no trigger section"):
-            trigger_block("jobs:\n  build:\n")
+    def test_pagination_requests_one_page_parameter_and_retains_all_ids(self):
+        payloads = [{"total_count": 101, "workflow_runs": [{"id": i} for i in range(100)]},
+                    {"total_count": 101, "workflow_runs": [{"id": 100}]}]
+        with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                   side_effect=[io.BytesIO(json.dumps(p).encode()) for p in payloads]) as call:
+            self.assertEqual(len(fetch_runs("owner/repo", "a", "fixture")), 101)
+        pages = [parse_qs(urlsplit(args.args[0].full_url).query)["page"] for args in call.call_args_list]
+        self.assertEqual(pages, [["1"], ["2"]])
 
-    def test_push_trigger_filters_are_evaluated(self):
-        import tempfile
-
-        def state(text):
-            with tempfile.TemporaryDirectory() as folder:
-                path = Path(folder) / "workflow.yml"
-                path.write_text(text, encoding="utf-8")
-                return push_state(path)["state"]
-
-        self.assertEqual(state("on:\n  push:\n"), "MAIN_PUSH")
-        self.assertEqual(state("on:\n  push:\n    branches: [main]\n"), "MAIN_PUSH")
-        self.assertEqual(state("on:\n  push:\n    branches: [release]\n"), "BRANCHES_EXCLUDE_MAIN")
-        self.assertEqual(state("on:\n  push:\n    branches: [release]\n    branches-ignore: [main]\n"),
-                         "BRANCHES_EXCLUDE_MAIN")
-        self.assertEqual(state("on:\n  pull_request:\n"), "NO_PUSH_TRIGGER")
-        self.assertEqual(state("on: push\n"), "MAIN_PUSH")
-
-    def test_gate_state_distinguishes_absent_from_manual(self):
-        root = Path(__file__).resolve().parents[1]
-        states = gate_states(root)
-        self.assertEqual(sorted(states), sorted(EXPECTED))
-        self.assertEqual(states["Verify Renode virtual prototype"]["state"], "NO_PUSH_TRIGGER")
-        self.assertEqual(sorted(unattainable_gates(root)),
-                         sorted(absent_gate_workflows(root) + manual_only_gate_workflows(root)))
+    def test_pagination_refuses_changing_inventory_and_accepts_empty(self):
+        for count, first, second in ((2, [{"id": 0}], {"total_count": 3, "workflow_runs": [{"id": 1}]}),
+                                     (2, [{"id": 0}], {"total_count": 2, "workflow_runs": [{"id": 0}]})):
+            payloads = [{"total_count": count, "workflow_runs": first}, second]
+            with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                       side_effect=[io.BytesIO(json.dumps(p).encode()) for p in payloads]):
+                with self.assertRaisesRegex(ValueError, "inventory changed"):
+                    fetch_runs("owner/repo", "a", "fixture")
+        with patch("engineering.tooling.verification.aggregate_verification.urlopen",
+                   return_value=io.BytesIO(b'{"total_count":0,"workflow_runs":[]}')):
+            self.assertEqual(fetch_runs("owner/repo", "a", "fixture"), [])
 
     def test_complete(self):
         self.assertEqual(aggregate("a", self.runs())["verdict"], "PASS")
@@ -148,8 +133,18 @@ class AggregateVerificationTests(unittest.TestCase):
     def test_gate_inventory_records_the_current_automation_surface(self):
         root = Path(__file__).resolve().parents[1]
         self.assertEqual(absent_gate_workflows(root), sorted(DEFERRED_GATES))
-        self.assertEqual(manual_only_gate_workflows(root), ["Verify Renode virtual prototype"])
-        self.assertEqual(len(EXPECTED), len(DEFERRED_GATES) + 1)
+        self.assertEqual(manual_only_gate_workflows(root), [])
+        # Restoration is incremental, so the invariant is "every active gate has its
+        # file and the surface is push-triggered", not a fixed count or a named
+        # dispatch-only gate. 63f3d542 put verify-renode.yml back on main pushes and
+        # left this assertion behind, which made the suite fail on main itself.
+        active = set(EXPECTED) - set(DEFERRED_GATES)
+        self.assertTrue(active, "no gate has an active workflow file")
+        for name in active:
+            self.assertTrue((root / ".github" / "workflows" / GATE_WORKFLOWS[name]).exists(), name)
+        triggered = set(push_triggered_gate_workflows(root))
+        self.assertEqual(triggered, active - set(manual_only_gate_workflows(root)))
+        self.assertTrue(triggered, "no gate triggers on a main push")
 
     def test_declared_gate_workflows_use_the_expected_gate_name(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
@@ -157,6 +152,31 @@ class AggregateVerificationTests(unittest.TestCase):
             with self.subTest(workflow=name):
                 self.assertIn(f"\nname: {name}\n", (root / GATE_WORKFLOWS[name]).read_text(
                     encoding="utf-8"))
+
+    def test_main_trigger_requires_unconditional_push_coverage(self):
+        import tempfile
+        from engineering.tooling.verification.aggregate_verification import workflow_push_state
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gate.yml"
+            self.assertEqual(workflow_push_state(path), "NO_WORKFLOW_FILE")
+            for source in ("on: push\n", "on: [push, pull_request]\n",
+                           "on:\n  push:\n    branches: [main]\n",
+                           "'on':\n  push:\n    branches:\n      - 'main'\n",
+                           "on:\n  pull_request:\n    paths: [src/**]\n  push:\n    branches: [main]\n"):
+                path.write_text(source, encoding="utf-8")
+                with self.subTest(source=source):
+                    self.assertEqual(workflow_push_state(path), "MAIN_PUSH")
+            for source in ("on:\n  push:\n    branches: [release]\n",
+                           "on:\n  push:\n    branches: [main]\n    paths: [src/**]\n",
+                           "on:\n  push:\n    branches: [main]\n    paths-ignore: [docs/**]\n",
+                           "on:\n  push:\n    tags: ['v*']\n",
+                           "on:\n  push:\n    branches: ['**', '!main']\n",
+                           "on:\n  push:\n  push:\n",
+                           "on:\n  pull_request:\nworkflow_dispatch:\n",
+                           "jobs:\n  push:\n"):
+                path.write_text(source, encoding="utf-8")
+                with self.subTest(source=source):
+                    self.assertNotEqual(workflow_push_state(path), "MAIN_PUSH")
 
     def test_deferred_gates_keep_the_verdict_incomplete(self):
         root = Path(__file__).resolve().parents[1] / ".github" / "workflows"

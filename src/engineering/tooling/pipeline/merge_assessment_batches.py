@@ -1,20 +1,16 @@
-"""Reconcile independently staged technical review batches without modifying the registry.
-
-A differing prior record is refused by default. It may only be replaced through an
-explicit --supersede of that identity, and only by a record whose reviewed revision is
-a descendant of the prior one; the prior record's identity, base and digest are then
-kept in the report. The controlled register is never written here: this tool produces
-a draft under build/ whose complete output set is published in one rename.
-"""
+"""Reconcile independently staged technical review batches without modifying the registry."""
 # SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import subprocess
+import tempfile
+import shutil
 from pathlib import Path
 
-SCHEMA = "zarc.implementation-assessments/3"
+SCHEMA = "zarc.implementation-assessments/2"
 
 
 def unique_fields(pairs):
@@ -29,11 +25,6 @@ def unique_fields(pairs):
 def load_document(path):
     raw = Path(path).read_bytes()
     return json.loads(raw, object_pairs_hook=unique_fields), hashlib.sha256(raw).hexdigest()
-
-
-def record_digest(record):
-    return hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False)
-                          .encode("utf-8")).hexdigest()
 
 
 def record_index(document):
@@ -52,27 +43,22 @@ def record_index(document):
     return result
 
 
-def descendant(ancestry):
-    """A superseding review must inspect a revision that contains the prior one."""
-    def check(identity, prior, incoming):
-        before, after = prior.get("reviewed_base"), incoming.get("reviewed_base")
-        if not isinstance(before, str) or not isinstance(after, str) or before == after:
-            raise ValueError(f"a superseding review must name a later revision: {identity}")
-        if not ancestry(before, after):
-            raise ValueError(f"a superseding review must descend from the prior revision: {identity}")
-    return check
+def record_digest(record):
+    return hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def merge_batches(register, current, batches, blobs, validate, supersede=(), may_supersede=None):
-    """Use the canonical validator; never overwrite a different prior disposition silently."""
+def merge_batches(register, current, batches, blobs, validate, supersede=(), ancestry=None):
+    """Use the canonical validator; never overwrite a different prior disposition."""
     existing = record_index(current)
     merged = dict(existing)
     current_states = validate(register, current, blobs)
     if set(current_states) != set(existing):
         raise ValueError("canonical validation result identity mismatch")
-    allowed = set(supersede)
-    check = may_supersede or descendant(lambda before, after: False)
-    added, repeated, superseded = [], [], {}
+    added, repeated = [], []
+    authorized = set(supersede)
+    if len(authorized) != len(supersede):
+        raise ValueError("duplicate supersession identity")
+    replaced = {}
     for batch in batches:
         incoming = record_index(batch)
         states = validate(register, batch, blobs)
@@ -85,50 +71,41 @@ def merge_batches(register, current, batches, blobs, validate, supersede=(), may
                 if merged[identity] == record:
                     repeated.append(identity)
                     continue
-                if identity not in allowed:
+                if identity not in authorized or identity not in existing or identity in replaced:
                     raise ValueError(f"conflicting review requires accountable disposition: {identity}")
-                check(identity, merged[identity], record)
-                prior = merged[identity]
-                superseded[identity] = {"prior_review_digest": record_digest(prior),
-                                        "prior_disposition": prior.get("disposition"),
-                                        "prior_reviewed_base": prior.get("reviewed_base"),
-                                        "prior_review_depth": prior.get("review_depth"),
-                                        "superseding_reviewed_base": record.get("reviewed_base"),
-                                        "superseding_disposition": record.get("disposition")}
+                before, after = merged[identity].get("reviewed_base"), record.get("reviewed_base")
+                if not before or not after or before == after or ancestry is None or not ancestry(before, after):
+                    raise ValueError(f"superseding review must name a later descendant revision: {identity}")
+                replaced[identity] = {"prior_record": merged[identity], "prior_sha256": record_digest(merged[identity]),
+                                      "replacement_sha256": record_digest(record)}
                 merged[identity] = record
             else:
                 merged[identity] = record
                 added.append(identity)
-    unapplied = sorted(allowed - set(superseded))
-    if unapplied:
-        raise ValueError("supersession names no differing incoming review: " + ", ".join(unapplied))
+    if authorized != set(replaced):
+        raise ValueError("supersession did not identify a differing prior record")
     candidate = {"schema": SCHEMA, "records": [merged[key] for key in sorted(merged)]}
     final_states = validate(register, candidate, blobs)
     if set(final_states) != set(merged):
         raise ValueError("merged validation result identity mismatch")
-    if any(final_states[key]["review_status"] != "RECORDED" for key in added):
+    if any(final_states[key]["review_status"] != "RECORDED" for key in [*added, *replaced]):
         raise ValueError("merged incoming review invalidated")
     return candidate, {"added": sorted(added), "identical_repeats": sorted(set(repeated)),
-                       "preserved_prior": len(existing), "total": len(merged),
-                       "superseded": superseded,
+                       "preserved_prior": len(existing) - len(replaced), "superseded": replaced, "total": len(merged),
                        "stale_preserved": sorted(key for key in existing
                                                  if final_states[key]["review_status"] != "RECORDED"),
                        "acceptance": "NOT RUN"}
 
 
 def main():
-    from engineering.pipeline.generate_independent_review_pack import publish
-
-    from .assess_implementation import ASSESSMENT_PATH, review_trees, reviewed_rows, tracked_blobs
+    from .assess_implementation import ASSESSMENT_PATH, reviewed_rows, tracked_blobs, review_trees
     from .generate_implementation_register import make
     from .record_unit_execution import checkout_identity
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=Path, action="append", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--supersede", action="append", default=[], metavar="IDENTITY",
-                        help="replace a differing prior review from a later reviewed revision; "
-                             "the prior record is preserved in the merge report")
+    parser.add_argument("--supersede", action="append", default=[], metavar="IDENTITY")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     out = args.out.resolve()
@@ -137,39 +114,36 @@ def main():
     revision = checkout_identity(root)
     current, current_digest = load_document(root / ASSESSMENT_PATH)
     inputs = [load_document(path) for path in args.batch]
-    documents = [current, *[item[0] for item in inputs]]
-    trees = review_trees(root, {"records": [record for document in documents
-                                            for record in document["records"]]})
-
+    trees = review_trees(root, {"records": [record for document in [current, *[item[0] for item in inputs]]
+                                             for record in document["records"]]})
     def validate(register, document, blobs):
         return reviewed_rows(register, document, blobs, trees)
-
     def ancestry(before, after):
-        result = subprocess_ancestry(root, before, after)
-        return result
-
+        return subprocess.run(["git", "merge-base", "--is-ancestor", before, after], cwd=root,
+                              capture_output=True, check=False).returncode == 0
     result, report = merge_batches(make(root), current, [item[0] for item in inputs],
-                                   tracked_blobs(root), validate, supersede=args.supersede,
-                                   may_supersede=descendant(ancestry))
+                                   tracked_blobs(root), validate, supersede=args.supersede, ancestry=ancestry)
     if checkout_identity(root) != revision or load_document(root / ASSESSMENT_PATH)[1] != current_digest:
         raise ValueError("checkout or registry changed during reconciliation")
     report.update(source_commit=revision, prior_sha256=current_digest,
                   batch_sha256=[item[1] for item in inputs])
-    publish(out, [("implementation-assessments.json",
-                   json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n", "utf-8"),
-                  ("merge-report.json",
-                   json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n", "utf-8")])
+    if out.exists():
+        raise FileExistsError(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".assessment-batch-", dir=out.parent))
+    try:
+        for name, value in [("implementation-assessments.json", result), ("merge-report.json", report)]:
+            with (stage / name).open("x", encoding="utf-8") as handle:
+                json.dump(value, handle, indent=2, sort_keys=True, ensure_ascii=False)
+                handle.write("\n")
+        if out.exists():
+            raise FileExistsError(out)
+        stage.rename(out)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
     print(json.dumps(report, sort_keys=True))
     return 0
-
-
-def subprocess_ancestry(root, before, after):
-    """True only when Git confirms the prior revision is an ancestor of the later one."""
-    import subprocess
-    resolved = subprocess.run(["git", "merge-base", "--is-ancestor", before, after], cwd=root)
-    if resolved.returncode not in {0, 1}:
-        raise ValueError("could not establish the review revision ancestry")
-    return resolved.returncode == 0
 
 
 if __name__ == "__main__":

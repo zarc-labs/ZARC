@@ -13,7 +13,7 @@ from engineering.tooling.publication.verify_review_inventory import checkout_ide
 
 POLICY = {
     "schema": 1,
-    "terms": [{"term": "Execution Fabric", "preferred": "Runtime", "action": "avoid"}],
+    "terms": [{"term": "Fixture-only label", "preferred": "Runtime", "action": "avoid"}],
     "review_words": ["assurance"],
     "acronyms": [{"acronym": "ECU", "expansion": "electronic control unit"}],
 }
@@ -56,6 +56,12 @@ class ReviewInventoryTests(unittest.TestCase):
 
     def test_exact_inventory(self):
         self.assertEqual(validate(self.root, self.report_copy()), [])
+
+    def test_recorded_object_ids_match_git(self):
+        for row in self.report["files"]:
+            with self.subTest(path=row["path"]):
+                expected = git(self.root, "rev-parse", self.commit + ":" + row["path"])
+                self.assertEqual(row["blob"], expected)
 
     def test_missing_file_or_directory(self):
         for field in ("files", "directory_records"):
@@ -100,13 +106,13 @@ class ReviewInventoryTests(unittest.TestCase):
         report = self.report_copy()
         self.assertEqual(report["unresolved_findings"], 1)
         report["unresolved_findings"] = 0
-        self.assertIn("unresolved finding total", " ".join(validate(self.root, report)))
+        self.assertIn("unresolved_findings", " ".join(validate(self.root, report)))
         report = self.report_copy()
         report["directories_with_unrecorded_members"] = 1
-        self.assertIn("directory coverage summary", " ".join(validate(self.root, report)))
+        self.assertIn("directories_with_unrecorded_members", " ".join(validate(self.root, report)))
         report = self.report_copy()
         report["directory_records"][0]["unrecorded_members"] = ["docs/absent.md"]
-        self.assertIn("directory member coverage", " ".join(validate(self.root, report)))
+        self.assertIn("directory_records", " ".join(validate(self.root, report)))
 
     def test_false_completion(self):
         report = self.report_copy()

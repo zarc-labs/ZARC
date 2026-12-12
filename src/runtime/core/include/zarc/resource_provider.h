@@ -68,17 +68,6 @@ static inline enum zarc_result zarc_resource_bank_configure(struct zarc_resource
     return ZARC_OK;
 }
 
-/* Release the whole configuration. Substitution through configure preserves the
- * logical resource mask; deliberately replacing the mask requires this explicit
- * deconfiguration first. Refused while anything is running or owned. */
-static inline enum zarc_result zarc_resource_bank_deconfigure(struct zarc_resource_bank *bank)
-{
-    if (!bank || !bank->configured) return ZARC_INVALID;
-    if (bank->busy || bank->running || bank->acquired) return ZARC_CONFLICT;
-    *bank=(struct zarc_resource_bank){0};
-    return ZARC_OK;
-}
-
 /* Reverse-order cleanup. A failed release remains acquired and prevents
  * releasing earlier resources until a deliberate later stop retry. */
 static inline enum zarc_result zarc_resource_bank_stop(struct zarc_resource_bank *bank)
@@ -120,11 +109,6 @@ static inline enum zarc_result zarc_resource_bank_start(struct zarc_resource_ban
             bank->acquisition_failed=true;
             bank->rollback_failed=zarc_resource_bank_stop(bank)!=ZARC_OK;
             return ZARC_UNAVAILABLE;
-            enum zarc_result cleanup=zarc_resource_bank_stop(bank);
-            /* Acquisition failed. UNAVAILABLE means every earlier acquisition
-             * was released; CONFLICT means at least one could not be released
-             * and remains owned, so the caller must not treat the bank as clean. */
-            return cleanup==ZARC_OK ? ZARC_UNAVAILABLE : ZARC_CONFLICT;
         }
     }
     bank->running=true;

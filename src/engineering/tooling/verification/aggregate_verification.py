@@ -1,11 +1,12 @@
 """Record the development workflow verdict for one exact main revision."""
 # SPDX-License-Identifier: MIT
 import argparse
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
+import re
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -71,193 +72,117 @@ GATE_WORKFLOWS = {
     "Verify isolated native TAPRIO": "verify-tsn-taprio.yml",
 }
 
-# Branch patterns the trigger interpretation accepts as covering `main`. Anything else
-# is reported rather than guessed: a glob this reader does not evaluate must not be
-# read as permission.
-MAIN_BRANCH_PATTERNS = {"main", "refs/heads/main", "**", "*", "main/**"}
 
-
-def _scalar(token: str):
-    token = token.strip()
-    if token.startswith("[") and token.endswith("]"):
-        inner = token[1:-1].strip()
-        return [_scalar(item) for item in inner.split(",")] if inner else []
-    if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
-        return token[1:-1]
-    return token
-
-
-def _lines(text: str) -> list:
-    result = []
-    for raw in text.splitlines():
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        content = raw.rstrip()
-        stripped = content.lstrip(" ")
-        if content[:len(content) - len(stripped)].count("\t"):
-            raise ValueError("tab indentation is not interpreted")
-        result.append((len(content) - len(stripped), stripped))
-    return result
-
-
-def _parse_block(lines: list, index: int, indent: int):
-    """Parse one indented block into a mapping or a sequence of scalars/mappings."""
-    if index >= len(lines):
-        return None, index
-    if lines[index][1].startswith("- "):
-        items = []
-        while index < len(lines) and lines[index][0] == indent and lines[index][1].startswith("- "):
-            text = lines[index][1][2:].strip()
-            index += 1
-            if ":" in text:
-                key, _, rest = text.partition(":")
-                entry = {}
-                if rest.strip():
-                    entry[key.strip()] = _scalar(rest)
-                else:
-                    value, index = (None, index)
-                    if index < len(lines) and lines[index][0] > indent:
-                        value, index = _parse_block(lines, index, lines[index][0])
-                    entry[key.strip()] = value
-                items.append(entry)
-            else:
-                items.append(_scalar(text))
-        return items, index
-    mapping = {}
-    while index < len(lines) and lines[index][0] == indent:
-        key, _, rest = lines[index][1].partition(":")
-        key = key.strip().strip("\"'")
-        index += 1
-        if rest.strip():
-            mapping[key] = _scalar(rest)
-        elif index < len(lines) and lines[index][0] > indent:
-            mapping[key], index = _parse_block(lines, index, lines[index][0])
-        else:
-            mapping[key] = None
-    return mapping, index
-
-
-def trigger_block(text: str):
-    """Interpret the workflow's `on:` section.
-
-    Only the trigger section is parsed; the rest of the file is not. A section this
-    reader cannot represent raises instead of degrading into a textual guess.
-    """
-    lines = _lines(text)
-    for position, (indent, content) in enumerate(lines):
-        if indent != 0:
-            continue
-        key, _, rest = content.partition(":")
-        if key.strip().strip("\"'") != "on":
-            continue
-        if rest.strip():
-            return _scalar(rest)
-        end = position + 1
-        while end < len(lines) and lines[end][0] > 0:
-            end += 1
-        block = lines[position + 1:end]
-        if not block:
-            return None
-        value, consumed = _parse_block(block, 0, block[0][0])
-        if consumed != len(block):
-            raise ValueError("trigger section could not be interpreted completely")
-        return value
-    raise ValueError("workflow declares no trigger section")
-
-
-def push_trigger(trigger):
-    """The push configuration, or None when the workflow never runs on a push."""
-    if isinstance(trigger, str):
-        return {} if trigger == "push" else None
-    if isinstance(trigger, list):
-        return {} if "push" in trigger else None
-    if isinstance(trigger, dict):
-        if "push" not in trigger:
-            return None
-        return trigger["push"] or {}
-    raise ValueError("unrecognised trigger section: " + type(trigger).__name__)
-
-
-def _values(value) -> list:
-    if value is None:
-        return []
-    return list(value) if isinstance(value, list) else [value]
-
-
-def _covers_main(value) -> bool:
-    return any(str(pattern).strip() in MAIN_BRANCH_PATTERNS for pattern in _values(value))
-
-
-def push_state(path: Path) -> dict:
-    """Classify whether the workflow's push trigger can produce a main-branch result."""
-    if not path.exists():
-        return {"state": "NO_WORKFLOW_FILE"}
-    try:
-        push = push_trigger(trigger_block(path.read_text(encoding="utf-8")))
-    except (OSError, ValueError) as error:
-        return {"state": "UNINTERPRETABLE_TRIGGER", "detail": str(error)}
-    if push is None:
-        return {"state": "NO_PUSH_TRIGGER"}
-    branches = push.get("branches")
-    ignored = push.get("branches-ignore")
-    allowed = True if branches is None else _covers_main(branches)
-    if ignored is not None and _covers_main(ignored):
-        allowed = False
-    return {"state": "MAIN_PUSH" if allowed else "BRANCHES_EXCLUDE_MAIN",
-            "branches": branches, "branches_ignore": ignored,
-            "path_filtered": push.get("paths") is not None,
-            "paths": push.get("paths")}
-
-
-def gate_states(root) -> dict:
-    directory = Path(root) / ".github" / "workflows"
-    return {name: push_state(directory / filename) for name, filename in GATE_WORKFLOWS.items()}
-
-
-def absent_gate_workflows(root) -> list:
+def absent_gate_workflows(root):
     """Gates whose defining workflow file is not in this revision's tree."""
-    return sorted(name for name, state in gate_states(root).items()
-                  if state["state"] == "NO_WORKFLOW_FILE")
+    directory = Path(root) / ".github" / "workflows"
+    present = {path.name for path in directory.glob("*.y*ml")}
+    return sorted(name for name, filename in GATE_WORKFLOWS.items() if filename not in present)
 
 
-def manual_only_gate_workflows(root) -> list:
-    """Gates with a workflow file that cannot produce a main-branch push result."""
-    return sorted(name for name, state in gate_states(root).items()
-                  if state["state"] not in {"NO_WORKFLOW_FILE", "MAIN_PUSH"})
+def workflow_push_state(path):
+    """Check the repository's deliberately narrow unconditional-main trigger policy.
+
+    This is not a general YAML interpreter. Unsupported syntax or any push
+    filter besides literal main is refused rather than guessed. The mandatory
+    gate must run on every main push, not merely on some matching file changes.
+    """
+    path = Path(path)
+    if not path.is_file():
+        return "NO_WORKFLOW_FILE"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    on_key = re.compile(r"""^(?:on|'on'|"on"):\s*(.*?)\s*$""")
+    headers = [(i, match.group(1)) for i, line in enumerate(lines)
+               if (match := on_key.fullmatch(line))]
+    if len(headers) != 1:
+        return "UNSUPPORTED_TRIGGER"
+    begin, inline = headers[0]
+    block = []
+    for line in lines[begin+1:]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            break
+        if "\t" in line[:len(line)-len(line.lstrip())]:
+            return "UNSUPPORTED_TRIGGER"
+        block.append(line.rstrip())
+    if inline:
+        if block:
+            return "UNSUPPORTED_TRIGGER"
+        if re.fullmatch(r"[a-z_]+", inline):
+            events = [inline]
+        elif re.fullmatch(r"\[\s*[a-z_]+(?:\s*,\s*[a-z_]+)*\s*\]", inline):
+            events = [v.strip() for v in inline[1:-1].split(",")]
+        else:
+            return "UNSUPPORTED_TRIGGER"
+        if len(set(events)) != len(events):
+            return "UNSUPPORTED_TRIGGER"
+        return "MAIN_PUSH" if "push" in events else "NO_PUSH_TRIGGER"
+    events = {}
+    current = None
+    for line in block:
+        event = re.fullmatch(r"  ([a-z_]+):\s*(.*)", line)
+        if event:
+            current, value = event.groups()
+            if current in events:
+                return "UNSUPPORTED_TRIGGER"
+            events[current] = (value, [])
+        elif current is not None and line.startswith("    "):
+            events[current][1].append(line)
+        else:
+            return "UNSUPPORTED_TRIGGER"
+    if "push" not in events:
+        return "NO_PUSH_TRIGGER"
+    value, options = events["push"]
+    if value not in {"", "{}"} or (value and options):
+        return "UNSUPPORTED_TRIGGER"
+    if not options:
+        return "MAIN_PUSH"
+    literal = r"""(?:main|'main'|"main")"""
+    if len(options) == 1 and re.fullmatch(r"    branches:\s*\[\s*" + literal + r"\s*\]", options[0]):
+        return "MAIN_PUSH"
+    if (len(options) == 2 and options[0] == "    branches:"
+            and re.fullmatch(r"      -\s+" + literal, options[1])):
+        return "MAIN_PUSH"
+    return "MAIN_PUSH_NOT_ESTABLISHED"
 
 
-def unattainable_gates(root) -> list:
-    """Gates for which no main-branch push result can ever exist at this revision."""
-    return absent_gate_workflows(root) + manual_only_gate_workflows(root)
+def push_triggered_gate_workflows(root):
+    """Gates proven to run on every main push under the controlled trigger policy."""
+    directory = Path(root) / ".github" / "workflows"
+    return sorted(name for name, filename in GATE_WORKFLOWS.items()
+                  if workflow_push_state(directory / filename) == "MAIN_PUSH")
 
 
-def run_workflow_file(run) -> str:
-    """The workflow file a run belongs to, from its API `path` identity."""
-    path = run.get("path") or ""
-    return path.split("@", 1)[0].rsplit("/", 1)[-1]
+def manual_only_gate_workflows(root):
+    """Gates with a workflow file that never triggers on a main push."""
+    present = {name for name, filename in GATE_WORKFLOWS.items()
+               if (Path(root) / ".github" / "workflows" / filename).exists()}
+    return sorted(present - set(push_triggered_gate_workflows(root)))
 
 
 def aggregate(commit, runs):
-    """Select the latest main-push attempt per workflow file identity for one commit."""
-    expected_files = set(GATE_WORKFLOWS.values())
     latest = {}
     for run in runs:
         if (run.get("head_sha") != commit or run.get("event") != "push"
-                or run.get("head_branch") != "main"):
+                or run.get("head_branch") != "main" or run.get("name") not in EXPECTED):
             continue
-        filename = run_workflow_file(run)
-        if filename not in expected_files:
+        name = run["name"]
+        # Display name alone is not workflow identity. Match the complete
+        # expected path, optionally qualified with the exact main ref.
+        expected_path = ".github/workflows/" + GATE_WORKFLOWS[name]
+        if run.get("path") not in {expected_path, expected_path + "@refs/heads/main"}:
             continue
-        ordering = (run.get("run_number", 0), run.get("run_attempt", 1), run.get("id", 0))
-        if filename not in latest or ordering > latest[filename][0]:
-            latest[filename] = (ordering, run)
+        if (name not in latest or
+                (run["run_number"], run.get("run_attempt", 1), run["id"]) >
+                (latest[name]["run_number"], latest[name].get("run_attempt", 1), latest[name]["id"])):
+            latest[name] = run
     rows = []
     for name in EXPECTED:
-        filename = GATE_WORKFLOWS[name]
-        if filename not in latest:
+        run = latest.get(name)
+        if run is None:
             rows.append({"name": name, "state": "MISSING"})
             continue
-        run = latest[filename][1]
         status, conclusion = run["status"], run.get("conclusion")
         if status != "completed":
             state = "RUNNING"
@@ -267,14 +192,14 @@ def aggregate(commit, runs):
             state = "FAIL"
         else:
             state = "INCOMPLETE"
-        rows.append({"name": name, "state": state, "workflow_file": filename,
-                     "run_id": run["id"], "attempt": run.get("run_attempt", 1),
-                     "conclusion": conclusion, "url": run["html_url"]})
+        rows.append({"name": name, "state": state, "run_id": run["id"],
+                     "workflow_file": GATE_WORKFLOWS[name],
+                     "attempt": run.get("run_attempt", 1), "conclusion": conclusion,
+                     "url": run["html_url"]})
     states = {row["state"] for row in rows}
     return {"commit": commit, "verdict": "FAIL" if "FAIL" in states else
             "PASS" if states == {"PASS"} else "INCOMPLETE",
             "terminal": not bool(states & {"MISSING", "RUNNING"}),
-            "selection": "latest main-push attempt per workflow file identity",
             "workflows": rows, "acceptance": "NOT RUN"}
 
 
@@ -284,29 +209,30 @@ def unresolved_workflows(result):
 
 
 def runs_url(repo, commit, page):
-    """One page parameter per request; repeating it makes the server choose one."""
-    return ("https://api.github.com/repos/" + repo + "/actions/runs?" + urlencode(
-        {"head_sha": commit, "event": "push", "branch": "main",
-         "per_page": 100, "page": page}))
+    params = urlencode({"head_sha": commit, "event": "push", "branch": "main",
+                        "per_page": 100, "page": page})
+    return f"https://api.github.com/repos/{repo}/actions/runs?{params}"
 
 
 def fetch_runs(repo, commit, token):
     headers = {"Authorization": f"Bearer {token}",
                "Accept": "application/vnd.github+json",
                "X-GitHub-Api-Version": "2022-11-28"}
-    runs = []
-    total = None
-    page = 1
+    runs, total, page = [], None, 1
     while total is None or len(runs) < total:
         if page > 100:
             raise ValueError("workflow inventory exceeds bounded pagination")
         request = Request(runs_url(repo, commit, page), headers=headers)
         with urlopen(request, timeout=30) as response:
             payload = json.load(response)
-        if total is None:
-            total = payload["total_count"]
+        count = payload["total_count"]
+        if type(count) is not int or count < 0:
+            raise ValueError("invalid workflow inventory count")
+        if total is not None and count != total:
+            raise ValueError("workflow inventory changed during pagination")
+        total = count
         next_page = payload["workflow_runs"]
-        if not next_page:
+        if not isinstance(next_page, list) or (not next_page and len(runs) < total):
             raise ValueError("incomplete workflow inventory")
         runs.extend(next_page)
         page += 1
@@ -315,52 +241,35 @@ def fetch_runs(repo, commit, token):
     return runs
 
 
-def observe(out: Path, result: dict) -> None:
-    """Write the latest snapshot and append the observation to an append-only history."""
-    payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-    out.write_text(payload, encoding="utf-8")
-    with out.with_name(out.name + ".history.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(result, sort_keys=True) + "\n")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--wait-minutes", type=int, default=75)
     args = parser.parse_args()
-    if not 1 <= args.wait_minutes <= 1440:
-        parser.error("--wait-minutes must be between 1 and 1440")
     commit, repo = os.environ["GITHUB_SHA"], os.environ["GITHUB_REPOSITORY"]
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    states = gate_states(Path(__file__).resolve().parents[4])
-    unattainable = sorted(name for name, state in states.items() if state["state"] != "MAIN_PUSH")
-    if unattainable:
-        # No amount of polling produces a result for a gate that cannot run here.
-        for name in unattainable:
-            print(name + ": " + states[name]["state"], flush=True)
-        result = {"commit": commit, "verdict": "FAIL", "terminal": True,
-                  "acceptance": "NOT RUN",
-                  "unattainable_gates": {name: states[name] for name in unattainable},
-                  "workflows": [{"name": name, "state": "MISSING"} for name in EXPECTED],
-                  "observed_at": datetime.now(timezone.utc).isoformat()}
-        observe(args.out, result)
-        print(f"{len(unattainable)} expected gates cannot produce a main-branch result at this "
-              "revision; polling stopped.", flush=True)
-        return 1
     deadline = time.monotonic() + args.wait_minutes * 60
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    directory = Path(__file__).resolve().parents[4] / ".github" / "workflows"
+    blockers = {name: state for name, filename in GATE_WORKFLOWS.items()
+                if (state := workflow_push_state(directory / filename)) != "MAIN_PUSH"}
     while True:
         try:
             result = aggregate(commit, fetch_runs(repo, commit, os.environ["GITHUB_TOKEN"]))
         except (OSError, ValueError, KeyError) as error:
             result = aggregate(commit, [])
             result["api_error"] = str(error)
+        if blockers:
+            result["trigger_policy_blockers"] = blockers
+            result["verdict"] = "FAIL" if result["verdict"] == "FAIL" else "INCOMPLETE"
+            result["terminal"] = True
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
-        observe(args.out, result)
+        args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(result["verdict"], {state: sum(row["state"] == state for row in result["workflows"])
-                                  for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")},
-              flush=True)
+                                  for state in ("PASS", "FAIL", "RUNNING", "MISSING", "INCOMPLETE")}, flush=True)
         for detail in unresolved_workflows(result):
             print(detail, flush=True)
+        for gate, state in sorted(blockers.items()):
+            print(gate + ": " + state, flush=True)
         if result["terminal"] or time.monotonic() >= deadline:
             return 0 if result["verdict"] == "PASS" else 1
         time.sleep(60)

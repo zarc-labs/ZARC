@@ -2,6 +2,8 @@
 
 Status: all ADRs are **Accepted (draft architecture)** pending the review in `../review-record.md`. No decision is approved.
 
+The [confirmed owner decisions](../owner-decisions.json) are mapped to all 20 ADRs; detailed verification, applicable profile admission and formal independent review remain separate. The native Zephyr reference decision is not an exclusive OS mandate.
+
 | ADR | Decision | Primary requirements | Alternatives rejected |
 | --- | --- | --- | --- |
 | [ADR-0001](ADR-0001-requirements-first-allocation.md) | Requirements-first baseline and explicit allocation | R3-GV-05/06/07, VER-001/008/021 | hand-written trace, partial allocation |

@@ -168,14 +168,32 @@ fixed record ring. Per-metric IDs bind domain, owner, unit, source and
 sampling interval to reviewed composition. Delayed polls count missing slots;
 they never fabricate catch-up samples. Retention overflow drops the new
 record and counts the loss. Invalid/unavailable readings retain explicit
-reasons, not a valid zero. A latched fault ends the measurement for that
-sampler instance: later polls record nothing, the records retained before the
-fault stay readable with their own reasons but are excluded from calibration
-or verification, and recovery needs a fresh zero-initialized sampler with a
-greater epoch. Native probes expose stack high-water bytes,
+reasons, not a valid zero. A latched fault ends sampling for that instance.
+Retained records keep their individual reasons and may be drained for
+disposition. Retain the fault and loss accounting with them. A replacement
+uses fresh storage and a distinct owner-assigned epoch. Native probes expose stack high-water bytes,
 slab peak blocks, thread execution cycles, task completion count and health
 fault bits. CPU cycles are not utilization. The target must select native
 features and unit conversions, schedule the separate observation owner,
 provide admitted bounded drivers for remaining domains, and allocate
 observation overhead and export resources. The virtual tests are not
 physical correlation evidence. A valid snapshot does not imply health.
+
+
+## Target placement binding
+
+For a G1 campaign whose reviewed plan includes target placement, record a
+`placement` object containing `board_serial`, `firmware_sha256` and the
+selected `services`. Pass the original UTF-8 bytes of the independently
+retained `zarc.g1-target-placement-observation/1` record as
+`placement_observation`. The observation carries the expected target, source
+commit, configuration SHA-256, board serial, deployed firmware SHA-256 and
+complete observed service list. It also identifies the reviewed plan SHA-256,
+campaign epoch, start and stop times. The evidence record carries
+`placement_observation_sha256`.
+
+The assessor verifies the observation bytes and refuses wrong-target,
+wrong-build, missing or different service placement before it evaluates the
+timing and allocation measurements. Legacy campaigns without a placement
+allocation report placement as NOT ASSESSED. The retained record must still
+be traced to the physical target and reviewed by the independent owner.

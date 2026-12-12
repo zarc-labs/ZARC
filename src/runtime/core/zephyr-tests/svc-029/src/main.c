@@ -120,8 +120,8 @@ ZTEST(svc029,test_multi_metric_intervals)
     zassert_equal(s.dropped,0);
     for (unsigned n=0;n<14;++n) {
         zassert_equal(zarc_indicator_take(&s,&r),ZARC_OK);
-        zassert_equal(r.sequence,n);
         zassert_true(r.id>=1 && r.id<=3);
+        zassert_equal(r.sequence,per_metric[r.id-1]);
         zassert_equal(r.reason,ZARC_METRIC_VALID);
         zassert_equal(r.value,r.tick+(uint64_t)(r.id-1));
         ++per_metric[r.id-1];

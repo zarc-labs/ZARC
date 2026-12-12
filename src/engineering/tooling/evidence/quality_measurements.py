@@ -1,25 +1,18 @@
-"""Measure supplied revision-bound test records without claiming assurance.
-
-Every denominator is reconciled against a controlled register: requirement coverage
-against the controlled obligation register, workflow coverage against the expected
-verification gates. A metric whose population was merely supplied by the caller would
-report the coverage of whatever the caller happened to include.
-"""
+"""Measure supplied revision-bound test records without claiming assurance."""
 # SPDX-License-Identifier: MIT
 from collections import Counter
 import argparse
+import ast
+import csv
 import hashlib
 import json
-import os
-import platform
 from pathlib import Path
 import re
+import subprocess
 
 STATES = {"PASS", "FAIL", "ERROR", "SKIPPED", "PARTIAL", "EXPECTED_FAILURE",
           "UNEXPECTED_SUCCESS", "INCOMPLETE"}
 WF_STATES = {"PASS", "FAIL", "MISSING", "RUNNING", "INCOMPLETE"}
-ENVIRONMENT_FIELDS = ("python", "implementation", "platform", "compiler",
-                      "verification_requirements_sha256")
 
 
 def require(condition, message):
@@ -35,18 +28,45 @@ def metric(count, total):
     return {"count": count, "total": total, "fraction": count / total if total else None}
 
 
-# The parts of the reconciliation that define scope. Population changes that are the
-# measurement result (gates without a result) do not make two runs incomparable.
-SCOPE_FIELDS = ("obligations_total", "trace_rows_outside_register",
-                "obligations_without_trace_row", "expected_gates_total", "gates_outside_expected")
+def controlled_inventory(revision, manifest_digest, *, root=None):
+    """Read the report's own Git revision, without executing historical source."""
+    require(hex_id(revision, 40) and hex_id(manifest_digest, 64), "invalid controlled inventory identity")
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
+
+    require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
+            "inventory revision must identify an exact commit")
+    directory = "docs/requirements/5.0.0/"
+    raw = git("show", revision + ":" + directory + "manifest.json")
+    require(hashlib.sha256(raw).hexdigest() == manifest_digest, "controlled requirements manifest mismatch")
+    manifest = json.loads(raw)
+    obligations = []
+    for name, field, count_key in (("requirements.csv", "ID", "requirements"),
+                                   ("clauses.csv", "Clause_ID", "clauses")):
+        path = directory + name
+        blob = git("rev-parse", revision + ":" + path).decode().strip()
+        require(blob == manifest["controlled_file_git_blobs"][path], "controlled register blob mismatch: " + name)
+        rows = csv.DictReader(git("cat-file", "blob", blob).decode("utf-8-sig").splitlines(keepends=True))
+        ids = [row[field] for row in rows]
+        require(len(ids) == manifest["counts"][count_key], "controlled register count mismatch: " + name)
+        obligations.extend(ids)
+    require(obligations and all(value and value == value.strip() for value in obligations)
+            and len(obligations) == len(set(obligations)), "invalid controlled obligation identities")
+
+    source = git("show", revision + ":src/engineering/tooling/verification/aggregate_verification.py")
+    assignments = [node for node in ast.parse(source).body
+                   if isinstance(node, ast.Assign) and len(node.targets) == 1
+                   and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "EXPECTED"]
+    require(len(assignments) == 1, "missing or ambiguous controlled workflow inventory")
+    gates = ast.literal_eval(assignments[0].value)
+    require(isinstance(gates, (tuple, list)) and gates
+            and all(isinstance(name, str) and name and name == name.strip() for name in gates)
+            and len(gates) == len(set(gates)), "invalid controlled workflow inventory")
+    return set(obligations), set(gates)
 
 
-def scope(measurement):
-    return {key: measurement["reconciliation"][key] for key in SCOPE_FIELDS}
-
-
-def snapshot(unit, aggregate, obligations, expected_gates, environment):
-    """Measure one revision against the controlled registers that define coverage."""
+def snapshot(unit, aggregate, *, inventory=None):
     revision = unit.get("source_commit")
     manifest = unit.get("requirements_manifest_sha256")
     require(unit.get("schema") == "zarc.unit-execution/1" and hex_id(revision, 40)
@@ -83,42 +103,43 @@ def snapshot(unit, aggregate, obligations, expected_gates, environment):
                 and isinstance(state, str) and state in WF_STATES, "invalid workflow row")
         workflows[name] = state
     require(workflows, "empty workflow inventory")
-    controlled = set(obligations)
-    gates = set(expected_gates)
-    require(controlled, "empty controlled obligation register")
-    require(gates, "empty expected gate inventory")
-    require(isinstance(environment, dict) and set(environment) == set(ENVIRONMENT_FIELDS)
-            and all(str(value).strip() for value in environment.values()),
-            "incomplete execution environment identity")
-    traced = {key for key, ids in selectors.items() if ids and key in controlled}
-    linked_pass = sum(1 for key in traced if all(outcomes.get(test) == "PASS" for test in selectors[key]))
-    gate_states = {name: workflows[name] for name in gates if name in workflows}
-    return {"revision": revision, "manifest": manifest, "test_ids": sorted(outcomes),
-            "selectors": selectors, "workflow_names": sorted(workflows),
-            "environment": dict(environment),
-            "reconciliation": {
-                "obligations_total": len(controlled),
-                "trace_rows": len(selectors),
-                "trace_rows_outside_register": sorted(set(selectors) - controlled),
-                "obligations_without_trace_row": sorted(controlled - set(selectors)),
-                "expected_gates_total": len(gates),
-                "gates_without_result": sorted(gates - set(workflows)),
-                "gates_outside_expected": sorted(set(workflows) - gates)},
-            "metrics": {"unit_pass": metric(counts.get("PASS", 0), len(outcomes)),
-                        "explicit_trace": metric(len(traced), len(controlled)),
-                        "linked_unit_pass": metric(linked_pass, len(controlled)),
-                        "workflow_pass": metric(sum(x == "PASS" for x in gate_states.values()), len(gates))},
-            "unit_states": counts, "workflow_states": dict(Counter(gate_states.values())),
-            "unavailable": ["structural coverage", "defect density", "review effectiveness",
-                            "requirement volatility", "NFR measurements"], "acceptance": "NOT RUN"}
+    obligations, gates = inventory if inventory is not None else (set(selectors), set(workflows))
+    require(obligations and gates, "empty measurement denominator")
+    traced = {key for key, ids in selectors.items() if ids and key in obligations}
+    linked_pass = sum(all(outcomes.get(test) == "PASS" for test in selectors[key]) for key in traced)
+    gate_states = {name: workflows.get(name, "MISSING") for name in gates}
+    report = {"revision": revision, "manifest": manifest, "test_ids": sorted(outcomes),
+              "selectors": selectors, "workflow_names": sorted(workflows),
+              "metrics": {"unit_pass": metric(counts.get("PASS", 0), len(outcomes)),
+                          "explicit_trace": metric(len(traced), len(obligations)),
+                          "linked_unit_pass": metric(linked_pass, len(obligations)),
+                          "workflow_pass": metric(sum(x == "PASS" for x in gate_states.values()), len(gates))},
+              "unit_states": counts, "workflow_states": dict(Counter(gate_states.values())),
+              "unavailable": ["structural coverage", "defect density", "review effectiveness",
+                              "requirement volatility", "NFR measurements"], "acceptance": "NOT RUN"}
+    if inventory is not None:
+        host = unit.get("host")
+        if not (isinstance(host, dict) and all(isinstance(host.get(key), str) and host[key].strip()
+                                               for key in ("system", "machine", "python_version"))):
+            host = None
+        report.update(obligation_ids=sorted(obligations), expected_workflow_names=sorted(gates),
+                      recorded_unit_host=host, reconciliation={
+                          "obligations_without_trace": sorted(obligations - selectors.keys()),
+                          "trace_rows_outside_register": sorted(selectors.keys() - obligations),
+                          "workflows_without_result_row": sorted(gates - workflows.keys()),
+                          "workflow_rows_outside_inventory": sorted(workflows.keys() - gates),
+                      })
+    return report
 
 
 def compare(previous, current):
-    """A trend is comparable only when scope and execution environment are identical."""
-    reasons = [key for key in ("manifest", "test_ids", "selectors", "workflow_names", "environment")
+    reasons = [key for key in ("manifest", "test_ids", "selectors", "workflow_names")
                if previous[key] != current[key]]
-    if scope(previous) != scope(current):
-        reasons.append("reconciliation scope")
+    if "obligation_ids" in previous or "obligation_ids" in current:
+        reasons.extend(key for key in ("obligation_ids", "expected_workflow_names", "recorded_unit_host")
+                       if previous.get(key) != current.get(key))
+        if not previous.get("recorded_unit_host") or not current.get("recorded_unit_host"):
+            reasons.append("unit host identity missing")
     if previous["revision"] == current["revision"]:
         reasons.append("same revision")
     return {"previous_revision": previous["revision"], "current_revision": current["revision"],
@@ -127,36 +148,17 @@ def compare(previous, current):
                                                     for key, value in previous["metrics"].items()}}
 
 
-def strict_object(pairs):
-    seen = {}
+def unique_fields(pairs):
+    result = {}
     for key, value in pairs:
-        if key in seen:
-            raise ValueError("duplicate JSON field: " + key)
-        seen[key] = value
-    return seen
+        require(key not in result, "duplicate JSON field: " + key)
+        result[key] = value
+    return result
 
 
 def load(path):
     raw = Path(path).read_bytes()
-    return json.loads(raw, object_pairs_hook=strict_object), hashlib.sha256(raw).hexdigest()
-
-
-def environment_identity(root: Path) -> dict:
-    """The execution environment a measurement is only comparable within."""
-    pins = root / "tools" / "verification-requirements.txt"
-    return {"python": platform.python_version(),
-            "implementation": platform.python_implementation(),
-            "platform": platform.platform(),
-            "compiler": os.environ.get("CC") or os.environ.get("ZARC_HOST_CC") or "NOT RECORDED",
-            "verification_requirements_sha256": (hashlib.sha256(pins.read_bytes()).hexdigest()
-                                                 if pins.is_file() else "NOT RECORDED")}
-
-
-def controlled_inputs(root: Path):
-    """The controlled registers that define the denominators of the metrics."""
-    from engineering.tooling.pipeline.reconcile_assessment_pins import register_ids
-    from engineering.tooling.verification.aggregate_verification import EXPECTED
-    return register_ids(root), set(EXPECTED)
+    return json.loads(raw, object_pairs_hook=unique_fields), hashlib.sha256(raw).hexdigest()
 
 
 def main():
@@ -165,20 +167,20 @@ def main():
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--previous-unit")
     parser.add_argument("--previous-aggregate")
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[4])
     args = parser.parse_args()
     require(bool(args.previous_unit) == bool(args.previous_aggregate), "both prior records required")
     inputs = [args.unit, args.aggregate] + ([args.previous_unit, args.previous_aggregate] if args.previous_unit else [])
     require(Path(args.output).resolve() not in {Path(p).resolve() for p in inputs}, "output overlaps input")
-    obligations, gates = controlled_inputs(args.root)
-    environment = environment_identity(args.root)
     records = [load(p) for p in inputs]
-    current = snapshot(records[0][0], records[1][0], obligations, gates, environment)
+    def measured_pair(unit, aggregate):
+        inventory = controlled_inventory(unit.get("source_commit"), unit.get("requirements_manifest_sha256"))
+        return snapshot(unit, aggregate, inventory=inventory)
+
+    current = measured_pair(records[0][0], records[1][0])
     report = {"schema": "zarc.quality-measurements/2", "current": current,
               "input_sha256": [x[1] for x in records], "trend": None}
     if args.previous_unit:
-        report["trend"] = compare(snapshot(records[2][0], records[3][0], obligations, gates, environment),
-                                  current)
+        report["trend"] = compare(measured_pair(records[2][0], records[3][0]), current)
     with Path(args.output).open("x", encoding="utf-8") as target:
         json.dump(report, target, indent=2, sort_keys=True)
         target.write("\n")

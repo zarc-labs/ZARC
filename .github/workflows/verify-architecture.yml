@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MIT
+name: Verify architecture package
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  verify-architecture:
+    name: Requirements, traceability and architecture package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # The requirements verifier compares the registers against the published
+          # baseline tags, so the full history has to be present.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select supported verification Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify active 5.0.0 requirements revision
+        run: python3 docs/verify_requirements_5.py
+      - name: Verify allocation traceability is current
+        run: python3 -m engineering architecture gen-architecture-traceability --check
+      - name: Exercise allocation trace validation regressions
+        run: python3 -m unittest -v tests.test_architecture_trace_report
+      - name: Verify architecture package consistency
+        run: python3 -m engineering architecture verify
+      - name: Verify aggregate gate inventory
+        run: python3 -m unittest -v tests.test_aggregate_verification
+      - name: Verify owner decision reconciliation inventory
+        run: python3 -m unittest -v tests.test_owner_decisions
+      - name: Record scope
+        if: always()
+        run: |
+          {
+            echo "## Architecture gate"
+            echo "Scope: requirements register, allocation traceability, architecture package consistency and the aggregate gate inventory."
+            echo "Independent review, physical validation and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: MIT
+# One exact revision, every explicitly linked unit selector, one record. The record
+# is the evidence: a green run says that evidence was produced and read back
+# against the pushed revision, while the recorded development verdict and the
+# per-obligation table decide whether that evidence passes. Nothing here is
+# acceptance, independent review, native execution or physical evidence.
+name: Record requirement execution evidence
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          # The register resolves the published baseline tag and the record is bound
+          # to HEAD, so a shallow clone cannot produce either.
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision host fixture tools
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang lld poppler-utils
+          mkdir -p build
+          dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' clang lld poppler-utils > build/execution-host-tools.tsv
+          command -v cc clang ld.lld pdftotext
+      - name: Install the declared verification runtime
+        run: |
+          set -euxo pipefail
+          mkdir -p build
+          python3 -m pip install --require-hashes --only-binary=:all: --report build/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
+          python3 -m pip install --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
+          python3 -m pip install --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
+      - name: Record every explicitly linked unit selector
+        run: python3 -m engineering pipeline record-unit-execution --linked-only --output build/execution/unit-execution.json
+        continue-on-error: true
+      - name: Report the per-obligation evidence
+        # A refused record (exit 2) fails the job: nothing was measured. A sound record
+        # whose verdict is not PASS (exit 1) is reported and retained, because "some
+        # selectors did not pass" is a recorded result, not a broken run.
+        run: |
+          set +e
+          python3 -m engineering evidence execution-evidence --record build/execution/unit-execution.json --summary "$GITHUB_STEP_SUMMARY"
+          status=$?
+          set -e
+          if [ "$status" -eq 2 ]; then
+            echo "::error::the execution record was refused, so nothing was measured"
+            exit 1
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "::warning::the record is sound but some linked selectors did not pass; the report names them"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: requirement-unit-execution
+          path: |
+            build/execution/
+            build/execution-host-tools.tsv
+            build/protobuf-install.json
+            build/platform-install.json
+            build/inference-install.json
+          if-no-files-found: warn

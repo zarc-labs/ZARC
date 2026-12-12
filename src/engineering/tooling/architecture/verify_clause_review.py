@@ -34,7 +34,7 @@ def basis(row):
 
 
 def references(value):
-    return [item for item in value.split(";") if item]
+    return value.split(";")
 
 
 def check():
@@ -51,6 +51,10 @@ def check():
         if count > 1:
             errors.append(f"{identifier}: {count} clause trace records")
     trace = {r["Clause_ID"]: r for r in trace_rows}
+    if len(frozen) != 46 or len({r["Clause_ID"] for r in frozen}) != 46:
+        errors.append("controlled clause inventory must contain 46 unique identities")
+    if len(trace_rows) != 46 or set(trace) != {r["Clause_ID"] for r in frozen}:
+        errors.append("clause trace inventory does not match controlled clauses")
     if len(review) != 46:
         errors.append(f"expected 46 review records, got {len(review)}")
     for identifier, count in sorted(Counter(r["Clause_ID"] for r in review).items()):
@@ -66,18 +70,18 @@ def check():
         elif r["Inherited_Primary"] != trace[cid]["Component_ID"]:
             errors.append(f"{cid}: Inherited_Primary mismatch")
         support = references(r["Proposed_Support"])
-        if not support or len(set(support)) != len(support):
+        if not all(support) or len(set(support)) != len(support):
             errors.append(f"{cid}: empty or repeated supporting component")
         elif not set(support) <= components:
             errors.append(f"{cid}: unknown component in Proposed_Support")
         linked = references(r["Proposed_Interfaces"])
-        if not linked or len(set(linked)) != len(linked):
+        if not all(linked) or len(set(linked)) != len(linked):
             errors.append(f"{cid}: empty or repeated proposed interface")
         elif not set(linked) <= interfaces:
             errors.append(f"{cid}: unknown interface in Proposed_Interfaces")
         if not r["Candidate_Finding"].strip() or not r["Acceptance_Review_Focus"].strip():
             errors.append(f"{cid}: empty finding or review focus")
-        if cid in frozen_by_id and r["Reviewed_Basis"] != basis(frozen_by_id[cid]):
+        if cid in frozen_by_id and r.get("Reviewed_Basis") != basis(frozen_by_id[cid]):
             errors.append(f"{cid}: review is not bound to the current clause text and acceptance criterion")
         if r["Review_Status"] != REVIEW_STATUS:
             errors.append(f"{cid}: unexpected Review_Status")

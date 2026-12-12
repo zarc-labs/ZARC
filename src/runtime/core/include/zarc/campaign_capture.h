@@ -6,13 +6,7 @@
 
 #define ZARC_CAMPAIGN_CAPACITY 32u
 /* Caller serializes access, including ISR writes. Fixed storage, no I/O,
- * no waiting. All counters and the fault latch survive draining.
- *
- * Accounting unit: every rejected release or completion increments lost exactly
- * once. Clock validation itself never accounts a loss; the rejecting operation
- * does. Once a fault is latched, later releases still increment released and,
- * because they can no longer produce a sample, also increment lost; they never
- * become the active sample. That post-fault population is therefore explicit. */
+ * no waiting. All counters and the fault latch survive draining. */
 struct zarc_campaign_sample {
     uint64_t sequence,release_tick,completion_tick;
     bool logical_ok;
@@ -35,29 +29,28 @@ static inline void zarc_campaign_loss(struct zarc_campaign_capture *c)
 }
 static inline bool zarc_campaign_clock(struct zarc_campaign_capture *c,uint64_t tick)
 {
-    /* Validation only: the caller accounts exactly one loss for the rejected
-     * operation, so a regressed clock is never counted twice. */
-    if (c->seen && tick<c->last_tick) return false;
+    if (c->seen && tick<c->last_tick) {
+        c->fault=true; return false;
+    }
     c->seen=true; c->last_tick=tick; return true;
 }
 static inline void zarc_campaign_release(struct zarc_campaign_capture *c,uint64_t tick)
 {
-    if (c->released==UINT64_MAX || !zarc_campaign_clock(c,tick)) {
-        c->fault=true; zarc_campaign_loss(c); return;
-    }
+    if (c->released==UINT64_MAX) { zarc_campaign_loss(c); return; }
     ++c->released;
-    if (c->active || c->fault) {
-        /* A late release while one is outstanding, or any release after a
-         * latched fault, produces no sample and is counted in both released and
-         * lost. */
+    if (!zarc_campaign_clock(c,tick) || c->active || c->fault) {
+        /* Every refused release has one loss record; an older active
+         * release retains its identity until completion is disposed of. */
         zarc_campaign_loss(c); return;
     }
     c->release_tick=tick; c->active=true;
 }
 static inline void zarc_campaign_complete(struct zarc_campaign_capture *c,uint64_t tick,bool ok)
 {
-    if (!zarc_campaign_clock(c,tick)) { zarc_campaign_loss(c); return; }
-    if (!c->active) { zarc_campaign_loss(c); return; }
+    if (!zarc_campaign_clock(c,tick) || !c->active) {
+        c->active=false;
+        zarc_campaign_loss(c); return;
+    }
     c->active=false;
     if (c->completed==UINT64_MAX) { zarc_campaign_loss(c); return; }
     ++c->completed;

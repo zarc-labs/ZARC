@@ -3,8 +3,9 @@ import argparse
 import datetime as dt
 import hashlib
 import json
-import re
 from pathlib import Path
+import re
+
 
 FIELDS = {"id", "version", "owner", "checked", "latest", "advisories", "support",
           "license", "source", "evidence_sha256", "distribution", "notice", "change"}
@@ -97,13 +98,12 @@ def evaluate(register, inventory, as_of, cadence_days=30):
 
 
 def write_record(path, content):
-    """A review is a dated snapshot; an earlier record is never replaced."""
-    target = Path(path)
+    """Preserve dated review evidence; never truncate an existing record."""
     try:
-        with target.open("x", encoding="utf-8") as stream:
+        with Path(path).open("x", encoding="utf-8") as stream:
             stream.write(content)
     except FileExistsError:
-        raise ValueError(f"{target}: existing review record is preserved, not overwritten") from None
+        raise ValueError(f"{path}: existing review record preserved") from None
 
 
 def main(argv=None):
@@ -121,8 +121,8 @@ def main(argv=None):
     require(len(set(paths)) == 4, "input/output paths must be distinct")
     existing = [p for p in paths[2:] if p.exists()]
     require(not existing, "existing review record preserved: " + ", ".join(map(str, existing)))
-    write_record(args.report, json.dumps(report, indent=2, sort_keys=True) + "\n")
-    write_record(args.notice, notice)
+    write_record(paths[2], json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_record(paths[3], notice)
     return 1 if report["hold"] else 0
 
 

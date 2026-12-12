@@ -30,7 +30,7 @@ def environment_identity():
             raise ValueError("conflicting installed versions for " + name)
     return {"python": platform.python_version(),
             "implementation": platform.python_implementation(),
-            "executable": sys.executable,
+            "executable": Path(sys.executable).name,
             "platform": platform.platform(),
             "distributions": dict(sorted(distributions.items()))}
 
@@ -55,7 +55,7 @@ def report(roots):
             for name in imports:
                 for owner in owners.get(name, []):
                     observed.setdefault(owner, set()).add(str(path))
-    all_names = {d.metadata["Name"] for d in md.distributions() if d.metadata.get("Name")}
+    all_names = set(environment["distributions"])
     return {"scope": "static direct imports only; absence is not proof of non-use",
             "environment": environment,
             "observed": {k: sorted(v) for k, v in sorted(observed.items())},

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Verify requirement semantic review
+on:
+  pull_request:
+    paths:
+      - 'docs/architecture/5.0.0/**'
+      - 'docs/requirements/5.0.0/**'
+      - 'src/engineering/tooling/verification/verify_requirement_review.py'
+      - 'tests/test_requirement_review_basis.py'
+      - '.github/workflows/verify-requirement-review.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  requirement-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check every requirement has one bounded candidate review record
+        run: python3 -m engineering verification verify-requirement-review
+      - name: Exercise stale review and malformed inventory refusal
+        run: python3 -m unittest tests.test_requirement_review_basis -v

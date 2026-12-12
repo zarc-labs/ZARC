@@ -99,6 +99,14 @@ class ContextReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "current date"):
             reconcile(self.scan, self.decisions, REVISION_DATE, "2026-13-01")
 
+    def test_distinct_occurrences_on_one_line_require_separate_decisions(self):
+        other = dict(self.finding, column=20)
+        self.scan["findings"].append(other)
+        self.scan["counts"]["context-review"] = 2
+        report = self.reconciled()
+        self.assertEqual(report["counts"], {"RETAIN": 1, "UNREVIEWED": 1})
+        self.assertEqual(report["open_count"], 1)
+
     def test_duplicate_decision_field_is_refused(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON field: commit"):
             json.loads('{"commit": "a", "commit": "b"}', object_pairs_hook=strict_object)
@@ -113,6 +121,9 @@ class ContextReviewTests(unittest.TestCase):
         self.assertEqual(revision_date("repo", "abc", run=run), REVISION_DATE)
         self.assertEqual(calls[0][0], ["git", "show", "-s", "--format=%cI", "abc"])
         self.assertTrue(calls[0][1]["check"])
+        def offset(args, **kwargs):
+            return subprocess.CompletedProcess(args, 0, stdout="2026-12-01T00:30:00+02:00\n", stderr="")
+        self.assertEqual(revision_date("repo", "abc", run=offset), "2026-11-30")
 
         def empty(args, **kwargs):
             return subprocess.CompletedProcess(args, 0, stdout="", stderr="")

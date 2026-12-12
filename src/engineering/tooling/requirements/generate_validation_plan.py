@@ -3,19 +3,14 @@
 import argparse
 import csv
 import json
-import subprocess
-import sys
 from pathlib import Path
+import subprocess
+
+from engineering.services.qualification_review import INHERITED_BASIS, RECORDED_BASIS
 
 ROOT = Path(__file__).resolve().parents[4]
 REQ = Path("docs/requirements/5.0.0")
 TRACE = Path("docs/architecture/5.0.0/traceability")
-OUTPUT_FILES = ("need-validation.csv", "qualification-plan.csv", "summary.json")
-# Clause rows carry the parent gate and profile as context only, because a clause
-# record has no qualification fields of its own. The value is stated so a reader
-# cannot mistake an inherited gate for independent clause planning.
-INHERITED_BASIS = "INHERITED_PARENT_CONTEXT; INDEPENDENT_CLAUSE_PLANNING_NOT_PERFORMED"
-RECORDED_BASIS = "RECORDED_REQUIREMENT"
 
 
 def read(root, rel, key):
@@ -71,11 +66,8 @@ def build(root):
         alloc = clause_allocations[cid]
         if parent not in requirements or alloc["Scope"] != row["Scope"] or alloc["Parent_ID"] != parent:
             raise ValueError(f"{cid}: invalid clause allocation")
-        # The parent gate is retained so the plan never carries a blank gate, and the
-        # row states that it is context rather than a planned clause qualification.
         verification.append({"id": cid, "parent_id": parent, "scope": row["Scope"],
-                             "gate": requirements[parent]["Gate"],
-                             "profile": requirements[parent]["Profile"],
+                             "gate": requirements[parent]["Gate"], "profile": requirements[parent]["Profile"],
                              "planning_basis": INHERITED_BASIS,
                              "component": alloc["Component_ID"], "interfaces": alloc["Interface_IDs"],
                              "method": alloc["Verification_Strategy"], "acceptance_criterion": row["Acceptance"],
@@ -89,18 +81,8 @@ def build(root):
     return validation, verification
 
 
-def output_directory(root, out):
-    """Generated worklists are build products; a controlled path is not an output."""
-    build = (root / "build").resolve()
-    target = (out if out.is_absolute() else root / out).resolve()
-    if target == build or not target.is_relative_to(build):
-        raise ValueError(f"{out}: generated plans must be written under build/")
-    return target
-
-
 def write_csv(path, rows):
-    # A second run must produce a new snapshot instead of replacing recorded input.
-    with path.open("x", encoding="utf-8", newline="") as stream:
+    with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -117,39 +99,26 @@ def clean_checkout_commit(root):
     return commit
 
 
-def main(argv=None):
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args(argv)
-    try:
-        out = output_directory(ROOT, args.out)
-        existing = [name for name in OUTPUT_FILES if (out / name).exists()]
-        if existing:
-            print("REFUSED: would overwrite " + ", ".join(existing) +
-                  "; write a new snapshot directory", file=sys.stderr)
-            return 2
-        commit = clean_checkout_commit(ROOT)
-        validation, verification = build(ROOT)
-        if clean_checkout_commit(ROOT) != commit:
-            raise ValueError("checkout changed during validation plan generation")
-        out.mkdir(parents=True, exist_ok=True)
-        write_csv(out / "need-validation.csv", validation)
-        write_csv(out / "qualification-plan.csv", verification)
-        summary = {"commit": commit,
-                   "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
-                   "qualification_records": len(verification),
-                   "inherited_clause_records": sum(bool(r["parent_id"]) for r in verification),
-                   "independently_accepted": 0,
-                   "limitations": "Structural links and planned criteria only; no stakeholder confirmation or "
-                                  "qualification execution. Clause rows state the parent gate and profile as "
-                                  "inherited context; clause-specific planning is not performed."}
-        with (out / "summary.json").open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(summary, indent=2) + "\n")
-        print(json.dumps(summary, sort_keys=True))
-        return 0
-    except (ValueError, OSError) as error:
-        print(f"validation plan refused: {error}", file=sys.stderr)
-        return 2
+    args = parser.parse_args()
+    commit = clean_checkout_commit(ROOT)
+    validation, verification = build(ROOT)
+    if clean_checkout_commit(ROOT) != commit:
+        raise ValueError("checkout changed during validation plan generation")
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_csv(args.out / "need-validation.csv", validation)
+    write_csv(args.out / "qualification-plan.csv", verification)
+    summary = {"commit": commit,
+               "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
+               "qualification_records": len(verification),
+               "inherited_clause_records": sum(bool(r["parent_id"]) for r in verification),
+               "independently_accepted": 0,
+               "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}
+    (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, sort_keys=True))
+    return 0
 
 
 if __name__ == "__main__":

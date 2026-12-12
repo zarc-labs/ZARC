@@ -18,7 +18,6 @@ DESIGN = "docs/architecture/5.0.0/06-software-design.md"
 SOURCE = "src/engineering/services/component_contract.py"
 COMPOSITION = "src/engineering/services/composition.py"
 WORKFLOW = ".github/workflows/verify-architecture.yml"
-ALLOCATION = {"R1": "CMP-001", "R2": "CMP-777", "R3": "CMP-001", "R4": "CMP-003"}
 
 
 def blob(content: str) -> str:
@@ -60,6 +59,10 @@ class AssessmentReconciliationTests(unittest.TestCase):
         register.mkdir(parents=True)
         (register / "requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR2,P\nR3,P\n")
         (register / "clauses.csv").write_bytes(b"Clause_ID,Parent_ID,Scope\nR1.1,R1,P\n")
+        allocation = self.root / "docs/architecture/5.0.0/traceability"
+        allocation.mkdir(parents=True)
+        (allocation / "requirements-traceability.csv").write_bytes(b"Requirement_ID,Component_ID\nR1,CMP-001\nR2,CMP-999\nR3,CMP-001\n")
+        (allocation / "clause-traceability.csv").write_bytes(b"Clause_ID,Component_ID\nR1.1,CMP-001\n")
         self.write_json(tool.ASSESSMENTS_REL, {"schema": "zarc.implementation-assessments/2",
                                                "records": [record("R1"), record("R2", component="CMP-999"),
                                                            record("R3")]})
@@ -67,19 +70,11 @@ class AssessmentReconciliationTests(unittest.TestCase):
                                                                link("R2", ["src/absent.py"])]})
         (self.root / SOURCE).parent.mkdir(parents=True, exist_ok=True)
         (self.root / SOURCE).write_bytes(b"source")
-        self.write_allocation()
         self.blobs = {DESIGN: blob("design"), SOURCE: blob("source"), COMPOSITION: blob("composition"),
                       WORKFLOW: blob("workflow")}
 
     def write_json(self, relative, payload):
         (self.root / relative).write_bytes((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
-
-    def write_allocation(self, allocation=None):
-        path = self.root / tool.ALLOCATION_REL
-        path.parent.mkdir(parents=True, exist_ok=True)
-        rows = ["Requirement_ID,Component_ID"]
-        rows += [f"{rid},{component}" for rid, component in (allocation or ALLOCATION).items()]
-        path.write_bytes(("\n".join(rows) + "\n").encode("utf-8"))
 
     def patch(self, **values):
         for name, value in values.items():
@@ -108,7 +103,6 @@ class AssessmentReconciliationTests(unittest.TestCase):
         self.assertEqual(self.controlled_state(), before)
         written = sorted(path.relative_to(self.root).as_posix() for path in (self.root / "build/recon").iterdir())
         self.assertEqual(written, ["build/recon/candidate-links-proposed.json",
-                                   "build/recon/observation-history.jsonl",
                                    "build/recon/reconciliation-report.json"])
         report = json.loads((self.root / "build/recon/reconciliation-report.json").read_text(encoding="utf-8"))
         self.assertEqual(report["mode"], "dry-run")
@@ -188,92 +182,29 @@ class AssessmentReconciliationTests(unittest.TestCase):
         self.assertIn("1/4 (25.0%)", output)
 
     def test_generated_mappings_require_tracked_template_paths(self):
-        generated, repairs, skipped = tool.build_candidate_links(
-            [record("R1"), record("R2", component="CMP-999"), record("R3"),
-             record("R4", component="CMP-002")],
-            [link("R1", [SOURCE])], self.blobs, ALLOCATION)
+        generated, skipped = tool.build_candidate_links(
+            [record("R1"), record("R2", component="CMP-999"), record("R3"), record("R4", component="CMP-002")],
+            [link("R1", [SOURCE])], self.blobs,
+            {"R1": "CMP-001", "R2": "CMP-999", "R3": "CMP-001", "R4": "CMP-002"})
         self.assertEqual([item["requirement_id"] for item in generated], ["R3"])
-        self.assertEqual(repairs, [])
         self.assertEqual([item["requirement_id"] for item in skipped], ["R2", "R4"])
-        self.assertIn("no candidate template derived from the controlled registers", skipped[0]["reason"])
-
-    def test_templates_are_derived_from_the_controlled_registers(self):
-        templates = tool.artifact_templates(
-            [record("R1"), record("R3")], [link("R1", [SOURCE])], ALLOCATION, self.blobs)
-        self.assertEqual(sorted(templates), ["CMP-001"])
-        self.assertEqual(templates["CMP-001"]["source_paths"], [SOURCE])
-        self.assertEqual(templates["CMP-001"]["workflows"], [WORKFLOW])
-        # A mapping whose own references do not resolve cannot seed a template.
-        broken = tool.artifact_templates(
-            [record("R2")], [link("R2", ["src/absent.py"])], ALLOCATION, self.blobs)
-        self.assertEqual(broken, {})
-
-    def test_unresolvable_existing_mapping_is_repaired_not_ignored(self):
-        allocation = dict(ALLOCATION, R2="CMP-001")
-        generated, repairs, skipped = tool.build_candidate_links(
-            [record("R1"), record("R2")],
-            [link("R1", [SOURCE]), link("R2", ["src/absent.py"])], self.blobs, allocation)
-        self.assertEqual(generated, [])
-        self.assertEqual([item["requirement_id"] for item in repairs], ["R2"])
-        self.assertEqual(repairs[0]["source_paths"], [SOURCE])
-        self.assertEqual(skipped, [])
-
-    def test_repair_replaces_the_broken_link_on_apply(self):
-        allocation = dict(ALLOCATION, R2="CMP-001")
-        self.write_allocation(allocation)
-        self.write_json(tool.LINKS_REL, {"schema": 1, "links": [link("R1", [SOURCE]),
-                                                                 link("R2", ["src/absent.py"])]})
-        code, _ = self.run_main(["--out", "build/recon", "--apply"], clean=True)
-        self.assertEqual(code, 0)
-        links = json.loads((self.root / tool.LINKS_REL).read_text(encoding="utf-8"))["links"]
-        self.assertEqual([item["requirement_id"] for item in links], ["R1", "R2", "R3"])
-        self.assertEqual(links[1]["source_paths"], [SOURCE])
-
-    def test_unresolved_and_withdrawn_workflow_references_are_distinguished(self):
-        missing = link("R1", [SOURCE])
-        missing["workflow"] = ".github/workflows/absent.yml"
-        self.assertTrue(tool.validate_link(missing, self.blobs))
-        self.assertEqual(tool.validate_link(missing, self.blobs, {missing["workflow"]}), [])
+        self.assertIn("no unambiguous current component mapping template", skipped[0]["reason"])
 
     def test_duplicate_register_identity_is_refused(self):
-        (self.root / "docs/requirements/5.0.0/requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR1,Q\n")
-        with self.assertRaisesRegex(ValueError, "duplicate identity R1"):
+        (self.root / "docs/requirements/5.0.0/requirements.csv").write_bytes(b"ID,Scope\nR1,P\nR1,P\n")
+        with self.assertRaisesRegex(ValueError, "duplicate identity"):
             tool.register_ids(self.root)
 
-    def test_duplicate_json_field_is_refused(self):
+    def test_ambiguous_template_and_bad_json_are_refused(self):
+        allocation = {"R1": "CMP-001", "R2": "CMP-001", "R3": "CMP-001"}
+        generated, skipped = tool.build_candidate_links(
+            [record("R3")], [link("R1", [SOURCE]), link("R2", [COMPOSITION])], self.blobs, allocation)
+        self.assertEqual(generated, [])
+        self.assertEqual(len(skipped), 1)
         path = self.root / "duplicate.json"
-        path.write_bytes(b'{"a": 1, "a": 2}')
-        with self.assertRaisesRegex(ValueError, "duplicate JSON field: a"):
+        path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
             tool.read_json(path)
-
-    def test_duplicate_assessment_record_is_refused(self):
-        self.write_json(tool.ASSESSMENTS_REL, {"schema": "zarc.implementation-assessments/3",
-                                               "records": [record("R1"), record("R1")]})
-        with self.assertRaisesRegex(ValueError, "duplicate assessment record: R1"):
-            tool.load_controlled(self.root)
-
-    def test_conflicting_current_allocation_is_refused(self):
-        path = self.root / tool.ALLOCATION_REL
-        path.write_bytes(b"Requirement_ID,Component_ID\nR1,CMP-001\nR1,CMP-002\n")
-        with self.assertRaisesRegex(ValueError, "conflicting current allocations for R1"):
-            tool.current_allocation(self.root)
-
-    def test_recorded_review_allocation_is_reported_against_the_current_one(self):
-        summary = tool.allocation_divergence([record("R1", component="CMP-002")], ALLOCATION)
-        self.assertEqual(summary["diverging"], 1)
-        self.assertEqual(summary["details"][0]["recorded"], "CMP-002")
-        self.assertEqual(summary["details"][0]["current"], "CMP-001")
-        self.assertIn("recorded reviews are untouched", summary["action"])
-
-    def test_earlier_observations_are_never_replaced(self):
-        self.assertEqual(self.run_main(["--out", "build/recon"])[0], 0)
-        self.assertEqual(self.run_main(["--out", "build/recon"])[0], 0)
-        written = sorted(path.name for path in (self.root / "build/recon").iterdir()
-                         if path.name != "observation-history.jsonl")
-        self.assertEqual(written, ["candidate-links-proposed-2.json", "candidate-links-proposed.json",
-                                   "reconciliation-report-2.json", "reconciliation-report.json"])
-        history = (self.root / "build/recon/observation-history.jsonl").read_text(encoding="utf-8")
-        self.assertEqual(len(history.strip().splitlines()), 2)
 
     def test_mapping_note_never_claims_an_inspection(self):
         alloc = {"component": "CMP-001", "scope": "P", "gate": "G1", "interfaces": ["INT-001"]}

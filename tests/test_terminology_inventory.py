@@ -66,6 +66,22 @@ class TerminologyInventoryTests(unittest.TestCase):
                          {"tracked_files": 3, "extracted_files": 2, "extraction_errors": 1,
                           "complete": False})
 
+    def test_worktree_edits_cannot_change_pinned_scan_policy_or_content(self):
+        before = self.report
+        notes = self.root / "assets/notes.md"
+        policy = self.root / POLICY
+        saved = (notes.read_bytes(), policy.read_bytes())
+        try:
+            notes.write_text("ECU changed after commit", encoding="utf-8")
+            policy.write_text("{}", encoding="utf-8")
+            actual = terminology.scan(self.root, before["commit"])
+            self.assertEqual(actual["findings"], before["findings"])
+            self.assertEqual(actual["policy"], before["policy"])
+            self.assertEqual(actual["worktree"], "MODIFIED")
+        finally:
+            notes.write_bytes(saved[0])
+            policy.write_bytes(saved[1])
+
     def test_context_review_findings_are_marked_unresolved(self):
         unresolved = [row for row in self.report["findings"]
                       if row.get("disposition") == "UNRESOLVED"]

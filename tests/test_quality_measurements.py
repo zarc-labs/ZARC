@@ -1,13 +1,10 @@
 import copy
-import tempfile
-import unittest
+import hashlib
 from pathlib import Path
-from engineering.tooling.evidence.quality_measurements import compare, load, snapshot
-
-OBLIGATIONS = {"R1", "R2"}
-GATES = {"w1", "w2"}
-ENVIRONMENT = {"python": "3.12.0", "implementation": "CPython", "platform": "Linux-6.0",
-               "compiler": "gcc-12", "verification_requirements_sha256": "c" * 64}
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+from engineering.tooling.evidence.quality_measurements import compare, controlled_inventory, load, snapshot
 
 
 def inputs(rev="a" * 40):
@@ -23,73 +20,68 @@ def inputs(rev="a" * 40):
     return unit, aggregate
 
 
-def measure(rev="a" * 40):
-    return snapshot(*inputs(rev), OBLIGATIONS, GATES, ENVIRONMENT)
-
-
 class QualityMeasurementTests(unittest.TestCase):
     def test_denominators_include_missing_and_skips(self):
-        result = measure()
+        result = snapshot(*inputs())
         self.assertEqual([x["fraction"] for x in result["metrics"].values()], [0.5] * 4)
         self.assertEqual(result["acceptance"], "NOT RUN")
         self.assertIn("structural coverage", result["unavailable"])
 
-    def test_denominators_are_the_controlled_registers(self):
+    def test_controlled_denominators_exclude_unexpected_rows(self):
         unit, aggregate = inputs()
-        result = snapshot(unit, aggregate, {"R1", "R2", "R3", "R4"}, {"w1", "w2", "w3"}, ENVIRONMENT)
-        self.assertEqual(result["metrics"]["explicit_trace"]["total"], 4)
-        self.assertEqual(result["metrics"]["workflow_pass"]["total"], 3)
-        self.assertEqual(result["reconciliation"]["obligations_without_trace_row"], ["R3", "R4"])
-        self.assertEqual(result["reconciliation"]["gates_without_result"], ["w3"])
+        unit["trace"]["rows"][1]["requirement_id"] = "outside"
+        aggregate["workflows"][1].update(name="unexpected", state="PASS")
+        result = snapshot(unit, aggregate, inventory=({"R1", "R2", "R3"}, {"w1", "w2", "w3"}))
+        self.assertEqual(result["metrics"]["linked_unit_pass"]["fraction"], 1/3)
+        self.assertEqual(result["metrics"]["workflow_pass"]["fraction"], 1/3)
+        self.assertEqual(result["workflow_states"], {"PASS": 1, "MISSING": 2})
+        self.assertEqual(result["reconciliation"]["obligations_without_trace"], ["R2", "R3"])
+        self.assertEqual(result["reconciliation"]["workflow_rows_outside_inventory"], ["unexpected"])
 
-    def test_trace_rows_outside_the_register_are_reported_not_counted(self):
-        unit, aggregate = inputs()
-        unit["trace"]["rows"].append({"requirement_id": "R9",
-                                      "test_execution": [{"test_id": "a", "execution": "PASS"}]})
-        result = snapshot(unit, aggregate, OBLIGATIONS, GATES, ENVIRONMENT)
-        self.assertEqual(result["reconciliation"]["trace_rows_outside_register"], ["R9"])
-        self.assertEqual(result["metrics"]["explicit_trace"]["count"], 1)
+    def test_recorded_host_is_checked_for_controlled_trends(self):
+        inventory = ({"R1", "R2"}, {"w1", "w2"})
+        old_unit, old_aggregate = inputs()
+        new_unit, new_aggregate = inputs("c"*40)
+        old_unit["host"] = {"system": "Linux", "machine": "x86_64", "python_version": "3.12.3"}
+        new_unit["host"] = dict(old_unit["host"], machine="arm64")
+        result = compare(snapshot(old_unit, old_aggregate, inventory=inventory),
+                         snapshot(new_unit, new_aggregate, inventory=inventory))
+        self.assertIn("recorded_unit_host", result["reasons"])
+        self.assertFalse(result["comparable"])
+
+    def test_revision_inventory_uses_committed_bytes(self):
+        root = Path(__file__).resolve().parents[1]
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root).decode().strip()
+        manifest = subprocess.check_output(
+            ["git", "show", revision + ":docs/requirements/5.0.0/manifest.json"], cwd=root)
+        obligations, gates = controlled_inventory(revision, hashlib.sha256(manifest).hexdigest(), root=root)
+        self.assertEqual(len(obligations), 426)
+        self.assertIn("Verify architecture package", gates)
+        with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+            controlled_inventory(revision, "0"*64, root=root)
+
+    def test_duplicate_json_fields_are_refused(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "duplicate.json"
+            path.write_text('{"nested":{"scope":1,"scope":2}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+                load(path)
 
     def test_comparable_trend(self):
-        old = measure()
+        old = snapshot(*inputs())
         unit, aggregate = inputs("c" * 40)
         unit["test_outcomes"]["b"] = "PASS"
         unit["test_summary"] = {"PASS": 2}
         aggregate["workflows"][1]["state"] = "PASS"
-        trend = compare(old, snapshot(unit, aggregate, OBLIGATIONS, GATES, ENVIRONMENT))
-        self.assertTrue(trend["comparable"], trend["reasons"])
+        trend = compare(old, snapshot(unit, aggregate))
+        self.assertTrue(trend["comparable"])
         self.assertEqual(trend["fraction_delta"]["unit_pass"], 0.5)
         self.assertEqual(trend["fraction_delta"]["workflow_pass"], 0.5)
 
-    def test_environment_change_breaks_comparability(self):
-        old = measure()
-        other = dict(ENVIRONMENT, python="3.13.0")
-        trend = compare(old, snapshot(*inputs("c" * 40), OBLIGATIONS, GATES, other))
-        self.assertFalse(trend["comparable"])
-        self.assertIn("environment", trend["reasons"])
-
-    def test_scope_change_breaks_comparability(self):
-        old = measure()
-        trend = compare(old, snapshot(*inputs("c" * 40), OBLIGATIONS, GATES | {"w3"}, ENVIRONMENT))
-        self.assertFalse(trend["comparable"])
-        self.assertIn("reconciliation scope", trend["reasons"])
-
-    def test_incomplete_environment_is_refused(self):
-        with self.assertRaisesRegex(ValueError, "execution environment"):
-            snapshot(*inputs(), OBLIGATIONS, GATES, {})
-        with self.assertRaisesRegex(ValueError, "execution environment"):
-            snapshot(*inputs(), OBLIGATIONS, GATES, dict(ENVIRONMENT, compiler=" "))
-
-    def test_empty_controlled_inputs_are_refused(self):
-        with self.assertRaisesRegex(ValueError, "controlled obligation register"):
-            snapshot(*inputs(), set(), GATES, ENVIRONMENT)
-        with self.assertRaisesRegex(ValueError, "expected gate inventory"):
-            snapshot(*inputs(), OBLIGATIONS, set(), ENVIRONMENT)
-
     def test_scope_and_same_revision_refused(self):
-        old = measure()
+        old = snapshot(*inputs())
         self.assertFalse(compare(old, old)["comparable"])
-        new = measure("c" * 40)
+        new = snapshot(*inputs("c" * 40))
         for key in ("manifest", "test_ids", "selectors", "workflow_names"):
             modified = copy.deepcopy(new)
             modified[key] = None
@@ -103,7 +95,7 @@ class QualityMeasurementTests(unittest.TestCase):
             unit, aggregate = inputs()
             change(unit, aggregate)
             with self.assertRaises(ValueError):
-                snapshot(unit, aggregate, OBLIGATIONS, GATES, ENVIRONMENT)
+                snapshot(unit, aggregate)
 
     def test_duplicate_rows_and_invalid_states_refused(self):
         for change in (lambda u, a: a["workflows"].append(a["workflows"][0]),
@@ -113,14 +105,7 @@ class QualityMeasurementTests(unittest.TestCase):
             unit, aggregate = inputs()
             change(unit, aggregate)
             with self.assertRaises(ValueError):
-                snapshot(unit, aggregate, OBLIGATIONS, GATES, ENVIRONMENT)
-
-    def test_duplicate_json_field_is_refused(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "record.json"
-            path.write_text('{"commit": "a", "commit": "b"}', encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "duplicate JSON field: commit"):
-                load(path)
+                snapshot(unit, aggregate)
 
 
 if __name__ == "__main__":

@@ -57,6 +57,7 @@ struct Health {
     std::uint64_t epoch{1}, callbacks{}, max_callback_ns{}, deadline_misses{};
     bool busy{}, callback_active{}, callback_overdue{};
     std::uint64_t active_callback_ns{};
+    bool counter_precision_lost{}; // sticky lifetime saturation disclosure
 };
 // Source queue accounting is cumulative across epochs. The last callback is
 // measured in host monotonic nanoseconds relative to this object's creation;
@@ -93,6 +94,7 @@ struct QueueMetrics {
 struct QueueEvidence {
     std::uint64_t admitted{}, committed{}, cancelled{}, unresolved{}, full{};
     std::size_t queued{}, high_water{};
+    bool counter_precision_lost{}; // conservative lifetime or aggregate overflow
 };
 // Per-epoch queue evidence, distinct from lifetime provider statistics.
 struct ProviderQueueHealth {
@@ -162,7 +164,7 @@ class Execution final {
         return true;
     }
     Result reject(Result r) noexcept {
-        if (health_.rejected != UINT64_MAX) ++health_.rejected;
+        count(health_.rejected);
         return r;
     }
     Result fail() noexcept { health_.state = State::fault; return Result::fault; }
@@ -171,7 +173,10 @@ class Execution final {
         explicit Operation(bool& flag) : busy(flag) { busy=true; }
         ~Operation() { busy=false; }
     };
-    static void count(std::uint64_t& n) noexcept { if (n!=UINT64_MAX) ++n; }
+    void count(std::uint64_t& n) noexcept {
+        if (n==UINT64_MAX) health_.counter_precision_lost=true;
+        else ++n;
+    }
     bool capabilities_current() const noexcept {
         for (std::size_t i=0;i<health_.providers;++i)
             if (slots_[i].p->capabilities()!=slots_[i].capabilities) return false;
@@ -307,8 +312,10 @@ public:
         std::lock_guard<std::mutex> lock(mutex_);
         if (health_.busy) return Result::conflict;
         QueueEvidence value{};
-        const auto add=[](std::uint64_t& a,std::uint64_t b) {
-            a=b>UINT64_MAX-a?UINT64_MAX:a+b;
+        value.counter_precision_lost=health_.counter_precision_lost;
+        const auto add=[&](std::uint64_t& a,std::uint64_t b) {
+            if (b>UINT64_MAX-a) { a=UINT64_MAX; value.counter_precision_lost=true; }
+            else a+=b;
         };
         for (std::size_t i=0;i<health_.providers;++i) {
             const auto& slot=slots_[i];
@@ -515,7 +522,9 @@ public:
         Operation operation(health_.busy);
         cancel_pending();
         const bool ok=cleanup(lock);
-        if (!ok || health_.epoch==UINT64_MAX) return fail();
+        if (!ok) return fail();
+        // Cleanup success is independent of identity exhaustion. At the final
+        // epoch stop is terminal; start/reset cannot reuse or wrap the epoch.
         health_.state=State::stopped; clear_epoch(); return Result::ok;
     }
     Result reset() {
@@ -553,7 +562,7 @@ private:
         queue_metrics_.previous_high_water=health_.high_water;
         epoch_discarded_=0;
         health_.time=0; health_.grants=0; health_.queued=0; health_.high_water=0;
-        ++health_.epoch;
+        if (health_.epoch!=UINT64_MAX) ++health_.epoch;
         for (std::size_t i=0; i<health_.providers; ++i) {
             slots_[i].sequence=0; slots_[i].sealed=0;
             slots_[i].epoch_refused_full=0; slots_[i].epoch_queue_high_water=0;

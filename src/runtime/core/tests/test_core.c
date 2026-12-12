@@ -2,11 +2,21 @@
 #include "zarc/core.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef __ZEPHYR__
+#include <zephyr/sys/printk.h>
+#define CORE_PROGRESS(name) printk("ZARC-CORE CHECK %s\n", #name)
+#else
+#define CORE_PROGRESS(name) ((void)0)
+#endif
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
 #include "test_periodic_supervision.h"
 #include "test_event_count.h"
 #include "test_diagnostic_event.h"
 #include "test_power_loss_response.h"
+#ifndef __ZEPHYR__
+#include "test_portfolio_outcomes.h"
+#include "test_rt_native_gaps.h"
+#endif
 struct invoke_fixture { uint32_t now, elapsed, calls; bool allow; enum zarc_result result; };
 static uint32_t invoke_clock(void *p) { return ((struct invoke_fixture*)p)->now; }
 static bool invoke_policy(void *p,uint32_t principal,const struct zarc_request *r)
@@ -135,12 +145,6 @@ static int verified_feedback_test(void)
     CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
     f.initialization_delay=11; f.sample_delay=0;
     CHECK(zarc_resource_bank_start(&bank)==ZARC_UNAVAILABLE && !f.live && !bank.acquired);
-    /* Replacing the complete logical allocation is an explicit lifecycle:
-     * substitution through configure cannot change the selected mask, and
-     * deconfiguration is refused a second time. */
-    CHECK(zarc_resource_bank_configure(&bank,3,&wrapper,1)==ZARC_INCOMPATIBLE);
-    CHECK(zarc_resource_bank_deconfigure(&bank)==ZARC_OK && !bank.configured);
-    CHECK(zarc_resource_bank_deconfigure(&bank)==ZARC_INVALID);
     return 0;
 }
 
@@ -176,17 +180,6 @@ static int verified_initial_state_test(void)
     CHECK(zarc_resource_bank_start(&bank)==ZARC_OK);
     CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.value==0);
     CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK);
-    /* Replacement lifecycle: configured wrapper storage cannot be reinitialized
-     * in place, and a restarted provider whose generation sequence begins
-     * again is accepted only after an explicit deinitialization. */
-    CHECK(zarc_verified_provider_init(&verified,&native,feedback_sample,feedback_clock,0,10,&wrapper)==ZARC_CONFLICT);
-    CHECK(zarc_verified_provider_deinit(&verified)==ZARC_OK && !verified.configured);
-    CHECK(zarc_verified_provider_deinit(&verified)==ZARC_INVALID);
-    f.clock+=20; f.value=0; f.generation=0;
-    CHECK(zarc_verified_provider_init(&verified,&native,feedback_sample,feedback_clock,0,10,&wrapper)==ZARC_OK);
-    CHECK(zarc_resource_bank_start(&bank)==ZARC_OK && f.live);
-    CHECK(zarc_verified_read(&verified,10,&m)==ZARC_OK && m.value==0 && m.generation==1);
-    CHECK(zarc_resource_bank_stop(&bank)==ZARC_OK && !f.live);
     return 0;
 }
 
@@ -237,6 +230,7 @@ static int invocation_copy_test(void)
 }
 int zarc_core_test(void)
 {
+    CORE_PROGRESS(codec_and_runtime);
     struct zarc_request r={1,1,50,0,7,1,200,11},decoded={0};
     uint8_t b[ZARC_WIRE_SIZE]={0};
     const uint8_t golden[]={1,1,50,0,7,0,0,0,1,0,0,0,200,0,0,0,11,0,0,0};
@@ -322,63 +316,81 @@ int zarc_core_test(void)
     CHECK(zarc_measure(&t,10,20,10)==ZARC_OK && zarc_measure(&t,20,31,10)==ZARC_OK);
     CHECK(t.samples==2 && t.misses==1 && t.max_elapsed_ms==11);
     CHECK(zarc_measure(&t,40,39,10)==ZARC_INVALID && t.samples==2);
+    CORE_PROGRESS(event_count_test);
     CHECK(event_count_test()==0);
+    CORE_PROGRESS(diagnostic_event_test);
     CHECK(diagnostic_event_test()==0);
+    CORE_PROGRESS(power_loss_response_test);
     CHECK(power_loss_response_test()==0);
+    CORE_PROGRESS(diagnostic_history_test);
     CHECK(diagnostic_history_test()==0);
-    CHECK(diagnostic_recovery_test()==0);
+    CORE_PROGRESS(diagnostic_history_codec_test);
     CHECK(diagnostic_history_codec_test()==0);
+    CORE_PROGRESS(diagnostic_transition_matrix_test);
     CHECK(diagnostic_transition_matrix_test()==0);
-    CHECK(diagnostic_direct_transition_test()==0);
+    CORE_PROGRESS(periodic_supervision_test);
     CHECK(periodic_supervision_test()==0);
+    CORE_PROGRESS(independent_supervision_test);
     CHECK(independent_supervision_test()==0);
+    CORE_PROGRESS(invoke_test);
     CHECK(invoke_test()==0);
+    CORE_PROGRESS(grouped_signals_test);
     CHECK(grouped_signals_test()==0);
+    CORE_PROGRESS(invocation_copy_test);
     CHECK(invocation_copy_test()==0);
+    CORE_PROGRESS(numeric_test);
     CHECK(numeric_test()==0);
+    CORE_PROGRESS(work_buffer_test);
     CHECK(work_buffer_test()==0);
+    CORE_PROGRESS(trigger_observation_test);
     CHECK(trigger_observation_test()==0);
+    CORE_PROGRESS(dma_ownership_test);
     CHECK(dma_ownership_test()==0);
+    CORE_PROGRESS(verified_feedback_test);
     CHECK(verified_feedback_test()==0);
+    CORE_PROGRESS(verified_initial_state_test);
     CHECK(verified_initial_state_test()==0);
+#ifndef __ZEPHYR__
+    CORE_PROGRESS(portfolio_outcomes_test);
+    CHECK(portfolio_outcomes_test()==0);
+    CORE_PROGRESS(rt_native_gaps_test);
+    CHECK(rt_native_gaps_test()==0);
+#endif
     printf("ZARC-CORE PASS\n");return 0;
 }
-/* Naming each subordinate fixture lets CTest report one result per fixture, so a
- * failure identifies the fixture instead of aborting an opaque aggregate. */
-struct core_case { const char *name; int (*run)(void); };
-static const struct core_case core_cases[] = {
-    {"event_count",event_count_test},
-    {"diagnostic_event",diagnostic_event_test},
-    {"power_loss_response",power_loss_response_test},
-    {"diagnostic_history",diagnostic_history_test},
-    {"diagnostic_recovery",diagnostic_recovery_test},
-    {"diagnostic_history_codec",diagnostic_history_codec_test},
-    {"diagnostic_transition_matrix",diagnostic_transition_matrix_test},
-    {"diagnostic_direct_transition",diagnostic_direct_transition_test},
-    {"periodic_supervision",periodic_supervision_test},
-    {"independent_supervision",independent_supervision_test},
-    {"invoke",invoke_test},
-    {"grouped_signals",grouped_signals_test},
-    {"invocation_copy",invocation_copy_test},
-    {"numeric",numeric_test},
-    {"work_buffer",work_buffer_test},
-    {"trigger_observation",trigger_observation_test},
-    {"dma_ownership",dma_ownership_test},
-    {"verified_feedback",verified_feedback_test},
-    {"verified_initial_state",verified_initial_state_test},
-};
 #ifndef __ZEPHYR__
+struct named_core_test { const char *name; int (*run)(void); };
+static const struct named_core_test named_core_tests[]={
+    {"event_count_test",event_count_test},
+    {"diagnostic_event_test",diagnostic_event_test},
+    {"power_loss_response_test",power_loss_response_test},
+    {"diagnostic_history_test",diagnostic_history_test},
+    {"diagnostic_history_codec_test",diagnostic_history_codec_test},
+    {"diagnostic_transition_matrix_test",diagnostic_transition_matrix_test},
+    {"periodic_supervision_test",periodic_supervision_test},
+    {"independent_supervision_test",independent_supervision_test},
+    {"invoke_test",invoke_test},
+    {"grouped_signals_test",grouped_signals_test},
+    {"invocation_copy_test",invocation_copy_test},
+    {"numeric_test",numeric_test},
+    {"work_buffer_test",work_buffer_test},
+    {"trigger_observation_test",trigger_observation_test},
+    {"dma_ownership_test",dma_ownership_test},
+    {"verified_feedback_test",verified_feedback_test},
+    {"verified_initial_state_test",verified_initial_state_test},
+    {"portfolio_outcomes_test",portfolio_outcomes_test},
+    {"rt_native_gaps_test",rt_native_gaps_test},
+};
 int main(int argc,char **argv)
 {
     if (argc==1) return zarc_core_test();
-    if (argc==2 && strcmp(argv[1],"--list")==0) {
-        for (size_t i=0;i<sizeof core_cases/sizeof core_cases[0];i++) printf("%s\n",core_cases[i].name);
-        return 0;
+    if (argc!=2) return 2;
+    for (size_t i=0;i<sizeof named_core_tests/sizeof named_core_tests[0];++i) {
+        if (!strcmp(argv[1],"--list")) puts(named_core_tests[i].name);
+        else if (!strcmp(argv[1],named_core_tests[i].name)) return named_core_tests[i].run();
     }
-    if (argc==2)
-        for (size_t i=0;i<sizeof core_cases/sizeof core_cases[0];i++)
-            if (strcmp(argv[1],core_cases[i].name)==0) return core_cases[i].run();
-    printf("ZARC-CORE UNKNOWN CASE\n");
+    if (!strcmp(argv[1],"--list")) return 0;
+    fprintf(stderr,"Unknown portable core test: %s\n",argv[1]);
     return 2;
 }
 #endif

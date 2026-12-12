@@ -13,6 +13,7 @@ from typing import Protocol
 from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.provider import RenodeArtifactProvider, compare_replays, VARIANTS
 from .composition import sort_dependencies, resolve_service_configuration
+from engineering.simulation.native_progress import stage
 
 @dataclass(frozen=True)
 class ProviderCapability:
@@ -97,6 +98,7 @@ class NativeRenodeProvider:
         ("no physical timing","no electrical equivalence","no independent acceptance"))
 
     def execute_native(self, scenario, variant, source_root, zephyr_workspace, output_dir):
+        stage("PREFLIGHT")
         if scenario not in self.capability.supported or variant not in VARIANTS:
             raise ValueError("provider cannot execute requested scenario")
         source_root=Path(source_root).resolve()
@@ -125,6 +127,7 @@ class NativeRenodeProvider:
             raise ValueError("native scenario source contains a symlink")
         if output_dir.exists():
             raise ValueError("native output directory already exists")
+        stage("PREPARE_FIXTURE")
         output_dir.mkdir(parents=True,exist_ok=False)
         runner_root=output_dir/"runner"
         vehicle_target=runner_root/"simulation"/"vehicle"
@@ -139,6 +142,7 @@ class NativeRenodeProvider:
         build_root=runner_root/"build"/"vehicle"
         built={}
         for index,role in enumerate(NATIVE_ROLES):
+            stage("BUILD_" + role.upper())
             role_duty=VARIANTS[variant] if role=="body" else VARIANTS["baseline"]
             build_dir=build_root/role
             argv=(west,"build","-p","always","-b","nucleo_h743zi",str(firmware),
@@ -151,10 +155,12 @@ class NativeRenodeProvider:
                          "sha256":_native_file_sha256(elf)}
         results_dir=runner_root/"build"/"renode-results"
         robot_file=vehicle_target/"vehicle.robot"
+        stage("EXECUTE_FIXTURE")
         _run_native_command(
             (renode_test,"--results-dir",str(results_dir),"--variable",
              f"DUTY:{VARIANTS[variant]}",str(robot_file)),
             runner_root,env,output_dir/"renode-test.log")
+        stage("VALIDATE_CAPTURE")
         captures_dir=runner_root/"build"/"vehicle-evidence"
         artifact_provider=RenodeArtifactProvider()
         observations={}
@@ -183,6 +189,7 @@ class NativeRenodeProvider:
             "acceptance":"NOT RUN"
         }
         report["execution_sha256"]=sha256_object(report)
+        stage("RETAIN_REPORT")
         (output_dir/"native-execution.json").write_text(
             json.dumps(report,sort_keys=True,indent=2)+"\n",encoding="utf-8")
         return report

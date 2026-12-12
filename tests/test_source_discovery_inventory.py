@@ -3,7 +3,7 @@
 from copy import deepcopy
 import unittest
 
-from engineering.tooling.pipeline.source_discovery_inventory import inventory
+from engineering.tooling.pipeline.source_discovery_inventory import candidate_preflight, inventory
 
 
 class SourceDiscoveryInventoryTests(unittest.TestCase):
@@ -73,3 +73,63 @@ class SourceDiscoveryInventoryTests(unittest.TestCase):
         del self.entries[path]
         with self.assertRaisesRegex(ValueError, "outside tracked inventory"):
             inventory(self.register, self.entries)
+
+
+class CandidatePreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.paths = ("docs/design.md", "src/runtime/core/src/linked.c",
+                      "src/runtime/core/include/zarc/unlinked.h",
+                      "src/runtime/core/tests/test_fixture.c", ".github/workflows/current.yml")
+        self.entries = {path: {"mode": "100644", "kind": "blob", "git_object": "a" * 40}
+                        for path in self.paths}
+        self.candidate = {"schema": 1, "links": [
+            {"requirement_id": "R1", "design": self.paths[0],
+             "workflow": ".github/workflows/retired.yml",
+             "source_paths": [self.paths[1], "src/runtime/missing.c"],
+             "test_paths": [self.paths[3]],
+             "workflow_test_refs": [{"workflow": ".github/workflows/retired.yml"},
+                                    {"workflow": ".github/workflows/retired.yml"},
+                                    {"workflow": self.paths[4]}]},
+            {"requirement_id": "R2", "design": self.paths[0],
+             "workflow": self.paths[4], "source_paths": [], "test_paths": []}]}
+
+    def test_preflight_reports_dangling_links_without_promoting_evidence(self):
+        report = candidate_preflight(self.candidate, self.entries, "b" * 40)
+        self.assertEqual(report["candidate_records"], 2)
+        self.assertEqual(report["affected_records"], 1)
+        self.assertEqual(report["missing_primary_workflow_records"], 1)
+        self.assertEqual(report["missing_test_workflow_references"], 2)
+        missing = {row["path"]: row["roles"] for row in report["missing_paths"]}
+        self.assertEqual(missing[".github/workflows/retired.yml"],
+                         {"primary_workflow": ["R1"], "test_workflow": ["R1"]})
+        self.assertEqual(missing["src/runtime/missing.c"], {"source": ["R1"]})
+        reverse = {row["path"]: row["explicit_source_ids"]
+                   for row in report["native_runtime_artifacts"]}
+        self.assertEqual(reverse, {self.paths[1]: ["R1"], self.paths[2]: []})
+        self.assertEqual(report["rows"][0]["native_source_paths"], [self.paths[1]])
+        self.assertEqual(report["acceptance"], "NOT RUN")
+        self.assertFalse(report["semantic_review_complete"])
+        self.assertTrue(all(row["implementation_disposition"] == "NOT ASSESSED"
+                            for row in report["rows"]))
+
+    def test_duplicate_identity_and_invalid_revision_refused(self):
+        with self.assertRaises(ValueError):
+            candidate_preflight(self.candidate, self.entries, "invalid")
+        self.candidate["links"].append(deepcopy(self.candidate["links"][0]))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            candidate_preflight(self.candidate, self.entries, "b" * 40)
+
+
+    def test_retired_workflow_remains_explicitly_open(self):
+        link = self.candidate["links"][0]
+        link["retired_workflow"] = link["workflow"]
+        link["retired_workflow_test_refs"] = link["workflow_test_refs"]
+        link["workflow"] = None
+        link["workflow_test_refs"] = []
+        report = candidate_preflight(self.candidate, self.entries, "b" * 40)
+        self.assertEqual(report["unassigned_primary_workflow_records"], 1)
+        self.assertEqual(report["missing_primary_workflow_records"], 0)
+        self.assertEqual(report["missing_test_workflow_references"], 0)
+        self.assertEqual(report["rows"][0]["retired_workflow_test_ref_count"], 3)
+        self.assertTrue(report["rows"][0]["unassigned_primary_workflow"])
+        self.assertEqual(report["acceptance"], "NOT RUN")

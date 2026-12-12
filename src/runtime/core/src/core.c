@@ -199,8 +199,7 @@ enum zarc_result zarc_start(struct zarc_runtime *rt)
 void zarc_stop(struct zarc_runtime *rt)
 {
     if (!rt || !rt->admitted) return;
-    /* Stop dependents before providers; this updates logical states only and
-     * deliberately retains admission. Use zarc_decompose to release it. */
+    /* Stop dependents before providers; this updates logical states only. */
     for (uint8_t pass=0;pass<rt->count;pass++)
         for (uint8_t i=0;i<rt->count;i++) {
             bool dependents=false;
@@ -209,14 +208,6 @@ void zarc_stop(struct zarc_runtime *rt)
                     dependents=true;
             if (!dependents) rt->services[i].state=ZARC_STOPPED;
         }
-}
-enum zarc_result zarc_decompose(struct zarc_runtime *rt)
-{
-    if (!rt || !rt->admitted) return ZARC_INVALID;
-    for (uint8_t i=0;i<rt->count;i++)
-        if (rt->services[i].state!=ZARC_STOPPED) return ZARC_CONFLICT;
-    *rt=(struct zarc_runtime){0};
-    return ZARC_OK;
 }
 void zarc_fault(struct zarc_runtime *rt,uint8_t service)
 {

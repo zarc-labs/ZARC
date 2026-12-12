@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 name: Verify Renode virtual prototype
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: renode-smoke-${{ github.sha }}
@@ -52,6 +54,8 @@ jobs:
           python3 -m unittest discover -s tests -p test_vhl_trace.py -v
           python3 -m unittest discover -s tests -p test_vhl_observation.py -v
           python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
+          bash -n simulation/renode/run-p01-hpc.sh
+          python3 -m unittest tests.simulation.test_p01_demo tests.simulation.test_p01_vehicle_view -v
           python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
           python3 -m engineering.tooling.simulation.trace_vhl_verification --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
       - name: Preserve scenario context trace
@@ -81,8 +85,6 @@ jobs:
           bash .github/scripts/install-native-host-tools.sh
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
-          # GITHUB_PATH only affects later steps, so the environment has to be
-          # activated here or CMake lands outside the isolated environment.
           source "$RUNNER_TEMP/renode-venv/bin/activate"
           pip install cmake==3.27.7
           which cmake
@@ -127,6 +129,10 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Exercise configurable native ECU with unchanged Renode smoke ELF
+        run: |
+          set -euxo pipefail
+          python3 simulation/virtual-lab/native-ecu/run-renode.py --source "$GITHUB_WORKSPACE" --image build/renode/zephyr/zephyr.elf --runner "$RUNNER_TEMP/renode/renode-test" --output "$RUNNER_TEMP/zarc-wp04-renode-smoke" --commit "$(git rev-parse HEAD)" --case smoke --toolchain "Zephyr SDK 0.17.2"
       - name: Build P01 target application once
         run: |
           set -euxo pipefail
@@ -244,6 +250,7 @@ jobs:
         with:
           name: renode-sil-${{ github.run_id }}
           path: |
+            ${{ runner.temp }}/zarc-wp04-renode-smoke/
             build/renode-evidence/
             build/renode-results/
             logs/
@@ -292,6 +299,38 @@ jobs:
       - name: Verify selected P01 system evidence (not full acceptance)
         run: |
           python3 simulation/virtual-lab/verification/p01_gate.py --root . --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/selected-verdict.json
+      - name: Cross-check native P01 observations for the shared 3D Studio
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from engineering.simulation.p01_vehicle_view import P01NativeView
+          captures = Path("build/p01-plant-evidence/hpc")
+          output = Path("build/p01-hpc-evidence")
+          state = P01NativeView(captures, output / "plant-hpc-uart.log").snapshot()
+          if (state["quality"] != "NATIVE_CAPTURE_MATCHED"
+                  or len(state["frames"]) != len((captures / "grants.jsonl").read_text().splitlines())):
+              raise SystemExit("Native P01 Studio observations incomplete or inconsistent")
+          (output / "studio-native-3d.json").write_text(json.dumps(state, indent=2) + "\n")
+          PY
+      - name: Execute the Studio-owned native vehicle workflow twice
+        timeout-minutes: 35
+        run: |
+          set -euxo pipefail
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.p01_demo --source "$2" --commit "$4" --output "$5" --second-output "$6"
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-demo-first" "$RUNNER_TEMP/zarc-p01-demo-second"
+      - name: Retain Studio-owned native runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-studio-native-runs
+          path: |
+            ${{ runner.temp }}/zarc-p01-demo-first/
+            ${{ runner.temp }}/zarc-p01-demo-second/
+          if-no-files-found: warn
       - name: Export Engineering Studio observations
         if: always()
         run: |
