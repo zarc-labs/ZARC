@@ -1,0 +1,101 @@
+{
+  "schema": "zarc.worldwide-stakeholder-validation/1",
+  "date": "2026-12-12",
+  "owner_selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Continuous worldwide stakeholder validation using free collaboration and lawful public evidence; distinguish external confirmation from internal analysis.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "a87dd0ed9e105c4bcb9a72b474eebae9b270c877",
+    "files": {
+      "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
+      "docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a",
+      "docs/design/stakeholder-evidence-register.md": "cd4b89d6516b093cb9d3d175e8a6d842aeb6ff57",
+      "src/engineering/tooling/requirements/stakeholder_evidence_register.py": "b8d7f07d85d8663f7bb886129ce9d1d6092f9121",
+      "docs/architecture/5.0.0/03-stakeholders-views.md": "ed85b48e0d9f4369a30e505047f4c6595cf1a074",
+      "docs/design/engineering-services/need-review-candidate.json": "a2078768ce99ae1205acc4cfc221d7f475aac0ae",
+      "docs/governance/cr-013-lawful-interface-direction.json": "a09ad1b22a1177adba241c89a6fd1718b43086ce",
+      "docs/governance/cr-010-commercial-pilot-direction.json": "4d0ae8d261af9235d8edde7782089d45421081eb"
+    }
+  },
+  "requirements": [
+    "ZARC-ENG-029",
+    "ZARC-ENG-030",
+    "ZARC-SUP-015",
+    "ZARC-R3-GV-04",
+    "ZARC-GOV-003",
+    "ZARC-ADP-001",
+    "ZARC-VER-001"
+  ],
+  "initial_register": {
+    "path": "docs/design/stakeholder-evidence/worldwide-register-revision-1.json",
+    "revision": 1,
+    "coverage_rows": 110,
+    "regions": [
+      "Europe",
+      "North America",
+      "China",
+      "India",
+      "Japan",
+      "South Korea",
+      "Southeast Asia",
+      "South America",
+      "Africa",
+      "Middle East",
+      "Oceania"
+    ],
+    "roles": [
+      "OEM engineering",
+      "supplier engineering",
+      "manufacturer engineering",
+      "operations and maintenance",
+      "tier 1 supplier",
+      "semiconductor provider",
+      "tier 2 supplier",
+      "tier 3 supplier",
+      "automotive software provider",
+      "engineering tool vendor",
+      "open-source initiative",
+      "university and research institution",
+      "standards organization",
+      "regulatory authority",
+      "independent developer",
+      "repair provider",
+      "emerging manufacturer",
+      "independent assessor",
+      "end user representative"
+    ],
+    "selected_needs": 54,
+    "evidence_records": 0,
+    "open_gaps": 110,
+    "scope": "Initial non-exhaustive candidate allocation. Geographic and role coverage is planned, not confirmed or representative."
+  },
+  "rules": [
+    "Reuse existing ENG-029 register and validator; keep documented pain, benchmark inference, engineering hypothesis, partner confirmation and unavailable information separate.",
+    "Preserve specific stakeholder, survey-population and programme observation attribution. Date and pin source evidence, trace to exact need and requirement, record limits, source rights and accountable owner.",
+    "Review public industry direction quarterly, capability equivalence annually and before major roadmap changes, as already required by SUP-015. Review material emerging technology changes under ENG-030.",
+    "Seek voluntary confirmation and lawful scoped collaboration; no contact or external commitment is implied by listing a role. No paid assessment, commercial commitment, or confidential disclosure without separate authorization.",
+    "Review every selected H1 task and interface with independent stakeholder corroboration; public research cannot substitute for this requirement. Preserve the three paid pilot requirement and independently approved scope.",
+    "Global research coverage does not amend the five-region compliance-kit obligation or imply legal equivalence elsewhere; assess expansion under controlled requirements change."
+  ],
+  "studio": {
+    "requirements": [
+      "STU-GOV-003",
+      "STU-UX-001",
+      "STU-UX-002",
+      "STU-EXT-006",
+      "STU-EXT-008",
+      "STU-DOC-001",
+      "STU-DOC-002",
+      "STU-DOC-003"
+    ],
+    "direction": "Use shared stakeholder evidence provenance and independently assess Studio user workflows, accessibility, provider integration and offline digital twin use cases; preserve separate product requirements and private records."
+  },
+  "remaining": [
+    "Gather lawful dated sources and actual voluntary confirmations for selected coverage rows; assess representativeness and add justified coverage.",
+    "Assign accountable individual owners and reconcile all need/requirement and Studio-specific stakeholder links; record dissent and unavailable data.",
+    "Run existing validator and retain consecutive evidence snapshots; evaluate requirement changes through controlled review."
+  ],
+  "stakeholder_validation": "NOT RUN",
+  "acceptance": "NOT RUN"
+}
