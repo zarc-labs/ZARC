@@ -13,7 +13,8 @@ import webbrowser
 from . import studio_project as studio
 from . import studio_sessions as sessions
 from .studio_capture_view import CaptureView
-from .studio_review import dependency_view, trace_view
+from .studio_review import (dependency_view, trace_view, recipient_campaign_view,
+                            verify_recipient_campaign)
 from . import studio_recording as recordings
 from . import studio_native_recording as native_recordings
 from . import studio_mdf_peer as mdf_peer
@@ -556,7 +557,8 @@ class Desktop:
                       "provider_config", "replay_config", "sync_root", "sync_digest", "combined_config",
                       "scenario_file", "check_file", "scenario_output", "qemu_output", "capture",
                       "pins", "policy", "principal", "dashboard_output", "bundle", "pin", "twin_output",
-                      "baseline_dependencies", "active_dependencies", "dependency_checks"):
+                      "baseline_dependencies", "active_dependencies", "dependency_checks",
+                      "recipient_campaign_file", "recipient_report_file", "recipient_report_pin"):
             getattr(self, field).set("")
         self.demo_timeout.set("900")
         self.provider_id.set("session-1")
@@ -1276,6 +1278,15 @@ class Desktop:
         self.active_dependencies = self.field(frame, "Active dependency JSON", picker="file")
         self.dependency_checks = self.field(frame, "Check inventory JSON", picker="file")
         self.button(frame, "Assess declared changes", self.run_dependency_review)
+        self.ttk.Separator(frame).pack(fill="x", pady=12)
+        self.ttk.Label(frame, text="Multi-recipient local campaign: assess separate declared configurations, "
+                       "then export or recompute the report. No external delivery or approval.",
+                       wraplength=850).pack(anchor="w")
+        self.recipient_campaign_file = self.field(frame, "Campaign JSON", picker="file")
+        self.button(frame, "Assess all recipient configurations", self.run_recipient_campaign)
+        self.recipient_report_file = self.field(frame, "Retained report JSON", picker="file")
+        self.recipient_report_pin = self.field(frame, "Expected report SHA-256")
+        self.button(frame, "Recompute and verify retained report", self.run_recipient_verification)
 
     def run_exchange(self):
         try:
@@ -1292,6 +1303,17 @@ class Desktop:
         baseline, active, checks = self.required(
             self.baseline_dependencies, self.active_dependencies, self.dependency_checks)
         self.background(lambda: dependency_view(project, baseline, active, checks))
+
+    def run_recipient_campaign(self):
+        project = self.current_project()
+        path, = self.required(self.recipient_campaign_file)
+        self.background(lambda: recipient_campaign_view(project, path))
+
+    def run_recipient_verification(self):
+        project = self.current_project()
+        campaign, report, pin = self.required(self.recipient_campaign_file,
+                                              self.recipient_report_file, self.recipient_report_pin)
+        self.background(lambda: verify_recipient_campaign(project, campaign, report, pin))
 
     def make_trace(self):
         frame = self.trace_tab

@@ -101,6 +101,14 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ''' % (str(root), commit, sys.executable)
     (destination / "launch.py").write_text(launcher, encoding="utf-8")
+    # These entry points locate launch.py independently of the caller's working
+    # directory; launch.py still uses the exact recorded Python interpreter.
+    shell = destination / "launch.sh"
+    shell.write_text('#!/bin/sh\nexec python3 "$(dirname "$0")/launch.py" "$@"\n',
+                     encoding="utf-8", newline="\n")
+    shell.chmod(0o700)
+    (destination / "launch.cmd").write_bytes(
+        b'@echo off\r\npython "%~dp0launch.py" %*\r\nexit /b %errorlevel%\r\n')
     return record
 
 

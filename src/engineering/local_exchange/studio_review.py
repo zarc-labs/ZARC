@@ -6,7 +6,8 @@ from pathlib import Path
 import subprocess
 
 from . import studio_project as studio
-from .evidence_validity import assess_dependency_change
+from .evidence_validity import assess_dependency_change, identifier as valid_identity
+from .serialization import canonical_bytes, sha256_object
 from engineering.pipeline.generate_implementation_register import make, read
 from engineering.tooling.pipeline.bidirectional_trace import build_trace
 
@@ -83,4 +84,81 @@ def dependency_view(project, baseline, active, checks):
         "native_execution": "NOT RUN",
         "acceptance": "NOT RUN",
         "conformance": "C0",
+    })
+
+
+def recipient_campaign(project, document):
+    """Assess explicit local recipient configurations without merging their authority."""
+    p = studio.project(project)
+    if (type(document) is not dict or set(document) != {"schema", "source_commit", "recipients"}
+            or document["schema"] != "zarc.studio-recipient-campaign/1"
+            or document["source_commit"] != p["source_commit"]):
+        raise ValueError("Invalid recipient campaign or project revision")
+    recipients = document["recipients"]
+    if type(recipients) is not list or not 1 <= len(recipients) <= 32:
+        raise ValueError("Select 1 to 32 recipient configurations")
+    seen, rows, total = set(), [], 0
+    for entry in recipients:
+        if type(entry) is not dict or set(entry) != {
+                "supplier_id", "recipient_id", "configuration_id", "baseline", "active", "checks"}:
+            raise ValueError("Invalid recipient campaign fields")
+        key = tuple(entry[field] for field in ("supplier_id", "recipient_id", "configuration_id"))
+        if not all(valid_identity(value) for value in key) or key in seen:
+            raise ValueError("Invalid or duplicate supplier/recipient/configuration identity")
+        seen.add(key)
+        checks = entry["checks"]
+        if type(checks) is not list:
+            raise ValueError("Invalid check inventory")
+        total += len(checks)
+        if total > 10000:
+            raise ValueError("Campaign exceeds total check limit")
+        assessment = assess_dependency_change(entry["baseline"], entry["active"], checks)
+        record = {"supplier_id": key[0], "recipient_id": key[1], "configuration_id": key[2],
+                  "assessment": assessment, "recipient_decision": "NOT_RECORDED",
+                  "reuse_authorized": False, "acceptance": "NOT RUN"}
+        rows.append(studio.seal(record))
+    rows.sort(key=lambda item: tuple(item["record"][field] for field in
+                                     ("supplier_id", "recipient_id", "configuration_id")))
+    report = studio.seal({
+        "schema": "zarc.studio-recipient-campaign-report/1",
+        "source_commit": p["source_commit"],
+        "project_sha256": sha256_object(p),
+        "campaign_sha256": sha256_object(document),
+        "recipients": rows,
+        "recipient_configurations": len(rows),
+        "required_check_count": total,
+        "input_source_authentication": "NOT VERIFIED",
+        "recipient_decision": "NOT_RECORDED",
+        "reuse_authorized": False,
+        "native_execution": "NOT RUN", "acceptance": "NOT RUN", "conformance": "C0",
+    })
+    if len(canonical_bytes(report)) + 1 > 2_000_000:
+        raise ValueError("Campaign report exceeds local review file limit; split the campaign")
+    return report
+
+
+def recipient_campaign_view(project, path):
+    return recipient_campaign(project, studio.read(path))
+
+
+def verify_recipient_campaign(project, campaign_path, report_path, expected_sha256):
+    """Recompute a retained report; a matching digest is not recipient approval."""
+    if type(expected_sha256) is not str or not studio.HASH.fullmatch(expected_sha256):
+        raise ValueError("Expected campaign report digest required")
+    report = studio.read(report_path)
+    if (type(report) is not dict or set(report) != {"record", "record_sha256"}
+            or report["record_sha256"] != expected_sha256
+            or sha256_object(report["record"]) != expected_sha256):
+        raise ValueError("Campaign report digest mismatch")
+    if report != recipient_campaign_view(project, campaign_path):
+        raise ValueError("Campaign report differs from independently recomputed declarations")
+    return studio.seal({
+        "schema": "zarc.studio-recipient-campaign-verification/1",
+        "source_commit": studio.project(project)["source_commit"],
+        "campaign_report_sha256": expected_sha256,
+        "local_recomputation": "MATCH",
+        "input_source_authentication": "NOT VERIFIED",
+        "recipient_decision": "NOT_RECORDED",
+        "reuse_authorized": False,
+        "native_execution": "NOT RUN", "acceptance": "NOT RUN", "conformance": "C0",
     })
