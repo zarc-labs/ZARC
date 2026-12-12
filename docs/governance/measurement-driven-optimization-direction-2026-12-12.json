@@ -1,0 +1,75 @@
+{
+  "schema": "zarc.measurement-driven-optimization-direction/1",
+  "date": "2026-12-12",
+  "step": "5.7",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Continuous measurement-driven optimization, configuration-specific budgets, native execution and compile-time exclusion of unused capabilities. Reduce customer hardware cost without compromising obligations.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "987df6cb11e7c8cdcbefbd1c51ced0fb31cbbd5b",
+    "files": {
+      "docs/architecture/5.0.0/20-nfr-allocation.md": "d0a0e8d85cbc732c47029ec7ec01a4885a8a8ea0",
+      "docs/governance/cr-002-performance-budget-direction.json": "9ad20f47fce12602948cee702de3e5a408118f0f",
+      "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665",
+      "tests/engineering_services/test_profile_budget.py": "94f0f35d32e3c9f984ce7a6e02a8e5a659e24e57"
+    }
+  },
+  "reuse": "ARC-020 and CR-002 own the 27 NFR worklist and fixed reference limits; retain existing profile_budget evaluator and its regression tests, no parallel normative budgets.",
+  "observations": {
+    "budget_evaluator": {
+      "metrics": [
+        "startup",
+        "ram",
+        "flash",
+        "cpu",
+        "latency",
+        "jitter",
+        "energy",
+        "headroom"
+      ],
+      "size_regression_metrics": [
+        "ram",
+        "flash"
+      ],
+      "scope": "Candidate evaluation of declared pinned inputs; no approval authentication or measurement provenance. Missing allocations/measurements block candidate verdict. Existing baseline growth limits are declared, not independently remeasured."
+    },
+    "open_regression": {
+      "issue": "https://github.com/zarc-labs/ZARC/issues/911",
+      "basis": "Studio engineering closure record at reviewed revision identifies #1086 test-only startup diagnostics and outstanding root cause/execution. Actual current runner reproduction not checked here."
+    }
+  },
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "77c1151fcfd3f1ec5a960804ac8957a450717cbe",
+    "files": {
+      "docs/performance-review-phase-p.md": "79a8f569f689f2aed2d56f96611e62b24c64dfa5",
+      "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "requirements/benchmark.json": "48d992b7f52b22bcad5a494820f4029aaa0b54d0",
+      "tools/benchmark.py": "a484e2a3863d090ce1c643def898f887dd19c282",
+      "core/contracts.mjs": "b63bd5ee605591d0fa4e28019da6d07bde707817",
+      "runtime/bridge.mjs": "af17698b0cea9593939692834d0fe270b25f548f"
+    },
+    "observations": [
+      "STU-PERF-001..003 DRAFT / NOT RUN; benchmark T5 current null, not measured.",
+      "Benchmark validator checks declared targets and sourced claims, not actual frame timing.",
+      "Sustained host usage validation distinguishes process lifetime high-water RSS from aggregate memory; cannot establish ECU/GPU resource consumption."
+    ]
+  },
+  "fixed_reference": "Retain CR-002 exact workload, scope and uncertainty rules: initial 10 ms deadline, zero observed deadline misses in approved 24 h physical campaign, 100 ms UART response including uncertainty, at least 20 percent each flash and RAM headroom, strictly below 80 percent nominal queue occupancy. Do not globalize these thresholds.",
+  "rules": [
+    "Measure before optimization, retain reproducible baseline and candidate identities, workload, toolchain, hardware, sampling and uncertainty; compare only compatible configurations.",
+    "Review flash/RAM growth, CPU, timing, startup, energy, data copies and native overhead; record tradeoffs across affected NFRs and do not weaken safety or acceptance rules.",
+    "Verify feature-off binaries/maps; avoid unbounded allocation on critical paths; prefer native facilities and measured acceleration benefit.",
+    "For Studio retain frame-time percentiles, interaction latency, dropped samples and host/GPU identity under an agreed workload; target 60 FPS only on qualified hosts and do not invent measured values.",
+    "Separate host/SIL/physical evidence; failed or missing measurements remain visible. Never optimize away required instrumentation or evidence."
+  ],
+  "remaining": [
+    "Reproduce resource-budget startup regression on a real runner, identify cause and verify exact fix.",
+    "Reconcile existing budget evidence and complete configuration-specific allocations; establish comparable regression baselines beyond flash/RAM where applicable.",
+    "Measure feature-off footprint, target timing and resource peaks; establish Studio repeatable benchmark workload, reference host and acceptance limits before qualification.",
+    "Verify physical and independent gates where allocated."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
