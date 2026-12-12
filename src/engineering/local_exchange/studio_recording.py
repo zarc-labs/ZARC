@@ -54,9 +54,13 @@ def observation(row):
 class Inventory:
     def __init__(self):
         self.channels = {}
+        self.domains = {}
 
     def admit(self, row):
-        key = (row["source"], row["domain"], row["signal"])
+        domain = (row["source"], row["domain"])
+        identity = (row["provider"], row["clock"], row["quality"])
+        require(self.domains.get(domain, identity) == identity, "Source clock domain changed")
+        key = (*domain, row["signal"])
         signature = (row["provider"], row["clock"], row["unit"], row["quality"], type(row["value"]))
         previous = self.channels.get(key)
         if previous is not None:
@@ -65,6 +69,7 @@ class Inventory:
         else:
             require(len(self.channels) < 4096, "Channel capacity exceeded")
         self.channels[key] = (signature, row["tick"])
+        self.domains[domain] = identity
 
 
 def record(path, sources, revision, *, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
@@ -117,11 +122,12 @@ def record(path, sources, revision, *, max_rows=MAX_ROWS, max_bytes=MAX_BYTES):
     return dict(header, **footer, state="SEALED", source_authentication="NOT VERIFIED")
 
 
-def query(path, *, source=None, signal=None, domain=None, search="", start=None, end=None, limit=1000):
+def query(path, *, source=None, signal=None, domain=None, search="", start=None, end=None, limit=1000, offset=0):
     """Validate the entire seal before exposing a bounded result; local time only."""
     require(all(v is None or name(v) for v in (source, signal, domain)), "Invalid query selector")
     require(type(search) is str and len(search) <= 128, "Invalid search")
-    require(type(limit) is int and 1 <= limit <= MAX_QUERY, "Invalid query limit")
+    require(type(limit) is int and 1 <= limit <= MAX_QUERY and
+            type(offset) is int and 0 <= offset <= MAX_ROWS, "Invalid query page")
     require(all(v is None or type(v) is int and 0 <= v <= 2**63 - 1 for v in (start, end)),
             "Invalid timestamp range")
     require((start is None and end is None) or (source is not None and domain is not None),
@@ -169,10 +175,10 @@ def query(path, *, source=None, signal=None, domain=None, search="", start=None,
                     " ".join(str(v) for v in row.values()).casefold()):
                 continue
             matched += 1
-            if len(rows) < limit:
+            if matched > offset and len(rows) < limit:
                 rows.append(dict(row, ordinal=ordinal))
     return {"recording": dict(header, **footer, source_authentication="NOT VERIFIED"),
-            "matched": matched, "truncated": matched > len(rows), "observations": rows}
+            "matched": matched, "offset": offset, "truncated": matched > offset + len(rows), "observations": rows}
 
 
 def compare(first, second, **filters):
@@ -226,7 +232,7 @@ def chart_html(results):
              'Samples only, no interpolation or physical timing claim.</p>']
     for index, result in enumerate(results, 1):
         parts.append(f'<h2>Recording {index}: {escape(result["recording"]["sha256"])}</h2>')
-        parts.append(f'<p>Showing {len(result["observations"])} of {result["matched"]} matched rows.</p>')
+        parts.append(f'<p>Showing {len(result["observations"])} of {result["matched"]} matched rows; offset {result["offset"]}.</p>')
         channels = defaultdict(list)
         for row in result["observations"]:
             channels[(row["source"], row["domain"], row["clock"], row["signal"], row["unit"])].append(row)
