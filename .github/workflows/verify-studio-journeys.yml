@@ -27,7 +27,42 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk poppler-utils
       - run: xvfb-run -a /usr/bin/python3 -m unittest tests.local_exchange.test_studio_recording_gui -v
       - run: python3 -m engineering publication build-requirements-site --output build/requirements-site
-      - run: python3 tests/studio_browser_journey.py build/requirements-site
+      - run: python3 -m unittest tests.test_studio_portal_link -v
+  legacy-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STUDIO_COMMIT: 03bda14fbb2f0e8e0d19e0199b41e6ed8c8ab777
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: zarc
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: zarc-labs/ZARC-Studio
+          ref: 03bda14fbb2f0e8e0d19e0199b41e6ed8c8ab777
+          path: studio
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run migrated contract tests and browser journey against the candidate
+        run: |
+          set -euo pipefail
+          test "$(git -C studio rev-parse HEAD)" = "$STUDIO_COMMIT"
+          ZARC_COMMIT="$(git -C zarc rev-parse HEAD)"
+          test "$ZARC_COMMIT" = "$GITHUB_SHA"
+          export PYTHONPATH="$GITHUB_WORKSPACE/zarc/src:$GITHUB_WORKSPACE/zarc"
+          command -v node
+          python3 -B studio/legacy/portal/tests/test_studio_workspace.py -v
+          python3 -B studio/legacy/portal/tests/test_studio_portal.py -v
+          python3 -B studio/legacy/portal/build.py --source "$GITHUB_WORKSPACE/zarc" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/legacy-studio-site"
+          python3 -B studio/legacy/portal/tests/studio_browser_journey.py "$RUNNER_TEMP/legacy-studio-site"
   native:
     uses: ./.github/workflows/verify-vehicle-demonstrator.yml
   synchronized:
