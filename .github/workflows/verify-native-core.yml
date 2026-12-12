@@ -8,6 +8,8 @@ on:
       - 'src/runtime/core/**'
       - 'src/engineering/simulation/portable_topology_build.py'
       - 'tests/simulation/test_portable_topology_build.py'
+      - 'src/engineering/simulation/distributed_topology_build.py'
+      - 'tests/simulation/test_distributed_topology_build.py'
       - 'simulation/renode/core.robot'
       - '.github/workflows/verify-native-core.yml'
   push:
@@ -71,7 +73,7 @@ jobs:
           cp core.c.gcov build/core-evidence/
           git rev-parse HEAD > build/core-evidence/commit.txt
       - name: Verify architecture-generated native composition
-        run: python3 -m unittest tests.simulation.test_portable_topology_build -v
+        run: python3 -m unittest tests.simulation.test_portable_topology_build tests.simulation.test_distributed_topology_build -v
       - name: Verify installable native SDK and selected host trust provider
         run: |
           set -euxo pipefail
@@ -132,6 +134,23 @@ jobs:
           sha256sum build/native-core/zephyr/zephyr.elf > build/core-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/native-core/zephyr/zephyr.elf > build/core-evidence/sections.txt
           renode-test --results-dir build/core-results simulation/renode/core.robot | tee build/core-evidence/native.txt
+      - name: Generate and compile per-ECU candidate firmware from twelve-service topology
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from tests.simulation.test_distributed_topology_build import topology
+          from engineering.simulation.distributed_topology_build import execute
+          out = Path(os.environ["RUNNER_TEMP"])
+          value = topology(os.environ["GITHUB_SHA"])
+          value["services"][6]["requires"] = ["s5"]
+          raw = json.dumps(value).encode()
+          project = out / "distributed-topology.json"
+          project.write_bytes(raw)
+          execute(Path.cwd(), os.environ["GITHUB_SHA"], project, hashlib.sha256(raw).hexdigest(),
+                  out / "distributed-topology-build", zephyr_workspace=out / "zephyr-workspace")
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -142,3 +161,4 @@ jobs:
             robot_output.xml
             build/native-core/zephyr/zephyr.elf
             build/native-core/zephyr/zephyr.map
+            ${{ runner.temp }}/distributed-topology-build/
