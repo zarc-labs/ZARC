@@ -65,3 +65,39 @@ Exported built-in IDs may be re-imported to replace that geometry profile;
 lab geometry. The profile admits bounded self-contained static assets only,
 rejecting external resources, unsupported transformations and unbound
 components. This is not arbitrary CAD, animated scene or physical validation.
+
+## P01 native five-node plant observations
+
+Use the existing Reference Studio, not a second renderer. From a repository
+checkout with the existing P01 native campaign running (or with its retained
+capture directory and corresponding native HPC UART log):
+
+```sh
+PYTHONPATH=src:. python -m engineering.simulation.reference_studio \
+  --p01-captures build/p01-plant-evidence/hpc \
+  --p01-guest build/p01-hpc-evidence/plant-hpc-uart.log
+```
+
+Open the printed loopback address and select **P01 native ECU/HPC grant
+observations**. The renderer follows complete application grants, exposes the
+frame timeline and shows the five-node allocation. The front/rear ADC counts
+and reported GPIO/PWM enables are cross-checked against the native UART
+records, with each corresponding grant matched to the native HPC marker.
+Model input voltage is explicitly a host model input. The body and power
+roles have no per-grant sample in this thermal trace: the inspector does not
+invent one. Capture-wide boot markers appear separately in the delivery
+panel, not as historical frame values or current health. No arbitrary
+topology, wheel movement, physical temperature or real bus frames are inferred.
+
+Only complete newline-terminated records enter the view. Contradictory,
+missing or malformed evidence invalidates the displayed frame inventory;
+missing or incomplete initial records remain waiting. Files are bounded.
+Polling is not proof of producer liveness, source authenticity, exact
+heterogeneous clock synchronization or independent verification. Acceptance
+remains NOT RUN and the browser has no command authority.
+
+The host regression selector is `tests.simulation.test_p01_vehicle_view`;
+its optional browser case requires Playwright and Chromium. The existing
+P01 CI campaign additionally cross-checks the actual native captures and
+retains `studio-native-3d.json` after the selected evidence gate succeeds.
+This change does not launch the simulators or establish full P01 acceptance.

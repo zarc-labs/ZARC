@@ -297,6 +297,20 @@ jobs:
       - name: Verify selected P01 system evidence (not full acceptance)
         run: |
           python3 simulation/virtual-lab/verification/p01_gate.py --root . --commit "$(git rev-parse HEAD)" --out build/p01-hpc-evidence/selected-verdict.json
+      - name: Cross-check native P01 observations for the shared 3D Studio
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from engineering.simulation.p01_vehicle_view import P01NativeView
+          captures = Path("build/p01-plant-evidence/hpc")
+          output = Path("build/p01-hpc-evidence")
+          state = P01NativeView(captures, output / "plant-hpc-uart.log").snapshot()
+          if (state["quality"] != "NATIVE_CAPTURE_MATCHED"
+                  or len(state["frames"]) != len((captures / "grants.jsonl").read_text().splitlines())):
+              raise SystemExit("Native P01 Studio observations incomplete or inconsistent")
+          (output / "studio-native-3d.json").write_text(json.dumps(state, indent=2) + "\n")
+          PY
       - name: Export Engineering Studio observations
         if: always()
         run: |
