@@ -1,0 +1,47 @@
+{
+  "schema": "zarc.owner-signing-key-policy/1",
+  "date": "2026-12-12",
+  "step": "4.2",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "enrollment": {
+    "principal": null,
+    "public_key": null,
+    "sha256_fingerprint": null,
+    "authorized_scopes": [],
+    "approved_revision": null,
+    "confirmed_by_owner": false,
+    "trust_anchor_registered": false
+  },
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "e901a0046ffc9aeb934aa599e19e1b1028c79ae0",
+    "path": "docs/governance/formal-approval-mechanism-2026-12-12.json",
+    "blob": "fcc97e96b63a939f0ea16477fe804c51ab50905b"
+  },
+  "key_policy": {
+    "algorithm": "Ed25519",
+    "purpose": "Dedicated formal project approval signing; separate from GitHub login and deployment/update keys.",
+    "custodian": "Named project owner",
+    "private_key_location": "Owner-controlled local computer, outside every repository and synchronized/shared folder",
+    "passphrase": "Required; strong and unique, never recorded in project files or conversations",
+    "backup": "Owner-controlled encrypted offline backup; verify recoverability without exposing key",
+    "public_key": "May be supplied for enrollment; verify fingerprint and owner identity through an authenticated channel before trust assignment.",
+    "cost": "No required commercial service or hardware purchase."
+  },
+  "rules": [
+    "Do not generate or retain the owner's real private key on an assistant, CI runner, repository, or other shared system.",
+    "Do not upload private keys, passphrases or backup material; only the public key and fingerprint are eligible for enrollment.",
+    "Confirm public key ownership through an authenticated channel and proof of possession before assigning scope-specific signer authorization; public key registration is not approval.",
+    "Use a version-specific and scope-specific authorization record. Never silently reuse historic signer authorization.",
+    "Preserve historical signatures and historical key records. On suspected compromise suspend future acceptance of that key; review affected records; rotate through authenticated owner confirmation and record effective dates and revocation without rewriting history.",
+    "Use existing verifier and controlled successor generation only after freeze gates have been satisfied. No actual signature, approval or tag authorized by this decision."
+  ],
+  "remaining": [
+    "Owner generates dedicated passphrase-protected key locally and securely backs it up.",
+    "Owner supplies public key and SHA-256 fingerprint only; confirm ownership and scope.",
+    "Implement and verify scope-specific trust enrollment and full approval gates before formal signing."
+  ],
+  "actual_signatures_created": 0,
+  "product_acceptance": "NOT RUN"
+}
