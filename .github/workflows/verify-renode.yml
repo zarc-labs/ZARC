@@ -54,6 +54,8 @@ jobs:
           python3 -m unittest discover -s tests -p test_vhl_trace.py -v
           python3 -m unittest discover -s tests -p test_vhl_observation.py -v
           python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
+          bash -n simulation/renode/run-p01-hpc.sh
+          python3 -m unittest tests.simulation.test_p01_demo tests.simulation.test_p01_vehicle_view -v
           python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
           python3 -m engineering.tooling.simulation.trace_vhl_verification --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
       - name: Preserve scenario context trace
@@ -311,6 +313,24 @@ jobs:
               raise SystemExit("Native P01 Studio observations incomplete or inconsistent")
           (output / "studio-native-3d.json").write_text(json.dumps(state, indent=2) + "\n")
           PY
+      - name: Execute the Studio-owned native vehicle workflow twice
+        timeout-minutes: 35
+        run: |
+          set -euxo pipefail
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            user="$1"; shift
+            exec runuser -u "$user" -- env "PATH=$1" "PYTHONPATH=$2/src:$2" "$3" -m engineering.simulation.p01_demo --source "$2" --commit "$4" --output "$5" --second-output "$6"
+          ' bash "$(id -un)" "$PATH" "$GITHUB_WORKSPACE" "$(command -v python3)" "$(git rev-parse HEAD)" "$RUNNER_TEMP/zarc-p01-demo-first" "$RUNNER_TEMP/zarc-p01-demo-second"
+      - name: Retain Studio-owned native runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p01-studio-native-runs
+          path: |
+            ${{ runner.temp }}/zarc-p01-demo-first/
+            ${{ runner.temp }}/zarc-p01-demo-second/
+          if-no-files-found: warn
       - name: Export Engineering Studio observations
         if: always()
         run: |
