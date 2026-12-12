@@ -1,0 +1,174 @@
+{
+  "schema": "zarc.scalable-deployment-direction/1",
+  "date": "2026-12-12",
+  "step": "5.6",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "One reusable architectural foundation with independently composable deployment profiles, from individual controllers to distributed vehicles and industrial deployments.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "5691bd1b370cfee5ef8da9c9aa01089aad183e45",
+    "files": {
+      "docs/architecture/5.0.0/30-deployment-profiles.md": "a8cc489140991254d8fe313a0ed242305b01a00e",
+      "docs/architecture/5.0.0/11-deployment-runtime.md": "0b4923709e1ab3e4c97babb8b4b6d27450167808",
+      "docs/architecture/5.0.0/adr/ADR-0020-profile-variability.md": "f963a097c079444940e718a7eb294493a92094bf",
+      "docs/governance/minimal-core-profile-direction-2026-12-12.json": "92427fe63948128d1e7f6f32038c22386875cb92",
+      "src/engineering/services/composition.py": "f03b9bfc93d5c491891a48859b3671df26332a54",
+      "src/engineering/services/configuration_applicability.py": "81e8dcb88ee55f8262bdbd2a09176b8c9f4be11b",
+      "src/engineering/platform/profile_budget.py": "de3a58cc3288f0944f3e32fbafef3e2267d8f665",
+      "src/engineering/simulation/distributed_topology_build.py": "9f7b72e0dfa2b83af2554d650857382332d5fe40",
+      "src/engineering/simulation/portable_topology_build.py": "12da8cb49d6a3c86589d8f3babf0d6934c7124c3",
+      "src/runtime/core/include/zarc/core.h": "b248e50dd4d07c3bb3611d62ef2af9543e98682e"
+    }
+  },
+  "existing_catalog": {
+    "profiles": 21,
+    "requirement_assignment_labels": 36,
+    "source": "ARC-030 and approved minimal-core inventory; distinct classification schemes, not interchangeable runtime selections"
+  },
+  "candidate_mapping": [
+    {
+      "deployment": "Single MCU",
+      "profile_candidates": [
+        "P-PLATFORM"
+      ],
+      "scope": "Standalone core; optional capabilities omitted unless applicable",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Distributed ECU",
+      "profile_candidates": [
+        "P-PLATFORM",
+        "P-INTEROP"
+      ],
+      "scope": "Per-execution-unit deployment and selected network interfaces",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Domain controller",
+      "profile_candidates": [
+        "P-PLATFORM",
+        "P-SDV"
+      ],
+      "scope": "Candidate domain allocation; select only applicable services/bindings",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Zonal controller",
+      "profile_candidates": [
+        "P-ZONAL"
+      ],
+      "scope": "Local function autonomy and allocated gateway budgets",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Centralized HPC",
+      "profile_candidates": [
+        "P-HPC"
+      ],
+      "scope": "Optional broker/guest/accelerator profiles subject to isolation",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Hybrid vehicle",
+      "profile_candidates": [
+        "P-PLATFORM",
+        "P-ZONAL",
+        "P-HPC"
+      ],
+      "scope": "Different execution units in one configuration; not all profiles on every unit",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Commercial vehicles",
+      "profile_candidates": [
+        "P-PLATFORM",
+        "P-INTEROP"
+      ],
+      "scope": "Product-specific selected profiles and obligations",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Industrial automation",
+      "profile_candidates": [
+        "P-INDUSTRIAL"
+      ],
+      "scope": "Product-specific industrial obligations; no inherited automotive qualification",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Complete virtual vehicle",
+      "profile_candidates": [
+        "P-VIRTUAL",
+        "P-TOOLING"
+      ],
+      "scope": "Explicit provider/model and evidence scope; Studio engineering, no target dependency",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Multi-vehicle/cloud/edge",
+      "profile_candidates": [
+        "P-FLEET"
+      ],
+      "scope": "Optional integration candidate; backend and fleet coordination external; no multi-vehicle execution claim",
+      "support": "NOT ASSESSED"
+    },
+    {
+      "deployment": "Offline standalone",
+      "profile_candidates": [
+        "P-PLATFORM",
+        "P-TOOLING"
+      ],
+      "scope": "Target autonomy and offline engineering scope; no mandatory cloud or Studio dependency",
+      "support": "NOT ASSESSED"
+    }
+  ],
+  "observed_limits": {
+    "native_core_services": 8,
+    "native_core_resources": 16,
+    "portable_topology_services": 8,
+    "distributed_topology_total_services": 256,
+    "distributed_services_per_ecu": 8,
+    "studio_declared_ecus": 128,
+    "studio_declared_services": 256,
+    "studio_declared_links": 512,
+    "engineering_candidate_composition_services": 64,
+    "composition_environments": [
+      "SIL",
+      "SYNTHETIC_HOST"
+    ],
+    "scope": "Source-declared limits in distinct layers and candidate configurations; not measured capacity, performance or production scaling claims."
+  },
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "96d5530eced89ba426eec747962d6dcc3b0e2870",
+    "files": {
+      "lab/domain.mjs": "c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa",
+      "lab/architecture-model.mjs": "5871e1b6480f4032372a362aa28494e1a1ec456b"
+    },
+    "templates": [
+      "distributed",
+      "domain",
+      "zonal",
+      "centralized",
+      "hybrid"
+    ],
+    "scope": "Declared virtual topology and bounded export; not target admission."
+  },
+  "rules": [
+    "Retain ARC-011/030, ADR-0020 and minimal-core direction. Candidate mappings do not add profile IDs or replace controlled applicability selectors.",
+    "Select exactly one deployment profile per execution unit plus applicable cross-cutting profiles under ARC-030; allocate independently across nodes.",
+    "Reuse existing composition, applicability, budget and topology-build mechanisms. Reject incompatible, unknown, missing or over-budget configurations; no silent degradation.",
+    "Disabled optional features require actual feature-off binary/map evidence; no mandatory maximal runtime image.",
+    "Never equate Studio graph capacity or per-ECU host build with tested vehicle scalability, physical deployment or timing guarantees. Keep host, virtual, physical and independent evidence separate.",
+    "Preserve local control autonomy, external backend boundaries, explicit resource ownership and mandatory acceptance obligations."
+  ],
+  "remaining": [
+    "Resolve required/optional profile allocations and dependency rules against approved requirements.",
+    "Reconcile domain/hybrid Studio labels with existing applicability resolver topology vocabulary; do not silently alias them to admitted configurations.",
+    "Verify exact per-unit image and feature-off budgets, distributed integration, failure containment and end-to-end workloads before scaling claims.",
+    "Validate product-specific commercial, industrial and multi-vehicle scope; no inherited qualification."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
