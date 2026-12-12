@@ -71,3 +71,6 @@ class DerivativeLifecycleTests(unittest.TestCase):
         third = event("APPROVE", A, 3, previous=sha256_object(second))
         with self.assertRaises(ValueError):
             project([first, second, third])
+
+if __name__ == "__main__":
+    unittest.main()

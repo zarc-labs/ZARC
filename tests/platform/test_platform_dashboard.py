@@ -20,3 +20,6 @@ class PlatformDashboardTests(unittest.TestCase):
         self.assertEqual(html.count("<details>"), 8)
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>", html)
+
+if __name__ == "__main__":
+    unittest.main()

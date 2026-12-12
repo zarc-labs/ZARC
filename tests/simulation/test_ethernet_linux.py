@@ -37,3 +37,6 @@ class EthernetLinuxTests(unittest.TestCase):
                 p.recover(approved=True)
             with self.assertRaises(ValueError):
                 sample('../other', '1000BASE-T1', root=root)
+
+if __name__ == "__main__":
+    unittest.main()

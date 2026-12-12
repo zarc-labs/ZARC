@@ -18,3 +18,6 @@ class EthernetTests(unittest.TestCase):
             link.recover(approved=False)
         self.assertEqual(link.recover(approved=True), 2)
         self.assertFalse(link.observe(LinkSample('1000BASE-T1', 100, True, True)))
+
+if __name__ == "__main__":
+    unittest.main()

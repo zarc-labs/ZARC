@@ -115,3 +115,6 @@ class PreparedPilotTests(unittest.TestCase):
                                           "log_sha256": "4" * 64})
         with self.assertRaises(ValueError):
             self.run_evaluation()
+
+if __name__ == "__main__":
+    unittest.main()

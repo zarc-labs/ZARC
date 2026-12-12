@@ -41,3 +41,6 @@ class ZonalTrafficTests(unittest.TestCase):
         self.assertEqual(s.advance(2),())
         r = next(x for x in s.report()['classes'] if x['key']==rt.key)
         self.assertEqual((r['full'],r['expired'],r['oversize'],r['sent']), (1,1,1,1))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -94,3 +94,6 @@ class HostDomainTests(unittest.TestCase):
         self.assertGreaterEqual(row["delta"]["tx_bytes"], 512)
         self.assertGreaterEqual(row["delta"]["rx_packets"], 1)
         self.assertEqual(result["process_attribution"], "NOT AVAILABLE")
+
+if __name__ == "__main__":
+    unittest.main()

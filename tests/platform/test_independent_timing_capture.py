@@ -58,3 +58,6 @@ class IndependentTimingCaptureTests(unittest.TestCase):
         self.lines[-2:] = ["4,21,COMPLETE,0", "5,22,END,0"]
         self.pairs[1] = (1, 10, 21)
         self.assertEqual(self.check(), self.pairs)
+
+if __name__ == "__main__":
+    unittest.main()

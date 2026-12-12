@@ -44,3 +44,6 @@ class DependencyImportUsageTests(unittest.TestCase):
                     module + ".distributions", return_value=[Distribution("Demo-Pkg", "1")]):
                 with self.assertRaisesRegex(ValueError, "import owner absent"):
                     report([root])
+
+if __name__ == "__main__":
+    unittest.main()

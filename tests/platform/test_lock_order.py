@@ -49,3 +49,6 @@ class LockOrderTests(unittest.TestCase):
         self.locks[0]["priority_protocol"] = "none"
         with self.assertRaises(ValueError):
             check_lock_trace(self.locks, [e("request","a",0)])
+
+if __name__ == "__main__":
+    unittest.main()

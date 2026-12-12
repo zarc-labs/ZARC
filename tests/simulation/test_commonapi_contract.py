@@ -49,3 +49,6 @@ class DeploymentTests(unittest.TestCase):
                 peer.terminate()
                 peer.join(3)
         self.assertEqual(peer.exitcode, 0)
+
+if __name__ == "__main__":
+    unittest.main()

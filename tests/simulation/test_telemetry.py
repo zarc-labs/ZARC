@@ -50,3 +50,6 @@ class TelemetryTests(unittest.TestCase):
         for event in ("done", "invalid"):
             self.assertIn(f"addEventListener('{event}',()=>finish(", PAGE)
         self.assertIn("stream.onerror=()=>finish(", PAGE)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -66,3 +66,6 @@ class ContractTests(unittest.TestCase):
         args[3] = args[1]
         with self.assertRaises(ValueError):
             verify_contract(*args, expected_policy_sha256=sha256_object(self.policy))
+
+if __name__ == "__main__":
+    unittest.main()

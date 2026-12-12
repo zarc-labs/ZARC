@@ -34,3 +34,6 @@ class PhysicalApprovalTests(unittest.TestCase):
                 verify_plan_decision(plan, data+b" ", signature, public, trusted_key_sha256=trusted)
             with self.assertRaises(ValueError):
                 verify_plan_decision(plan, data, signature, public, trusted_key_sha256="0"*64)
+
+if __name__ == "__main__":
+    unittest.main()

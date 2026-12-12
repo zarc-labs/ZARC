@@ -50,3 +50,6 @@ class PhysicalArtifactTests(unittest.TestCase):
         self.plan["response_time_analysis_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         self.assertEqual(verify_supporting_items(self.plan, self.evidence, self.paths)
                          ["response_time_analysis"]["result"], "HOLD")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -73,3 +73,6 @@ class DeclarationConformanceFixtureTests(unittest.TestCase):
             path.write_text(json.dumps(schema), encoding="utf-8")
             with self.assertRaises(ValueError):
                 self.run_kit(schema=path)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -63,3 +63,6 @@ class PostActivationHealthTests(unittest.TestCase):
         recovered = self.store().recover("act2", *self.signed(record, 1), observed_digest="a"*64)
         self.assertEqual(recovered["state"], "RECOVERY_IDENTITY_OBSERVED")
         self.assertEqual(self.store().read("act2"), recovered)
+
+if __name__ == "__main__":
+    unittest.main()

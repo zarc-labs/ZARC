@@ -61,3 +61,6 @@ class SubstitutionComparisonTests(unittest.TestCase):
     def test_wrong_plan_pin_refused(self):
         with self.assertRaises(ValueError):
             compare(self.contract, self.plan, self.old, self.new, self.outputs, expected_plan_sha256='0'*64)
+
+if __name__ == "__main__":
+    unittest.main()

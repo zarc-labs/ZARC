@@ -44,3 +44,6 @@ class LinuxTsnTests(unittest.TestCase):
         schedule, priority, queues = fixture()
         self.assertTrue(observe('zarc-tsn0', schedule, priority, queues))
         self.assertFalse(observe('zarc-tsn-miss', schedule, priority, queues))
+
+if __name__ == "__main__":
+    unittest.main()

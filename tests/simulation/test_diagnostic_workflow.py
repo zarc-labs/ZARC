@@ -97,3 +97,6 @@ class WorkflowTests(unittest.TestCase):
                 w.run_sequence(self.api, "alice", "body", {"schema": w.SCHEMA, "steps": steps})
         self.api.open("alice", "body")
         self.api.open("alice", "gateway")
+
+if __name__ == "__main__":
+    unittest.main()

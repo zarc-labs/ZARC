@@ -65,3 +65,6 @@ class LocalBuildIdentityTests(unittest.TestCase):
         self.manifest["components"].append("service")
         with self.assertRaises(ValueError):
             self.collect(expected_manifest_sha256=sha256_object(self.manifest))
+
+if __name__ == "__main__":
+    unittest.main()

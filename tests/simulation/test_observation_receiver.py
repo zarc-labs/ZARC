@@ -285,3 +285,6 @@ class ObservationReceiverTests(unittest.TestCase):
         with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
             receive_frame(rx, self.r, "a", 1)
         self.assertEqual(self.r.view("a")["status"], "LINK_DOWN")
+
+if __name__ == "__main__":
+    unittest.main()

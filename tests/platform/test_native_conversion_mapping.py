@@ -76,3 +76,6 @@ class NativeConversionMappingTests(unittest.TestCase):
                             str(core / "src/native_observation.c"), "-o", str(executable)],
                            check=True, timeout=30)
             subprocess.run([str(executable)], check=True, timeout=5)
+
+if __name__ == "__main__":
+    unittest.main()

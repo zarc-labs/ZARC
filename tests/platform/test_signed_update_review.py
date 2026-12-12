@@ -45,3 +45,6 @@ class SignedUpdateReviewTests(unittest.TestCase):
         for arguments in ({"payload": b"other"}, {"revision": 2}):
             with self.assertRaises(ValueError):
                 self.verify(**arguments)
+
+if __name__ == "__main__":
+    unittest.main()

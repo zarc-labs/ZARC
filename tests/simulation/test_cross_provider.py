@@ -34,3 +34,6 @@ class CrossProviderTests(unittest.TestCase):
                     fixture().replace(b"ZARC-QEMU 0 1 1 50", b"ZARC-QEMU 0 0 0 0")):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 qemu_observations(raw)
+
+if __name__ == "__main__":
+    unittest.main()

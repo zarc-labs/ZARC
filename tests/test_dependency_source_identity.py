@@ -16,3 +16,6 @@ class DependencySourceIdentityTests(unittest.TestCase):
             for expected, accepted in ((commit, True), ("0" * 40, False), ("main", False)):
                 result = subprocess.run(["bash", str(script), tmp, expected], capture_output=True)
                 self.assertEqual(result.returncode == 0, accepted)
+
+if __name__ == "__main__":
+    unittest.main()

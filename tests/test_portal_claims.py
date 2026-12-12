@@ -49,3 +49,6 @@ class PortalClaimTests(unittest.TestCase):
         self.assertEqual(self.parse("<p>Maintainer decision: APPROVED. Formal signing remains pending.</p>"), [])
         stale = self.metadata.replace('name="zarc-maintainer-decision" content="APPROVED"', 'name="zarc-maintainer-decision" content="NOT RECORDED"')
         self.assertIn("zarc-maintainer-decision", self.parse("", stale)[0])
+
+if __name__ == "__main__":
+    unittest.main()

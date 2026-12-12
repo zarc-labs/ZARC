@@ -25,3 +25,6 @@ class DiagnosticIsoTpTests(unittest.TestCase):
             {'request_bytes': 1, 'response_bytes': 3, 'sid': 0x7f},
         ])
         self.assertEqual(result['acceptance'], 'NOT RUN')
+
+if __name__ == "__main__":
+    unittest.main()

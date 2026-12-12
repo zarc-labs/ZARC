@@ -63,3 +63,6 @@ class InterfaceObservationTests(unittest.TestCase):
         path.write_text(path.read_text(encoding="utf-8").replace('"duty": 50', '"duty": 49'), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "differs from native"):
             interface_observations(folder, "baseline", "a" * 40)
+
+if __name__ == "__main__":
+    unittest.main()

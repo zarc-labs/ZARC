@@ -45,3 +45,6 @@ class CANopenTests(unittest.TestCase):
         self.assertEqual(result['pdo_value'], 0x1234)
         self.assertEqual(result['generation'], 2)
         self.assertEqual(result['acceptance'], 'NOT RUN')
+
+if __name__ == "__main__":
+    unittest.main()

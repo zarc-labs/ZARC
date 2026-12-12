@@ -34,3 +34,6 @@ class ProviderTests(unittest.TestCase):
                 parse_capture(changed,"body","baseline")
         with self.assertRaises(ValueError):
             parse_capture(synthetic("gateway").replace(b"ZARC-VEH REJECT gateway malformed\n",b""),"gateway","baseline")
+
+if __name__ == "__main__":
+    unittest.main()

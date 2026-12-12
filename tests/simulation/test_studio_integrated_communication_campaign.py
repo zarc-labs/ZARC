@@ -47,3 +47,6 @@ class IntegratedCommunicationCampaignTests(unittest.TestCase):
             gateway_paths([dict(records[0], value=8), records[1]])
         with self.assertRaises(ValueError):
             gateway_paths([records[0]])
+
+if __name__ == "__main__":
+    unittest.main()

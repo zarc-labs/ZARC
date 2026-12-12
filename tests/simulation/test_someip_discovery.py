@@ -20,3 +20,6 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.offer(sd_packet(3, sd_entry(1, 1, 3, True), 30000), 1006)
         self.assertFalse(d.status(1006).available)
+
+if __name__ == "__main__":
+    unittest.main()

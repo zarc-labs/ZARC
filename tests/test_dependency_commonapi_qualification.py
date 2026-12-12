@@ -14,3 +14,6 @@ class DependencyCommonapiTests(unittest.TestCase):
             report = json.loads((Path(tmp) / "qualification.json").read_text(encoding="utf-8"))
             self.assertEqual(report["state"], "HOLD")
             self.assertEqual(report["acceptance"], "NOT RUN")
+
+if __name__ == "__main__":
+    unittest.main()

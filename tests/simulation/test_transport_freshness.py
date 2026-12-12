@@ -35,3 +35,6 @@ class TransportFreshnessTests(unittest.TestCase):
         self.assertEqual(self.check(rx=3001).reason,'CORRELATION_EXPIRED_OR_NOT_ESTABLISHED')
         self.assertEqual(self.check(correlation=False).reason,'NO_CORRELATION')
         self.assertEqual(self.check(producer=Clock('other',1)).reason,'CLOCK_OR_EPOCH_MISMATCH')
+
+if __name__ == "__main__":
+    unittest.main()

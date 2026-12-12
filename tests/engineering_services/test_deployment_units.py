@@ -121,3 +121,6 @@ class DeploymentUnitTests(unittest.TestCase):
         self.policy["units"][2]["id"] = self.policy["units"][0]["id"]
         with self.assertRaisesRegex(ValueError, "duplicate deployment unit"):
             self.check()
+
+if __name__ == "__main__":
+    unittest.main()

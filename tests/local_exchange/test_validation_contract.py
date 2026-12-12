@@ -19,3 +19,6 @@ class ValidationContractTests(unittest.TestCase):
         self.assertEqual(result.to_dict()["error_count"], 1)
         self.assertEqual(result.to_dict()["errors"], [
             {"code": "CONFLICT", "message": "Conflicting values", "location": "inventory"}])
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,3 +19,6 @@ class ClockTests(unittest.TestCase):
             c.observe(106, b, 0, 5, locked=True)
         with self.assertRaises(ValueError):
             c.status(105)
+
+if __name__ == "__main__":
+    unittest.main()

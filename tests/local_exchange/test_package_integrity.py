@@ -78,3 +78,6 @@ class PackageIntegrityTests(unittest.TestCase):
                 args = fixture()
                 args[2][field] = "different"
                 self.assertIn("DECLARATION_CORRESPONDENCE", self.codes(args))
+
+if __name__ == "__main__":
+    unittest.main()

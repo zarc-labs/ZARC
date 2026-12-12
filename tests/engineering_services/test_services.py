@@ -171,3 +171,6 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(verdict["acceptance"],"NOT RUN")
             (root/"raw.txt").write_text("altered")
             with self.assertRaises(ValueError): verify(root,digest)
+
+if __name__ == "__main__":
+    unittest.main()

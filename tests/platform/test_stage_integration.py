@@ -58,3 +58,6 @@ class StageIntegrationTests(unittest.TestCase):
         self.observed[0]["component_sha256"] = "bad"
         with self.assertRaises(ValueError):
             self.check()
+
+if __name__ == "__main__":
+    unittest.main()

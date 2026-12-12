@@ -34,3 +34,6 @@ class LogicalClockTests(unittest.TestCase):
         del anchors["b"]
         with self.assertRaises(ValueError):
             project(self.fixture(),anchors)
+
+if __name__ == "__main__":
+    unittest.main()

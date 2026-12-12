@@ -151,3 +151,6 @@ class NativeVariantTests(unittest.TestCase):
             resolve_native(doc, **(kwargs | {"devicetree_header": b""}))
         with self.assertRaisesRegex(ValueError, "allocation differs"):
             resolve_native(self.document, **kwargs)
+
+if __name__ == "__main__":
+    unittest.main()

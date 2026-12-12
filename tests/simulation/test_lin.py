@@ -65,3 +65,6 @@ class LinReferenceTests(unittest.TestCase):
             execute_schedule([ScheduleSlot(profile, 1)], [])
         with self.assertRaises(ValueError):
             execute_schedule([ScheduleSlot(profile, 1)], [None], 2**63 - 1)
+
+if __name__ == "__main__":
+    unittest.main()

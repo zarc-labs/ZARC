@@ -51,3 +51,6 @@ class ModelDriftTests(unittest.TestCase):
                 summarize_drift(self.policy, samples, now_ms=100)
         with self.assertRaises(ValueError):
             summarize_drift(dict(self.policy, max_samples=257), [], now_ms=100)
+
+if __name__ == "__main__":
+    unittest.main()

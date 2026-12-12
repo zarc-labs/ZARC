@@ -45,3 +45,6 @@ class ProviderInputsTests(unittest.TestCase):
         report["records_sha256"] = fingerprint(records)
         with self.assertRaises(ValueError):
             verify_virtual_graph(report, frames)
+
+if __name__ == "__main__":
+    unittest.main()

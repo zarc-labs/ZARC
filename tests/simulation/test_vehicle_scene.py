@@ -58,3 +58,6 @@ class VehicleSceneTests(unittest.TestCase):
         data["variants"]["baseline"]["runs"]["second"]["body"]["events"][1]["duty"]=25
         with self.assertRaises(ValueError):
             make_scene(data,"baseline","second")
+
+if __name__ == "__main__":
+    unittest.main()

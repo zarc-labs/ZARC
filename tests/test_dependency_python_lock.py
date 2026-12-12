@@ -43,3 +43,6 @@ class DependencyPythonLockTests(unittest.TestCase):
             with patch("engineering.tooling.dependencies.lock_python_report.materialize_missing", return_value="b" * 64):
                 self.assertIn("demo-pkg==1.2 --hash=sha256:" + "b" * 64,
                               lock(report, materialize_dir=directory))
+
+if __name__ == "__main__":
+    unittest.main()

@@ -108,3 +108,6 @@ class ReferenceTopologyTests(unittest.TestCase):
         self.topology["routes"].append(dict(id="direct", source="s", destination="g",
                                             networks=["bus"], gateways=[]))
         self.assertEqual(self.check()["route_count"], 2)
+
+if __name__ == "__main__":
+    unittest.main()

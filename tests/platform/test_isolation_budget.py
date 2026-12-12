@@ -66,3 +66,6 @@ class IsolationBudgetTests(unittest.TestCase):
         self.assertEqual(report["domains"][1]["peak_reserved_or_observed"]["stack_bytes"], 11)
         self.assertEqual(report["native_enforcement"], "NOT ASSESSED")
         self.assertEqual(model.reserve("other", self.demand())[0], "UNKNOWN_DOMAIN")
+
+if __name__ == "__main__":
+    unittest.main()

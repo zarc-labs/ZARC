@@ -56,3 +56,6 @@ class SocketCANTests(unittest.TestCase):
         self.assertEqual(result['transport'], 'LINUX_VCAN')
         self.assertEqual(len(result['observations']), 2)
         self.assertEqual(result['acceptance'], 'NOT RUN')
+
+if __name__ == "__main__":
+    unittest.main()

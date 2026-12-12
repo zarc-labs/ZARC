@@ -24,3 +24,6 @@ class ArxmlInventoryTests(unittest.TestCase):
                      b'<!DOCTYPE AUTOSAR><AUTOSAR/>', b'<AUTOSAR/>', b'<invalid'):
             with self.assertRaises(ValueError):
                 inspect_arxml(data)
+
+if __name__ == "__main__":
+    unittest.main()

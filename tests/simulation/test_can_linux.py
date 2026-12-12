@@ -48,3 +48,6 @@ class CanLinuxTests(unittest.TestCase):
                 ['/usr/sbin/ip', '-details', '-json', 'link', 'show', 'dev', 'can-test'])
         with self.assertRaises(ValueError):
             Allocation('../bad', 500000)
+
+if __name__ == "__main__":
+    unittest.main()

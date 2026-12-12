@@ -47,3 +47,6 @@ class DeploymentJournalTests(unittest.TestCase):
                          "RECOVERY_IDENTITY_OBSERVED_REVIEW_REQUIRED")
         self.open().commit(3, self.initial)
         self.assertEqual(self.open().load(), (4, self.initial))
+
+if __name__ == "__main__":
+    unittest.main()

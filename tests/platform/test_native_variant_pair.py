@@ -103,3 +103,6 @@ class NativeVariantPairTests(unittest.TestCase):
             artifacts["a"]["dot_config"] = value
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid artifact inventory"):
                 self.review(artifacts=artifacts)
+
+if __name__ == "__main__":
+    unittest.main()

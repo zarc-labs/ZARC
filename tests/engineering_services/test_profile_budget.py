@@ -116,3 +116,6 @@ class ProfileBudgetTests(unittest.TestCase):
             path.write_bytes(raw)
             with self.assertRaises(ValueError):
                 read_pinned(path, sha256(raw).hexdigest())
+
+if __name__ == "__main__":
+    unittest.main()

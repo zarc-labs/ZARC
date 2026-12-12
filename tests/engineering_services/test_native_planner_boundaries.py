@@ -135,3 +135,6 @@ class NativePlannerBoundaryTests(unittest.TestCase):
             planner.execute_native(planner.RecordedRenodeProvider(), 'DEMO-LIGHT-001', 'baseline', '.', '.', '.')
         with self.assertRaisesRegex(ValueError, 'unknown scenario variant'):
             planner.execute_native(planner.NativeRenodeProvider(), 'DEMO-LIGHT-001', 'invalid', '.', '.', '.')
+
+if __name__ == "__main__":
+    unittest.main()

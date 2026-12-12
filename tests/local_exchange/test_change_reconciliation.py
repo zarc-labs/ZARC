@@ -100,3 +100,6 @@ class ChangeReconciliationTests(unittest.TestCase):
         self.assertEqual(result, reconcile_changes(*args))
         result["left_proposal"]["edits"].clear()
         self.assertEqual(len(args[1]["edits"]), 2)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -51,3 +51,6 @@ class DomainLifecycleTests(unittest.TestCase):
         self.rows[0]["domain"] = "unknown"
         with self.assertRaises(ValueError):
             DomainLifecycle(self.rows)
+
+if __name__ == "__main__":
+    unittest.main()

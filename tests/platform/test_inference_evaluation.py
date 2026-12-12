@@ -31,3 +31,6 @@ class InferenceEvaluationTests(unittest.TestCase):
         self.model["weights"] = [1]
         with self.assertRaises(ValueError):
             evaluate_repeated(self.model, self.samples, repeats=2, max_mean_absolute_error=0)
+
+if __name__ == "__main__":
+    unittest.main()

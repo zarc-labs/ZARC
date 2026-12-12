@@ -36,3 +36,6 @@ class IntentArbitrationTests(unittest.TestCase):
     def test_malformed_and_empty(self):
         with self.assertRaises(ValueError): self.run_batch([self.row("a",True)])
         self.assertEqual(self.run_batch([])["decision"],"NO_ELIGIBLE_INTENT")
+
+if __name__ == "__main__":
+    unittest.main()

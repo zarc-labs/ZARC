@@ -206,3 +206,6 @@ class PlatformAdmissionRegression(unittest.TestCase):
                 evaluate_model(m, samples)
         with self.assertRaises(ValueError):
             inspect_observation({}, release=AOSP_TAG)
+
+if __name__ == "__main__":
+    unittest.main()

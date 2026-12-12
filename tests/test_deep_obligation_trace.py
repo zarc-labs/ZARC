@@ -128,3 +128,6 @@ class DeepTraceTests(unittest.TestCase):
         del self.blobs[".github/workflows/target.yml"]
         with self.assertRaisesRegex(ValueError, "missing tracked trace artifact"):
             audit(self.trace, self.alloc, self.blobs, self.reviews)
+
+if __name__ == "__main__":
+    unittest.main()

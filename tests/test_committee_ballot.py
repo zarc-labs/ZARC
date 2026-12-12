@@ -101,3 +101,6 @@ class CommitteeBallotTests(unittest.TestCase):
         result = evaluate_ballot(roster, {"a1": "YES", "b1": "YES", "c1": "NO", "d1": "ABSTAIN"})
         self.assertEqual(result["affirmative_required"], 3)
         self.assertEqual(result["result"], "HOLD")
+
+if __name__ == "__main__":
+    unittest.main()

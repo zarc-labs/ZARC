@@ -61,3 +61,6 @@ class PublicCommentReviewTests(unittest.TestCase):
         self.assertNotEqual(result["register_sha256"], self.run_review(comments=[changed], dispositions=[], appeals=[])["register_sha256"])
         with self.assertRaises(ValueError):
             self.run_review(comments=[dict(comment, classification_rationale="")], dispositions=[], appeals=[])
+
+if __name__ == "__main__":
+    unittest.main()

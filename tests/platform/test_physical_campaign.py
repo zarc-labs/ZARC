@@ -171,3 +171,6 @@ class PhysicalCampaignTests(unittest.TestCase):
     def test_unavailable_indicator(self):
         self.evidence["indicators"]["cpu"] = {"validity": "UNAVAILABLE", "reason": "instrument offline"}
         self.assertEqual(self.run_assessment()["results"]["SVC-029"]["result"], "HOLD")
+
+if __name__ == "__main__":
+    unittest.main()

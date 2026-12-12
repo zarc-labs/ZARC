@@ -50,3 +50,6 @@ class ProcessorDomainTests(unittest.TestCase):
             ((self.a,self.b,self.c),self.resources+(Resource('dma','dma-a','c'),))):
             with self.assertRaises(ValueError):
                 Composition('r1',domains,resources)
+
+if __name__ == "__main__":
+    unittest.main()

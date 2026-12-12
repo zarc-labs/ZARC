@@ -58,3 +58,6 @@ class ArxmlReferenceTests(unittest.TestCase):
 
     def test_no_references_not_run(self):
         self.assertEqual(inspect_references({"a": interface()})["literal_reference_check"], "NOT RUN")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -37,3 +37,6 @@ class SupplyChainStatementTests(unittest.TestCase):
         self.statement["subject"].append(self.statement["subject"][0])
         with self.assertRaises(ValueError):
             self.inspect()
+
+if __name__ == "__main__":
+    unittest.main()

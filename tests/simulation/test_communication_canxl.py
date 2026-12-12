@@ -36,3 +36,6 @@ class CanXLTests(unittest.TestCase):
         result = exchange_virtual()
         self.assertEqual(result['payload_sizes'], [1, 64, 2048])
         self.assertEqual(result['acceptance'], 'NOT RUN')
+
+if __name__ == "__main__":
+    unittest.main()

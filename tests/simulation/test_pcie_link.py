@@ -25,3 +25,6 @@ class PCIEtests(unittest.TestCase):
             self.assertEqual(a.recover(approved=True), 2)
             with self.assertRaises(ValueError):
                 sample('../other', root=root)
+
+if __name__ == "__main__":
+    unittest.main()

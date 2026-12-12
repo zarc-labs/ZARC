@@ -43,3 +43,6 @@ class ArchitectureRelationshipTests(unittest.TestCase):
         interfaces[0]["Provider"] = "-"
         self.assertTrue(any("missing provider" in error
                             for error in relationship_errors(caps, comps, interfaces)))
+
+if __name__ == "__main__":
+    unittest.main()

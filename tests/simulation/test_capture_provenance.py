@@ -84,3 +84,6 @@ class CaptureProvenanceTests(unittest.TestCase):
             alias.symlink_to(path)
             with self.assertRaises(ValueError):
                 read_capture(alias)
+
+if __name__ == "__main__":
+    unittest.main()

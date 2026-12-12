@@ -106,3 +106,6 @@ class HardwareLifecycleTests(unittest.TestCase):
         self.new = deepcopy(self.old)
         self.assertEqual(self.assess()["status"], "BLOCKED")
         self.assertEqual(self.assess(self.review())["status"], "CANDIDATE_REVIEW_COMPLETE")
+
+if __name__ == "__main__":
+    unittest.main()

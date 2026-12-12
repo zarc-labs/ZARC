@@ -122,3 +122,6 @@ class QualityGateCliTests(unittest.TestCase):
         for value in ({}, {"value": 1, "extra": 2}, None):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 _utilities.exact(value, ["value"])
+
+if __name__ == "__main__":
+    unittest.main()

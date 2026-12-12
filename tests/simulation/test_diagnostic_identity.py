@@ -48,3 +48,6 @@ class DiagnosticIdentityTests(unittest.TestCase):
                 self.reconcile([dict(self.record, **change)])
         with self.assertRaises(ValueError):
             self.reconcile([self.record, self.record])
+
+if __name__ == "__main__":
+    unittest.main()

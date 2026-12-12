@@ -51,3 +51,6 @@ class VirtualMobilityTests(unittest.TestCase):
                 evaluate_model(model, [{"input": [value], "expected": 2}])
         with self.assertRaises(ValueError):
             evaluate_model(model, [{"input": [], "expected": 2}])
+
+if __name__ == "__main__":
+    unittest.main()

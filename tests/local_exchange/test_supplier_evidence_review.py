@@ -59,3 +59,6 @@ class SupplierEvidenceReviewTests(unittest.TestCase):
         self.artifacts["report"] = b"altered"
         with self.assertRaises(ValueError):
             self.verify()
+
+if __name__ == "__main__":
+    unittest.main()

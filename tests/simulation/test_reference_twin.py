@@ -82,3 +82,6 @@ class ReferenceTwinTests(unittest.TestCase):
             self.assertEqual(json.loads(output.read_text()),scene)
             with self.assertRaises(FileExistsError):
                 export(evidence,self.pin,output)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -14,3 +14,6 @@ class PlcaTests(unittest.TestCase):
                       (a, Node(1, 2, False, True)), (a, Node(2, 2, True, True))):
             with self.assertRaises(ValueError):
                 admit(nodes)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,3 +7,6 @@ class DependencyQemuProvisioningTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/verify-simulator-readiness.yml").read_text(encoding="utf-8")
         self.assertNotIn("apt-get install -y qemu-system-arm", workflow)
         self.assertIn("QEMU ARM executable absent from checksum-verified SDK", workflow)
+
+if __name__ == "__main__":
+    unittest.main()

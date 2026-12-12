@@ -104,3 +104,6 @@ class ProviderSessionContractTests(unittest.TestCase):
             self.assertEqual(session.observe()["state"], "FAILED")
             self.assertIsNone(session.observe()["batch_report"])
             self.assertEqual(session.configure("qemu-native", config)["state"], "CONFIGURED")
+
+if __name__ == "__main__":
+    unittest.main()

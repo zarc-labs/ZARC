@@ -115,3 +115,6 @@ class AIAssessmentReviewTests(unittest.TestCase):
         self.policy["reviewer_ids"].append("ai-agent")
         with self.assertRaisesRegex(ValueError, "separate from authors"):
             self.review()
+
+if __name__ == "__main__":
+    unittest.main()

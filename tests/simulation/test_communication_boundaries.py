@@ -134,3 +134,6 @@ class CommunicationBoundaryTests(unittest.TestCase):
             receiver.__exit__.assert_called_once()
             if mode == 'changed':
                 sender.send.assert_not_called()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -21,3 +21,6 @@ class DependencySbomTests(unittest.TestCase):
         with patch.object(md, "distributions", return_value=[Distribution("A_B", "1"), Distribution("a-b", "2")]):
             with self.assertRaises(ValueError):
                 export()
+
+if __name__ == "__main__":
+    unittest.main()

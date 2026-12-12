@@ -64,3 +64,6 @@ class ModelAdmissionTests(unittest.TestCase):
             self.run_model(self.manifest, "0"*64)
         with self.assertRaises(ValueError):
             self.run_model(self.manifest, model={"version": "1", "weights": [1], "bias": 0})
+
+if __name__ == "__main__":
+    unittest.main()
