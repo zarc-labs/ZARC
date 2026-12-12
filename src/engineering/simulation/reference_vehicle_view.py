@@ -145,6 +145,102 @@ def view_payload(frames, expected, custom=None):
             "comparisons": frame_comparisons(frames, expected)}
 
 
+def trace_geometry_profiles(roles):
+    """Illustrative allocations of observed logical components, not ECU packaging."""
+    base = geometry_profiles()[0]
+    parts = [p for p in base["components"] if p["id"] == "chassis" or p["id"].startswith("wheel:")]
+
+    def part(id_, label, role, field, center, size=(.18, .18, .18), color="#42b9a2"):
+        parts.append({"id": id_, "label": label, "role": role, "output_field": field,
+                      "center": list(center), "size": list(size), "color": color})
+
+    part("ecu:plant", "Model plant", "plant", "traction_admitted", (0, .6, 0))
+    part("ecu:auxiliary", "Model auxiliary plant", "auxiliary", "supply_available", (0, .7, .5))
+    part("ecu:networks", "Model network observations", "networks", None, (0, .8, -.5))
+    for i, role in enumerate(roles):
+        part("ecu:" + role, "Retained UART: " + role, role, "accepted", (-.8 + i * .8, 1, 0))
+    for i, name in enumerate(("window_fl", "window_fr", "window_rl", "window_rr")):
+        part("window:" + name, "Model " + name, "auxiliary", name,
+             (1 if i < 2 else -1, 1, -.85 if i % 2 == 0 else .85),
+             (.7, .35, .05), "#7ebcdd")
+    for i in range(8):
+        name = "light_" + str(i + 1)
+        part("light:" + name, "Model " + name, "auxiliary", name,
+             (2 if i < 4 else -2, .5, -.6 + (i % 4) * .4), (.1, .12, .15), "#526273")
+    part("actuator:brake", "Model brake position", "plant", "brake_permille", (1.3, .5, -.65))
+    part("actuator:drive", "Model drive position", "plant", "drive_permille", (-1.3, .5, .65))
+    for i, name in enumerate(("ambient", "front", "rear", "battery")):
+        part("sensor:temperature:" + name, "Model temperature " + name, "auxiliary", "temperature_" + name,
+             (-1.5 + i, .9, .3))
+    for i, name in enumerate(("fan_front", "fan_rear")):
+        part("actuator:" + name, "Model " + name, "auxiliary", name, (1.4 - i * 2.8, .7, .3))
+    for i, name in enumerate(("NET-CANFD-001", "NET-CANFD-002", "NET-ETH-001", "NET-FR-001", "NET-LIN-001")):
+        part("link:" + name, "Model " + name, "networks", name, (-1.6 + i * .8, .2, 1.15))
+    extended = deepcopy(parts)
+    for p in extended:
+        for key in ("center", "size"):
+            p[key][0] *= 1.25
+            p[key][2] *= 1.1
+    return [{"id": "trace-reference", "label": "Trace model illustrative layout", "components": parts},
+            {"id": "trace-extended", "label": "Trace model extended layout", "components": extended}]
+
+
+def trace_view_payload(records, capture):
+    """Translate validated virtual-lab records without pretending they are host frames."""
+    roles = sorted({role for record in records for role in record["roles"]})
+    components = {
+        "plant": {"source": "MODEL_ONLY", "outputs": {
+            "speed_mm_s": "mm/s", "distance_mm": "mm", "soc_permille": "permille",
+            "terminal_mv": "mV", "current_ma": "mA", "drive_permille": "permille",
+            "brake_permille": "permille", "traction_admitted": "boolean",
+            "auxiliary_powered": "boolean", "ready": "boolean", "mode": "model domain state"}},
+        "auxiliary": {"source": "MODEL_ONLY", "outputs": {
+            **dict.fromkeys(("window_fl", "window_fr", "window_rl", "window_rr"), "permille"),
+            **dict.fromkeys(("light_" + str(i) for i in range(1, 9)), "permille"),
+            **dict.fromkeys(("temperature_" + n for n in ("ambient", "front", "rear", "battery")), "deci-degrees C"),
+            "fan_front": "rpm", "fan_rear": "rpm", "supply_available": "boolean"}},
+        "networks": {"source": "MODEL_ONLY", "outputs": {
+            **dict.fromkeys(("NET-CANFD-001", "NET-CANFD-002", "NET-ETH-001", "NET-FR-001", "NET-LIN-001"), "boolean"),
+            "time_quality": "model label", "lin_status": "model label"}},
+    }
+    for role in roles:
+        components[role] = {"source": "RETAINED_NATIVE_UART_RECORD", "outputs": {
+            "mode": "recorded role mode", "request": "boolean", "eligible": "boolean",
+            "accepted": "boolean", "uptime_ms": "ms", "elapsed_cycles": "cycles",
+            "stack_free_bytes": "bytes"}}
+    frames, motion = [], []
+    for record in records:
+        sequence = record["grant"]
+        outputs = {
+            "plant": record["vehicle"],
+            "auxiliary": {**record["windows"], **record["lights"], **record["fans"],
+                          **{"temperature_" + k: v for k, v in record["temperature_dc"].items()},
+                          "supply_available": record["supply_available"]},
+            "networks": {**record["links"], "time_quality": record["time_quality"],
+                         "lin_status": record["lin_status"]},
+            **record["roles"],
+        }
+        frames.append({"sequence": sequence, "end_ms": record["logical_ms"],
+                       "inputs": {}, "outputs": outputs})
+        motion.append({"sequence": sequence, "displacement": record["vehicle"]["distance_mm"] / 1000,
+                       "unit": "modeled distance (m); display grid is illustrative",
+                       "obstacle_input": None})
+    return {"schema": "zarc.reference-studio/1", "state": "FOLLOWING_TRACE", "quality": capture,
+            "topology": {"networks": [], "routes": []}, "components": components,
+            "topology_basis": "MODEL_AND_RETAINED_UART_NOT_PHYSICAL_TOPOLOGY",
+            "steps": len(frames), "frames": frames, "evidence_sha256": None,
+            "transport_mode": "RETAINED_VIRTUAL_LAB_TRACE", "transport_evidence_sha256": None,
+            "delivery": None, "target_execution": "NOT CLAIMED", "wire_execution": "NOT RUN",
+            "reverse_authority": False, "acceptance": "NOT RUN", "conformance": "NOT CLAIMED",
+            "vehicle_view": {"schema": "zarc.reference-interactive-vehicle/1",
+                             "source": "VIRTUAL_LAB_TRACE_OBSERVATIONS", "reverse_authority": False,
+                             "fidelity": {"geometry": "ILLUSTRATIVE_NOT_CAD", "signals": "MODEL_AND_RETAINED_UART",
+                                          "physics": "MODEL_ONLY_NOT_PHYSICALLY_VALIDATED",
+                                          "environment": "NO SPATIAL ENVIRONMENT MODEL", "acceptance": "NOT RUN"},
+                             "models": trace_geometry_profiles(roles), "motion": motion,
+                             "comparisons": []}}
+
+
 VIEW_HTML = '''<section><h2>Interactive reference vehicle</h2>
 <p id="vehicleMode" aria-live="polite">No captured frame</p>
 <p>Illustrative geometry; logical fixture units only. No physical correlation, spatial environment model, or control authority.</p>
@@ -245,7 +341,8 @@ VIEW_SCRIPT = r"""
     function color(part) {
         const observed = value(part);
         if (part.id.startsWith("headlamp:")) return observed > 0 ? "#fff4b0" : part.color;
-        if (part.id.startsWith("brakelamp:")) return observed > 0 ? "#fb5757" : part.color;
+        if (part.id.startsWith("brakelamp:") || part.id === "actuator:brake") return observed > 0 ? "#fb5757" : part.color;
+        if (part.id.startsWith("light:")) return observed > 0 ? "#fff4b0" : part.color;
         if (part.role === "sensor") return observed === 1 ? "#42b9a2" : observed === 0 ? "#fb5757" : "#526273";
         if (part.role === "brake") return observed === 1 ? "#fb5757" : observed === 0 ? part.color : "#526273";
         if (part.output_field && !Number.isFinite(observed) && typeof observed !== "boolean") return "#526273";
@@ -268,6 +365,10 @@ VIEW_SCRIPT = r"""
             for (const mesh of meshes) {
                 const part = mesh.userData.part;
                 mesh.material.color.set(color(part));
+                if (part.id.startsWith("window:")) {
+                    const position = value(part);
+                    mesh.position.y = part.center[1] - (Number.isFinite(position) ? (1 - position / 1000) * .26 : 0);
+                }
                 if (part.id.startsWith("wheel:") && Number.isFinite(motion?.displacement))
                     mesh.rotation.z = motion.displacement % (2 * Math.PI);
             }
@@ -317,7 +418,7 @@ VIEW_SCRIPT = r"""
             options(component, profile.components.map(p => [p.id, p.label]));
             component.dataset.model = partKey;
         }
-        if (lastRole !== role) {
+        if (lastRole !== role || !profile.components.some(p => p.id === component.value)) {
             const selectedPart = profile.components.find(p => p.id === component.value);
             if (!selectedPart || selectedPart.role !== role) component.value = "ecu:" + role;
             lastRole = role;
@@ -326,7 +427,7 @@ VIEW_SCRIPT = r"""
         const matched = state.state === "COMPLETED" && state.quality === "MATCHED_HOST_FIXTURE" &&
             typeof state.evidence_sha256 === "string" && /^[0-9a-f]{64}$/.test(state.evidence_sha256);
         $("vehicleMode").textContent = matched ? "RECORDED_HOST_MATCHED — not live" :
-            state.state === "RUNNING" && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
+            ["RUNNING", "FOLLOWING_TRACE"].includes(state.state) && following ? (data.source === "HOST_FIXTURE_OBSERVATIONS" ?
                 "LIVE_HOST_PROVISIONAL" : "FOLLOW_TRACE_MODEL_ONLY — producer liveness unverified") : "CAPTURED_UNVERIFIED — not live";
         $("vehicleGeometry").href = (state.route_prefix || "") + "/geometry/" + encodeURIComponent(profile.id);
         $("vehicleMotion").textContent = JSON.stringify(data.motion?.find(m => m.sequence === frame.sequence) || {status: "UNAVAILABLE"}, null, 2);
@@ -338,7 +439,7 @@ VIEW_SCRIPT = r"""
         }, null, 2);
         const comparison = data.comparisons.find(item => item.sequence === frame.sequence);
         $("vehicleComparison").textContent = JSON.stringify({
-            frame: frame.sequence, role, quality: matched ? "MATCHED_HOST_FIXTURE" : "PROVISIONAL",
+            frame: frame.sequence, role, quality: matched ? "MATCHED_HOST_FIXTURE" : data.source === "VIRTUAL_LAB_TRACE_OBSERVATIONS" ? "MODEL_AND_RETAINED_UART" : "PROVISIONAL",
             whole_frame: comparison?.result || "UNAVAILABLE",
             expected_input: comparison?.expected_inputs[role] ?? null,
             observed_input: frame.inputs[role] ?? null,
