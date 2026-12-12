@@ -90,14 +90,28 @@ def functional_viewer(scenario, checks):
     return render_viewer(scene, frames), campaign
 
 
+def recorded_frames(scene):
+    """Group generated observations by their actual contiguous sequence inventory."""
+    records = scene["extras"]["observations"]
+    if type(records) is not list or not records:
+        raise ValueError("missing recorded observations")
+    grouped = {}
+    for row in records:
+        if (type(row) is not dict or type(row.get("sequence")) is not int
+                or not 0 <= row["sequence"] <= 1000):
+            raise ValueError("invalid recorded observation sequence")
+        grouped.setdefault(row["sequence"], []).append(row)
+    if sorted(grouped) != list(range(len(grouped))):
+        raise ValueError("incomplete recorded sequence inventory")
+    return [{"sequence": i, "signals": grouped[i]} for i in range(len(grouped))]
+
+
 def recorded_viewer(bundle: Path, expected_digest: str, variant: str, run: str):
     """Reuse the existing full evidence verifier; never claim recorded data are live."""
     from .vehicle_presentation import presentation
     from .vehicle_scene import make_scene
     scene = make_scene(presentation(bundle, expected_digest), variant, run)
-    records = scene["extras"]["observations"]
-    frames = [{"sequence": i, "signals": [r for r in records if r["sequence"] == i]} for i in range(3)]
-    return render_viewer(scene, frames)
+    return render_viewer(scene, recorded_frames(scene))
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
