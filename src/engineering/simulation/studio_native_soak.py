@@ -11,6 +11,8 @@ from engineering.local_exchange import studio_recording as rec
 from engineering.local_exchange import studio_native_recording as native
 from .p01_demo import P01Demo, configuration
 from .p01_vehicle_view import MAX_GRANTS
+from .p01_project import read as read_project
+from .lockstep_native_campaign import canonical, check_source, digest
 
 SCHEMA = "zarc.p01-sustained-demand/1"
 
@@ -46,14 +48,59 @@ def verify_recording(path, frames, revision, replay_path):
             "integrity": "PASS_SCOPED"}
 
 
-def run(root, revision, output, count=3600, timeout=10800):
+def select_campaign(root, revision, count, timeout, project):
+    """Admit an explicit project before creating any recording output."""
+    if project is None:
+        return scenario(3600 if count is None else count), None
+    rec.require(count is None, "Select a native project or an explicit grant count, not both")
+    check_source(root, revision)
+    selected = read_project(project, root, revision)
+    plan = selected["scenario"]
+    rec.require(plan is not None, "Native recording requires an explicit project demand schedule")
+    rec.require(timeout <= 3600 or plan["schema"] == SCHEMA,
+                "Extended timeout requires the sustained demand profile")
+    return plan, selected
+
+
+def verify_campaign_inputs(output, campaign, plan, selected):
+    """Check exact canonical retained inputs before allowing recording seal."""
+    scenario_bytes = canonical(plan) + b"\n"
+    project_bytes = None if selected is None else canonical(selected) + b"\n"
+    rec.require(campaign.get("state") == "COMPLETED" and
+                campaign.get("native_execution") == "PASS_SCOPED" and
+                campaign.get("network_cleanup") == "LOOPBACK_ONLY" and
+                campaign.get("acceptance") == "NOT RUN", "Native campaign did not pass")
+    rec.require(campaign.get("scenario_sha256") == digest(scenario_bytes) and
+                campaign.get("project_sha256") == (digest(project_bytes) if project_bytes is not None else None),
+                "Native campaign input digest mismatch")
+    for name, expected in (("scenario.json", scenario_bytes), ("project.json", project_bytes)):
+        path = Path(output) / name
+        if expected is None:
+            rec.require(not path.exists() and not path.is_symlink(), "Unexpected retained native project")
+            continue
+        rec.require(path.is_file() and not path.is_symlink(), "Missing retained native input: " + name)
+        with path.open("rb") as stream:
+            rec.require(stream.read(len(expected) + 1) == expected, "Retained native input differs: " + name)
+
+
+def run(root, revision, output, count=None, timeout=10800, *, project=None):
     """Use the existing isolated native runner; no substitute firmware or host oracle output."""
-    plan = scenario(count)
     root, revision, output, timeout = configuration(root, revision, output, timeout, extended=True)
+    plan, selected = select_campaign(root, revision, count, timeout, project)
+    count = len(plan["demands"])
     output.mkdir(mode=0o700, exist_ok=False)
     plan_path = output / "scenario.json"
     write_new(plan_path, plan)
-    demo = P01Demo(root, revision, output / "run", timeout, scenario=plan_path)
+    expected_scenario = digest(canonical(plan) + b"\n")
+    expected_project = None
+    if selected is not None:
+        project_path = output / "project.json"
+        write_new(project_path, selected)
+        expected_project = digest(canonical(selected) + b"\n")
+        demo = P01Demo(root, revision, output / "run", timeout, project=project_path)
+    else:
+        demo = P01Demo(root, revision, output / "run", timeout, scenario=plan_path)
+    rec.require(demo.scenario == plan and demo.project == selected, "Native runner input identity changed")
     captures = demo.native / "plant-evidence/hpc"
     guest = demo.native / "hpc-evidence/plant-hpc-uart.log"
     trace = captures / "grants.jsonl"
@@ -62,7 +109,8 @@ def run(root, revision, output, count=3600, timeout=10800):
     report = {"schema": "zarc.studio-native-soak/1", "source_commit": revision,
               "requested_grants": count, "requested_application_ms": count * 1000,
               "native_execution": "NOT RUN", "integrity": "NOT RUN", "acceptance": "NOT RUN",
-              "physical_timing": "NOT ASSERTED", "cross_clock_order": "NOT ASSERTED"}
+              "physical_timing": "NOT ASSERTED", "cross_clock_order": "NOT ASSERTED",
+              "scenario_sha256": expected_scenario, "project_sha256": expected_project}
     started = time.monotonic()
     deadline = started + timeout + 60
 
@@ -94,6 +142,7 @@ def run(root, revision, output, count=3600, timeout=10800):
         while not finished.wait(.2):
             rec.require(time.monotonic() < deadline, "Native completion timeout")
         rec.require(not failed(), "Native producer or final oracle failed")
+        verify_campaign_inputs(demo.output, result["campaign"], plan, selected)
 
     thread = threading.Thread(target=execute, name="p01-native-soak")
     thread.start()
@@ -132,10 +181,12 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--grants", type=int, default=3600)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--grants", type=int, help="Generated sustained schedule (default: 3600)")
+    selection.add_argument("--project", type=Path, help="Exact-revision native project with explicit demands")
     parser.add_argument("--timeout", type=int, default=10800)
     args = parser.parse_args()
-    result = run(args.source, args.commit, args.output, args.grants, args.timeout)
+    result = run(args.source, args.commit, args.output, args.grants, args.timeout, project=args.project)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["integrity"] == result["native_execution"] == "PASS_SCOPED" else 1
 

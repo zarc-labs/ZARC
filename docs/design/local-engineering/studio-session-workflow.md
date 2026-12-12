@@ -227,3 +227,17 @@ failure boundaries. Neither a test definition nor a merge establishes a
 passing execution result. The actual sustained emulator run, MDF peer
 interoperability, graphical desktop journey and exact-revision integrated
 verification require observed passing evidence; acceptance remains NOT RUN.
+
+
+### Project-bound native recording
+The native acquisition entry point also accepts `--project PROJECT.json`
+instead of `--grants`. It reuses the upstream exact-revision P01 project
+validator and requires explicit short or sustained demands. Short projects
+require a timeout no greater than 3600 seconds. A retained canonical
+scenario and, where selected, project fingerprint must match the completed
+native runner and its retained canonical inputs before a recording can be
+sealed. The selected demand population determines the expected grant count.
+The generated 3600-grant default remains unchanged. This allows a Studio
+authored native P01 export to drive the existing recording workflow without
+an independent topology or scenario substitution. Full native execution and
+acceptance remain unverified.
