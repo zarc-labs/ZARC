@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import subprocess
+from xml.etree.ElementTree import ParseError
 
 from .lockstep_native_campaign import canonical, check_source, digest, hash_file, require
 from .p01_demo import ROLES, SCHEMA, verify_output
@@ -138,7 +140,8 @@ def main(argv=None):
         result = verify_retained(args.campaign, args.source, args.commit, args.sha256)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
-    except (OSError, ValueError, TypeError, KeyError, RecursionError, RuntimeError) as error:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, RuntimeError,
+            subprocess.SubprocessError, ParseError) as error:
         print("Retained P01 review refused: " + str(error), file=sys.stderr)
         return 2
 
