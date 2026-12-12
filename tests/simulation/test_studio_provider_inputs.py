@@ -41,7 +41,10 @@ class ProviderInputsTests(unittest.TestCase):
         report = {"connection_deliveries": routes.steps * len(routes.links),
                   "hop_deliveries": len(records), "records_sha256": fingerprint(records), "records": records}
         self.assertEqual(verify_virtual_graph(report, frames)["hop_deliveries"], len(records))
-        records[0]["payload_hex"] = "00"*8
+        original = bytes.fromhex(records[0]["payload_hex"])
+        changed = original[:-1] + bytes([original[-1] ^ 1])
+        self.assertNotEqual(changed, original)
+        records[0]["payload_hex"] = changed.hex()
         report["records_sha256"] = fingerprint(records)
         with self.assertRaises(ValueError):
             verify_virtual_graph(report, frames)
