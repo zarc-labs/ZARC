@@ -1,0 +1,66 @@
+"""Bounded provisional observation transport for the existing native P01 runner."""
+# SPDX-License-Identifier: MIT
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+
+
+def publish(path, value):
+    """Atomic replacement in an operator-owned directory; not sealed evidence."""
+    path = Path(path)
+    raw = json.dumps(value, allow_nan=False, separators=(",", ":")).encode()
+    if len(raw) > 65536:
+        raise ValueError("live P01 snapshot exceeds bound")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".p01-live-", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(raw)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def run_observed(demo, path, input_sha256, interval=.5):
+    """Follow matched short-campaign frames while the existing runner owns execution.
+
+    Provisional snapshots have no campaign digest or acceptance authority.
+    Failure to observe does not replace or change the native runner verdict.
+    """
+    import re
+    if not re.fullmatch(r"[a-f0-9]{64}", input_sha256) or not 0 < interval <= 5:
+        raise ValueError("invalid observation configuration")
+    count = len(demo.scenario["demands"]) if demo.scenario is not None else 7
+    if not 1 <= count <= 32:
+        raise ValueError("short observation profile required")
+    done = threading.Event()
+
+    def follow():
+        previous = []
+        while not done.is_set():
+            try:
+                view = demo.snapshot()
+                frames = view.get("frames", [])
+                if view.get("quality") == "NATIVE_CAPTURE_MATCHED" and (
+                        len(previous) < len(frames) <= count and frames[:len(previous)] == previous
+                        and all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames)):
+                    publish(path, {"schema": "zarc.p01-live-observation/1",
+                                   "project_input_sha256": input_sha256,
+                                   "requested_grants": count, "frames": frames,
+                                   "acceptance": "NOT RUN"})
+                    previous = frames
+            except (OSError, ValueError, TypeError, KeyError):
+                # Temporary incomplete captures must not fabricate a frame.
+                pass
+            done.wait(interval)
+
+    observer = threading.Thread(target=follow, name="p01-provisional-observer", daemon=True)
+    observer.start()
+    try:
+        return demo.run()
+    finally:
+        done.set()
+        observer.join()

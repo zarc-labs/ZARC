@@ -278,3 +278,7 @@ The P01 prototype is accepted only when each item below is independently admitte
 **Document Owner:** ZARC Engineering Team
 **Last Updated:** 2026-12-09
 **Next Review:** After p01-hpc job completion
+
+### Native project integration increment
+
+The [project build and provisional observation interface](native-project-execution.md) adds an operator-driven build path and a short-campaign observation transport. Actual native qualification and arbitrary editable topology mapping remain open.
