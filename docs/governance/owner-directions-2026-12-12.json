@@ -1,0 +1,149 @@
+{
+  "schema": "zarc.cross-repository-owner-directions/1",
+  "recorded_date": "2026-12-12",
+  "source": "Project-owner selections in the cross-repository open-decision conversation, decisions 1–14.",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "scope": [
+    "zarc-labs/ZARC",
+    "zarc-labs/ZARC-Studio"
+  ],
+  "approval_boundary": "This is a record of conversational project-owner directions, not an authenticated signature, independent assessment, risk acceptance, purchase authorization, contract, normative baseline amendment, or product acceptance.",
+  "prior_record": {
+    "repository": "zarc-labs/ZARC",
+    "path": "docs/architecture/5.0.0/owner-decisions.json",
+    "blob": "3fd0e210e646b6cb2719bbdb13e55d1f7a1ea43f"
+  },
+  "change_request_basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "1d428b5c2cd8ac2b821e967911db6f319b1dacab",
+    "path": "docs/architecture/5.0.0/24-change-requests.md",
+    "blob": "55eee9b6993cb39b57e6440d4518ca115111d416",
+    "ids": [
+      "CR-001",
+      "CR-002",
+      "CR-003",
+      "CR-004",
+      "CR-005",
+      "CR-006",
+      "CR-007",
+      "CR-008",
+      "CR-009",
+      "CR-010",
+      "CR-011",
+      "CR-012",
+      "CR-013",
+      "CR-014",
+      "CR-015",
+      "CR-016",
+      "CR-017"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "ZARC-XDEC-01",
+      "selection": "A",
+      "title": "Cross-repository traceability",
+      "direction": "Separate controlled baselines; mandatory bidirectional cross-repository traceability, explicit Studio applicability disposition for every ZARC requirement and clause, and automated CI consistency checks.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-02",
+      "selection": "A",
+      "title": "Requirements freeze",
+      "direction": "Resolve ambiguities and omissions, review completeness, preserve valid obligations, then prepare both baselines for controlled formal approval and freeze.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-03",
+      "selection": "C",
+      "title": "Change request resolutions",
+      "direction": "Approve the existing proposed resolutions of CR-001 through CR-017 at the owner-direction level without requesting an additional technical review before proceeding. Preserve mandatory assessments, normative change control, independent verification and formal evidence gates.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-04",
+      "selection": "A",
+      "title": "Architecture finalization",
+      "direction": "Finalize both architectures according to approved strategic direction; resolve inconsistencies, preserve valid architectural work and establish complete requirements-to-architecture traceability.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-05",
+      "selection": "A",
+      "title": "Risk management",
+      "direction": "Mitigate identified risks wherever technically possible; escalate significant unresolved risks requiring owner authority or qualified independent assessment. Do not automatically accept unresolved safety-critical risks.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-06",
+      "selection": "A",
+      "title": "Independent verification",
+      "direction": "Complete possible internal and automated verification; seek qualified independent review through industry, university, research and sponsored collaboration. No paid engagement or contractual commitment is authorized.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-07",
+      "selection": "A",
+      "title": "Hardware procurement",
+      "direction": "Virtual-first; prioritize sponsored, donated or loaned hardware. Purchase essential remaining components only with explicit owner approval.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-08",
+      "selection": "A",
+      "title": "Licensing",
+      "direction": "Apache-2.0 strategy for both products, subject to contributor rights and third-party license compatibility. Verify rights before relicensing; preserve existing license obligations and historic releases.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-09",
+      "selection": "A",
+      "title": "Release and publication",
+      "direction": "Coordinate development and preview releases; stable releases require all applicable verification and acceptance gates. Publish scope, compatibility, evidence, limitations, dependencies and reproducible installation instructions.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-10",
+      "selection": "A",
+      "title": "Implementation and integration",
+      "direction": "Reuse valid implementations, implement only missing functionality and integrations, maximize non-overlapping parallel development, execute relevant verification, maintain traceability and merge incremental improvements.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-11",
+      "selection": "A",
+      "title": "Routine engineering autonomy",
+      "direction": "Authorize routine implementation, review, test, repair and focused PR merges into main without waiting for GitHub Actions when repository protections permit. Investigate subsequent failures; do not weaken gates or fabricate evidence. Preserve owner authority for financial, legal, significant scope and formal safety decisions.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-12",
+      "selection": "A",
+      "title": "Commercial partnerships and funding",
+      "direction": "Pursue global industry partnerships, sponsorships, research collaborations, grants, hardware donations and paid pilots while preserving ownership, vendor neutrality and technical independence. Contracts, equity and financial commitments require separate approval.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-13",
+      "selection": "A",
+      "title": "Product positioning",
+      "direction": "ZARC is a universal vendor-neutral automotive software platform; ZARC-Studio is its visual digital twin and engineering environment. Target the complete engineering lifecycle and interoperability with existing ecosystems.",
+      "status": "CONFIRMED"
+    },
+    {
+      "id": "ZARC-XDEC-14",
+      "selection": "A",
+      "title": "Formal approval and signing authority",
+      "direction": "Project owner retains final approval authority for requirements, architecture and stable releases. AI prepares approval packages, evidence, traceability reports and recommendations. Qualified independent reviewers provide required assessments.",
+      "status": "CONFIRMED"
+    }
+  ],
+  "open_gate_policy": [
+    "Formal signatures and freeze must bind exact reviewed artifacts using authorized credentials; conversational approval is not a cryptographic signature.",
+    "Independent review, physical/HIL qualification, applicable standards assessment, residual-risk acceptance and product acceptance remain evidence-dependent.",
+    "Owner approval is required for actual purchases, paid engagements, contracts, equity, material scope changes and significant unresolved risks.",
+    "Existing license files and obligations remain in force until contributor rights and dependency compatibility are established and any required relicensing is performed.",
+    "Technical realization, tests and CI results must be recorded separately and must not be inferred from this direction record."
+  ],
+  "implementation_note": "The prior 30 strategic owner decisions and their reconciliation records are retained. This supplemental record documents the 14 new selections without changing pinned historical records, requirements text, formal approval files, evidence verdicts or licenses."
+}
