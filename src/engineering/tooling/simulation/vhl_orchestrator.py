@@ -1,10 +1,9 @@
-"""Host-side workflow demonstration for the Virtual Hardware Lab.
+"""Virtual Hardware Lab entry point with distinct host and native modes.
 
-This module walks the VHL workflow over the inventory and firmware staged in
-build/vhl-firmware. It never starts Renode or QEMU, so it cannot deploy or boot
-target software. Outputs are labelled as a host model workflow and every
-acceptance field stays NOT RUN. Use simulation/virtual-lab/verification/
-p01_gate.py for the authoritative native evidence gate.
+The default host workflow walks the staged inventory without running targets.
+The explicit native-p01 mode delegates to the existing revision-bound, five-node
+P01 Renode/QEMU runner; it does not substitute host observations for guest data.
+Full acceptance remains governed by simulation/virtual-lab/verification/p01_gate.py.
 """
 # SPDX-License-Identifier: MIT
 import json
@@ -60,6 +59,10 @@ class VirtualECU:
 
     def stage(self, path):
         """Hash a staged image and check it looks like firmware, nothing more."""
+        # A failed restaging must not leave the previous file marked STAGED.
+        self.staged_path = None
+        self.staged_sha256 = None
+        self.staging_status = "NOT_STAGED"
         fail(path.is_file() and not path.is_symlink(), f"not a regular file: {path}")
         size = path.stat().st_size
         fail(0 < size <= MAX_STAGE, f"staged image empty or oversized: {path}")
@@ -173,7 +176,7 @@ class VirtualHardwareLab:
                 "product_acceptance": "NOT RUN", "acceptance": "NOT RUN"}
 
 
-def main():
+def host_main():
     print(f"=== ZARC Virtual Hardware Lab - {WORKFLOW} ===")
     print(f"{LIMITATION}\n")
     vhl = VirtualHardwareLab(ROOT / "simulation/virtual-lab/inventory/ecu-instances.json")
@@ -208,6 +211,23 @@ def main():
           "physical acceptance NOT RUN.")
     # A run that executed no target software cannot exit as success.
     return 1 if report["virtual_execution"] == "NOT RUN" else 0
+
+
+def main(argv=None):
+    """No implicit native execution or fallback after a native-mode failure."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args or args == ["host"]:
+        return host_main()
+    if args in (["-h"], ["--help"]):
+        print("VHL: [host] | native-p01 --source PATH --commit SHA --output PATH "
+              "[--second-output PATH] [--scenario PATH | --project PATH] [--timeout SECONDS]")
+        print("Host is staging only; native-p01 requires the existing provisioned, isolated native runner.")
+        return 0
+    if args[0] == "native-p01":
+        from engineering.simulation.p01_demo import main as native_main
+        return native_main(args[1:])
+    print("VHL: unknown mode or host arguments; use --help", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":
