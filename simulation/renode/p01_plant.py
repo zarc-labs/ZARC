@@ -137,3 +137,8 @@ def commit_grant(front, rear, hpc=False):
 
 def finish_plant(expected_steps):
     return _plant.finish_plant(expected_steps)
+
+
+
+def configured_grants(path):
+    return model.scenario_grants(model.read_scenario(path))

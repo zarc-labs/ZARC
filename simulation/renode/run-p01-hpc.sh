@@ -11,8 +11,10 @@ plant_results="$root/build/p01-plant-hpc-results"
 plant_out="build/p01-plant-evidence"
 plant_arg="$root/$plant_out"
 robot_cwd="$root"
+scenario=none
+oracle_args=()
 if [[ $# -ne 0 ]]; then
-  [[ $# -eq 2 && "$1" == --output && "$2" == /* && ! -e "$2" ]] || {
+  [[ ( $# -eq 2 || $# -eq 4 ) && "$1" == --output && "$2" == /* && ! -e "$2" ]] || {
     echo 'Expected --output with a new absolute directory' >&2; exit 2; }
   # Studio supplies a dedicated, already isolated Linux runner.
   mkdir -m 700 -- "$2"
@@ -22,6 +24,11 @@ if [[ $# -ne 0 ]]; then
   plant_out="$2/plant-evidence"
   plant_arg="$plant_out"
   robot_cwd="$2"
+  if [[ $# -eq 4 ]]; then
+    [[ "$3" == --scenario && "$4" == /* && -f "$4" ]] || exit 2
+    scenario="$4"
+    oracle_args=("$scenario")
+  fi
 fi
 mkdir -p "$e"
 sha256sum -c build/p01-network-evidence/images.sha256
@@ -101,7 +108,7 @@ grep -Fq 'ZARC-P01-HPC READY runtime=1 zones=2' "$e/plant-hpc-uart.log"
 (
   cd "$robot_cwd"
   rm -f robot_output.xml
-  renode-test --results-dir "$plant_results" --include plant-hpc --variable "TAP:$ren" --variable "PLANT_OUT:$plant_arg" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/plant-console.log"
+  renode-test --results-dir "$plant_results" --include plant-hpc --variable "TAP:$ren" --variable "PLANT_OUT:$plant_arg" --variable "P01_SCENARIO:$scenario" "$root/simulation/renode/p01-network.robot" 2>&1 | tee "$e/plant-console.log"
   mkdir -p "$plant_results"
   test -s robot_output.xml
   mv robot_output.xml "$plant_results/robot_output.xml"
@@ -110,7 +117,7 @@ kill -0 "$qpid"
 kill "$qpid"
 wait "$qpid" || true
 qpid=""
-python3 simulation/renode/verify_p01_plant.py "$plant_out/hpc/grants.jsonl" "$e/plant-hpc-uart.log"
+python3 simulation/renode/verify_p01_plant.py "$plant_out/hpc/grants.jsonl" "$e/plant-hpc-uart.log" "${oracle_args[@]}"
 sha256sum -c build/p01-network-evidence/images.sha256
 sha256sum -c "$inputs/images.sha256"
 sha256sum "$e/plant-hpc-uart.log" "$e/plant-console.log" "$plant_out/hpc/grants.jsonl" > "$e/plant-capture.sha256"

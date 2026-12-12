@@ -39,3 +39,22 @@ Host contract tests: `python -m unittest tests.simulation.test_p01_demo tests.si
 The Renode workflow schedules the same headless Studio service twice in a
 disposable isolated namespace and retains both runs. Results are not
 established by committing this workflow.
+
+## Configurable native demand schedule
+
+The optional scenario file is a bounded pre-run plan for the selected two-zone
+plant. Each grant advances one application-time second and applies the two
+virtual edge switches independently. For example:
+
+```json
+{"schema":"zarc.p01-demand/1","demands":[{"front":1,"rear":0},{"front":0,"rear":1}]}
+```
+
+Select the JSON file in the Native vehicle demo tab or pass
+`--scenario /path/to/plan.json` to the headless service. One to 32 grants
+are supported; the selected original seven-grant scenario remains the default.
+The native runner checks the actual GPIO/PWM and ADC observations against
+the thermal model and independently recorded HPC grant. The admitted plan
+is copied and digest-bound to the execution report; repeat comparisons require
+the same plan. This is not arbitrary live stimulus control, a configurable
+native topology, or physical validation. Runtime execution must still be verified.

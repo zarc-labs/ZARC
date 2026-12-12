@@ -560,6 +560,7 @@ class Desktop:
                        "hardware or shared emulator clock. Acceptance NOT RUN.", wraplength=850).pack(anchor="w")
         self.demo_output = self.field(frame, "New output directory outside checkout")
         self.demo_timeout = self.field(frame, "Campaign timeout (seconds)", "900")
+        self.demo_scenario = self.field(frame, "Optional demand scenario JSON", picker="file")
         self.demo_url = self.tk.StringVar(value="No observation viewer")
         self.ttk.Label(frame, textvariable=self.demo_url, wraplength=850).pack(anchor="w")
         self.button(frame, "Start fresh native vehicle demonstration", self.start_demo)
@@ -573,7 +574,8 @@ class Desktop:
         from engineering.simulation.p01_demo import P01Demo
         self.current_project()
         output, = self.required(self.demo_output)
-        candidate = P01Demo(self.root, self.head, output, int(self.demo_timeout.get()))
+        candidate = P01Demo(self.root, self.head, output, int(self.demo_timeout.get()),
+                            scenario=self.demo_scenario.get().strip() or None)
         if not self.message.askyesno("Native P01 SIL",
                                     "Run selected five-node native fixtures in the isolated local runner?"):
             return
