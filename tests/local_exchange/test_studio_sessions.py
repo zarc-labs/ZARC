@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from engineering.local_exchange import studio_sessions as sessions
 from engineering.local_exchange.studio_capture_view import ROLES
+from engineering.local_exchange.studio_run_acquisition import RunAcquisition
 
 
 class StudioSessionTests(unittest.TestCase):
@@ -71,8 +72,17 @@ class StudioSessionTests(unittest.TestCase):
                 "device_uptime_ms": i+1, "button": i == 1, "duty": 50 if role == "body" and i == 1 else 0})
                 for i in range(3))
             complete.append(row(role, "DONE"))
+        acquisition = RunAcquisition("capture-1", {role: role + ".device-uptime" for role in ROLES})
         with patch.object(sessions, "stream", return_value=iter(complete)):
-            result = sessions.capture_observations("capture", "baseline", True)
+            result = sessions.capture_observations("capture", "baseline", True,
+                lambda observed: observed.clear(), acquisition=acquisition)
+        self.assertEqual(acquisition.snapshot()["freshness"], "HISTORICAL")
+        self.assertEqual(len(acquisition.snapshot()["observations"]), len(complete))
+        self.assertEqual(result["record"]["observations"], complete)
+        broken_acquisition = RunAcquisition("capture-2", {role: role + ".device-uptime" for role in ROLES})
+        with patch.object(sessions, "stream", broken), self.assertRaises(ValueError):
+            sessions.capture_observations("capture", "baseline", True, acquisition=broken_acquisition)
+        self.assertEqual(broken_acquisition.snapshot()["freshness"], "STALE")
         self.assertEqual(result["record"]["source_authentication"], "NOT VERIFIED")
         self.assertEqual(result["record"]["native_execution"], "NOT RUN")
 

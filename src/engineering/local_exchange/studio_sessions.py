@@ -1,5 +1,6 @@
 """Local Studio workflow adapters; delegate execution and observation to existing providers."""
 # SPDX-License-Identifier: MIT
+from copy import deepcopy
 from pathlib import Path
 import platform
 import shutil
@@ -47,19 +48,36 @@ def recorded_session(root, capture, variant, pins):
     return session
 
 
-def capture_observations(capture, variant, live, notify=lambda row: None):
+def capture_observations(capture, variant, live, notify=lambda row: None, *, acquisition=None):
     """Show provisional provider rows; return a sealed report only on complete validation."""
     if type(live) is not bool:
         raise ValueError("Capture mode must be explicit")
     rows = []
     view = CaptureView("LIVE_CAPTURE" if live else "RECORDED_REPLAY", variant)
-    for row in stream(Path(capture), variant, live):
-        if len(rows) >= 32:
-            raise ValueError("Unexpected capture inventory")
-        view.append(row)
-        rows.append(row)
-        notify(row)
-    view.finish(True)
+    sequences = {}
+    try:
+        for row in stream(Path(capture), variant, live):
+            if len(rows) >= 32:
+                raise ValueError("Unexpected capture inventory")
+            view.append(row)
+            if acquisition is not None:
+                role = row["role"]
+                event = row.get("observation")
+                source_ns = None if event is None else event["device_uptime_ms"] * 1000000
+                sequence = sequences.get(role, 0)
+                acquisition.append(role, sequence, source_ns, row)
+                sequences[role] = sequence + 1
+                if row.get("lifecycle") == "DONE":
+                    acquisition.complete_source(role)
+            rows.append(deepcopy(row))
+            notify(deepcopy(row))
+        view.finish(True)
+        if acquisition is not None:
+            acquisition.finish()
+    except Exception:
+        if acquisition is not None and acquisition.snapshot()["freshness"] != "HISTORICAL":
+            acquisition.fail()
+        raise
     return studio.seal({"schema": "zarc.studio-capture/1",
                         "mode": "LIVE_CAPTURE" if live else "RECORDED_REPLAY",
                         "observations": rows, "source_authentication": "NOT VERIFIED",
