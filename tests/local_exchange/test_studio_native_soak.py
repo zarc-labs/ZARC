@@ -90,6 +90,41 @@ class SustainedNativeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "explicit project demand"):
                     soak.select_campaign(ROOT, REVISION, None, 900, path)
 
+    def test_campaign_seal_requires_exact_retained_project_and_scenario(self):
+        plan = soak.scenario(1)
+        selected = p01_project.create(ROOT, REVISION, "Exported P01")
+        selected["scenario"] = plan
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project_bytes = soak.canonical(selected) + b"\n"
+            scenario_bytes = soak.canonical(plan) + b"\n"
+            project_path = root / "project.json"
+            scenario_path = root / "scenario.json"
+            project_path.write_bytes(project_bytes)
+            scenario_path.write_bytes(scenario_bytes)
+            report = {"state": "COMPLETED", "native_execution": "PASS_SCOPED",
+                      "network_cleanup": "LOOPBACK_ONLY", "acceptance": "NOT RUN",
+                      "scenario_sha256": soak.digest(scenario_bytes),
+                      "project_sha256": soak.digest(project_bytes)}
+            soak.verify_campaign_inputs(root, report, plan, selected)
+            for key, wrong in (("state", "CANCELLED"), ("native_execution", "FAILED"),
+                               ("network_cleanup", "FAILED"), ("acceptance", "PASS"),
+                               ("project_sha256", "0" * 64), ("scenario_sha256", "0" * 64)):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    soak.verify_campaign_inputs(root, dict(report, **{key: wrong}), plan, selected)
+            for path, data in ((project_path, project_bytes), (scenario_path, scenario_bytes)):
+                path.write_bytes(data + b" ")
+                with self.assertRaisesRegex(ValueError, "Retained native input differs"):
+                    soak.verify_campaign_inputs(root, report, plan, selected)
+                path.write_bytes(data)
+            no_project = dict(report, project_sha256=None)
+            with self.assertRaisesRegex(ValueError, "Unexpected retained native project"):
+                soak.verify_campaign_inputs(root, no_project, plan, None)
+            project_path.unlink()
+            soak.verify_campaign_inputs(root, no_project, plan, None)
+            with self.assertRaisesRegex(ValueError, "Missing retained native input"):
+                soak.verify_campaign_inputs(root, report, plan, selected)
+
     def test_generated_schedule_preserves_default_and_explicit_count(self):
         for count, expected in ((None, 3600), (1, 1), (32, 32)):
             plan, selected = soak.select_campaign(ROOT, REVISION, count, 10800, None)
