@@ -37,7 +37,8 @@ not promote them. The tree stays a source-checkout engineering framework, and
 `README.md` states that standalone wheel installation is not supported because
 the candidate reads controlled schemas and fixtures from the checkout. The wheel
 mirrors the checkout layout so that `pip install` produces the same importable
-modules that `PYTHONPATH=src` provides, not a second, smaller product API.
+modules that `PYTHONPATH=src` provides, not a second, smaller product
+application programming interface (API).
 
 ## Deliberately excluded
 
