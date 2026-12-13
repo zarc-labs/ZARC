@@ -37,11 +37,14 @@ jobs:
           mkdir -p build/staged-migration
           git rev-parse HEAD > build/staged-migration/source-revision.txt
           python --version > build/staged-migration/python-version.txt
-          python -B -m unittest -v tests.simulation.test_staged_migration tests.simulation.test_ldf tests.platform.test_signal_migration 2>&1 | tee build/staged-migration/tests.log
+          python -B -m unittest -v tests.simulation.test_staged_migration tests.simulation.test_staged_migration_native tests.simulation.test_ldf tests.platform.test_signal_migration 2>&1 | tee build/staged-migration/tests.log
           python -B -m engineering.simulation.staged_migration > build/staged-migration/first.json
           python -B -m engineering.simulation.staged_migration > build/staged-migration/second.json
           cmp build/staged-migration/first.json build/staged-migration/second.json
-          sha256sum build/staged-migration/first.json build/staged-migration/second.json > build/staged-migration/report-digests.txt
+          python -B -m engineering.simulation.staged_migration_native > build/staged-migration/native-first.json
+          python -B -m engineering.simulation.staged_migration_native > build/staged-migration/native-second.json
+          cmp build/staged-migration/native-first.json build/staged-migration/native-second.json
+          sha256sum build/staged-migration/first.json build/staged-migration/second.json build/staged-migration/native-first.json build/staged-migration/native-second.json > build/staged-migration/report-digests.txt
       - name: Retain staged migration observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
