@@ -4128,6 +4128,35 @@
    ]
   },
   {
+   "class": "python_only_field",
+   "domain": "python_only",
+   "name": "domain_jitter_higher_priority_interference",
+   "native_representable": false,
+   "note": "jitter on the higher-priority task reaches the lower task only through the interference term; the zero-jitter projection is schedulable",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 100,
+     "execution_ns": 40,
+     "id": "t1",
+     "jitter_ns": 60,
+     "native_id": 1,
+     "period_ns": 100,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 100,
+     "execution_ns": 30,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 100,
+     "priority": 1
+    }
+   ]
+  },
+  {
    "class": "python_only_range",
    "domain": "python_only",
    "name": "domain_period_above_uint32",

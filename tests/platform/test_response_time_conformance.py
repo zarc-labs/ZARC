@@ -153,6 +153,34 @@ def reference(tasks, cap=40000):
     return status, required, bounds
 
 
+def jitter_reference(tasks, cap=40000):
+    """Ceiling-free release-jitter recurrence evaluated independently of both engines.
+
+    ``reference`` deliberately models the zero-jitter recurrence the native struct can
+    represent, so it cannot grade the platform engine's jitter handling. This evaluator
+    keeps the higher-priority release-jitter term: a job of a higher task released at or
+    after its jitter offset must still be served inside the interval, so the count of
+    interfering jobs over an interval of length L is ceil((L + J) / T).
+    """
+    ordered = sorted(tasks, key=lambda row: row["priority"])
+    bounds = {}
+    for index, row in enumerate(ordered):
+        base = row["execution_ns"] + row["blocking_ns"]
+        iterate = base
+        for _ in range(cap):
+            following = base
+            for higher in ordered[:index]:
+                jobs = -(-(iterate + higher["jitter_ns"]) // higher["period_ns"])
+                following += jobs * higher["execution_ns"]
+            if following == iterate:
+                bounds[row["id"]] = iterate + row["jitter_ns"]
+                break
+            iterate = following
+        else:
+            raise AssertionError("jitter reference did not converge: " + row["id"])
+    return bounds
+
+
 def native_class(code, rows):
     if code == "OK":
         return "PASS", rows
@@ -395,6 +423,46 @@ class SharedDomainTests(unittest.TestCase):
                     self.assertTrue(over, entry["name"])
                 self.assertIsNotNone(response_time_analysis.analyze(
                     [platform_task(row) for row in entry["tasks"]]))
+
+    def test_higher_priority_release_jitter_reaches_the_interference_term(self):
+        """The platform engine must not be optimistic about higher-priority jitter.
+
+        ARCH-REV-000004 documents that higher-priority release jitter is bounded by the
+        supplied values. The shared zero-jitter recurrence cannot expose a dropped term
+        because every corpus case in that domain has jitter 0, and the existing jitter
+        case puts the offset on the lowest-priority task, where it only enters that row's
+        own sum. This case isolates the interference path: the lower task carries no
+        release jitter of its own, so its bound changes only through the higher task's
+        jitter term, and the change flips the case-level verdict.
+        """
+        entry = next(case for case in self.corpus["cases"]
+                     if case["name"] == "domain_jitter_higher_priority_interference")
+        ordered = sorted(entry["tasks"], key=lambda row: row["priority"])
+        self.assertGreater(ordered[0]["jitter_ns"], 0,
+                           "the higher-priority task must carry the release jitter")
+        self.assertEqual([row["jitter_ns"] for row in ordered[1:]], [0] * (len(ordered) - 1),
+                         "only the interference path may differ between the projections")
+        projection = [dict(row, jitter_ns=0) if index == 0 else row
+                      for index, row in enumerate(ordered)]
+        without = response_time_analysis.analyze([platform_task(row) for row in projection])
+        self.assertEqual({row["id"]: row["response_bound_or_last_iterate_ns"]
+                          for row in without["tasks"]}, jitter_reference(projection))
+        self.assertEqual(without["result"], "PASS")
+        with_jitter = response_time_analysis.analyze([platform_task(row) for row in ordered])
+        self.assertEqual({row["id"]: row["response_bound_or_last_iterate_ns"]
+                          for row in with_jitter["tasks"]}, jitter_reference(ordered),
+                         "the platform bounds must match the independent jitter recurrence")
+        self.assertEqual(with_jitter["result"], "HOLD")
+        lower = ordered[-1]["id"]
+        row = next(row for row in with_jitter["tasks"] if row["id"] == lower)
+        self.assertEqual(row["result"], "HOLD")
+        self.assertEqual(row["reason"], "BOUND_EXCEEDS_DEADLINE")
+        self.assertGreater(
+            row["response_bound_or_last_iterate_ns"],
+            next(base["response_bound_or_last_iterate_ns"] for base in without["tasks"]
+                 if base["id"] == lower),
+            "dropping the higher-priority jitter term must not be possible without "
+            "failing this case")
 
     def test_both_engines_refuse_invalid_and_conflicting_inputs(self):
         refused = 0
