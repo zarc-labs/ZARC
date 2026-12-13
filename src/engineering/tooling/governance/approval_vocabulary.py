@@ -70,7 +70,7 @@ def signed(approval):
 
 def unrecorded(value):
     """Whether a baseline act still says it has not happened."""
-    return value in {"NOT RECORDED", "NOT RUN", None} or value is False
+    return value is None or value is False or value in {"NOT RECORDED", "NOT RUN"}
 
 
 def contradictions(baseline, approval):
