@@ -43,6 +43,48 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
             expected_policy_sha256=sha256_object(self.policy), observed_units={},
             observed_hardware="virtual", maintenance_authorized=authorized)
 
+    def test_read_only_observation_binds_store_identity_without_authority(self):
+        pin = "b" * 40
+        def snapshot(phase, sequence, selected):
+            exported = self.open().observation(source_commit=pin)
+            r = exported["record"]
+            self.assertEqual(exported["record_sha256"], sha256_object(r))
+            self.assertEqual((r["phase"], r["sequence"], r["selected_digest"]),
+                             (phase, sequence, selected))
+            self.assertEqual(r["configuration_sha256"], self.config)
+            self.assertEqual(r["declared_source_commit"], pin)
+            self.assertIsNone(r["observed_runtime_digest"])
+            self.assertFalse(r["physical_activation_authority"])
+            self.assertEqual(r["acceptance"], "NOT RUN")
+            self.assertEqual(self.open().inspect()["sequence"], sequence)
+            return r
+
+        old, new = sha256_bytes(self.old), sha256_bytes(self.new)
+        self.assertIsNone(snapshot("READY", 0, old)["pending_digest"])
+        self.stage()
+        self.assertEqual(snapshot("STAGED", 1, old)["pending_digest"], new)
+        self.open().select_trial(1, maintenance_authorized=True)
+        self.assertEqual(snapshot("HEALTH_PENDING", 2, new)["accepted_digest"], old)
+        self.open().complete_trial(2, observed_artifact=self.new, healthy=False,
+                                   maintenance_authorized=True)
+        snapshot("RECOVERY_BLOCKED", 3, None)
+        self.open().confirm_recovery(3, observed_artifact=self.old, healthy=True,
+                                     maintenance_authorized=True)
+        snapshot("READY", 4, old)
+
+    def test_observation_refuses_missing_store_and_corrupt_payload(self):
+        missing = self.root / "missing.db"
+        obj = VirtualArtifactDeployment(missing, unit="bench", configuration_sha256=self.config)
+        with self.assertRaises(ValueError):
+            obj.observation(source_commit="b" * 40)
+        self.assertFalse(missing.exists())
+        with self.assertRaises(ValueError):
+            self.open().observation(source_commit="not-a-revision")
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE image SET payload=?", (b"tampered",))
+        with self.assertRaises(ValueError):
+            self.open().observation(source_commit="b" * 40)
+
     def test_signed_install_and_reopen(self):
         self.assertEqual(self.stage()[0], 1)
         self.assertEqual(self.open().selected_artifact()[3], self.old)
