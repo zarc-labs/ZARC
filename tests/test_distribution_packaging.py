@@ -8,6 +8,7 @@ fails on a breach. See ``docs/guides/python-packaging-boundary.md``.
 """
 # SPDX-License-Identifier: MIT
 import ast
+import atexit
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -219,20 +220,30 @@ def build_distributions(project_root, out_dir, kinds=("wheel",)):
     return built
 
 
-def setUpModule():
+def ensure_distribution():
     """Build the real distribution once per run; a build failure fails the gate."""
+    if "wheel" in ARTIFACTS:
+        return ARTIFACTS
     ARTIFACTS["scratch"] = snapshot_scratch()
+    atexit.register(remove_build_side_effects)
     ARTIFACTS["out"] = tempfile.mkdtemp(prefix="zarc-packaging-gate-")
     ARTIFACTS.update(build_distributions(ROOT, ARTIFACTS["out"], ("wheel", "sdist")))
+    return ARTIFACTS
 
 
-def tearDownModule():
+def remove_build_side_effects():
+    """Leave no build output behind beyond what the checkout already held."""
     scratch = ARTIFACTS.pop("scratch", None)
     if scratch is not None:
         clean_scratch(scratch)
     out = ARTIFACTS.pop("out", None)
     if out is not None:
         shutil.rmtree(out, ignore_errors=True)
+
+
+def artifact(kind):
+    """The named built artifact of this repository, built once per run."""
+    return ensure_distribution()[kind]
 
 
 def fixture_project(root):
@@ -305,7 +316,7 @@ class WheelContentTests(unittest.TestCase):
 
     def test_wheel_installs_every_declared_module(self):
         expected = module_paths(SRC, EXPECTED_PACKAGES)
-        shipped = wheel_modules(ARTIFACTS["wheel"])
+        shipped = wheel_modules(artifact("wheel"))
         self.assertTrue(expected, "the declared surface resolved to no modules")
         self.assertEqual(expected - shipped, set(),
                          "the wheel silently dropped modules present in the checkout")
@@ -315,21 +326,21 @@ class WheelContentTests(unittest.TestCase):
                                 "the platform package fell below its audited module count")
 
     def test_wheel_carries_nothing_outside_the_declared_surface(self):
-        shipped = wheel_modules(ARTIFACTS["wheel"])
+        shipped = wheel_modules(artifact("wheel"))
         tops = {name.split("/")[0] for name in shipped}
         self.assertEqual(tops, set(SURFACE_ROOTS), f"unexpected installed roots: {tops}")
         for prefix in tuple(f"{name}/" for name in NOT_PACKAGED_ROOTS) + (
                 "tests/", "docs/", "simulation/", "interfaces/", "website_assets/"):
             with self.subTest(prefix=prefix):
                 self.assertEqual([name for name in shipped if name.startswith(prefix)], [])
-        self.assertEqual(wheel_text(ARTIFACTS["wheel"], ".dist-info/top_level.txt").split(),
+        self.assertEqual(wheel_text(artifact("wheel"), ".dist-info/top_level.txt").split(),
                          list(SURFACE_ROOTS))
 
     def test_declared_console_script_resolves_inside_the_wheel(self):
-        entry_points = wheel_text(ARTIFACTS["wheel"], ".dist-info/entry_points.txt")
+        entry_points = wheel_text(artifact("wheel"), ".dist-info/entry_points.txt")
         targets = re.findall(r"=\s*([A-Za-z_][\w.]*)", entry_points)
         self.assertTrue(targets, "the wheel declares no console script")
-        record = wheel_record(ARTIFACTS["wheel"])
+        record = wheel_record(artifact("wheel"))
         for target in targets:
             with self.subTest(target=target):
                 installed = [name for name in record
@@ -338,7 +349,7 @@ class WheelContentTests(unittest.TestCase):
                 self.assertTrue(installed, f"{target} is not installed by the wheel")
 
     def test_no_undeclared_content_is_installed(self):
-        with zipfile.ZipFile(ARTIFACTS["wheel"]) as archive:
+        with zipfile.ZipFile(artifact("wheel")) as archive:
             entries = set(archive.namelist())
         installed = {name for name in entries if ".dist-info" not in name}
         self.assertTrue(all(name.endswith(".py") for name in installed),
@@ -350,8 +361,8 @@ class WheelContentTests(unittest.TestCase):
         self.assertNotIn("engineering/services/signed-evidence.md", installed)
 
     def test_record_lists_the_installed_modules(self):
-        shipped = wheel_modules(ARTIFACTS["wheel"])
-        self.assertTrue(shipped <= wheel_record(ARTIFACTS["wheel"]),
+        shipped = wheel_modules(artifact("wheel"))
+        self.assertTrue(shipped <= wheel_record(artifact("wheel")),
                         "RECORD does not list every installed module")
 
 
@@ -359,19 +370,19 @@ class SdistContentTests(unittest.TestCase):
     """The source distribution ships the same package tree and no native runtime."""
 
     def test_sdist_carries_the_declared_packages(self):
-        members = sdist_members(ARTIFACTS["sdist"])
+        members = sdist_members(artifact("sdist"))
         expected = {f"src/{path}" for path in module_paths(SRC, EXPECTED_PACKAGES)}
         self.assertEqual(expected - members, set(),
                          "the source distribution dropped declared package modules")
 
     def test_sdist_excludes_the_native_runtime_tree(self):
-        self.assertEqual([name for name in sdist_members(ARTIFACTS["sdist"])
+        self.assertEqual([name for name in sdist_members(artifact("sdist"))
                           if name.startswith("src/runtime/")], [],
                          "native runtime sources must not enter the distribution")
 
     def test_sdist_content_stays_inside_the_documented_allowance(self):
         allowed = set(SURFACE_ROOTS) | {"src"}
-        extras = sorted(name for name in sdist_members(ARTIFACTS["sdist"])
+        extras = sorted(name for name in sdist_members(artifact("sdist"))
                         if not (name.split("/")[0] in allowed
                                 or name in SDIST_EXTRA_ALLOWANCE
                                 or name.endswith(".egg-info/PKG-INFO")
