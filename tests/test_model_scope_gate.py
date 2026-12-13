@@ -14,7 +14,7 @@ import unittest
 
 from engineering.tooling.catalog import TOOLS
 from engineering.tooling.simulation.verify_model_scope import (
-    SCHEMA, SCOPE_MARKER, check)
+    SCHEMA, SCOPE_MARKER, check, is_residue)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -314,6 +314,65 @@ class ModelScopeGateTests(unittest.TestCase):
         (self.root / "simulation/virtual-lab/models/SCOPE.json").unlink()
         with self.assertRaises(ValueError):
             check(self.root)
+
+    RESIDUE_TEXT = "src/engineering/simulation/virtual_lab.py\n" \
+                   "simulation/virtual-lab/models/peripherals/can.py\n"
+    RESIDUE_PATHS = ("src/zarc_engineering.egg-info/SOURCES.txt",
+                     "src/build/lib/src/engineering/simulation/virtual_lab.py",
+                     "src/engineering/simulation/__pycache__/virtual_lab.cpython-314.txt",
+                     "src/.venv/lib/src/engineering/simulation/virtual_lab.py")
+
+    def test_packaging_residue_naming_the_module_is_not_an_importer(self):
+        """A build performed in the tree must not decide the verdict.
+
+        ``SOURCES.txt`` enumerates authored paths as plain text, so an in-place
+        install previously made the gate report a generated file as a consumer of
+        the consumed lab module and an importer of the candidate subtree, failing an
+        accurate record for reasons that had nothing to do with the repository.
+        """
+        def change(root):
+            for rel in self.RESIDUE_PATHS:
+                write(root, rel, self.RESIDUE_TEXT)
+        result = self.mutated(change)
+        self.assertEqual(result["verdict"], "RECORDS_COMPLETE", result["findings"])
+
+    def test_the_same_text_outside_residue_still_counts(self):
+        """The exclusion is scoped to generated paths, not to the content pattern."""
+        def change(root):
+            write(root, "src/engineering/simulation/residue_probe.py", self.RESIDUE_TEXT)
+        result = self.mutated(change)
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertTrue(self.findings_containing(result, "disambiguation: declared consumers"))
+        self.assertTrue(self.findings_containing(
+            result, "peripherals: declared unintegrated while production importers exist"))
+
+    def test_a_record_that_cites_residue_is_refused_by_name(self):
+        """A dirty tree cannot be laundered into evidence by declaring its output."""
+        for key, mutate in (
+            ("disambiguation", lambda m: m["disambiguation"]["consumers"].append(
+                "src/zarc_engineering.egg-info/SOURCES.txt")),
+            ("entry", lambda m: m["entries"][1]["production_importers"].append(
+                "src/build/lib/src/engineering/simulation/virtual_lab.py")),
+        ):
+            with self.subTest(record=key):
+                manifest = copy.deepcopy(MANIFEST)
+                mutate(manifest)
+                result = self.result_with(manifest)
+                self.assertEqual(result["verdict"], "HOLD")
+                self.assertTrue(
+                    self.findings_containing(result, "cites generated packaging output"))
+
+    def test_the_residue_rule_names_generated_paths_only(self):
+        """Authored source shapes must never match, or the gate gains a blind spot."""
+        for rel in self.RESIDUE_PATHS:
+            with self.subTest(residue=rel):
+                self.assertTrue(is_residue(rel))
+        for rel in ("src/engineering/simulation/build_notes.py",
+                    "src/engineering/pipeline/dist_report.py",
+                    "docs/simulation/venv-limits.md",
+                    "src/engineering/simulation/virtual_lab.py"):
+            with self.subTest(authored=rel):
+                self.assertFalse(is_residue(rel))
 
     def test_registered_as_a_catalogued_tool(self):
         self.assertEqual(TOOLS["verify_model_scope"].module,
