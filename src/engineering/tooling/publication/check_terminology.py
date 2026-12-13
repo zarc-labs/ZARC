@@ -534,18 +534,40 @@ def python_identifier_issues(source):
 
 
 def schema_property_issues(document, location="$"):
-    """Inspect property declarations in project-owned JSON Schemas."""
-    if isinstance(document, dict):
-        properties = document.get("properties")
-        if isinstance(properties, dict):
-            for name in properties:
-                if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
-                    yield location + ".properties." + name, name
-        for key, value in document.items():
-            yield from schema_property_issues(value, location + "." + key)
-    elif isinstance(document, list):
-        for index, value in enumerate(document):
-            yield from schema_property_issues(value, f"{location}[{index}]")
+    """Inspect schema declarations, not instance data in examples or defaults."""
+    if not isinstance(document, dict):
+        return
+    # These keywords contain a map of names to subschemas. Only properties
+    # declares literal instance property names; patternProperties uses regexes.
+    for keyword in ("properties", "patternProperties", "$defs", "definitions",
+                    "dependentSchemas"):
+        children = document.get(keyword)
+        if isinstance(children, dict):
+            for name, child in children.items():
+                child_location = location + "." + keyword + "." + name
+                if keyword == "properties" and not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+                    yield child_location, name
+                yield from schema_property_issues(child, child_location)
+    # Older drafts allow tuple validation in items; dependencies can be
+    # subschemas or arrays of required property names.
+    for keyword in ("additionalProperties", "unevaluatedProperties",
+                    "propertyNames", "items", "additionalItems", "contains",
+                    "unevaluatedItems", "not", "if", "then", "else", "contentSchema"):
+        child = document.get(keyword)
+        if isinstance(child, list) and keyword == "items":
+            for index, schema in enumerate(child):
+                yield from schema_property_issues(schema, f"{location}.{keyword}[{index}]")
+        else:
+            yield from schema_property_issues(child, location + "." + keyword)
+    for keyword in ("allOf", "anyOf", "oneOf", "prefixItems"):
+        children = document.get(keyword)
+        if isinstance(children, list):
+            for index, child in enumerate(children):
+                yield from schema_property_issues(child, f"{location}.{keyword}[{index}]")
+    dependencies = document.get("dependencies")
+    if isinstance(dependencies, dict):
+        for name, child in dependencies.items():
+            yield from schema_property_issues(child, location + ".dependencies." + name)
 
 
 def phrase(word):
