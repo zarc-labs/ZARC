@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+name: Verify RK3588 host-only reference candidate
+on:
+  pull_request:
+    paths:
+      - 'tests/platform/rk3588_cpu_reference_candidate.py'
+      - 'src/engineering/platform/virtual_mobility.py'
+      - 'src/engineering/platform/inference_provider.py'
+      - 'tests/platform/test_inference_provider.py'
+      - '.github/workflows/verify-rk3588-host-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euxo pipefail
+          mkdir -p build/rk3588-host-reference
+          git rev-parse HEAD > build/rk3588-host-reference/revision.txt
+          python3 -B tests/platform/rk3588_cpu_reference_candidate.py > build/rk3588-host-reference/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rk3588-host-reference-${{ github.sha }}
+          path: build/rk3588-host-reference/
