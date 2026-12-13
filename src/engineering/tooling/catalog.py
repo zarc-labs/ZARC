@@ -92,6 +92,7 @@ TOOLS = {
     "verify_publications": Tool("publication", "engineering.tooling.publication.verify_publications", True),
     "verify_review_inventory": Tool("publication", "engineering.tooling.publication.verify_review_inventory", True),
     "verify_site": Tool("publication", "engineering.tooling.publication.verify_site", True),
+    "simulation_evidence_claims": Tool("simulation", "engineering.tooling.simulation.simulation_evidence_claims", True),
     "trace_vhl_verification": Tool("simulation", "engineering.tooling.simulation.trace_vhl_verification", True),
     "validate_vhl_inventory": Tool("simulation", "engineering.tooling.simulation.validate_vhl_inventory", True),
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
