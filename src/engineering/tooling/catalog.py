@@ -73,6 +73,7 @@ TOOLS = {
     "substitution_comparison": Tool("governance", "engineering.tooling.governance.substitution_comparison", False),
     "supplier_responsibility_gate": Tool("governance", "engineering.tooling.governance.supplier_responsibility_gate", False),
     "assess_implementation": Tool("pipeline", "engineering.tooling.pipeline.assess_implementation", True),
+    "verify_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.verify_assessment_pins", True),
     "merge_assessment_batches": Tool("pipeline", "engineering.tooling.pipeline.merge_assessment_batches", True),
     "reconcile_assessment_pins": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_pins", True),
     "reconcile_assessment_identities": Tool("pipeline", "engineering.tooling.pipeline.reconcile_assessment_identities", True),

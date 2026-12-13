@@ -30,6 +30,19 @@ refused outright. A record with no declaration at all is kept stale through
 because an identity format that cannot be established proves nothing, and the honest
 remedy is a new review record rather than a re-hashed pin.
 
+`engineering.tooling.pipeline.verify_assessment_pins` is the gate. It runs on every main
+push and every pull request as [verify-assessment-pins.yml](../../../.github/workflows/verify-assessment-pins.yml),
+and refuses: a pin that does not reproduce from the bytes committed at its own declared
+`reviewed_base`, a path absent at that base, a base that does not name a commit, and an
+undeclared, unknown or contradictory algorithm. The same tool maintains
+[implementation-assessment-pin-drift.json](implementation-assessment-pin-drift.json),
+which enumerates the pins whose recorded bytes differ from the checkout under review
+(at the `88b4c24d` baseline: 1313 changed and 64 retired paths across 422 of 426 records).
+Any movement in that inventory fails the gate until the ledger is explicitly regenerated
+with `--refresh-ledger` from a clean checkout, so a bulk pin refresh cannot quietly make
+the gate green. The ledger's `source_commit` records where it was generated; it is not a
+revision the ledger must match, because ordinary commits would otherwise stale it.
+
 **A pin records which bytes were reviewed. It is not a re-test, a re-qualification or a
 re-verification of any behaviour, and the gate executes nothing.** Retiring a stale pin
 means writing a new record that names the revision actually re-inspected and the digests
