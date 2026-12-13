@@ -442,7 +442,6 @@
   "pins": 3178,
   "records": 426,
   "schema": "zarc.assessment-pin-drift-ledger/1",
-  "source_commit": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
   "states": {
     "CONTENT_CHANGED_AT_HEAD": 1313,
     "PATH_ABSENT_AT_HEAD": 64

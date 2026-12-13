@@ -266,7 +266,12 @@ def drift_against_head(records, trees, head_tree):
     return rows
 
 
-def build_ledger(records, trees, revision, head_tree):
+def build_ledger(records, trees, head_tree):
+    """The ledger holds only recomputable drift facts, so it is byte-stable per tree.
+
+    It deliberately records no commit ID: the gate compares the ledger against the
+    current tree, and an embedded revision would stale on every unrelated commit.
+    """
     rows = drift_against_head(records, trees, head_tree)
     per_record = Counter(row["requirement_id"] for row in rows)
     manifest = "\n".join(f"{row['requirement_id']}|{row['path']}|{row['state']}"
@@ -274,7 +279,6 @@ def build_ledger(records, trees, revision, head_tree):
                                                                   row["path"], row["state"])))
     return {
         "schema": LEDGER_SCHEMA,
-        "source_commit": revision,
         "meaning": ("Assessment pins whose recorded bytes differ from this commit. This is an "
                     "inventory of current content that has NOT been reviewed at these pins, not a "
                     "verification result, not a pass, and not evidence of readiness."),
@@ -332,7 +336,7 @@ def verify(root=ROOT):
     revision = head_commit(root)
     trees, failures = identity_failures(root, records)
     errors, declared = declaration_findings(records, failures)
-    expected = build_ledger(records, trees, revision, tree_at(root, revision))
+    expected = build_ledger(records, trees, tree_at(root, revision))
     ledger_path = root / LEDGER_PATH
     if not ledger_path.is_file():
         raise ValueError("missing drift ledger: " + str(LEDGER_PATH))
@@ -360,7 +364,7 @@ def write_ledger(root=ROOT):
     check_records(records)
     revision = head_commit(root)
     trees, _failures = identity_failures(root, records)
-    ledger = build_ledger(records, trees, revision, tree_at(root, revision))
+    ledger = build_ledger(records, trees, tree_at(root, revision))
     if head_commit(root) != revision:
         raise ValueError("checkout changed during ledger regeneration")
     text = (json.dumps(ledger, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
@@ -381,8 +385,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.refresh_ledger:
         ledger, changed = write_ledger(ROOT)
-        summary = {key: ledger[key] for key in ("source_commit", "records", "pins", "drifted_pins",
+        summary = {key: ledger[key] for key in ("records", "pins", "drifted_pins",
                                                 "drifted_records", "drift_manifest_sha256")}
+        summary["source_commit"] = head_commit(ROOT)
         summary["ledger_changed"] = changed
         print(json.dumps(summary, sort_keys=True))
         return 0

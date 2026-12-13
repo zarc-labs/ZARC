@@ -40,8 +40,9 @@ which enumerates the pins whose recorded bytes differ from the checkout under re
 (at the `88b4c24d` baseline: 1313 changed and 64 retired paths across 422 of 426 records).
 Any movement in that inventory fails the gate until the ledger is explicitly regenerated
 with `--refresh-ledger` from a clean checkout, so a bulk pin refresh cannot quietly make
-the gate green. The ledger's `source_commit` records where it was generated; it is not a
-revision the ledger must match, because ordinary commits would otherwise stale it.
+the gate green. The ledger holds only recomputable drift facts and deliberately no commit
+ID, so an unrelated commit does not stale it and the refresh is byte-stable for a tree
+that has not moved.
 
 **A pin records which bytes were reviewed. It is not a re-test, a re-qualification or a
 re-verification of any behaviour, and the gate executes nothing.** Retiring a stale pin
