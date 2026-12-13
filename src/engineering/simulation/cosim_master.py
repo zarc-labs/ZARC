@@ -84,8 +84,8 @@ class GraphMaster:
     """Bounded scalar exchange. Cycles use one-step delay, never implicit iteration."""
 
     def __init__(self, graph, participants, *, transport=None):
-        self.graph = validate_graph(graph)
-        if type(participants) is not dict or set(participants) != set(self.graph["components"]):
+        self._graph = validate_graph(graph)
+        if type(participants) is not dict or set(participants) != set(self._graph["components"]):
             raise ValueError("exact participant inventory required")
         if len({id(p) for p in participants.values()}) != len(participants):
             raise ValueError("each component requires its own participant")
@@ -93,12 +93,21 @@ class GraphMaster:
             raise ValueError("transport must be callable")
         self.transport = transport
         self.participants = dict(participants)
-        self.identity = sha256_object(self.graph)
+        self._identity = sha256_object(self._graph)
         self.epoch = -1
         self.reset()
 
+    @property
+    def graph(self):
+        """Return a detached view of the admitted, digest-bound configuration."""
+        return deepcopy(self._graph)
+
+    @property
+    def identity(self):
+        return self._identity
+
     def _outputs(self, name, value):
-        if type(value) is not dict or set(value) != set(self.graph["components"][name]["outputs"]):
+        if type(value) is not dict or set(value) != set(self._graph["components"][name]["outputs"]):
             raise ValueError("output inventory mismatch")
         return {key: _number(item) for key, item in value.items()}
 
@@ -118,9 +127,9 @@ class GraphMaster:
         self.state = "RUNNING"
 
     def external_ports(self):
-        connected = {(b, inp) for _, _, b, inp in self.graph["connections"]}
+        connected = {(b, inp) for _, _, b, inp in self._graph["connections"]}
         return {name: sorted(set(component["inputs"]) - {p for n, p in connected if n == name})
-                for name, component in self.graph["components"].items()}
+                for name, component in self._graph["components"].items()}
 
     def step(self, external):
         if self.state != "RUNNING":
@@ -136,27 +145,27 @@ class GraphMaster:
             inputs[name] = {port: _number(v) for port, v in value.items()}
         # A transport may have side effects. Any failed delivery invalidates the run.
         self.state = "INVALID"
-        for a, out, b, inp in self.graph["connections"]:
+        for a, out, b, inp in self._graph["connections"]:
             value = self.prior[a][out]
             if self.transport is not None:
                 value = _number(self.transport((a, out, b, inp), self.index, value))
             inputs[b][inp] = value
-        time = self.index * self.graph["step_ms"]
+        time = self.index * self._graph["step_ms"]
         # A participant may mutate itself before failing. Invalidate the whole
         # run rather than retrying a partially completed grant.
         self.state = "INVALID"
         outputs = {}
         for name in sorted(self.participants):
             outputs[name] = self._outputs(name, self.participants[name].step(
-                time, self.graph["step_ms"], deepcopy(inputs[name])))
+                time, self._graph["step_ms"], deepcopy(inputs[name])))
         frame = {"sequence": self.index, "epoch": self.epoch, "start_ms": time,
-                 "end_ms": time + self.graph["step_ms"], "inputs": inputs,
+                 "end_ms": time + self._graph["step_ms"], "inputs": inputs,
                  "outputs": outputs, "quality": "FUNCTIONAL_MODEL_OUTPUT",
                  "reverse_authority": False}
         self.prior = deepcopy(outputs)
         self.frames.append(deepcopy(frame))
         self.index += 1
-        self.state = "COMPLETED" if self.index == self.graph["steps"] else "RUNNING"
+        self.state = "COMPLETED" if self.index == self._graph["steps"] else "RUNNING"
         return deepcopy(frame)
 
     def report(self):
