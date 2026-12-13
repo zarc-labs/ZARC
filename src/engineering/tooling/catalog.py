@@ -23,6 +23,7 @@ TOOLS = {
     "verify_architecture": Tool("architecture", "engineering.tooling.architecture.verify_architecture", True),
     "verify_clause_review": Tool("architecture", "engineering.tooling.architecture.verify_clause_review", True),
     "check_detailed_design_trace": Tool("architecture", "engineering.tooling.architecture.check_detailed_design_trace", True),
+    "package_layering": Tool("architecture", "engineering.tooling.architecture.package_layering", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),
     "verify_architecture_views": Tool("architecture", "engineering.tooling.architecture.verify_architecture_views", False),
     "aggregate_verification": Tool("verification", "engineering.tooling.verification.aggregate_verification", True),
@@ -106,6 +107,7 @@ TOOLS = {
 ALIASES = {
     ("architecture", "verify"): "verify_architecture",
     ("architecture", "trace"): "gen_architecture_traceability",
+    ("architecture", "layering"): "package_layering",
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
     ("publication", "verify"): "verify_site",

@@ -21,7 +21,19 @@ ZARC is a **layered, contract-centric embedded platform** with optional profile 
 +--------------------------------------------------------------+
 ```
 
-The layering is enforced by dependency direction: portable domain logic depends on contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support. Profile services depend on the same contracts and never bypass the runtime. Tool-side components are offline and have no runtime dependency.
+The layering above is the intended direction for the target runtime, not a measured property of
+the Python packages in this repository. For the target: portable domain logic depends on
+contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support.
+Profile services depend on the same contracts and never bypass the runtime. Tool-side components
+are offline and have no runtime dependency. That rule is checked where it is mechanically visible,
+as include direction in `src/runtime/` (ZARC-TEC-001, ZARC-PL-002).
+
+For `src/engineering/`, import direction is generated from the tree and gated rather than asserted
+here. Measured on the current baseline, several package pairs import each other (`services` and
+`local_exchange`, `platform` and `services`, `platform` and `simulation`, among others), so no
+downward layer order holds at package level; the packages are collaborative. Module-level imports
+are acyclic. See the [package layering model](package-layering.md) for the exhaustive declared
+edge list and the CI gate that keeps this view honest.
 
 ## 2. Functional decomposition
 

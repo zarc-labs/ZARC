@@ -10,6 +10,7 @@ Development changes and requirements baselines are tracked separately. The autho
 - Moved Renode regression tests to `tests/simulation/`, retaining existing coverage.
 - Moved the website generator to `src/website/` and the verification pipeline to `src/engineering/pipeline/`, retaining compatibility entry points.
 - Retained the independently testable architecture relationship checker and added regression coverage.
+- Restated the `src/engineering/` package layering as measured: the audit-found claim of an enforced dependency direction was replaced by a generated import census with an exhaustive edge allowlist, the reciprocal package pairs recorded as acknowledged debt, and a CI gate that fails when the tree and the documentation disagree (ARCH-REV-000005). No import direction was reordered.
 - Added external-facing documentation and repository guidance.
 - Added the work-package closure register: a checked status for each of the 323 recorded activities across the 18 work packages, with the repository evidence behind each status and every external blocker named with the authority that owns it.
 - Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.

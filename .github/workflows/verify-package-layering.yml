@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: MIT
+name: Package layering documentation agreement
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layering:
+    name: Generated import census against the documented model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select supported verification Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Test the census and the negative cases
+        run: python3 -B -m unittest -v tests.test_package_layering
+      - name: Generate the package import graph and compare it with the documented model
+        run: |
+          set -euo pipefail
+          python3 -m engineering architecture package-layering --check
+          python3 -m engineering architecture package-layering --update
+          # Regenerating from the tree must be a no-op, otherwise the committed model is stale.
+          git diff --exit-code -- docs/architecture/5.0.0/package-layering.json \
+            docs/architecture/5.0.0/package-layering.md
+      - name: Record the measured direction in the job summary
+        if: always()
+        run: |
+          {
+            echo "## Package layering gate"
+            echo "Scope: package-level import direction across \`src/engineering/\`, module-level acyclicity, and the agreement between the generated census, \`package-layering.json\` and \`package-layering.md\`."
+            echo "Import direction is not reordered by this gate; reciprocal pairs are declared debt."
+            echo "Product acceptance, independent review and physical validation: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
