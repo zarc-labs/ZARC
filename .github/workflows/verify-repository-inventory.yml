@@ -8,9 +8,7 @@ on:
       - 'src/engineering/tooling/verification/repository_inventory.py'
       - 'tests/test_repository_inventory.py'
       - '.github/workflows/verify-repository-inventory.yml'
-      - 'docs/governance/engineering-work-packages.json'
-      - 'docs/governance/engineering-work-packages.md'
-      - 'docs/governance/engineering-closure-status.md'
+      - 'docs/governance/**'
   workflow_dispatch:
 permissions:
   contents: read
