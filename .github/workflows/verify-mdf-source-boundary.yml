@@ -7,6 +7,17 @@ on:
       - 'src/engineering/local_exchange/studio_mdf_peer.py'
       - 'tests/local_exchange/test_studio_native_recording.py'
       - '.github/workflows/verify-mdf-source-boundary.yml'
+      - '.github/dependencies/studio-mdf-verification-requirements.txt'
+      - 'src/engineering/local_exchange/studio_native_recording.py'
+  push:
+    branches: [main]
+    paths:
+      - 'src/engineering/local_exchange/studio_recording.py'
+      - 'src/engineering/local_exchange/studio_mdf_peer.py'
+      - 'tests/local_exchange/test_studio_native_recording.py'
+      - '.github/workflows/verify-mdf-source-boundary.yml'
+      - '.github/dependencies/studio-mdf-verification-requirements.txt'
+      - 'src/engineering/local_exchange/studio_native_recording.py'
   workflow_dispatch:
 permissions:
   contents: read

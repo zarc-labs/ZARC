@@ -7,6 +7,13 @@ on:
       - 'docs/verification/lab1-physical-admission-worklist-candidate.md'
       - 'tests/test_physical_sourcing_inventory.py'
       - '.github/workflows/verify-physical-readiness-inventory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/physical-reference-portfolio/**'
+      - 'docs/verification/lab1-physical-admission-worklist-candidate.md'
+      - 'tests/test_physical_sourcing_inventory.py'
+      - '.github/workflows/verify-physical-readiness-inventory.yml'
   workflow_dispatch:
 permissions:
   contents: read

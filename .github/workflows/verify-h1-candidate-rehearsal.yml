@@ -8,6 +8,20 @@ on:
       - 'src/engineering/local_exchange/**'
       - 'src/engineering/services/trust.py'
       - '.github/workflows/verify-h1-candidate-rehearsal.yml'
+      - 'tests/local_exchange/test_one_to_many.py'
+      - 'tests/local_exchange/test_recipient_review.py'
+      - 'tests/local_exchange/test_recipient_decision.py'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/local_exchange/test_h1_candidate_rehearsal.py'
+      - 'tests/fixtures/local-engineering/**'
+      - 'src/engineering/local_exchange/**'
+      - 'src/engineering/services/trust.py'
+      - '.github/workflows/verify-h1-candidate-rehearsal.yml'
+      - 'tests/local_exchange/test_one_to_many.py'
+      - 'tests/local_exchange/test_recipient_review.py'
+      - 'tests/local_exchange/test_recipient_decision.py'
   workflow_dispatch:
 permissions:
   contents: read

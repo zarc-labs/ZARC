@@ -5,6 +5,11 @@ on:
     paths:
       - 'src/runtime/core/**'
       - '.github/workflows/verify-arm64-installed-candidate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-arm64-installed-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -8,6 +8,24 @@ on:
       - 'src/engineering/platform/native_signal_generation.py'
       - 'src/engineering/platform/signal_migration.py'
       - '.github/workflows/verify-staged-migration-peer.yml'
+      - 'src/engineering/simulation/can_observation.py'
+      - 'src/engineering/simulation/ldf.py'
+      - 'src/engineering/simulation/lin.py'
+      - 'src/engineering/simulation/lin_cluster.py'
+      - 'src/engineering/local_exchange/serialization.py'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/simulation/staged_migration_peer_candidate.py'
+      - 'src/engineering/simulation/staged_migration*.py'
+      - 'src/engineering/platform/native_signal_generation.py'
+      - 'src/engineering/platform/signal_migration.py'
+      - '.github/workflows/verify-staged-migration-peer.yml'
+      - 'src/engineering/simulation/can_observation.py'
+      - 'src/engineering/simulation/ldf.py'
+      - 'src/engineering/simulation/lin.py'
+      - 'src/engineering/simulation/lin_cluster.py'
+      - 'src/engineering/local_exchange/serialization.py'
   workflow_dispatch:
 permissions:
   contents: read
