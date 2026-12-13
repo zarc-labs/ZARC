@@ -20,3 +20,48 @@ provider execution and review remain open.
 
 Run the two unit modules via the existing Python test discovery. No requirements
 or approval records are changed. Product acceptance remains NOT RUN.
+
+## Fixed staged reference migration (#896)
+
+The scoped in-process campaign reuses `signal_migration.migrate_dbc`, the
+LIN 2.2 LDF importer, the passive CAN observation decoder and the existing
+`LinCluster` reference. Its original MIT-licensed synthetic descriptions,
+fixed peer, baseline receiver and logical configuration are in
+`src/engineering/simulation/staged_migration_fixture.py`. DBC, LDF, rights
+declaration, DBC allocation, peer/legacy source and configuration have
+independent fixed SHA-256 pins in `staged_migration.py`. The output records
+those pins, all exercised module digests, Python version, expected and actual
+observations, stage identities and individual negative-case outcomes.
+
+The one admitted workload is a standard classical-CAN little-endian 8-bit
+receive-only scalar (factor 0.5, offset -1, invalid raw 255), and a LIN
+unconditional 4-bit unsigned scalar with an explicit unit of count and a
+5 ms logical slot. The unchanged benign peer produces the two input samples
+and then withholds both updates. Separate legacy and imported-metadata
+receivers execute baseline, replacement and fallback; fallback uses the
+exact legacy source identity. The same pinned configuration and predeclared
+oracle apply to all three stages. Both payloads and actually observed IDs
+are retained; absent inputs do not become initial or previously valid values.
+The campaign refuses changed descriptions, an unsupported DBC mapping and
+an unsupported LDF extension before execution. An alternate, otherwise valid
+description is not silently admitted merely because its digest is supplied.
+
+Reproduce from a clean checkout:
+
+```sh
+export PYTHONPATH=src:.
+python -B -m unittest -v tests.simulation.test_staged_migration tests.simulation.test_ldf tests.platform.test_signal_migration
+mkdir -p build/staged-migration
+python -B -m engineering.simulation.staged_migration > build/staged-migration/first.json
+python -B -m engineering.simulation.staged_migration > build/staged-migration/second.json
+cmp build/staged-migration/first.json build/staged-migration/second.json
+```
+
+The engineering-services gate retains reports and exact revision/toolchain
+identity. A successful scoped run is deterministic logical interoperability
+of these in-process reference fixtures only. The CAN inputs are generated
+ABI bytes, not captured kernel traffic; no sockets, external bus, device,
+native ECU binary, physical wire timing or control is used. Native/independent
+restbus execution, authorized ARXML, H1 substitution, physical fidelity and
+independent integrator acceptance remain open. No general DBC/LDF standards
+conformance, rights authentication, or controlled acceptance is claimed.
