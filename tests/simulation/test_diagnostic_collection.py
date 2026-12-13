@@ -3,7 +3,7 @@ import json
 import unittest
 from engineering.local_exchange.serialization import sha256_object
 from engineering.simulation.diagnostic_identity import SCHEMA
-from engineering.simulation.diagnostic_collection import collect
+from engineering.simulation.diagnostic_collection import collect, collect_evidence
 
 
 class DiagnosticCollectionTests(unittest.TestCase):
@@ -32,6 +32,23 @@ class DiagnosticCollectionTests(unittest.TestCase):
         self.assertEqual(result["reference_intervals_ms"]["sensor"], [99, 101])
         self.clocks[1]["reference_ms"] = 102
         self.assertFalse(self.run_collection()["distributed_time_order_verified"])
+
+    def test_portable_evidence_retains_pins_and_metadata_only(self):
+        import hashlib
+        envelope = collect_evidence(
+            self.captures, self.allocation, allocation_sha256=sha256_object(self.allocation),
+            clocks=self.clocks, clocks_sha256=sha256_object(self.clocks))
+        record = envelope["record"]
+        self.assertEqual(envelope["record_sha256"], sha256_object(record))
+        self.assertEqual(record["collection"]["correlations"][0], self.run_collection())
+        self.assertEqual(record["capture_sources"]["sensor"]["sha256"],
+                         hashlib.sha256(self.captures["sensor"]["data"]).hexdigest())
+        self.assertNotIn("data", record["capture_sources"]["sensor"])
+        self.assertEqual(record["instrument_calibration"], "NOT VERIFIED")
+        self.assertEqual(record["raw_translation"], "NOT VERIFIED")
+        self.assertEqual(record["acceptance"], "NOT RUN")
+        self.clocks[0]["reference_ms"] = 999
+        self.assertEqual(envelope["record_sha256"], sha256_object(record))
 
     def test_loss_missing_and_expired_clock(self):
         self.captures["sensor"]["lost"] = 1

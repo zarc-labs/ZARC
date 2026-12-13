@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Bounded collection of finite, source-owned diagnostic captures and clock bounds."""
 from itertools import combinations
-from engineering.local_exchange.serialization import sha256_object
+from hashlib import sha256
+from copy import deepcopy
+from engineering.local_exchange.serialization import sha256_object, canonical_bytes
 from engineering.platform.oci_layout import json_object
 from engineering.services.composition import is_valid_identifier
 from .diagnostic_identity import reconcile_records
@@ -118,3 +120,35 @@ def collect(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
     result["clock_calibration_sha256"] = clocks_sha256
     result["clock_evidence"] = "CALLER_PINNED_CALIBRATION"
     return result
+
+
+def collect_evidence(captures, allocation, *, allocation_sha256, clocks, clocks_sha256):
+    """Export finite metadata and explicit clock intervals for offline inspection.
+
+    No raw payload, active diagnostic access or calibration authentication.
+    Capture digests identify the bytes consumed by collect; the raw captures
+    must be retained separately for independent review. An independent record
+    pin is required at the consuming tool.
+    """
+    captures = deepcopy(captures)
+    allocation = deepcopy(allocation)
+    clocks = deepcopy(clocks)
+    result = collect(captures, allocation, allocation_sha256=allocation_sha256,
+                     clocks=clocks, clocks_sha256=clocks_sha256)
+    record = {
+        "schema": "zarc.diagnostic-collection-evidence/1",
+        "scope": "FINITE_METADATA_ONLY",
+        "allocation": allocation,
+        "clock_anchors": clocks,
+        "capture_sources": {source: {"sha256": sha256(c["data"]).hexdigest(),
+                                     "lost": c["lost"]}
+                            for source, c in captures.items()},
+        "collection": result,
+        "raw_translation": "NOT VERIFIED",
+        "instrument_calibration": "NOT VERIFIED",
+        "acceptance": "NOT RUN",
+    }
+    encoded = canonical_bytes(record)
+    if len(encoded) > 2 * 1024 * 1024:
+        raise ValueError("portable diagnostic evidence exceeds size limit")
+    return {"record": record, "record_sha256": sha256(encoded).hexdigest()}
