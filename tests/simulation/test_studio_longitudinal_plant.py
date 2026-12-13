@@ -26,5 +26,19 @@ class PlantTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             step(p,s,drive_n=float("nan"),brake_n=0,grade_rad=0,dt_s=.1)
 
+    def test_position_limit_applies_to_returned_state(self):
+        p=Parameters(1000,0,0)
+        command=dict(drive_n=0,brake_n=0,grade_rad=0,dt_s=.1)
+        self.assertEqual(step(p,State(10,1e12-1),**command).position_m,1e12)
+        with self.assertRaisesRegex(ValueError,"position range"):
+            step(p,State(10,1e12),**command)
+        self.assertEqual(step(p,State(0,1e12),**command),State(0,1e12))
+
+    def test_unrepresentable_numeric_inputs_are_refused(self):
+        with self.assertRaises(ValueError):
+            Parameters(10**400,0,0)
+        with self.assertRaises(ValueError):
+            step(Parameters(1000,0,0),State(),drive_n=10**400,brake_n=0,grade_rad=0,dt_s=.1)
+
 if __name__ == "__main__":
     unittest.main()
