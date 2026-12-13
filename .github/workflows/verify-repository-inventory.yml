@@ -40,9 +40,9 @@ jobs:
       - name: Verify paired scope and closure publication bytes
         run: |
           set -euo pipefail
-          for name in engineering-work-packages.json engineering-work-packages.md engineering-closure-status.md; do
-            cmp "docs/governance/$name" "$RUNNER_TEMP/audit-studio/docs/governance/$name"
-            sha256sum "docs/governance/$name"
+          for path in docs/governance/engineering-work-packages.json docs/governance/engineering-work-packages.md docs/governance/engineering-closure-status.md; do
+            cmp "$path" "$RUNNER_TEMP/audit-studio/$path"
+            sha256sum "$path"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
