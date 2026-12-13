@@ -10,6 +10,7 @@
 #endif
 #define CHECK(x) do { if (!(x)) { printf("ZARC-CORE FAIL line %d\n",__LINE__);return 1; } } while(0)
 #include "test_periodic_supervision.h"
+#include "test_response_time_conformance.h"
 #include "test_event_count.h"
 #include "test_diagnostic_event.h"
 #include "test_power_loss_response.h"
@@ -330,6 +331,8 @@ int zarc_core_test(void)
     CHECK(diagnostic_transition_matrix_test()==0);
     CORE_PROGRESS(periodic_supervision_test);
     CHECK(periodic_supervision_test()==0);
+    CORE_PROGRESS(response_time_conformance_test);
+    CHECK(response_time_conformance_test()==0);
     CORE_PROGRESS(independent_supervision_test);
     CHECK(independent_supervision_test()==0);
     CORE_PROGRESS(invoke_test);
@@ -368,6 +371,7 @@ static const struct named_core_test named_core_tests[]={
     {"diagnostic_history_codec_test",diagnostic_history_codec_test},
     {"diagnostic_transition_matrix_test",diagnostic_transition_matrix_test},
     {"periodic_supervision_test",periodic_supervision_test},
+    {"response_time_conformance_test",response_time_conformance_test},
     {"independent_supervision_test",independent_supervision_test},
     {"invoke_test",invoke_test},
     {"grouped_signals_test",grouped_signals_test},
