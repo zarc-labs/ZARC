@@ -134,6 +134,7 @@ jobs:
         run: |
           git rev-parse HEAD
           python3 -m unittest -v tests.platform.test_runnable_allocations \
+            tests.platform.test_runnable_response_analysis \
             tests.platform.test_state_ownership \
             tests.platform.test_lock_order \
             tests.platform.test_runtime_contexts \
