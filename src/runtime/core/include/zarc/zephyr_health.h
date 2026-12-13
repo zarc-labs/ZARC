@@ -1,4 +1,12 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: consumed (ZARC-RT-015, ZARC-RT-034)
+ * Included by the zarc.runtime.rt_015.native_health Zephyr ztest application,
+ * which exercises both the report and the independent supervisor, and by
+ * zarc/zephyr_indicator_probes.h and zarc/zephyr_progress_watchdog.h. Not in
+ * the installed native SDK set, so it is a runtime-source surface rather than
+ * a delivered SDK header. Compiling that application needs a Zephyr build;
+ * allocated target supervision evidence remains open, recorded in
+ * docs/design/engineering-services/candidate-implementation-links.json. */
 #ifndef ZARC_ZEPHYR_HEALTH_H
 #define ZARC_ZEPHYR_HEALTH_H
 #include "zarc/zephyr_periodic.h"

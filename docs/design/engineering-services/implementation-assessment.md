@@ -4,13 +4,57 @@ The existing implementation register and unit execution reconciler are the sourc
 of the generated assessment. The controlled assessment records are in
 `implementation-assessments.json`. Each record identifies the exact requirement
 and acceptance text, candidate link, reviewed file identities, reviewed base,
-technical disposition, finding and review method. Technical review records describe their inspected scope and limitations; they are not independent approvals or complete requirement acceptance.
+technical disposition, finding and review method. Technical review records describe their inspected scope and limitations; they are not independent approvals or complete requirement acceptance. Each record also declares the digest algorithm behind its reviewed file identities, below.
 
 Run from a clean checkout after the existing unit execution command:
 
 ```sh
 python -m engineering.tooling.pipeline.assess_implementation --execution build/coverage/test-execution.json --out build/coverage/implementation-assessment
 ```
+
+### Evidence pin identity and the freshness gate
+
+Each record's `reviewed_files` field maps a path to the digest of the bytes that were
+actually inspected. `pin_algorithm` states which digest function produced the value, so
+the claim is checkable rather than merely plausible:
+
+| `pin_algorithm` | Hex length | Meaning |
+| --- | --- | --- |
+| `git-blob-sha1` | 40 | Git blob SHA-1 of the bytes committed at `reviewed_base`. |
+| `sha256-blob-bytes` | 64 | SHA-256 of the bytes committed at `reviewed_base`; not a Git object ID. |
+
+A record declares exactly one algorithm and every pin in its `reviewed_files` field uses
+it. A declared algorithm that contradicts the recorded lengths, or an unknown one, is
+refused outright. A record with no declaration at all is kept stale through
+`HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW`: that reason code is retained deliberately,
+because an identity format that cannot be established proves nothing, and the honest
+remedy is a new review record rather than a re-hashed pin.
+
+`engineering.tooling.pipeline.verify_assessment_pins` is the gate. It runs on every main
+push and every pull request as [verify-assessment-pins.yml](../../../.github/workflows/verify-assessment-pins.yml),
+and refuses: a pin that does not reproduce from the bytes committed at its own declared
+`reviewed_base`, a path absent at that base, a base that does not name a commit, and an
+undeclared, unknown or contradictory algorithm. The same tool maintains
+[implementation-assessment-pin-drift.json](implementation-assessment-pin-drift.json),
+which enumerates the pins whose recorded bytes differ from the checkout under review
+(at the `88b4c24d` baseline: 1313 changed and 64 retired paths across 422 of 426 records).
+Any movement in that inventory fails the gate until the ledger is explicitly regenerated
+with `--refresh-ledger` from a clean checkout, so a bulk pin refresh cannot quietly make
+the gate green. The ledger holds only recomputable drift facts and deliberately no commit
+ID, so an unrelated commit does not stale it and the refresh is byte-stable for a tree
+that has not moved.
+
+**A pin records which bytes were reviewed. It is not a re-test, a re-qualification or a
+re-verification of any behaviour, and the gate executes nothing.** Retiring a stale pin
+means writing a new record that names the revision actually re-inspected and the digests
+of the bytes that review read; the gate never rewrites a pin or a `reviewed_base` on a
+reviewer's behalf. One record is stated as not validating instead of being re-pointed:
+`ZARC-SUP-016` pins `LICENSE` with the SHA-256 of CRLF working-copy bytes, which matches
+no committed revision of that file in this repository, so its `pin_validation` block
+records the mismatch together with the identity genuinely present at the base rather than
+minting a digest that nobody computed. Historical `tools/...` pins are likewise left
+pointing at the revision where they were read; those paths are counted as retired in the
+drift ledger instead of being silently re-aimed at their current `src/...` locations.
 
 The report contains 426 rows, explicit review status, exact-revision unit
 outcomes, design/source/test references and next actions. Unreviewed and

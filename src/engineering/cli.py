@@ -74,7 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     if tool is None or tool.domain != domain or not tool.executable:
         print(f"Unknown ZARC command: {domain} {command}", file=sys.stderr)
         return 2
-    if name in {"verify_architecture", "verify_clause_review"} and args == ["--help"]:
+    if name in {"verify_architecture", "verify_clause_review",
+                "verify_component_delegation"} and args == ["--help"]:
         print(f"Usage: python -m engineering {domain} {command} (no arguments)")
         return 0
     return _execute(["-m", tool.module], args)

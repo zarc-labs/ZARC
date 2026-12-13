@@ -19,6 +19,10 @@ ANCHOR_PATH = Path("docs/design/engineering-services/interface-anchor-reconcilia
 ALLOCATION_FIELDS = ("kind", "parent_id", "scope", "gate", "component", "interfaces", "adrs", "verification_strategy")
 REVIEW_STATES = {"PARTIAL", "NOT_DEMONSTRATED", "EXTERNAL_GATE", "PHYSICAL_GATE",
                  "CONDITIONAL", "NOT_VERIFIED", "NOT_APPLICABLE", "IMPLEMENTED"}
+# The two identity formats the assessment register uses, per record. A record declares
+# exactly one of them in `pin_algorithm`; the digest length is a cross-check, never the
+# declaration. See docs/design/engineering-services/implementation-assessment.md.
+PIN_ALGORITHMS = {"git-blob-sha1": 40, "sha256-blob-bytes": 64}
 # No acceptance is run here, so "acceptance" is a constant and nothing may be
 # derived from it. A work item is open unless a recorded disposition implements it
 # or excludes it from scope; that is the honest basis of the gap list, not a
@@ -113,7 +117,30 @@ def review_trees(root, reviews):
     return trees
 
 
-def reviewed_rows(register, reviews, blobs, trees=None):
+def base_content_digests(root, reviews, trees):
+    """SHA-256 of the bytes committed at each reviewed base, for content-identity records.
+
+    A record only needs these when it declares ``pin_algorithm: sha256-blob-bytes``;
+    ``git-blob-sha1`` records are checked straight against the resolved tree. Missing
+    digests are reported as an unresolved identity format by ``reviewed_rows`` rather
+    than guessed, so an unavailable revision never turns into a silent pass.
+    """
+    from .verify_assessment_pins import blob_digests
+    requested = {}
+    for record in reviews["records"]:
+        if record.get("pin_algorithm") != "sha256-blob-bytes":
+            continue
+        tree = trees.get(record["reviewed_base"], {})
+        requested.setdefault(record["reviewed_base"], {}).update(
+            {path: tree[path] for path in record["reviewed_files"] if path in tree})
+    digests = {}
+    for revision, paths in requested.items():
+        hashes = blob_digests(root, paths.values())
+        digests[revision] = {path: hashes[blob] for path, blob in paths.items()}
+    return digests
+
+
+def reviewed_rows(register, reviews, blobs, trees=None, base_digests=None):
     """Validate explicit reviews; changed inputs never silently retain a verdict."""
     if reviews.get("schema") != "zarc.implementation-assessments/2":
         raise ValueError("unsupported assessment schema")
@@ -125,8 +152,10 @@ def reviewed_rows(register, reviews, blobs, trees=None):
     fields = {"requirement_id", "requirement", "acceptance_criteria", "disposition",
               "finding", "review_method", "reviewed_base", "candidate_link", "reviewed_files",
               "reviewed_allocation", "allocation_review_base"}
+    optional_fields = {"pin_algorithm", "pin_validation"}
     for record in records:
-        if not isinstance(record, dict) or set(record) != fields:
+        if (not isinstance(record, dict) or not fields <= set(record)
+                or set(record) - fields - optional_fields):
             raise ValueError("invalid assessment record fields")
         rid = record["requirement_id"]
         if not isinstance(rid, str) or rid not in controlled or rid in output:
@@ -154,6 +183,21 @@ def reviewed_rows(register, reviews, blobs, trees=None):
                        or not isinstance(digest, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", digest)
                        for path, digest in pins.items())):
             raise ValueError("invalid reviewed file identities: " + rid)
+        # A pin field declares exactly one digest algorithm. The hex length is a
+        # cross-check on the declaration, so an undeclared or self-contradictory
+        # record cannot be verified against any revision and is refused here.
+        algorithm = record.get("pin_algorithm")
+        if algorithm is not None and algorithm not in PIN_ALGORITHMS:
+            raise ValueError("unknown pin algorithm: " + rid)
+        if algorithm is not None and {len(digest) for digest in pins.values()} != {PIN_ALGORITHMS[algorithm]}:
+            raise ValueError("pin identities contradict the declared algorithm: " + rid)
+        validation = record.get("pin_validation")
+        if validation is not None and (not isinstance(validation, dict)
+                                       or set(validation) != {"status", "reported_at", "reason",
+                                                              "non_validating_pins"}
+                                       or not isinstance(validation["non_validating_pins"], dict)
+                                       or not validation["non_validating_pins"]):
+            raise ValueError("invalid pin validation declaration: " + rid)
         link = record["candidate_link"]
         if link is not None:
             if not isinstance(link, dict) or link.get("requirement_id") != rid:
@@ -174,9 +218,10 @@ def reviewed_rows(register, reviews, blobs, trees=None):
             reasons.append("CANDIDATE_LINK_CHANGED")
         changed_files = [{"path": path, "reviewed_blob": digest, "current_blob": blobs.get(path)}
                          for path, digest in sorted(pins.items()) if blobs.get(path) != digest]
-        if any(len(digest) != 40 for digest in pins.values()):
-            # Historical 64-digit content identities are not Git SHA-1 blob IDs.
-            # Preserve the records but require an explicit revision-bound review.
+        if algorithm is None:
+            # No declared identity format: the recorded content identities cannot be
+            # tied to a digest function, so the record keeps requiring an explicit
+            # revision-bound review instead of being silently re-hashed.
             reasons.append("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW")
         if changed_files:
             reasons.append("REVIEWED_FILE_CHANGED_OR_MISSING")
@@ -184,7 +229,16 @@ def reviewed_rows(register, reviews, blobs, trees=None):
             historical = trees.get(record["reviewed_base"])
             if historical is None or record["allocation_review_base"] not in trees:
                 raise ValueError("recorded review revision missing from resolved trees: " + rid)
-            if any(len(digest) == 40 and historical.get(path) != digest for path, digest in pins.items()):
+            at_base = (base_digests or {}).get(record["reviewed_base"])
+            if algorithm == "sha256-blob-bytes" and at_base is None:
+                # The content identities are only checkable against the committed bytes
+                # at the reviewed base; without them the format still requires review.
+                reasons.append("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW")
+            elif algorithm == "sha256-blob-bytes":
+                if any(path not in historical or at_base.get(path) != digest
+                       for path, digest in pins.items()):
+                    reasons.append("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE")
+            elif any(len(digest) == 40 and historical.get(path) != digest for path, digest in pins.items()):
                 reasons.append("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE")
         output[rid] = {"disposition": "STALE_REVIEW" if reasons else state,
                        "review_status": "STALE" if reasons else "RECORDED",
@@ -196,9 +250,9 @@ def reviewed_rows(register, reviews, blobs, trees=None):
     return output
 
 
-def assess(register, execution, reviews, blobs, trees=None):
+def assess(register, execution, reviews, blobs, trees=None, base_digests=None):
     inventory = reconcile(register, execution)
-    reviewed = reviewed_rows(register, reviews, blobs, trees)
+    reviewed = reviewed_rows(register, reviews, blobs, trees, base_digests)
     controlled = {item["id"]: item for item in register["rows"]}
     rows = []
     for row in inventory["rows"]:
@@ -287,6 +341,9 @@ def assess(register, execution, reviews, blobs, trees=None):
             "rows": rows, "component_worklists": components, "interface_worklists": interfaces,
             "limitations": ["Technical dispositions are explicit review records, not inferred from links.",
                             "Changed controlled text, allocation, candidate links or reviewed files invalidate a record.",
+                            "A reviewed file identity records which bytes were inspected at its declared base; "
+                            "reproducing or refreshing a pin is not a re-test, re-qualification or re-verification.",
+                            "Records without a declared pin algorithm are treated as unverifiable, not as current.",
                             "Unit results do not replace workflow, native, independent or physical evidence.",
                             "Design worklists are inputs to detailed design and ICDs, not completed designs.",
                             "Open work lists are rows neither implemented nor out of scope, not failures.",
@@ -341,8 +398,9 @@ def main():
     register = make(root)
     anchor_summary = check_interface_anchors(register, json.loads((root / ANCHOR_PATH).read_text(encoding="utf-8")))
     reviews = json.loads((root / ASSESSMENT_PATH).read_text(encoding="utf-8"))
+    trees = review_trees(root, reviews)
     report = assess(register, json.loads(args.execution.read_text(encoding="utf-8")),
-                    reviews, tracked_blobs(root), review_trees(root, reviews))
+                    reviews, tracked_blobs(root), trees, base_content_digests(root, reviews, trees))
     if report["source_commit"] != revision or checkout_identity(root) != revision:
         raise ValueError("checkout changed during assessment")
     report["interface_anchor_reconciliation"] = anchor_summary

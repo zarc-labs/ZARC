@@ -2,6 +2,31 @@
 
 Candidate virtual peripheral models for GPIO, ADC, PWM, SPI, I2C, DMA, USB, PCIe, storage and other on-chip peripherals.
 
+## Scope designation
+
+MODEL_SCOPE: behavioural-approximation, not protocol-conformant.
+
+The two Python files here (`can.py`, `gpio.py`) are host-side behavioural
+stand-ins. They are **not** protocol providers and are not protocol-timing
+evidence. Recorded divergences for the CAN stand-in:
+
+| Aspect | This module | CAN 2.0A / ISO 11898-1 |
+| --- | --- | --- |
+| Error counters | one `error_count` | separate TEC and REC |
+| Error-passive above | 10 | 128 |
+| Bus-off above | 20 | 255 (after 256) |
+| Bus-off recovery | instant relabel via `clear_errors` | 128 sequences of 11 recessive bits |
+| Access control | immediate copy fan-out | non-destructive bitwise arbitration |
+| Bit timing / sample point / bus load | absent | normative |
+| Payload limit | unenforced | 8 bytes (64 with CAN FD) |
+| `bitrate`, `timestamp` | stored, never used to advance time | normative |
+
+`simulation/virtual-lab/verification/test_protocol_validation.py` exercises these
+stand-ins and is a model-level consistency suite, not protocol conformance. The
+integration status of this directory is declared in
+`simulation/virtual-lab/models/SCOPE.json` and checked by
+`python -m engineering.tooling.simulation.verify_model_scope`.
+
 ## Proposed peripheral categories
 
 | Peripheral | Candidate virtual environment | Current position |

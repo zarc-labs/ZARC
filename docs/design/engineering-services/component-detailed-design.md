@@ -86,9 +86,11 @@ Status: DRAFT_CANDIDATE. Acceptance: NOT RUN.
 
 Architecture: SYS-RT; ADR-0002. Profiles: LAB;P. Interfaces: INT-028.
 
-Responsibility: Partition CPU and memory; implement deadline classes; isolate critical from non-critical work.
+Responsibility: Partition CPU and memory; implement deadline classes; isolate critical from non-critical work. That defining scope is delegated to the Zephyr kernel subsystem; ZARC native code provides response-time analysis and scheduling observation only.
 
 Allocated entries (20): ZARC-RT-001, ZARC-SYS-001, ZARC-RT-004, ZARC-RT-005, ZARC-RT-006, ZARC-RT-007, ZARC-RT-010, ZARC-RT-014, ZARC-RT-017, ZARC-RT-019, ZARC-RT-020, ZARC-RT-021, ZARC-RT-023, ZARC-RT-024, ZARC-RT-025, ZARC-RT-002, ZARC-RT-003, ZARC-RT-029, ZARC-RT-018, ZARC-ADOPT-014.
+
+**Implementation delegation:** `components.csv` records CMP-004 as `EXTERNAL_DELEGATED`. Run-time CPU partitioning, memory partitioning, deadline-class enforcement and criticality isolation belong to the Zephyr kernel and are not provided by the ZARC native library. ZARC itself implements `zarc_schedule_analyze` and `zarc_schedule_observe` in `src/runtime/core/include/zarc/scheduling.h` and the bounded reserved-versus-bulk route order in `zarc_native_run_next` in `src/runtime/core/src/native_queue.c`. No delegated behaviour is demonstrated on hardware or in a Zephyr build from this revision.
 
 **Behavior and module boundary:** Resolve runnable inventory and partition budgets → allocate native priorities/stacks → release jobs → record scheduling observations → compare approved response-time model.
 
@@ -96,15 +98,15 @@ Allocated entries (20): ZARC-RT-001, ZARC-SYS-001, ZARC-RT-004, ZARC-RT-005, ZAR
 
 **Resource, time and concurrency:** Profile-defined CPU/RAM, ISR interference and deadline classes; existing physical 24h criterion is not met by emulator runs.
 
-**Authority:** Native scheduler owns dispatch; application can request but not change partition authority.
+**Authority:** Dispatch and partition authority belong to the Zephyr kernel (DELEGATED TO ZEPHYR); the ZARC native library owns no dispatch or partition authority and the application can request but not change partition authority.
 
-**Source inputs:** `src/runtime/core/zephyr/src/main.c`; `src/engineering/simulation/ecu_resources.py`
+**Source inputs:** `src/runtime/core/zephyr/src/main.c`; `src/engineering/simulation/ecu_resources.py`; `src/runtime/core/include/zarc/scheduling.h`; `src/runtime/core/src/native_queue.c`
 
 **Verification oracle:** Build-time overflow, queue and interference fixtures; independent physical deadline and uncertainty assessment.
 
 **Candidate test inputs:** `src/runtime/core/tests/test_core.c`; `tests/simulation/test_ecu_resources.py`
 
-**Open closure obligations:** Actual partition/isolation and approved workload schedulability not demonstrated.
+**Open closure obligations:** Partition/isolation and approved workload schedulability are delegated behaviour and are not demonstrated on hardware or in a Zephyr build from this revision; the ZARC-side analysis and observation helpers remain the only closable items here.
 
 Status: DRAFT_CANDIDATE. Acceptance: NOT RUN.
 

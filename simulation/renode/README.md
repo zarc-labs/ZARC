@@ -13,10 +13,44 @@ H0 Python engineering input check (#315/#316) remains independent and unchanged.
 ## Configuration and run
 
 Candidate pins: Zephyr v4.2.0, SDK 0.17.2 (arm-zephyr-eabi), Renode v1.17.1.
-The Linux x86-64 portable archive is verified against the upstream release digest
-in CI. Dependencies remain subject to owner review (ARC-025); no upstream code
+The Linux x86-64 portable archive is verified against the upstream release digest in CI, leaving no retained artifact of that digest check in-tree.
+Dependencies remain subject to owner review (ARC-025); no upstream code
 is vendored. See the [Renode platform model](https://github.com/renode/renode/blob/v1.17.1/platforms/cpus/stm32h743.repl)
 and [Zephyr target](https://github.com/zephyrproject-rtos/zephyr/tree/v4.2.0/boards/st/nucleo_h743zi).
+
+## Prerequisites, supported platforms and evidence status
+
+Stated plainly, because a reader must not infer a completed emulator campaign from
+this directory.
+
+| Requirement | Exact value | Enforced where |
+| --- | --- | --- |
+| Host platform | Linux only (`sys.platform == "linux"`) | `simulation/renode/lab.py:280-281` calls `parser.error("Use a Linux host or Linux virtual machine")`; `src/engineering/simulation/p01_demo.py:44` repeats the guard as `require(sys.platform.startswith("linux"), ...)` |
+| Renode | 1.17.1 portable distribution, with `renode-test` pre-provisioned and its `tests/requirements.txt` Robot dependencies installed | `simulation/renode/lab.py` rejects a `renode --version` that does not contain `1.17.1` |
+| Zephyr workspace | tag `v4.2.0` (`413b789deb391d3a37d06b463288a5fe765ee57e`), `<workspace>/zephyr` present | `simulation/renode/lab.py` |
+| Zephyr SDK | 0.17.2, `arm-zephyr-eabi`, `sdk_version` file equal to `0.17.2` | `simulation/renode/lab.py` |
+| `west` | on `PATH` | `simulation/renode/lab.py` |
+| Additional tools for the five-node campaign | `bash`, `git`, `ip`, `sudo`, `sha256sum`, `qemu-system-aarch64`, `python3`, SIL Kit 5.0.8, Buildroot | `src/engineering/simulation/p01_demo.py` `TOOLS`, `simulation/renode/run-p01-hpc.sh` |
+| Clean tracked tree | `git status --porcelain --untracked-files=no` empty | `simulation/renode/lab.py` |
+
+Nothing in this list was available on the audit host: that host is Windows, and
+`renode`, `renode-test`, `qemu-system-aarch64`, `sil-kit-registry` and `west` were
+confirmed absent. The Linux guard therefore rejects the campaign before any tool
+lookup, and no local campaign has been executed or evidenced from this checkout.
+The audit record cites `src/engineering/simulation/renode/lab.py`; that path does
+not exist in this repository. The guarded runner is `simulation/renode/lab.py`, and
+the second guard is in `src/engineering/simulation/p01_demo.py`.
+
+**No successful emulator campaign is evidenced in-tree.** No `build/` directory,
+and no `.jsonl`, `.tsv`, `.mf4` or `.dat` artifact, is tracked under `simulation/`.
+`simulation/evidence-claims.json` is the controlled register of every completion
+claim in these documents and what each one is bound to; the register currently
+contains **zero** in-tree artifact bindings. Claims that name a hosted GitHub
+Actions run are bound to that run id and revision and labelled
+`RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE`. `src/engineering/tooling/simulation/simulation_evidence_claims.py`
+fails when such a claim loses its binding. See
+[docs/verification/emulator-evidence-scope.md](../../docs/verification/emulator-evidence-scope.md)
+for the open blocker.
 
 From an initialized Zephyr workspace with the pinned SDK and Renode installed:
 

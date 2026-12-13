@@ -10,10 +10,13 @@ Development changes and requirements baselines are tracked separately. The autho
 - Moved Renode regression tests to `tests/simulation/`, retaining existing coverage.
 - Moved the website generator to `src/website/` and the verification pipeline to `src/engineering/pipeline/`, retaining compatibility entry points.
 - Retained the independently testable architecture relationship checker and added regression coverage.
+- Restated the `src/engineering/` package layering as measured: the audit-found claim of an enforced dependency direction was replaced by a generated import census with an exhaustive edge allowlist, the reciprocal package pairs recorded as acknowledged debt, and a CI gate that fails when the tree and the documentation disagree (ARCH-REV-000005). No import direction was reordered.
 - Added external-facing documentation and repository guidance.
 - Added the work-package closure register: a checked status for each of the 323 recorded activities across the 18 work packages, with the repository evidence behind each status and every external blocker named with the authority that owns it.
+- Added a runtime header surface status gate: every header under `src/runtime/core/include/zarc/` now records `consumed`, `candidate` or `retired` in a machine-readable `ZARC-SURFACE:` marker that is cross-checked against the tree, and a header with no consumers and no marker fails. The six unconsumed safety-adjacent Zephyr supervision headers from audit finding ARCH-REV-000003 are designated candidate against their existing requirement links; none is installed SDK surface and no target behaviour is claimed.
 - Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.
 - Added a live 3D view of the running virtual vehicle: a read-only loopback page that renders the newest campaign grant, with wheels, window glass, lamps, battery charge and network links reacting to the modeled state, beside a raw signal table and an event log.
+- Published the provider-bridge protocol advertisement as a versioned file at `interfaces/schemas/studio-bridge/provider-protocol.json`, so ZARC-Studio negotiates a provider protocol version that ZARC states instead of one either side stamps locally. The coverage manifest records the file, its digests and a new defect IFC-DEF-006 for the fact that Studio still reads it by path from the checkout rather than from a byte-pinned vendored copy; no protocol compatibility, transport security or product acceptance is claimed.
 
 These development merges are not a software release or acceptance record. Complete CI, independent review and formal quality assessment remain outstanding.
 
