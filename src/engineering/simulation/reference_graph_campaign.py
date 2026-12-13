@@ -79,17 +79,22 @@ def run_reference_graph(topology, catalog, campaign, firmware, participants, *,
                 raise ValueError("stimulus port or scalar mismatch")
     if observer is not None and not callable(observer):
         raise ValueError("observer must be callable")
+    # Detach all remaining admitted values before invoking trusted model or
+    # observer callbacks. These may share caller-owned configuration objects.
+    stimuli = deepcopy(stimuli)
+    bindings = deepcopy(bindings)
+    firmware_identities = {p: profiles[p]["firmware_sha256"] for p in sorted(used_profiles)}
     master = GraphMaster(graph, participants, transport=transport)
     master.start()
-    for stimulus in deepcopy(stimuli):
+    for stimulus in stimuli:
         frame = master.step(stimulus)
         if observer is not None:
             observer(deepcopy(frame))
     graph_run = master.report()
     record = {"schema": "zarc.reference-graph-run/1", "configuration": configuration,
               "campaign_sha256": expected_campaign_sha256, "graph_run": graph_run,
-              "route_bindings": deepcopy(bindings),
-              "firmware_sha256_by_profile": {p: profiles[p]["firmware_sha256"] for p in sorted(used_profiles)},
+              "route_bindings": bindings,
+              "firmware_sha256_by_profile": firmware_identities,
               "functional_execution": "COMPLETED", "native_execution": "NOT RUN",
               "wire_execution": "NOT RUN", "physical_correlation": "NOT RUN",
               "participant_identity": "CALLER_PROVISIONED_FUNCTIONAL_MODELS",
