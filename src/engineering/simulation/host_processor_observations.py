@@ -15,6 +15,7 @@ PROC_STAT = Path("/proc/stat")
 THERMAL_ROOT = Path("/sys/class/thermal")
 CPU_FIELDS = ("user", "nice", "system", "idle", "iowait", "irq", "softirq", "steal")
 MAX_SAFE = (1 << 53) - 1
+MAX_CLOCK_NS = (1 << 64) - 1
 
 
 def _uint(v):
@@ -139,17 +140,21 @@ def measure_host_processors(workload, *, cores=(), thermal_zones=(), workload_id
     stop = time.monotonic_ns()
     after = snapshot()
     clocks = [before[0], before[1], start, stop, after[0], after[1]]
-    if not all(_uint(v) for v in clocks) or clocks != sorted(clocks):
-        raise ValueError("unsafe or discontinuous host monotonic clock")
+    clock_valid = (all(type(v) is int and 0 <= v <= MAX_CLOCK_NS for v in clocks)
+                   and clocks == sorted(clocks))
+    clock_reason = None if clock_valid else "invalid or discontinuous host monotonic clock"
+    # Absolute nanoseconds are decimal strings in schema v2, so JavaScript
+    # consumers can parse exact values with BigInt even beyond 2**53 - 1.
+    windows = [str(v) for v in clocks] if clock_valid else [None] * 6
     process_ns = process_end - process_start
     thread_ns = None if thread_start is None else thread_end - thread_start
-    if not _uint(process_ns) or (thread_ns is not None and not _uint(thread_ns)):
-        raise ValueError("unsafe or discontinuous host CPU clock")
+    process_valid = _uint(process_ns)
+    thread_valid = thread_ns is not None and _uint(thread_ns)
     cpus = []
     for core in cores:
         a = (before[2] or {}).get(core)
         b = (after[2] or {}).get(core)
-        delta, reason = None, before[3] or after[3]
+        delta, reason = None, clock_reason or before[3] or after[3]
         if reason is None:
             delta, reason = _capture(_cpu_delta, a, b)
         cpus.append({"core": core, "before": a, "after": b, "delta": delta,
@@ -158,13 +163,13 @@ def measure_host_processors(workload, *, cores=(), thermal_zones=(), workload_id
     for zone in zones:
         a, e1 = before[4][zone]
         b, e2 = after[4][zone]
-        reason = e1 or e2
+        reason = clock_reason or e1 or e2
         if a is not None and b is not None and a["type"] != b["type"]:
             reason = "thermal sensor type changed"
         thermals.append({"zone": zone, "before": a, "after": b,
                          "status": "OBSERVED" if reason is None else "UNAVAILABLE", "reason": reason})
     record = {
-        "schema": "zarc.host-processor-observations/1",
+        "schema": "zarc.host-processor-observations/2",
         "scope": "HOST_ONLY",
         "workload_id": workload_id,
         "declared_source_commit": source_commit,
@@ -172,11 +177,17 @@ def measure_host_processors(workload, *, cores=(), thermal_zones=(), workload_id
         "workload_result": "FAILED" if error else "COMPLETED",
         "workload_error": error,
         "clock": "HOST_MONOTONIC_NS",
-        "before_window_ns": clocks[:2],
-        "workload_window_ns": clocks[2:4],
-        "after_window_ns": clocks[4:],
-        "process_cpu_ns": process_ns,
-        "calling_thread_cpu_ns": thread_ns,
+        "clock_encoding": "UINT64_DECIMAL_STRING",
+        "clock_status": "OBSERVED" if clock_valid else "UNAVAILABLE",
+        "clock_reason": clock_reason,
+        "before_window_ns": windows[:2],
+        "workload_window_ns": windows[2:4],
+        "after_window_ns": windows[4:],
+        "process_cpu_ns": process_ns if process_valid else None,
+        "process_cpu_reason": None if process_valid else "invalid or discontinuous process CPU clock",
+        "calling_thread_cpu_ns": thread_ns if thread_valid else None,
+        "calling_thread_cpu_reason": (None if thread_valid else "thread clock unavailable" if thread_ns is None
+                                      else "invalid or discontinuous thread CPU clock"),
         "cores": cpus,
         "thermal_zones": thermals,
         "core_scope": "WHOLE_HOST_CORE_ACCOUNTING",

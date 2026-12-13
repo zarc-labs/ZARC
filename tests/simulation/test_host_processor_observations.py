@@ -63,6 +63,47 @@ class HostProcessorTests(unittest.TestCase):
             self.assertIsNone(row["delta"])
             self.assertTrue(row["reason"])
 
+    def test_lossless_clock_encoding_and_workload_outcome(self):
+        for origin in (0, (1 << 53) - 3, 1 << 53, (1 << 64) - 6):
+            with self.subTest(origin=origin):
+                clocks = list(range(origin, origin + 6))
+                calls = []
+                with patch.object(p.time, "monotonic_ns", side_effect=clocks):
+                    result = measure(lambda: calls.append("executed"))
+                r = result["record"]
+                self.assertEqual(calls, ["executed"])
+                self.assertEqual(r["schema"], "zarc.host-processor-observations/2")
+                self.assertEqual(r["clock_status"], "OBSERVED")
+                self.assertIsNone(r["clock_reason"])
+                self.assertEqual(r["workload_result"], "COMPLETED")
+                self.assertEqual(r["before_window_ns"] + r["workload_window_ns"] + r["after_window_ns"],
+                                 list(map(str, clocks)))
+                self.assertEqual(result["record_sha256"], sha256_object(r))
+
+    def test_discontinuous_clock_retains_failed_workload(self):
+        def fail():
+            raise RuntimeError("fixture")
+        with patch.object(p.time, "monotonic_ns", side_effect=[10, 11, 12, 9, 14, 15]), \
+                patch.object(p, "_cpu_snapshot", return_value={0: dict.fromkeys(p.CPU_FIELDS, 1)}), \
+                patch.object(p, "_thermal_snapshot", return_value={"type": "fixture", "temperature_millicelsius": 42}), \
+                patch.object(p.sys, "platform", "linux"):
+            r = measure(fail, cores=[0], thermal_zones=[0])["record"]
+        self.assertEqual(r["workload_result"], "FAILED")
+        self.assertEqual(r["workload_error"], "RuntimeError")
+        self.assertEqual(r["clock_status"], "UNAVAILABLE")
+        self.assertTrue(r["clock_reason"])
+        self.assertEqual(r["workload_window_ns"], [None, None])
+        self.assertEqual(r["cores"][0]["status"], "UNAVAILABLE")
+        self.assertIsNone(r["cores"][0]["delta"])
+        self.assertEqual(r["thermal_zones"][0]["status"], "UNAVAILABLE")
+
+    def test_invalid_cpu_duration_retains_completed_workload(self):
+        with patch.object(p.time, "process_time_ns", side_effect=[10, 9]):
+            r = measure(lambda: None)["record"]
+        self.assertEqual(r["workload_result"], "COMPLETED")
+        self.assertIsNone(r["process_cpu_ns"])
+        self.assertTrue(r["process_cpu_reason"])
+
     def test_thermal_reading_and_invalid_selection(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
