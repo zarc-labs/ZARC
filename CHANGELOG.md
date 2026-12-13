@@ -12,6 +12,7 @@ Development changes and requirements baselines are tracked separately. The autho
 - Retained the independently testable architecture relationship checker and added regression coverage.
 - Added external-facing documentation and repository guidance.
 - Added the work-package closure register: a checked status for each of the 323 recorded activities across the 18 work packages, with the repository evidence behind each status and every external blocker named with the authority that owns it.
+- Added a runtime header surface status gate: every header under `src/runtime/core/include/zarc/` now records `consumed`, `candidate` or `retired` in a machine-readable `ZARC-SURFACE:` marker that is cross-checked against the tree, and a header with no consumers and no marker fails. The six unconsumed safety-adjacent Zephyr supervision headers from audit finding ARCH-REV-000003 are designated candidate against their existing requirement links; none is installed SDK surface and no target behaviour is claimed.
 - Added the connected four-ECU campaign (CAN FD segments, Ethernet peer signals, ADC/PWM thermal replay) to the container virtual hardware lab.
 - Added a live 3D view of the running virtual vehicle: a read-only loopback page that renders the newest campaign grant, with wheels, window glass, lamps, battery charge and network links reacting to the modeled state, beside a raw signal table and an event log.
 
