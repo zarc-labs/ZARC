@@ -1,0 +1,111 @@
+{
+  "schema": "zarc.semantic-data-interoperability-direction/1",
+  "date": "2026-12-13",
+  "step": "5.11",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Unified vendor-neutral semantic data architecture with versioned schemas, configurable industry-standard mappings, explicit provenance and efficient native representations.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "24893b2185b8a43306f4d0d8639933d024ad3b5e",
+    "files": {
+      "docs/architecture/5.0.0/10-data.md": "fe873feb6ce4e23f18c5062ac8d0bda7d5ddc188",
+      "docs/governance/cr-003-semantic-contract-direction.json": "00f6b45f7645c5edefac34f264c2b15aac08d4da",
+      "simulation/vehicle/interchange.md": "6f685cb0dc4d91c9a7ad620d658ca35c818ed2a1",
+      "simulation/vehicle/typed-cbor.md": "d7c94da474b6b84bddbeb812f0a9fe769a39f38d",
+      "simulation/vehicle/typed-observation.md": "57945aebf9f304f35ad96f973feee88039932cb1",
+      "docs/design/engineering-services/sup-006-semantic-arxml-migration.md": "e0f5904ff6fbda7f305e834af2da920c996edead",
+      "src/engineering/simulation/vss.py": "371082f0decaf435f4e0b0e34c2febb27fc29fc4",
+      "src/engineering/simulation/ldf.py": "1415ab69a43f294acda385379ea5ad65f06d52fe",
+      "src/runtime/core/include/zarc/contract_semantics.h": "3fc795d097e21ada0315dbe556123885ae5e8170",
+      "src/engineering/local_exchange/studio_mdf_peer.py": "6881fea88c800f74e24ec36e8c70f7a9905d449d"
+    }
+  },
+  "reuse": "Retain ARC-010, CR-003 and existing contract, observation and exchange interfaces; apply CR-006 data lifecycle boundaries. No new normative schema, mandatory wire encoding or technical CR closure.",
+  "reviewed_routes": [
+    {
+      "technology": "VSS",
+      "scope": "Selected versioned read-only mapping and Studio flat catalog importer; importer explicitly reports integer width/signedness and floating-point width loss."
+    },
+    {
+      "technology": "ARXML",
+      "scope": "Digest-pinned selected sender/receiver integer semantic migration with local XSD and explicit admission-blocking losses; broader production formats and target integration open."
+    },
+    {
+      "technology": "DBC",
+      "scope": "Studio bounded offline candidate profiles and semantic mapping validator; no general decoding or bus access."
+    },
+    {
+      "technology": "LDF",
+      "scope": "Selected bounded LIN 2.2 grammar importer; not complete LDF support."
+    },
+    {
+      "technology": "ODX/PDX",
+      "scope": "Studio bounded offline DTC metadata review; no diagnostic execution."
+    },
+    {
+      "technology": "ASAM MDF",
+      "scope": "Studio optional MDF 4.10 numeric projection with authoritative JSON, manifest, declared loss and independent-reader approach. ZARC also has scoped MDF peer module; reconcile profile and artifact identity before reuse. Studio documentation pins mdfreader 4.5, while ZARC peer source pins 4.8.1; these may be distinct profiles, not an established defect or interchange pass."
+    },
+    {
+      "technology": "FMI/SSP",
+      "scope": "Selected archive and metadata inspection route, not generic executable model support; retain prior CR-015 direction."
+    },
+    {
+      "technology": "JSON Schema/JSON/CBOR/Protocol Buffers",
+      "scope": "Existing seven-scalar observation host fixture with generated JSON Schema draft 2020-12 and proto2 descriptor, bounded CBOR and explicit conversions. Separate from production contract registry; not full dialect or wire-format conformance."
+    },
+    {
+      "technology": "Native C",
+      "scope": "Existing bounded typed operation and port contract declarations; native in-memory structures are not portable wire layout."
+    }
+  ],
+  "allocation_review": [
+    {
+      "technology": "VISS",
+      "status": "CANDIDATE_ALLOCATION_REVIEW_REQUIRED",
+      "scope": "No support or absence claim from this focused source review."
+    },
+    {
+      "technology": "FIBEX",
+      "status": "CANDIDATE_ALLOCATION_REVIEW_REQUIRED",
+      "scope": "No support or absence claim from this focused source review."
+    },
+    {
+      "technology": "A2L",
+      "status": "CANDIDATE_ALLOCATION_REVIEW_REQUIRED",
+      "scope": "No support or absence claim from this focused source review."
+    },
+    {
+      "technology": "ASAM XIL",
+      "status": "CANDIDATE_ALLOCATION_REVIEW_REQUIRED",
+      "scope": "No support or absence claim from this focused source review."
+    }
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "278230556ceaa9a7ef3f67a442fed57695c8f873",
+    "files": {
+      "docs/measurement-mdf.md": "0166de1060b26d137b364ac7d65bab2e8e50e088",
+      "lab/standards-inventory.mjs": "928f8a0f14b362d0333004a6e9bad7fe3bff5707",
+      "lab/dbc-profile.mjs": "68c46ca4cefdbe85744440ac16230e75add8d148",
+      "diagnostics/odx_metadata.py": "a864a12fa02b724cf2d23872e918a1e20180060f"
+    },
+    "scope": "Reuse offline inspection and projection; keep originals, declared loss, clock domains, producer identity and measured/commanded distinction. No silent lossy conversion or reverse authority."
+  },
+  "rules": [
+    "Author shared semantics once; keep schema version, stable ID, type, precision, units, scaling, bounds, quality, validity, freshness, epoch, sequence, provenance, roles and effect semantics explicit as applicable.",
+    "Version and pin exact source and mapping identities, toolchain, format edition and admitted feature subset. Refuse unknown mandatory or incompatible values and unsupported conversions; report any projection loss, preserve authoritative source.",
+    "Separate data semantics from native memory layout and selected binding encoding; do not require serialization or unnecessary copying in native paths.",
+    "Preserve local-first disclosure, retention, privacy, ownership and legal-hold rules; no new external processing authorization.",
+    "Distinguish metadata inspection, schema validation, semantic equivalence, independent interoperability, runtime integration and physical evidence. Do not equate any source module with full standards conformance."
+  ],
+  "remaining": [
+    "Finalize versioned semantic annotation profile and canonicalization in ICD-001 and resolve CR-003/006 technical disposition.",
+    "Reconcile exact mapping, edition, rights, loss and evidence scope for selected formats, including MDF reader/version/profile differences.",
+    "Review VISS, FIBEX, A2L and XIL allocations against current source and applicable requirements before extending implementations.",
+    "Verify native generation, cross-language golden vectors, boundary and incompatibility tests, independent peers and exact configuration evidence."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
