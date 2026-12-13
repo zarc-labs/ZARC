@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+name: Verify offline free quota gate
+on:
+  pull_request:
+    paths:
+      - 'src/engineering/tooling/verification/free_quota_gate.py'
+      - 'tests/test_free_quota_gate.py'
+      - '.github/workflows/verify-free-quota-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests -p test_free_quota_gate.py -v
