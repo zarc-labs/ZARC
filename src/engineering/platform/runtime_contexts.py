@@ -108,3 +108,29 @@ def reconcile_contexts(approved, startup, steady, memory, *, expected_build_sha2
         "approval_authenticity": "NOT ASSESSED",
         "acceptance": "NOT RUN",
     }
+
+
+def reconcile_pinned_contexts(approved, startup, steady, memory, *, expected_build_sha256,
+                              expected_input_sha256):
+    """Bind the existing reconciliation to four separately selected JSON pins.
+
+    Inputs must be caller-owned snapshots, not concurrently modified. Digest
+    agreement proves consistency with the supplied pins, not their authenticity.
+    A pinned mismatch in observed allocations remains a REFUSED reconciliation.
+    """
+    from engineering.local_exchange.serialization import sha256_object
+
+    inputs = {"approved": approved, "startup": startup, "steady": steady, "memory": memory}
+    if (type(expected_input_sha256) is not dict or set(expected_input_sha256) != set(inputs)
+            or any(type(v) is not str or not re.fullmatch(r"[0-9a-f]{64}", v)
+                   for v in expected_input_sha256.values())):
+        raise ValueError("exact independent runtime context input pins required")
+    result = reconcile_contexts(approved, startup, steady, memory,
+                                expected_build_sha256=expected_build_sha256)
+    actual = {name: sha256_object(value) for name, value in inputs.items()}
+    if actual != expected_input_sha256:
+        raise ValueError("runtime context input digest mismatch")
+    record = {"schema": "zarc.pinned-runtime-context-reconciliation/1",
+              "input_sha256": actual, "context_reconciliation": result,
+              "input_binding": "MATCH_SCOPED", "acceptance": "NOT RUN"}
+    return {"record": record, "record_sha256": sha256_object(record)}

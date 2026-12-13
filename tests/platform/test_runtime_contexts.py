@@ -63,6 +63,52 @@ class RuntimeContextsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_check()
 
+    def pinned_inputs(self):
+        from engineering.local_exchange.serialization import sha256_object
+        return {name: sha256_object(value) for name, value in zip(
+            ("approved", "startup", "steady", "memory"), (*self.docs, self.memory))}
+
+    def run_pinned(self, pins):
+        from engineering.platform.runtime_contexts import reconcile_pinned_contexts
+        return reconcile_pinned_contexts(*self.docs, self.memory,
+                                         expected_build_sha256=self.build,
+                                         expected_input_sha256=pins)
+
+    def test_pinned_reconciliation_and_record_digest(self):
+        from engineering.local_exchange.serialization import sha256_object
+        pins = self.pinned_inputs()
+        report = self.run_pinned(pins)
+        record = report["record"]
+        self.assertEqual(record["input_sha256"], pins)
+        self.assertEqual(record["context_reconciliation"], self.run_check())
+        self.assertEqual(record["acceptance"], "NOT RUN")
+        self.assertEqual(report["record_sha256"], sha256_object(record))
+        self.assertEqual(report, self.run_pinned(pins))
+        pins["approved"] = "0" * 64
+        self.assertNotEqual(record["input_sha256"], pins)
+
+    def test_independent_input_pins_refuse_substitution(self):
+        pins = self.pinned_inputs()
+        for name in pins:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "input digest mismatch"):
+                self.run_pinned({**pins, name: "0" * 64})
+        for invalid in (None, {}, {**pins, "extra": "0" * 64}, {**pins, "approved": True}):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "input pins"):
+                self.run_pinned(invalid)
+        # Coherent edits can still match the old structural reconciliation;
+        # they must not be accepted against the independently selected pins.
+        for doc in self.docs:
+            doc["contexts"][0]["owner"] = "replacement"
+        self.assertEqual(self.run_check()["reconciliation"], "MATCH")
+        with self.assertRaisesRegex(ValueError, "input digest mismatch"):
+            self.run_pinned(pins)
+
+    def test_pinned_mismatch_remains_refused(self):
+        self.docs[2]["contexts"].pop(0)
+        record = self.run_pinned(self.pinned_inputs())["record"]
+        self.assertEqual(record["context_reconciliation"]["reconciliation"], "REFUSED")
+        self.assertEqual(record["acceptance"], "NOT RUN")
+
     def test_bad_types_and_bounds(self):
         original = copy.deepcopy(self.docs)
         for value in (True, -1, 0, 1 << 63):
