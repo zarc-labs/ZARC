@@ -1,6 +1,8 @@
 # VDC diagnostic interoperability candidate
 
-Status: 27 isolated host unit tests PASS (9 new, 18 existing). Native execution,
+Status: 27 isolated host unit tests PASS (9 new, 18 existing); no retained artifact of
+that run is recorded in-tree, so the count narrates the authoring session rather than
+evidencing a campaign. Native execution,
 full repository CI, independent protocol peers and acceptance NOT RUN. The local
 coverage fixture is an equivalent capability/role projection, not the exact full
 repository matrix. No frozen requirement or acceptance status is changed.

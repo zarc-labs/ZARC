@@ -130,9 +130,9 @@ Required: re-label the tool's output as a host workflow demonstration (`"executi
 
 The fabricated documents and tools reached `main` through `82d5ba03`, but the branch that produced them is still open: PR #723 (`feat/vhl-implementation`, head `f526ba84`, 21 files, +6197/−189). Merging it re-adds, verbatim, everything §6.3–§6.5 removes:
 
-- `simulation/virtual-lab/IMPLEMENTATION_COMPLETE.md` — "Complete test suite with 100% pass rate", criterion 10 "✅ PASS | 426/426 requirements mapped (100%)", "Sensor models: 4/4 (100%)".
+- `simulation/virtual-lab/IMPLEMENTATION_COMPLETE.md` — quoted only as the retracted text it is, and never an evidenced result: "Complete test suite with 100% pass rate", criterion 10 "✅ PASS | 426/426 requirements mapped (100%)", "Sensor models: 4/4 (100%)".
 - `simulation/virtual-lab/scenarios/p01_scenario_executor.py` — hard-coded results: `"all_ecus_booted": {"expected": True, "actual": True, "passed": True}`, `evidence_summary = {"ecus_booted": 5, "identities_verified": 5}`, `"rollback_verified": True`, `"security_verified": True`.
-- `simulation/virtual-lab/tools/generate_evidence_package.py` — `"overall_status": "ACCEPTED" if passed_checks >= 10`, `"evidence": "426/426 requirements mapped (100% traceability)"`, and the `Scenarios passed:` / `Acceptance score:` lines that produced the deleted `vhl-evidence-package`.
+- `simulation/virtual-lab/tools/generate_evidence_package.py` — quoted only as the retracted fabrication it is: `"overall_status": "ACCEPTED" if passed_checks >= 10`, `"evidence": "426/426 requirements mapped (100% traceability)"`, and the `Scenarios passed:` / `Acceptance score:` lines that produced the deleted `vhl-evidence-package`.
 - `tools/vhl_orchestrator_enhanced.py` — the `deployment_status = "DEPLOYED"` / `boot_status = "BOOTED"` state machine over placeholder blobs, and `simulation/virtual-lab/verification/protocol_validation_report.py` — the writer of the stray report in §6.5.
 
 `tests/test_vhl_integrity.py` blocks those paths and token-scans the lab, `tools/` and `tests/` trees for verdict-shaped strings, so a merge fails `p01-host` rather than a review. #723 should be closed, or rebuilt as separate admitted-model and monitoring changes that carry no acceptance claims.
@@ -157,6 +157,16 @@ Applied on 2026-12-09:
 
 - Binding audit against retained evidence — the recorder run over the published `sil` artifacts found a defect in the bindings themselves: P01-S09's hold and rearm steps were bound to `ZARC-P01-LIFE` marker patterns under `p01-plant-evidence/embedded/*.uart`, and the embedded firmware prints those lines only while a Renode UART tester waits on them inside the CAN-loss Robot test, so no retained capture carries them and the recorder reported a native contradiction for behaviour the native run did observe. Both steps are bound to that Robot report instead, the shared-report limit is stated in the scenario context, and `tests/test_vhl_observation.py` now maps every firmware marker to the artifact class that retains it (`ZARC-P01-LIFE` maps to none) so a binding of that kind fails a test. Every other `uart_marker` pattern was checked against the `printk`/`printf` format strings in `src/runtime/core/applications/p01-network/src/main.c` and `p01-hpc/main.c` and against the capture paths in `simulation/renode/run-p01-hpc.sh`.
 - Exact-`main` verification — §6.1–§6.6 merged 2026-12-09 as PRs #726–#732 at `ad18881f`, with the binding correction following as #733. On that commit `p01-host` and `sil` pass, `build/vhl-trace.json` is published as the `vhl-trace` artifact with `valid: true`, 31 of 426 obligations carrying scenario context, `requirements_covered: 0` and `acceptance: NOT RUN`, and the recorder over the retained `sil` tree reports provenance `REVISION_STAMPED` from `p01-evidence/source-commit.txt` and `p01-network-evidence/source-commit.txt` with 26 of 83 scenario steps bound against the four-ECU evidence tree, and 36 of 83 against the five-node tree retained from run 48257431978. None of that promotes a verdict.
+
+<!-- zarc-evidence-binding: verify-renode-48257431978 -->
+Retention note for that run: RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE. The
+`sil`/`p01-evidence` trees named above are hosted Actions artifacts of
+`.github/workflows/verify-renode.yml` run 48257431978 at revision
+`94e0b3ffa70f94bb5d8bc482fd13b1732c792625`. No `build/` directory and no `.jsonl`, `.tsv`,
+`.mf4` or `.dat` artifact is tracked under `simulation/` at any revision, so no completion
+statement in this review resolves to an archived in-tree digest. The controlled register is
+`simulation/evidence-claims.json` and the enforcing gate is
+`src/engineering/tooling/simulation/simulation_evidence_claims.py`.
 
 The remaining §6.5 item, the silent `p01-hpc` Buildroot failure, is R2.
 
