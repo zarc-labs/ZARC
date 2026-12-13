@@ -14,7 +14,7 @@ Status: draft. This is design intent, not production code. No source module in t
 | Evidence and observability | evidence recorder, timing monitor, diagnostics | contract runtime, time API | control path (record-only) |
 | Offline tooling | registry, manifest validator, verifier, kit, adapter | files/schemas | target runtime |
 
-The dependency rule is testable: a header include from a portable module to Zephyr or a vendor SDK is a defect (ZARC-TEC-001, ZARC-PL-002).
+The dependency rule is testable: a header include from a portable module to Zephyr or a vendor SDK is a defect (ZARC-TEC-001, ZARC-PL-002). The table constrains the target modules above; it is not a statement about import direction between the packages under `src/engineering/`, which is measured in the [package layering model](package-layering.md).
 
 ## 2. Execution model
 

@@ -53,6 +53,7 @@ The formal maturity column below is distinct from the maintainer decision, which
 python docs/verify_requirements_5.py
 python -m engineering.tooling.architecture.gen_architecture_traceability --check
 python -m engineering.tooling.architecture.verify_architecture
+python -m engineering.tooling.architecture.package_layering --check
 python -m engineering architecture verify-allocation-review
 ```
 

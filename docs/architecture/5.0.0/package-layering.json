@@ -1,0 +1,191 @@
+{
+  "edges": {
+    "local_exchange->pipeline": {
+      "count": 1,
+      "note": "",
+      "role": "downward"
+    },
+    "local_exchange->platform": {
+      "count": 2,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "local_exchange->services": {
+      "count": 9,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "local_exchange->simulation": {
+      "count": 34,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "local_exchange->tooling": {
+      "count": 1,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "platform->local_exchange": {
+      "count": 14,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "platform->services": {
+      "count": 11,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "platform->simulation": {
+      "count": 4,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "services->local_exchange": {
+      "count": 29,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "services->platform": {
+      "count": 6,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "services->simulation": {
+      "count": 2,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "simulation->local_exchange": {
+      "count": 33,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "simulation->platform": {
+      "count": 6,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "simulation->services": {
+      "count": 7,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "tooling->local_exchange": {
+      "count": 4,
+      "note": "",
+      "role": "mutual_debt"
+    },
+    "tooling->pipeline": {
+      "count": 9,
+      "note": "",
+      "role": "downward"
+    },
+    "tooling->platform": {
+      "count": 2,
+      "note": "",
+      "role": "downward"
+    },
+    "tooling->services": {
+      "count": 1,
+      "note": "",
+      "role": "downward"
+    },
+    "tooling->simulation": {
+      "count": 1,
+      "note": "",
+      "role": "downward"
+    }
+  },
+  "measured_at_revision": "88b4c24d",
+  "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. Module-level imports remain acyclic.",
+  "module_cycles_permitted": false,
+  "mutual_pairs": [
+    {
+      "counts": [
+        2,
+        14
+      ],
+      "packages": [
+        "local_exchange",
+        "platform"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        9,
+        29
+      ],
+      "packages": [
+        "local_exchange",
+        "services"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        34,
+        33
+      ],
+      "packages": [
+        "local_exchange",
+        "simulation"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        1,
+        4
+      ],
+      "packages": [
+        "local_exchange",
+        "tooling"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        11,
+        6
+      ],
+      "packages": [
+        "platform",
+        "services"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        4,
+        6
+      ],
+      "packages": [
+        "platform",
+        "simulation"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        2,
+        7
+      ],
+      "packages": [
+        "services",
+        "simulation"
+      ],
+      "status": "acknowledged_debt"
+    }
+  ],
+  "packages": [
+    "local_exchange",
+    "pipeline",
+    "platform",
+    "services",
+    "simulation",
+    "tooling"
+  ],
+  "schema": "zarc.package-layering/1.0.0",
+  "scope": "src/engineering package-level import direction, measured from the tree"
+}
