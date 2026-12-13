@@ -12,7 +12,7 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 
 ZARC is an open-source engineering project for software-defined vehicle (SDV) development, supplier interoperability, embedded software and requirements traceability. The project provides controlled engineering documentation, candidate portable runtime software and virtual verification fixtures for engineers evaluating automotive software architectures.
 
-For visual vehicle engineering, synthetic vehicle simulation and signal exploration, see the separate [ZARC Studio project](https://github.com/zarc-labs/ZARC-Studio). Explore both projects at [ZARC Labs](https://github.com/zarc-labs).
+For visual vehicle engineering, synthetic vehicle simulation and signal exploration, see the separate [ZARC Studio project](https://github.com/zarc-labs/ZARC-Studio) and its [public information site](https://zarc-labs.github.io/ZARC-Studio/). Explore both projects at [ZARC Labs](https://github.com/zarc-labs).
 
 | Start here | Source |
 | --- | --- |
