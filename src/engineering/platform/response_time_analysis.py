@@ -74,3 +74,49 @@ def analyze(tasks):
     return {"schema": "zarc.fixed-priority-response-analysis/1", "tasks": rows,
             "result": "PASS" if all(row["result"] == "PASS" for row in rows) else "HOLD",
             "acceptance": "NOT RUN", "assumptions_require_independent_review": True}
+
+
+def analyze_runnable_manifest(manifest, jitter_by_context, *, expected_build_sha256,
+                              expected_manifest_sha256, expected_jitter_sha256):
+    """Project a pinned, periodic preemptive thread allocation into the analyzer.
+
+    This selected profile requires a lower-number-is-higher-priority native
+    domain and nonnegative thread priorities. It does not infer a scheduling
+    model from the manifest, establish WCET, or admit cooperative execution.
+    All contexts must be eligible; no interrupt, callback, event-driven or
+    other context is silently omitted. Caller-supplied execution/blocking
+    allocations and jitter remain assumptions requiring independent review.
+    Supply stable snapshots and independently selected canonical JSON pins.
+    """
+    from engineering.local_exchange.serialization import sha256_object
+    from .runnable_allocations import validate_runnables
+
+    for pin in (expected_manifest_sha256, expected_jitter_sha256):
+        if type(pin) is not str or not re.fullmatch(r"[0-9a-f]{64}", pin):
+            raise ValueError("exact independent analysis input pins required")
+    validate_runnables(manifest, expected_build_sha256=expected_build_sha256)
+    contexts = manifest["contexts"]
+    if len(contexts) > MAX_TASKS:
+        raise ValueError("runnable inventory exceeds analysis scope")
+    if type(jitter_by_context) is not dict or set(jitter_by_context) != {row["id"] for row in contexts}:
+        raise ValueError("exact jitter inventory required")
+    tasks = []
+    for row in contexts:
+        if row["kind"] != "thread" or row["trigger"] != "periodic":
+            raise ValueError("unsupported context in periodic preemptive analysis")
+        tasks.append({"id": row["id"], "priority": row["priority"],
+                      "period_ns": row["period_ns"], "deadline_ns": row["deadline_ns"],
+                      "execution_ns": row["limits"]["cpu_ns"], "blocking_ns": row["blocking_ns"],
+                      "jitter_ns": jitter_by_context[row["id"]]})
+    tasks.sort(key=lambda task: task["id"])
+    # The existing analyzer rejects negative priorities, nonnumeric or absent
+    # bounds, duplicate priorities and unsupported deadline relationships.
+    analysis = analyze(tasks)
+    if sha256_object(manifest) != expected_manifest_sha256 or sha256_object(jitter_by_context) != expected_jitter_sha256:
+        raise ValueError("analysis input digest mismatch")
+    tasks.sort(key=lambda task: task["priority"])
+    record = {"schema": "zarc.runnable-response-analysis/1", "build_sha256": expected_build_sha256,
+              "manifest_sha256": expected_manifest_sha256, "jitter_sha256": expected_jitter_sha256,
+              "scope": "DECLARED_PERIODIC_PREEMPTIVE_THREAD_ALLOCATIONS", "tasks": tasks,
+              "analysis": analysis, "acceptance": "NOT RUN"}
+    return {"record": record, "record_sha256": sha256_object(record)}

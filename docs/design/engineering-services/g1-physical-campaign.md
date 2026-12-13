@@ -201,3 +201,19 @@ wrong-build, missing or different service placement before it evaluates the
 timing and allocation measurements. Legacy campaigns without a placement
 allocation report placement as NOT ASSESSED. The retained record must still
 be traced to the physical target and reviewed by the independent owner.
+
+
+## Runnable allocation response-time projection
+
+The optional `analyze_runnable_manifest` entry in the existing response-time
+analysis module derives tasks from a validated, independently pinned runnable
+allocation manifest and a separately pinned, complete jitter inventory.
+It admits only periodic thread allocations with unique nonnegative priorities
+in the selected fully preemptive, lower-number-is-higher-priority single-core
+model. Unsupported contexts, missing bounds and incompatible deadlines are
+refused rather than omitted. The resulting digest-bound record retains the
+projected task list, input identities and unchanged PASS/HOLD analysis.
+Allocated CPU and blocking bounds are assumptions, not measured WCET or proof
+of the native scheduling model. Independent interference and physical review
+remain required; acceptance remains NOT RUN. Run
+`PYTHONPATH=src:. python -m unittest tests.platform.test_runnable_response_analysis -v`.
