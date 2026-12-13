@@ -45,6 +45,35 @@ class LiveTest(unittest.TestCase):
             self.assertEqual(value["acceptance"], "NOT RUN")
             self.assertNotIn("campaign_sha256", value)
 
+    def test_completed_runner_publishes_final_matched_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.json"
+            frame = {"outputs": {"body": {"demand": 1}, "power": {"demand": 0}}}
+            first_poll = threading.Event()
+            completed = threading.Event()
+
+            class Demo:
+                scenario = {"demands": [1]}
+
+                def snapshot(self):
+                    if completed.is_set():
+                        return {"quality": "NATIVE_CAPTURE_MATCHED", "frames": [frame]}
+                    first_poll.set()
+                    return {"quality": "WAITING", "frames": []}
+
+                def run(self):
+                    if not first_poll.wait(2):
+                        raise AssertionError("observer did not start")
+                    completed.set()
+                    return {"state": "COMPLETED"}
+
+            result = run_observed(Demo(), path, "a" * 64, 5)
+            self.assertEqual(result, {"state": "COMPLETED"})
+            value = json.loads(path.read_text())
+            self.assertEqual(value["frames"], [frame])
+            self.assertEqual(value["acceptance"], "NOT RUN")
+            self.assertNotIn("campaign_sha256", value)
+
     def test_reject_long_or_unpinned(self):
         class Demo:
             scenario = {"demands": [1] * 33}
