@@ -77,6 +77,23 @@ class RuntimeMemoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported memory region"):
             self.run_summary(plan=plan, samples=self.samples + heap)
 
+    def test_no_samples_preserves_all_missing_regions(self):
+        report = self.run_summary(samples=[])
+        record = report["record"]
+        self.assertEqual(record["result"], "INCOMPLETE")
+        self.assertEqual(record["acceptance"], "NOT RUN")
+        self.assertEqual(report["record_sha256"], sha256_object(record))
+        self.assertEqual({row["region_id"] for row in record["rows"]}, {"stack0", "pool0"})
+        for row in record["rows"]:
+            self.assertEqual(row["sample_count"], 0)
+            self.assertIsNone(row["observed_peak_bytes"])
+            self.assertIsNone(row["first_sample_ms"])
+            self.assertIsNone(row["last_sample_ms"])
+            self.assertFalse(row["sampling_window_complete"])
+            self.assertEqual(row["result"], "INCOMPLETE")
+        with self.assertRaisesRegex(ValueError, "invalid sample inventory"):
+            self.run_summary(samples={})
+
     def test_bad_samples_refused(self):
         for samples in (
             self.samples + [self.samples[0]],
