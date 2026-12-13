@@ -40,7 +40,7 @@ class ScopedEvidenceValidityTests(unittest.TestCase):
         self.assertEqual(report["acceptance"], "NOT RUN")
 
     def test_missing_fields_report_owner(self):
-        for field in self.scopes["BODY"]["source"]:
+        for field in tuple(self.scopes["BODY"]["source"]):
             with self.subTest(field=field):
                 original = self.scopes["BODY"]["source"].pop(field)
                 try:
