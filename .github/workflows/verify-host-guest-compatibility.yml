@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MIT
+name: Host guest compatibility (issue 911)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-host-guest-compatibility.yml'
+      - 'simulation/providers/runtime-qemu/**'
+      - 'src/runtime/core/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-host-guest-compatibility.yml'
+      - 'simulation/providers/runtime-qemu/**'
+      - 'src/runtime/core/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-guest:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            expected_version: '24.04'
+          - runner: ubuntu-latest
+            expected_version: '26.04'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Record and validate actual host environment
+        env:
+          EXPECTED_VERSION: ${{ matrix.expected_version }}
+        run: |
+          set -euxo pipefail
+          cat /etc/os-release
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = "$EXPECTED_VERSION"
+          uname -srmo
+          cc --version
+          c++ --version
+          cmake --version
+          ldd --version
+          ulimit -a
+          git rev-parse HEAD
+      - name: Build unchanged standalone guest regression in Release mode
+        run: |
+          set -euxo pipefail
+          cmake -S simulation/providers/runtime-qemu -B "$RUNNER_TEMP/guest-standalone" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/guest-standalone" --parallel 2
+      - name: Exercise all existing guest checks repeatedly
+        run: |
+          set -euxo pipefail
+          ctest --test-dir "$RUNNER_TEMP/guest-standalone" --output-on-failure --no-tests=error --repeat until-fail:3
