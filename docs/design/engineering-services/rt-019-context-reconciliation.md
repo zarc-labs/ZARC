@@ -28,3 +28,17 @@ object fields. Use stable local files. The command emits one JSON report on
 stdout with exit 0 for MATCH or 1 for REFUSED reconciliation. Invalid input
 or an identity mismatch yields exit 2, a diagnostic on stderr and no report.
 These exit codes indicate evidence consistency only, not product acceptance.
+
+
+## Runnable allocation integration
+
+`engineering.platform.runnable_allocations.reconcile_runnable_manifest`
+derives the approved RT-019 context projection directly from the validated
+runnable allocation manifest. The caller provides independent canonical JSON
+SHA-256 pins for the entire manifest, startup, steady and memory documents.
+The full manifest pin covers timing, priorities and resource allocations even
+when they are not included in the context projection. The existing pinned
+context reconciliation supplies the nested review and preserves mismatches.
+A matching report does not establish approval authenticity, native collection
+completeness or physical acceptance. Supply stable snapshots.
+Run `PYTHONPATH=src:. python -m unittest tests.platform.test_runnable_allocations tests.platform.test_runtime_contexts -v`.
