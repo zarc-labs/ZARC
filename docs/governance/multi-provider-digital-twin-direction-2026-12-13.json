@@ -1,0 +1,84 @@
+{
+  "schema": "zarc.multi-provider-digital-twin-direction/1",
+  "date": "2026-12-13",
+  "step": "5.9",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Vendor-neutral multi-provider simulation and configuration-specific visual digital twins using actual ZARC software where possible, synchronized execution and independently admitted models and providers.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "1c1b897ef12d2b44052369cf1e18229c4bcab2ca",
+    "files": {
+      "docs/architecture/5.0.0/14-simulation-twin.md": "b88e49c0bcd860e210fe8b09421b09e63979ba44",
+      "docs/architecture/5.0.0/adr/ADR-0009-simulation-evidence.md": "754ae00a4134d893b9650c3a051e4286d3b85ec7",
+      "docs/governance/cr-015-cosimulation-direction.json": "b7765bbe9cb11e7b48845c15c9de3181e1b3b802",
+      "simulation/vehicle/cosim-master.md": "b13afd9e6af2e06f36b4782abdf307fb6f78691b",
+      "simulation/vehicle/fmi-execution.md": "57967eeb8851c74e1f9048aa0b62181c8498f2b7",
+      "simulation/vehicle/native-networks.md": "8f2f9639485e089ba55010fe400d122bd02be018",
+      "simulation/vehicle/reference-integrated-studio.md": "e5c04a9dae0cdb32cb5fae0b872060183852ae02",
+      "simulation/vehicle/reference-twin.md": "193a7d3faa881ee5b520759dc7e430e3f19d1e17"
+    }
+  },
+  "reuse": "Retain ARC-014, ADR-0009, CR-015, INT-010 scenario/fixture control, INT-016 provider execution and INT-017 outbound observation. FMI 3.0 preferred for new candidate integrations, admitted FMI 2.0 retained. No competing normative interface or change-request closure.",
+  "reviewed_routes": [
+    {
+      "scope": "Native firmware and emulation",
+      "providers": [
+        "Renode",
+        "QEMU",
+        "SIL Kit"
+      ],
+      "finding": "Studio runtime README describes fixed native and synchronized batches, including P01 native and sustained; actual exact-revision integrated execution not verified here."
+    },
+    {
+      "scope": "Synchronous graph",
+      "finding": "Existing graph master uses prior completed outputs, explicit one-step cycle delay, one time authority and run invalidation on failure; no implicit solver iteration."
+    },
+    {
+      "scope": "FMI/SSP",
+      "finding": "Existing fixed FMI2/3 co-simulation and analytic oracle, fixed FMI2 SSP pair; generic model admission, scheduled execution, independent conformance and correlation remain open."
+    },
+    {
+      "scope": "Additional native tools",
+      "providers": [
+        "SystemC/TLM",
+        "ns-3",
+        "OMNeT++",
+        "CARLA"
+      ],
+      "finding": "Existing scoped native fixtures described; CARLA observation-only; full orchestration and correlation outstanding."
+    },
+    {
+      "scope": "Host visualization",
+      "finding": "Existing reference Studio documents local datagram transcript comparison; glTF host evidence twin records 21 ECU role markers and 24 observation frames. Illustrative geometry and motion, not live target evidence or automotive wire exchange."
+    }
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "d7cbeeb14b5ccf190cd04c6b08dedaddd1fcaa25",
+    "files": {
+      "runtime/README.md": "07ccef272b2d3ad68cc2f05eb29ef9a74472de52",
+      "lab/simulation-engine.mjs": "1ebbf2cafc3121117f38444ca8970c72756ee9eb",
+      "lab/simulation-reference.mjs": "250982d60c69e516de205f6388c1df6d738edc49",
+      "architecture/platform-stack.json": "3d938e3fbedf95e6f5c4e228690fccd47fddbbb1",
+      "runtime/bridge.mjs": "af17698b0cea9593939692834d0fe270b25f548f"
+    },
+    "scope": "Separate deterministic behavioral reference from actual native batch and retained replay. Keep Babylon.js visualization and existing host bridge; no silent synthetic fallback. Source declarations do not establish end-to-end execution."
+  },
+  "rules": [
+    "Pin exact project, topology, source, firmware, provider/model, tool versions, capabilities and workload; label unsupported and unavailable operations.",
+    "Separate MIL, SIL, PIL, HIL, physical and independent evidence. Define correlation tolerances in advance where allocated; virtual timing is not physical timing.",
+    "One logical time authority per synchronized run; declared grant, step, acknowledgement, reset/epoch, ordering and boundary-data exchange semantics. Time-only synchronization does not prove synchronized data exchange.",
+    "Use trusted authorized models within reviewed resource and isolation boundaries. Preserve offline operation and optional commercial tooling subject to rights and admission.",
+    "Twin observation retains provenance, identity, units, validity, quality, clock and measured versus commanded state; stale data cannot appear live. No physical control authority through visualization.",
+    "Reuse existing scenario, runtime and model workflows; extend only demonstrated gaps; do not make a simulator or Studio a mandatory embedded runtime dependency."
+  ],
+  "remaining": [
+    "Complete exact-revision native and synchronized provider execution, P01 sustained campaign, replay and resource evidence.",
+    "Reconcile shared scenario and provider capabilities across projects; expand interactive virtual integration only with explicit admitted scope.",
+    "Complete selected FMI/SSP model and tool admission, independent comparison, applicable physical correlation and tool-confidence review.",
+    "Complete upstream applicability and exact evidence-to-visualization traceability; no qualified digital-twin fidelity claim."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
