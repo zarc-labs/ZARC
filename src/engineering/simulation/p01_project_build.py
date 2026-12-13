@@ -12,7 +12,7 @@ import time
 
 from .lockstep_native_campaign import check_source, require
 from .p01_demo import stop_process
-from .p01_project import inspect_build, read
+from .p01_project import inspect_build, parse_bytes
 
 BUILDROOT_REVISION = "ffbffaea9f3fa08a5bdbad772441ee8e0e506401"
 
@@ -34,7 +34,7 @@ def execute(source, revision, project, project_sha256, buildroot, timeout=10800)
             raw = stream.read(294913)
         require(0 < len(raw) <= 294912 and hashlib.sha256(raw).hexdigest() == project_sha256,
                 "project input digest changed")
-        return read(project, source, revision)
+        return parse_bytes(raw, source, revision)
     selected = admitted()
     check_source(source, revision)
     check_source(buildroot, BUILDROOT_REVISION)
