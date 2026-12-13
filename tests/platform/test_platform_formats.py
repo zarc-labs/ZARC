@@ -15,6 +15,23 @@ def encoded(data):
     return json.dumps(data, sort_keys=True).encode()
 
 
+def _host_allows_symlinks():
+    # Windows refuses unprivileged symlink creation, which blocks building the
+    # fixture rather than exercising the refusal. The guard stays inert where
+    # link creation works, so the product check still runs on CI.
+    with tempfile.TemporaryDirectory() as folder:
+        probe = Path(folder) / "probe"
+        probe.write_text("x")
+        try:
+            (Path(folder) / "link").symlink_to(probe)
+        except (OSError, NotImplementedError):
+            return False
+    return True
+
+
+HOST_ALLOWS_SYMLINKS = _host_allows_symlinks()
+
+
 class PlatformFormatsTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -63,6 +80,7 @@ class PlatformFormatsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             inspect_layout(self.root)
 
+    @unittest.skipUnless(HOST_ALLOWS_SYMLINKS, "host refuses unprivileged symlink creation")
     def test_oci_symlink_refused(self):
         path = self.root / "blobs/sha256" / self.layer["digest"][7:]
         target = self.root / "other"

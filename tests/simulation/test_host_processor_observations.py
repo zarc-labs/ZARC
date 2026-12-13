@@ -15,6 +15,15 @@ def measure(work, **kwargs):
                                      configuration_sha256="b"*64, **kwargs)
 
 
+def burn_cpu():
+    # Process CPU clocks are accounted per scheduler tick on some hosts, so a
+    # C-level sum can finish between two updates and read back as exactly 0.
+    total = 0
+    for value in range(4_000_000):
+        total = (total + value * value) & 0xFFFFFFFF
+    return total
+
+
 class HostProcessorTests(unittest.TestCase):
     def test_exact_core_accounting_no_guest_double_count(self):
         with TemporaryDirectory() as folder:
@@ -33,7 +42,7 @@ class HostProcessorTests(unittest.TestCase):
                 p._cpu_delta(a,None)
 
     def test_actual_thread_and_process_clocks(self):
-        r = measure(lambda: sum(range(100000)))["record"]
+        r = measure(burn_cpu)["record"]
         self.assertGreater(r["process_cpu_ns"], 0)
         if hasattr(time, "thread_time_ns"):
             self.assertGreater(r["calling_thread_cpu_ns"], 0)
