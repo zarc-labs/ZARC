@@ -25,7 +25,11 @@ class ProviderPairTest(unittest.TestCase):
 
     def audit(self, profile='a', kind='PHYSICAL', paths=None):
         if paths is not None:
-            self.depfile.write_text('core.o: ' + ' '.join(map(str, paths)) + '\n')
+            # A depfile names inputs relative to the compiler invocation, and the
+            # format reserves both backslash and a second colon, so an absolute
+            # Windows path cannot be expressed. Resolving happens in the audit.
+            recorded = [p.relative_to(self.root).as_posix() for p in paths]
+            self.depfile.write_text('core.o: ' + ' '.join(recorded) + '\n')
         return audit_build(repo=self.repo, profile=profile, kind=kind,
                            units={'generic/core.c': {'directory': self.root, 'depfile': self.depfile}},
                            generic_roots=('generic',), system_roots=())
