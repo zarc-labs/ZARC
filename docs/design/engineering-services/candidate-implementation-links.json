@@ -9458,18 +9458,28 @@
       "requirement_id": "ZARC-ADOPT-053",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
-        "src/engineering/platform/physical_campaign.py"
+        "src/engineering/platform/physical_campaign.py",
+        "src/engineering/platform/profile_budget.py"
       ],
       "test_paths": [
-        "tests/platform/test_physical_campaign.py"
+        "tests/platform/test_physical_campaign.py",
+        "tests/engineering_services/test_profile_budget.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected G1 workload/configuration-bound timing, jitter, memory, queue and indicator budgets checked by evaluator; missing or changed allocations refused. Complete per-profile startup, energy, CPU and headroom budget manifest, authorized owners/methods, CI regression and actual physical measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected G1 workload/configuration-bound timing, jitter, memory, queue and indicator budgets checked by evaluator; missing or changed allocations refused. Complete per-profile startup, energy, CPU and headroom budget manifest, authorized owners/methods, CI regression and actual physical measurements remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. The configuration-bound evaluator in profile_budget.py and its detailed design adopt-053-profile-budget.md cover all eight metric types, explicit allocation/exclusion, declared approval, size-regression checks, physical evidence classification and detached results. Eight synthetic tests are explicitly scheduled through candidate-units; genuine workload allocations, instrument provenance, authenticated approvals, actual CI size inputs and physical qualification remain open.",
       "unit_test_ids": [
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_candidate_not_acceptance",
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_thresholds",
         "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_missing_release_and_simulation",
-        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_external_digest_and_allocation"
+        "tests.platform.test_physical_campaign.PhysicalCampaignTests.test_external_digest_and_allocation",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_complete_candidate_does_not_claim_acceptance",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_result_is_detached_from_reused_input_records",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_missing_and_stale_approval_block",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_physical_timing_and_missing_measurement",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_size_regression_and_minimum_headroom",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_exclusion_requires_approved_scope_and_missing_allocation_blocks",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_scope_units_duplicates_and_bounds_refused",
+        "tests.engineering_services.test_profile_budget.ProfileBudgetTests.test_pinned_input_refuses_alteration_and_duplicate_keys"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
@@ -9478,13 +9488,16 @@
       "requirement_id": "ZARC-ASR-002",
       "design": "docs/design/engineering-services/rt-026-isolation-budget.md",
       "source_paths": [
-        "src/engineering/platform/isolation_budget.py"
+        "src/engineering/platform/isolation_budget.py",
+        "src/runtime/core/src/safety_monitor.c",
+        "src/runtime/core/include/zarc/safety_monitor.h"
       ],
       "test_paths": [
-        "tests/platform/test_isolation_budget.py"
+        "tests/platform/test_isolation_budget.py",
+        "src/runtime/core/tests/test_safety_monitor.c"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Synthetic resource-domain allocation, exact and over-budget reservations, ticket ownership, unsupported capabilities and stack observations; no native enforcement assessed. Approved mixed-criticality allocation and actual timing, memory, DMA, accelerator, shared power/reset independence and independent safety analysis remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred.",
+      "scope": "Synthetic resource-domain allocation, exact and over-budget reservations, ticket ownership, unsupported capabilities and stack observations; no native enforcement assessed. Approved mixed-criticality allocation and actual timing, memory, DMA, accelerator, shared power/reset independence and independent safety analysis remain open. Current runtime-contracts job schedules the explicitly linked host contract fixtures; remaining selectors and target evidence are not inferred. Portable host fixture records allocated interference-axis evidence and refuses missing axes; does not demonstrate physical isolation or independent analysis. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
       "unit_test_ids": [
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_exact_and_one_over_each_dimension",
         "tests.platform.test_isolation_budget.IsolationBudgetTests.test_atomic_refusal_and_lease_ownership",
@@ -9520,6 +9533,27 @@
           "test_path": "tests/platform/test_isolation_budget.py",
           "selector": "def test_stack_watermark_and_scope(",
           "scope": "Selected host contract fixture; not native target execution"
+        },
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_safety_monitor.c",
+          "selector": "test_interference_and_comm_model();",
+          "scope": "Portable host fixture records allocated interference-axis evidence and refuses missing axes; does not demonstrate physical isolation or independent analysis."
+        }
+      ],
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_interference_declare",
+          "anchor": "enum zarc_result zarc_interference_declare(struct zarc_safety *safety,",
+          "scope": "Portable host fixture records allocated interference-axis evidence and refuses missing axes; does not demonstrate physical isolation or independent analysis."
+        },
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_interference_accept",
+          "anchor": "enum zarc_result zarc_interference_accept(const struct zarc_safety *safety,",
+          "scope": "Portable host fixture records allocated interference-axis evidence and refuses missing axes; does not demonstrate physical isolation or independent analysis."
         }
       ]
     },
@@ -12474,19 +12508,39 @@
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/platform/physical_approval.py",
+        "src/runtime/core/src/safety_monitor.c",
+        "src/runtime/core/include/zarc/safety_monitor.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-010 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_safety_monitor.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-010 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture records a caller-supplied fault-model mask, residual value and assumption reference, refusing empty assumptions or model; does not calculate residual error or establish independent safety analysis. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_safety_monitor.c",
+          "selector": "test_interference_and_comm_model();",
+          "scope": "Portable host fixture records a caller-supplied fault-model mask, residual value and assumption reference, refusing empty assumptions or model; does not calculate residual error or establish independent safety analysis."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_safety_comm_model",
+          "anchor": "enum zarc_result zarc_safety_comm_model(struct zarc_safety *safety,",
+          "scope": "Portable host fixture records a caller-supplied fault-model mask, residual value and assumption reference, refusing empty assumptions or model; does not calculate residual error or establish independent safety analysis."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-011",
@@ -12518,38 +12572,102 @@
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/platform/physical_approval.py",
+        "src/runtime/core/src/safety_monitor.c",
+        "src/runtime/core/include/zarc/safety_monitor.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-012 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_safety_monitor.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-012 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_safety_monitor.c",
+          "selector": "test_silicon_reports();",
+          "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_safety_init",
+          "anchor": "enum zarc_result zarc_safety_init(struct zarc_safety *safety,",
+          "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
+        },
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_silicon_report",
+          "anchor": "enum zarc_result zarc_silicon_report(struct zarc_safety *safety,",
+          "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
+        },
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_silicon_ready",
+          "anchor": "bool zarc_silicon_ready(const struct zarc_safety *safety)",
+          "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
+        },
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_safety_escalate",
+          "anchor": "enum zarc_result zarc_safety_escalate(struct zarc_safety *safety,",
+          "scope": "Portable host fixture checks allocated mechanism reports, validity, readiness and escalation, not actual vendor facilities or hardware diagnosis."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-013",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/platform/physical_approval.py",
+        "src/runtime/core/src/safety_monitor.c",
+        "src/runtime/core/include/zarc/safety_monitor.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-013 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_safety_monitor.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-013 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_safety_monitor.c",
+          "selector": "test_external_monitors();",
+          "scope": "Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_monitor_report",
+          "anchor": "enum zarc_result zarc_monitor_report(struct zarc_safety *safety,",
+          "scope": "Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence."
+        },
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_monitor_valid",
+          "anchor": "bool zarc_monitor_valid(const struct zarc_safety *safety, enum zarc_monitor monitor)",
+          "scope": "Portable host fixture checks declared external-monitor ownership and independent-protection preservation, not actual PMIC, clock, voltage or thermal bench evidence."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-ASR-014",
@@ -12601,19 +12719,39 @@
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
         "src/engineering/services/lifecycle_supervision.py",
-        "src/engineering/platform/physical_approval.py"
+        "src/engineering/platform/physical_approval.py",
+        "src/runtime/core/src/safety_monitor.c",
+        "src/runtime/core/include/zarc/safety_monitor.h"
       ],
-      "test_paths": [],
-      "workflow": null,
-      "scope": "Candidate mapping for ZARC-ASR-028 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated.",
-      "workflow_test_refs": [],
+      "test_paths": [
+        "src/runtime/core/tests/test_safety_monitor.c"
+      ],
+      "workflow": ".github/workflows/native-review.yml",
+      "scope": "Candidate mapping for ZARC-ASR-028 allocated to CMP-015; interfaces INT-011; gate G4; scope P; candidate source exists; integrated execution not demonstrated. Portable host fixture compares supplied detection and reaction intervals to configured normal, degraded and reset budgets, including exact boundary and overflow; does not measure physical reaction time or establish approved FTTI. The native-review host job builds and invokes the CTest safety_monitor fixture; execution and acceptance remain separate.",
+      "workflow_test_refs": [
+        {
+          "workflow": ".github/workflows/native-review.yml",
+          "job": "host",
+          "test_path": "src/runtime/core/tests/test_safety_monitor.c",
+          "selector": "test_fault_reaction_budget();",
+          "scope": "Portable host fixture compares supplied detection and reaction intervals to configured normal, degraded and reset budgets, including exact boundary and overflow; does not measure physical reaction time or establish approved FTTI."
+        }
+      ],
       "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
       "reviewed_files": {
         "docs/architecture/5.0.0/06-software-design.md": "3af205b2c743eabee2d043747e58b4cd88fe57b8500ec467572a40c1c55c73e8",
         "src/engineering/services/lifecycle_supervision.py": "dde73879a21470c7949d9e43fae608a949e116b9611e67cad7a74dca74537f13",
         "src/engineering/platform/physical_approval.py": "62583690fb6083e6ba7919b0495840e0eb88e01dae5f5b7ef6b1d715d14e3dc7"
       },
-      "retired_workflow": ".github/workflows/verify-architecture.yml"
+      "retired_workflow": ".github/workflows/verify-architecture.yml",
+      "native_source_anchors": [
+        {
+          "path": "src/runtime/core/src/safety_monitor.c",
+          "symbol": "zarc_fault_reaction",
+          "anchor": "enum zarc_result zarc_fault_reaction(struct zarc_safety *safety,",
+          "scope": "Portable host fixture compares supplied detection and reaction intervals to configured normal, degraded and reset budgets, including exact boundary and overflow; does not measure physical reaction time or establish approved FTTI."
+        }
+      ]
     },
     {
       "requirement_id": "ZARC-SAF-001",
