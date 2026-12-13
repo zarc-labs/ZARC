@@ -1,12 +1,23 @@
 # SPDX-License-Identifier: MIT
-"""Protocol validation suite for all 9 NET-referenced protocols.
+"""Model-consistency suite for the lab's behavioural protocol stand-ins.
 
-Exercises the existing logical models only. No physical bus, native controller,
-wire timing or interoperability claims. Each protocol section validates:
+MODEL_SCOPE: behavioural-approximation, not protocol-conformant. The name of this
+file is historical and is kept because audit records cite it; it is NOT a protocol
+conformance suite and passing it is not evidence of protocol behaviour.
+
+The suite exercises the existing logical models only. No physical bus, native
+controller, wire timing or interoperability claim is made or supported. The CAN
+section asserts the stand-in's own labels, including its single-counter
+error-passive/bus-off thresholds of >10 and >20, which diverge from CAN 2.0A
+separate TEC/REC counters with error-passive above 128 and bus-off above 255.
+There is no bit timing, arbitration, bus load, error frame or bus-off recovery in
+what is exercised here; `test_can_timing_determinism` only confirms that a caller
+supplied label is copied through, which is not a timing property. Each protocol
+section validates:
   - Model construction and boundary checks
-  - Core protocol behaviour (message flow, state machines, encoding)
-  - Error handling and fault confinement
-  - Timing determinism where the model provides it
+  - Declared model behaviour (message flow, state labels, encoding)
+  - Error handling and fault confinement as the model approximates it
+  - Label propagation determinism where the model provides it
 
 Protocols covered:
   1. CAN / CAN FD  (peripherals/can.py + communication_session.py canfd link)
@@ -32,7 +43,7 @@ from can import CANMessage, CANController, CANBus
 
 
 class CANProtocolValidation(unittest.TestCase):
-    """Validate CAN/CAN FD model: broadcasting, error handling, timing."""
+    """Broadcast fan-out, threshold relabelling and label stamping - no timing."""
 
     def test_can_message_broadcast_to_all_peers(self):
         bus = CANBus(bus_id="test-can")

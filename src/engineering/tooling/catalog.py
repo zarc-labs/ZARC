@@ -97,6 +97,7 @@ TOOLS = {
     "simulation_evidence_claims": Tool("simulation", "engineering.tooling.simulation.simulation_evidence_claims", True),
     "trace_vhl_verification": Tool("simulation", "engineering.tooling.simulation.trace_vhl_verification", True),
     "validate_vhl_inventory": Tool("simulation", "engineering.tooling.simulation.validate_vhl_inventory", True),
+    "verify_model_scope": Tool("simulation", "engineering.tooling.simulation.verify_model_scope", True),
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
     "vhl_completion_dashboard": Tool("simulation", "engineering.tooling.simulation.vhl_completion_dashboard", True),
     "vhl_orchestrator": Tool("simulation", "engineering.tooling.simulation.vhl_orchestrator", True),

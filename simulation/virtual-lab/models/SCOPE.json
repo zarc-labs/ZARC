@@ -1,0 +1,191 @@
+{
+  "schema": "zarc.vhl-model-scope/1",
+  "model_scope": "behavioural-approximation, not protocol-conformant",
+  "protocol_conformant": false,
+  "description": "Candidate host-side model tree. Integration status is asserted per subtree and re-checked against the repository by python -m engineering.tooling.simulation.verify_model_scope. 'integrated' means a non-test file outside this tree reaches the subtree by import, runpy.run_path, sys.path insertion or a CI step. No entry here is evidence of protocol behaviour, target execution or admitted virtual hardware.",
+  "acceptance": "NOT RUN",
+  "scope_marker_files": [
+    "simulation/virtual-lab/models/peripherals/can.py",
+    "simulation/virtual-lab/models/peripherals/__init__.py",
+    "simulation/virtual-lab/models/peripherals/README.md",
+    "simulation/providers/flexray/main.cpp",
+    "simulation/providers/README.md",
+    "simulation/vehicle/flexray-silkit.md"
+  ],
+  "entries": [
+    {
+      "path": "vehicle-plant",
+      "integration": "integrated",
+      "production_importers": [
+        "docker/entrypoint.sh",
+        "simulation/renode/p01_feedback.py",
+        "simulation/renode/p01_plant.py",
+        "simulation/renode/verify_p01_plant.py",
+        "simulation/virtual-lab/target-boot/vehicle_campaign.py",
+        "src/engineering/simulation/p01_demo.py",
+        "src/engineering/simulation/p01_project.py"
+      ],
+      "test_importers": [
+        "simulation/virtual-lab/tests/test_integrated_vehicle.py",
+        "simulation/virtual-lab/verification/test_protocol_validation.py",
+        "simulation/virtual-lab/visualization/test_vehicle_live_view.py",
+        "tests/local_exchange/test_studio_native_soak.py",
+        "tests/test_model_scope_gate.py"
+      ],
+      "workflow_references": [
+        ".github/workflows/verify-renode.yml",
+        ".github/workflows/verify-vhl-target-boot.yml"
+      ],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md"
+      ],
+      "in_tree_dependents": [],
+      "note": "Reached by path only: p01_demo.py and p01_project.py use runpy.run_path on vehicle-plant/p01_thermal.py, not a package import of this model layer. Fixed logical STEP_MS, no clock."
+    },
+    {
+      "path": "peripherals",
+      "integration": "unintegrated",
+      "candidate_only": true,
+      "production_importers": [],
+      "test_importers": [
+        "simulation/virtual-lab/tests/test_integrated_vehicle.py",
+        "simulation/virtual-lab/tests/test_peripheral_models.py",
+        "simulation/virtual-lab/verification/test_protocol_validation.py",
+        "tests/test_model_scope_gate.py"
+      ],
+      "workflow_references": [],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md"
+      ],
+      "in_tree_dependents": [
+        "simulation/virtual-lab/models/vehicle-plant/p01_integrated_vehicle.py"
+      ],
+      "note": "CAN and GPIO behavioural stand-ins. Not protocol providers; see can_divergences. The only in-tree importer, vehicle-plant/p01_integrated_vehicle.py, is itself reached solely from simulation/virtual-lab/tests/test_integrated_vehicle.py."
+    },
+    {
+      "path": "sensors",
+      "integration": "unintegrated",
+      "candidate_only": true,
+      "production_importers": [],
+      "test_importers": [
+        "simulation/virtual-lab/tests/test_integrated_vehicle.py",
+        "simulation/virtual-lab/tests/test_sensor_models.py",
+        "tests/test_vhl_host_models.py"
+      ],
+      "workflow_references": [],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md",
+        "simulation/virtual-lab/p01-implementation-status.md"
+      ],
+      "in_tree_dependents": [
+        "simulation/virtual-lab/models/vehicle-plant/p01_integrated_vehicle.py"
+      ],
+      "note": "Host arithmetic only. No native driver, no target execution, no admitted channel."
+    },
+    {
+      "path": "actuators",
+      "integration": "unintegrated",
+      "candidate_only": true,
+      "production_importers": [],
+      "test_importers": [
+        "simulation/virtual-lab/tests/test_actuator_models.py",
+        "simulation/virtual-lab/tests/test_integrated_vehicle.py",
+        "tests/test_vhl_host_models.py"
+      ],
+      "workflow_references": [],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md",
+        "simulation/virtual-lab/p01-implementation-status.md"
+      ],
+      "in_tree_dependents": [
+        "simulation/virtual-lab/models/vehicle-plant/p01_integrated_vehicle.py"
+      ],
+      "note": "Host arithmetic only. Actuation commands here never reach a pin, a PWM register or a lamp."
+    },
+    {
+      "path": "processors",
+      "integration": "documentation-only",
+      "candidate_only": true,
+      "readme": true,
+      "limitation_text": "These are planning entries, not admitted hardware models.",
+      "production_importers": [],
+      "test_importers": [
+        "tests/test_model_scope_gate.py"
+      ],
+      "workflow_references": [],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md",
+        "simulation/virtual-lab/infrastructure-tools.md"
+      ],
+      "in_tree_dependents": [],
+      "note": "README.md only. No virtual processor model exists in this tree, so no ECU instance in inventory/ecu-instances.json has an admitted virtual processor model here."
+    },
+    {
+      "path": "fault_injection.py",
+      "integration": "unintegrated",
+      "candidate_only": true,
+      "production_importers": [],
+      "test_importers": [],
+      "workflow_references": [],
+      "documentation_references": [
+        "docs/verification/vhl-physical-replacement-review.md",
+        "simulation/virtual-lab/README.md"
+      ],
+      "in_tree_dependents": [],
+      "note": "Orphaned: no production file, no test file and no other file in this tree references it. Its fault names are not evidence that any fault was injected anywhere."
+    }
+  ],
+  "can_divergences": {
+    "standard": "CAN 2.0A / ISO 11898-1",
+    "arbitration": "absent - broadcast copies to every peer, so no identifier precedence or collision",
+    "bit_timing": "absent - bitrate and timestamp are stored, never used to advance time",
+    "bus_load": "absent",
+    "error_frames": "absent",
+    "bus_off_recovery": "absent - clear_errors relabels ACTIVE immediately",
+    "payload_limit": "unenforced - 8-byte and 64-byte payloads are accepted identically",
+    "buffer_overflow": "deque(maxlen=64) silently drops the oldest frame"
+  },
+  "can_model": {
+    "source": "simulation/virtual-lab/models/peripherals/can.py",
+    "error_counters": "single error_count, not separate TEC and REC",
+    "model_error_passive_above": 10,
+    "model_bus_off_above": 20,
+    "standard_error_passive_above": 128,
+    "standard_bus_off_above": 256,
+    "note": "The model thresholds are approximations chosen for short host scenarios. They are not the standard's numbers and must not be cited as error-confinement evidence."
+  },
+  "ecu_inventory": {
+    "path": "simulation/virtual-lab/inventory/ecu-instances.json",
+    "instances": 6,
+    "top_level_keys": 7,
+    "note": "Six ECU instances are declared (instances length and counts.total are both 6). Seven is the number of top-level JSON keys, which is where the two counts were conflated. All six are PROPOSED with firmware NOT BUILT, identity NOT VERIFIED and deployment PENDING."
+  },
+  "disambiguation": {
+    "model_tree": "simulation/virtual-lab/models",
+    "consumed_module": "src/engineering/simulation/virtual_lab.py",
+    "consumed_module_class": "FunctionalVehicleLab",
+    "integration": "integrated",
+    "consumers": [
+      "src/engineering/local_exchange/studio_desktop.py",
+      "src/engineering/simulation/native_ecu.py",
+      "src/engineering/simulation/native_ecu_live.py",
+      "src/engineering/simulation/native_ecu_renode.py",
+      "src/engineering/simulation/provider_session.py",
+      "src/engineering/tooling/studio/install_studio.py",
+      "src/engineering/tooling/studio/studio_portable.py",
+      "tests/simulation/test_functional_vehicle_lab.py",
+      "tests/simulation/test_provider_session_contract.py",
+      "tests/test_model_scope_gate.py"
+    ],
+    "documented_in": [
+      "simulation/virtual-lab/README.md",
+      "docs/verification/vhl-physical-replacement-review.md"
+    ],
+    "note": "The kebab-path directory simulation/virtual-lab/models and the snake-case module virtual_lab.py are different components. Only the module is imported by production code; the directory is mostly candidate code."
+  }
+}
