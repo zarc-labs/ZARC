@@ -58,6 +58,8 @@ unchanged and no network attempt occurred.
 
 For local retention and fresh restoration of an existing synthetic H0 exchange package, see the [archive retrieval procedure](h0-evidence-archive-retrieval.md). It retains original decisions and uses the existing package verifier; external and production retention evidence remain open.
 
+For the selected versioned local engineering-tool binding, standards alternatives and independent H1 migration/substitution plan, see the [interchange profile selection](engineering-interchange-profile-selection.md). This is a candidate binding selection only; independent execution and approval remain outstanding.
+
 ## Evidence boundary
 
 - H0 has integrated synthetic development tests. Historical PR #316 and subsequent CI report `SYNTHETIC_HOST` evidence; no independent H1 result is claimed.
