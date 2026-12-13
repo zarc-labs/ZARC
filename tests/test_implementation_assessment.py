@@ -45,6 +45,7 @@ def fixture():
               "acceptance_criteria": "Criterion 0", "disposition": "PARTIAL",
               "finding": "Missing behavior", "review_method": "Synthetic review", "reviewed_base": revision,
               "candidate_link": deepcopy(link), "reviewed_files": dict(blobs),
+              "pin_algorithm": "git-blob-sha1",
               "reviewed_allocation": allocation_identity(deepcopy(rows[0])), "allocation_review_base": revision}
     reviews = {"schema": "zarc.implementation-assessments/2", "records": [record]}
     return register, execution, reviews, blobs
@@ -61,6 +62,60 @@ class ImplementationAssessmentTests(unittest.TestCase):
         self.assertEqual(valid["REQ-0"]["review_status"], "RECORDED")
         with self.assertRaisesRegex(ValueError, "missing from resolved trees"):
             reviewed_rows(register, reviews, blobs, {})
+
+    def test_content_algorithm_requires_checkable_base_identities(self):
+        register, _, reviews, blobs = fixture()
+        record = reviews["records"][0]
+        record["pin_algorithm"] = "sha256-blob-bytes"
+        record["reviewed_files"] = {path: "e" * 64 for path in blobs}
+        tree = {"a" * 40: dict(blobs)}
+        # Without the committed content at the declared base the identity format is not
+        # checkable, so the record stays under review instead of being trusted.
+        self.assertIn("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW",
+                      reviewed_rows(register, reviews, blobs, tree)["REQ-0"]["stale_reasons"])
+        # With them, a content identity that does not reproduce at its own base is exposed.
+        wrong = {"a" * 40: {path: "f" * 64 for path in blobs}}
+        self.assertIn("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE",
+                      reviewed_rows(register, reviews, blobs, tree, wrong)["REQ-0"]["stale_reasons"])
+        # A pinned path missing from the record's own base is the same class of failure.
+        empty = {"a" * 40: {}}
+        self.assertIn("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE",
+                      reviewed_rows(register, reviews, blobs, empty, empty)["REQ-0"]["stale_reasons"])
+        # A verified content identity is no longer flagged for its format alone.
+        exact = {"a" * 40: {path: "e" * 64 for path in blobs}}
+        self.assertNotIn("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW",
+                         reviewed_rows(register, reviews, blobs, tree, exact)["REQ-0"]["stale_reasons"])
+
+    def test_pin_algorithm_must_match_the_recorded_identities(self):
+        register, _, reviews, blobs = fixture()
+        reviews["records"][0]["pin_algorithm"] = "sha256-blob-bytes"
+        with self.assertRaisesRegex(ValueError, "contradict"):
+            reviewed_rows(register, reviews, blobs)
+        reviews["records"][0]["pin_algorithm"] = "md5-blob"
+        with self.assertRaisesRegex(ValueError, "unknown pin algorithm"):
+            reviewed_rows(register, reviews, blobs)
+        del reviews["records"][0]["pin_algorithm"]
+        self.assertIn("HISTORICAL_IDENTITY_FORMAT_REQUIRES_REVIEW",
+                      reviewed_rows(register, reviews, blobs)["REQ-0"]["stale_reasons"])
+
+    def test_declared_non_validating_pin_still_reports_the_mismatch(self):
+        register, _, reviews, blobs = fixture()
+        record = reviews["records"][0]
+        record["pin_algorithm"] = "sha256-blob-bytes"
+        record["reviewed_files"] = {path: "e" * 64 for path in blobs}
+        record["pin_validation"] = {"status": "NOT_VALIDATING", "reported_at": "2026-01-01",
+                                    "reason": "PIN_DIGEST_HASHED_CRLF_WORKING_COPY_BYTES",
+                                    "non_validating_pins": {"source.py": {
+                                        "recorded_identity": "e" * 64, "identity_at_reviewed_base": "d" * 64,
+                                        "explanation": "The recorded identity hashes a converted working copy."}}}
+        result = reviewed_rows(register, reviews, blobs, {"a" * 40: dict(blobs)},
+                               {"a" * 40: {path: "d" * 64 for path in blobs}})["REQ-0"]
+        self.assertIn("REVIEWED_IDENTITY_NOT_AT_REVIEWED_BASE", result["stale_reasons"])
+        self.assertEqual(result["review_status"], "STALE")
+        with self.assertRaisesRegex(ValueError, "invalid pin validation"):
+            reviewed_rows(register, {"schema": reviews["schema"],
+                                     "records": [dict(record, pin_validation={"status": "PASS"})]},
+                          blobs)
 
     def test_explicit_partial_and_unassessed_clause(self):
         report = assess(*fixture())

@@ -96,8 +96,11 @@ def compare_file_pins(records: list, blobs: dict[str, str], root: Path) -> dict:
             if committed is None:
                 state = "PATH_NOT_TRACKED"
             elif len(digest) != 40:
-                # The consumer marks every non-SHA-1 pin permanently stale, so a
-                # recorded SHA-256 content hash can never satisfy it.
+                # A 64-digit pin is a SHA-256 content identity, comparable to the
+                # checkout only through the record's declared `pin_algorithm`. This
+                # reconciler reports the blob-identity gap instead of assuming the two
+                # digest functions are interchangeable; see verify_assessment_pins for
+                # the gate that reproduces content identities at their reviewed base.
                 state = "NON_BLOB_IDENTITY_FORMAT"
             elif digest == committed:
                 state = "UNCHANGED"

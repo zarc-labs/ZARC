@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+# Freshness gate for revision-bound evidence pins. Audit finding REQ-REV-000002 asked
+# that evidence pins be validated in CI against the revision they claim to describe.
+# The gate proves two things and nothing else: every pin reproduces from the bytes
+# committed at its own declared `reviewed_base` under its declared `pin_algorithm`, and
+# the amount of pinned content that has moved since those bases is exactly what the
+# checked-in drift ledger enumerates. A green run does NOT mean the assessed behaviour
+# still works: no test, qualification or acceptance result is derived from this gate.
+name: Verify assessment evidence pins
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  assessment-pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Review bases are historical commits, so the full object store is required.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Reproduce every evidence pin against its declared revision
+        run: python3 -m engineering pipeline verify-assessment-pins --out build/assessment-pins/report.json
+      - name: Refuse a drift ledger that was not regenerated with its pins
+        run: |
+          set -euo pipefail
+          python3 -m engineering pipeline verify-assessment-pins --refresh-ledger
+          git diff --exit-code -- docs/design/engineering-services/implementation-assessment-pin-drift.json
+          # The refresh path must not touch the controlled register: a pin is only
+          # ever changed by an explicit reviewer record, never by the gate.
+          test -z "$(git status --porcelain -- docs/design/engineering-services/implementation-assessments.json)"
+      - name: Prove the gate rejects forged and unverifiable pins
+        run: python3 -m unittest -v tests.test_assessment_pin_verification
+      - name: Check the assessment consumer honours the declared algorithms
+        run: python3 -m unittest -v tests.test_implementation_assessment
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: assessment-pin-verification
+          path: build/assessment-pins/
+          if-no-files-found: warn
