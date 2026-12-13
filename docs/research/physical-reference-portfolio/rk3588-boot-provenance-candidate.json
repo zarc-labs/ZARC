@@ -1,0 +1,136 @@
+{
+  "schema": "zarc.rk3588-boot-provenance-candidate/1",
+  "issue": 890,
+  "classification": "METADATA_ONLY_NOT_ADMITTED",
+  "supplier": "Rockchip",
+  "upstream": {
+    "repository": "https://github.com/rockchip-linux/rkbin",
+    "commit": "3e288fe814e059dd06833495f845cab04ac20a5c",
+    "tree": "7ae74ed7827c876046bc6297bf6f6641de704fe7",
+    "license_blob": "f62330155a581ea22aed1c41ce9ca32eed23164f",
+    "boot_config_blob": "689121ede20f30e8d4cbafb766ba3a626416f1fe",
+    "trust_config_blob": "b7655225f9b01554db76b4bfde9d3ddcb727d982"
+  },
+  "artifacts": [
+    {
+      "stage": "DDR/TPL",
+      "path": "bin/rk35/rk3588_ddr_lp4_2112MHz_lp5_2400MHz_v1.24.bin",
+      "git_blob_sha1": "213e5ec073cea691de4edf1011c44f98c0db3d7c",
+      "size_bytes": 79443,
+      "classification": "VENDOR_BINARY",
+      "sha256": null,
+      "license_candidate": "ROCKCHIP_RKBIN_LICENSE",
+      "file_license_review": "PENDING",
+      "download": "HOLD",
+      "internal_use": "HOLD",
+      "source_redistribution": "DENIED_PENDING_REVIEW",
+      "ci_artifact_redistribution": "DENIED_PENDING_REVIEW",
+      "public_image_redistribution": "DENIED_PENDING_REVIEW"
+    },
+    {
+      "stage": "USB recovery candidate",
+      "path": "bin/rk35/rk3588_usbplug_v1.11.bin",
+      "git_blob_sha1": "ee5f227208788f334c11905824d8d44ed92c8b72",
+      "size_bytes": 90268,
+      "classification": "VENDOR_BINARY",
+      "sha256": null,
+      "license_candidate": "ROCKCHIP_RKBIN_LICENSE",
+      "file_license_review": "PENDING",
+      "download": "HOLD",
+      "internal_use": "HOLD",
+      "source_redistribution": "DENIED_PENDING_REVIEW",
+      "ci_artifact_redistribution": "DENIED_PENDING_REVIEW",
+      "public_image_redistribution": "DENIED_PENDING_REVIEW"
+    },
+    {
+      "stage": "Vendor SPL",
+      "path": "bin/rk35/rk3588_spl_v1.14.bin",
+      "git_blob_sha1": "8ce3ed8a5b6ead7823628d4e10af88432f63802c",
+      "size_bytes": 318282,
+      "classification": "VENDOR_BINARY",
+      "sha256": null,
+      "license_candidate": "ROCKCHIP_RKBIN_LICENSE",
+      "file_license_review": "PENDING",
+      "download": "HOLD",
+      "internal_use": "HOLD",
+      "source_redistribution": "DENIED_PENDING_REVIEW",
+      "ci_artifact_redistribution": "DENIED_PENDING_REVIEW",
+      "public_image_redistribution": "DENIED_PENDING_REVIEW"
+    },
+    {
+      "stage": "BL31",
+      "path": "bin/rk35/rk3588_bl31_v1.56.elf",
+      "git_blob_sha1": "5133d07566cb4605cc57b49865f6042bf856ddf3",
+      "size_bytes": 365344,
+      "classification": "VENDOR_BINARY",
+      "sha256": null,
+      "license_candidate": "ROCKCHIP_RKBIN_LICENSE",
+      "file_license_review": "PENDING",
+      "download": "HOLD",
+      "internal_use": "HOLD",
+      "source_redistribution": "DENIED_PENDING_REVIEW",
+      "ci_artifact_redistribution": "DENIED_PENDING_REVIEW",
+      "public_image_redistribution": "DENIED_PENDING_REVIEW"
+    },
+    {
+      "stage": "Optional BL32",
+      "path": "bin/rk35/rk3588_bl32_v1.23.bin",
+      "git_blob_sha1": "09bb039e2d2614b0265d0d08bc47172f11806829",
+      "size_bytes": 530920,
+      "classification": "VENDOR_BINARY",
+      "sha256": null,
+      "license_candidate": "ROCKCHIP_RKBIN_LICENSE",
+      "file_license_review": "PENDING",
+      "download": "HOLD",
+      "internal_use": "HOLD",
+      "source_redistribution": "DENIED_PENDING_REVIEW",
+      "ci_artifact_redistribution": "DENIED_PENDING_REVIEW",
+      "public_image_redistribution": "DENIED_PENDING_REVIEW"
+    }
+  ],
+  "unselected": [
+    {
+      "stage": "ROM",
+      "classification": "SILICON_INTERNAL",
+      "reason": "exact board and SoC revision not selected"
+    },
+    {
+      "stage": "U-Boot SPL and proper",
+      "classification": "SOURCE_BUILD_CANDIDATE",
+      "reason": "exact board config/build inputs not selected"
+    },
+    {
+      "stage": "DTB",
+      "reason": "board revision and bindings not selected"
+    },
+    {
+      "stage": "kernel",
+      "reason": "exact image build not selected"
+    },
+    {
+      "stage": "rootfs",
+      "reason": "distribution and package inventory not selected"
+    },
+    {
+      "stage": "GPU/radio firmware",
+      "reason": "not admitted to CPU-only baseline; inventory if packaged"
+    }
+  ],
+  "mainline_example": {
+    "repository": "https://github.com/u-boot/u-boot",
+    "ref": "v2026.01",
+    "document": "doc/board/rockchip/rockchip.rst",
+    "document_blob": "6ae4d4371ff6e2e501edfc35ec558149260bc49a",
+    "example_bl31": "rk3588_bl31_v1.33.elf",
+    "example_tpl": "rk3588_ddr_lp4_2112MHz_lp5_2736MHz_v1.09.bin",
+    "note": "Different example versions; not interchangeable with selected inventory without review"
+  },
+  "board": "NOT SELECTED",
+  "boot_media": "NOT SELECTED",
+  "image_sha256": null,
+  "second_operator": "NOT RUN",
+  "cold_boot": "NOT RUN",
+  "recovery": "NOT RUN",
+  "distribution_authority": false,
+  "acceptance": "NOT RUN"
+}
