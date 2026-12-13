@@ -106,6 +106,16 @@ class GraphMaster:
     def identity(self):
         return self._identity
 
+    @property
+    def failure(self):
+        """Detached last failed-stage observation; not a completed-run record."""
+        return deepcopy(self._failure)
+
+    def _record_failure(self, phase, component):
+        self._failure = {"phase": phase, "component": component,
+                         "epoch": self.epoch, "sequence": self.index,
+                         "logical_time_ms": self.index * self._graph["step_ms"]}
+
     def _outputs(self, name, value):
         if type(value) is not dict or set(value) != set(self._graph["components"][name]["outputs"]):
             raise ValueError("output inventory mismatch")
@@ -117,8 +127,13 @@ class GraphMaster:
         self.index = 0
         self.frames = []
         self.prior = {}
+        self._failure = None
         for name in sorted(self.participants):
-            self.prior[name] = self._outputs(name, self.participants[name].reset())
+            try:
+                self.prior[name] = self._outputs(name, self.participants[name].reset())
+            except Exception:
+                self._record_failure("PARTICIPANT_RESET", name)
+                raise
         self.state = "CONFIGURED"
 
     def start(self):
@@ -148,7 +163,11 @@ class GraphMaster:
         for a, out, b, inp in self._graph["connections"]:
             value = self.prior[a][out]
             if self.transport is not None:
-                value = _number(self.transport((a, out, b, inp), self.index, value))
+                try:
+                    value = _number(self.transport((a, out, b, inp), self.index, value))
+                except Exception:
+                    self._record_failure("TRANSPORT", b)
+                    raise
             inputs[b][inp] = value
         time = self.index * self._graph["step_ms"]
         # A participant may mutate itself before failing. Invalidate the whole
@@ -156,8 +175,12 @@ class GraphMaster:
         self.state = "INVALID"
         outputs = {}
         for name in sorted(self.participants):
-            outputs[name] = self._outputs(name, self.participants[name].step(
-                time, self._graph["step_ms"], deepcopy(inputs[name])))
+            try:
+                outputs[name] = self._outputs(name, self.participants[name].step(
+                    time, self._graph["step_ms"], deepcopy(inputs[name])))
+            except Exception:
+                self._record_failure("PARTICIPANT_STEP", name)
+                raise
         frame = {"sequence": self.index, "epoch": self.epoch, "start_ms": time,
                  "end_ms": time + self._graph["step_ms"], "inputs": inputs,
                  "outputs": outputs, "quality": "FUNCTIONAL_MODEL_OUTPUT",
