@@ -8196,7 +8196,7 @@
         "tests/local_exchange/test_scoped_evidence_validity.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Explicit source/requested scope declarations now check workload, method version, assumptions, validity boundaries, trigger completeness and evidence digest, with owner-linked rejection; candidate-only, no reuse approval. Actual scope provenance and adoption remain open.",
+      "scope": "Candidate dependency analysis preserves source outcomes and holds or invalidates unknown or changed dependencies. Explicit per-check source and requested declarations validate configuration, workload digest, method ID/version, assumptions, validity boundaries, trigger coverage and source evidence digest; incompatible or missing fields report the declared owner and require rechecking. Exact equality is candidate-only. Actual evidence package adoption, provenance, scope semantics, full execution and independent acceptance remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",

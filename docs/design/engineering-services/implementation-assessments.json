@@ -4399,9 +4399,9 @@
       "requirement": "ZARC shall declare the configuration, workload, assumptions, method version, validity boundaries and invalidation triggers for every evidence item offered for reuse.",
       "acceptance_criteria": "Inspect an evidence package for complete scope; reject reuse when one required boundary, assumption or invalidation trigger is missing or incompatible. The rejection is recorded with the missing field and the responsible owner.",
       "disposition": "PARTIAL",
-      "finding": "The snapshot and check validators require exact configuration identity, dependency class and semantic pins, source-result state and evidence digest when supplied; empty or unknown dependencies and nonpassing/missing evidence hold, and changed configuration invalidates. Tests cover unknown, missing, wrong configuration and unbound source references. Required workload, method version, assumptions, explicit validity boundaries and per-item invalidation triggers/owner rejection report are not complete fields in this schema; evidence-package review remains open.",
-      "review_method": "AI-assisted revision-bound source, design and test inspection; exact-revision execution and independent review not recorded",
-      "reviewed_base": "56163bab073e0a2041850424b0849670a5768589",
+      "finding": "Source-led review of ENG-005, ADR-0008 and CMP-012/INT-008 allocation. PR #1130 added assess_scoped_dependency_change to the existing dependency analysis: source/requested configuration and workload pins, versioned method, declared assumptions and validity boundaries, complete declared trigger/dependency coverage, source evidence binding, owner-linked field rejection, and preservation of the prior source result and mandatory rechecks. Six isolated Python regression methods passed using exact matching source, serialization dependency and test Git blobs; old fixture tests were inspected but not re-executed. The interface checks declarations only; actual evidence package integration, completeness and authenticity of inputs, accountable owner confirmation, integrated CI and independent evidence remain open. No reuse approval or acceptance.",
+      "review_method": "AI-assisted exact-revision source, design, allocation and test review; six isolated synthetic regression methods executed on matching Git blobs; integrated verification and independent review not recorded",
+      "reviewed_base": "93208a527224931df118950c6892381eb410e9aa",
       "candidate_link": {
         "requirement_id": "ZARC-ENG-005",
         "design": "docs/design/local-engineering/dependency-evidence-policy.md",
@@ -4409,22 +4409,35 @@
           "src/engineering/local_exchange/evidence_validity.py"
         ],
         "test_paths": [
-          "tests/local_exchange/test_evidence_validity.py"
+          "tests/local_exchange/test_evidence_validity.py",
+          "tests/local_exchange/test_scoped_evidence_validity.py"
         ],
-        "workflow": ".github/workflows/verify.yml",
-        "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open.",
+        "workflow": ".github/workflows/native-review.yml",
+        "scope": "Candidate dependency analysis preserves source outcomes and holds or invalidates unknown or changed dependencies. Explicit per-check source and requested declarations validate configuration, workload digest, method ID/version, assumptions, validity boundaries, trigger coverage and source evidence digest; incompatible or missing fields report the declared owner and require rechecking. Exact equality is candidate-only. Actual evidence package adoption, provenance, scope semantics, full execution and independent acceptance remain open.",
         "unit_test_ids": [
           "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
           "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
           "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
-          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
-        ]
+          "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_exact_scope_is_candidate_only",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_missing_fields_report_owner",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_incompatible_scope_requires_recheck",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_incomplete_trigger_or_wrong_evidence_is_held",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_missing_scope_or_owner_does_not_grant_reuse",
+          "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_dependency_changes_and_failed_source_are_preserved"
+        ],
+        "retired_workflow": ".github/workflows/verify.yml",
+        "workflow_test_refs": []
       },
       "reviewed_files": {
-        "docs/design/local-engineering/dependency-evidence-policy.md": "c2ebebd86cd848678fcd5e2bd628b11e291c898ce62479c7af4d11be72354e56",
-        "src/engineering/local_exchange/evidence_validity.py": "2441d097b1d27366ce060579ca3e4b3c47829181cc8748b95b29f2ac429e8d60",
-        "tests/local_exchange/test_evidence_validity.py": "7ac8592526b38f0aa2c4eaace7b920430d3b7b0e08d47ce1feee7d9325703429",
-        ".github/workflows/verify.yml": "04664fa7d6759fcfb2456462817f8883eea68dab18aedcb5d627472f5dcf56b6"
+        "docs/design/local-engineering/dependency-evidence-policy.md": "8ce99135924e8e97944d60e1bfc88a34ebb4d6f9",
+        "src/engineering/local_exchange/evidence_validity.py": "342bfc3f323134d1811038bfd442492b32672e4c",
+        "tests/local_exchange/test_evidence_validity.py": "90714149bd8233949f54307cd6b945514262644b",
+        "tests/local_exchange/test_scoped_evidence_validity.py": "8138075a12dab06e93689704905dcc2242e34294",
+        ".github/workflows/native-review.yml": "516c480d7f7c2d2ad87ee183899e577429fc1624",
+        "src/engineering/local_exchange/serialization.py": "8a62ee850b40324b0c9fea1fd77a9b47862e62d0",
+        "docs/architecture/5.0.0/adr/ADR-0008-evidence-verification.md": "314e96f6654a5eddf6a9cecd3f5dbf1bc35faaf2",
+        "docs/architecture/5.0.0/traceability/requirements-traceability.csv": "dd812c08cdcfdcdd5ee8bec1d69ffa8052561f46"
       },
       "reviewed_allocation": {
         "kind": "requirement",
@@ -4440,7 +4453,7 @@
         ],
         "verification_strategy": "Review and Analysis"
       },
-      "allocation_review_base": "56163bab073e0a2041850424b0849670a5768589"
+      "allocation_review_base": "93208a527224931df118950c6892381eb410e9aa"
     },
     {
       "requirement_id": "ZARC-ENG-027",
