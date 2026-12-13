@@ -1,7 +1,9 @@
 # VDC interactive diagnostic replay and scene association
 
-Status: 33 isolated host unit tests PASS (6 new, 27 existing), using the exact
-repository coverage matrix and topology fixture. Two Chromium HTML smoke cases
+Status: 33 isolated host unit tests PASS (6 new, 27 existing); no retained artifact of
+that run is recorded in-tree, so the count is a narration of the authoring session
+rather than evidence. Uses the exact repository coverage matrix and topology fixture.
+Two Chromium HTML smoke cases
 PASS (baseline and revised); generated capture text, no native simulator run.
 Full repository CI, independent protocol peers and acceptance NOT RUN.
 
