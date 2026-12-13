@@ -31,9 +31,11 @@ jobs:
           python-version: "3.12"
       - run: python -m unittest discover -s simulation/renode -p test_*.py -v
       # Offline gate: binds every simulation completion claim in the documentation to a
-      # retained artifact digest or an explicit CI run + revision. It never queries GitHub,
-      # so a bound run id is not confirmed as a real run. The unresolved Linux-host
-      # demonstration is tracked in docs/verification/emulator-evidence-scope.md.
+      # retained artifact digest or an explicit CI run + revision. It requires each binding
+      # url to name the same run and each revision to be an ancestor of the checked-out
+      # lineage, but it never queries GitHub, so a well-formed run id is not confirmed as a
+      # real run. The unresolved Linux-host demonstration is tracked in
+      # docs/verification/emulator-evidence-scope.md.
       - run: python -m unittest tests.simulation.test_simulation_evidence_claims -v
       - run: |
           set -euo pipefail

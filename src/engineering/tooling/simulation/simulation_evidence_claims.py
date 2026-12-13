@@ -170,6 +170,14 @@ def validate_binding(binding, root, register, seen):
         errors.append(f"{binding_id}: malformed revision {revision!r} (expected 7-40 hex)")
     elif not revision_resolves(root, revision, seen):
         errors.append(f"{binding_id}: revision {revision} does not resolve to a commit in this repository")
+    elif not _git(root, "merge-base", "--is-ancestor", revision, "HEAD"):
+        errors.append(f"{binding_id}: revision {revision} is outside the lineage of this checkout")
+    if RUN_ID.match(str(run_id)):
+        url = str(binding.get("url", ""))
+        if not url:
+            errors.append(f"{binding_id}: binding records no url for run {run_id}")
+        elif not url.rstrip("/").endswith("/actions/runs/" + str(run_id)):
+            errors.append(f"{binding_id}: url does not name run {run_id}: {url!r}")
     workflow = binding.get("workflow", "")
     if not workflow or not (root / workflow).is_file():
         errors.append(f"{binding_id}: workflow {workflow!r} is not a file in the tree")

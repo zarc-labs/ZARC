@@ -167,6 +167,54 @@ class GateFixtureTests(unittest.TestCase):
         self.assertTrue(any("does not resolve to a commit" in e for e in report["errors"]),
                         report["errors"])
 
+    def test_binding_run_id_not_named_by_its_url_fails(self):
+        # A binding whose url and run reference disagree cannot be checked by a reader.
+        binding = external_binding("")
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
+        binding["run_id"] = "99999999999"
+        (self.root / gate.REGISTER).write_text(
+            json.dumps(register_for(binding, completion_claim()), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8", newline="\n")
+        report = gate.check(self.root)
+        self.assertFalse(report["valid"])
+        self.assertTrue(any("url does not name run" in e for e in report["errors"]),
+                        report["errors"])
+
+    def test_binding_without_a_url_fails(self):
+        binding = external_binding("")
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
+        del binding["url"]
+        (self.root / gate.REGISTER).write_text(
+            json.dumps(register_for(binding, completion_claim()), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8", newline="\n")
+        report = gate.check(self.root)
+        self.assertFalse(report["valid"])
+        self.assertTrue(any("records no url" in e for e in report["errors"]), report["errors"])
+
+    def test_binding_to_a_revision_outside_the_checkout_lineage_fails(self):
+        # The commit exists in the object store but is not an ancestor of HEAD, so it
+        # describes no run of this repository revision.
+        binding = external_binding("")
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
+        side = subprocess.check_output(
+            ("git", "rev-parse", "HEAD"), cwd=str(self.root), text=True).strip()
+        (self.root / "side.txt").write_text("side\n", encoding="utf-8")
+        self.run("checkout", "-q", "--orphan", "side")
+        self.run("add", "-A")
+        self.run("commit", "-q", "-m", "side branch")
+        orphan = subprocess.check_output(
+            ("git", "rev-parse", "HEAD"), cwd=str(self.root), text=True).strip()
+        self.run("checkout", "-q", side)
+        self.assertNotEqual(orphan, side)
+        binding["revision"] = orphan
+        (self.root / gate.REGISTER).write_text(
+            json.dumps(register_for(binding, completion_claim()), indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8", newline="\n")
+        report = gate.check(self.root)
+        self.assertFalse(report["valid"])
+        self.assertTrue(any("outside the lineage" in e for e in report["errors"]),
+                        report["errors"])
+
     def test_malformed_run_reference_fails(self):
         binding = external_binding("", run_id="12345678901x")
         self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
