@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+name: Verify staged migration independent DBC reader
+on:
+  pull_request:
+    paths:
+      - 'tests/simulation/staged_migration_peer_candidate.py'
+      - 'src/engineering/simulation/staged_migration*.py'
+      - 'src/engineering/platform/native_signal_generation.py'
+      - 'src/engineering/platform/signal_migration.py'
+      - '.github/workflows/verify-staged-migration-peer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  peer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          set -euxo pipefail
+          mkdir -p build/staged-migration-peer
+          git rev-parse HEAD > build/staged-migration-peer/revision.txt
+          python -m pip install --report build/staged-migration-peer/dependencies.json cantools==40.7.1
+          python -m pip check
+          python -m pip freeze --all > build/staged-migration-peer/versions.txt
+          python -B tests/simulation/staged_migration_peer_candidate.py > build/staged-migration-peer/first.json
+          python -B tests/simulation/staged_migration_peer_candidate.py > build/staged-migration-peer/second.json
+          cmp build/staged-migration-peer/first.json build/staged-migration-peer/second.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: staged-migration-peer-${{ github.sha }}
+          path: build/staged-migration-peer/
