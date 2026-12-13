@@ -99,9 +99,11 @@ QEMU live and Renode case ECUs in a single identity inventory. It supports
 independent parallel batch execution with bounded workers and separate output
 paths. Its clock remains independent provider time, not lockstep.
 
-Host-only DAC model tests passed locally on the exact model and test blob IDs
+Host-only DAC model tests passed locally with no retained artifact of that run recorded
+in-tree, on the exact model and test blob IDs
 00ae36833306e9507f30c735ba7a9f774ab5d1ae and
-e3ddea0ec530463d75fe072ca82d98d22278d6f0 (2 tests). Native firmware/model behavior
+e3ddea0ec530463d75fe072ca82d98d22278d6f0 (2 tests). Those blobs pin the sources that were
+read, not the output of the run. Native firmware/model behavior
 is not verified by those tests. The dedicated WP04 workflow builds and runs
 GPIO, ADC, DAC, PWM and watchdog cases, retaining per-case outputs even on failure.
 

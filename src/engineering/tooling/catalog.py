@@ -22,6 +22,8 @@ TOOLS = {
     "gen_architecture_traceability": Tool("architecture", "engineering.tooling.architecture.gen_architecture_traceability", True),
     "verify_architecture": Tool("architecture", "engineering.tooling.architecture.verify_architecture", True),
     "verify_clause_review": Tool("architecture", "engineering.tooling.architecture.verify_clause_review", True),
+    "verify_allocation_review": Tool("architecture", "engineering.tooling.architecture.verify_allocation_review", True),
+    "verify_component_delegation": Tool("architecture", "engineering.tooling.architecture.verify_component_delegation", True),
     "check_detailed_design_trace": Tool("architecture", "engineering.tooling.architecture.check_detailed_design_trace", True),
     "package_layering": Tool("architecture", "engineering.tooling.architecture.package_layering", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),
@@ -31,6 +33,7 @@ TOOLS = {
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),
     "declaration_conformance_fixtures": Tool("verification", "engineering.tooling.verification.declaration_conformance_fixtures", True),
+    "header_status_surface": Tool("verification", "engineering.tooling.verification.header_status_surface", True),
     "test_category_gate": Tool("verification", "engineering.tooling.verification.test_category_gate", True),
     "verify_source_syntax": Tool("verification", "engineering.tooling.verification.verify_source_syntax", True),
     "verify_workflow_actions": Tool("verification", "engineering.tooling.verification.verify_workflow_actions", True),
@@ -91,6 +94,7 @@ TOOLS = {
     "verify_publications": Tool("publication", "engineering.tooling.publication.verify_publications", True),
     "verify_review_inventory": Tool("publication", "engineering.tooling.publication.verify_review_inventory", True),
     "verify_site": Tool("publication", "engineering.tooling.publication.verify_site", True),
+    "simulation_evidence_claims": Tool("simulation", "engineering.tooling.simulation.simulation_evidence_claims", True),
     "trace_vhl_verification": Tool("simulation", "engineering.tooling.simulation.trace_vhl_verification", True),
     "validate_vhl_inventory": Tool("simulation", "engineering.tooling.simulation.validate_vhl_inventory", True),
     "verify_vhal_release": Tool("simulation", "engineering.tooling.simulation.verify_vhal_release", True),
@@ -106,6 +110,7 @@ TOOLS = {
 # Explicit aliases for the common developer operations; no arbitrary module execution.
 ALIASES = {
     ("architecture", "verify"): "verify_architecture",
+    ("architecture", "verify-delegation"): "verify_component_delegation",
     ("architecture", "trace"): "gen_architecture_traceability",
     ("architecture", "layering"): "package_layering",
     ("dependencies", "audit"): "dependency_review",

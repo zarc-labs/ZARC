@@ -1,0 +1,674 @@
+{
+  "schema": "zarc.interface-coverage-manifest/1.0.0",
+  "package": "zarc.interfaces/schemas",
+  "package_commit": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
+  "purpose": "Machine-readable coverage statement for the published interface package. Every file in the package carries exactly one status and every record type the two repositories genuinely share carries an entry. It is authored rather than derived from code, so a change to the package has to be recorded deliberately and a gate refuses an unrecorded change.",
+  "status_definitions": {
+    "authoritative-schema-consumed": "ZARC-Studio loads the vendored file mechanically, verifies its integrity pin, and validates records or policy against it. The Studio gate refuses drift.",
+    "ad-hoc-pending": "The record type is exchanged between the two repositories but no definition is published, so each side restates the shape in hand-written assertions. Declared as a defect instead of counted as coverage.",
+    "not-shared": "A definition is published, but ZARC-Studio handles no record of that type today, so there is nothing there to consume. Not counted as coverage."
+  },
+  "consumption_mechanism": {
+    "vendor_directory": "contracts/zarc-interfaces",
+    "integrity_pin": "contracts/integrity.json",
+    "validator": "contracts/schema-subset.mjs mirrors the keyword subset and the semantics of src/engineering/local_exchange/json_schema.py so both repositories apply one dialect.",
+    "refresh": "Copy the package into contracts/zarc-interfaces, re-record contracts/integrity.json from a ZARC checkout, then update this manifest and its pins. Studio continuous verification has no ZARC checkout, so it verifies the pins rather than fetching."
+  },
+  "published_files": [
+    {
+      "path": "interfaces/schemas/local-engineering/workspace.schema.json",
+      "bytes": 2543,
+      "git_blob": "7f7c893f3040c99983e8ecbc12007db19ba6262e",
+      "sha256": "d519a8bcb6b34909693b46a4b9148079f9a25ae35f95f30ff0af8159cb8e2d5e",
+      "kind": "record-schema",
+      "record_type": "workspace",
+      "schema_id": "zarc.workspace/1.0.0",
+      "record_summary": "Supplier workspace manifest",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/needs.schema.json",
+      "bytes": 711,
+      "git_blob": "fb3fb9d2dcfa2f4e09bed8fb1d0bcacd1845100e",
+      "sha256": "3e1323d7457c0edd629f19ee3ae15e14f17635747cc70c775891f8e5ff1cd620",
+      "kind": "record-schema",
+      "record_type": "needs",
+      "schema_id": "zarc.needs/1.0.0",
+      "record_summary": "Stakeholder need statements",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/inventory.schema.json",
+      "bytes": 2583,
+      "git_blob": "de733ac719bfe051e6f94a8def50bc7c2a2e52d7",
+      "sha256": "0b55db423a4a42ad0d5507fd23367b5c80a07306995cfbeca20eaf2c88d8e008",
+      "kind": "record-schema",
+      "record_type": "inventory",
+      "schema_id": "zarc.inventory/1.0.0",
+      "record_summary": "Versioned engineering inventory items and facts",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/requirements.schema.json",
+      "bytes": 1541,
+      "git_blob": "bee4160a66fbaa9b10ae4fc5ec94abf70aac3998",
+      "sha256": "6e0df6dfbb2c939ab6d262c76c10f49fa850b341ea7d227d0f5291acd8f20abf",
+      "kind": "record-schema",
+      "record_type": "requirements",
+      "schema_id": "zarc.requirements/1.0.0",
+      "record_summary": "Requirement catalog with allocation links",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/design.schema.json",
+      "bytes": 1074,
+      "git_blob": "5ec8546c6f1ef4d29a7f0741fbf3824496f9327c",
+      "sha256": "fdf3a60ac318bb6bec4191d01130e927ab2413cf040127640f7f934d3bd67939",
+      "kind": "record-schema",
+      "record_type": "design",
+      "schema_id": "zarc.design/1.0.0",
+      "record_summary": "Design allocations",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/verification.schema.json",
+      "bytes": 1566,
+      "git_blob": "129c3e5da7c8f8cca27d7e068f76902fc4bd67bc",
+      "sha256": "19c06cd153741ec3596411f201bdbce7c0a4a5babe15d4669ab8f7eff52728a8",
+      "kind": "record-schema",
+      "record_type": "verification",
+      "schema_id": "zarc.verification/1.0.0",
+      "record_summary": "Verification definitions and dependency declarations",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/evidence.schema.json",
+      "bytes": 2774,
+      "git_blob": "b8eaa4997babd7924fe00042a042efde5a665bd1",
+      "sha256": "12e885729b169153ff281a0859aa4e4eba76d1e97c0c360de4be6e7e427bcc85",
+      "kind": "record-schema",
+      "record_type": "evidence",
+      "schema_id": "zarc.evidence/1.0.0",
+      "record_summary": "Source evidence records",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/permissions.schema.json",
+      "bytes": 1744,
+      "git_blob": "199c6aee1b8ad14f20065ad0f279ce47c3d09682",
+      "sha256": "2dba237c65a3cc78755e4bc00a021dcfd322a67bb12fc39ced7206fe39007988",
+      "kind": "record-schema",
+      "record_type": "permissions",
+      "schema_id": "zarc.permissions/1.0.0",
+      "record_summary": "Disclosure rules for synthetic views",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/change-request.schema.json",
+      "bytes": 1394,
+      "git_blob": "47e4c03a6ba968d15441d94aaec9eabe12ecbe50",
+      "sha256": "bbb9cc7915bb7f44c3246eb2ff837cc25011e2364c9afa41fc6e4eccf4659873",
+      "kind": "record-schema",
+      "record_type": "change-request",
+      "schema_id": "zarc.change-request/1.0.0",
+      "record_summary": "Controlled engineering change declarations",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/conformance.schema.json",
+      "bytes": 2177,
+      "git_blob": "559cdd946567c53f2bedc4756e23659bdc8481e9",
+      "sha256": "16192e4689bb2e0c81c00752d3c0d1f807c7d96be869e3cd4c242850f5a40079",
+      "kind": "record-schema",
+      "record_type": "conformance",
+      "schema_id": "zarc.conformance/1.0.0",
+      "record_summary": "Machine-readable conformance declarations",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/exchange-package.schema.json",
+      "bytes": 6024,
+      "git_blob": "276a4961591da123608ae447278a9d6438f510c4",
+      "sha256": "e7fbea3a5316e77d8d95fe85c1ba65c1b69ff4481a02837f5afa18a9ff8cfcbb",
+      "kind": "record-schema",
+      "record_type": "exchange-package",
+      "schema_id": "zarc.exchange-package/1.0.0",
+      "record_summary": "H0 exchange package manifest",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/case.schema.json",
+      "bytes": 3212,
+      "git_blob": "1f03944a062df0488f3e8c4dfa73861f35b57cda",
+      "sha256": "6ab9ca814f6715d433174a293c6d7008bb3a2f30054cd9750ef8e16a24e3b40e",
+      "kind": "record-schema",
+      "record_type": "case",
+      "schema_id": "zarc.case/1.0.0",
+      "record_summary": "H0 acceptance case manifests",
+      "in_schema_registry": true,
+      "platform_validator": "supported",
+      "status": "not-shared",
+      "studio_handles_record": false,
+      "basis": "No Studio source file reads, writes or names this record type; the required property names of the schema appear nowhere in the Studio tree."
+    },
+    {
+      "path": "interfaces/schemas/engineering-exchange/delivery.json",
+      "bytes": 6547,
+      "git_blob": "d7fc54c0f0013a63def86912b30d84865991aadb",
+      "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa",
+      "kind": "record-schema",
+      "record_type": "synthetic.one-to-many-delivery",
+      "schema_id": null,
+      "record_summary": "Recipient-scoped one-to-many delivery record for the Studio preview exchange",
+      "in_schema_registry": false,
+      "platform_validator": "declared-dialect-gap",
+      "status": "authoritative-schema-consumed",
+      "studio_handles_record": true,
+      "basis": "docs/design/local-engineering/candidate-exchange-contract.md names this schema as the shape of the recipient-side delivery file and ZARC writes one per recipient as recipients/<RECIPIENT>/delivery.json. ZARC-Studio loads the vendored copy under contracts/ and validates the record against it instead of restating the shape.",
+      "studio_consumers": [
+        "contracts/contract-package.mjs",
+        "tests/zarc-contract-package.test.mjs",
+        "tests/zarc-contract-consumption.test.mjs"
+      ]
+    },
+    {
+      "path": "interfaces/schemas/coverage-manifest.json",
+      "bytes": 31071,
+      "git_blob": null,
+      "sha256": null,
+      "kind": "governance-manifest",
+      "record_type": "interface-coverage",
+      "schema_id": null,
+      "record_summary": "Coverage manifest for the published interface package",
+      "in_schema_registry": false,
+      "platform_validator": "not-a-schema",
+      "status": "authoritative-schema-consumed",
+      "studio_handles_record": true,
+      "self_digest": "not recorded here: a file cannot pin its own committed bytes; ZARC-Studio records the git blob and sha256 of this manifest in contracts/integrity.json",
+      "basis": "ZARC-Studio vendors this manifest byte-identically and its gate refuses a vendored package whose file set, status or pin differs from it.",
+      "studio_consumers": [
+        "contracts/contract-package.mjs",
+        "tests/zarc-contract-package.test.mjs",
+        "tests/zarc-contract-consumption.test.mjs"
+      ]
+    },
+    {
+      "path": "interfaces/schemas/local-engineering/registry.json",
+      "bytes": 1260,
+      "git_blob": "9fd21b0bd5a258e33127530c14063b9d158a09eb",
+      "sha256": "ebfae2bc61baf9600e0d83e93c1e64afa5e199bee023549efa11b7bbecf53a9d",
+      "kind": "package-metadata",
+      "record_type": "schema-registry",
+      "schema_id": null,
+      "record_summary": "Published version registry for the local engineering schema family",
+      "in_schema_registry": false,
+      "platform_validator": "not-a-schema",
+      "status": "authoritative-schema-consumed",
+      "studio_handles_record": true,
+      "basis": "ZARC-Studio loads the vendored registry to apply the published version policy (current and supported_major) before it resolves any schema_id.",
+      "studio_consumers": [
+        "contracts/contract-package.mjs",
+        "tests/zarc-contract-package.test.mjs"
+      ]
+    }
+  ],
+  "shared_record_types": {
+    "total_identified": 23,
+    "authoritative_schema_consumed": 1,
+    "ad_hoc_pending": 22,
+    "entries": [
+      {
+        "record_type": "zarc.diagnostic-collection-evidence/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/diagnostic_collection.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.diagnostic-identity/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/diagnostic_identity.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.distributed-build-progress/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/distributed_topology_build.py"
+        ],
+        "studio_files": [
+          "core/contracts.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.distributed-topology-build/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/distributed_topology_build.py"
+        ],
+        "studio_files": [
+          "desktop/development.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.host-domain-observations/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/host_domain_observations.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.host-resource-evidence/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/host_resources.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.host-resource-measurement/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/host_resources.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-demand/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_retained.py",
+          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+        ],
+        "studio_files": [
+          "lab/project.mjs",
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-grant-host-timing/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_demo.py",
+          "renode/p01_plant.py"
+        ],
+        "studio_files": [
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-live-observation/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_live.py"
+        ],
+        "studio_files": [
+          "desktop/ipc.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-native-endpoint-observations/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_vehicle_view.py"
+        ],
+        "studio_files": [
+          "lab/measurement.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-retained-campaign-review/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_retained.py"
+        ],
+        "studio_files": [
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.p01-sustained-demand/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_demo.py",
+          "src/engineering/simulation/p01_project.py",
+          "src/engineering/simulation/studio_native_soak.py",
+          "virtual-lab/models/vehicle-plant/p01_thermal.py"
+        ],
+        "studio_files": [
+          "lab/project.mjs",
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.reference-host-campaign/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/reference_host_campaign.py",
+          "src/engineering/simulation/reference_twin.py",
+          "src/engineering/simulation/studio_transport_recording.py"
+        ],
+        "studio_files": [
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.reference-socket-campaign/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/reference_socket_campaign.py",
+          "src/engineering/simulation/reference_studio.py",
+          "src/engineering/simulation/studio_transport_recording.py"
+        ],
+        "studio_files": [
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.reference-studio/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_vehicle_view.py",
+          "src/engineering/simulation/reference_native_view.py",
+          "src/engineering/simulation/reference_studio.py",
+          "src/engineering/simulation/reference_vehicle_view.py"
+        ],
+        "studio_files": [
+          "lab/measurement.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.runtime-memory-summary/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/runtime_memory.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.studio-native-soak/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/studio_native_soak.py"
+        ],
+        "studio_files": [
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.studio-native-vehicle-project/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_project.py"
+        ],
+        "studio_files": [
+          "lab/project.mjs",
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.studio-p01-demo/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/p01_demo.py"
+        ],
+        "studio_files": [
+          "lab/measurement.mjs",
+          "runtime/bridge.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.studio-portable-topology/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/simulation/portable_topology_build.py"
+        ],
+        "studio_files": [
+          "lab/architecture-model.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      },
+      {
+        "record_type": "zarc.virtual-deployment-observation/1",
+        "status": "ad-hoc-pending",
+        "defect": "IFC-DEF-003",
+        "zarc_files": [
+          "src/engineering/services/virtual_artifact_deployment.py"
+        ],
+        "studio_files": [
+          "studio/runtime-observation.mjs"
+        ],
+        "published_definition": null,
+        "note": "Both repositories hand-write assertions for this record and no definition is published for it, so neither side has an authoritative definition to consume."
+      }
+    ]
+  },
+  "studio_only_record_types": [
+    {
+      "record_type": "zarc.host-processor-observations/1",
+      "status": "not-shared",
+      "studio_files": [
+        "studio/runtime-observation.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.p01-soak-progress/1",
+      "status": "not-shared",
+      "studio_files": [
+        "desktop/ipc.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.studio-collaboration-backup/1",
+      "status": "not-shared",
+      "studio_files": [
+        "cli/collaboration.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.studio-collaboration-export/1",
+      "status": "not-shared",
+      "studio_files": [
+        "services/collaboration.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.studio-collaboration-outbox/1",
+      "status": "not-shared",
+      "studio_files": [
+        "collaboration/client.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.studio-project-evidence/1",
+      "status": "not-shared",
+      "studio_files": [
+        "ui/runtime-client.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    },
+    {
+      "record_type": "zarc.studio-reference-performance/1",
+      "status": "not-shared",
+      "studio_files": [
+        "tools/reference-performance.mjs"
+      ],
+      "note": "Emitted by ZARC-Studio only; no ZARC source references it, so it is not a shared contract and is outside this package."
+    }
+  ],
+  "defects": [
+    {
+      "id": "IFC-DEF-001",
+      "severity": "P2",
+      "record_type": "synthetic.one-to-many-delivery",
+      "description": "interfaces/schemas/engineering-exchange/delivery.json uses the keyword exclusiveMinimum, which the platform subset validator in src/engineering/local_exchange/json_schema.py refuses as unsupported, so the published exchange schema cannot be validated by the validator the package documents. ZARC-Studio supports exclusiveMinimum and exclusiveMaximum as a declared extension of the shared subset (IFC-EXT-001) rather than dropping the bound silently. Either the schema loses the keyword or the platform validator gains it; that decision is not taken here."
+    },
+    {
+      "id": "IFC-DEF-002",
+      "severity": "P2",
+      "record_type": "synthetic.one-to-many-delivery",
+      "description": "delivery.json declares no $id and is absent from local-engineering/registry.json, so it cannot be resolved through SchemaRegistry and its version compatibility policy is unenforced. It is the only published record the two repositories share and the only one outside the registry."
+    },
+    {
+      "id": "IFC-DEF-003",
+      "severity": "P1",
+      "record_type": "shared record types listed under shared_record_types.entries",
+      "description": "Record types that both repositories emit and admit carry no published definition, so each side restates the shape independently. ZARC-Studio hand-written assertions in core/contracts.mjs, runtime/bridge.mjs, studio/runtime-observation.mjs, lab/project.mjs, lab/measurement.mjs, desktop/ipc.mjs and desktop/development.mjs have no schema to consume. Publishing those definitions is a separate decision and is not taken here."
+    },
+    {
+      "id": "IFC-DEF-005",
+      "severity": "P2",
+      "record_type": "synthetic.one-to-many-delivery",
+      "description": "The published definition is weaker than the contract the producer and the standalone recipient verifier actually enforce. It does not bind record_sha256 to the canonical digest of the record it carries, it does not require the two checks to be CHECK-CHARGE then CHECK-EFFICIENCY (two checks of the same kind are admitted), it does not require baseline_revision to differ from active_revision, and it does not tie an observation result to its comparison and limit. A structure-only consumer can therefore accept a delivery that the ZARC recipient verifier refuses. ZARC-Studio demonstrates this with a named test instead of adding private rules that would create a second competing definition."
+    },
+    {
+      "id": "IFC-DEF-004",
+      "severity": "P3",
+      "record_type": "local delivery inventory",
+      "description": "ZARC-Studio core/contracts.mjs validates a record it calls a delivery inventory (connection_deliveries, hop_deliveries, records_sha256, records) that is not the published synthetic.one-to-many-delivery record. The two share a name and no fields. The ad-hoc one stays ad-hoc and was not merged into the published schema."
+    }
+  ],
+  "declared_extensions": [
+    {
+      "id": "IFC-EXT-001",
+      "keywords": [
+        "exclusiveMinimum",
+        "exclusiveMaximum"
+      ],
+      "reason": "Required by the published exchange schema (see IFC-DEF-001). Declared on both sides so that a further keyword cannot be added by either repository without amending this manifest."
+    }
+  ],
+  "coverage_claim": {
+    "published_schemas_consumed_by_studio": 1,
+    "published_files_in_package": 15,
+    "shared_record_types_unified": "1 of 23",
+    "statement": "The package is consumed, not complete. One shared record type now has a single authoritative definition used by both repositories; the remaining shared record types are listed as ad-hoc-pending defects."
+  }
+}
