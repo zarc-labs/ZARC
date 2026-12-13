@@ -2448,21 +2448,29 @@
       "design": "docs/design/engineering-services/sup-006-semantic-arxml-migration.md",
       "source_paths": [
         "src/engineering/platform/arxml_inventory.py",
-        "src/engineering/platform/arxml_migration.py"
+        "src/engineering/platform/arxml_migration.py",
+        "src/engineering/simulation/staged_migration.py",
+        "src/engineering/simulation/staged_migration_fixture.py",
+        "src/engineering/platform/signal_migration.py",
+        "src/engineering/simulation/ldf.py"
       ],
       "test_paths": [
         "tests/platform/test_arxml_inventory.py",
-        "tests/platform/test_arxml_migration.py"
+        "tests/platform/test_arxml_migration.py",
+        "tests/simulation/test_staged_migration.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Digest-pinned ARXML and local XSD validation, exact selected sender/receiver interface subset, referenced integer type, unit and rational scale, allocated initial/invalid raw semantics, explicit losses blocking admission and validated native interface descriptors. Licensed production AUTOSAR releases, wider format support and target integration remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Fixed original DBC/LDF in-process reference migration compares baseline, imported-metadata receiver replacement and fallback against unchanged logical peer, pinned schedule and independent predeclared observations. Changed/unsupported descriptions, invalid or missing values refused. Native generated decoder integration into this campaign, independently provisioned virtual restbus and H1/physical evidence remain open.",
       "unit_test_ids": [
         "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_selected_package_inventory",
         "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_nested_packages",
         "tests.platform.test_arxml_inventory.ArxmlInventoryTests.test_duplicate_and_invalid_xml",
         "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_golden_semantics",
         "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_losses_block_unattended_output",
-        "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_rights_and_source_pins"
+        "tests.platform.test_arxml_migration.ArxmlMigrationTests.test_rights_and_source_pins",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_baseline_replacement_fallback_and_reproduction",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_negative_cases_and_fixed_pin_admission",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_invalid_sentinel_wrong_identifier_and_missing_never_default"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
@@ -4871,17 +4879,25 @@
       "requirement_id": "ZARC-ADOPT-044",
       "design": "docs/design/native-signal-generation.md",
       "source_paths": [
-        "src/engineering/platform/native_signal_generation.py"
+        "src/engineering/platform/native_signal_generation.py",
+        "src/engineering/simulation/staged_migration.py",
+        "src/engineering/simulation/staged_migration_fixture.py",
+        "src/engineering/platform/signal_migration.py",
+        "src/engineering/simulation/ldf.py"
       ],
       "test_paths": [
-        "tests/platform/test_native_signal_generation.py"
+        "tests/platform/test_native_signal_generation.py",
+        "tests/simulation/test_staged_migration.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Selected DBC migration to compiled receive-only decoder; staged replacement, other formats and independent legacy peers remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Selected DBC migration to compiled receive-only decoder; staged replacement, other formats and independent legacy peers remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Fixed original DBC/LDF in-process reference migration compares baseline, imported-metadata receiver replacement and fallback against unchanged logical peer, pinned schedule and independent predeclared observations. Changed/unsupported descriptions, invalid or missing values refused. Native generated decoder integration into this campaign, independently provisioned virtual restbus and H1/physical evidence remain open.",
       "unit_test_ids": [
         "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_deterministic_exact_generation",
         "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_unsupported_layout_and_overflow_hold",
-        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder"
+        "tests.platform.test_native_signal_generation.NativeSignalGenerationTests.test_compile_and_execute_generated_decoder",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_baseline_replacement_fallback_and_reproduction",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_negative_cases_and_fixed_pin_admission",
+        "tests.simulation.test_staged_migration.StagedMigrationTests.test_invalid_sentinel_wrong_identifier_and_missing_never_default"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
