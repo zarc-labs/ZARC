@@ -8,6 +8,7 @@ Non-normative planning input, 2026-12-08. Baseline read: dcad7748579da23a0a837c3
 - [Requirement research triage](requirement-research-triage.csv): 380 parents and 46 independently scoped clauses, mechanically joined to existing architecture allocation and candidate external source IDs. Component/keyword matching is a discovery heuristic, not a semantic review. 324 have candidate links and 102 have none. Every row requires accountable review; no evidence or conformance claim. Clauses inherit parent profile/component/owner only as a review lead, not a clause allocation. Acceptance reference text is copied for convenience; canonical register wins.
 - [Master BOM](master-bom.csv): 49 capability-level equipment and support groups, planning quantities, not purchasing specifications.
 - [Configuration matrix](configuration-matrix.csv): nine proposed contexts, not nine admitted profiles.
+- [CAN/CAN FD bench capability selection](can-bench-capability-selection.md): supplier-neutral two-device peer/observer configuration, requirement and equipment acceptance matrix; no equipment admission or physical evidence.
 - [Signal catalogue](signal-catalogue.csv): 50 proposed representative contracts; fields remain open, none physically exercised.
 - [Verification scenarios](verification-scenarios.csv): 29 scenario groups; shorthand anchors are research pointers, not complete trace links. No tests run.
 - [Execution and partner plan](execution-plan.md): phased kit, independent measurement, H1 and standards programme.
