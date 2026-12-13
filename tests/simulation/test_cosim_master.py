@@ -52,6 +52,27 @@ class GraphMasterTests(unittest.TestCase):
         self.assertEqual(second[0]["epoch"], 1)
         self.assertEqual([f["outputs"]["plant"]["y"] for f in second], [2, 4, 4])
 
+    def test_graph_identity_stays_bound_to_admitted_definition(self):
+        from engineering.local_exchange.serialization import sha256_object
+        definition = graph()
+        expected = sha256_object(definition)
+        master = GraphMaster(definition, {"plant": Integrator(), "control": Gain()})
+        definition["steps"] = 1
+        master.graph["steps"] = 1
+        master.graph["connections"].clear()
+        self.assertEqual(master.graph, graph())
+        with self.assertRaises(AttributeError):
+            master.graph = definition
+        with self.assertRaises(AttributeError):
+            master.identity = "0" * 64
+        master.start()
+        frames = [master.step({"plant": {}, "control": {}}) for _ in range(3)]
+        self.assertEqual([frame["outputs"]["plant"]["y"] for frame in frames], [2, 4, 4])
+        self.assertEqual(master.report()["record"]["graph_sha256"], expected)
+        master.reset()
+        self.assertEqual(master.graph, graph())
+        self.assertEqual(master.identity, expected)
+
     def test_unit_and_multiple_driver_refusal(self):
         for change in ("unit", "driver"):
             candidate = graph()
