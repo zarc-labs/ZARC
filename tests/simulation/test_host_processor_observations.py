@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: MIT
+import sys
+import time
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from engineering.local_exchange.serialization import sha256_object
+from engineering.simulation import host_processor_observations as p
+
+
+def measure(work, **kwargs):
+    return p.measure_host_processors(work, workload_id="fixture", source_commit="a"*40,
+                                     configuration_sha256="b"*64, **kwargs)
+
+
+class HostProcessorTests(unittest.TestCase):
+    def test_exact_core_accounting_no_guest_double_count(self):
+        with TemporaryDirectory() as folder:
+            f = Path(folder) / "stat"
+            f.write_bytes(b"cpu0 10 2 3 100 1 4 5 6 8 1\ncpu1 10 2 3 100 1 4 5 6 8 1\n")
+            with patch.object(p, "PROC_STAT", f):
+                a = p._cpu_snapshot((0,))[0]
+                f.write_bytes(b"cpu0 12 3 5 104 2 5 6 7 9 2\n")
+                b = p._cpu_snapshot((0,))[0]
+            self.assertEqual(p._cpu_delta(a,b)["total_ticks"], 13)
+            self.assertEqual(p._cpu_delta(a,b)["active_ticks"], 7)
+            b["iowait"] = 0
+            with self.assertRaisesRegex(ValueError, "decreased"):
+                p._cpu_delta(a,b)
+            with self.assertRaisesRegex(ValueError, "missing"):
+                p._cpu_delta(a,None)
+
+    def test_actual_thread_and_process_clocks(self):
+        r = measure(lambda: sum(range(100000)))["record"]
+        self.assertGreater(r["process_cpu_ns"], 0)
+        if hasattr(time, "thread_time_ns"):
+            self.assertGreater(r["calling_thread_cpu_ns"], 0)
+        self.assertEqual(r["target_attribution"], "NOT AVAILABLE")
+        self.assertEqual(r["acceptance"], "NOT RUN")
+
+    @unittest.skipUnless(sys.platform == "linux" and Path("/proc/stat").is_file(), "Linux counters unavailable")
+    def test_actual_selected_core(self):
+        # Wait across accounting ticks; a quiet or unavailable core must
+        # still remain explicitly unavailable, never be represented as 0%.
+        result = measure(lambda: time.sleep(0.06), cores=[0])
+        self.assertEqual(result["record_sha256"], sha256_object(result["record"]))
+        row = result["record"]["cores"][0]
+        if row["status"] == "OBSERVED":
+            self.assertGreater(row["delta"]["total_ticks"], 0)
+            self.assertLessEqual(row["delta"]["active_ticks"], row["delta"]["total_ticks"])
+        else:
+            self.assertIsNone(row["delta"])
+            self.assertTrue(row["reason"])
+
+    def test_thermal_reading_and_invalid_selection(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            zone = root / "thermal_zone0"
+            zone.mkdir()
+            (zone / "type").write_text("fixture\n")
+            (zone / "temp").write_text("42000\n")
+            with patch.object(p, "THERMAL_ROOT", root):
+                self.assertEqual(p._thermal_snapshot(0)["temperature_millicelsius"], 42000)
+                (zone / "temp").write_text("nan")
+                with self.assertRaises(ValueError):
+                    p._thermal_snapshot(0)
+        for kwargs in ({"cores": [0,0]}, {"cores": [-1]}, {"thermal_zones": [4096]}, {"cores": [True]}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                measure(lambda: None, **kwargs)
+
+
+if __name__ == "__main__":
+    unittest.main()
