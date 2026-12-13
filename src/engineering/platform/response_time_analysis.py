@@ -66,6 +66,8 @@ def analyze(tasks):
                 reason = "CONVERGED"
                 break
             response = following
+        if result == "HOLD" and response + task["jitter_ns"] > task["deadline_ns"]:
+            reason = "BOUND_EXCEEDS_DEADLINE"
         rows.append({"id": task["id"], "response_bound_or_last_iterate_ns": response + task["jitter_ns"],
                      "deadline_ns": task["deadline_ns"], "iterations": iterations,
                      "result": result, "reason": reason})

@@ -24,6 +24,18 @@ class ResponseTimeTests(unittest.TestCase):
                           task("low", 2, 3, 10, deadline=6, blocking=1)])
         self.assertEqual(result["result"], "HOLD")
 
+    def test_last_iteration_exceedance_is_not_iteration_limit(self):
+        with patch.object(response_time_analysis, "MAX_ITERATIONS", 1):
+            exceeded = analyze([task("high", 1, 2, 5), task("low", 2, 3, 10, deadline=4)])
+            row = exceeded["tasks"][1]
+            self.assertEqual(row["result"], "HOLD")
+            self.assertEqual(row["reason"], "BOUND_EXCEEDS_DEADLINE")
+            self.assertEqual(row["response_bound_or_last_iterate_ns"], 5)
+            self.assertEqual(row["iterations"], 1)
+            boundary = analyze([task("high", 1, 2, 5), task("low", 2, 3, 10, deadline=5)])
+            self.assertEqual(boundary["tasks"][1]["reason"], "ITERATION_LIMIT")
+        self.assertEqual(analyze([task("high", 1, 2, 5), task("low", 2, 3, 10, deadline=5)])["result"], "PASS")
+
     def test_invalid_priorities(self):
         with self.assertRaises(ValueError):
             analyze([task("high", 1, 2, 5), task("low", 1, 3, 10)])
