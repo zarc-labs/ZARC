@@ -14,7 +14,8 @@ class PortalClaimTests(unittest.TestCase):
             "zarc-requirements-approval": "PENDING",
             "zarc-architecture-revision": "5.0.0-draft.1",
             "zarc-independent-acceptance": "NOT RUN",
-            "zarc-maintainer-decision": "APPROVED",
+            "zarc-maintainer-decision": "OWNER_DIRECTION_CONFIRMED",
+            "zarc-maintainer-decision-class": "OWNER_DIRECTION",
             "zarc-maintainer-reviewed-revision": "73ff514c03e1590d2449a8dddcc411dbf565546c",
         }
         self.metadata = "".join(
@@ -46,9 +47,23 @@ class PortalClaimTests(unittest.TestCase):
         self.assertIn("zarc-source-revision", self.parse("", stale)[0])
 
     def test_owner_decision_is_distinct_from_formal_approval(self):
-        self.assertEqual(self.parse("<p>Maintainer decision: APPROVED. Formal signing remains pending.</p>"), [])
-        stale = self.metadata.replace('name="zarc-maintainer-decision" content="APPROVED"', 'name="zarc-maintainer-decision" content="NOT RECORDED"')
+        self.assertEqual(
+            self.parse("<p>Maintainer decision: OWNER_DIRECTION_CONFIRMED. Formal signing remains pending.</p>"), [])
+        stale = self.metadata.replace('name="zarc-maintainer-decision" content="OWNER_DIRECTION_CONFIRMED"', 'name="zarc-maintainer-decision" content="NOT RECORDED"')
         self.assertIn("zarc-maintainer-decision", self.parse("", stale)[0])
+
+    def test_the_owner_direction_token_is_not_a_formal_approval_token(self):
+        # The portal publishes the two acts from disjoint vocabularies, so a
+        # reader cannot take the recorded direction for a signed baseline.
+        decision = self.expected["zarc-maintainer-decision"]
+        formal = self.expected["zarc-requirements-approval"]
+        self.assertNotEqual(decision, formal)
+        self.assertNotIn(decision, ("APPROVED", "PENDING", "REJECTED"))
+        self.assertEqual(self.expected["zarc-maintainer-decision-class"], "OWNER_DIRECTION")
+        conflated = self.metadata.replace(
+            'name="zarc-maintainer-decision" content="OWNER_DIRECTION_CONFIRMED"',
+            'name="zarc-maintainer-decision" content="APPROVED"')
+        self.assertIn("zarc-maintainer-decision", self.parse("", conflated)[0])
 
 if __name__ == "__main__":
     unittest.main()

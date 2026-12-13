@@ -42,7 +42,7 @@ def _chapters():
 def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
-        ["Maintainer decision", badge(site.maintainer_status, "approved" if site.maintainer_status == "APPROVED" else "neutral"), "Reviewed source snapshot; see architecture baseline record", "Separate from formal signature, independent review and acceptance."],
+        ["Maintainer decision", badge(site.maintainer_status, "approved" if site.maintainer_decision_class == "FORMAL_APPROVAL" and site.maintainer_status == "APPROVED" else "neutral"), "Reviewed source snapshot; see architecture baseline record", "Owner direction in a distinct vocabulary; separate from formal signature, independent review and acceptance."],
         ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Formal requirements signature pending.") + " It is not product acceptance."],
         [site.architecture_baseline["architecture_baseline"], badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Independent review and formal freeze remain separate from the maintainer decision."],
         ["Application implementation", badge("CANDIDATE", "draft"), "H0 host prototype, native runtime and virtual ECU fixtures", "No production release, physical validation or product acceptance."],

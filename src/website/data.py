@@ -16,6 +16,11 @@ from pathlib import Path
 import re
 import subprocess
 
+from engineering.tooling.governance.approval_vocabulary import (
+    DECISION_CLASS_VOCABULARY,
+    FORMAL_APPROVAL_STATES,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "docs/requirements/5.0.0"
 ARCH = ROOT / "docs/architecture/5.0.0"
@@ -241,6 +246,16 @@ class Site:
         return self.architecture_baseline.get("maintainer_approval", {}).get("status", "NOT RECORDED")
 
     @property
+    def maintainer_decision_class(self) -> str:
+        """Which vocabulary the maintainer record speaks: a direction or a signature.
+
+        The owner's 2026-12-08 direction and a formally signed baseline approval
+        are different acts. `approval_vocabulary` keeps the two token sets apart,
+        and the portal publishes them as two separate claims.
+        """
+        return self.architecture_baseline.get("maintainer_approval", {}).get("decision_class", "NOT RECORDED")
+
+    @property
     def publication_metadata(self) -> dict[str, str]:
         decision = self.approval["decision"]
         return {
@@ -250,6 +265,7 @@ class Site:
             "zarc-architecture-revision": self.architecture_baseline["architecture_baseline"],
             "zarc-independent-acceptance": decision["acceptance_evidence"],
             "zarc-maintainer-decision": self.maintainer_status,
+            "zarc-maintainer-decision-class": self.maintainer_decision_class,
             "zarc-maintainer-reviewed-revision": self.architecture_baseline.get("maintainer_approval", {}).get("reviewed_commit", "NOT RECORDED"),
             "zarc-source-working-tree": self.source_state,
         }
@@ -583,13 +599,22 @@ def _check(site: Site) -> None:
         raise ValueError("architecture and requirements baseline status records differ")
     owner = site.architecture_baseline.get("maintainer_approval")
     if owner is not None:
-        if (owner.get("status") != "APPROVED"
+        decision_class = owner.get("decision_class")
+        if (decision_class not in DECISION_CLASS_VOCABULARY
+                or owner.get("status") not in DECISION_CLASS_VOCABULARY[decision_class]
+                or owner.get("formal_approval") not in FORMAL_APPROVAL_STATES
+                or owner.get("formal_approval") != decision["status"]
                 or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_commit", ""))
                 or not re.fullmatch(r"[0-9a-f]{40}", owner.get("reviewed_tree", ""))
                 or owner.get("requirements_manifest_sha256") != site.architecture_baseline["artifact_sha256"]["docs/requirements/5.0.0/manifest.json"]
+                or not owner.get("statement")
                 or not owner.get("scope")
                 or owner.get("product_acceptance") != decision["acceptance_evidence"]):
             raise ValueError("invalid or unbound maintainer decision")
+        if (decision["status"] != "APPROVED"
+                and any(owner.get(act) not in (None, "NOT RECORDED", "NOT RUN")
+                        for act in ("formal_requirements_signature", "independent_review", "formal_freeze"))):
+            raise ValueError("the maintainer record claims a formal act the approval record does not carry")
     if "-draft." not in site.architecture_baseline["architecture_baseline"]:
         raise ValueError("architecture revision changed maturity; review the portal claims")
     if {row["Scope"] for row in site.requirements} != set(SCOPES):
