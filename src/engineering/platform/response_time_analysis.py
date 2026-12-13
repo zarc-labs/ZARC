@@ -2,6 +2,8 @@
 """Conservative single-core fixed-priority response-time analysis candidate."""
 import re
 
+from .runnable_allocations import validate_runnable_identity
+
 MAX_TASKS = 128
 MAX_ITERATIONS = 10000
 MAX_NS = 2**63 - 1
@@ -30,9 +32,7 @@ def analyze(tasks):
             "id", "priority", "period_ns", "deadline_ns", "execution_ns", "blocking_ns", "jitter_ns"
         }:
             raise ValueError("invalid task fields")
-        name = task["id"]
-        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", name):
-            raise ValueError("invalid task identity")
+        name = validate_runnable_identity(task["id"])
         for key in ("priority", "period_ns", "deadline_ns", "execution_ns", "blocking_ns", "jitter_ns"):
             value = task[key]
             if type(value) is not int or not 0 <= value <= MAX_NS:

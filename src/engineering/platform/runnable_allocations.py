@@ -9,7 +9,8 @@ TRIGGERS = {"periodic", "event", "interrupt", "callback", "startup"}
 LIMITS = {"cpu_ns", "stack_bytes", "heap_bytes", "queue_items", "io_bytes_per_activation"}
 
 
-def _id(value):
+def validate_runnable_identity(value):
+    """Validate the shared allocation and response-analysis identity."""
     if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,127}", value):
         raise ValueError("invalid allocation identity")
     return value
@@ -30,7 +31,7 @@ def _limit(value, minimum=0):
     reason = value["not_applicable"]
     if not isinstance(reason, str) or not reason.strip() or len(reason) > 512:
         raise ValueError("inapplicability needs a rationale")
-    _id(value["approval_ref"])
+    validate_runnable_identity(value["approval_ref"])
     return None
 
 
@@ -60,9 +61,9 @@ def validate_runnables(manifest, *, expected_build_sha256):
     for row in rows:
         if not isinstance(row, dict) or set(row) != fields:
             raise ValueError("incomplete or unknown runnable fields")
-        identity, owner = _id(row["id"]), _id(row["owner"])
-        _id(row["trigger_ref"])
-        _id(row["approval_ref"])
+        identity, owner = validate_runnable_identity(row["id"]), validate_runnable_identity(row["owner"])
+        validate_runnable_identity(row["trigger_ref"])
+        validate_runnable_identity(row["approval_ref"])
         kind, trigger = row["kind"], row["trigger"]
         if identity in seen or not isinstance(kind, str) or kind not in KINDS:
             raise ValueError("duplicate or unknown context")

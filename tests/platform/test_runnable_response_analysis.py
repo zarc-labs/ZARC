@@ -63,6 +63,27 @@ class RunnableResponseAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_analysis()
 
+    def test_namespaced_identities_are_preserved(self):
+        for names in (("drive/control", "drive:control"), ("a" * 128, "a.b")):
+            with self.subTest(names=names):
+                for row, name in zip(self.manifest["contexts"], names):
+                    row["id"] = name
+                self.jitter = dict.fromkeys(names, 0)
+                record = self.run_analysis()["record"]
+                self.assertEqual([r["id"] for r in record["tasks"]], list(reversed(names)))
+                self.assertEqual([r["id"] for r in record["analysis"]["tasks"]], list(reversed(names)))
+                self.assertEqual(record["analysis"]["result"], "PASS")
+        for name in ("", "/drive", "drive control", "a" * 129):
+            with self.subTest(name=name):
+                self.manifest["contexts"][0]["id"] = name
+                self.jitter = {name: 0, self.manifest["contexts"][1]["id"]: 0}
+                with self.assertRaises(ValueError):
+                    self.run_analysis()
+        self.manifest["contexts"][0]["id"] = self.manifest["contexts"][1]["id"]
+        self.jitter = {self.manifest["contexts"][0]["id"]: 0}
+        with self.assertRaises(ValueError):
+            self.run_analysis()
+
     def test_deadline_hold_is_preserved(self):
         self.manifest["contexts"][0]["deadline_ns"] = 4
         record = self.run_analysis()["record"]
