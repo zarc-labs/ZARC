@@ -57,7 +57,7 @@ enum zarc_result zarc_admission_admit(struct zarc_admission *set, uint16_t consu
     struct zarc_admission_result *out)
 {
     const struct zarc_admission_policy *policy;
-    uint32_t age;
+    uint64_t age;
     if (set == NULL || out == NULL) return ZARC_INVALID;
     memset(out, 0, sizeof(*out));
     policy = find(set, consumer);
@@ -101,14 +101,17 @@ enum zarc_result zarc_admission_admit(struct zarc_admission *set, uint16_t consu
     if (policy->cross_clock) age += policy->uncertainty_ms;
     if (age > policy->max_age_ms) {
         set->unavailable++;
-        reject(out, ZARC_ADMIT_REASON_STALE, age);
+        /* Preserve the full age for admission; saturate only the public
+         * 32-bit diagnostic field when the sum is not representable. */
+        reject(out, ZARC_ADMIT_REASON_STALE,
+            age > UINT32_MAX ? UINT32_MAX : (uint32_t)age);
         return ZARC_OK;
     }
     /* Out of the declared domain the value is never valid; the allocation says
      * whether the consumer sees it as degraded or as unavailable. */
     if (sample->value < policy->min_value || sample->value > policy->max_value) {
         out->reason = ZARC_ADMIT_REASON_RANGE;
-        out->age_ms = age;
+        out->age_ms = (uint32_t)age;
         out->valid = false;
         if (policy->out_of_range == ZARC_ADMIT_DEGRADED) {
             out->verdict = ZARC_ADMIT_DEGRADED;
@@ -124,7 +127,7 @@ enum zarc_result zarc_admission_admit(struct zarc_admission *set, uint16_t consu
     out->verdict = ZARC_ADMIT_VALID;
     out->reason = ZARC_ADMIT_REASON_NONE;
     out->value = sample->value;
-    out->age_ms = age;
+    out->age_ms = (uint32_t)age;
     out->valid = true;
     set->admitted++;
     return ZARC_OK;

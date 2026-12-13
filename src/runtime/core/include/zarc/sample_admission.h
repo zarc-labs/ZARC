@@ -63,7 +63,7 @@ struct zarc_admission_result {
     enum zarc_admission_verdict verdict;
     enum zarc_admission_reason reason;
     int32_t value;
-    uint32_t age_ms;
+    uint32_t age_ms; /* Saturates at UINT32_MAX for a larger rejected age. */
     bool valid;
 };
 

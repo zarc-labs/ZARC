@@ -179,6 +179,29 @@ static void test_cross_clock(void)
     CHECK(result.valid == false);
 }
 
+static void test_cross_clock_wide_age(void)
+{
+    struct zarc_admission set = {0};
+    struct zarc_admission_result result;
+    struct zarc_sensor_sample sample = good(10, 1u);
+    CHECK(zarc_admission_declare(&set, 1u, 2u, 0, 100, UINT32_MAX, 2u,
+        ZARC_ADMIT_UNAVAILABLE, true) == ZARC_OK);
+    CHECK(zarc_admission_admit(&set, 1u, &sample, UINT32_MAX - 2u, &result) == ZARC_OK);
+    CHECK(result.valid && result.age_ms == UINT32_MAX - 1u);
+    CHECK(zarc_admission_admit(&set, 1u, &sample, UINT32_MAX - 1u, &result) == ZARC_OK);
+    CHECK(result.valid && result.age_ms == UINT32_MAX);
+    CHECK(zarc_admission_admit(&set, 1u, &sample, UINT32_MAX, &result) == ZARC_OK);
+    CHECK(!result.valid && result.verdict == ZARC_ADMIT_UNAVAILABLE);
+    CHECK(result.reason == ZARC_ADMIT_REASON_STALE && result.value == 0);
+    CHECK(result.age_ms == UINT32_MAX);
+    CHECK(set.admitted == 2u && set.unavailable == 1u);
+    CHECK(zarc_admission_declare(&set, 2u, 2u, 0, 100, 50u, UINT32_MAX,
+        ZARC_ADMIT_UNAVAILABLE, true) == ZARC_OK);
+    CHECK(zarc_admission_admit(&set, 2u, &sample, 2u, &result) == ZARC_OK);
+    CHECK(!result.valid && result.reason == ZARC_ADMIT_REASON_STALE);
+    CHECK(result.age_ms == UINT32_MAX && set.admitted == 2u && set.unavailable == 2u);
+}
+
 static void test_ordered_stream(void)
 {
     struct zarc_sample_stream stream;
@@ -257,6 +280,7 @@ int main(void)
     test_declaration();
     test_admission_rules();
     test_cross_clock();
+    test_cross_clock_wide_age();
     test_ordered_stream();
     test_unordered_stream();
     if (failures != 0) { fprintf(stderr, "%d failure(s)\n", failures); return 1; }
