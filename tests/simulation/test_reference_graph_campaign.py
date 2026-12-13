@@ -62,6 +62,26 @@ class ReferenceGraphTests(unittest.TestCase):
         self.assertEqual(result,self.run_graph())
         self.assertEqual(self.campaign,original)
 
+    def test_reset_cannot_change_admitted_stimuli(self):
+        expected = self.run_graph()
+        original_reset = self.models["a"].reset
+
+        def reset():
+            self.campaign["stimuli"][0]["a"]["u"] = 999
+            return original_reset()
+
+        self.models["a"].reset = reset
+        self.assertEqual(self.run_graph(), expected)
+
+    def test_observer_cannot_change_admitted_route_or_firmware_identity(self):
+        expected = self.run_graph()
+
+        def observe(frame):
+            self.campaign["route_bindings"].clear()
+            self.catalog["profiles"][0]["firmware_sha256"] = "0" * 64
+
+        self.assertEqual(self.run_graph(observer=observe), expected)
+
     def test_route_mismatch_refused_before_execution(self):
         self.campaign["route_bindings"][1]["route"]="ab"
         with self.assertRaisesRegex(ValueError,"route endpoints"):
