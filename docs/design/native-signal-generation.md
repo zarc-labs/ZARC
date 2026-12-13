@@ -16,4 +16,10 @@ Host regression compiles and executes the generated C with synthetic
 fixtures; full supplier formats, authorized existing peer fixtures,
 deployment and independent staged replacement remain open.
 
-The [fixed staged reference migration](signal-migration-correlation.md#fixed-staged-reference-migration-896) exercise now compares three in-process receiver stages with the same logical peer and imported DBC/LDF descriptions. It does not execute this generated C decoder; integrating the native decoder with an independently provisioned virtual peer remains open under #896. The two routes provide distinct candidate evidence, not interchangeable acceptance results.
+The [fixed staged reference migration](signal-migration-correlation.md#fixed-staged-reference-migration-896) exercise now compares three in-process receiver stages with the same logical peer and imported DBC/LDF descriptions. The initial reference-only run does not execute the generated C decoder; its new host-compiled replacement mode is described below. Independently provisioned virtual peer execution remains open under #896. The two routes provide distinct candidate evidence, not interchangeable acceptance results.
+
+The [compiled host replacement stage](signal-migration-correlation.md#compiled-host-replacement-stage)
+now actually compiles this generated decoder and executes it for the CAN
+observations during the fixed baseline/replacement/fallback campaign. This
+supersedes the earlier open host-integration step only. Independent virtual
+bus, native target, physical and recipient acceptance remain open.
