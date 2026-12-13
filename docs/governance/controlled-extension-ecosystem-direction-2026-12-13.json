@@ -1,0 +1,73 @@
+{
+  "schema": "zarc.controlled-extension-ecosystem-direction/1",
+  "date": "2026-12-13",
+  "step": "5.12",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Open modular extension architecture with stable versioned APIs, configurable adapters, controlled plugins and configuration-specific independent conformance verification.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "6dbc88939ce1f3ee31650af25264f69cc6e5366a",
+    "files": {
+      "docs/architecture/5.0.0/adr/ADR-0019-conformance-kit.md": "0913815f4eccdf948b9889ac9263b7f3a0bcf196",
+      "docs/governance/cr-012-independent-interoperability-direction.json": "33756bbb3667a9752ff70741d38a07e6fde7c7c2",
+      "docs/governance/cr-013-lawful-interface-direction.json": "a09ad1b22a1177adba241c89a6fd1718b43086ce",
+      "simulation/vehicle/provider-session.md": "4498c4d13384e49dfc6f4d301b14ae54c898b8f7",
+      "src/runtime/core/sdk/verify_install.py": "e91ba5898a95a6486801f156db9a1a5e74fc1f5b"
+    }
+  },
+  "reuse": "Retain existing native SDK, provider contracts, ADR-0019, CR-012 independent interoperability and CR-013 lawful interfaces. No competing normative SDK or plugin registry.",
+  "reviewed_routes": [
+    {
+      "scope": "Native SDK",
+      "finding": "Existing offline build/install/relocate/consume exercise, CMake consumer and optional OpenSSL trust configuration. Execution and public API/ABI coverage not reverified here."
+    },
+    {
+      "scope": "Simulation providers",
+      "finding": "Existing provider-session facade documents functional, recorded and selected native batch profiles with explicit unavailable capabilities; no general executable extension claim."
+    },
+    {
+      "scope": "Conformance",
+      "finding": "ADR-0019 separates versioned executable harness/oracle, evidence verification, independent acceptance and assessor/mark governance. Preserve two independently governed implementations requirement for stable-standard promotion."
+    },
+    {
+      "scope": "Commercial and open-source coexistence",
+      "finding": "CR-013 allows legally authorized optional adapters and requires separate access, implementation, testing, distribution and disclosure rights. No legal clearance inferred."
+    }
+  ],
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "8177bff7206b4b3bcf364d405f31a24055dafe86",
+    "files": {
+      "docs/extension-sdk-v1.md": "ccf3a9b3cc1ee13e2ffffaaca134e52444b9a7a3",
+      "docs/extensions.md": "636f3affa7e3a03c26f9af1e59264db962b9fe5a",
+      "lab/extension-sdk-v1.mjs": "01f0f6de65560bec6bef9eed7ad368ddc812869a",
+      "schemas/extension.schema.json": "85a17204c68c7c2aa775acc02928b608a06a6a2d",
+      "tests/extension-sdk-v1.test.mjs": "f7bc93fd9e3ad2001cf08540eefcb31b4d0e8868"
+    },
+    "scope": "Existing public declarative SDK v1, immutable discovery and replacement project snapshots; exact signal-definitions capability, empty permissions/dependencies, no executable loading or signature verification.",
+    "limits": {
+      "max_manifest_utf8_bytes": 128000,
+      "max_discovery_utf8_bytes": 2000000,
+      "max_documents": 32,
+      "max_source_label_utf8_bytes": 256
+    },
+    "finding": "SDK documentation identifies published schema limit of 1000 signals versus runtime 128 and other validation differences; SDK chooses narrower common profile. Preserve legacy compatibility and explicitly review schema reconciliation, do not silently change existing contract."
+  },
+  "rules": [
+    "Stable public interfaces require versioned semantic contracts, compatibility and migration policy, explicit unsupported operations, lifecycle and resource budgets. No assumption of universal ABI compatibility.",
+    "Keep common core independent of optional adapters, proprietary SDKs and Studio. Customer-specific integrations use separate controlled packages rather than core forks.",
+    "Declarative validation is not publisher trust or executable admission. Preserve default-deny authority and existing no-execution boundary; future executable extension scope requires separately reviewed admission, isolation, trust and resource evidence.",
+    "Reuse native facilities and existing SDKs. Validate dependencies and selected capabilities, document reproducible onboarding, offline operation, licensing and exit/export.",
+    "Require independently governed peer implementations and exact configuration conformance where allocated; retain unsupported features and separate independent verdicts.",
+    "Do not infer partnership, commercial support, rights to redistribute or standard recognition; no paid engagement or licensing commitment authorized."
+  ],
+  "remaining": [
+    "Reconcile Studio published schema, legacy validator and SDK v1 compatibility profiles with explicit migration review.",
+    "Verify native SDK install/relocation, supported API/ABI matrix and feature-off builds at exact revisions; complete selected extension/provider contract and admission review.",
+    "Establish scoped independent external SDK consumers, compatibility and conformance evidence; resolve CR-012/013 technical dispositions and licensing holds.",
+    "Review any future executable plugin proposal separately before implementation or admission. No executable plugin or registry trust claim."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
