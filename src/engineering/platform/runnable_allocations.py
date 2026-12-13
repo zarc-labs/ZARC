@@ -104,3 +104,35 @@ def validate_runnables(manifest, *, expected_build_sha256):
             "approval_authenticity": "NOT ASSESSED",
             "runtime_reconciliation": "NOT RUN",
             "acceptance": "NOT RUN"}
+
+
+def reconcile_runnable_manifest(manifest, startup, steady, memory, *, expected_build_sha256,
+                                expected_input_sha256):
+    """Derive the approved context projection from an independently pinned manifest.
+
+    Reuse the retained-context verifier rather than admitting a separately
+    constructed approved list. Supply stable snapshots and independently
+    selected canonical JSON pins; approval and collection are not authenticated.
+    """
+    from engineering.local_exchange.serialization import sha256_object
+    from .runtime_contexts import reconcile_pinned_contexts
+
+    names = {"manifest", "startup", "steady", "memory"}
+    if (type(expected_input_sha256) is not dict or set(expected_input_sha256) != names
+            or any(type(value) is not str or not re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in expected_input_sha256.values())):
+        raise ValueError("exact independent runnable input pins required")
+    allocation = validate_runnables(manifest, expected_build_sha256=expected_build_sha256)
+    manifest_sha256 = sha256_object(manifest)
+    if manifest_sha256 != expected_input_sha256["manifest"]:
+        raise ValueError("runnable manifest digest mismatch")
+    approved = allocation["inventory"]
+    pins = {name: expected_input_sha256[name] for name in ("startup", "steady", "memory")}
+    pins["approved"] = sha256_object(approved)
+    review = reconcile_pinned_contexts(approved, startup, steady, memory,
+                                      expected_build_sha256=expected_build_sha256,
+                                      expected_input_sha256=pins)
+    record = {"schema": "zarc.runnable-manifest-reconciliation/1",
+              "manifest_sha256": manifest_sha256, "review": review,
+              "acceptance": "NOT RUN"}
+    return {"record": record, "record_sha256": sha256_object(record)}
