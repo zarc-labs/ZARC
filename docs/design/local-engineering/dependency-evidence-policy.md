@@ -29,3 +29,20 @@ dependency/verification links remain unresolved; nonpassing source observations
 are held. The original H0 oracle and controlled baseline stay unchanged.
 Candidate relationships: ZARC-ENG-007, ZARC-ENG-008, ZARC-VER-021,
 ZARC-VER-021.1. Product acceptance NOT RUN, C0.
+
+## Explicit evidence scope (ZARC-ENG-005)
+
+`assess_scoped_dependency_change` builds on the existing dependency analysis.
+Each check declares an owner, a source scope and a requested scope. The source
+binds the existing evidence digest. Both scopes declare exact configuration,
+workload digest, method ID/version, assumptions, validity boundaries and
+invalidation triggers covering the check dependency inventory. Missing,
+unbound or incompatible fields produce field-specific issues with the declared
+owner (or UNASSIGNED), hold reuse and require rechecking. Exact equality is
+only candidate compatibility, not authenticated evidence or approval. The
+legacy dependency classification remains non-authorizing. Actual workload bytes,
+validity semantics, dependency completeness and independent review remain open.
+
+```sh
+python -m unittest tests.local_exchange.test_scoped_evidence_validity -v
+```

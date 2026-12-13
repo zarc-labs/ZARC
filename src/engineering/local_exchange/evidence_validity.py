@@ -126,3 +126,98 @@ def compare_reference(assessment, expected_recheck):
             "unnecessary_rechecks": sorted(proposed - reference),
             "reference_matches": reference == proposed, "reference_authority": "NOT VERIFIED",
             "reduction_allowed": False, "acceptance": "NOT RUN"}
+
+
+# ZARC-ENG-005: explicit per-evidence validity declarations.
+SCOPE_FIELDS = {"configuration_sha256", "workload_sha256", "method_id",
+                "method_version", "assumptions", "validity_boundaries",
+                "invalidation_triggers"}
+
+
+def _scope_text(value):
+    return isinstance(value, str) and 0 < len(value) <= 1024 and bool(value.strip())
+
+
+def _scope_fields(scope, configuration, dependencies, evidence=None, source=False):
+    """Return field-specific declaration issues; do not authenticate claims."""
+    expected = SCOPE_FIELDS | ({"evidence_sha256"} if source else set())
+    if not isinstance(scope, dict):
+        return [(field, "MISSING") for field in sorted(expected)]
+    issues = [(field, "MISSING") for field in sorted(expected - scope.keys())]
+    if scope.keys() - expected:
+        issues.append(("$scope", "UNKNOWN_FIELDS"))
+    validators = {
+        "configuration_sha256": lambda v: digest(v) and v == configuration,
+        "workload_sha256": digest,
+        "method_id": identifier,
+        "method_version": identifier,
+        "assumptions": lambda v: isinstance(v, list) and 0 < len(v) <= 256
+        and all(_scope_text(x) for x in v) and len(set(v)) == len(v),
+        "validity_boundaries": lambda v: isinstance(v, dict) and 0 < len(v) <= 256
+        and all(identifier(k) and _scope_text(x) for k, x in v.items()),
+        "invalidation_triggers": lambda v: isinstance(v, list)
+        and all(identifier(x) for x in v) and bool(v)
+        and len(set(v)) == len(v) and set(v) == set(dependencies),
+    }
+    if source:
+        validators["evidence_sha256"] = lambda v: digest(v) and v == evidence
+    for field in sorted(expected & scope.keys()):
+        if not validators[field](scope[field]):
+            issues.append((field, "INVALID_OR_UNBOUND"))
+    return issues
+
+
+def assess_scoped_dependency_change(baseline, active, checks, scopes):
+    """Apply ENG-005 scope checks in addition to the existing impact analysis.
+
+    Scopes are keyed by check_id, with a declared owner, source declaration and
+    requested declaration. The source also binds the prior evidence digest.
+    Exact declaration equality is conservative, not proof of semantic equivalence.
+    No successful comparison grants reuse, test reduction or recipient approval.
+    """
+    report = assess_dependency_change(baseline, active, checks)
+    by_id = {row["check_id"]: row for row in checks}
+    require(isinstance(scopes, dict) and set(scopes) <= set(by_id),
+            "unknown scope check identity")
+    for result in report["checks"]:
+        key = result["check_id"]
+        check = by_id[key]
+        item = scopes.get(key)
+        issues = []
+        if not isinstance(item, dict):
+            item = {}
+        if item.keys() - {"owner", "source", "requested"}:
+            issues.append(("$scope", "UNKNOWN_FIELDS"))
+        owner = item.get("owner")
+        if not _scope_text(owner):
+            owner = "UNASSIGNED"
+            issues.append(("owner", "MISSING_OR_INVALID"))
+        source, requested = item.get("source"), item.get("requested")
+        for label, scope, config in (
+                ("source", source, check["source_configuration_sha256"]),
+                ("requested", requested, active["configuration_sha256"])):
+            issues.extend((label + "." + field, reason) for field, reason in
+                          _scope_fields(scope, config, check["dependencies"],
+                                        check["source_evidence_sha256"], label == "source"))
+        if not issues:
+            for field in sorted(SCOPE_FIELDS):
+                a, b = source[field], requested[field]
+                if field == "invalidation_triggers":
+                    a, b = sorted(a), sorted(b)
+                if a != b:
+                    issues.append(("requested." + field, "INCOMPATIBLE"))
+        result["scope_review"] = {
+            "owner": owner,
+            "state": "REJECTED" if issues else "COMPATIBLE_DECLARATIONS",
+            "issues": [{"field": field, "reason": reason, "owner": owner}
+                       for field, reason in issues],
+        }
+        if issues:
+            result["reasons"].append("EVIDENCE_SCOPE_REJECTED")
+            if result["state"] != "INVALIDATED":
+                result["state"] = "HELD"
+    report["schema"] = "synthetic.scoped-dependency-impact/1"
+    report["scope_declarations_sha256"] = sha256_object(scopes)
+    report["proposed_recheck"] = [row["check_id"] for row in report["checks"]
+                                  if row["state"] != "CANDIDATE_UNCHANGED"]
+    return report
