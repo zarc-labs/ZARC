@@ -1,0 +1,1123 @@
+{
+  "schema": "zarc.architecture-open-decision-snapshot/1",
+  "basis": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+  "source_blobs": {
+    "architecture": "7b95a8447dade1b153fec96e8fff3637f34c74b2",
+    "owner_decisions": "3fd0e210e646b6cb2719bbdb13e55d1f7a1ea43f",
+    "risks": "627d51feceef9e09adaa8614fabc1361b2387fb6",
+    "change_requests": "55eee9b6993cb39b57e6440d4518ca115111d416"
+  },
+  "maintainer_approval": {
+    "decision_class": "OWNER_DIRECTION",
+    "status": "OWNER_DIRECTION_CONFIRMED",
+    "status_vocabulary_source": "docs/governance/formal-approval-mechanism-2026-12-12.json",
+    "decision_date": "2026-12-08",
+    "authority": "Project owner (user-declared maintainer decision)",
+    "statement": "Nothing is draft. I reviewed everything and APPROVED",
+    "statement_scope": "Owner direction decision as stated; it is not a formal signed baseline approval.",
+    "reviewed_commit": "73ff514c03e1590d2449a8dddcc411dbf565546c",
+    "reviewed_tree": "2d1248f0a887e92c1423f8bf5188070d1c9c422b",
+    "requirements_manifest_sha256": "72ea4672c84f8688f2f7c7b7f855c50103927669f895f1a7f57a100fea2c47e4",
+    "scope": [
+      "Active SRS 5.0.0 terminology revision, requirements, clauses and stakeholder needs",
+      "Architecture package, decisions, diagrams and deployment profiles",
+      "High-level and detailed designs, component designs, interface control documents and H0 designs",
+      "Safety and cybersecurity concepts and verification and validation strategy"
+    ],
+    "formal_approval": "PENDING",
+    "formal_approval_record": "docs/requirements/5.0.0/approval.json",
+    "formal_requirements_signature": "NOT RECORDED",
+    "independent_review": "NOT RECORDED",
+    "formal_freeze": "NOT RECORDED",
+    "product_acceptance": "NOT RUN",
+    "conformance": "C0"
+  },
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "G1 deadline not met under DMA/cache/flash interference",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Interference analysis, budget admission, early on-target measurement",
+      "trigger": "Any measured miss or jitter over budget on reference board",
+      "owner_role": "RT architecture",
+      "anchor": "ZARC-RT-009/010",
+      "owner_direction": {
+        "id": "RISK-001",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-010",
+          "ZARC-DEC-011",
+          "ZARC-DEC-020"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-002",
+      "description": "Generated codec and validation overhead consumes the timing budget on small MCUs",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Bounded decoder, profiling, minimal-core profile, codec cost budget",
+      "trigger": "Codec cost above allocated share in FE-005",
+      "owner_role": "Software architecture",
+      "anchor": "ZARC-CON-023, ZARC-RT-033",
+      "owner_direction": {
+        "id": "RISK-002",
+        "owner_decisions": [
+          "ZARC-DEC-003",
+          "ZARC-DEC-005",
+          "ZARC-DEC-011",
+          "ZARC-DEC-023"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-003",
+      "description": "Virtual-to-physical correlation programme is more expensive than planned",
+      "probability": "H",
+      "impact": "M",
+      "mitigation": "Start with one behaviour, predefined tolerances, reuse across profiles",
+      "trigger": "First correlation campaign exceeds its allocated effort",
+      "owner_role": "Verification lead",
+      "anchor": "ZARC-ENG-012, ZARC-VER-005",
+      "owner_direction": {
+        "id": "RISK-003",
+        "owner_decisions": [
+          "ZARC-DEC-010",
+          "ZARC-DEC-021",
+          "ZARC-DEC-022"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-004",
+      "description": "Evidence/data retention conflicts with privacy and regional rules",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Data classes, retention policy per product, compliance kits, minimization",
+      "trigger": "Any product requesting raw telemetry export beyond approved classes",
+      "owner_role": "Data owner",
+      "anchor": "ZARC-HOST-014, ZARC-GOV-003",
+      "owner_direction": {
+        "id": "RISK-004",
+        "owner_decisions": [
+          "ZARC-DEC-007",
+          "ZARC-DEC-012"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-005",
+      "description": "Twin data schema and retention undefined, causing uncontrolled copies",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Outbound-only contract, provenance, bounded buffering, per-product retention",
+      "trigger": "First twin integration request without approved schema",
+      "owner_role": "Data owner",
+      "anchor": "ZARC-ADOPT-019/046",
+      "owner_direction": {
+        "id": "RISK-005",
+        "owner_decisions": [
+          "ZARC-DEC-005",
+          "ZARC-DEC-012",
+          "ZARC-DEC-021",
+          "ZARC-DEC-024"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-006",
+      "description": "On-device AI drift monitoring leaks data or exceeds budgets",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Bounded summaries only, data policy, resource budget admission",
+      "trigger": "Model monitoring proposal exceeding data or resource allocation",
+      "owner_role": "AI owner",
+      "anchor": "ZARC-ADOPT-067",
+      "owner_direction": {
+        "id": "RISK-006",
+        "owner_decisions": [
+          "ZARC-DEC-008",
+          "ZARC-DEC-011",
+          "ZARC-DEC-012"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-007",
+      "description": "Three paid pilots (vehicle, industrial, zonal/HPC) not achieved",
+      "probability": "H",
+      "impact": "H",
+      "mitigation": "Named owners, agreed scope and budget, published results including negatives",
+      "trigger": "No signed pilot by the planned gate",
+      "owner_role": "Commercial lead",
+      "anchor": "ZARC-ADP-001",
+      "owner_direction": {
+        "id": "RISK-007",
+        "owner_decisions": [
+          "ZARC-DEC-016",
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-008",
+      "description": "Licence or commercial terms (QNX, ASAM, AUTOSAR documents, CARLA Unreal dependency) block a target market",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Licence review per market before pricing; alternatives register; exit paths",
+      "trigger": "Any term that forbids redistribution or offline use",
+      "owner_role": "Legal/commercial",
+      "anchor": "ZARC-TEC-002, ZARC-ADOPT-031",
+      "owner_direction": {
+        "id": "RISK-008",
+        "owner_decisions": [
+          "ZARC-DEC-009",
+          "ZARC-DEC-016",
+          "ZARC-DEC-027"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-009",
+      "description": "Independent acceptance reviewers cannot be secured, so evidence gates stall",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Identify reviewers and independence declarations before the first gate",
+      "trigger": "Gate date within 30 days with no confirmed reviewer",
+      "owner_role": "Quality lead",
+      "anchor": "ZARC-VER-022, ZARC-EVD-002",
+      "owner_direction": {
+        "id": "RISK-009",
+        "owner_decisions": [
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-010",
+      "description": "Safety case ownership ambiguous between product and platform",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Assumptions of use, explicit allocation, product-owned safety case",
+      "trigger": "Any safety claim without an agreed item definition",
+      "owner_role": "Safety lead",
+      "anchor": "ZARC-ASR-001, ZARC-SAF-001",
+      "owner_direction": {
+        "id": "RISK-010",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-011",
+      "description": "Silicon errata or component substitution invalidates a support claim",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Errata tracking, stepping records, admission per board revision",
+      "trigger": "New erratum affecting an admitted target",
+      "owner_role": "Hardware lead",
+      "anchor": "ZARC-ADOPT-010, ZARC-PL-010",
+      "owner_direction": {
+        "id": "RISK-011",
+        "owner_decisions": [
+          "ZARC-DEC-004",
+          "ZARC-DEC-017",
+          "ZARC-DEC-027"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-012",
+      "description": "Safety-relevant tools lack qualification evidence",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Tool confidence assessment, independent review of generated artifacts",
+      "trigger": "Tool used for a safety work product without assessment",
+      "owner_role": "Safety/quality",
+      "anchor": "ZARC-ADOPT-033",
+      "owner_direction": {
+        "id": "RISK-012",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-019",
+          "ZARC-DEC-026",
+          "ZARC-DEC-027"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-013",
+      "description": "Frozen requirement ambiguities discovered late force change requests mid-release",
+      "probability": "H",
+      "impact": "M",
+      "mitigation": "CR register maintained during design, impact assessment, no silent change",
+      "trigger": "Any allocation decision that cannot cite a requirement",
+      "owner_role": "Requirements owner",
+      "anchor": "ZARC-R3-GV-07, ARC-024",
+      "owner_direction": {
+        "id": "RISK-013",
+        "owner_decisions": [
+          "ZARC-DEC-001",
+          "ZARC-DEC-002",
+          "ZARC-DEC-029",
+          "ZARC-DEC-030"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-014",
+      "description": "Multi-vendor governance conflict delays decisions or forks the platform",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Neutral governance, decision rights, conflict-of-interest process",
+      "trigger": "A decision contested by a governing member without resolution path",
+      "owner_role": "Programme lead",
+      "anchor": "ZARC-GOV-001",
+      "owner_direction": {
+        "id": "RISK-014",
+        "owner_decisions": [
+          "ZARC-DEC-014",
+          "ZARC-DEC-015",
+          "ZARC-DEC-028"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-015",
+      "description": "Host/hypervisor performance or isolation variance breaks HPC integration claims",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Isolation substantiation, independent guest lifecycle, measured budgets",
+      "trigger": "Any host update changing observed guest timing",
+      "owner_role": "Host integration lead",
+      "anchor": "ZARC-HOST-011/013",
+      "owner_direction": {
+        "id": "RISK-015",
+        "owner_decisions": [
+          "ZARC-DEC-004",
+          "ZARC-DEC-006",
+          "ZARC-DEC-011",
+          "ZARC-DEC-017"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-016",
+      "description": "Update or rollback path bricks a unit in the field",
+      "probability": "L",
+      "impact": "H",
+      "mitigation": "Approved recovery paths only, anti-rollback epoch, staged rollout with pause",
+      "trigger": "Any failed recovery in lab or pilot",
+      "owner_role": "Update owner",
+      "anchor": "ZARC-TEC-004, ZARC-ASR-017",
+      "owner_direction": {
+        "id": "RISK-016",
+        "owner_decisions": [
+          "ZARC-DEC-007",
+          "ZARC-DEC-018",
+          "ZARC-DEC-025"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-017",
+      "description": "Documentation drifts from the versioned system graph",
+      "probability": "H",
+      "impact": "M",
+      "mitigation": "Generated views and docs validated in CI, single identifier namespace",
+      "trigger": "Any CI doc/graph mismatch or manual edit bypassing conventions",
+      "owner_role": "Architecture lead",
+      "anchor": "ZARC-VER-024",
+      "owner_direction": {
+        "id": "RISK-017",
+        "owner_decisions": [
+          "ZARC-DEC-028",
+          "ZARC-DEC-029"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-018",
+      "description": "H1 engineering-workflow handoff does not match real supplier workflows",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "Independent corroboration of priority task and lawful access before claims",
+      "trigger": "Pilot user reports workflow mismatch",
+      "owner_role": "Adoption lead",
+      "anchor": "ZARC-R3-GV-04",
+      "owner_direction": {
+        "id": "RISK-018",
+        "owner_decisions": [
+          "ZARC-DEC-012",
+          "ZARC-DEC-019",
+          "ZARC-DEC-026"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-019",
+      "description": "Architecture package read as compliance or certification evidence",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Claim vocabulary, status labels, review record, no acceptance claims",
+      "trigger": "Any external use of this package as a certificate",
+      "owner_role": "Architecture lead",
+      "anchor": "ZARC-ASR-008, ZARC-PRF-003",
+      "owner_direction": {
+        "id": "RISK-019",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-007",
+          "ZARC-DEC-014",
+          "ZARC-DEC-020"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-020",
+      "description": "Reference port effort on the second silicon vendor exceeds plan",
+      "probability": "H",
+      "impact": "M",
+      "mitigation": "Thin BSP boundary, vendor support agreements, staged port",
+      "trigger": "Port not booting by its milestone",
+      "owner_role": "Platform lead",
+      "anchor": "ZARC-PL-006",
+      "owner_direction": {
+        "id": "RISK-020",
+        "owner_decisions": [
+          "ZARC-DEC-004",
+          "ZARC-DEC-010",
+          "ZARC-DEC-017",
+          "ZARC-DEC-022"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-021",
+      "description": "External alignment annex is read as certification, endorsement or a normative adoption of vendor material",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Non-normative label, claim vocabulary, no third-party marks, review before external use",
+      "trigger": "Any external citation of the annex as a certificate or endorsement",
+      "owner_role": "Architecture lead",
+      "anchor": "ZARC-PRF-003, ZARC-VER-022",
+      "owner_direction": {
+        "id": "RISK-021",
+        "owner_decisions": [
+          "ZARC-DEC-014",
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-022",
+      "description": "Profile catalogue is sold or scoped as a pre-validated product configuration",
+      "probability": "M",
+      "impact": "H",
+      "mitigation": "Exact profile and configuration claims, per-profile evidence, no blanket conformance",
+      "trigger": "Any proposal quoting a profile without its evidence set",
+      "owner_role": "Programme lead",
+      "anchor": "ZARC-VER-021, ZARC-ENG-032",
+      "owner_direction": {
+        "id": "RISK-022",
+        "owner_decisions": [
+          "ZARC-DEC-020",
+          "ZARC-DEC-024",
+          "ZARC-DEC-029"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "RISK-023",
+      "description": "Security monitoring or SOTIF text added before requirement disposition is treated as normative",
+      "probability": "M",
+      "impact": "M",
+      "mitigation": "CR-016/CR-017 remain Proposed, analysis lens labelled, active SRS untouched",
+      "trigger": "Any claim that monitoring or SOTIF is a closed requirement",
+      "owner_role": "Requirements owner",
+      "anchor": "ZARC-R3-GV-07, ZARC-ASR-003",
+      "owner_direction": {
+        "id": "RISK-023",
+        "owner_decisions": [
+          "ZARC-DEC-002",
+          "ZARC-DEC-006",
+          "ZARC-DEC-007",
+          "ZARC-DEC-008",
+          "ZARC-DEC-012",
+          "ZARC-DEC-020"
+        ],
+        "residual_risk_acceptance": "NOT_RECORDED"
+      },
+      "residual_risk": "NOT ACCEPTED",
+      "independent_review": "NOT RECORDED"
+    }
+  ],
+  "change_requests": [
+    {
+      "id": "CR-001",
+      "type": "Ambiguity",
+      "affected": "ZARC-SAF-001",
+      "issue": "\"ASIL-ready\" has existing acceptance criteria but the architecture lacks the detailed work-product checklist",
+      "evidence": "ARC-012; ZARC-SAF-001 requires independent assessment, shared-resource interference evidence and reviewed traceable assumptions",
+      "impact": "Safety profile cannot be accepted or rejected objectively",
+      "proposal": "Operationalize the existing acceptance criteria in a readiness checklist; do not rewrite the active requirement",
+      "owner_role": "Requirements board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-001",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "direction": "Retain the existing safety acceptance criteria; define the selected-scope work-product checklist, safety assumptions and interference evidence.",
+        "remaining": "Applicable safety allocation, qualified assessor and checklist approval.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-002",
+      "type": "Ambiguity",
+      "affected": "ZARC-RT-010, ZARC-RT-011",
+      "issue": "10 ms workload reapproval and 100 ms companion UART measurement need approved configuration identities and authority; the SRS already specifies the measurement boundaries",
+      "evidence": "ARC-020 NFR-001/002; SRS text",
+      "impact": "Timing claims cannot be baselined",
+      "proposal": "Pin each workload and named approval role using the existing SRS acceptance procedures",
+      "owner_role": "Requirements board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-002",
+        "owner_decisions": [
+          "ZARC-DEC-011",
+          "ZARC-DEC-020"
+        ],
+        "direction": "Retain the 10 ms/24 h and 100 ms UART measurement obligations; pin workload, configuration and uncertainty.",
+        "remaining": "Named workload authority and exact physical measurement evidence when applicable.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-003",
+      "type": "Omission",
+      "affected": "ZARC-CON-001..023",
+      "issue": "The contract schema language and encoding are not pinned",
+      "evidence": "ARC-008 open topics; interfaces.csv",
+      "impact": "Each binding could invent a schema dialect, breaking portability",
+      "proposal": "Select one schema language and one encoding family per binding, with a conformance kit",
+      "owner_role": "Architecture board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-003",
+        "owner_decisions": [
+          "ZARC-DEC-003",
+          "ZARC-DEC-005",
+          "ZARC-DEC-023",
+          "ZARC-DEC-024"
+        ],
+        "direction": "Separate the normative semantic contract from binding-specific encoding; version schemas, codecs and golden vectors.",
+        "remaining": "Select exact schema dialect, encoding profiles, generator and compatibility rules; verify independent peers.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-004",
+      "type": "Omission",
+      "affected": "ZARC-CON-021, ZARC-HOST-006",
+      "issue": "SOME/IP binding version/profile and service-ID allocation authority are not pinned",
+      "evidence": "ARC-008, ARC-009",
+      "impact": "Interop with independent peers cannot be claimed",
+      "proposal": "Pin SOME/IP revision and ID range policy per deployment",
+      "owner_role": "Architecture board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-004",
+        "owner_decisions": [
+          "ZARC-DEC-005",
+          "ZARC-DEC-013",
+          "ZARC-DEC-026"
+        ],
+        "direction": "Require admitted SOME/IP profiles, unique service and instance identifiers and explicit ownership.",
+        "remaining": "Pin applicable revision and identifier ranges; demonstrate independent interoperability.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-005",
+      "type": "Ambiguity",
+      "affected": "ZARC-CON-019, ZARC-CON-020",
+      "issue": "Both ISO-TP and DoIP are admitted \"selected\" diagnostics, but selection criteria and coexistence on one target are not stated",
+      "evidence": "ARC-008 diagnostic binding topic",
+      "impact": "Diagnostic architecture could double footprint or conflict on authority",
+      "proposal": "State per-profile diagnostic binding and transition rules",
+      "owner_role": "Requirements board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-005",
+        "owner_decisions": [
+          "ZARC-DEC-005",
+          "ZARC-DEC-025"
+        ],
+        "direction": "Select ISO-TP and DoIP independently; share diagnostic authority without conflating link lifecycles; require explicit coexistence admission.",
+        "remaining": "Approved interface contract, quotas, resource owners and peer tests.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-006",
+      "type": "Omission",
+      "affected": "ZARC-VER-004, ZARC-HOST-014, ZARC-EVD-002",
+      "issue": "Retention duration and deletion rules for evidence records and telemetry are unspecified",
+      "evidence": "ARC-010 data issues; RISK-004",
+      "impact": "Privacy compliance and evidence reuse cannot be bounded",
+      "proposal": "Define retention classes and minimum/maximum durations per data class",
+      "owner_role": "Data owner + legal",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-006",
+        "owner_decisions": [
+          "ZARC-DEC-007",
+          "ZARC-DEC-012"
+        ],
+        "direction": "Default-deny external transfer; use class-specific retention, owner-controlled access and auditable disposition.",
+        "remaining": "Data/legal owner approves classes, durations and permitted locations.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-007",
+      "type": "Omission",
+      "affected": "ZARC-ASR-005",
+      "issue": "Attestation scheme and evidence format for device identity are unspecified",
+      "evidence": "ARC-013 open decisions",
+      "impact": "Security claims and host trust decisions have no fixed evidence shape",
+      "proposal": "Allocate an attestation profile per configuration with an evidence schema",
+      "owner_role": "Security board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-007",
+        "owner_decisions": [
+          "ZARC-DEC-007",
+          "ZARC-DEC-027"
+        ],
+        "direction": "Use provider-neutral identity, credentials and attestation with target-specific trust anchors, rotation and revocation.",
+        "remaining": "Select attestation profile and evidence format; qualified security approval.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-008",
+      "type": "Omission",
+      "affected": "ZARC-ADOPT-054, ZARC-OUT-014",
+      "issue": "The policy gate's expression language and configurability boundary are unspecified",
+      "evidence": "ARC-015 open items",
+      "impact": "Different products could implement incompatible gates; review cannot compare them",
+      "proposal": "Define a minimal gate predicate set and a review checklist",
+      "owner_role": "Architecture board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-008",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-008"
+        ],
+        "direction": "Use deterministic deny-by-default typed predicates; proposals never self-approve; no executable model-output expressions or direct safety-critical actuation.",
+        "remaining": "Pin predicate semantics and negative cases; AI and safety review.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-009",
+      "type": "Ambiguity",
+      "affected": "ZARC-EVD-003",
+      "issue": "\"Certification evidence pack\" could be read as the product's safety/security case rather than a platform evidence subset",
+      "evidence": "ARC-012, ARC-013",
+      "impact": "Risk of over-claiming compliance (RISK-019)",
+      "proposal": "Preserve all allocated work products and separately selectable safety/security evidence scopes; product-level case ownership does not remove the platform obligations",
+      "owner_role": "Requirements board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-009",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-007",
+          "ZARC-DEC-020"
+        ],
+        "direction": "Keep separately selectable safety and security evidence packs and every allocated work product; no product certification inference.",
+        "remaining": "Scope and ownership checklist and applicable independent acceptance.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-010",
+      "type": "Ambiguity",
+      "affected": "ZARC-ADP-001",
+      "issue": "\"Paid pilots\" lack timing, minimum contract value and acceptance criteria",
+      "evidence": "ARC-026",
+      "impact": "Commercial gate cannot be evaluated",
+      "proposal": "Define pilot acceptance per segment before the gate",
+      "owner_role": "Commercial lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-010",
+        "owner_decisions": [
+          "ZARC-DEC-016",
+          "ZARC-DEC-020"
+        ],
+        "direction": "Preserve three paid-pilot obligations with measurable deliverables, signed scope and independent verdict.",
+        "remaining": "Actual partner, contract terms, budget and acceptance authority.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-011",
+      "type": "Ambiguity",
+      "affected": "ZARC-DX-001",
+      "issue": "\"Supported host\" is undefined (OS versions, hardware, network assumptions)",
+      "evidence": "ARC-016, ARC-020 NFR-023",
+      "impact": "The 30-minute claim is untestable",
+      "proposal": "Publish a host support matrix used by the timed run",
+      "owner_role": "Developer experience lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-011",
+        "owner_decisions": [
+          "ZARC-DEC-019",
+          "ZARC-DEC-027"
+        ],
+        "direction": "Publish qualified host/toolchain/resource matrix and retain the 30-minute onboarding requirement.",
+        "remaining": "Measure on clean supported hosts; record prerequisites and actual outcomes.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-012",
+      "type": "Ambiguity",
+      "affected": "ZARC-NET-001",
+      "issue": "\"Independent peer\" is undefined (different vendor? different stack? different team?)",
+      "evidence": "ARC-009",
+      "impact": "Interop evidence could be self-referential",
+      "proposal": "Define independence levels for interop evidence",
+      "owner_role": "Verification lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-012",
+        "owner_decisions": [
+          "ZARC-DEC-020",
+          "ZARC-DEC-026"
+        ],
+        "direction": "Declare peer independence, organization, stack, authorship, conflicts and permitted scope; no self-produced peer fixture substitutes for independent acceptance.",
+        "remaining": "Named independent peer and scope-specific evidence.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-013",
+      "type": "Ambiguity",
+      "affected": "ZARC-R3-GV-04",
+      "issue": "\"Lawful interface access\" has no evidence standard",
+      "evidence": "ARC-027 H1 review",
+      "impact": "Handoff claims could rest on assumptions",
+      "proposal": "Require a dated legal-access record per interface",
+      "owner_role": "Adoption lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-013",
+        "owner_decisions": [
+          "ZARC-DEC-012",
+          "ZARC-DEC-019",
+          "ZARC-DEC-026"
+        ],
+        "direction": "Require dated lawful-access record for interface, version, data, use, geography, parties and exit.",
+        "remaining": "Actual authorization by responsible parties and legal review.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-014",
+      "type": "Ambiguity",
+      "affected": "ZARC-CON-017",
+      "issue": "\"Separate console access\" is not defined for targets with a single debug UART",
+      "evidence": "ARC-007",
+      "impact": "Lab and manufacturing workflows could conflict",
+      "proposal": "State the allowed multiplexing policy per target class",
+      "owner_role": "Hardware lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-014",
+        "owner_decisions": [
+          "ZARC-DEC-011",
+          "ZARC-DEC-025"
+        ],
+        "direction": "Require exclusive UART ownership and separate console access; multiplexing only under explicitly admitted isolation and recovery design.",
+        "remaining": "Target-specific design and verification, without weakening existing requirements.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-015",
+      "type": "Omission",
+      "affected": "ZARC-VER-014",
+      "issue": "The FMI version and the tool qualification expectation for safety-related co-simulation are unspecified",
+      "evidence": "ARC-014 open items",
+      "impact": "Safety-related simulation evidence could be inadmissible",
+      "proposal": "Pin FMI version per profile and state qualification needs",
+      "owner_role": "Verification lead",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-015",
+        "owner_decisions": [
+          "ZARC-DEC-010",
+          "ZARC-DEC-021"
+        ],
+        "direction": "Require pinned co-simulation profile with solver/time owner, input/output semantics, ordering, reset and fidelity.",
+        "remaining": "Select exact FMI or equivalent version and tool-confidence assessment for applicable scope.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-016",
+      "type": "Omission",
+      "affected": "ZARC-ASR-003, ZARC-SEC-001",
+      "issue": "Security monitoring and intrusion detection are allocated as controls but no explicit requirement defines scope, telemetry or response obligations",
+      "evidence": "ARC-013, ARC-029; no explicit IDS clause in the active SRS",
+      "impact": "Monitoring implementations could diverge and cannot be compared or accepted consistently",
+      "proposal": "Allocate monitoring scope, retention and response interfaces under CMP-016/INT-012",
+      "owner_role": "Security board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-016",
+        "owner_decisions": [
+          "ZARC-DEC-007",
+          "ZARC-DEC-012",
+          "ZARC-DEC-020"
+        ],
+        "direction": "Allocate risk-based security monitoring, event semantics, retention, access and bounded response; no monitoring-derived actuation authority.",
+        "remaining": "Product risk analysis, approved monitored threats, tests and residual-risk review; assess whether normative change is necessary.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    },
+    {
+      "id": "CR-017",
+      "type": "Omission",
+      "affected": "ZARC-ADOPT-069, ZARC-SAF-001",
+      "issue": "ISO 21448/SOTIF is used as an analysis lens but the SRS does not state whether SOTIF work products are required for AI-enabled functions",
+      "evidence": "ARC-012, ARC-015, ARC-029",
+      "impact": "Products could omit SOTIF analysis or overclaim it without a common expectation",
+      "proposal": "State SOTIF applicability per safety-relevant AI profile and evidence expectation",
+      "owner_role": "Safety board",
+      "status": "Proposed",
+      "owner_direction": {
+        "id": "CR-017",
+        "owner_decisions": [
+          "ZARC-DEC-006",
+          "ZARC-DEC-008",
+          "ZARC-DEC-020"
+        ],
+        "direction": "Assess SOTIF applicability for selected safety-relevant functions; preserve advisory AI authority, intended operating domain and residual-risk evidence.",
+        "remaining": "Safety owner determines applicable edition, scope and work products; assess whether normative change is necessary.",
+        "formal_disposition": "OPEN"
+      },
+      "formal_disposition": "OPEN",
+      "independent_review": "NOT RECORDED"
+    }
+  ],
+  "architecture_decision_reconciliation": [
+    {
+      "id": "ADR-0001",
+      "owner_decisions": [
+        "ZARC-DEC-002",
+        "ZARC-DEC-020",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0002",
+      "owner_decisions": [
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0003",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-023"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0004",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-011",
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0005",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-011",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0006",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-024",
+        "ZARC-DEC-028"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0007",
+      "owner_decisions": [
+        "ZARC-DEC-005",
+        "ZARC-DEC-013",
+        "ZARC-DEC-025",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0008",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0009",
+      "owner_decisions": [
+        "ZARC-DEC-010",
+        "ZARC-DEC-020",
+        "ZARC-DEC-021",
+        "ZARC-DEC-022"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0010",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0011",
+      "owner_decisions": [
+        "ZARC-DEC-007",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0012",
+      "owner_decisions": [
+        "ZARC-DEC-018",
+        "ZARC-DEC-025"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0013",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-011",
+        "ZARC-DEC-017"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0014",
+      "owner_decisions": [
+        "ZARC-DEC-006",
+        "ZARC-DEC-007",
+        "ZARC-DEC-008"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0015",
+      "owner_decisions": [
+        "ZARC-DEC-012",
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0016",
+      "owner_decisions": [
+        "ZARC-DEC-001",
+        "ZARC-DEC-002",
+        "ZARC-DEC-015",
+        "ZARC-DEC-028",
+        "ZARC-DEC-029",
+        "ZARC-DEC-030"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0017",
+      "owner_decisions": [
+        "ZARC-DEC-009",
+        "ZARC-DEC-020",
+        "ZARC-DEC-027"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0018",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-019",
+        "ZARC-DEC-024",
+        "ZARC-DEC-029"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0019",
+      "owner_decisions": [
+        "ZARC-DEC-014",
+        "ZARC-DEC-020",
+        "ZARC-DEC-026"
+      ],
+      "detail_review": "REQUIRED"
+    },
+    {
+      "id": "ADR-0020",
+      "owner_decisions": [
+        "ZARC-DEC-003",
+        "ZARC-DEC-004",
+        "ZARC-DEC-017",
+        "ZARC-DEC-024"
+      ],
+      "detail_review": "REQUIRED"
+    }
+  ],
+  "formal_freeze": "NOT RECORDED",
+  "acceptance": "NOT RUN"
+}
