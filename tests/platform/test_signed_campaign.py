@@ -1,17 +1,25 @@
 # SPDX-License-Identifier: MIT
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from engineering.platform.campaign_journal import checkpoint_campaign, resume_campaign, write_checkpoint
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from engineering.platform.coordinated_update import UpdateNode
 from engineering.platform.signed_campaign import run_campaign
 
 
+# cryptography is declared in .github/dependencies/platform-verification-requirements.txt, not in
+# the base install. Importing it at module scope made the discovered suite error on a host without
+# it; the two sibling signed suites already state the same boundary as a skip.
+@unittest.skipUnless(importlib.util.find_spec("cryptography"), "optional cryptography runtime missing")
 class SignedCampaignTests(unittest.TestCase):
     def setUp(self):
+        import cryptography
+        if cryptography.__version__ != "50.0.0":
+            self.skipTest("optional pinned cryptography runtime missing")
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         self.nodes = (UpdateNode("a", 1, 2), UpdateNode("b", 1, 2, ("a",)))
         self.order = ("a", "b")
         self.compat = {("a", "b"): frozenset({(1, 1), (2, 1), (2, 2)})}
