@@ -1,0 +1,92 @@
+{
+  "schema": "zarc.optional-ai-engineering-direction/1",
+  "date": "2026-12-13",
+  "step": "5.10",
+  "selection": "A",
+  "status": "OWNER_DIRECTION_CONFIRMED",
+  "direction": "Optional vendor-neutral local-first AI for intelligent engineering, analysis and advisory assistance, subject to deterministic authority boundaries and accountable review.",
+  "basis": {
+    "repository": "zarc-labs/ZARC",
+    "commit": "4f44d3d3bce1bb59d0958dc105c36b7d23416143",
+    "files": {
+      "docs/architecture/5.0.0/15-ai.md": "5b241505f214748eefdb329df5f6074e5a8a1ec7",
+      "docs/architecture/5.0.0/adr/ADR-0014-ai-boundary.md": "2b50fd3943d00a1ce0662662ac18d6e8efd90cba",
+      "docs/governance/cr-008-ai-policy-direction.json": "98c3cc91f0c668757306138a6d723688477f11a3",
+      "src/runtime/core/include/zarc/ai_gate.h": "46850be8c1a1e70a8584bcac4e7939f6a63a1815",
+      "src/runtime/core/src/ai_gate.c": "f176c366b6f2d0d6bc4f3d1c56902e7b831aafbd"
+    }
+  },
+  "reuse": "Retain ARC-015, ADR-0014, CR-008, INT-018/019, P-AI and P-ACCEL. No competing normative policy or new mandatory AI runtime.",
+  "allocations": [
+    {
+      "scope": "Engineering",
+      "candidates": [
+        "Requirements analysis",
+        "Architecture tradeoff analysis",
+        "Source review",
+        "Test suggestions",
+        "Root-cause analysis",
+        "Simulation scenario suggestions",
+        "Digital twin analysis"
+      ],
+      "boundary": "Candidate outputs only; normal traceability, tests, review and engineering authorization apply."
+    },
+    {
+      "scope": "Runtime advisory",
+      "candidates": [
+        "Diagnostics",
+        "Predictive maintenance",
+        "Resource optimization"
+      ],
+      "boundary": "Typed advisory output only; no physical authority, resource grants, automatic calibration changes or replacement of required safety mechanisms."
+    },
+    {
+      "scope": "Assurance assistance",
+      "candidates": [
+        "Safety analysis support",
+        "Defensive cybersecurity review"
+      ],
+      "boundary": "Accountable human review; no independent verdict, acceptance or certification from AI."
+    },
+    {
+      "scope": "Provider selection",
+      "candidates": [
+        "Local models",
+        "Optional explicitly authorized external providers",
+        "CPU/GPU/NPU acceleration"
+      ],
+      "boundary": "Exact model/provider/configuration admission, disclosure and cost controls; no vendor lock-in or mandatory cloud."
+    }
+  ],
+  "source_review": {
+    "native_gate": "Existing bounded C model admission and advisory quality gate with profile checks, resource counters, rollback and disablement; no inference engine or actuator entry point in reviewed interface. Supplied authenticity and measured resource values are caller inputs, not independently established evidence.",
+    "remaining_review": "Review exact model-specific evidence binding, freshness of resource measurements, activation and rollback semantics, full typed proposal constraints and independently verified operation without AI. Existing source alone does not establish integration or runtime assurance."
+  },
+  "studio": {
+    "repository": "zarc-labs/ZARC-Studio",
+    "reviewed_commit": "b17ef63015e46511b83b067d95fb3cb9c5a49cdc",
+    "files": {
+      "requirements/register.json": "bf863a58a512183b5dc61a412a8c3f718602f4e0",
+      "docs/governance/cr-008-ai-policy-direction.json": "98c3cc91f0c668757306138a6d723688477f11a3"
+    },
+    "requirement": "STU-SAFE-005",
+    "status": "DRAFT / NOT RUN",
+    "scope": "No dedicated AI module identified by reviewed filename inventory; not an exhaustive implementation absence claim. Proposed engineering assistance remains a candidate scope."
+  },
+  "rules": [
+    "Default AI disabled until admitted; default external data processing denied unless explicitly authorized. Apply confidentiality, provenance, applicable rights, retention and spending controls.",
+    "Preserve independent deterministic operation when AI is disabled, expired, failed or unavailable. No direct AI physical control or self-approval.",
+    "Use versioned typed bounded proposal contracts and deterministic policy decisions. Treat generated artifacts as untrusted candidate inputs until applicable validation and review.",
+    "Pin model, provider, firmware compatibility, schemas, preprocessing, data provenance, workload, evaluation and resource limits; measure rather than infer quality, latency, memory or energy.",
+    "No unauthorized online learning or automatic production model replacement. Retain controlled change impact, evaluation, rollback or explicit disabled state.",
+    "Keep existing human formal approval, independent assessment and risk acceptance boundaries. No new cloud subscription, provider agreement or purchase authorized."
+  ],
+  "remaining": [
+    "Complete CR-008 technical disposition and detailed policy/interface review.",
+    "Establish configuration-specific provider and model admission, evaluation datasets and resource evidence; verify feature-off native builds.",
+    "Review proposed Studio engineering assistance against STU-SAFE-005 and controlled upstream applicability before implementation claims.",
+    "Execute scoped regression and applicable independent verification; no acceptance implied."
+  ],
+  "execution": "NOT RUN",
+  "product_acceptance": "NOT RUN"
+}
