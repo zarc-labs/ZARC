@@ -9,7 +9,7 @@ ZARC (version 5.0.0) provides a vendor-neutral framework for automotive supplier
 Automotive engineering involves complex supply chains where:
 
 - **Suppliers** must demonstrate compliance with OEM requirements
-- **OEMs** must verify supplier evidence without re-running tests
+- **OEMs** need to assess supplier evidence and decide when independent or repeated verification is necessary
 - **Evidence integrity** must be maintained across organizational boundaries
 - **Configuration traceability** must link results to specific revisions
 - **Acceptance authority** must remain with the evidence recipient
@@ -24,7 +24,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 |------------|---------|
 | **Controlled Requirements** | Single source of truth with traceability to architecture |
 | **Evidence Schemas** | Standardized format for verification records |
-| **Integrity Controls** | Cryptographic digests ensure artifact authenticity |
+| **Integrity Controls** | Cryptographic digests check byte integrity against a trusted reference; authenticity requires an independently trusted signature or provenance |
 | **Scope Boundaries** | Clear separation of producer and recipient authority |
 | **Portable Runtime** | Cross-platform verification without tool lock-in |
 | **Verification Fixtures** | Renode, QEMU, and SIL Kit integration |
@@ -37,7 +37,7 @@ ZARC defines standardized schemas, controlled baselines, and verification method
 |--------|--------|-------|
 | Requirements | **PENDING** approval | 380 requirements, 46 clauses |
 | Architecture | **DRAFT** | 30 chapters, 20 ADRs |
-| Implementation | **CANDIDATE** | H0 prototype complete |
+| Implementation | **CANDIDATE** | H0 prototype exists; see [integration status](../verification/integration-status.md) |
 | Product acceptance | **NOT RUN** | Development results are not recipient acceptance |
 | Conformance | **C0** | Candidate level |
 
@@ -145,7 +145,7 @@ ZARC addresses common supply chain risks:
 
 | Risk | ZARC Mitigation |
 |------|-----------------|
-| Evidence tampering | SHA-256 digests on all artifacts |
+| Evidence tampering | SHA-256 digest checks for covered artifacts against trusted references |
 | Configuration drift | Exact revision tracking |
 | Scope confusion | Explicit "NOT RUN" boundaries |
 | Tool dependency | Portable C runtime |
