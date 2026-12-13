@@ -130,3 +130,29 @@ def measure_host_workload(workload, *, samples, deadline_ns, workload_id,
     }
     encoded = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return {"record": report, "record_sha256": hashlib.sha256(encoded).hexdigest()}
+
+
+def export_host_workload_evidence(envelope):
+    """Preserve the producer's exact canonical record bytes for offline tools.
+
+    Python and JavaScript can format floating-point clock resolutions
+    differently. The portable envelope carries the original hashed text,
+    not a recomputed cross-language serialization. The digest is integrity
+    evidence only: an independent pin and source review remain necessary.
+    """
+    if (type(envelope) is not dict or set(envelope) != {"record", "record_sha256"}
+            or type(envelope["record"]) is not dict
+            or envelope["record"].get("schema") != "zarc.host-resource-measurement/1"
+            or envelope["record"].get("scope") != "CURRENT_HOST_PROCESS"
+            or envelope["record"].get("acceptance") != "NOT RUN"):
+        raise ValueError("invalid host workload evidence")
+    record_json = json.dumps(envelope["record"], sort_keys=True, separators=(",", ":"),
+                             allow_nan=False)
+    encoded = record_json.encode("utf-8")
+    if len(encoded) > 2 * 1024 * 1024:
+        raise ValueError("host workload evidence exceeds portable limit")
+    pin = hashlib.sha256(encoded).hexdigest()
+    if pin != envelope["record_sha256"]:
+        raise ValueError("host workload record digest mismatch")
+    return {"schema": "zarc.host-resource-evidence/1", "record_json": record_json,
+            "record_sha256": pin}

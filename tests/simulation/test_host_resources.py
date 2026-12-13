@@ -4,7 +4,8 @@ import json
 import tracemalloc
 import unittest
 
-from engineering.simulation.host_resources import MAX_SAMPLES, measure_host_workload
+from engineering.simulation.host_resources import (MAX_SAMPLES, measure_host_workload,
+                                                  export_host_workload_evidence)
 
 
 class HostResourceTests(unittest.TestCase):
@@ -36,6 +37,18 @@ class HostResourceTests(unittest.TestCase):
         self.assertIn("network", row["unavailable"])
         self.assertEqual(result["record_sha256"], hashlib.sha256(json.dumps(
             row, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest())
+
+    def test_portable_evidence_preserves_original_digest_and_float_spelling(self):
+        measured = self.measure(lambda index: sum(range(10000)))
+        portable = export_host_workload_evidence(measured)
+        self.assertEqual(portable["schema"], "zarc.host-resource-evidence/1")
+        self.assertEqual(portable["record_sha256"], measured["record_sha256"])
+        self.assertEqual(json.loads(portable["record_json"]), measured["record"])
+        self.assertEqual(hashlib.sha256(portable["record_json"].encode()).hexdigest(),
+                         measured["record_sha256"])
+        measured["record"]["wall_elapsed_ns"] += 1
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            export_host_workload_evidence(measured)
 
     def test_failure_retains_completed_and_unexecuted_counts(self):
         def work(index):
