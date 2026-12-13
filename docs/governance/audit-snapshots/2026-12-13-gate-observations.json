@@ -1,0 +1,506 @@
+{
+  "schema": "zarc.exact-main-gate-observation/1",
+  "commit": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+  "tree": "77f21bda5aa50491e4cb033b0bd198411e904488",
+  "gate_map_blob": "967989a4fc2a2e3a04831cefc978616f3d336de7",
+  "gate_count": 27,
+  "total_push_runs": 39,
+  "counts": {
+    "PASS": 0,
+    "FAIL": 0,
+    "RUNNING": 27,
+    "MISSING": 0,
+    "INCOMPLETE": 0
+  },
+  "verdict": "INCOMPLETE",
+  "rows": [
+    {
+      "name": "Check repository terminology",
+      "path": ".github/workflows/terminology-check.yml",
+      "blob": "df9962c1dd6909c49d6f97e2a3ad88e7e715a117",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138588007,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/terminology-check.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138588007"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Prepare implementation register",
+      "path": ".github/workflows/prepare-implementation-register.yml",
+      "blob": "a436d95cbc0b302456dc86a76a4ae76d0c068380",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587871,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/prepare-implementation-register.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587871"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Prepare independent architecture review inputs",
+      "path": ".github/workflows/prepare-independent-review.yml",
+      "blob": "ee116076af63f371bb8f89c3a148b629d554fbdc",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587667,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/prepare-independent-review.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587667"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify 5.0.0 requirements",
+      "path": ".github/workflows/verify.yml",
+      "blob": "50c2e2e7f7b2946f222e29f874c9de6a1d373beb",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587989,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587989"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify architecture package",
+      "path": ".github/workflows/verify-architecture.yml",
+      "blob": "e6569c8a45dbf974041d4273b8bee54a617687eb",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587912,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-architecture.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587912"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify architecture clause review inventory",
+      "path": ".github/workflows/verify-clause-review.yml",
+      "blob": "bd47a03a9f59876453ad9e8cb78c4bc2ce5f2001",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587928,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-clause-review.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587928"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify requirement semantic review",
+      "path": ".github/workflows/verify-requirement-review.yml",
+      "blob": "b44ab1c3051908f26500547b260202fd95067ce8",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587999,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-requirement-review.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587999"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify engineering services",
+      "path": ".github/workflows/verify-engineering-services.yml",
+      "blob": "c210a533d5f5d168c72beea2e5f4a79593e806dd",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587639,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-engineering-services.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587639"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify local engineering workflow",
+      "path": ".github/workflows/verify-local-engineering.yml",
+      "blob": "df5fac1e2a5a847ad668e510a9be1fcc4330a39e",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587918,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-local-engineering.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587918"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify native alpha CAN FD binding",
+      "path": ".github/workflows/verify-native-binding.yml",
+      "blob": "1b746524ab3d98f8eb8132392391bff136d2686c",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587889,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-native-binding.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587889"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify candidate native core",
+      "path": ".github/workflows/verify-native-core.yml",
+      "blob": "3f0680b63ea79dfac48516bec12a6364ad5144e5",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587870,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-native-core.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587870"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify virtual Zephyr runtime",
+      "path": ".github/workflows/verify-zephyr-runtime-virtual.yml",
+      "blob": "6f361d8bc64fd1d3d7861a3acd85bf4e1281098d",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587677,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-zephyr-runtime-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587677"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify Renode host evidence tooling",
+      "path": ".github/workflows/verify-renode-host.yml",
+      "blob": "36ae1a0179add1b24aa12da785ff61258fc553fe",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587899,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-renode-host.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587899"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify parallel Renode peripherals",
+      "path": ".github/workflows/verify-renode-peripherals.yml",
+      "blob": "d136754753ef9595f0563c92860e8ac4a48dadf2",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587641,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-renode-peripherals.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587641"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify Renode virtual prototype",
+      "path": ".github/workflows/verify-renode.yml",
+      "blob": "acc5bee07202dd5e0718a81ccb0bbb7bb32ab4e9",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587844,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-renode.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587844"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify signed records and update validation",
+      "path": ".github/workflows/verify-signed-records.yml",
+      "blob": "1cb1100c3686d16936d609e499aef4b5ed0a5f8d",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587895,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-signed-records.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587895"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify portable simulator checks",
+      "path": ".github/workflows/verify-simulator-readiness.yml",
+      "blob": "be8a46142fdec33eb6f47de9e377ea77246a55ad",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587848,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-simulator-readiness.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587848"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated Renode SIL Kit clock bridge",
+      "path": ".github/workflows/verify-synchronized-simulation.yml",
+      "blob": "6543f9a13ae06122505fc3ef903f810270f8b765",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587855,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-synchronized-simulation.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587855"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify integrated virtual vehicle demonstrator",
+      "path": ".github/workflows/verify-vehicle-demonstrator.yml",
+      "blob": "138a717117a427dfae2447aed344214d436518d4",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138588124,
+        "attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-vehicle-demonstrator.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138588124"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify priority host and virtual regressions",
+      "path": ".github/workflows/verify-priority-batch.yml",
+      "blob": "85a0d959996458e8100d9560af0c24798c393c99",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138588009,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-priority-batch.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138588009"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native CANopen",
+      "path": ".github/workflows/verify-canopen-virtual.yml",
+      "blob": "23857999c059beecf8deac6e701db99ea96ea40a",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587922,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-canopen-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587922"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native CAN XL",
+      "path": ".github/workflows/verify-canxl-virtual.yml",
+      "blob": "04da69a35e4b2eea7aaad9826494ebe0efdaef7c",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587886,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-canxl-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587886"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native FlexRay SIL Kit event path",
+      "path": ".github/workflows/verify-flexray-silkit.yml",
+      "blob": "3d221d4fed1e110a7e7460c752d4f6d04fc551ec",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587716,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-flexray-silkit.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587716"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native ISOBUS gateway",
+      "path": ".github/workflows/verify-isobus-virtual.yml",
+      "blob": "7f144cecae46ec84ba3a6fb293d481a8060a88a4",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587751,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-isobus-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587751"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native ISO-TP",
+      "path": ".github/workflows/verify-isotp-virtual.yml",
+      "blob": "8d53be7c42dcedb455dcb151b236b8f83754a455",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587692,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-isotp-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587692"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native J1939",
+      "path": ".github/workflows/verify-j1939-virtual.yml",
+      "blob": "b1ff18d09312dbb6736698c82a691e59d32678a8",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138588015,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-j1939-virtual.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138588015"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    },
+    {
+      "name": "Verify isolated native TAPRIO",
+      "path": ".github/workflows/verify-tsn-taprio.yml",
+      "blob": "00436ce715b38c65619be2f2e3627550752af626",
+      "state": "RUNNING",
+      "run": {
+        "id": 49138587723,
+        "attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "head_sha": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/verify-tsn-taprio.yml",
+        "html_url": "https://github.com/zarc-labs/ZARC/actions/runs/49138587723"
+      },
+      "semantic_scope_review": "NOT COMPLETED"
+    }
+  ],
+  "acceptance": "NOT RUN",
+  "scope": "Run metadata, not full job log or trigger semantic review"
+}

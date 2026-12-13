@@ -1,0 +1,604 @@
+{
+  "schema": "zarc.repository-branch-preservation-snapshot/1",
+  "basis": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+  "tree": "77f21bda5aa50491e4cb033b0bd198411e904488",
+  "captured_date": "2026-12-13",
+  "branches": [
+    {
+      "name": "deep-review/zarc-infra",
+      "head": "df3fb0e084be8026b44f8810c270c5cee6d5c994",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "HEAD_REACHABLE_FROM_MAIN",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE",
+      "ahead": 0,
+      "behind": 382,
+      "merge_base": "df3fb0e084be8026b44f8810c270c5cee6d5c994",
+      "compare_status": "behind",
+      "reported_file_count": 0,
+      "compare_truncated": null
+    },
+    {
+      "name": "deep-review/zarc-simulation",
+      "head": "3b8de010bde462b90e3eeb3a62234c36e30a7f33",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "UNIQUE_COMMITS_PRESENT",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE",
+      "ahead": 3,
+      "behind": 385,
+      "merge_base": "39d67078457444c1bf283039096c4713379122cf",
+      "compare_status": "diverged",
+      "reported_file_count": 5,
+      "compare_truncated": null
+    },
+    {
+      "name": "deep-review/zarc-tests",
+      "head": "6dd3040b2e05ffc205278313667972b9a6ea9e67",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "UNIQUE_COMMITS_PRESENT",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE",
+      "ahead": 3,
+      "behind": 385,
+      "merge_base": "39d67078457444c1bf283039096c4713379122cf",
+      "compare_status": "diverged",
+      "reported_file_count": 279,
+      "compare_truncated": null
+    },
+    {
+      "name": "docs/issue-batch-866-865-864-863",
+      "head": "9e1940fb87dd1c92323573a25cb7509f2676f326",
+      "protected": false,
+      "open_prs": [
+        1184
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "docs/issues-826-825-824-exact-main-inventory",
+      "head": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "IDENTICAL_HEAD",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "docs/issues-834-832-831-830-physical-readiness",
+      "head": "912b51a52f15af24af5e540eade91772566d59c6",
+      "protected": false,
+      "open_prs": [
+        1189
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "docs/issues-851-847-844-funding-dispositions",
+      "head": "b835e0baac647d26964b28cfddb5a051e44a4573",
+      "protected": false,
+      "open_prs": [
+        1187
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "docs/issues-862-855-849-841-engineering-readiness",
+      "head": "b3204c68a4e711501aae80460390d081e83bd84c",
+      "protected": false,
+      "open_prs": [
+        1186
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "docs/reuse-first-technology-selection-20261212",
+      "head": "6f6789a518c41638e31abcf9fd1765a4b066d8c4",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "UNIQUE_COMMITS_PRESENT",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE",
+      "ahead": 1,
+      "behind": 216,
+      "merge_base": "ab607bb236871f31aa5851f19e4abd6c03af656a",
+      "compare_status": "diverged",
+      "reported_file_count": 2,
+      "compare_truncated": null
+    },
+    {
+      "name": "docs/890-rk3588-boot-provenance-inventory",
+      "head": "b2aa0d80578bb332f3503a22315c090de3711e11",
+      "protected": false,
+      "open_prs": [
+        1180
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/issue-batch-888-887-883-882-878-877",
+      "head": "7578c1260aa503e5af565879b0ba7c526a50322b",
+      "protected": false,
+      "open_prs": [
+        1183
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/issues-836-828-independent-h1-preparation",
+      "head": "eb177ea9c68762d7698574c35e4423bc76861b47",
+      "protected": false,
+      "open_prs": [
+        1191
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/issues-838-837-835-829-zero-spend",
+      "head": "6c197aae6c1dbf19d5d1448661c5efe6e0289b37",
+      "protected": false,
+      "open_prs": [
+        1190
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/issues-845-840-839-zero-cost-operations",
+      "head": "e9f75631a9478b64c23496f385aaa84b38be222d",
+      "protected": false,
+      "open_prs": [
+        1188
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/wp10-sustained-native-recording",
+      "head": "17ed45f9e6adfd3afb277a182062559605773a39",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/889-cpu-reference-measurement",
+      "head": "ac9e73ad14087153a9735df91d64f66d612d1f8c",
+      "protected": false,
+      "open_prs": [
+        1181
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/896-independent-dbc-migration-check",
+      "head": "fbe3825c166afb1878b53f63b93d0b6c23f3dbc0",
+      "protected": false,
+      "open_prs": [
+        1178
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/897-offline-independent-diagnostic-reader",
+      "head": "b37b7268e62092b5e7b069707ea9ea167fa1c23f",
+      "protected": false,
+      "open_prs": [
+        1177
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "feat/906-environmental-sensor-candidate",
+      "head": "d08a431446083e525f765e8f5049c5ac995cb46d",
+      "protected": false,
+      "open_prs": [
+        1176
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "fix/issue-911-ubuntu-host-guest-compatibility",
+      "head": "0aedba7e6bd17e03747a739a5c0e6fe8beffccde",
+      "protected": false,
+      "open_prs": [
+        1172
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "fix/review-virtual-transcript-negative-fixture-20261212",
+      "head": "f1010c3d1689ed7c923c1e96fda366c3ab73df48",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "fix/zarc-docs-additional",
+      "head": "f643b62d11b5a497ef5debc3efa1e2902d76e093",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "fix/zarc-docs-crossrefs",
+      "head": "175b4609f0b731c1fd9e5e0ba81ef281c15a9c45",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "fix/894-mdf-metadata-and-replay-boundaries",
+      "head": "db9d4192b76055a171ffe6d2d664a979607633e0",
+      "protected": false,
+      "open_prs": [
+        1179
+      ],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "main",
+      "head": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "IDENTICAL_HEAD",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "AUTHORITATIVE"
+    },
+    {
+      "name": "phase-a/repo-audit-20261212",
+      "head": "d759639945e70dfb387c041dce4d9592bf78c995",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-d/architecture-baseline-20261212",
+      "head": "0d3f6862f9c290c171e0898e6c06811148ccb053",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-f/vehicle-physics-20261212",
+      "head": "9b0927d66e52268885bd226f3114d4eec7485548",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-h/ee-architecture-20261212",
+      "head": "f7fb0ea5dcf633c160e541fcb6837742ad916874",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-i/vehicle-network-20261212",
+      "head": "a76f82ef89cd13ef70914655fd2b8b468a174a0a",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-j/virtual-ecu-20261212",
+      "head": "bb32bd1e20fcf9fbee91edbf0eb3879ab4e4cf53",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-k/lifecycle-20261212",
+      "head": "3d0d3d379e389aa3dac3235ba046540ee301d6c7",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-l/standards-20261212",
+      "head": "f5bb5f1caeff5e977a84eaa44c60627ebdea3fc6",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-n/security-reliability-20261212",
+      "head": "bbb92997b259ea8aff393b75959f107a2ceadede",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-o/verification-20261212",
+      "head": "fca89ef661dee82f65e9db41727f3b9690a60fc0",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-p/performance-20261212",
+      "head": "e92096bdfe15815af9449dcee1c81f287b5c9feb",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-r/documentation-20261212",
+      "head": "c9163a6a68106cebdc062588c69008078ef17740",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-s/coordination-20261212",
+      "head": "4758a21609dcb80b88431663ddbdcf795aab293f",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    },
+    {
+      "name": "phase-t/demonstration-20261212",
+      "head": "b74b5edf577cbb62a9f46992c58fdd320393eed9",
+      "protected": false,
+      "open_prs": [],
+      "reachability": "NOT ASSESSED",
+      "unique_artifacts": "NOT ASSESSED",
+      "disposition": "PRESERVE"
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 1191,
+      "title": "Refs #836 #828: voluntary independent-review brief and synthetic H1 rehearsal",
+      "head": "eb177ea9c68762d7698574c35e4423bc76861b47",
+      "head_ref": "feat/issues-836-828-independent-h1-preparation",
+      "base": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1191",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1190,
+      "title": "Refs #838 #837 #835 #829: zero-spend controls and funding screening",
+      "head": "6c197aae6c1dbf19d5d1448661c5efe6e0289b37",
+      "head_ref": "feat/issues-838-837-835-829-zero-spend",
+      "base": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1190",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1189,
+      "title": "Refs #834 #832 #831 #830: physical sourcing and admission readiness",
+      "head": "912b51a52f15af24af5e540eade91772566d59c6",
+      "head_ref": "docs/issues-834-832-831-830-physical-readiness",
+      "base": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1189",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1188,
+      "title": "Refs #845 #840 #839: zero-cost operations and offline artifact capacity planning",
+      "head": "e9f75631a9478b64c23496f385aaa84b38be222d",
+      "head_ref": "feat/issues-845-840-839-zero-cost-operations",
+      "base": "ff2c4eb184888542299c9d2307ade4ccf9e10ac8",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1188",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1187,
+      "title": "Refs #851 #847 #844: funding eligibility screening and no-spend decisions",
+      "head": "b835e0baac647d26964b28cfddb5a051e44a4573",
+      "head_ref": "docs/issues-851-847-844-funding-dispositions",
+      "base": "c3327b6d43f8f98eb32521fbe08339370cb3e5f3",
+      "base_ref": "main",
+      "draft": false,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1187",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1186,
+      "title": "Refs #862 #855 #849 #841: evidence-backed engineering comparison and readiness",
+      "head": "b3204c68a4e711501aae80460390d081e83bd84c",
+      "head_ref": "docs/issues-862-855-849-841-engineering-readiness",
+      "base": "c3327b6d43f8f98eb32521fbe08339370cb3e5f3",
+      "base_ref": "main",
+      "draft": false,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1186",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1184,
+      "title": "Refs #866 #865 #864 #863: dated readiness and evidence preparation",
+      "head": "9e1940fb87dd1c92323573a25cb7509f2676f326",
+      "head_ref": "docs/issue-batch-866-865-864-863",
+      "base": "c12cad8706de7f466c9d9a118d484014ec534494",
+      "base_ref": "main",
+      "draft": false,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1184",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1183,
+      "title": "Refs #888 #887 #883 #882 #878 #877: physical qualification software increments and evidence boundaries",
+      "head": "7578c1260aa503e5af565879b0ba7c526a50322b",
+      "head_ref": "feat/issue-batch-888-887-883-882-878-877",
+      "base": "c12cad8706de7f466c9d9a118d484014ec534494",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1183",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1181,
+      "title": "Refs #889: bounded measured host CPU reference for optional inference",
+      "head": "ac9e73ad14087153a9735df91d64f66d612d1f8c",
+      "head_ref": "feat/889-cpu-reference-measurement",
+      "base": "472bff82c52755aa6822a2a2a4bef82702a9db20",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1181",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1180,
+      "title": "Refs #890: exact RK3588 boot artifact provenance and conservative disposition",
+      "head": "b2aa0d80578bb332f3503a22315c090de3711e11",
+      "head_ref": "docs/890-rk3588-boot-provenance-inventory",
+      "base": "472bff82c52755aa6822a2a2a4bef82702a9db20",
+      "base_ref": "main",
+      "draft": false,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1180",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1179,
+      "title": "Refs #894: preserve MDF source quality and explicit clock limitations",
+      "head": "db9d4192b76055a171ffe6d2d664a979607633e0",
+      "head_ref": "fix/894-mdf-metadata-and-replay-boundaries",
+      "base": "472bff82c52755aa6822a2a2a4bef82702a9db20",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1179",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1178,
+      "title": "Refs #896: independent DBC comparison of compiled staged migration",
+      "head": "fbe3825c166afb1878b53f63b93d0b6c23f3dbc0",
+      "head_ref": "feat/896-independent-dbc-migration-check",
+      "base": "20d6005f6ce739311445c38cb3d00621a53d2fe2",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1178",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1177,
+      "title": "Refs #897: independent offline synthetic diagnostic decoding",
+      "head": "b37b7268e62092b5e7b069707ea9ea167fa1c23f",
+      "head_ref": "feat/897-offline-independent-diagnostic-reader",
+      "base": "20d6005f6ce739311445c38cb3d00621a53d2fe2",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1177",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1176,
+      "title": "Issue #906: vendor-neutral environmental acquisition and logical calibration candidate",
+      "head": "d08a431446083e525f765e8f5049c5ac995cb46d",
+      "head_ref": "feat/906-environmental-sensor-candidate",
+      "base": "20d6005f6ce739311445c38cb3d00621a53d2fe2",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1176",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    },
+    {
+      "number": 1172,
+      "title": "Investigate #911: exact Ubuntu 24.04 and 26.04 host guest compatibility",
+      "head": "0aedba7e6bd17e03747a739a5c0e6fe8beffccde",
+      "head_ref": "fix/issue-911-ubuntu-host-guest-compatibility",
+      "base": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
+      "base_ref": "main",
+      "draft": true,
+      "html_url": "https://github.com/zarc-labs/ZARC/pull/1172",
+      "disposition": "RETAIN_PENDING_REVIEW"
+    }
+  ],
+  "tags": [
+    {
+      "ref": "refs/tags/architecture-v1.0.0",
+      "object": "0a43c27152f935461a81a45b8d492e35f2b7057c",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/tags/requirements-v1.0.0",
+      "object": "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/tags/requirements-v1.1.0",
+      "object": "c0bd2c392af986df052a8f0bfbf2a965702c7801",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/tags/requirements-v5.0.0",
+      "object": "ceec6f61860ffd3cd5a6f7ee27c678ae7d284592",
+      "type": "commit"
+    }
+  ],
+  "no_delete": true,
+  "semantic_equivalence": "NOT ASSESSED"
+}
