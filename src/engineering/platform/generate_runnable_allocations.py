@@ -16,11 +16,21 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 def compile_source(source):
-    raw = source.read_bytes()
+    with source.open("rb") as stream:
+        raw = stream.read(1024*1024+1)
     if not raw or len(raw)>1024*1024:
         raise ValueError("invalid allocation source size")
-    data=json.loads(raw)
-    if set(data)!={"schema","priority_min","priority_max","contexts"} or data["schema"]!="zarc.runnable-allocation-source/1":
+
+    def unique(pairs):
+        result = {}
+        for key,value in pairs:
+            if key in result:
+                raise ValueError("duplicate allocation source field")
+            result[key] = value
+        return result
+
+    data=json.loads(raw,object_pairs_hook=unique)
+    if type(data) is not dict or set(data)!={"schema","priority_min","priority_max","contexts"} or data["schema"]!="zarc.runnable-allocation-source/1":
         raise ValueError("invalid allocation source")
     source_hash=hashlib.sha256(raw).hexdigest()
     # Reuse the existing allocation validator. At generation time the source

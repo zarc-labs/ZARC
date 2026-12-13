@@ -16,3 +16,8 @@ selected startup, steady-state and memory observations through
 `reconcile_runnable_manifest`. This does not authenticate approval, verify
 native collection completeness or establish acceptance. The host regression
 uses an explicitly synthetic artifact fixture, not a native build.
+
+The allocation source reader consumes at most 1 MiB plus one sentinel byte.
+It refuses non-object documents and duplicate JSON object fields, including
+nested allocation fields, before generating native declarations. Valid
+source byte identities and generated declarations retain their previous semantics.

@@ -17,6 +17,29 @@ class AllocationGeneratorTests(unittest.TestCase):
         self.assertIn("#define ZARC_ALLOC_0_STACK_BYTES 2048ULL",header)
         self.assertIn("#define ZARC_ALLOC_0_HAS_PERIOD_NS 1",header)
 
+    def test_source_has_bounded_read(self):
+        from unittest.mock import patch
+        with patch.object(Path,"read_bytes",side_effect=AssertionError("unbounded read")):
+            _,identity,header=compile_source(SOURCE)
+        self.assertIn(identity,header)
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/"allocations.json"
+            source.write_bytes(b" "*(1024*1024+1))
+            with self.assertRaisesRegex(ValueError,"source size"):
+                compile_source(source)
+
+    def test_ambiguous_or_nonobject_source_refused(self):
+        raw=SOURCE.read_text()
+        duplicate=raw.replace('"priority_min": -2,','"priority_min": -2, "priority_min": -2,',1)
+        nested=raw.replace('"cpu_ns": 1000000,','"cpu_ns": 1000000, "cpu_ns": 1000000,',1)
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/"allocations.json"
+            for invalid in (duplicate,nested,"null","[]","false"):
+                with self.subTest(invalid=invalid[:80]):
+                    source.write_text(invalid)
+                    with self.assertRaises(ValueError):
+                        compile_source(source)
+
     def test_invalid_budget_refused(self):
         data=json.loads(SOURCE.read_text())
         data["contexts"][0]["limits"]["cpu_ns"]=90000000
