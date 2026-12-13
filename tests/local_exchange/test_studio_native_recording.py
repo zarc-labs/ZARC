@@ -3,6 +3,7 @@
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 import tempfile
+import json
 import unittest
 from unittest.mock import patch
 
@@ -186,6 +187,18 @@ class PeerTests(unittest.TestCase):
             self.assertEqual(report["selected_profile_verdict"], "PASS")
             self.assertEqual(report["acceptance"], "NOT RUN")
             self.assertEqual(set(report["channels"]), {"duty", "button"})
+            self.assertEqual(report["retained_source"]["channels"]["duty"]["quality"],
+                             "UNVERIFIED_OBSERVATION")
+            self.assertFalse(report["quality_verified_from_mdf"])
+            self.assertEqual(report["synchronized_replay"], "NOT RUN")
+            manifest_path = folder / "manifest.json"
+            original = manifest_path.read_bytes()
+            changed = json.loads(original)
+            changed["retained_source"]["clock"]["external_mapping"] = "PTP"
+            manifest_path.write_text(json.dumps(changed), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+                peer.verify(path, folder)
+            manifest_path.write_bytes(original)
             with (folder / "measurement.mf4").open("ab") as stream:
                 stream.write(b"changed")
             with self.assertRaises(ValueError):

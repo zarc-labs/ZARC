@@ -271,6 +271,22 @@ def mdf_profile(path, source, domain):
     return result["recording"], dict(channels)
 
 
+def mdf_retained_metadata(channels):
+    """Describe exact retained source rows, not values independently stored in MDF."""
+    return {"schema": "zarc.mdf-retained-source/1",
+            "clock": {"source_kind": "DEVICE_UPTIME_MS", "resolution_ns": 1000000,
+                      "external_mapping": "NOT ASSERTED", "epoch": "NOT RECORDED",
+                      "uncertainty_ns": None, "holdover": "NOT RECORDED"},
+            "channels": {name: {"provider": rows[0]["provider"],
+                                "quality": rows[0]["quality"],
+                                "source_rows_sha256": hashlib.sha256(
+                                    b"".join(encode(row) for row in rows)).hexdigest()}
+                         for name, rows in channels.items()},
+            "replay_order": "RETAINED_RECORDING_ONLY",
+            "not_in_mdf": ["source/provider identity", "quality", "epoch", "uncertainty",
+                           "holdover", "arrival order", "cross-domain synchronization"]}
+
+
 def export_mdf(path, destination, source, domain):
     metadata, channels = mdf_profile(path, source, domain)
     try:
@@ -295,10 +311,10 @@ def export_mdf(path, destination, source, domain):
         digest = hashlib.sha256()
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
-    manifest = {"schema": "zarc.studio-mdf-candidate/1", "version": "4.10",
+    manifest = {"schema": "zarc.studio-mdf-candidate/2", "version": "4.10",
                 "writer": "asammdf==" + installed, "sha256": digest.hexdigest(),
                 "recording": metadata, "source": source, "domain": domain,
-                "clock": "DEVICE_UPTIME_MS_TO_SECONDS", "channels": {
+                "clock": "DEVICE_UPTIME_MS_TO_SECONDS", "retained_source": mdf_retained_metadata(channels), "channels": {
                     signal: {"unit": rows[0]["unit"], "samples": len(rows),
                              "value_type": type(rows[0]["value"]).__name__} for signal, rows in channels.items()},
                 "unsupported": ["other domains", "logical ticks", "lifecycle markers", "arrival order in MDF",
