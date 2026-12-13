@@ -1,0 +1,2778 @@
+{
+  "schema": "zarc.physical-sourcing-reconciliation/1",
+  "basis_commit": "04ec85ad769e0db5b091e3397ef7d46f772483c7",
+  "source_blobs": {
+    "master-bom.csv": "85fa6c7a1810d376859b1f58b50ef5b18b2b76e3",
+    "configuration-matrix.csv": "5039ae52278ab563ecdd31ab0b0da6f1923dafb5",
+    "verification-scenarios.csv": "9d2c107d26c6a4067905898ed09db4c04d71f45e"
+  },
+  "line_count": 49,
+  "lines": [
+    {
+      "line_id": "BOM-001",
+      "group": "A",
+      "item": "STM32H743 Nucleo-144",
+      "planning_qty": "3",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "SRC-001",
+      "admission_gap": "Exact board revision, BSP, debug and memory map",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Exact board revision, BSP, debug and memory map",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-002",
+      "group": "A",
+      "item": "Second-vendor automotive MCU board MR-CANHUBK3 family",
+      "planning_qty": "3",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "SRC-002",
+      "admission_gap": "Exact SKU, supported peripherals, SDK and errata",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Exact SKU, supported peripherals, SDK and errata",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-003",
+      "group": "A",
+      "item": "Resource-constrained MCU Pico family",
+      "planning_qty": "3",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "SRC-003",
+      "admission_gap": "Exact MCU, debug and supported native port",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Exact MCU, debug and supported native port",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-004",
+      "group": "A",
+      "item": "Heterogeneous SoC i.MX8MP EVK candidate",
+      "planning_qty": "1",
+      "candidate_configurations": "HET",
+      "sources": "SRC-004",
+      "admission_gap": "Native core, host, isolation and accelerator provider",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-018",
+          "configuration": "HET",
+          "requirement_anchors_shorthand": "ADOPT-001; RT-029; PL-018"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Native core, host, isolation and accelerator provider",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-005",
+      "group": "A",
+      "item": "Linux workstation or SBC",
+      "planning_qty": "2",
+      "candidate_configurations": "HOST;H1",
+      "sources": "SRC-007",
+      "admission_gap": "Existing host preferred; declare image and resources",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-017",
+          "configuration": "HOST",
+          "requirement_anchors_shorthand": "HOST family; CON-018"
+        },
+        {
+          "scenario_id": "SCN-023",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "ENG-006/009; EVD-002"
+        },
+        {
+          "scenario_id": "SCN-024",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-CO-01/02; ENG-034"
+        },
+        {
+          "scenario_id": "SCN-025",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-SU-02"
+        },
+        {
+          "scenario_id": "SCN-026",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "VER-017; R3-EC-01/02"
+        },
+        {
+          "scenario_id": "SCN-027",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-AD-03/04"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Existing host preferred; declare image and resources",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-006",
+      "group": "A",
+      "item": "Automotive gateway/zone reference hardware",
+      "planning_qty": "2-4",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-005;SRC-006",
+      "admission_gap": "Vendor evaluation access and approved electrical design",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Vendor evaluation access and approved electrical design",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-007",
+      "group": "A",
+      "item": "Independent benign legacy network peer",
+      "planning_qty": "2",
+      "candidate_configurations": "ZONE;H1",
+      "sources": "SRC-009;SRC-017",
+      "admission_gap": "Separate implementation and lawful access",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-023",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "ENG-006/009; EVD-002"
+        },
+        {
+          "scenario_id": "SCN-024",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-CO-01/02; ENG-034"
+        },
+        {
+          "scenario_id": "SCN-025",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-SU-02"
+        },
+        {
+          "scenario_id": "SCN-026",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "VER-017; R3-EC-01/02"
+        },
+        {
+          "scenario_id": "SCN-027",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-AD-03/04"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Separate implementation and lawful access",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-008",
+      "group": "A",
+      "item": "UART companion/test controller",
+      "planning_qty": "2",
+      "candidate_configurations": "LAB1;EDGE",
+      "sources": "",
+      "admission_gap": "Independent capture and oracle",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Independent capture and oracle",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-009",
+      "group": "A",
+      "item": "Debug probes/programmers",
+      "planning_qty": "3-4",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Supported probe and board voltage",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Supported probe and board voltage",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-010",
+      "group": "B",
+      "item": "USB CAN/CAN FD analyser/interface",
+      "planning_qty": "2",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Independent peer; timestamping and documented limits",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Independent peer; timestamping and documented limits",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-011",
+      "group": "B",
+      "item": "CAN FD transceiver modules",
+      "planning_qty": "6",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Controller compatibility and electrical review",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Controller compatibility and electrical review",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-012",
+      "group": "B",
+      "item": "CAN harness/termination kit",
+      "planning_qty": "4 sets",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Selected bus and configuration identity",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Selected bus and configuration identity",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-013",
+      "group": "B",
+      "item": "LIN controller/responder interface",
+      "planning_qty": "2",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Independent peer and schedule coverage",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Independent peer and schedule coverage",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-014",
+      "group": "B",
+      "item": "LIN transceivers",
+      "planning_qty": "4",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Compatibility and selected electrical profile",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Compatibility and selected electrical profile",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-015",
+      "group": "B",
+      "item": "Managed standard Ethernet switch",
+      "planning_qty": "1",
+      "candidate_configurations": "HOST;ZONE",
+      "sources": "",
+      "admission_gap": "Not automotive single-pair PHY evidence",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-017",
+          "configuration": "HOST",
+          "requirement_anchors_shorthand": "HOST family; CON-018"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Not automotive single-pair PHY evidence",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-016",
+      "group": "B",
+      "item": "Automotive Ethernet switch evaluation kit",
+      "planning_qty": "1",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-022",
+      "admission_gap": "Selected PHY and documented firmware",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Selected PHY and documented firmware",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-017",
+      "group": "B",
+      "item": "100BASE-T1 media conversion kit",
+      "planning_qty": "2-4",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-022",
+      "admission_gap": "Exact PHY, link partner and test access",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Exact PHY, link partner and test access",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-018",
+      "group": "B",
+      "item": "1000BASE-T1 interface kit",
+      "planning_qty": "2",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-022",
+      "admission_gap": "Optional selected profile",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Optional selected profile",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-019",
+      "group": "B",
+      "item": "10BASE-T1S evaluation set",
+      "planning_qty": "1",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-022",
+      "admission_gap": "Optional selected profile",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Optional selected profile",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-020",
+      "group": "B",
+      "item": "UART adapters",
+      "planning_qty": "2",
+      "candidate_configurations": "LAB1",
+      "sources": "",
+      "admission_gap": "Approved electrical levels and timing capture",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Approved electrical levels and timing capture",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-021",
+      "group": "C",
+      "item": "Temperature, light, humidity and proximity sensors",
+      "planning_qty": "12",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Units, calibration and validity",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Units, calibration and validity",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-022",
+      "group": "C",
+      "item": "Rotary encoders, potentiometers and Hall sensors",
+      "planning_qty": "11",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Input ranges and physical fixture",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Input ranges and physical fixture",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-023",
+      "group": "C",
+      "item": "Buttons and switches",
+      "planning_qty": "20",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Debouncing and typed state",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Debouncing and typed state",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-024",
+      "group": "C",
+      "item": "IMU modules",
+      "planning_qty": "2",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Selected I2C/SPI interface",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Selected I2C/SPI interface",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-025",
+      "group": "C",
+      "item": "Voltage and current sensing modules",
+      "planning_qty": "8",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Calibration and measurement uncertainty",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Calibration and measurement uncertainty",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-026",
+      "group": "C",
+      "item": "SENT/PSI5 evaluation fixtures",
+      "planning_qty": "1 each",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "",
+      "admission_gap": "Only selected allocated interfaces",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Only selected allocated interfaces",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-027",
+      "group": "D",
+      "item": "Low-voltage LEDs and indicator modules",
+      "planning_qty": "16",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Benign current-limited loads",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Benign current-limited loads",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-028",
+      "group": "D",
+      "item": "Low-voltage fans",
+      "planning_qty": "3",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Guarding and feedback",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Guarding and feedback",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-029",
+      "group": "D",
+      "item": "Small servo / guarded motor fixtures",
+      "planning_qty": "3",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Bounded movement and independent feedback",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Bounded movement and independent feedback",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-030",
+      "group": "D",
+      "item": "Protected low-power driver boards",
+      "planning_qty": "3",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Approved electrical design",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Approved electrical design",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-031",
+      "group": "D",
+      "item": "Smart high-side switch boards",
+      "planning_qty": "4",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-005",
+      "admission_gap": "Independent hardware protection",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Independent hardware protection",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-032",
+      "group": "D",
+      "item": "Local display/central screen",
+      "planning_qty": "3",
+      "candidate_configurations": "HOST;ZONE",
+      "sources": "",
+      "admission_gap": "Advisory presentation only",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-017",
+          "configuration": "HOST",
+          "requirement_anchors_shorthand": "HOST family; CON-018"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Advisory presentation only",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-033",
+      "group": "E",
+      "item": "Current-limited lab supplies",
+      "planning_qty": "2",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Approved independent power domains",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Approved independent power domains",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-034",
+      "group": "E",
+      "item": "Certified low-voltage supplies and converters",
+      "planning_qty": "4",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Electrical design and limits",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Electrical design and limits",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-035",
+      "group": "E",
+      "item": "Branch protection/disconnect hardware",
+      "planning_qty": "1 set",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Approved ratings and accessible disconnect",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Approved ratings and accessible disconnect",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-036",
+      "group": "E",
+      "item": "Enclosed protected distribution panel",
+      "planning_qty": "1",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Independent electrical review",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Independent electrical review",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-037",
+      "group": "F",
+      "item": "Logic analyser at least 8 channels / 24 MHz",
+      "planning_qty": "1",
+      "candidate_configurations": "LAB1",
+      "sources": "",
+      "admission_gap": "DD-009 minimum; sustained capture capacity separately assessed",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "DD-009 minimum; sustained capture capacity separately assessed",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-038",
+      "group": "F",
+      "item": "Long-duration independent timestamp recorder",
+      "planning_qty": "1",
+      "candidate_configurations": "LAB1",
+      "sources": "",
+      "admission_gap": "24h capture completeness and clock uncertainty",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "24h capture completeness and clock uncertainty",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-039",
+      "group": "F",
+      "item": "Oscilloscope and compatible probes",
+      "planning_qty": "1",
+      "candidate_configurations": "LAB1;ZONE",
+      "sources": "",
+      "admission_gap": "Bandwidth and calibration appropriate to scope",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Bandwidth and calibration appropriate to scope",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-040",
+      "group": "F",
+      "item": "Calibrated multimeters",
+      "planning_qty": "2",
+      "candidate_configurations": "LAB1;EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Calibration record",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Calibration record",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-041",
+      "group": "F",
+      "item": "Power analyser / electronic load",
+      "planning_qty": "1 each",
+      "candidate_configurations": "EDGE;ZONE",
+      "sources": "",
+      "admission_gap": "Selected current/energy ranges",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Selected current/energy ranges",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-042",
+      "group": "F",
+      "item": "Signal generator",
+      "planning_qty": "1",
+      "candidate_configurations": "LAB1;EDGE",
+      "sources": "",
+      "admission_gap": "Controlled benign inputs",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Controlled benign inputs",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-043",
+      "group": "F",
+      "item": "Programmable HIL fixture and lab access",
+      "planning_qty": "1 set",
+      "candidate_configurations": "ZONE;HET",
+      "sources": "SRC-014",
+      "admission_gap": "Calibrated fixture and independent scenario execution",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-018",
+          "configuration": "HET",
+          "requirement_anchors_shorthand": "ADOPT-001; RT-029; PL-018"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Calibrated fixture and independent scenario execution",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-044",
+      "group": "F",
+      "item": "Network timestamp / compliance lab access",
+      "planning_qty": "1 set",
+      "candidate_configurations": "ZONE-ADV",
+      "sources": "SRC-022",
+      "admission_gap": "Selected automotive profile and qualified lab",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Selected automotive profile and qualified lab",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-045",
+      "group": "G",
+      "item": "Mounting frame, enclosure, standoffs, strain relief",
+      "planning_qty": "1 set",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Review mechanical layout and guarding",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Review mechanical layout and guarding",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-046",
+      "group": "G",
+      "item": "Labelled harnesses, connectors, ESD supplies, transport case",
+      "planning_qty": "1 set",
+      "candidate_configurations": "ZONE",
+      "sources": "",
+      "admission_gap": "Approved harness drawings and revision",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Approved harness drawings and revision",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-047",
+      "group": "H",
+      "item": "BSPs/SDKs, schematic, errata, lifecycle and tool access",
+      "planning_qty": "per board",
+      "candidate_configurations": "ALL",
+      "sources": "",
+      "admission_gap": "Authorized access, license and support",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-001",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "ENG-001; R3-AD-01"
+        },
+        {
+          "scenario_id": "SCN-002",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "ENG-002/007/008; VER-021"
+        },
+        {
+          "scenario_id": "SCN-003",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "VER-003; ENG-009"
+        },
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        },
+        {
+          "scenario_id": "SCN-017",
+          "configuration": "HOST",
+          "requirement_anchors_shorthand": "HOST family; CON-018"
+        },
+        {
+          "scenario_id": "SCN-018",
+          "configuration": "HET",
+          "requirement_anchors_shorthand": "ADOPT-001; RT-029; PL-018"
+        },
+        {
+          "scenario_id": "SCN-019",
+          "configuration": "VIRTUAL",
+          "requirement_anchors_shorthand": "ADOPT-047/052; VER-005"
+        },
+        {
+          "scenario_id": "SCN-020",
+          "configuration": "VIRTUAL",
+          "requirement_anchors_shorthand": "ENG-012"
+        },
+        {
+          "scenario_id": "SCN-021",
+          "configuration": "LIFECYCLE",
+          "requirement_anchors_shorthand": "SVC; ASR; ADOPT-009"
+        },
+        {
+          "scenario_id": "SCN-022",
+          "configuration": "LIFECYCLE",
+          "requirement_anchors_shorthand": "ADOPT-054/059"
+        },
+        {
+          "scenario_id": "SCN-023",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "ENG-006/009; EVD-002"
+        },
+        {
+          "scenario_id": "SCN-024",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-CO-01/02; ENG-034"
+        },
+        {
+          "scenario_id": "SCN-025",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-SU-02"
+        },
+        {
+          "scenario_id": "SCN-026",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "VER-017; R3-EC-01/02"
+        },
+        {
+          "scenario_id": "SCN-027",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-AD-03/04"
+        },
+        {
+          "scenario_id": "SCN-028",
+          "configuration": "D",
+          "requirement_anchors_shorthand": "PL-010; ADOPT-043/045"
+        },
+        {
+          "scenario_id": "SCN-029",
+          "configuration": "R",
+          "requirement_anchors_shorthand": "STD-008/039/062/063/064"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Authorized access, license and support",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-048",
+      "group": "H",
+      "item": "Independent AUTOSAR Classic benchmark access",
+      "planning_qty": "1",
+      "candidate_configurations": "H1",
+      "sources": "SRC-009",
+      "admission_gap": "Matched functionality and lawful implementation access",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-023",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "ENG-006/009; EVD-002"
+        },
+        {
+          "scenario_id": "SCN-024",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-CO-01/02; ENG-034"
+        },
+        {
+          "scenario_id": "SCN-025",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-SU-02"
+        },
+        {
+          "scenario_id": "SCN-026",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "VER-017; R3-EC-01/02"
+        },
+        {
+          "scenario_id": "SCN-027",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-AD-03/04"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Matched functionality and lawful implementation access",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    },
+    {
+      "line_id": "BOM-049",
+      "group": "H",
+      "item": "Independent supplier, recipient, reviewer and lab support",
+      "planning_qty": "per scope",
+      "candidate_configurations": "H1;ALL",
+      "sources": "",
+      "admission_gap": "Separate authority and conflict-of-interest records",
+      "status": "NOT ADMITTED",
+      "candidate_scenario_links": [
+        {
+          "scenario_id": "SCN-001",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "ENG-001; R3-AD-01"
+        },
+        {
+          "scenario_id": "SCN-002",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "ENG-002/007/008; VER-021"
+        },
+        {
+          "scenario_id": "SCN-003",
+          "configuration": "H0",
+          "requirement_anchors_shorthand": "VER-003; ENG-009"
+        },
+        {
+          "scenario_id": "SCN-004",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-010"
+        },
+        {
+          "scenario_id": "SCN-005",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-011"
+        },
+        {
+          "scenario_id": "SCN-006",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "RT-012/013"
+        },
+        {
+          "scenario_id": "SCN-007",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "CON-001; RT-010"
+        },
+        {
+          "scenario_id": "SCN-008",
+          "configuration": "LAB1",
+          "requirement_anchors_shorthand": "VER-003/009"
+        },
+        {
+          "scenario_id": "SCN-009",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "PL-006"
+        },
+        {
+          "scenario_id": "SCN-010",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-001/022/053"
+        },
+        {
+          "scenario_id": "SCN-011",
+          "configuration": "EDGE",
+          "requirement_anchors_shorthand": "ADOPT-002/003/006"
+        },
+        {
+          "scenario_id": "SCN-012",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-022"
+        },
+        {
+          "scenario_id": "SCN-013",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-011/012/022"
+        },
+        {
+          "scenario_id": "SCN-014",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-045"
+        },
+        {
+          "scenario_id": "SCN-015",
+          "configuration": "ZONE",
+          "requirement_anchors_shorthand": "ADOPT-007/008/048"
+        },
+        {
+          "scenario_id": "SCN-016",
+          "configuration": "ZONE-ADV",
+          "requirement_anchors_shorthand": "ADOPT-013/014/015/016; NET-001"
+        },
+        {
+          "scenario_id": "SCN-017",
+          "configuration": "HOST",
+          "requirement_anchors_shorthand": "HOST family; CON-018"
+        },
+        {
+          "scenario_id": "SCN-018",
+          "configuration": "HET",
+          "requirement_anchors_shorthand": "ADOPT-001; RT-029; PL-018"
+        },
+        {
+          "scenario_id": "SCN-019",
+          "configuration": "VIRTUAL",
+          "requirement_anchors_shorthand": "ADOPT-047/052; VER-005"
+        },
+        {
+          "scenario_id": "SCN-020",
+          "configuration": "VIRTUAL",
+          "requirement_anchors_shorthand": "ENG-012"
+        },
+        {
+          "scenario_id": "SCN-021",
+          "configuration": "LIFECYCLE",
+          "requirement_anchors_shorthand": "SVC; ASR; ADOPT-009"
+        },
+        {
+          "scenario_id": "SCN-022",
+          "configuration": "LIFECYCLE",
+          "requirement_anchors_shorthand": "ADOPT-054/059"
+        },
+        {
+          "scenario_id": "SCN-023",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "ENG-006/009; EVD-002"
+        },
+        {
+          "scenario_id": "SCN-024",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-CO-01/02; ENG-034"
+        },
+        {
+          "scenario_id": "SCN-025",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-SU-02"
+        },
+        {
+          "scenario_id": "SCN-026",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "VER-017; R3-EC-01/02"
+        },
+        {
+          "scenario_id": "SCN-027",
+          "configuration": "H1",
+          "requirement_anchors_shorthand": "R3-AD-03/04"
+        },
+        {
+          "scenario_id": "SCN-028",
+          "configuration": "D",
+          "requirement_anchors_shorthand": "PL-010; ADOPT-043/045"
+        },
+        {
+          "scenario_id": "SCN-029",
+          "configuration": "R",
+          "requirement_anchors_shorthand": "STD-008/039/062/063/064"
+        }
+      ],
+      "link_scope": "CONFIGURATION_LEVEL_CANDIDATE_NOT_ITEM_ALLOCATION",
+      "exact_sku": null,
+      "substitute": null,
+      "required_qty": null,
+      "delivery_dependencies": "Separate authority and conflict-of-interest records",
+      "approved_funding_eur": null,
+      "confirmed_in_kind_qty": null,
+      "quote_reference": null,
+      "reviewed_terms_reference": null,
+      "supply_status": "UNVERIFIED",
+      "order_authority": false
+    }
+  ],
+  "physical_acceptance": "NOT RUN",
+  "funding_gap": "UNKNOWN",
+  "personal_spend_limit_eur": 0,
+  "procurement_authority": false
+}
