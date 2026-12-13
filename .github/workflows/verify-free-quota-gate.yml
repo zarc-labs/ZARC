@@ -6,6 +6,12 @@ on:
       - 'src/engineering/tooling/verification/free_quota_gate.py'
       - 'tests/test_free_quota_gate.py'
       - '.github/workflows/verify-free-quota-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/engineering/tooling/verification/free_quota_gate.py'
+      - 'tests/test_free_quota_gate.py'
+      - '.github/workflows/verify-free-quota-gate.yml'
   workflow_dispatch:
 permissions:
   contents: read

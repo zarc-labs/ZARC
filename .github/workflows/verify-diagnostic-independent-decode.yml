@@ -6,6 +6,12 @@ on:
       - 'tests/simulation/diagnostic_peer_candidate.py'
       - 'src/engineering/simulation/diagnostic_uds.py'
       - '.github/workflows/verify-diagnostic-independent-decode.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/simulation/diagnostic_peer_candidate.py'
+      - 'src/engineering/simulation/diagnostic_uds.py'
+      - '.github/workflows/verify-diagnostic-independent-decode.yml'
   workflow_dispatch:
 permissions:
   contents: read

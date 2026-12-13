@@ -6,6 +6,12 @@ on:
       - 'src/engineering/tooling/governance/outreach_gate.py'
       - 'tests/test_outreach_gate.py'
       - '.github/workflows/verify-outreach-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/engineering/tooling/governance/outreach_gate.py'
+      - 'tests/test_outreach_gate.py'
+      - '.github/workflows/verify-outreach-review.yml'
   workflow_dispatch:
 permissions:
   contents: read

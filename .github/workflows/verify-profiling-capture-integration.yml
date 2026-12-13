@@ -6,6 +6,16 @@ on:
       - 'tests/platform/test_profiling_capture_comparison_integration.py'
       - 'src/engineering/platform/profiling_*.py'
       - '.github/workflows/verify-profiling-capture-integration.yml'
+      - 'tests/platform/test_profiling_trace.py'
+      - 'tests/platform/test_profiling_comparison.py'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/platform/test_profiling_capture_comparison_integration.py'
+      - 'src/engineering/platform/profiling_*.py'
+      - '.github/workflows/verify-profiling-capture-integration.yml'
+      - 'tests/platform/test_profiling_trace.py'
+      - 'tests/platform/test_profiling_comparison.py'
   workflow_dispatch:
 permissions:
   contents: read

@@ -8,6 +8,14 @@ on:
       - 'src/engineering/platform/inference_provider.py'
       - 'tests/platform/test_inference_provider.py'
       - '.github/workflows/verify-rk3588-host-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/platform/rk3588_cpu_reference_candidate.py'
+      - 'src/engineering/platform/virtual_mobility.py'
+      - 'src/engineering/platform/inference_provider.py'
+      - 'tests/platform/test_inference_provider.py'
+      - '.github/workflows/verify-rk3588-host-reference.yml'
   workflow_dispatch:
 permissions:
   contents: read

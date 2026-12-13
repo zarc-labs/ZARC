@@ -6,6 +6,12 @@ on:
       - 'src/engineering/tooling/verification/hosting_capacity.py'
       - 'tests/test_hosting_capacity.py'
       - '.github/workflows/verify-hosting-capacity.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/engineering/tooling/verification/hosting_capacity.py'
+      - 'tests/test_hosting_capacity.py'
+      - '.github/workflows/verify-hosting-capacity.yml'
   workflow_dispatch:
 permissions:
   contents: read
