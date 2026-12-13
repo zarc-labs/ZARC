@@ -1,13 +1,56 @@
-"""CAN peripheral model for virtual hardware lab."""
+"""Behavioural CAN stand-in for the virtual hardware lab - NOT a CAN protocol model.
+
+MODEL_SCOPE: behavioural-approximation, not protocol-conformant.
+
+This module is a host-side queue and state-label helper. It does not implement
+CAN 2.0A / ISO 11898-1 and must not be cited as a protocol provider, a protocol
+model or as protocol-timing evidence. Concrete divergences from the standard:
+
+* Error confinement uses one counter (``error_count``) and the thresholds
+  ``MODEL_ERROR_PASSIVE_ABOVE = 10`` / ``MODEL_BUS_OFF_ABOVE = 20``. CAN 2.0A
+  uses separate transmit/receive error counters (TEC/REC) with
+  error-passive above 128 and bus-off above 255. The labels ACTIVE, PASSIVE and
+  BUS_OFF here are names only; the numbers are not the standard's.
+* A single a-priori bit dominance rule replaces arbitration: ``CANBus.broadcast``
+  copies a message to every other controller in the same call, so there is no
+  arbitration loss, no identifier precedence, no bus load and no collisions.
+* No bit timing, sample point, synchronisation jump width, inter-frame
+  spacing, error frames, overload frames or bus-off recovery sequence
+  (CAN 2.0A requires 128 occurrences of 11 recessive bits before reconnecting).
+  ``clear_errors`` returns a bus-off controller to ACTIVE immediately.
+* ``bitrate`` and ``timestamp`` are carried as data. Nothing in this module
+  converts either into a delay, so ``process_transmissions`` models zero
+  propagation and ``timestamp`` is a caller-supplied label.
+* ``extended`` does not change identifier width, and payload length is never
+  checked against the 8-byte CAN 2.0A or 64-byte CAN FD limits; accepting a
+  64-byte payload here is not CAN FD support.
+* ``tx_buffer``/``rx_buffer`` are ``deque(maxlen=64)``. Overflow silently drops
+  the oldest frame; a real controller reports overrun and keeps the frame.
+
+Integration status of this directory is recorded in
+``simulation/virtual-lab/models/SCOPE.json`` and enforced by
+``python -m engineering.tooling.simulation.verify_model_scope``.
+"""
 # SPDX-License-Identifier: MIT
 from dataclasses import dataclass, field
 from typing import Optional
 from collections import deque
 
+MODEL_SCOPE = "behavioural-approximation, not protocol-conformant"
+PROTOCOL_REFERENCE = "CAN 2.0A / ISO 11898-1"
+PROTOCOL_CONFORMANT = False
+# Declared model thresholds. Deliberately NOT the CAN 2.0A values below.
+MODEL_ERROR_PASSIVE_ABOVE = 10
+MODEL_BUS_OFF_ABOVE = 20
+# Recorded for contrast only; this module never evaluates against them.
+STANDARD_ERROR_PASSIVE_ABOVE = 128
+STANDARD_BUS_OFF_ABOVE = 256
+BUFFER_DEPTH = 64
+
 
 @dataclass
 class CANMessage:
-    """CAN bus message."""
+    """Identifier, payload and caller-supplied label; no frame format enforcement."""
     message_id: int
     data: bytes
     extended: bool = False
@@ -17,13 +60,17 @@ class CANMessage:
 
 @dataclass
 class CANController:
-    """CAN controller with transmit/receive buffers."""
+    """Host-side FIFO pair with a label that tracks ``error_count``.
+
+    No bit timing, no arbitration, no error frames. See the module docstring for
+    the threshold divergence from CAN 2.0A.
+    """
     controller_id: str
-    bitrate: int = 500000  # 500 kbps default
-    tx_buffer: deque = field(default_factory=lambda: deque(maxlen=64))
-    rx_buffer: deque = field(default_factory=lambda: deque(maxlen=64))
+    bitrate: int = 500000  # Declarative only; never used to advance time.
+    tx_buffer: deque = field(default_factory=lambda: deque(maxlen=BUFFER_DEPTH))
+    rx_buffer: deque = field(default_factory=lambda: deque(maxlen=BUFFER_DEPTH))
     error_count: int = 0
-    bus_state: str = "ACTIVE"  # ACTIVE, PASSIVE, BUS_OFF
+    bus_state: str = "ACTIVE"  # ACTIVE, PASSIVE, BUS_OFF (label approximations)
     
     def transmit(self, message: CANMessage) -> bool:
         """Transmit CAN message."""
@@ -51,22 +98,31 @@ class CANController:
         self.tx_buffer.clear()
     
     def inject_error(self) -> None:
-        """Inject error for fault testing."""
+        """Relabel the state from a single counter; no CAN error frame is modelled.
+
+        Thresholds are the declared approximations ``MODEL_ERROR_PASSIVE_ABOVE``
+        (10) and ``MODEL_BUS_OFF_ABOVE`` (20), not the CAN 2.0A 128/256 values.
+        """
         self.error_count += 1
-        if self.error_count > 10:
+        if self.error_count > MODEL_ERROR_PASSIVE_ABOVE:
             self.bus_state = "PASSIVE"
-        if self.error_count > 20:
+        if self.error_count > MODEL_BUS_OFF_ABOVE:
             self.bus_state = "BUS_OFF"
     
     def clear_errors(self) -> None:
-        """Clear errors and reset state."""
+        """Instantly relabel as ACTIVE; CAN 2.0A bus-off recovery is not modelled."""
         self.error_count = 0
         self.bus_state = "ACTIVE"
 
 
 @dataclass
 class CANBus:
-    """CAN bus connecting multiple controllers."""
+    """Copy-fan-out helper labelled a bus; not a shared medium.
+
+    Delivery is immediate and lossless apart from the silent ``maxlen`` drop in
+    each controller buffer. There is no arbitration, bus occupancy, propagation
+    delay or node-removal behaviour.
+    """
     bus_id: str
     controllers: dict[str, CANController] = field(default_factory=dict)
     message_log: list[CANMessage] = field(default_factory=list)
@@ -88,7 +144,11 @@ class CANBus:
                 controller.inject_message(message)
     
     def process_transmissions(self, current_time: float) -> None:
-        """Process all pending transmissions."""
+        """Relabel pending frames and fan them out in the same call.
+
+        ``current_time`` is stamped, never waited on: delivery latency is zero by
+        construction, so this is not a transmission-time model.
+        """
         for ctrl_id, controller in self.controllers.items():
             pending = controller.get_pending_tx()
             for msg in pending:
