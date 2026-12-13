@@ -27,6 +27,19 @@ INTEGRATION = ("integrated", "unintegrated", "documentation-only")
 SCAN_ROOTS = (".github", "docker", "docs", "native", "simulation", "src", "tests")
 CODE_SUFFIXES = {".cmake", ".cpp", ".hpp", ".md", ".ps1", ".py", ".robot", ".sh",
                  ".txt", ".yaml", ".yml"}
+# Packaging output enumerates source paths as plain text, so a build performed in the
+# same tree would otherwise be counted as an importer of the model layer. Residue is
+# excluded from the census, and a scope record that cites it is refused by name.
+RESIDUE_MARKERS = ("__pycache__", "node_modules", ".venv", "venv")
+
+
+def is_residue(rel):
+    """True for generated packaging or environment output, never for authored source."""
+    parts = rel.split("/")
+    return any(part.endswith(".egg-info") or part in ("build", "dist") or part in RESIDUE_MARKERS
+               for part in parts[:-1]) or parts[-1].endswith(".egg-info")
+
+
 MAX_SOURCE_BYTES = 2 * 1024 * 1024  # Generated evidence blobs are not importers.
 MODULE_PATTERNS = (
     re.compile(r"from\s+\.virtual_lab\s+import"),
@@ -77,7 +90,7 @@ def corpus(root):
                            if p.is_file() and p.suffix.lower() in CODE_SUFFIXES
                            and "__pycache__" not in p.parts):
             rel = path.relative_to(root).as_posix()
-            if rel in SCOPE_RECORDS or rel == SELF:
+            if rel in SCOPE_RECORDS or rel == SELF or is_residue(rel):
                 continue
             if path.stat().st_size > MAX_SOURCE_BYTES:
                 skipped += 1
@@ -118,6 +131,17 @@ def module_consumers(entries, declared_module):
     return sorted(found)
 
 
+def residue_cited(values, label):
+    """Refuse a record that cites generated output, so a dirty tree cannot launder itself."""
+    if not isinstance(values, list):
+        return []
+    cited = [str(rel) for rel in values if is_residue(str(rel))]
+    if not cited:
+        return []
+    return [f"{label} cites generated packaging output {cited}; a build artifact cannot "
+            "evidence an integration claim"]
+
+
 def constant(text, name):
     match = re.search(rf"^{re.escape(name)}\s*=\s*([0-9]+)", text, re.MULTILINE)
     if not match:
@@ -140,6 +164,7 @@ def check_entry(entries, root, entry):
     errors = []
     actual = collect(entries, name)
     for key in REFERENCE_KEYS:
+        errors.extend(residue_cited(entry[key], f"{name}: declared {key}"))
         if entry[key] != actual[key]:
             errors.append(f"{name}: declared {key} {entry[key]} != observed {actual[key]}")
     if status == "integrated" and not actual["production_importers"]:
@@ -266,6 +291,7 @@ def check(root):
     if module == MODELS_DIR or module.startswith(MODELS_DIR + "/"):
         errors.append("disambiguation: the model tree cannot disambiguate itself")
     observed = module_consumers(entries, module)
+    errors.extend(residue_cited(disambiguation["consumers"], "disambiguation: declared consumers"))
     if observed != disambiguation["consumers"]:
         errors.append(f"disambiguation: declared consumers {disambiguation['consumers']} "
                       f"!= observed {observed}")
