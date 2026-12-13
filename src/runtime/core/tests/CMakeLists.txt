@@ -90,6 +90,7 @@ foreach(case
     diagnostic_transition_matrix_test
     periodic_supervision_test
     independent_supervision_test
+    response_time_conformance_test
     invoke_test
     grouped_signals_test
     invocation_copy_test

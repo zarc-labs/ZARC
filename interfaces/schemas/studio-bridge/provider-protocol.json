@@ -1,0 +1,11 @@
+{
+  "schema": "zarc.studio-provider-bridge-protocol/1",
+  "protocol_version": "1.0.0",
+  "protocol_supported": {
+    "minimum": "1.0.0",
+    "maximum": "1.0.0"
+  },
+  "compatibility": "exact_major_within_supported_range",
+  "scope": "Local Studio runtime bridge provider discovery and session requests. Not a transport, security or product acceptance claim.",
+  "acceptance": "NOT RUN"
+}

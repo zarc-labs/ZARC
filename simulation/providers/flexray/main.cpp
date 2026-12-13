@@ -1,4 +1,31 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC MODEL_SCOPE: behavioural-approximation, not protocol-conformant.
+ *
+ * This program is a SIL Kit event-injection fixture for the observer adapter in
+ * src/runtime/core/bindings/flexray. It is not a FlexRay protocol provider and
+ * it models no part of the FlexRay physical or link timing. Recorded divergences
+ * from the FlexRay protocol (ISO 17458):
+ *   - No cycle or macrotick structure. Events are emitted on the 1 ms SIL Kit
+ *     simulation-step grid; a FlexRay static cycle is a configurable number of
+ *     macroticks within a protocol cycle, which is never computed here.
+ *   - `cycleCount` values (2 for the 2..4 ms frames, 4 at 5 ms) are synthetic
+ *     labels that exercise the observer's cycle-repetition acceptance rule. They
+ *     are not macrotick-derived and the 5 ms jump is fixture scaffolding, not a
+ *     bus observation.
+ *   - No static/dynamic slot schedule, minislot or slot ID timing; the fixed
+ *     2 ms gaps between frames are step-handler coincidences.
+ *   - No startup/synchronization states, puncture, chip-clock or
+ *     receiver-wake behaviour, no message ID filtering or header CRC, and no
+ *     frame counter consistency violations beyond the single mismatch case.
+ *   - Channel A/B selection is a label on the injected event; no channel
+ *     electrical behaviour exists.
+ * The directory name `providers` denotes the host-side provider-session seam in
+ * src/engineering/simulation/provider_session.py, not a protocol stack. The
+ * executable name `zarc-flexray-event-probe` and the stdout token
+ * `ZARC FLEXRAY SILKIT STATIC EVENT PASS` are consumed by
+ * src/engineering/simulation/studio_provider_inputs.py and are therefore not
+ * renamed here; scope is stated instead.
+ */
 #include "observer.hpp"
 #include <silkit/SilKit.hpp>
 #include <silkit/experimental/participant/ParticipantExtensions.hpp>
@@ -104,6 +131,7 @@ int main() {
         });
         ns->Start();
         // An event-level SIL Kit simulator fixture, not a physical controller.
+        // The 1 ms grid is the SIL Kit sync quantum; it is not a FlexRay macrotick.
         st->SetSimulationStepHandler([&](auto now,auto){
             if(now==1ms||now==6ms){
                 fr::FlexrayPocStatusEvent status{};
@@ -116,6 +144,8 @@ int main() {
                 e.timestamp=now;
                 e.channel=now==4ms?fr::FlexrayChannel::B:fr::FlexrayChannel::A;
                 e.frame.header.frameId=40;
+                // Synthetic labels for the observer cycle-repetition rule only.
+                // No cycle/macrotick arithmetic: see the scope block at the file top.
                 e.frame.header.cycleCount=now==5ms?4:2;
                 e.frame.header.payloadLength=13;
                 e.frame.header.flags=now==3ms?0:

@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: candidate (ZARC-RT-016)
+ * No translation unit includes this header and it is not in the installed
+ * native SDK set. Held progress-gated watchdog adapter awaiting the actual
+ * driver binding and approved independent response; obligations are recorded
+ * in docs/design/engineering-services/candidate-implementation-links.json.
+ * It includes zarc/zephyr_health.h; nothing includes it. */
 #ifndef ZARC_ZEPHYR_PROGRESS_WATCHDOG_H
 #define ZARC_ZEPHYR_PROGRESS_WATCHDOG_H
 #include <zephyr/drivers/watchdog.h>

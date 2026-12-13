@@ -1,0 +1,307 @@
+# SPDX-License-Identifier: MIT
+"""Negative and positive cases for the package layering gate against the committed model."""
+import functools
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from engineering.tooling.architecture import package_layering as gate
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def write(path, text):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def fixture(root, edges):
+    """Build a src/engineering tree whose cross-package imports are exactly `edges`.
+
+    Each entry is an (importing package, imported module) pair and gets one file, so the measured
+    census equals the number of pairs listed for that direction.
+    """
+    src = Path(root) / "src/engineering"
+    write(src / "__init__.py", "")
+    for package in sorted({p.split(".")[0] for pair in edges for p in pair}):
+        write(src / package / "__init__.py", "")
+    for index, (source, target) in enumerate(edges):
+        write(src / source.split(".")[0] / f"m{index}.py",
+              f"from engineering.{target} import thing\n")
+    return src
+
+
+def checkout(root, src_edges):
+    """Materialise a mini repository whose documented model matches `src_edges`."""
+    src = fixture(root, src_edges)
+    counts = gate.package_census(src)
+    model = gate.build_model(counts, gate.package_names(src), "fixture")
+    write(Path(root, *gate.MODEL_REL.split("/")), json.dumps(model, indent=2, sort_keys=True))
+    doc = Path(root, *gate.DOC_REL.split("/"))
+    write(doc, "# Layering model\n\n## 1. Measured model\n\n%s\n\n## 2. Notes\n"
+          % "\n".join([gate.MARK_BEGIN, gate.MARK_END]))
+    write(doc, gate.render_document(doc, counts, model))
+    return src, model, doc
+
+
+@functools.lru_cache(maxsize=None)
+def real_tree():
+    return gate.check(ROOT)
+
+
+class CensusTests(unittest.TestCase):
+    def test_counts_match_controlled_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture(tmp, [("alpha", "beta"), ("alpha", "beta"), ("beta", "gamma"),
+                          ("gamma", "beta")])
+            self.assertEqual(gate.package_census(Path(tmp) / "src/engineering"),
+                             {"alpha->beta": 2, "beta->gamma": 1, "gamma->beta": 1})
+
+    def test_relative_and_foreign_imports_are_not_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta")])
+            write(src / "alpha" / "extra.py",
+                  "from . import sibling\nfrom .deep import thing\nimport json\n"
+                  "from pathlib import Path\nimport engineering\n")
+            self.assertEqual(gate.package_census(src), {"alpha->beta": 1})
+
+    def test_files_outside_packages_own_no_edges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta")])
+            write(src / "top_level.py", "from engineering.beta import thing\n")
+            self.assertEqual(gate.package_census(src), {"alpha->beta": 1})
+
+    def test_mutual_pairs_are_derived_from_both_directions(self):
+        self.assertEqual(gate.mutual_pairs({"a->b": 3, "b->a": 1, "b->c": 2, "c->d": 1}),
+                         [("a", "b")])
+
+
+class ModelTests(unittest.TestCase):
+    def base(self, tmp, edges):
+        src = fixture(tmp, edges)
+        packages = gate.package_names(src)
+        counts = gate.package_census(src, packages)
+        return counts, gate.build_model(counts, packages, "deadbeef")
+
+    def test_declared_model_agrees_with_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            self.assertEqual(gate.compare(counts, model, []), [])
+            self.assertEqual({k: v["role"] for k, v in model["edges"].items()},
+                             {"alpha->beta": gate.DOWNWARD, "beta->gamma": gate.DOWNWARD})
+            self.assertEqual(model["mutual_pairs"], [])
+
+    def test_forbidden_cross_package_edge_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            counts["gamma->alpha"] = 1
+            self.assertEqual(
+                gate.compare(counts, model, []),
+                ["undeclared import edge gamma->alpha (1 statement(s)): the documented model "
+                 "does not permit `gamma` to import `alpha`"])
+
+    def test_absent_declared_edge_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            del counts["beta->gamma"]
+            errors = gate.compare(counts, model, [])
+            self.assertIn("declared import edge beta->gamma is absent from the tree: the "
+                          "documented model claims a relationship that no longer exists", errors)
+            self.assertIn("documented package `gamma` has no measured import relationship", errors)
+
+    def test_count_drift_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("alpha", "beta")])
+            counts["alpha->beta"] = 1
+            self.assertEqual(gate.compare(counts, model, []),
+                             ["count drift on alpha->beta: documented 2, measured 1"])
+
+    def test_new_mutual_pair_is_rejected_as_undeclared_debt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta")])
+            counts["beta->alpha"] = 4
+            errors = gate.compare(counts, model, [])
+            self.assertIn("undeclared import edge beta->alpha (4 statement(s)): the documented "
+                          "model does not permit `beta` to import `alpha`", errors)
+            self.assertIn("new mutual pair alpha <-> beta: reciprocal package imports are "
+                          "acknowledged debt and must be declared before they are permitted",
+                          errors)
+
+    def test_declared_mutual_pair_that_stops_being_mutual_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("beta", "alpha")])
+            del counts["beta->alpha"]
+            errors = gate.compare(counts, model, [])
+            self.assertTrue(any("declared mutual pair alpha <-> beta is no longer reciprocal" in e
+                                for e in errors), errors)
+
+    def test_mutual_pair_counts_are_recorded_not_inferred(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            counts, model = self.base(tmp, [("alpha", "beta"), ("beta", "alpha"),
+                                            ("beta", "alpha")])
+            self.assertEqual(model["mutual_pairs"], [{"packages": ["alpha", "beta"],
+                                                     "counts": [1, 2],
+                                                     "status": "acknowledged_debt"}])
+            self.assertEqual({v["role"] for v in model["edges"].values()}, {gate.MUTUAL_DEBT})
+            counts["beta->alpha"] = 9
+            errors = gate.compare(counts, model, [])
+            self.assertTrue(any("mutual pair alpha <-> beta counts: documented [1, 2], "
+                                "measured [1, 9]" in e for e in errors), errors)
+
+    def test_module_cycle_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta.loop")])
+            write(src / "beta" / "loop.py", "from engineering.alpha.m0 import thing\n")
+            cycles = gate.module_cycles(gate.module_graph(src))
+            self.assertEqual(cycles, [("engineering.alpha.m0", "engineering.beta.loop")], cycles)
+            packages = gate.package_names(src)
+            counts = gate.package_census(src, packages)
+            model = gate.build_model(counts, packages, "x")
+            self.assertEqual(gate.compare(counts, model, []), [])
+            self.assertEqual(gate.compare(counts, model, cycles),
+                             ["module-level import cycle among engineering.alpha.m0, "
+                              "engineering.beta.loop: the documented model states module-level "
+                              "imports are acyclic"])
+
+    def test_package_reciprocity_is_not_reported_as_module_cycle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "alpha")])
+            self.assertEqual(gate.module_cycles(gate.module_graph(src)), [])
+
+    def test_acyclic_module_graph_reports_no_cycle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "gamma"), ("alpha", "gamma")])
+            self.assertEqual(gate.module_cycles(gate.module_graph(src)), [])
+
+
+class EndToEndTests(unittest.TestCase):
+    def test_fixture_checkout_passes_the_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta"), ("beta", "alpha"), ("beta", "gamma")])
+            errors, counts, model = gate.check(tmp)
+            self.assertEqual(errors, [], errors)
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 0)
+            self.assertEqual(sorted(model["edges"]), sorted(counts))
+
+    def test_added_edge_in_a_checkout_is_rejected_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, _, _ = checkout(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            write(src / "gamma" / "up.py", "from engineering.alpha import thing\n")
+            errors, _, _ = gate.check(tmp)
+            self.assertTrue(any("undeclared import edge gamma->alpha" in e for e in errors), errors)
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 1)
+
+    def test_removed_edge_in_a_checkout_is_rejected_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, _, _ = checkout(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            (src / "beta" / "m1.py").unlink()
+            errors, _, _ = gate.check(tmp)
+            self.assertTrue(any("declared import edge beta->gamma is absent" in e
+                                for e in errors), errors)
+
+    def test_update_rewrites_model_and_document(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src, _, _ = checkout(tmp, [("alpha", "beta")])
+            write(src / "gamma" / "__init__.py", "")
+            write(src / "alpha" / "added.py", "from engineering.gamma import thing\n")
+            self.assertTrue(gate.check(tmp)[0])
+            model = gate.update(tmp, "abc123")
+            self.assertEqual(model["measured_at_revision"], "abc123")
+            self.assertIn("alpha->gamma", model["edges"])
+            self.assertEqual(gate.main(["--check"], repo_root=tmp), 0)
+
+    def test_stale_documentation_block_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, doc = checkout(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            doc.write_text(doc.read_text(encoding="utf-8").replace(
+                "| `beta` | `gamma` | 1 | `downward` |", "| `beta` | `gamma` | 7 | `downward` |",
+                1), encoding="utf-8", newline="\n")
+            errors, _, _ = gate.check(tmp)
+            self.assertIn(f"{gate.DOC_REL} census block disagrees with the measured census; run "
+                          "package-layering --update", errors)
+
+    def test_missing_files_and_markers_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            base = Path(tmp)
+            model_path, doc_path = (Path(base, *gate.MODEL_REL.split("/")),
+                                    Path(base, *gate.DOC_REL.split("/")))
+            doc_path.unlink()
+            self.assertEqual(gate.check(base)[0], [f"missing layering documentation: {gate.DOC_REL}"])
+            write(doc_path, "# No generated block here\n")
+            self.assertEqual(gate.check(base)[0],
+                             [f"{gate.DOC_REL} has no generated census block between the "
+                              f"{gate.MARK_BEGIN}/{gate.MARK_END} markers"])
+            model_path.unlink()
+            self.assertEqual(gate.check(base)[0], [f"missing layering model: {gate.MODEL_REL}"])
+            write(model_path, json.dumps({"schema": "other/0"}))
+            self.assertEqual(gate.check(base)[0],
+                             [f"model schema mismatch: expected {gate.SCHEMA}, found other/0"])
+
+    def test_missing_source_scope_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(gate.check(tmp)[0], [f"missing source scope: {gate.SRC}"])
+
+
+class CommittedModelTests(unittest.TestCase):
+    def test_real_tree_agrees_with_committed_model(self):
+        errors, counts, model = real_tree()
+        self.assertEqual(errors, [], errors)
+        self.assertTrue(counts and model["edges"])
+
+    def test_model_is_an_exhaustive_allowlist_without_wildcards(self):
+        errors, counts, model = real_tree()
+        self.assertEqual(errors, [], errors)
+        self.assertFalse(model["module_cycles_permitted"])
+        dumped = json.dumps(model)
+        self.assertNotIn("*", dumped)
+        self.assertEqual(sorted(model["edges"]), sorted(counts))
+        for entry in model["edges"].values():
+            self.assertIn(entry["role"], (gate.DOWNWARD, gate.MUTUAL_DEBT))
+
+    def test_allowlist_is_not_a_blanket_permission(self):
+        _, counts, model = real_tree()
+        declared = set(model["edges"])
+        packages = model["packages"]
+        self.assertLess(len(declared), len(packages) * (len(packages) - 1),
+                        "the allowlist must not permit every ordered package pair")
+        # pipeline is a leaf provider in the measured tree: nothing lets it import back, so an
+        # edge out of pipeline must be rejected rather than waved through.
+        for package in packages:
+            if package != "pipeline":
+                self.assertNotIn(gate.edge_key("pipeline", package), declared)
+        errors = gate.compare(dict(counts, **{gate.edge_key("pipeline", "services"): 1}), model, [])
+        self.assertIn("undeclared import edge pipeline->services (1 statement(s)): the documented "
+                      "model does not permit `pipeline` to import `services`", errors)
+
+    def test_mutual_pairs_are_all_acknowledged_debt(self):
+        _, counts, model = real_tree()
+        self.assertEqual(model["mutual_pairs"], [
+            {"packages": [a, b],
+             "counts": [counts[gate.edge_key(a, b)], counts[gate.edge_key(b, a)]],
+             "status": "acknowledged_debt"}
+            for a, b in gate.mutual_pairs(counts)])
+
+    def test_documentation_block_matches_generated_census(self):
+        errors, counts, model = real_tree()
+        self.assertEqual(errors, [], errors)
+        text = (ROOT / gate.DOC_REL).read_text(encoding="utf-8")
+        self.assertEqual(gate.extract_block(text), gate.render_census_table(counts, model))
+
+    def test_committed_tree_has_no_module_level_cycle(self):
+        self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
+
+    def test_restated_documentation_keeps_the_historical_claim_visible(self):
+        architecture = (ROOT / "docs/architecture/5.0.0/05-system-architecture.md").read_text(
+            encoding="utf-8")
+        self.assertNotIn("The layering is enforced by dependency direction", architecture)
+        self.assertIn("package layering model", architecture)
+        layering = (ROOT / gate.DOC_REL).read_text(encoding="utf-8")
+        self.assertIn("The layering is enforced by dependency direction", layering)
+        self.assertIn("ARCH-REV-000005", layering)
+
+
+if __name__ == "__main__":
+    unittest.main()

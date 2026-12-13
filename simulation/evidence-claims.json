@@ -1,0 +1,513 @@
+{
+  "schema": "zarc.simulation-evidence-claims/1",
+  "status": "ACTIVE",
+  "purpose": "Controlled register of every simulation or emulator completion claim in the scoped documentation and what each one resolves to. Audit finding ZARC-REV-000003: no simulation artifact is retained in-tree, so no completion claim may be stated without either an in-tree digest binding or an explicit external CI run plus revision binding, and an unbound claim must be reworded until it stops asserting completion.",
+  "scope": [
+    "simulation/*.md",
+    "simulation/**/*.md",
+    "docs/verification/vhl-physical-replacement-review.md"
+  ],
+  "qualifier_token": "no retained artifact",
+  "retention_summary": {
+    "in_tree_artifact_bindings": 0,
+    "external_ci_run_bindings": 2,
+    "note": "Zero in-tree bindings is the measured state at this revision, not a target. The gate accepts an in_tree binding only when the artifact file is tracked by git and the recorded SHA-256 matches its bytes."
+  },
+  "unresolved_blockers": [
+    "ZARC-REV-000006 acceptance part 2: the Linux lab campaign has not been demonstrated once with retained evidence. This audit host is Windows and lacks Renode 1.17.1, Zephyr SDK 0.17.2, Buildroot, QEMU and SIL Kit 5.0.8. Requires a Linux host with the real toolchain.",
+    "ZARC-REV-000003 acceptance: no in-tree artifact binding exists yet. Publishing CI artifacts into the tree, or a digest manifest that a runner regenerates and checks, is still open."
+  ],
+  "bindings": [
+    {
+      "id": "verify-renode-48257431978",
+      "workflow": ".github/workflows/verify-renode.yml",
+      "run_id": "48257431978",
+      "revision": "94e0b3ffa70f94bb5d8bc482fd13b1732c792625",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/48257431978",
+      "retention": "external",
+      "reproducible_in_tree": false,
+      "artifact_digests": [],
+      "status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE",
+      "notes": "Revision is an ancestor of main at this checkout. The recorder's bound step count came from this run's hosted artifacts; none of them is committed here."
+    },
+    {
+      "id": "verify-renode-peripherals-47449360810",
+      "workflow": ".github/workflows/verify-renode-peripherals.yml",
+      "run_id": "47449360810",
+      "revision": "9e6e7239995d88e165051017489410f5c2741d06",
+      "url": "https://github.com/zarc-labs/ZARC/actions/runs/47449360810",
+      "retention": "external",
+      "reproducible_in_tree": false,
+      "artifact_digests": [],
+      "status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE",
+      "notes": "13 of 16 peripheral jobs reported passing at this revision; SPI and watchdog failed. Hosted artifacts only, no in-tree digest."
+    }
+  ],
+  "claims": [
+    {
+      "id": "SEC-001",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 40,
+      "anchor": "| Native application suites on five QEMU CPU models + `native_sim` | `west twister -T … -p <board>` | n/a | `twister.json`, ELF, `.config`, `handler.log` | returns exit **2** = \"subset passed, full scope still open\" `simulation/hardware-validation/run.py:102` |",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Exit-code semantics table: defines what exit 2 would mean, asserts no run reached it"
+    },
+    {
+      "id": "SEC-002",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 68,
+      "anchor": "| 12 | Exact-main CI passes with retained evidence | **Not met** — `main` is red on the native workflow | run 48284743350 |",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 48284743350"
+      ],
+      "resolution": "none",
+      "reason": "Criterion 12 recorded as not met; the run reference documents a red main workflow"
+    },
+    {
+      "id": "SEC-003",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 110,
+      "anchor": "`execute_scenario` sets `status='PASS'` before doing work; `_execute_step` returns canned strings (\"This is a simulation - in real implementation, this would interact with VHL\"); `_verify_step` returns `len(actual) > 0`; `_verify_criterion` returns `True`. `generate_report` therefore reports 18/18 with a 100% pass rate and `export_evidence` writes it to disk. This is fabricated verification evidence and contradicts the repo's own rule that \"a declaration of PASS is not a trusted runner verdict\". Required: delete it, or rewrite it so every step binds to a real observation source (native UART record, emulator peripheral read, SSE event) and the runner can only ever emit `NOT RUN` for steps it did not observe.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Quoted defect of the retracted executor: describes code that wrote a verdict before doing work"
+    },
+    {
+      "id": "SEC-004",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 121,
+      "anchor": "- `simulation/virtual-lab/p01-implementation-status.md` grades criteria 1–5 and 10 \"✅ PASS\" while `topology/p01-candidate.json` says `\"CANDIDATE NOT RUN\"` and the inventory says `firmware_built: 0`. Its §5 CI table (p01-host/sil ✅) predates the two most recent commits and is now stale. The same document's \"Sensor Models (4/4) ✅ Complete\" describes host Python classes that no runner imports.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Audit finding recording overstatement that was later corrected; not an accepted result"
+    },
+    {
+      "id": "SEC-005",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 133,
+      "anchor": "- `simulation/virtual-lab/IMPLEMENTATION_COMPLETE.md` — quoted only as the retracted text it is, and never an evidenced result: \"Complete test suite with 100% pass rate\", criterion 10 \"✅ PASS | 426/426 requirements mapped (100%)\", \"Sensor models: 4/4 (100%)\".",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Retracted fabricated wording quoted for the historical record of what was removed"
+    },
+    {
+      "id": "SEC-006",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 135,
+      "anchor": "- `simulation/virtual-lab/tools/generate_evidence_package.py` — quoted only as the retracted fabrication it is: `\"overall_status\": \"ACCEPTED\" if passed_checks >= 10`, `\"evidence\": \"426/426 requirements mapped (100% traceability)\"`, and the `Scenarios passed:` / `Acceptance score:` lines that produced the deleted `vhl-evidence-package`.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Retracted fabricated generator quoted for the historical record of what was removed"
+    },
+    {
+      "id": "SEC-007",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 149,
+      "anchor": "- §6.2 — `scenarios/p01_scenario_runner.py` rewritten as an evidence recorder. Steps declare an `observation` binding (a relative artifact glob plus a firmware marker regex or a Robot test name); a step is `PASS` only when a retained artifact actually contains it, `NOT RUN` when unbound or the artifact is absent, `FAIL` when the artifact contradicts the expectation. The report records the artifact path and SHA-256 for every match, stamps `acceptance: NOT RUN` / `full_virtual_acceptance: BLOCKED`, and refuses exit 0 unless the evidence tree carries a `source-commit.txt` matching the requested revision. `tests/test_vhl_observation.py` covers these paths.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Describes recorder semantics: a step is observed only when a retained artifact matches; no run asserted"
+    },
+    {
+      "id": "SEC-008",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 156,
+      "anchor": "- §6.6 — `tests/test_vhl_integrity.py` added and wired into `p01-host`. It blocks the five PR #723 paths that write verdicts from declarations and fails on any verdict-shaped token (`100% traceability`, `overall_status`, `Acceptance score`, `Scenarios passed:`, `\"actual\": True`, `BINARY_EQUIVALENT`) appearing in `simulation/virtual-lab/`, `tools/` or `tests/`. Confirmed against `f526ba84`: the blocklist matches all five files and the token scan independently flags `p01_scenario_executor.py` and `generate_evidence_package.py`.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Integrity guard description listing the verdict tokens it blocks; no completion asserted"
+    },
+    {
+      "id": "SEC-009",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 159,
+      "anchor": "- Exact-`main` verification — §6.1–§6.6 merged 2026-12-09 as PRs #726–#732 at `ad18881f`, with the binding correction following as #733. On that commit `p01-host` and `sil` pass, `build/vhl-trace.json` is published as the `vhl-trace` artifact with `valid: true`, 31 of 426 obligations carrying scenario context, `requirements_covered: 0` and `acceptance: NOT RUN`, and the recorder over the retained `sil` tree reports provenance `REVISION_STAMPED` from `p01-evidence/source-commit.txt` and `p01-network-evidence/source-commit.txt` with 26 of 83 scenario steps bound against the four-ECU evidence tree, and 36 of 83 against the five-node tree retained from run 48257431978. None of that promotes a verdict.",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 48257431978"
+      ],
+      "resolution": "none",
+      "reason": "States per-job outcomes at ad18881f and explicitly denies that any verdict is promoted"
+    },
+    {
+      "id": "SEC-010",
+      "document": "docs/verification/vhl-physical-replacement-review.md",
+      "line": 164,
+      "anchor": "`.github/workflows/verify-renode.yml` run 48257431978 at revision",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 48257431978"
+      ],
+      "resolution": "none",
+      "reason": "Retention note naming the bound run so a reader can locate the externally held artifacts"
+    },
+    {
+      "id": "SEC-011",
+      "document": "simulation/hardware-validation/README.md",
+      "line": 17,
+      "anchor": "2 denotes all selected tests passed but full virtual completion remains open.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Defines exit code 2 semantics for a future run; asserts that no suite has been executed"
+    },
+    {
+      "id": "SEC-012",
+      "document": "simulation/providers/README.md",
+      "line": 23,
+      "anchor": "All jobs must actually pass before development claims are made. The active requirements revision is pending approval; architecture approval and product acceptance remain outstanding.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Prescription that jobs must pass before claims are made; no run outcome is reported"
+    },
+    {
+      "id": "SEC-013",
+      "document": "simulation/providers/lockstep/README.md",
+      "line": 22,
+      "anchor": "Initial CI 47456464669 failed compiling the pinned upstream C client in Release",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "CI 47456464669"
+      ],
+      "resolution": "none",
+      "reason": "Historical CI compilation failure note; the run log and its revision are not retained in-tree"
+    },
+    {
+      "id": "SEC-014",
+      "document": "simulation/renode/README.md",
+      "line": 16,
+      "anchor": "The Linux x86-64 portable archive is verified against the upstream release digest in CI, leaving no retained artifact of that digest check in-tree.",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "The Linux x86-64 portable archive is verified against the upstream release diges",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-015",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 88,
+      "anchor": "Run 47445354965 reported \"Watchdog install error\". The upstream sample requests",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "Run 47445354965"
+      ],
+      "resolution": "none",
+      "reason": "Watchdog failure disposition from a hosted run; log and revision are not retained in-tree"
+    },
+    {
+      "id": "SEC-016",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 140,
+      "anchor": "Run 47445354965 built both images, but the client logged IPv6 TCP connection",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "Run 47445354965"
+      ],
+      "resolution": "none",
+      "reason": "Ethernet failure disposition from a hosted run; log and revision are not retained in-tree"
+    },
+    {
+      "id": "SEC-017",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 152,
+      "anchor": "requirements verification passed. Combined CI 47449360810 at that revision confirmed 13 of 16",
+      "classification": "completion_claim",
+      "run_references": [
+        "CI 47449360810"
+      ],
+      "resolution": "external_ci_run",
+      "binding": "verify-renode-peripherals-47449360810",
+      "assertion": "Combined CI 47449360810 at revision 9e6e7239 reported 13 of 16 peripheral jobs passing",
+      "evidence_status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE"
+    },
+    {
+      "id": "SEC-018",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 153,
+      "anchor": "peripheral jobs passed, with SPI and watchdog failed and Ethernet still running",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Continues the bound 47449360810 report and records the SPI and watchdog failures in the same sentence"
+    },
+    {
+      "id": "SEC-019",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 162,
+      "anchor": "candidate correction; the revised jobs must pass before closure.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Prescriptive closure condition: the revised jobs must pass; none is shown to have"
+    },
+    {
+      "id": "SEC-020",
+      "document": "simulation/renode/peripherals/README.md",
+      "line": 178,
+      "anchor": "PR #321's run 47450467935/job/145450627886 reached 59,000 compared TCP",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 47450467935",
+        "job/145450627886"
+      ],
+      "resolution": "none",
+      "reason": "Records a failed Robot execution whose oracle was wrong; explicitly claims no success"
+    },
+    {
+      "id": "SEC-021",
+      "document": "simulation/renode/virtual-lab.md",
+      "line": 17,
+      "anchor": "machine. A green run demonstrates only the checks actually completed, and no retained",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Qualifies what a green run would demonstrate and states that nothing is retained in-tree"
+    },
+    {
+      "id": "SEC-022",
+      "document": "simulation/vehicle/communication-isotp.md",
+      "line": 11,
+      "anchor": "Dedicated virtual-kernel CI provisions only a fresh vcan-zarc interface; absent kernel modules fail that check rather than produce a false pass.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Describes a refusal rule that prevents a false pass; asserts no completed campaign"
+    },
+    {
+      "id": "SEC-023",
+      "document": "simulation/vehicle/diagnostic-campaign.md",
+      "line": 3,
+      "anchor": "Status: 39 isolated host unit tests PASS; no retained artifact of that run is recorded",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "39 isolated host unit tests reported passing in the authoring session",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-024",
+      "document": "simulation/vehicle/diagnostic-dashboard.md",
+      "line": 3,
+      "anchor": "Status: 33 isolated host unit tests PASS (6 new, 27 existing); no retained artifact of",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "33 isolated host unit tests reported passing in the authoring session",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-025",
+      "document": "simulation/vehicle/diagnostic-dashboard.md",
+      "line": 40,
+      "anchor": "file navigation and download behavior were not verified.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "States that behaviour was not verified; a negative, not a completion claim"
+    },
+    {
+      "id": "SEC-026",
+      "document": "simulation/vehicle/diagnostic-events.md",
+      "line": 3,
+      "anchor": "Historical increment: 11 isolated host tests passed with no retained artifact of that run",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "11 isolated host tests reported passing in an earlier authoring session",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-027",
+      "document": "simulation/vehicle/diagnostic-workflow.md",
+      "line": 3,
+      "anchor": "Status: 27 isolated host unit tests PASS (9 new, 18 existing); no retained artifact of",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "27 isolated host unit tests reported passing in the authoring session",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-028",
+      "document": "simulation/vehicle/multi-telemetry.md",
+      "line": 22,
+      "anchor": "Live capture delivery is buffered per ECU: a complete validated role capture must be stable across successive reads before delivery. This is not immediate per-line streaming or a synchronized clock. Incomplete captures are retried within a bounded deadline; semantic failures are logged and surfaced as typed error events, and the final files must still match delivered observations. The independent stream verifier reports producer failure reasons. Native verification must pass on the combined revision before any development success claim.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Describes buffering behaviour and a stability requirement; no run outcome asserted"
+    },
+    {
+      "id": "SEC-029",
+      "document": "simulation/vehicle/reference-studio.md",
+      "line": 8,
+      "anchor": "is verified. Failures retain provisional frames with no final evidence claim.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Conditional gate definition introduced by 'until'; asserts no satisfied condition"
+    },
+    {
+      "id": "SEC-030",
+      "document": "simulation/vehicle/replay-session.md",
+      "line": 11,
+      "anchor": "Local isolated verification used the exact existing provider and serialization blobs, the exact coverage matrix and topology fixture, and the staged source/test bytes. Nineteen unit tests passed with no retained artifact of that run recorded in-tree. Four retained native capture sets from run 47590997082 (artifact IDs 15962219899 and 15962851812, a and b each) also replayed successfully; the source revision that run executed was not recorded here, so this reference is not an evidence binding and no retained artifact of it exists in-tree: see `simulation/evidence-claims.json`. Reset and repeat produced identical reports within each variant. This is historical native-observation replay, not execution on the new commit. Full checkout regression and native CI remain pending; product acceptance NOT RUN, C0.",
+      "classification": "qualified_assertion",
+      "run_references": [
+        "run 47590997082",
+        "artifact IDs 15962219899 and 15962851812"
+      ],
+      "resolution": "unretained_narration",
+      "assertion": "Nineteen host unit tests passed and four historical native captures replayed for run 47590997082, whose revision was never recorded",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-031",
+      "document": "simulation/vehicle/simulation-campaign.md",
+      "line": 8,
+      "anchor": "asset with digest links. A failed numeric check is not a pass; a model mismatch",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Defines that a failed numeric check is not a pass; no completion asserted"
+    },
+    {
+      "id": "SEC-032",
+      "document": "simulation/vehicle/typed-cbor.md",
+      "line": 47,
+      "anchor": "that test is skipped, never counted as a pass. Pin and approve its exact version",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "States a skipped test is never counted as a pass; a prohibition, not a result"
+    },
+    {
+      "id": "SEC-033",
+      "document": "simulation/vehicle/wp06-studio-communication.md",
+      "line": 117,
+      "anchor": "campaign pass. These are development checks, not product acceptance.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Explicitly denies that a host graph completion is an integrated campaign pass"
+    },
+    {
+      "id": "SEC-034",
+      "document": "simulation/virtual-lab/README.md",
+      "line": 69,
+      "anchor": "- [ ] The exact-main CI campaign passes with retained evidence",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Unchecked item under the Completion Checklist heading; states an objective, not an outcome"
+    },
+    {
+      "id": "SEC-035",
+      "document": "simulation/virtual-lab/native-ecu/README.md",
+      "line": 102,
+      "anchor": "Host-only DAC model tests passed locally with no retained artifact of that run recorded",
+      "classification": "qualified_assertion",
+      "run_references": [],
+      "resolution": "unretained_narration",
+      "assertion": "Two host-only DAC model tests passed against git blobs 00ae3683 and e3ddea0e",
+      "qualifier": "no retained artifact"
+    },
+    {
+      "id": "SEC-036",
+      "document": "simulation/virtual-lab/native-ecu/README.md",
+      "line": 107,
+      "anchor": "is not verified by those tests. The dedicated WP04 workflow builds and runs",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "States that native behaviour is not verified by those tests; a negative"
+    },
+    {
+      "id": "SEC-037",
+      "document": "simulation/virtual-lab/p01-implementation-status.md",
+      "line": 34,
+      "anchor": "over the retained evidence of the last run whose three jobs all passed (`verify-renode` run",
+      "classification": "completion_claim",
+      "run_references": [],
+      "resolution": "external_ci_run",
+      "binding": "verify-renode-48257431978",
+      "assertion": "The three verify-renode jobs all passed on run 48257431978 at revision 94e0b3ffa70f, whose artifacts the recorder read",
+      "evidence_status": "RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE"
+    },
+    {
+      "id": "SEC-038",
+      "document": "simulation/virtual-lab/p01-implementation-status.md",
+      "line": 43,
+      "anchor": "`.github/workflows/verify-renode.yml` run 48257431978",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 48257431978"
+      ],
+      "resolution": "none",
+      "reason": "Binding marker text naming the externally retained run and its workflow"
+    },
+    {
+      "id": "SEC-039",
+      "document": "simulation/virtual-lab/p01-implementation-status.md",
+      "line": 116,
+      "anchor": "### Latest `main` run (2026-12-09, run 48284743350)",
+      "classification": "not_a_completion_claim",
+      "run_references": [
+        "run 48284743350"
+      ],
+      "resolution": "none",
+      "reason": "Heading for a red main run; the table beneath records a failing job, not a completion"
+    },
+    {
+      "id": "SEC-040",
+      "document": "simulation/virtual-lab/p01-implementation-status.md",
+      "line": 271,
+      "anchor": "- [ ] All `main` CI jobs pass and upload the evidence the gate consumes",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Unchecked acceptance bullet; states a condition still to be met"
+    },
+    {
+      "id": "SEC-041",
+      "document": "simulation/virtual-lab/verification/README.md",
+      "line": 32,
+      "anchor": "12. The exact-main CI campaign passes with retained evidence",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Numbered item under the Completion checklist heading; a criterion, not a result"
+    },
+    {
+      "id": "SEC-042",
+      "document": "simulation/virtual-lab/verification/README.md",
+      "line": 42,
+      "anchor": "requirements with `Evidence: NOT RUN`. No obligation is verified.",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "States that no obligation is verified; a negative disposition"
+    },
+    {
+      "id": "SEC-043",
+      "document": "simulation/virtual-lab/verification/p01-closure.md",
+      "line": 43,
+      "anchor": "campaign passes. Run the same gate with --require-full to obtain nonzero",
+      "classification": "not_a_completion_claim",
+      "run_references": [],
+      "resolution": "none",
+      "reason": "Hypothetical: the gate blocks full acceptance even if the scoped campaign passes"
+    }
+  ]
+}
