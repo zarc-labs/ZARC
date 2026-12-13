@@ -95,5 +95,78 @@ class MemoryRuntimeEvidenceTests(unittest.TestCase):
                 self.run_review(review, inventory, elf, capture)
 
 
+class TimedMemoryRuntimeEvidenceTests(unittest.TestCase):
+    def inputs(self):
+        review, inventory, elf, capture = fixture()
+        review["reservations"][1]["kind"] = "pool"
+        capture["reservations_sha256"] = review_digest(review["reservations"])
+        plan = {"schema": "zarc.runtime-memory-plan/1", "source_commit": COMMIT,
+                "image_sha256": capture["elf_sha256"],
+                "allocation_sha256": capture["reservations_sha256"],
+                "workload_sha256": "c" * 64, "clock_id": "fixture",
+                "start_ms": 0, "end_ms": 20, "max_gap_ms": 10,
+                "regions": [{"id": r["id"], "kind": r["kind"], "allocated_bytes": r["bytes"]}
+                            for r in review["reservations"]]}
+        samples = [{"region_id": row["region"], "time_ms": i * 10, "used_bytes": used}
+                   for row in capture["regions"] for i, used in enumerate(row["used_bytes_samples"])]
+        return review, inventory, elf, capture, plan, samples
+
+    def reconcile(self, inputs, pin=None):
+        from engineering.platform.memory_runtime_evidence import (
+            TIMED_SCHEMA, reconcile_timed_memory_runtime)
+        review, inventory, elf, capture, plan, samples = deepcopy(inputs)
+        raw = json.dumps(capture).encode()
+        review["capture_sha256"] = digest(raw)
+        observations = {"schema": "zarc.runtime-memory-observations/1",
+                        "plan_sha256": review_digest(plan), "samples": samples}
+        envelope = {"schema": TIMED_SCHEMA, "runtime_review": review,
+                    "sampling_plan_sha256": review_digest(plan),
+                    "observations_sha256": review_digest(observations)}
+        return reconcile_timed_memory_runtime(
+            envelope, expected_review_sha256=pin or review_digest(envelope),
+            expected_source_commit=COMMIT, inventory_bytes=inventory,
+            linker_map_bytes=MAP, elf_bytes=elf, capture_bytes=raw,
+            sampling_plan=plan, observations=observations, expected_target="board-a",
+            expected_profile="profile-a", expected_image="image-a")
+
+    def test_complete_scoped_window(self):
+        inputs = self.inputs()
+        before = deepcopy(inputs)
+        result = self.reconcile(inputs)
+        self.assertEqual(result["selected_timed_budget_check"], "MATCH_SCOPED")
+        self.assertEqual(result["sampling_summary"]["record"]["result"], "OBSERVED_WITHIN_BUDGET")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(result["approved_headroom"], "NOT ESTABLISHED")
+        self.assertEqual(inputs, before)
+
+    def test_gap_and_over_budget_are_not_success(self):
+        inputs = self.inputs()
+        inputs[4]["max_gap_ms"] = 9
+        result = self.reconcile(inputs)
+        self.assertEqual(result["selected_timed_budget_check"], "NOT ESTABLISHED")
+        self.assertEqual(result["sampling_summary"]["record"]["result"], "INCOMPLETE")
+        inputs = self.inputs()
+        inputs[3]["regions"][0]["used_bytes_samples"][0] = 65
+        inputs[5][0]["used_bytes"] = 65
+        self.assertEqual(self.reconcile(inputs)["selected_timed_budget_check"], "NOT ESTABLISHED")
+
+    def test_identity_inventory_and_sequence_mismatch(self):
+        for key in ("source_commit", "image_sha256", "allocation_sha256"):
+            inputs = self.inputs()
+            inputs[4][key] = "0" * (40 if key == "source_commit" else 64)
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "image or allocations"):
+                self.reconcile(inputs)
+        inputs = self.inputs()
+        inputs[4]["regions"][0]["allocated_bytes"] = 65
+        with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+            self.reconcile(inputs)
+        inputs = self.inputs()
+        inputs[5][0]["used_bytes"] = 1
+        with self.assertRaisesRegex(ValueError, "sample sequences differ"):
+            self.reconcile(inputs)
+        with self.assertRaisesRegex(ValueError, "review identity mismatch"):
+            self.reconcile(self.inputs(), pin="0" * 64)
+
+
 if __name__ == "__main__":
     unittest.main()

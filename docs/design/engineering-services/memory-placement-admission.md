@@ -96,3 +96,22 @@ actual measurement collection, producer authenticity, approved headroom,
 physical qualification or product acceptance. Target-side collection and
 independent qualification remain separate. Run the fixture regression with
 `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_runtime_evidence -v`.
+
+## Timestamped selected memory evidence
+
+The optional `reconcile_timed_memory_runtime` entry joins the existing
+memory runtime reconciliation and RT-012 sampling-window summary. Its
+separately pinned `zarc.timed-memory-runtime-review/1` envelope contains
+the runtime review and expected canonical digests of the timestamped plan
+and observations. The latter must reference the identical source, ELF
+and reservation-list digest. Region names, kinds, limits and ordered
+sample values must match the retained capture. The existing timed profile
+supports stack and pool reservations only; unsupported kinds are not
+silently converted or omitted. The scoped combined budget result requires
+both the existing selected accounting check and complete, within-budget
+sampling windows. Incomplete windows, exceeded limits and missing evidence
+do not establish a successful combined check.
+
+This remains supplied-sample evidence; collection, clock correlation,
+all-allocation coverage, approved headroom and physical acceptance remain
+unverified. Run `PYTHONPATH=src:. python -m unittest tests.platform.test_memory_runtime_evidence -v`.

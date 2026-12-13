@@ -133,3 +133,61 @@ def reconcile_memory_runtime(review, *, expected_review_sha256, expected_source_
             "selected_budget_check": "MATCH_SCOPED" if complete and within and headroom else "NOT ESTABLISHED",
             "capture_authentication": "NOT VERIFIED", "all_runtime_allocations_accounted": False,
             "approved_headroom": "NOT ESTABLISHED", "physical_verification": "NOT RUN", "acceptance": "NOT RUN"}
+
+
+TIMED_SCHEMA = "zarc.timed-memory-runtime-review/1"
+
+
+def reconcile_timed_memory_runtime(review, *, expected_review_sha256, expected_source_commit,
+                                   inventory_bytes, linker_map_bytes, elf_bytes, capture_bytes,
+                                   sampling_plan, observations, expected_target,
+                                   expected_profile, expected_image):
+    """Join independently pinned sampled windows to the same selected reservations.
+
+    Only stack and pool reservations are admitted by the existing timed
+    observation contract. The untimed capture and timestamped observations
+    must contain the same per-region sample sequences. This is a scoped
+    accounting check, not verification of the collector or clock.
+    """
+    from engineering.simulation.runtime_memory import summarize_runtime_memory
+
+    fields(review, {"schema", "runtime_review", "sampling_plan_sha256",
+                    "observations_sha256"}, "timed runtime review")
+    require(review["schema"] == TIMED_SCHEMA and type(expected_review_sha256) is str
+            and DIGEST.fullmatch(expected_review_sha256)
+            and review_digest(review) == expected_review_sha256,
+            "timed runtime review identity mismatch")
+    runtime_review = review["runtime_review"]
+    runtime = reconcile_memory_runtime(
+        runtime_review, expected_review_sha256=review_digest(runtime_review),
+        expected_source_commit=expected_source_commit, inventory_bytes=inventory_bytes,
+        linker_map_bytes=linker_map_bytes, elf_bytes=elf_bytes, capture_bytes=capture_bytes,
+        expected_target=expected_target, expected_profile=expected_profile,
+        expected_image=expected_image)
+    timed = summarize_runtime_memory(
+        sampling_plan, observations,
+        expected_plan_sha256=review["sampling_plan_sha256"],
+        expected_observations_sha256=review["observations_sha256"])
+    reservations = runtime_review["reservations"]
+    summary = timed["record"]
+    require(summary["source_commit"] == expected_source_commit
+            and summary["image_sha256"] == runtime["elf_sha256"]
+            and summary["allocation_sha256"] == review_digest(reservations),
+            "timed observations differ from reviewed image or allocations")
+    expected = {r["id"]: (r["kind"], r["bytes"]) for r in reservations}
+    actual = {r["region_id"]: (r["kind"], r["allocated_bytes"]) for r in summary["rows"]}
+    require(expected == actual, "timed observation reservation inventory mismatch")
+    capture = json.loads(capture_bytes.decode("utf-8"), object_pairs_hook=unique_fields)
+    supplied = {row["region"]: row["used_bytes_samples"] for row in capture["regions"]}
+    samples = {}
+    for sample in observations["samples"]:
+        samples.setdefault(sample["region_id"], []).append(sample["used_bytes"])
+    require(samples == supplied, "timed and untimed sample sequences differ")
+    return {"schema": TIMED_SCHEMA, "review_sha256": expected_review_sha256,
+            "runtime_reconciliation": runtime, "sampling_summary": timed,
+            "selected_timed_budget_check": "MATCH_SCOPED"
+            if runtime["selected_budget_check"] == "MATCH_SCOPED"
+            and summary["result"] == "OBSERVED_WITHIN_BUDGET" else "NOT ESTABLISHED",
+            "collector_authentication": "NOT VERIFIED", "clock_correlation": "NOT VERIFIED",
+            "approved_headroom": "NOT ESTABLISHED", "physical_verification": "NOT RUN",
+            "acceptance": "NOT RUN"}
