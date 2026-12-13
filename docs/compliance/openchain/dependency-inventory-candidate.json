@@ -1,0 +1,55 @@
+{
+  "schema": "zarc.dependency-input-inventory/1",
+  "basis": "83877e4a501c8857b58226fada4b4e24fc3f77ea",
+  "tree": "b2d442bf2d7a96ac5f0604dcfa4ba5e42870cb3e",
+  "entries": [
+    {
+      "path": ".github/dependencies/build-requirements.txt",
+      "blob": "dc0f97931eb14e3d2f05df12cb944eb283186f1e",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": ".github/dependencies/native-verification-requirements.txt",
+      "blob": "eca4ebdb2513c6b93b72472a10ea74c9331cb4cf",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": ".github/dependencies/platform-verification-requirements.txt",
+      "blob": "255457d2e56c1d7a79375264d090ef15542e4aab",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": ".github/dependencies/studio-mdf-verification-requirements.txt",
+      "blob": "fc17820be469f9fadff80b589c6ebf36e4e76b8d",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": ".github/dependencies/verification-poppler-lock.txt",
+      "blob": "33afa04aa76a9a081a5ab9d23850567adafae36b",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": ".github/dependencies/verification-requirements.txt",
+      "blob": "95eab6e42a02637a6de0d1788a3afb4828d8e617",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": "website/vendor/gltf-loader.min.js",
+      "blob": "82bc3e04445ae8cff7458656b24d99ed5c77db6a",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": "website/vendor/three-license.txt",
+      "blob": "d07e209686512b9ac93d7df5481a4a6f622093e7",
+      "resolved_inventory": "NOT ESTABLISHED"
+    },
+    {
+      "path": "website/vendor/three.min.js",
+      "blob": "0c2f4ba351000d47f413873d8bb9c1a2f18cb37a",
+      "resolved_inventory": "NOT ESTABLISHED"
+    }
+  ],
+  "distribution": "HOLD",
+  "resolved_sbom": "NOT RUN",
+  "advisory_assessment": "NOT RUN"
+}

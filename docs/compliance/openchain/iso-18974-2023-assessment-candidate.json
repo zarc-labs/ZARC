@@ -1,0 +1,330 @@
+{
+  "schema": "zarc.openchain-checklist-index/1",
+  "standard": "18974-2023",
+  "source": {
+    "repository": "OpenChain-Project/Reference-Material",
+    "commit": "53c2d2122f3cede7668917e65ff194db77c26a0c",
+    "path": "OpenChain-Standards-Self-Certification/Checklist/ISO-IEC-18974/en/iso-18974-2023-Self-Certification-Checklist.md",
+    "blob": "25387bdcf5e1bfe4e349a77210eb9bb870e205e8"
+  },
+  "local_ids": "ordinal in selected official checklist; not official clause numbers",
+  "count": 35,
+  "rows": [
+    {
+      "source_section": "Section 4.1.1",
+      "ordinal": 1,
+      "topic": "Security policy",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.1",
+      "ordinal": 2,
+      "topic": "Policy communication",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 3,
+      "topic": "Roles",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 4,
+      "topic": "Competencies",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 5,
+      "topic": "Participant allocation",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 6,
+      "topic": "Participant competence",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 7,
+      "topic": "Process review",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.2",
+      "ordinal": 8,
+      "topic": "Organizational alignment",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.3",
+      "ordinal": 9,
+      "topic": "Policy awareness",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.3",
+      "ordinal": 10,
+      "topic": "Objective awareness",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.3",
+      "ordinal": 11,
+      "topic": "Contribution awareness",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.3",
+      "ordinal": 12,
+      "topic": "Noncompliance awareness",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.4",
+      "ordinal": 13,
+      "topic": "Written scope",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.4",
+      "ordinal": 14,
+      "topic": "Metrics",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.4",
+      "ordinal": 15,
+      "topic": "Improvement evidence",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 16,
+      "topic": "Risk identification",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 17,
+      "topic": "Known vulnerability detection",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 18,
+      "topic": "Follow-up",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 19,
+      "topic": "Customer notification",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 20,
+      "topic": "Post-release monitoring",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 21,
+      "topic": "Repeated testing",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 22,
+      "topic": "Pre-release risk disposition",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.1.5",
+      "ordinal": 23,
+      "topic": "Risk information exchange",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.1",
+      "ordinal": 24,
+      "topic": "Monitored inquiry route",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.1",
+      "ordinal": 25,
+      "topic": "Inquiry response",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.2",
+      "ordinal": 26,
+      "topic": "Support roles",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.2",
+      "ordinal": 27,
+      "topic": "Resources",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.2",
+      "ordinal": 28,
+      "topic": "Expertise",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.2.2",
+      "ordinal": 29,
+      "topic": "Internal accountability",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.3.1",
+      "ordinal": 30,
+      "topic": "Component lifecycle",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.3.1",
+      "ordinal": 31,
+      "topic": "Actual component records",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.3.2",
+      "ordinal": 32,
+      "topic": "Vulnerability resolution",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.3.2",
+      "ordinal": 33,
+      "topic": "Actual vulnerability records",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.4.1",
+      "ordinal": 34,
+      "topic": "Conformance evidence",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    },
+    {
+      "source_section": "Section 4.4.2",
+      "ordinal": 35,
+      "topic": "18-month review",
+      "status": "NOT VERIFIED",
+      "owner_role": "Program owner to assign",
+      "evidence": "Not yet reconciled to operational record",
+      "reviewer": null
+    }
+  ],
+  "conformance": "NOT ESTABLISHED"
+}
