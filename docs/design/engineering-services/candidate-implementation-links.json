@@ -8192,15 +8192,22 @@
         "src/engineering/local_exchange/evidence_validity.py"
       ],
       "test_paths": [
-        "tests/local_exchange/test_evidence_validity.py"
+        "tests/local_exchange/test_evidence_validity.py",
+        "tests/local_exchange/test_scoped_evidence_validity.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate.",
+      "scope": "Candidate evidence applicability checks configuration and semantic dependency pins and conservative invalidation; unknown dependencies hold and source result is preserved. Full workload, method version, assumptions and validity declarations per evidence item remain open. Current candidate-units job schedules the exact explicit unit selectors; outcomes, native target applicability and acceptance remain separate. Explicit source/requested scope declarations now check workload, method version, assumptions, validity boundaries, trigger completeness and evidence digest, with owner-linked rejection; candidate-only, no reuse approval. Actual scope provenance and adoption remain open.",
       "unit_test_ids": [
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_set_all_change_classes",
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_unknown_and_missing_dependencies_fail_closed",
         "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_configuration_scope_and_source_result",
-        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver"
+        "tests.local_exchange.test_evidence_validity.EvidenceValidityTests.test_reference_reports_missed_and_extra_without_waiver",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_exact_scope_is_candidate_only",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_missing_fields_report_owner",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_incompatible_scope_requires_recheck",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_incomplete_trigger_or_wrong_evidence_is_held",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_missing_scope_or_owner_does_not_grant_reuse",
+        "tests.local_exchange.test_scoped_evidence_validity.ScopedEvidenceValidityTests.test_dependency_changes_and_failed_source_are_preserved"
       ],
       "retired_workflow": ".github/workflows/verify.yml",
       "workflow_test_refs": []
