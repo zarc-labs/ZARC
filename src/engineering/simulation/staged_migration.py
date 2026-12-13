@@ -97,8 +97,13 @@ def golden():
     return rows
 
 
-def stage(name):
+def stage(name, *, replacement=None, replacement_sha256=None):
     require(name in ("baseline", "replacement", "fallback"), "unknown stage")
+    require((replacement is None and replacement_sha256 is None) or
+            (name == "replacement" and callable(replacement) and
+             isinstance(replacement_sha256, str) and len(replacement_sha256) == 64 and
+             all(c in "0123456789abcdef" for c in replacement_sha256)),
+            "replacement receiver and identity must be supplied together")
     admitted, review = admit(fixture.DBC, fixture.LDF)
     require(admitted is not None, "fixture admission refused: " + str(review))
     mapping, definition = admitted
@@ -123,7 +128,7 @@ def stage(name):
         else:
             require(delivery.result.status is lin.SlotStatus.NO_RESPONSE, "unexpected LIN slot outcome")
         can_value, lin_value = (
-            migrated_read(can_frame, delivery.result.payload, mapping, definition, tick)
+            (replacement or migrated_read)(can_frame, delivery.result.payload, mapping, definition, tick)
             if name == "replacement" else fixture.legacy_read(can_frame, delivery.result.payload))
         observed = None if can_frame is None else can_observation.decode_observation(
             can_frame, timestamp_ns=tick, clock_id=fixture.CONFIG["clock"])
@@ -140,14 +145,16 @@ def stage(name):
                          "observed_identifier": actual_id, "payload_hex": raw.hex() if raw is not None else None,
                          "value": value, "quality": "VALID" if value is not None else "MISSING"})
     return {"stage": name, "peer_sha256": source_digest(fixture), "configuration_sha256": sha256_object(fixture.CONFIG),
-            "receiver_sha256": digest(Path(__file__).read_bytes()) if name == "replacement" else source_digest(fixture),
+            "receiver_sha256": (replacement_sha256 or digest(Path(__file__).read_bytes()))
+            if name == "replacement" else source_digest(fixture),
             "actual": rows, "verdict": "PASS_SCOPED" if rows == golden() else "FAIL"}
 
 
-def run():
+def run(*, replacement=None, replacement_sha256=None):
     require(source_digest(fixture) == PEER_PIN and digest(fixture.RIGHTS) == RIGHTS_PIN
             and sha256_object(fixture.CONFIG) == CONFIG_PIN, "peer, rights or schedule changed")
-    stages = [stage(name) for name in ("baseline", "replacement", "fallback")]
+    stages = [stage("baseline"), stage("replacement", replacement=replacement,
+                                     replacement_sha256=replacement_sha256), stage("fallback")]
     changed = fixture.DBC.replace(b"(0.5,-1)", b"(1.0,-1)")
     _, mismatch = admit(changed, fixture.LDF)
     unsupported = fixture.DBC.replace(b"@1", b"@0")
@@ -165,7 +172,8 @@ def run():
                and all(negative[name]["status"] == "REFUSED" for name in
                        ("mismatched_description", "unsupported_dbc", "unsupported_ldf"))
                and negative["missing_peer_update"]["status"] == "REFUSED_STALE_VALUE")
-    report = {"schema": "zarc.staged-reference-migration/1", "scope": "IN_PROCESS_REFERENCE",
+    report = {"schema": "zarc.staged-reference-migration/1",
+              "scope": "IN_PROCESS_REFERENCE" if replacement is None else "INJECTED_RECEIVER_REFERENCE",
               "fixture_sha256": {"dbc": DBC_PIN, "ldf": LDF_PIN, "rights": RIGHTS_PIN,
                                  "peer_and_legacy": PEER_PIN, "configuration": CONFIG_PIN,
                                  "dbc_allocation": ALLOCATION_PIN},
