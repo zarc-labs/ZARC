@@ -80,8 +80,12 @@ class VirtualArtifactDeploymentTests(unittest.TestCase):
         self.assertFalse(missing.exists())
         with self.assertRaises(ValueError):
             self.open().observation(source_commit="not-a-revision")
-        with sqlite3.connect(self.path) as db:
+        db = sqlite3.connect(self.path)
+        try:
             db.execute("UPDATE image SET payload=?", (b"tampered",))
+            db.commit()
+        finally:
+            db.close()
         with self.assertRaises(ValueError):
             self.open().observation(source_commit="b" * 40)
 

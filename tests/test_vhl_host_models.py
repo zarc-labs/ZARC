@@ -9,6 +9,7 @@ hardware.
 """
 # SPDX-License-Identifier: MIT
 import importlib.util
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -231,7 +232,7 @@ class TemperatureSensorTests(unittest.TestCase):
         sensor.apply_heating(100.0, 10.0)  # Target 45 °C.
         self.assertAlmostEqual(sensor._target_temp, 45.0, places=9)
         sensor.set_stimulus(25.0)  # The surroundings pull the sensed value down.
-        alpha = 1.0 - 2.718 ** (-10.0 / sensor._thermal_time_constant_s)
+        alpha = 1.0 - math.exp(-10.0 / sensor._thermal_time_constant_s)
         sensor.update_thermal(10.0)
         self.assertAlmostEqual(sensor._current_value, 25.0 + 20.0 * alpha, places=10)
         sensor.update_thermal(10.0)

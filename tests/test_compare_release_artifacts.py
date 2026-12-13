@@ -6,6 +6,23 @@ from pathlib import Path
 from engineering.tooling.verification.compare_release_artifacts import compare
 
 
+def _host_allows_symlinks():
+    # Windows refuses unprivileged symlink creation, which blocks building the
+    # fixture rather than exercising the refusal. The guard stays inert where
+    # link creation works, so the product check still runs on CI.
+    with tempfile.TemporaryDirectory() as folder:
+        probe = Path(folder) / "probe"
+        probe.write_text("x")
+        try:
+            (Path(folder) / "link").symlink_to(probe)
+        except (OSError, NotImplementedError):
+            return False
+    return True
+
+
+HOST_ALLOWS_SYMLINKS = _host_allows_symlinks()
+
+
 class ReleaseComparisonTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -56,6 +73,7 @@ class ReleaseComparisonTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(self.left, self.left, ["bin/app"], "a" * 40, "b" * 64)
 
+    @unittest.skipUnless(HOST_ALLOWS_SYMLINKS, "host refuses unprivileged symlink creation")
     def test_symlink_refused(self):
         (self.right / "link").symlink_to(self.right / "bin/app")
         with self.assertRaises(ValueError):

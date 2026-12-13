@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import resource
+import sys
 import threading
 import time
 
@@ -103,6 +103,12 @@ def verify_campaign_inputs(output, campaign, plan, selected):
 
 def usage_snapshot():
     """Linux host process counters; child counters cover reaped descendants only."""
+    if sys.platform != "linux":
+        return None
+    try:
+        import resource
+    except ImportError:
+        return None
     own = resource.getrusage(resource.RUSAGE_SELF)
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
     def counters(value):
@@ -117,6 +123,9 @@ def usage_delta(before, after):
     result = {"scope": "LINUX_HOST_SUPERVISOR_AND_REAPED_CHILDREN",
               "peak_rss_scope": "PROCESS_LIFETIME_HIGH_WATER_NOT_AGGREGATE",
               "ecu_resources": "NOT MEASURED", "gpu_resources": "NOT MEASURED"}
+    if before is None or after is None:
+        result["availability"] = "NOT AVAILABLE ON THIS HOST"
+        return result
     for kind in ("supervisor", "reaped_children"):
         start, end = before[kind], after[kind]
         values = {key: end[key] - start[key] for key in
