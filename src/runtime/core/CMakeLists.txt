@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.20)
-project(ZarcNative VERSION 5.0.0 LANGUAGES C)
+project(ZarcNative VERSION 5.0.0 LANGUAGES C CXX)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
@@ -35,6 +35,26 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(zarc_native PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+# C++ execution layer and its stable C binding. The host test project compiles
+# and runs this layer, so the delivered package needs an exported target, not
+# only copied headers: execution.hpp, execution_wire.hpp, link_session.hpp and
+# request_link.hpp are header-only, and execution_c.h is the C ABI implemented
+# by src/execution_c.cpp. The layer guards its state with std::mutex and owns no
+# threads; Threads::Threads carries the platform locking requirement to consumers.
+find_package(Threads REQUIRED)
+add_library(zarc_native_execution STATIC src/execution_c.cpp)
+add_library(Zarc::execution ALIAS zarc_native_execution)
+set_target_properties(zarc_native_execution PROPERTIES EXPORT_NAME execution
+  CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_features(zarc_native_execution PUBLIC cxx_std_17)
+target_include_directories(zarc_native_execution PUBLIC
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+target_link_libraries(zarc_native_execution PUBLIC Threads::Threads)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(zarc_native_execution PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 set(native_headers
   core.h cbor_schema.h native_app.h native_e2e.h native_observation.h
   native_queue.h native_request.h native_records.h native_diagnostic_gate.h
@@ -62,7 +82,23 @@ set(native_headers
 foreach(header IN LISTS native_headers)
   install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
 endforeach()
+# Headers exercised by the host test project that the portable C11 inventory
+# above omitted. Each is product-facing: the execution layer (C++ core, wire
+# form, stable C binding), the request/link session pair used by the CAN-FD
+# receiver link, and the portable static-inline profiling and real-time
+# measurement headers. Host-only and fixture headers stay excluded and are
+# enumerated with their reason in sdk/verify_install_surface.py, which fails the
+# build if a compiled header leaves the install set unexplained.
+set(native_execution_headers
+  execution.hpp execution_c.h execution_wire.hpp
+  link_session.hpp request_link.hpp
+  native_profile.h rt_campaign.h rt_memory_map.h)
+foreach(header IN LISTS native_execution_headers)
+  install(FILES "include/zarc/${header}" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/zarc")
+endforeach()
 install(TARGETS zarc_native EXPORT ZarcNativeTargets
+  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+install(TARGETS zarc_native_execution EXPORT ZarcNativeTargets
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 option(ZARC_NATIVE_OPENSSL_TRUST "Build selected host signature verification provider" OFF)
 if(ZARC_NATIVE_OPENSSL_TRUST)
@@ -92,6 +128,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  # Gate: every header reachable from a translation unit the host projects
+  # compile must be installed or carry a documented exclusion. Runs without a
+  # compiler and turns an uninstalled CI-tested header into a failed test.
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME native_install_surface
+      COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/sdk/verify_install_surface.py"
+              --core "${CMAKE_CURRENT_SOURCE_DIR}")
+  endif()
   add_executable(test_diagnostic_readonly applications/p01-hpc/test_diagnostic_readonly.c)
   target_link_libraries(test_diagnostic_readonly PRIVATE zarc_native)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
