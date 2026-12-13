@@ -36,3 +36,8 @@ This file fixes the identifier and traceability conventions used by every artefa
 2. Adding a capability/component/interface requires a row in the matching CSV and a definition in the narrative document.
 3. Deleting an ADR requires that no trace row references it.
 4. Documents referenced from `README.md` must exist; links are validated.
+5. A rule whose `Any_Keyword` is empty allocates its whole family without reading any
+   requirement. Every requirement it decides is recorded in
+   `review/allocation-review.csv` and needs a named review disposition before
+   `verify-allocation-review` passes. Seeding a row as `UNREVIEWED` is not a sign-off,
+   and a sign-off must not be entered without a reviewer who read the requirement.
