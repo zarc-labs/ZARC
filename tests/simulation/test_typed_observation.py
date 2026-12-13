@@ -1,10 +1,18 @@
 """Cross-binding, actual library peer and refusal tests for the fixture."""
 # SPDX-License-Identifier: MIT
 import importlib.util
+from pathlib import Path
 import unittest
 from engineering.simulation import typed_observation as obs
 
-VALUE = {"version": 1, "producer": "ECU_A", "epoch": 1, "generation": 0, "tick": 0, "value": -1, "quality": 2}
+VALUE = {"version": 1, "producer": "ECU_A", "epoch": 1, "generation": 0, "tick": 0, "value": -1,
+         "quality": 2, "origin": "fixture"}
+# Canonical payloads serialized before the origin field existed. They are kept
+# verbatim: a record without provenance must be refused, not repaired.
+LEGACY_JSON = b'{"epoch":1,"generation":0,"producer":"ECU_A","quality":2,"tick":0,"value":-1,"version":1}'
+LEGACY_CBOR = bytes.fromhex("a7647469636b006565706f6368016576616c756520677175616c697479026776657273696f6e01"
+                            "6870726f6475636572654543555f416a67656e65726174696f6e00")
+LEGACY_PROTO = bytes.fromhex("080112054543555f4118012000280030013802")
 try:
     HAS_PROTO = importlib.util.find_spec("google.protobuf") is not None
 except ModuleNotFoundError:
@@ -22,7 +30,10 @@ class TypedObservationTests(unittest.TestCase):
     def test_bounds_and_types(self):
         for field, value in (("version", 2), ("version", True), ("epoch", 0), ("generation", -1),
                              ("tick", 2**32), ("value", 2**31), ("quality", 3), ("producer", "a\n"),
-                             ("producer", "x"*33), ("producer", ""), ("value", 1.0)):
+                             ("producer", "x"*33), ("producer", ""), ("value", 1.0),
+                             ("origin", "live"), ("origin", "Runtime"), ("origin", "runtime "),
+                             ("origin", "fixture" * 2), ("origin", ""), ("origin", "demo\n"),
+                             ("origin", None), ("origin", 0), ("origin", True)):
             for binding in ("json", "cbor"):
                 with self.subTest(field=field, value=value, binding=binding), self.assertRaises(obs.ObservationError):
                     obs.encode({**VALUE, field: value}, binding)
@@ -30,6 +41,55 @@ class TypedObservationTests(unittest.TestCase):
                          {**VALUE, "generation": 2**32-1, "tick": 2**32-1, "value": 2**31-1}):
             for binding in ("json", "cbor") + (("protobuf",) if HAS_PROTO else ()):
                 self.assertEqual(obs.decode(obs.encode(boundary, binding), binding), boundary)
+
+    def test_origin_is_required_and_closed(self):
+        schema = obs.json_schema()
+        self.assertIn("origin", schema["required"])
+        self.assertEqual(schema["properties"]["origin"]["enum"], list(obs.ORIGINS))
+        self.assertEqual(set(obs.ORIGINS), {"runtime", "simulated", "fixture", "demo"})
+        for binding in ("json", "cbor") + (("protobuf",) if HAS_PROTO else ()):
+            for token in obs.ORIGINS:
+                record = {**VALUE, "origin": token}
+                with self.subTest(binding=binding, token=token):
+                    self.assertEqual(obs.decode(obs.encode(record, binding), binding), record)
+            # A hand-constructed record cannot omit origin on any binding.
+            with self.subTest(binding=binding, case="absent"):
+                with self.assertRaises(obs.ObservationError):
+                    obs.encode({key: VALUE[key] for key in VALUE if key != "origin"}, binding)
+
+    def test_pre_origin_records_are_refused_not_defaulted(self):
+        vectors = (("json", LEGACY_JSON), ("cbor", LEGACY_CBOR), ("protobuf", LEGACY_PROTO))
+        for binding, legacy in vectors:
+            if binding == "protobuf" and not HAS_PROTO:
+                continue
+            with self.subTest(binding=binding):
+                with self.assertRaises(obs.ObservationError) as caught:
+                    obs.decode(legacy, binding)
+                self.assertEqual(str(caught.exception), "ORIGIN_ABSENT")
+
+    def test_no_call_site_claims_an_unearned_origin(self):
+        """No site in this repository has live, simulated or demo authority yet.
+
+        Relabelling a fixture record as ``runtime`` is the exact provenance
+        failure this field exists to prevent, so the honest classification of
+        every current producer is pinned here and must be reviewed with the
+        admission evidence that would change it.
+        """
+        root = Path(__file__).resolve().parents[2]
+        producers = ("src/engineering/local_exchange/observation_replay.py",
+                     "src/engineering/platform/native_conversion_mapping.py",
+                     "src/engineering/simulation/observation_receiver.py",
+                     "src/engineering/simulation/signal_conversion.py",
+                     "simulation/typed-observation-native/peer.c")
+        for relative in producers:
+            source = (root / relative).read_text(encoding="utf-8")
+            for claim in ("runtime", "simulated", "demo"):
+                for shape in (f'origin="{claim}"', f'"origin": "{claim}"', f"'origin': '{claim}'",
+                              f"ZARC_OBS_ORIGIN_{claim.upper()}"):
+                    self.assertNotIn(shape, source, f"{relative} claims {claim}")
+        self.assertIn('origin="fixture"', (root / producers[0]).read_text(encoding="utf-8"))
+        self.assertIn('origin="fixture"', (root / producers[1]).read_text(encoding="utf-8"))
+        self.assertIn("ZARC_OBS_ORIGIN_FIXTURE", (root / producers[4]).read_text(encoding="utf-8"))
 
     def test_bad_json_recovery(self):
         wire = obs.encode(VALUE, "json")
@@ -54,7 +114,7 @@ class TypedObservationTests(unittest.TestCase):
 
     @unittest.skipUnless(HAS_PROTO, "protobuf runtime absent")
     def test_actual_protobuf_golden_and_cross_binding(self):
-        wire = bytes.fromhex("080112054543555f4118012000280030013802")
+        wire = bytes.fromhex("080112054543555f4118012000280030013802420766697874757265")
         self.assertEqual(obs.encode(VALUE, "protobuf"), wire)
         self.assertEqual(obs.decode(wire, "protobuf"), VALUE)
         for binding in ("json", "cbor"):
@@ -62,6 +122,7 @@ class TypedObservationTests(unittest.TestCase):
         cls = obs.protobuf_class()
         peer = cls.FromString(wire)
         self.assertEqual(peer.producer, "ECU_A")
+        self.assertEqual(peer.origin, "fixture")
         self.assertTrue(peer.IsInitialized())
         self.assertEqual(peer.SerializeToString(deterministic=True), wire)
 
@@ -83,8 +144,19 @@ class TypedObservationTests(unittest.TestCase):
         validator = Draft202012Validator(schema)
         self.assertTrue(validator.is_valid(VALUE))
         for bad in ({**VALUE, "quality": 3}, {**VALUE, "epoch": 0}, {**VALUE, "version": True}, {**VALUE, "extra": 1},
-                    {**VALUE, "producer": "ECU_A\n"}):
-            self.assertFalse(validator.is_valid(bad))
+                    {**VALUE, "producer": "ECU_A\n"}, {**VALUE, "origin": "live"}, {**VALUE, "origin": "RUNTIME"},
+                    {**VALUE, "origin": 0}, {**VALUE, "origin": None}):
+            self.assertFalse(validator.is_valid(bad), bad)
+        # The schema itself makes origin mandatory, independent of the codec.
+        self.assertFalse(validator.is_valid({key: VALUE[key] for key in VALUE if key != "origin"}))
+        self.assertTrue(validator.is_valid({**VALUE, "origin": "runtime"}))
+        schema["properties"]["origin"]["enum"].append("live")
+        self.assertNotIn("live", obs.json_schema()["properties"]["origin"]["enum"])
+        relaxed = obs.json_schema()
+        del relaxed["required"][relaxed["required"].index("origin")]
+        self.assertTrue(Draft202012Validator(relaxed)
+                        .is_valid({key: VALUE[key] for key in VALUE if key != "origin"}))
+        self.assertIn("origin", obs.json_schema()["required"])
         schema["properties"]["quality"]["enum"].append(99)
         self.assertNotIn(99, obs.json_schema()["properties"]["quality"]["enum"])
 

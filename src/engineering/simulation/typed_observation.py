@@ -8,6 +8,12 @@ from . import typed_cbor
 
 MAX_WIRE = 512
 U32 = 2**32 - 1
+# Closed provenance vocabulary, strongest claim first. See
+# simulation/vehicle/typed-observation.md for the admission rule of each token.
+# A record must state one of these; absence is a refusal and never a default.
+ORIGINS = ("runtime", "simulated", "fixture", "demo")
+_ORIGIN_RULE = {"enum": list(ORIGINS), "minLength": min(len(t) for t in ORIGINS),
+                "maxLength": max(len(t) for t in ORIGINS)}
 # name, field number, protobuf type, JSON Schema constraints
 FIELDS = (
     ("version", 1, "uint32", {"const": 1}),
@@ -17,8 +23,11 @@ FIELDS = (
     ("tick", 5, "uint32", {"minimum": 0, "maximum": U32}),
     ("value", 6, "sint32", {"minimum": -2**31, "maximum": 2**31 - 1}),
     ("quality", 7, "uint32", {"enum": [0, 1, 2]}),
+    ("origin", 8, "string", _ORIGIN_RULE),
 )
 LIMITS = typed_cbor.Limits(max_bytes=MAX_WIRE, max_items=len(FIELDS), max_depth=1, max_string=32)
+_NAMES = frozenset(name for name, *_ in FIELDS)
+_IDENTIFIER = re.compile(r"[A-Za-z0-9_-]+\Z")
 
 
 class ObservationError(ValueError):
@@ -34,14 +43,35 @@ def json_schema():
                                    **deepcopy(rules)} for name, _, kind, rules in FIELDS}}
 
 
+def _validate_string(name, rules, value):
+    """Enforce the generated schema's string constraints in the codec too.
+
+    A hand-constructed record therefore cannot bypass the enum that the schema
+    declares; the closed origin set is checked here and not only by JSON Schema.
+    """
+    if type(value) is not str or not rules["minLength"] <= len(value) <= rules["maxLength"]:
+        raise ObservationError("PRODUCER" if name == "producer" else "STRING:" + name)
+    if "enum" in rules:
+        if value not in rules["enum"]:
+            raise ObservationError("ORIGIN")
+    elif not _IDENTIFIER.match(value):
+        raise ObservationError("PRODUCER" if name == "producer" else "STRING:" + name)
+
+
 def validate(record):
-    if type(record) is not dict or set(record) != {name for name, *_ in FIELDS}:
+    if type(record) is not dict:
+        raise ObservationError("RECORD_TYPE")
+    if "origin" not in record:
+        # Records serialized before the origin field existed are refused
+        # explicitly. A missing origin is never defaulted to a live-looking
+        # value, so an old fixture cannot be replayed as a current claim.
+        raise ObservationError("ORIGIN_ABSENT")
+    if set(record) != _NAMES:
         raise ObservationError("FIELDS")
     for name, _, kind, rules in FIELDS:
         value = record[name]
         if kind == "string":
-            if type(value) is not str or not 1 <= len(value) <= 32 or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
-                raise ObservationError("PRODUCER")
+            _validate_string(name, rules, value)
         elif type(value) is not int or ("const" in rules and value != rules["const"]) or (
             "enum" in rules and value not in rules["enum"]
         ) or not rules.get("minimum", 0) <= value <= rules.get("maximum", U32):
@@ -107,13 +137,17 @@ def protobuf_class():
 
 
 def _protobuf_shape(data):
-    # Only the seven known scalar fields, in canonical order, no duplicates.
+    # Only the eight known scalar fields, in canonical order, no duplicates.
     # Before library parsing, reject unknown wire types, nested groups, long
     # strings, overlong varints and values outside the declared uint32 width.
     pos = 0
-    for _, number, kind, _ in FIELDS:
+    for name, number, kind, _ in FIELDS:
         tag = (number << 3) | (2 if kind == "string" else 0)
-        if pos >= len(data) or data[pos] != tag:
+        if pos >= len(data):
+            # A payload that ends exactly where origin begins was serialized
+            # before the origin field existed. Refuse it by name, not by shape.
+            raise ObservationError("ORIGIN_ABSENT" if name == "origin" else "PROTO_TRUNCATED")
+        if data[pos] != tag:
             raise ObservationError("PROTO_FIELD")
         pos += 1
         if kind == "string":

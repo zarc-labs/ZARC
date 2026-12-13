@@ -9,11 +9,14 @@ contract or operation admission. No real vehicle, physical or safety claims.
 
 `observation.h` provides a caller-owned fixed-width C observation type and
 `zarc_obs_encode` / `zarc_obs_decode`. The selected bindings are canonical flat JSON
-(sorted keys, exact ASCII producer and minimal decimal integers), closed Protobuf (required scalar fields 1–7, canonical order, shortest uint32
-varints and sint32 zigzag) and RFC 8949 deterministic CBOR (seven known keys
+(sorted keys, exact ASCII producer and minimal decimal integers), closed Protobuf (required scalar fields 1–8, canonical order, shortest uint32
+varints and sint32 zigzag) and RFC 8949 deterministic CBOR (eight known keys
 in encoded-key order, shortest heads, uint32 and signed int32 values, ASCII
 producer length 1–32). Version must equal 1, boot epoch must be nonzero,
-quality must be 0–2. Generation/tick/boot epoch are preserved as fields; the
+quality must be 0–2. Origin must be one of the four generated tokens (`runtime`,
+`simulated`, `fixture`, `demo`); the native identity is 1-based, so a zero-valued or
+absent origin is refused rather than read as an implicit live capture.
+Generation/tick/boot epoch are preserved as fields; the
 receiver enforces state and validity. No heap, callbacks or persistent state.
 No raw-structure ABI or endianness assumptions; explicit byte encoding.
 `ZARC_OBS_OK`, `ZARC_OBS_INVALID`, `ZARC_OBS_LIMIT` distinguish results.

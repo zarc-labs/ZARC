@@ -51,7 +51,8 @@ class NativeConversionMappingTests(unittest.TestCase):
             for value in (-(2**31), -1001, -999, -5, -4, 0, 4, 5, 999, 1001, 2**31-1):
                 for quality in (0, 1, 2):
                     record = dict(version=1, epoch=2, generation=3, tick=4,
-                                  producer="peer", value=value, quality=quality)
+                                  producer="peer", value=value, quality=quality,
+                                  origin="fixture")
                     expected = convert_observation(record, self.mapping, source_unit="m")
                     actual = expected["observation"]
                     val = "(-2147483647-1)" if value == -(2**31) else str(value)

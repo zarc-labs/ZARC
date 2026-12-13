@@ -7,6 +7,8 @@
 static zarc_observation fixture(void) {
     zarc_observation o = {0};
     o.version = 1; o.epoch = 1; o.value = -1; o.quality = 2;
+    /* Emitted by this test peer, so the honest origin is fixture. */
+    o.origin = ZARC_OBS_ORIGIN_FIXTURE;
     o.producer_length = 5;
     memcpy(o.producer, "ECU_A", 5);
     return o;
@@ -33,6 +35,20 @@ static int selftest(zarc_obs_binding binding) {
     ZARC_TEST_CHECK(dest.version == 1 && dest.epoch == 1 && dest.generation == 0 && dest.tick == 0);
     ZARC_TEST_CHECK(dest.value == -1 && dest.quality == 2 && dest.producer_length == 5);
     ZARC_TEST_CHECK(memcmp(dest.producer, "ECU_A", 5) == 0);
+    ZARC_TEST_CHECK(dest.origin == ZARC_OBS_ORIGIN_FIXTURE);
+    /* An unlabelled record is refused; the zero default is never an implicit
+       claim of some origin, and it never reaches the wire. */
+    zarc_observation unlabelled = fixture();
+    unlabelled.origin = 0;
+    ZARC_TEST_CHECK(zarc_obs_encode(binding, &unlabelled, bytes, sizeof bytes, &written) == ZARC_OBS_INVALID);
+    /* Every generated token round-trips exactly, so the handwritten table
+       cannot silently drop one that the generated contract declares. */
+    for (uint8_t id = 1u; id <= ZARC_OBS_ORIGIN_COUNT; ++id) {
+        zarc_observation tagged = fixture();
+        tagged.origin = id;
+        ZARC_TEST_CHECK(zarc_obs_encode(binding, &tagged, bytes, sizeof bytes, &written) == ZARC_OBS_OK);
+        ZARC_TEST_CHECK(zarc_obs_decode(binding, bytes, written, &dest) == ZARC_OBS_OK && dest.origin == id);
+    }
     return 0;
 }
 /* Host-only stream fixture; the receiver owns lifecycle and admission. */

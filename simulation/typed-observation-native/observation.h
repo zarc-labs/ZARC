@@ -12,6 +12,9 @@ extern "C" {
 typedef struct {
     uint32_t version, epoch, generation, tick, quality;
     int32_t value;
+    /* Generated ZARC_OBS_ORIGIN_* identity. Zero is inadmissible, so a
+     * zero-initialized record can never claim an origin implicitly. */
+    uint8_t origin;
     uint8_t producer_length;
     uint8_t producer[ZARC_OBS_PRODUCER_MAX];
 } zarc_observation;
