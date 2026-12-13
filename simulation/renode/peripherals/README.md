@@ -16,6 +16,16 @@ hardware is connected.
 | adc | pinned upstream ADC API suite reports successful completion | no injected voltage oracle, ADC calibration or accuracy claim |
 | ethernet | two isolated virtual machines exchange and compare echo payload | provisional PHY, no external traffic, TSN or physical link validation |
 
+Retained observation artifacts: the gpio, dac and adc-voltage fixtures append one row per
+UART-asserted record to `build/matrix-evidence/<case>-observed.tsv` in the run output directory,
+and the native case reporter derives its reported samples from that digested file. Every reported
+observation record names the artifact that carries it, and the reporter refuses a record whose
+artifact is absent, outside the admitted location, or no longer digests to the recorded value. A
+Robot PASS is an oracle outcome, never value provenance: pwm-duty, smoke and watchdog report
+`samples: null` alongside the assertion they retain, bound to the digested Robot report. A case
+that did not execute therefore cannot report plausible-looking captured counts. No physical
+voltage, duty cycle or reset timing is implied by any of these records.
+
 GPIO telemetry is an illustrative sequence, not a stable twin schema. Actual
 timestamped VSS signal mapping, deterministic time/seed replay, independent evidence
 packaging, CAN FD multi-node exchange, ADC controlled stimulus, flash/RAM footprint,

@@ -1,5 +1,6 @@
 """Host-only mixed native fleet and peripheral observation mapping tests."""
 # SPDX-License-Identifier: MIT
+from hashlib import sha256
 from pathlib import Path
 import tempfile
 import unittest
@@ -48,7 +49,12 @@ class MixedFleet(unittest.TestCase):
                 _case_samples("dac", root)
             (folder / "gpio-observed.tsv").write_text("0\t0\t0\n1\t1\t1\n2\t0\t0\n")
             self.assertEqual(_case_samples("gpio", root)["led"]["samples"], [0, 1, 0])
-            self.assertIsNone(_case_samples("pwm-duty", root)["pwm-led"]["samples"])
+            report = root / "robot_output.xml"
+            report.write_text("<robot><suite><test status='PASS'/></suite></robot>\n")
+            robot = ("robot_output.xml", sha256(report.read_bytes()).hexdigest())
+            self.assertIsNone(_case_samples("pwm-duty", root, robot)["pwm-led"]["samples"])
+            with self.assertRaises(ValueError):
+                _case_samples("pwm-duty", root)
             with self.assertRaises(ValueError):
                 _case_samples("adc-voltage", root)
             (folder / "adc-observed.tsv").write_text("0\t0\n1\t32768\n2\t65535\n")
