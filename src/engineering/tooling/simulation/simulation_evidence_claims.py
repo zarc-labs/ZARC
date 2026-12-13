@@ -27,6 +27,13 @@ The gate cannot contact GitHub. It validates the *form* of a run reference and t
 *existence* of the bound revision in git; it never confirms that a CI run happened,
 that it succeeded, or that an externally retained artifact matches the claim. That
 limit is part of the report, not an omission from it.
+
+An entry is identified by the exact text of its anchor, so a prose edit above a
+claim relocates that claim without changing its meaning. The `line` field is derived
+bookkeeping and the gate still refuses a stale value; `--refresh-lines` recomputes
+every line from its anchor so a documentation change can be reconciled without
+hand-counting. The refresh only moves lines that still match exactly one detected
+claim - it can never register, reword, or reclassify a claim.
 """
 import argparse
 import fnmatch
@@ -67,6 +74,8 @@ CHECKLIST_HEADING = re.compile(r"checklist|criteria|acceptance|target|goal", re.
 HEX_REVISION = re.compile(r"^[0-9a-f]{7,40}$")
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID = re.compile(r"^[0-9]{6,20}$")
+REFRESH_COMMAND = "python -m engineering.tooling.simulation.simulation_evidence_claims --refresh-lines"
+DRIFT_TOKEN = "drifted from"
 
 
 def _text(path):
@@ -259,7 +268,7 @@ def check(root=ROOT, register_path=None):
             entry = matches[0]
             recorded = claim["line"]
             if entry.get("line") != recorded:
-                errors.append(f"{document}: register line {entry.get('line')} drifted from {recorded} "
+                errors.append(f"{document}: register line {entry.get('line')} {DRIFT_TOKEN} {recorded} "
                               f"for anchor {entry.get('anchor', '')[:60]!r}")
             derived = claim["classification"]
             if entry.get("classification") != derived:
@@ -276,10 +285,12 @@ def check(root=ROOT, register_path=None):
     counts = {}
     for entry in entries:
         counts[entry.get("classification", "?")] = counts.get(entry.get("classification", "?"), 0) + 1
+    drift = sum(1 for e in errors if DRIFT_TOKEN in e)
     report = {
         "schema": SCHEMA,
         "valid": not errors,
         "errors": errors,
+        "line_drifts": drift,
         "summary": {
             "documents_scanned": len(documents),
             "claims_detected": len(claims),
@@ -336,13 +347,56 @@ def validate_claim_entry(entry, derived, document, bindings, carriers, root):
     return errors
 
 
+def refresh_lines(root=ROOT, register_path=None):
+    """Relocate every register entry's ``line`` from its anchor; change nothing else.
+
+    Returns the relocated ids, the ids it refused to touch, and whether the file bytes
+    changed. An anchor that matches zero or more than one detected claim keeps its old
+    line, so a refresh can reconcile a moved claim but can never register a claim,
+    resolve an ambiguous anchor, or hide a deleted assertion; the gate still reports all
+    three.
+    """
+    root = Path(root).resolve()
+    register_file = Path(register_path) if register_path else root / REGISTER
+    original = register_file.read_bytes()
+    register = json.loads(original.decode("utf-8"))
+    index = {}
+    for claim in detected_claims(root, scoped_documents(register, root)):
+        index.setdefault((claim["document"], claim["text"]), []).append(claim)
+    relocated, unmatched = [], []
+    for entry in register.get("claims", []):
+        matches = index.get((entry.get("document"), (entry.get("anchor") or "").strip()), [])
+        if len(matches) != 1:
+            unmatched.append(entry.get("id", "<missing>"))
+            continue
+        if entry.get("line") != matches[0]["line"]:
+            relocated.append(f'{entry.get("id", "<missing>")}: '
+                             f'{entry.get("line")} -> {matches[0]["line"]}')
+            entry["line"] = matches[0]["line"]
+    payload = (json.dumps(register, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    changed = payload != original
+    if changed:
+        register_file.write_bytes(payload)
+    return {"relocated": relocated, "unmatched": unmatched, "changed": changed}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root")
     parser.add_argument("--register", type=Path, default=None, help="override register path (fixtures)")
     parser.add_argument("--out", type=Path, default=None, help="write the JSON report here")
     parser.add_argument("--list", action="store_true", help="print every detected claim and its disposition")
+    parser.add_argument("--refresh-lines", action="store_true",
+                        help="relocate each register entry's line from its anchor, then run the gate")
     args = parser.parse_args(argv)
+    if args.refresh_lines:
+        refresh = refresh_lines(args.root, args.register)
+        print(f"Register line refresh: {len(refresh['relocated'])} relocated, "
+              f"file {'rewritten' if refresh['changed'] else 'unchanged'}")
+        for entry in refresh["relocated"]:
+            print("  relocated " + entry)
+        for claim_id in refresh["unmatched"]:
+            print(f"  refused {claim_id}: anchor matches no single detected claim", file=sys.stderr)
     report = check(args.root, args.register)
     if args.list:
         for document in scoped_documents(json.loads(_text(args.register or args.root / REGISTER)), args.root):
@@ -357,6 +411,9 @@ def main(argv=None):
           f"in {summary.get('documents_scanned', 0)} documents")
     for error in report["errors"]:
         print("  - " + error, file=sys.stderr)
+    if report.get("line_drifts"):
+        print(f"  repair ({report['line_drifts']} anchor(s) moved): {REFRESH_COMMAND} "
+              "and commit the relocated register", file=sys.stderr)
     for limit in report.get("limits", []):
         print("  note: " + limit)
     return 0 if report["valid"] else 1

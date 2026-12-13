@@ -35,7 +35,9 @@ jobs:
       # url to name the same run and each revision to be an ancestor of the checked-out
       # lineage, but it never queries GitHub, so a well-formed run id is not confirmed as a
       # real run. The unresolved Linux-host demonstration is tracked in
-      # docs/verification/emulator-evidence-scope.md.
+      # docs/verification/emulator-evidence-scope.md. A red run that only reports moved
+      # anchors is repaired with --refresh-lines, which relocates recorded lines and never
+      # re-decides what a claim asserts.
       - run: python -m unittest tests.simulation.test_simulation_evidence_claims -v
       - run: |
           set -euo pipefail

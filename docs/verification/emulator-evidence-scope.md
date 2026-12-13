@@ -38,7 +38,8 @@ It scans `simulation/**/*.md` and
 `docs/verification/vhl-physical-replacement-review.md`, lexes completion claims and
 numeric CI/job/artifact references, and fails when:
 
-- a detected claim has no register entry, or a register entry's anchor drifted;
+- a detected claim has no register entry, a register entry's anchor vanished, or the
+  line recorded for a still-matching anchor moved;
 - a register classification no longer matches what the current wording asserts, so
   deleting a `no retained artifact` qualifier or a binding marker re-opens the gate;
 - a completion claim has neither an in-tree artifact binding nor an explicit run +
@@ -49,9 +50,22 @@ numeric CI/job/artifact references, and fails when:
 - an external binding does not declare `reproducible_in_tree: false` and does not carry the
   `RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE` status token in the bound document.
 
+An entry is identified by the exact text of its anchor, so the `line` field is derived
+bookkeeping that any prose edit above a claim invalidates. Rather than counting lines by
+hand, a documentation change reconciles it with:
+
+```sh
+PYTHONPATH=src python -m engineering.tooling.simulation.simulation_evidence_claims --root . --refresh-lines
+```
+
+The refresh only writes a line for an anchor that still matches exactly one detected
+claim, and it never edits prose. It cannot register a new claim, resolve an ambiguous
+anchor, or rewrite a classification, so a claim whose wording changed still fails the
+gate after a refresh and has to be re-decided by a reader.
+
 `tests/simulation/test_simulation_evidence_claims.py` proves each rejection with negative
 fixtures, including a completion claim with no binding, a binding to a nonexistent
-revision, and a malformed run reference.
+revision, a malformed run reference, and a refresh that leaves a reworded claim failing.
 
 ### What the gate cannot do
 
