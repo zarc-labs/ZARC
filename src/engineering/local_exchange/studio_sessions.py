@@ -7,6 +7,7 @@ import shutil
 import sys
 
 from . import studio_project as studio
+from . import studio_protocol
 from .studio_capture_view import CaptureView, ROLES
 from .studio_run_acquisition import RunAcquisition
 from engineering.simulation.provider_session import ProviderSession
@@ -152,12 +153,22 @@ def export_glb(output, scene):
         file.write(data)
 
 
-def host_readiness():
-    """Path discovery only; not a native toolchain admission or execution test."""
+def host_readiness(consumer_protocol_version=None):
+    """Path discovery only; not a native toolchain admission or execution test.
+
+    The provider-bridge advertisement is published from the single protocol
+    definition in ``studio_protocol`` and is compared with the version the
+    consumer states, so a version the provider never received is reported as an
+    explicit incompatibility rather than assumed.
+    """
+    advertisement = studio_protocol.advertise()
     return {"schema": "zarc.studio-host-readiness/1", "os": platform.system(),
             "python": platform.python_version(), "interpreter": sys.executable,
             "tools": {name: shutil.which(name) for name in (
                 "git", "west", "cmake", "ninja", "qemu-system-arm", "qemu-system-riscv32", "renode")},
+            "protocol_version": advertisement["protocol_version"],
+            "protocol_supported": advertisement["protocol_supported"],
+            "protocol_compatibility": studio_protocol.negotiate(consumer_protocol_version),
             "toolchain_compatibility": "NOT VERIFIED", "native_execution": "NOT RUN",
             "acceptance": "NOT RUN"}
 

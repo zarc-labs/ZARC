@@ -254,6 +254,21 @@
         "contracts/contract-package.mjs",
         "tests/zarc-contract-package.test.mjs"
       ]
+    },
+    {
+      "path": "interfaces/schemas/studio-bridge/provider-protocol.json",
+      "bytes": 388,
+      "git_blob": "b7ffdef9ffa9dd6f2eb17f9883f0ce369d7bffc3",
+      "sha256": "b0f5a60e31afc0f4907e36a5f32ec712c1ab4b6884396a8f3b3fff00a7db261e",
+      "kind": "package-metadata",
+      "record_type": "studio-provider-bridge-protocol",
+      "schema_id": "zarc.studio-provider-bridge-protocol/1",
+      "record_summary": "Provider-bridge protocol version advertisement and supported range",
+      "in_schema_registry": false,
+      "platform_validator": "not-a-schema",
+      "status": "ad-hoc-pending",
+      "studio_handles_record": true,
+      "basis": "ZARC-Studio reads this file by path from the pinned ZARC checkout in runtime/bridge.py and interprets the declared range with its own comparison in runtime/bridge.mjs, so the shape is restated rather than validated against the published definition. The file is outside the revision ZARC-Studio vendors (package_commit) and carries no entry in contracts/integrity.json, so the Studio package gate cannot refuse drift in it. Recorded as IFC-DEF-006 and not counted as consumed coverage."
     }
   ],
   "shared_record_types": {
@@ -653,6 +668,12 @@
       "severity": "P3",
       "record_type": "local delivery inventory",
       "description": "ZARC-Studio core/contracts.mjs validates a record it calls a delivery inventory (connection_deliveries, hop_deliveries, records_sha256, records) that is not the published synthetic.one-to-many-delivery record. The two share a name and no fields. The ad-hoc one stays ad-hoc and was not merged into the published schema."
+    },
+    {
+      "id": "IFC-DEF-006",
+      "severity": "P3",
+      "record_type": "studio-provider-bridge-protocol",
+      "description": "interfaces/schemas/studio-bridge/provider-protocol.json is read from the pinned checkout by path rather than from the byte-vendored contract package, and ZARC-Studio restates the supported-range comparison in its own code. A revision of this file that ZARC-Studio has not vendored therefore passes both gates while the two sides disagree about the advertisement. Closing it means vendoring the file into ZARC-Studio contracts/ with a git blob and sha256 pin in contracts/integrity.json and validating the bridge advertisement against the vendored copy; that decision is not taken here."
     }
   ],
   "declared_extensions": [
@@ -667,7 +688,7 @@
   ],
   "coverage_claim": {
     "published_schemas_consumed_by_studio": 1,
-    "published_files_in_package": 15,
+    "published_files_in_package": 16,
     "shared_record_types_unified": "1 of 23",
     "statement": "The package is consumed, not complete. One shared record type now has a single authoritative definition used by both repositories; the remaining shared record types are listed as ad-hoc-pending defects."
   }
