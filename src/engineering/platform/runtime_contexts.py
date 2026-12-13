@@ -134,3 +134,58 @@ def reconcile_pinned_contexts(approved, startup, steady, memory, *, expected_bui
               "input_sha256": actual, "context_reconciliation": result,
               "input_binding": "MATCH_SCOPED", "acceptance": "NOT RUN"}
     return {"record": record, "record_sha256": sha256_object(record)}
+
+
+MAX_INPUT_BYTES = 4 * 1024 * 1024
+
+
+def _read_snapshot(path):
+    import json
+    from pathlib import Path
+
+    path = Path(path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_INPUT_BYTES:
+        raise ValueError("context snapshot unavailable or oversized")
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_INPUT_BYTES + 1)
+    if not raw or len(raw) > MAX_INPUT_BYTES:
+        raise ValueError("context snapshot unavailable or oversized")
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate context snapshot field")
+            result[key] = value
+        return result
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+
+
+def main(argv=None):
+    """Review retained local snapshots; emit only a complete scoped report."""
+    import argparse
+    import json
+    import sys
+
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--build-sha256", required=True)
+    names = ("approved", "startup", "steady", "memory")
+    for name in names:
+        parser.add_argument("--" + name, required=True)
+        parser.add_argument("--" + name + "-sha256", required=True)
+    args = parser.parse_args(argv)
+    try:
+        snapshots = [_read_snapshot(getattr(args, name)) for name in names]
+        pins = {name: getattr(args, name + "_sha256") for name in names}
+        report = reconcile_pinned_contexts(*snapshots, expected_build_sha256=args.build_sha256,
+                                           expected_input_sha256=pins)
+        print(json.dumps(report, sort_keys=True, ensure_ascii=False, allow_nan=False))
+    except (OSError, ValueError, TypeError, RecursionError) as error:
+        print("Runtime context review refused: " + str(error), file=sys.stderr)
+        return 2
+    return 0 if report["record"]["context_reconciliation"]["reconciliation"] == "MATCH" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

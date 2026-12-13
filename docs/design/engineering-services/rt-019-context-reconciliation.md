@@ -17,3 +17,14 @@ this does not establish collector completeness, approval authenticity,
 physical execution or acceptance.
 
 Run `PYTHONPATH=src:. python -m unittest tests.platform.test_runtime_contexts -v`.
+
+
+The retained-file command is `PYTHONPATH=src python -m engineering.platform.runtime_contexts`.
+Supply `--build-sha256`, the four paths `--approved`, `--startup`, `--steady`,
+`--memory`, and their corresponding `--<name>-sha256` canonical JSON
+digests (not hashes of the file formatting). Each local JSON input is limited
+to 4 MiB, must be a regular non-symlink file and must not contain duplicate
+object fields. Use stable local files. The command emits one JSON report on
+stdout with exit 0 for MATCH or 1 for REFUSED reconciliation. Invalid input
+or an identity mismatch yields exit 2, a diagnostic on stderr and no report.
+These exit codes indicate evidence consistency only, not product acceptance.
