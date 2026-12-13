@@ -22,6 +22,7 @@ TOOLS = {
     "gen_architecture_traceability": Tool("architecture", "engineering.tooling.architecture.gen_architecture_traceability", True),
     "verify_architecture": Tool("architecture", "engineering.tooling.architecture.verify_architecture", True),
     "verify_clause_review": Tool("architecture", "engineering.tooling.architecture.verify_clause_review", True),
+    "verify_component_delegation": Tool("architecture", "engineering.tooling.architecture.verify_component_delegation", True),
     "check_detailed_design_trace": Tool("architecture", "engineering.tooling.architecture.check_detailed_design_trace", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),
     "verify_architecture_views": Tool("architecture", "engineering.tooling.architecture.verify_architecture_views", False),
@@ -105,6 +106,7 @@ TOOLS = {
 # Explicit aliases for the common developer operations; no arbitrary module execution.
 ALIASES = {
     ("architecture", "verify"): "verify_architecture",
+    ("architecture", "verify-delegation"): "verify_component_delegation",
     ("architecture", "trace"): "gen_architecture_traceability",
     ("dependencies", "audit"): "dependency_review",
     ("publication", "build"): "build_requirements_site",
