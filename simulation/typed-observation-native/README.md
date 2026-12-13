@@ -63,7 +63,7 @@ belongs to the wire decoders, not JSON Schema alone.
 
 | Requirement | Executable selectors in NativeObservationTests | Remaining gap |
 | --- | --- | --- |
-| ZARC-CON-004/023 | test_native_wire_refusals, test_native_atomic_failure_and_fixture | selected production schema and target resource budgets |
+| ZARC-CON-004/023 | test_native_wire_refusals, test_native_atomic_failure_and_fixture, test_origin_claim_is_the_admission_boundary | selected production schema and target resource budgets |
 | ZARC-CON-009 | test_native_process_receiver_integration | actual allocated producer, independent clocks and native restart |
 | ZARC-PL-011 | test_json_cross_language, test_cbor_cross_language, test_protobuf_cross_language, test_cpp_caller_ownership | generated native bindings, supported target execution/ABI and independent admitted peer |
 
@@ -76,6 +76,15 @@ checks exact generated artifact identities, drift refusal and explicit recovery.
 The optional Python Protobuf dependency is
 reported separately. Freestanding ARM/RISC-V object compilation is a build
 check only, not a simulator run. No dependency admission or formal acceptance.
+
+Host note: the peer forces its standard streams to binary mode on Windows, where
+the C runtime would otherwise rewrite every `0x0A` in a payload on output and
+collapse CRLF on input, so cross-language byte equality is host-independent. The
+`framed-sequence` and `framed-restart` cases attach a socket to the child's
+standard output, which some hosts refuse; the suite probes that capability once and
+reports those two cases as a stated host skip, not a codec failure. They still run
+where stream attachment is supported, and a skip there is not evidence of native
+stream behaviour.
 
 ## Native stream lifecycle regression candidate
 

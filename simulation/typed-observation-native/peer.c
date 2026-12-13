@@ -3,6 +3,10 @@
 #include "../../src/runtime/core/tests/test_check.h"
 #include <stdio.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 static zarc_observation fixture(void) {
     zarc_observation o = {0};
@@ -71,6 +75,13 @@ static int framed_sequence(zarc_obs_binding binding) {
     return emit_frame(binding, 1, &record);
 }
 int main(int argc, char **argv) {
+#if defined(_WIN32)
+    /* A Windows CRT stream is text mode by default, which would rewrite every
+       0x0A in a wire payload on output and collapse CRLF on input. The peer must
+       move bytes, not characters, so both streams are forced binary. */
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
     if (argc != 3) return 2;
     zarc_obs_binding binding;
     if (strcmp(argv[1], "protobuf") == 0) binding = ZARC_OBS_PROTOBUF;

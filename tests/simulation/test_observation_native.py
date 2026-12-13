@@ -33,6 +33,25 @@ class NativeObservationTests(unittest.TestCase):
         subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
                         str(NATIVE / "observation.c"), str(NATIVE / "peer.c"), "-o", str(cls.peer)],
                        check=True, capture_output=True, timeout=30)
+        # The framed-stream cases hand the peer a socket as its stdout. That is a
+        # capability, not a platform name: measure it once so a host that cannot do it
+        # reports a stated skip instead of an OSError that looks like a codec failure.
+        probe_tx, probe_rx = socket.socketpair()
+        cls.STREAM_ATTACH = False
+        try:
+            process = subprocess.Popen([str(cls.peer), "cbor", "fixture"],
+                                       stdout=probe_tx, stderr=subprocess.DEVNULL)
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            cls.STREAM_ATTACH = True
+        except OSError:
+            pass
+        finally:
+            probe_tx.close()
+            probe_rx.close()
 
     def run_peer(self, binding, mode, payload=b""):
         return subprocess.run([str(self.peer), binding, mode], input=payload, capture_output=True, timeout=2)
@@ -172,6 +191,8 @@ class NativeObservationTests(unittest.TestCase):
         subprocess.run([str(binary)], check=True, timeout=2)
 
     def test_native_process_receiver_integration(self):
+        if not self.STREAM_ATTACH:
+            self.skipTest("host cannot attach a socket to a child stdout")
         from engineering.simulation.observation_receiver import Clock, Receiver, Route, receive_frame
         for binding in ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json"):
             with self.subTest(binding=binding):
@@ -192,6 +213,8 @@ class NativeObservationTests(unittest.TestCase):
 
     def test_native_gap_recovery_and_restart(self):
         """CON-009/012/015: actual host C frames, controlled receiver lifecycle."""
+        if not self.STREAM_ATTACH:
+            self.skipTest("host cannot attach a socket to a child stdout")
         from engineering.simulation.observation_receiver import (
             Clock, Receiver, ReceiverError, Route, receive_frame,
         )
