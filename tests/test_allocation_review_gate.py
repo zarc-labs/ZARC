@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Regression tests for allocation provenance and the blanket review gate."""
 import csv
-from pathlib import Path
+import io
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
 from engineering.tooling.architecture import gen_architecture_traceability as gen
 from engineering.tooling.architecture import verify_allocation_review as gate
@@ -85,9 +87,9 @@ class Fixture(unittest.TestCase):
         write(gate.trace_path(self.root), gen.TRACE_HEADER, rows)
 
     def sign_off(self, rid, **changes):
-        defaults = dict(Review_Disposition="CONFIRMED_BY_SEMANTIC_REVIEW",
-                        Reviewer="A. Reviewer", Review_Date="2026-12-13",
-                        Reviewed_Basis=gate.review_basis(self.reqs[1], self.rules[1]))
+        defaults = {"Review_Disposition": "CONFIRMED_BY_SEMANTIC_REVIEW",
+                    "Reviewer": "A. Reviewer", "Review_Date": "2026-12-13",
+                    "Reviewed_Basis": gate.review_basis(self.reqs[1], self.rules[1])}
         self.rewrite_review(rid, **{**defaults, **changes})
 
 
@@ -247,13 +249,11 @@ class GateTests(Fixture):
         self.assertEqual(gate.check(self.root)[0], [])
 
     def test_main_exit_code_and_red_banner(self):
-        import contextlib
-        import io
         out, err = io.StringIO(), io.StringIO()
         original = gate.ROOT
         gate.ROOT = self.root
         try:
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            with redirect_stdout(out), redirect_stderr(err):
                 code = gate.main([])
         finally:
             gate.ROOT = original
@@ -262,14 +262,12 @@ class GateTests(Fixture):
         self.assertIn("SEMANTIC_KEYWORD (a keyword matched): 1", out.getvalue())
 
     def test_main_exit_code_is_zero_once_reviewed(self):
-        import contextlib
-        import io
         self.sign_off("ZARC-TST-002")
         out, err = io.StringIO(), io.StringIO()
         original = gate.ROOT
         gate.ROOT = self.root
         try:
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            with redirect_stdout(out), redirect_stderr(err):
                 code = gate.main([])
         finally:
             gate.ROOT = original
@@ -350,13 +348,13 @@ class RealCheckoutTests(unittest.TestCase):
 def csv_status(paths):
     import subprocess
     result = subprocess.run(["git", "status", "--porcelain", "--", *paths],
-                            cwd=ROOT, capture_output=True, text=True)
+                            cwd=ROOT, capture_output=True, text=True, check=False)
     return [line for line in result.stdout.splitlines() if line.strip()]
 
 
 class ReportTests(unittest.TestCase):
     def test_report_separates_semantic_and_blanket_counts(self):
-        rows, cl_rows, stats = gen.build()
+        rows, _clauses, stats = gen.build()
         text = gen.render_report(stats)
         self.assertIn("## Allocation provenance", text)
         self.assertIn(f"| SEMANTIC_KEYWORD | {stats['rows'] - stats['blanket_rows']} |", text)

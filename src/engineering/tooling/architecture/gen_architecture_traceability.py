@@ -348,6 +348,10 @@ def tracked_checkout_is_clean() -> bool:
 
 
 def render_report(stats: dict) -> str:
+    semantic_rows = stats["rows"] - stats["blanket_rows"]
+    semantic_clauses = stats["clause_rows"] - stats["blanket_clause_rows"]
+    reviewed = sum(v for k, v in stats["review_dispositions"].items() if k != UNREVIEWED)
+    unreviewed = stats["review_dispositions"].get(UNREVIEWED, 0)
     lines = [
         "# Traceability analysis report",
         "",
@@ -373,22 +377,13 @@ def render_report(stats: dict) -> str:
         "",
         "| Basis | Requirements | Clauses |",
         "| --- | --- | --- |",
-        f"| SEMANTIC_KEYWORD | {stats['rows'] - stats['blanket_rows']} | "
-        f"{stats['clause_rows'] - stats['blanket_clause_rows']} |",
+        f"| SEMANTIC_KEYWORD | {semantic_rows} | {semantic_clauses} |",
         f"| BLANKET_DEFAULT | {stats['blanket_rows']} | {stats['blanket_clause_rows']} |",
         "",
-        f"- Keyword-free rules in `allocation-rules.csv`: "
-        f"**{stats['blanket_rules']} of {stats['rules']}**",
-        f"- Blanket-allocated requirements with `Disposition=COMPONENT`: "
-        f"**{stats['blanket_component_rows']}**",
-        f"- Of the blanket rows, **{stats['blanket_family']}** come from a family default "
-        f"(the rule's `Family` covers several requirements) and **{stats['blanket_singleton']}** "
-        "come from an identity default (`Family` names that one requirement). Neither reads "
-        "the requirement text.",
-        f"- Blanket-allocated requirements needing review sign-off: "
-        f"**{stats['blanket_rows']}** "
-        f"(reviewed: {sum(v for k, v in stats['review_dispositions'].items() if k != UNREVIEWED)}, "
-        f"UNREVIEWED: {stats['review_dispositions'].get(UNREVIEWED, 0)})",
+        f"- Keyword-free rules in `allocation-rules.csv`: **{stats['blanket_rules']} of {stats['rules']}**",
+        f"- Blanket-allocated requirements with `Disposition=COMPONENT`: **{stats['blanket_component_rows']}**",
+        f"- Of the blanket rows, **{stats['blanket_family']}** come from a family default (the rule's `Family` covers several requirements) and **{stats['blanket_singleton']}** come from an identity default (`Family` names that one requirement). Neither reads the requirement text.",
+        f"- Blanket-allocated requirements needing review sign-off: **{stats['blanket_rows']}** (reviewed: {reviewed}, UNREVIEWED: {unreviewed})",
         "",
         "Review records live in `../review/allocation-review.csv` and are enforced by",
         "`python -m engineering architecture verify-allocation-review`.",
