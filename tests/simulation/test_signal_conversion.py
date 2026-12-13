@@ -5,7 +5,7 @@ from engineering.simulation.signal_conversion import convert_observation
 
 class SignalConversionTests(unittest.TestCase):
     def setUp(self):
-        self.record = dict(version=1,producer="A",epoch=2,generation=3,tick=4,value=5,quality=1)
+        self.record = dict(version=1,producer="A",epoch=2,generation=3,tick=4,value=5,quality=1,origin="fixture")
         self.mapping = dict(schema="zarc.signal-conversion/1",source_unit="m",target_unit="cm",
             source_scale=[1,1000],target_scale=[1,1],unit_multiplier=[100,1],
             unit_offset=[0,1],minimum=-100,maximum=100,overflow="reject")

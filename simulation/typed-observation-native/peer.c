@@ -3,10 +3,16 @@
 #include "../../src/runtime/core/tests/test_check.h"
 #include <stdio.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 static zarc_observation fixture(void) {
     zarc_observation o = {0};
     o.version = 1; o.epoch = 1; o.value = -1; o.quality = 2;
+    /* Emitted by this test peer, so the honest origin is fixture. */
+    o.origin = ZARC_OBS_ORIGIN_FIXTURE;
     o.producer_length = 5;
     memcpy(o.producer, "ECU_A", 5);
     return o;
@@ -33,6 +39,20 @@ static int selftest(zarc_obs_binding binding) {
     ZARC_TEST_CHECK(dest.version == 1 && dest.epoch == 1 && dest.generation == 0 && dest.tick == 0);
     ZARC_TEST_CHECK(dest.value == -1 && dest.quality == 2 && dest.producer_length == 5);
     ZARC_TEST_CHECK(memcmp(dest.producer, "ECU_A", 5) == 0);
+    ZARC_TEST_CHECK(dest.origin == ZARC_OBS_ORIGIN_FIXTURE);
+    /* An unlabelled record is refused; the zero default is never an implicit
+       claim of some origin, and it never reaches the wire. */
+    zarc_observation unlabelled = fixture();
+    unlabelled.origin = 0;
+    ZARC_TEST_CHECK(zarc_obs_encode(binding, &unlabelled, bytes, sizeof bytes, &written) == ZARC_OBS_INVALID);
+    /* Every generated token round-trips exactly, so the handwritten table
+       cannot silently drop one that the generated contract declares. */
+    for (uint8_t id = 1u; id <= ZARC_OBS_ORIGIN_COUNT; ++id) {
+        zarc_observation tagged = fixture();
+        tagged.origin = id;
+        ZARC_TEST_CHECK(zarc_obs_encode(binding, &tagged, bytes, sizeof bytes, &written) == ZARC_OBS_OK);
+        ZARC_TEST_CHECK(zarc_obs_decode(binding, bytes, written, &dest) == ZARC_OBS_OK && dest.origin == id);
+    }
     return 0;
 }
 /* Host-only stream fixture; the receiver owns lifecycle and admission. */
@@ -55,6 +75,13 @@ static int framed_sequence(zarc_obs_binding binding) {
     return emit_frame(binding, 1, &record);
 }
 int main(int argc, char **argv) {
+#if defined(_WIN32)
+    /* A Windows CRT stream is text mode by default, which would rewrite every
+       0x0A in a wire payload on output and collapse CRLF on input. The peer must
+       move bytes, not characters, so both streams are forced binary. */
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
     if (argc != 3) return 2;
     zarc_obs_binding binding;
     if (strcmp(argv[1], "protobuf") == 0) binding = ZARC_OBS_PROTOBUF;

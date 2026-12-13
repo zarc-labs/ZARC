@@ -10,4 +10,5 @@ message Observation {
   required uint32 tick = 5;
   required sint32 value = 6;
   required uint32 quality = 7;
+  required string origin = 8;
 }

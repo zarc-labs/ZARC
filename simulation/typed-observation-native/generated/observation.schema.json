@@ -12,6 +12,17 @@
       "minimum": 0,
       "type": "integer"
     },
+    "origin": {
+      "enum": [
+        "runtime",
+        "simulated",
+        "fixture",
+        "demo"
+      ],
+      "maxLength": 9,
+      "minLength": 4,
+      "type": "string"
+    },
     "producer": {
       "maxLength": 32,
       "minLength": 1,
@@ -48,7 +59,8 @@
     "generation",
     "tick",
     "value",
-    "quality"
+    "quality",
+    "origin"
   ],
   "type": "object"
 }

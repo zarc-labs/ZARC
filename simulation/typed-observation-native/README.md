@@ -9,11 +9,14 @@ contract or operation admission. No real vehicle, physical or safety claims.
 
 `observation.h` provides a caller-owned fixed-width C observation type and
 `zarc_obs_encode` / `zarc_obs_decode`. The selected bindings are canonical flat JSON
-(sorted keys, exact ASCII producer and minimal decimal integers), closed Protobuf (required scalar fields 1–7, canonical order, shortest uint32
-varints and sint32 zigzag) and RFC 8949 deterministic CBOR (seven known keys
+(sorted keys, exact ASCII producer and minimal decimal integers), closed Protobuf (required scalar fields 1–8, canonical order, shortest uint32
+varints and sint32 zigzag) and RFC 8949 deterministic CBOR (eight known keys
 in encoded-key order, shortest heads, uint32 and signed int32 values, ASCII
 producer length 1–32). Version must equal 1, boot epoch must be nonzero,
-quality must be 0–2. Generation/tick/boot epoch are preserved as fields; the
+quality must be 0–2. Origin must be one of the four generated tokens (`runtime`,
+`simulated`, `fixture`, `demo`); the native identity is 1-based, so a zero-valued or
+absent origin is refused rather than read as an implicit live capture.
+Generation/tick/boot epoch are preserved as fields; the
 receiver enforces state and validity. No heap, callbacks or persistent state.
 No raw-structure ABI or endianness assumptions; explicit byte encoding.
 `ZARC_OBS_OK`, `ZARC_OBS_INVALID`, `ZARC_OBS_LIMIT` distinguish results.
@@ -60,7 +63,7 @@ belongs to the wire decoders, not JSON Schema alone.
 
 | Requirement | Executable selectors in NativeObservationTests | Remaining gap |
 | --- | --- | --- |
-| ZARC-CON-004/023 | test_native_wire_refusals, test_native_atomic_failure_and_fixture | selected production schema and target resource budgets |
+| ZARC-CON-004/023 | test_native_wire_refusals, test_native_atomic_failure_and_fixture, test_origin_claim_is_the_admission_boundary | selected production schema and target resource budgets |
 | ZARC-CON-009 | test_native_process_receiver_integration | actual allocated producer, independent clocks and native restart |
 | ZARC-PL-011 | test_json_cross_language, test_cbor_cross_language, test_protobuf_cross_language, test_cpp_caller_ownership | generated native bindings, supported target execution/ABI and independent admitted peer |
 
@@ -73,6 +76,15 @@ checks exact generated artifact identities, drift refusal and explicit recovery.
 The optional Python Protobuf dependency is
 reported separately. Freestanding ARM/RISC-V object compilation is a build
 check only, not a simulator run. No dependency admission or formal acceptance.
+
+Host note: the peer forces its standard streams to binary mode on Windows, where
+the C runtime would otherwise rewrite every `0x0A` in a payload on output and
+collapse CRLF on input, so cross-language byte equality is host-independent. The
+`framed-sequence` and `framed-restart` cases attach a socket to the child's
+standard output, which some hosts refuse; the suite probes that capability once and
+reports those two cases as a stated host skip, not a codec failure. They still run
+where stream attachment is supported, and a skip there is not evidence of native
+stream behaviour.
 
 ## Native stream lifecycle regression candidate
 

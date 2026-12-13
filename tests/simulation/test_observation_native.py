@@ -12,7 +12,11 @@ from engineering.simulation import typed_observation as wire
 from engineering.simulation import typed_cbor
 
 NATIVE = Path(__file__).resolve().parents[2] / "simulation" / "typed-observation-native"
-FIXTURE = dict(version=1, producer="ECU_A", epoch=1, generation=0, tick=0, value=-1, quality=2)
+FIXTURE = dict(version=1, producer="ECU_A", epoch=1, generation=0, tick=0, value=-1, quality=2,
+               origin="fixture")
+# Payload serialized before the origin field existed; the native peer must
+# refuse it instead of treating an absent origin as a live observation.
+LEGACY_PROTO = bytes.fromhex("080112054543555f4118012000280030013802")
 try:
     HAS_PROTO = importlib.util.find_spec("google.protobuf") is not None
 except ModuleNotFoundError:
@@ -29,6 +33,25 @@ class NativeObservationTests(unittest.TestCase):
         subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
                         str(NATIVE / "observation.c"), str(NATIVE / "peer.c"), "-o", str(cls.peer)],
                        check=True, capture_output=True, timeout=30)
+        # The framed-stream cases hand the peer a socket as its stdout. That is a
+        # capability, not a platform name: measure it once so a host that cannot do it
+        # reports a stated skip instead of an OSError that looks like a codec failure.
+        probe_tx, probe_rx = socket.socketpair()
+        cls.STREAM_ATTACH = False
+        try:
+            process = subprocess.Popen([str(cls.peer), "cbor", "fixture"],
+                                       stdout=probe_tx, stderr=subprocess.DEVNULL)
+            try:
+                process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            cls.STREAM_ATTACH = True
+        except OSError:
+            pass
+        finally:
+            probe_tx.close()
+            probe_rx.close()
 
     def run_peer(self, binding, mode, payload=b""):
         return subprocess.run([str(self.peer), binding, mode], input=payload, capture_output=True, timeout=2)
@@ -46,7 +69,7 @@ class NativeObservationTests(unittest.TestCase):
                 self.assertEqual(self.run_peer(binding, "selftest").returncode, 0)
         peer = self.run_peer("protobuf", "fixture")
         self.assertEqual(peer.returncode, 0)
-        self.assertEqual(peer.stdout, bytes.fromhex("080112054543555f4118012000280030013802"))
+        self.assertEqual(peer.stdout, bytes.fromhex("080112054543555f4118012000280030013802420766697874757265"))
         peer = self.run_peer("cbor", "fixture")
         self.assertEqual(peer.returncode, 0)
         self.assertEqual(wire.decode(peer.stdout, "cbor"), FIXTURE)
@@ -58,14 +81,18 @@ class NativeObservationTests(unittest.TestCase):
     @staticmethod
     def values():
         yield FIXTURE
+        # Every declared origin token crosses the language boundary exactly.
+        for token in wire.ORIGINS:
+            yield {**FIXTURE, "origin": token}
         yield {**FIXTURE, "producer": "x"*32, "epoch": wire.U32, "generation": wire.U32,
-               "tick": wire.U32, "value": -2**31, "quality": 0}
+               "tick": wire.U32, "value": -2**31, "quality": 0, "origin": "runtime"}
         yield {**FIXTURE, "value": 2**31-1, "quality": 1}
         rng = random.Random(509)
         for i in range(64):
             yield dict(version=1, producer=f"ecu_{i}", epoch=rng.randint(1, wire.U32),
                        generation=rng.randint(0, wire.U32), tick=rng.randint(0, wire.U32),
-                       value=rng.randint(-2**31, 2**31-1), quality=rng.randint(0, 2))
+                       value=rng.randint(-2**31, 2**31-1), quality=rng.randint(0, 2),
+                       origin=wire.ORIGINS[i % len(wire.ORIGINS)])
 
     def test_cbor_cross_language(self):
         for value in self.values():
@@ -83,15 +110,20 @@ class NativeObservationTests(unittest.TestCase):
         self.assertEqual(wire.decode(peer.stdout, "protobuf"), FIXTURE)
 
     def test_native_wire_refusals(self):
-        proto = bytes.fromhex("080112054543555f4118012000280030013802")
+        proto = wire.encode(FIXTURE, "protobuf")
         cbor = wire.encode(FIXTURE, "cbor")
         json_wire = wire.encode(FIXTURE, "json")
+        unlabelled = {key: value for key, value in FIXTURE.items() if key != "origin"}
         for binding, good, bad in (
             ("protobuf", proto, (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
-                                 proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:])),
+                                 proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:],
+                                 LEGACY_PROTO, proto[:len(proto)-9]+b"\x42\x04live")),
             ("cbor", cbor, (b"\xbf"+cbor[1:]+b"\xff", b"\xb8\x07"+cbor[1:],
                             typed_cbor.encode({**FIXTURE,"quality":3}), typed_cbor.encode({**FIXTURE,"value":2**31}),
-                            typed_cbor.encode({**FIXTURE,"producer":"bad!"}), typed_cbor.encode({**FIXTURE,"extra":1}))),
+                            typed_cbor.encode({**FIXTURE,"producer":"bad!"}), typed_cbor.encode({**FIXTURE,"extra":1}),
+                            typed_cbor.encode({**FIXTURE, "origin": "live"}),
+                            typed_cbor.encode({**FIXTURE, "origin": "RUNTIME"}),
+                            typed_cbor.encode(unlabelled))),
             ("json", json_wire, (b" " + json_wire, json_wire.replace(b'"epoch":1', b'"epoch":01'),
                                  json_wire.replace(b'"epoch":1', b'"epoch":4294967296'),
                                  json_wire.replace(b'"value":-1', b'"value":-0'),
@@ -101,6 +133,10 @@ class NativeObservationTests(unittest.TestCase):
                                  json_wire.replace(b'"version":1', b'"version":true'),
                                  json_wire.replace(b'ECU_A', b'ECU!A'),
                                  json_wire.replace(b'ECU_A', b'x'*33),
+                                 json_wire.replace(b'"origin":"fixture"', b'"origin":"live"'),
+                                 json_wire.replace(b'"origin":"fixture"', b'"origin":"RUNTIME"'),
+                                 json_wire.replace(b'"origin":"fixture"', b'"origin":"fixturex"'),
+                                 json_wire.replace(b',"origin":"fixture"', b''),
                                  b'{"epoch":1,' + json_wire[1:])),
         ):
             for invalid in (*bad, b"", good[:-1], good+b"\x00", b"x"*513):
@@ -108,23 +144,55 @@ class NativeObservationTests(unittest.TestCase):
                     result = self.run_peer(binding, "roundtrip", invalid)
                     self.assertEqual(result.returncode, 1)
                     self.assertEqual(result.stdout, b"")
+                    # Both implementations refuse the same provenance defects.
+                    with self.assertRaises(wire.ObservationError):
+                        wire.decode(invalid, binding)
             self.assertEqual(self.run_peer(binding, "roundtrip", good).stdout, good)
+
+    def test_origin_claim_is_the_admission_boundary(self):
+        """Provenance, not shape, decides admission in both implementations.
+
+        Stripping the origin from a valid payload must make the peer refuse it,
+        and adding an honest claim back must make the identical remaining bytes
+        admissible again. Without the second half a codec that rejected every
+        origin would look like a codec that enforced provenance.
+        """
+        json_wire, cbor = wire.encode(FIXTURE, "json"), wire.encode(FIXTURE, "cbor")
+        unlabelled = {key: value for key, value in FIXTURE.items() if key != "origin"}
+        vectors = (
+            ("protobuf", LEGACY_PROTO, LEGACY_PROTO + b"\x42\x07runtime"),
+            ("cbor", typed_cbor.encode(unlabelled), cbor.replace(b"fixture", b"runtime")),
+            ("json", json_wire.replace(b',"origin":"fixture"', b""),
+             json_wire.replace(b'"origin":"fixture"', b'"origin":"runtime"')),
+        )
+        for binding, legacy, labelled in vectors:
+            with self.subTest(binding=binding):
+                self.assertEqual(wire.encode({**FIXTURE, "origin": "runtime"}, binding), labelled)
+                result = self.run_peer(binding, "roundtrip", legacy)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                with self.assertRaisesRegex(wire.ObservationError, "ORIGIN"):
+                    wire.decode(legacy, binding)
+                self.assertEqual(self.run_peer(binding, "roundtrip", labelled).stdout, labelled)
+                self.assertEqual(wire.decode(labelled, binding), {**FIXTURE, "origin": "runtime"})
 
     @unittest.skipUnless(shutil.which("c++"), "C++ compiler unavailable")
     def test_cpp_caller_ownership(self):
         root = Path(self.directory.name)
         obj, binary, caller = root / "obs.o", root / "cpp", root / "caller.cpp"
         caller.write_text('#include "observation.h"\nint main(){ zarc_observation v{}; '
-                          'v.version=1; v.epoch=1; v.producer_length=1; v.producer[0]=\'A\'; '
+                          'v.version=1; v.epoch=1; v.origin=ZARC_OBS_ORIGIN_FIXTURE; v.producer_length=1; v.producer[0]=\'A\'; '
                           'uint8_t b[512]{}; size_t n=0; zarc_observation d{}; '
                           'return zarc_obs_encode(ZARC_OBS_CBOR,&v,b,sizeof b,&n) || '
-                          'zarc_obs_decode(ZARC_OBS_CBOR,b,n,&d) || d.epoch!=1; }\n', encoding="utf-8")
+                          'zarc_obs_decode(ZARC_OBS_CBOR,b,n,&d) || d.epoch!=1 || d.origin!=ZARC_OBS_ORIGIN_FIXTURE; }\n', encoding="utf-8")
         subprocess.run(["cc", "-std=c11", "-c", str(NATIVE / "observation.c"), "-o", str(obj)], check=True, timeout=30)
         subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", str(NATIVE),
                         str(caller), str(obj), "-o", str(binary)], check=True, timeout=30)
         subprocess.run([str(binary)], check=True, timeout=2)
 
     def test_native_process_receiver_integration(self):
+        if not self.STREAM_ATTACH:
+            self.skipTest("host cannot attach a socket to a child stdout")
         from engineering.simulation.observation_receiver import Clock, Receiver, Route, receive_frame
         for binding in ("cbor", "protobuf", "json") if HAS_PROTO else ("cbor", "json"):
             with self.subTest(binding=binding):
@@ -145,6 +213,8 @@ class NativeObservationTests(unittest.TestCase):
 
     def test_native_gap_recovery_and_restart(self):
         """CON-009/012/015: actual host C frames, controlled receiver lifecycle."""
+        if not self.STREAM_ATTACH:
+            self.skipTest("host cannot attach a socket to a child stdout")
         from engineering.simulation.observation_receiver import (
             Clock, Receiver, ReceiverError, Route, receive_frame,
         )

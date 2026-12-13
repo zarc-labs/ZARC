@@ -33,13 +33,15 @@ class ObservationReplayTests(unittest.TestCase):
         cbor_result = self.run_replay("cbor")
         expected = [
             dict(id="first", relative_tick=0, generation=0, outcome="ACCEPTED",
-                 status="AVAILABLE", value=42),
+                 status="AVAILABLE", origin="fixture", value=42),
             dict(id="invalid", relative_tick=2, generation=1, outcome="ACCEPTED",
-                 status="INVALID_QUALITY", value=None),
+                 status="INVALID_QUALITY", origin="fixture", value=None),
             dict(id="last", relative_tick=4, generation=2, outcome="ACCEPTED",
-                 status="AVAILABLE", value=-7)]
+                 status="AVAILABLE", origin="fixture", value=-7)]
         self.assertEqual(json_result["body"]["outputs"], expected)
         self.assertEqual(cbor_result["body"]["outputs"], expected)
+        # A replay is a fixture, never a live capture, in every reported row.
+        self.assertEqual({row["origin"] for row in json_result["body"]["outputs"]}, {"fixture"})
         self.assertEqual(json_result, self.run_replay())
         self.assertEqual(json_result["sha256"], sha256_object(json_result["body"]))
         self.assertEqual(json_result["body"]["acceptance"], "NOT RUN")

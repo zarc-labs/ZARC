@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: MIT
 import socket
 import hashlib
+import json
 import unittest
 from engineering.simulation import typed_observation as wire
 from engineering.simulation.observation_receiver import Clock, Receiver, ReceiverError, Route, frame, receive_frame
 
 
-def record(producer="A", epoch=1, generation=0, tick=10, quality=1, value=42):
-    return dict(version=1, producer=producer, epoch=epoch, generation=generation, tick=tick, quality=quality, value=value)
+def record(producer="A", epoch=1, generation=0, tick=10, quality=1, value=42, origin="fixture"):
+    return dict(version=1, producer=producer, epoch=epoch, generation=generation, tick=tick,
+                quality=quality, value=value, origin=origin)
 
 
 def clock(producer="A", sync=1, offset=0, uncertainty=0):
@@ -285,6 +287,32 @@ class ObservationReceiverTests(unittest.TestCase):
         with self.assertRaisesRegex(ReceiverError, "STREAM_FAILURE"):
             receive_frame(rx, self.r, "a", 1)
         self.assertEqual(self.r.view("a")["status"], "LINK_DOWN")
+
+    def test_origin_is_surfaced_and_pre_origin_payloads_refused(self):
+        self.assertEqual(self.r.view("a")["origin"], None)
+        self.send()
+        self.assertEqual(self.r.view("a")["origin"], "fixture")
+        before = self.r.view("a")
+        # Serialized before origin existed, then invented labels the schema
+        # does not declare. None of them may mutate retained observation state.
+        legacy = b'{"epoch":1,"generation":0,"producer":"A","quality":1,"tick":10,"value":42,"version":1}'
+        for bad in (legacy,
+                    json.dumps({**record(), "origin": "live"}, sort_keys=True).encode("ascii"),
+                    json.dumps({**record(), "origin": "RUNTIME"}, sort_keys=True).encode("ascii"),
+                    json.dumps({**record(), "origin": "runtime "}, sort_keys=True).encode("ascii"),
+                    json.dumps({**record(), "origin": None}, sort_keys=True).encode("ascii")):
+            with self.subTest(bad=bad):
+                with self.assertRaises(wire.ObservationError):
+                    self.r.receive("a", 1, "event", bad)
+                self.assertEqual(self.r.view("a"), before)
+
+    def test_labelled_fixture_never_projects_as_live(self):
+        """A fixture-labelled record reports its origin even while AVAILABLE."""
+        self.send()
+        view = self.r.view("a")
+        self.assertEqual(view["status"], "AVAILABLE")
+        self.assertEqual(view["origin"], "fixture")
+        self.assertNotIn(view["origin"], ("runtime", "simulated", "demo"))
 
 if __name__ == "__main__":
     unittest.main()

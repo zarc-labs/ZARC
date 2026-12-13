@@ -262,6 +262,9 @@ class Receiver:
         record = state.last
         result = {"link": link, "producer": state.route.producer, "session": state.session,
                   "epoch": state.epoch, "generation": None if record is None else record["generation"],
+                  # Admitted provenance class of the retained record; consumers
+                  # must not read a fixture or demo value as a live capture.
+                  "origin": None if record is None else record["origin"],
                   "producer_clock": state.route.producer_clock, "receiver_clock": self._clock_id,
                   "sync_epoch": None if state.clock is None else state.clock.sync_epoch,
                   "clock_valid_until": None if state.clock is None else state.clock.receiver_valid_until,

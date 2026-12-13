@@ -14,6 +14,8 @@ def replay(record, authorization, *, authorized_policy_sha256, binding, max_age)
 
     Logical ticks are the export's relative ticks, not physical time. No
     hardware access, control operation, recorder mutation or product verdict.
+    Every replayed record carries the schema-required ``fixture`` origin and
+    each output row reports it, so a replay can never read as a live capture.
     """
     package = build_reproduction(record, authorization,
                                  authorized_policy_sha256=authorized_policy_sha256)
@@ -33,12 +35,14 @@ def replay(record, authorization, *, authorized_policy_sha256, binding, max_age)
         observation = dict(version=1, producer="fixture", epoch=1,
                            generation=generation, tick=tick,
                            quality=1 if sample["valid"] else 2,
+                           origin="fixture",
                            value=sample["value"] if sample["valid"] else 0)
         outcome = receiver.receive("replay", 1, "snapshot" if generation == 0 else "event",
                                    wire.encode(observation, binding))
         view = receiver.view("replay")
         outputs.append(dict(id=sample["id"], relative_tick=tick, generation=generation,
-                            outcome=outcome, status=view["status"], value=view["value"]))
+                            outcome=outcome, status=view["status"], origin=view["origin"],
+                            value=view["value"]))
     report = dict(schema=SCENARIO, reproduction_sha256=package["sha256"],
                   binding=binding, max_age=max_age, outputs=outputs,
                   scope="SYNTHETIC_HOST_LOGICAL_TIME", acceptance="NOT RUN")

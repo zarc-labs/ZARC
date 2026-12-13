@@ -12,7 +12,12 @@ from . import typed_observation as wire
 _LAYOUT = (("version", 1, "uint32"), ("producer", 2, "string"),
            ("epoch", 3, "uint32"), ("generation", 4, "uint32"),
            ("tick", 5, "uint32"), ("value", 6, "sint32"),
-           ("quality", 7, "uint32"))
+           ("quality", 7, "uint32"), ("origin", 8, "string"))
+# The native decoder carries this pinned token vocabulary. Changing the codec
+# enum without reviewing the handwritten C table must fail closed here.
+_ORIGINS = ("runtime", "simulated", "fixture", "demo")
+_ORIGIN_RULES = {"enum": list(_ORIGINS), "minLength": min(len(t) for t in _ORIGINS),
+                 "maxLength": max(len(t) for t in _ORIGINS)}
 
 
 def render_artifacts():
@@ -22,6 +27,7 @@ def render_artifacts():
     # Native widths, producer alphabet and uint bounds are part of the closed
     # fixture. Do not silently generate an incompatible native API.
     if (rules["producer"] != {"pattern": r"^[A-Za-z0-9_-]+(?![\s\S])", "minLength": 1, "maxLength": 32}
+            or rules["origin"] != _ORIGIN_RULES
             or any(rules[name] != {"minimum": 0, "maximum": wire.U32} for name in ("generation", "tick"))
             or rules["epoch"] != {"minimum": 1, "maximum": wire.U32}
             or rules["value"] != {"minimum": -2**31, "maximum": 2**31-1}
@@ -41,7 +47,16 @@ def render_artifacts():
               f'#define ZARC_OBS_EPOCH_MIN {rules["epoch"]["minimum"]}u',
               f'#define ZARC_OBS_PRODUCER_MIN {rules["producer"]["minLength"]}u',
               f'#define ZARC_OBS_PRODUCER_MAX {rules["producer"]["maxLength"]}u',
-              f'#define ZARC_OBS_QUALITY_MAX {max(rules["quality"]["enum"])}u']
+              f'#define ZARC_OBS_QUALITY_MAX {max(rules["quality"]["enum"])}u',
+              f'#define ZARC_OBS_ORIGIN_COUNT {len(_ORIGINS)}u',
+              f'#define ZARC_OBS_ORIGIN_MAX_LENGTH {_ORIGIN_RULES["maxLength"]}u',
+              # Origin identities start at 1 so a zero-initialized native
+              # record is refused instead of silently claiming a live origin.
+              '/* Origin identities are 1-based; zero is never an admissible origin. */']
+    for index, token in enumerate(_ORIGINS, start=1):
+        header.append(f'#define ZARC_OBS_ORIGIN_{token.upper()} {index}u')
+        header.append(f'#define ZARC_OBS_ORIGIN_{token.upper()}_TEXT "{token}"')
+        header.append(f'#define ZARC_OBS_ORIGIN_{token.upper()}_LENGTH {len(token)}u')
     header.extend(f'#define ZARC_OBS_TAG_{name.upper()} {(tag << 3) | (2 if kind == "string" else 0)}u'
                   for name, tag, kind, _ in wire.FIELDS)
     header.append('#endif')

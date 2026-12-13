@@ -7,7 +7,7 @@ from engineering.simulation.signal_conversion import (
 )
 
 _FIXTURE = dict(version=1, producer="mapping_check", epoch=1, generation=0,
-                tick=0, value=0, quality=0)
+                tick=0, value=0, quality=0, origin="fixture")
 
 
 def compile_mapping(mapping, unit_ids):

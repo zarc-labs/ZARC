@@ -35,9 +35,12 @@ producer or stale session does not change observation state. No event buffering;
 reordered missing generations cannot restore a valid snapshot. These are local
 candidate policies, not a normative production interface.
 
-`view(link)` returns metadata (link/session, boot epoch/generation, clock IDs,
-sync epoch, age interval at arrival and current age interval), status and only
-an available value. For a clock mapping `receiver_tick = producer_tick + offset`
+`view(link)` returns metadata (link/session, boot epoch/generation, origin,
+clock IDs, sync epoch, age interval at arrival and current age interval), status and only
+an available value. `origin` is the provenance token of the retained record, or
+null when nothing is retained; it is reported so a consumer cannot present a
+`fixture`, `simulated` or `demo` value as a live runtime capture, and it is never
+inferred from status or age. For a clock mapping `receiver_tick = producer_tick + offset`
 with uncertainty `u`, age interval is `[now - tick - offset - u, now - tick -
 offset + u]`. Both arrival and current lower bounds must be nonnegative and
 current upper bound must not exceed configured maximum age; unknown or invalid
