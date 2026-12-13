@@ -37,5 +37,42 @@ class AllocationGeneratorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 retain_results(SOURCE,results)
 
+    def test_retained_manifest_feeds_runtime_context_review(self):
+        from engineering.local_exchange.serialization import sha256_object
+        from engineering.platform.runnable_allocations import reconcile_runnable_manifest
+        # Explicit artifact fixture; not a native execution or complete ELF.
+        with tempfile.TemporaryDirectory() as d:
+            results=Path(d)
+            generated=results/"zarc.runtime.rt_002.generated_allocations/generated"
+            generated.mkdir(parents=True)
+            data,_,header=compile_source(SOURCE)
+            (generated/"zarc_runnable_allocations.h").write_text(header)
+            zephyr=generated.parent/"zephyr"
+            zephyr.mkdir()
+            (zephyr/"zephyr.exe").write_bytes(b"\x7fELFfixture")
+            (zephyr/".config").write_text("CONFIG_NUM_COOP_PRIORITIES=2\nCONFIG_NUM_PREEMPT_PRIORITIES=4\n")
+            binding=retain_results(SOURCE,results)
+            manifest=json.loads((results/"runnable-allocation-manifest.json").read_text())
+            self.assertEqual(manifest,dict(data,schema="zarc.runnable-allocations/1",
+                                          build_sha256=binding["executable_sha256"]))
+            self.assertEqual(binding["manifest_sha256"],sha256_object(manifest))
+            self.assertEqual(binding["acceptance"],"NOT RUN")
+            build=manifest["build_sha256"]
+            contexts=[dict(id="zarc-selected",kind="thread",owner="fixture-owner",stack_bytes=2048)]
+            startup=dict(build_sha256=build,phase="startup",contexts=contexts)
+            steady=dict(build_sha256=build,phase="steady",contexts=contexts)
+            memory=dict(build_sha256=build,context_stack_bytes={"zarc-selected":2048},
+                        kernel_stack_bytes=128,isr_stack_bytes=128,total_stack_bytes=2304)
+            pins={"manifest":binding["manifest_sha256"],**{name:sha256_object(value) for name,value in
+                  (("startup",startup),("steady",steady),("memory",memory))}}
+            result=reconcile_runnable_manifest(manifest,startup,steady,memory,
+                       expected_build_sha256=build,expected_input_sha256=pins)
+            self.assertEqual(result["record"]["review"]["record"]["context_reconciliation"]["reconciliation"],"MATCH")
+            self.assertEqual(result["record"]["acceptance"],"NOT RUN")
+            manifest["contexts"][0]["priority"]=2
+            with self.assertRaisesRegex(ValueError,"manifest digest mismatch"):
+                reconcile_runnable_manifest(manifest,startup,steady,memory,
+                    expected_build_sha256=build,expected_input_sha256=pins)
+
 if __name__=="__main__":
     unittest.main()

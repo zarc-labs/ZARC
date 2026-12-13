@@ -9,6 +9,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from engineering.platform.runnable_allocations import validate_runnables
+from engineering.local_exchange.serialization import sha256_object, write_json
 
 def sha(path):
     with path.open("rb") as stream:
@@ -78,8 +79,11 @@ def retain_results(source, results):
             "source_sha256":source_hash,"header_sha256":sha(generated),
             "executable_sha256":build_hash,"config_sha256":sha(config),
             "allocation_validation":report["validation"],
+            "manifest_sha256":sha256_object(manifest),
             "approval_authenticity":"NOT ASSESSED","acceptance":"NOT RUN"}
-    (results/"runnable-allocation-binding.json").write_text(json.dumps(record,indent=2, ensure_ascii=False)+"\n",encoding="utf-8")
+    # Retain the full validated manifest for subsequent context reconciliation.
+    write_json(results/"runnable-allocation-manifest.json",manifest)
+    write_json(results/"runnable-allocation-binding.json",record)
     return record
 
 def main():
