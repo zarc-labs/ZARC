@@ -97,9 +97,9 @@ This statement is a user-reported decision, not a substitute for missing verific
 
 ## 9. Maintainer approval — 2026-12-08
 
-Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
+Maintainer decision: **`OWNER_DIRECTION_CONFIRMED`** (decision class `OWNER_DIRECTION`) on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner's recorded statement is unchanged: “Nothing is draft. I reviewed everything and APPROVED”. That direction stands as the owner's decision on the active requirements, architecture and design deliverables; it is a decision class, not a formal baseline approval. The controlled `docs/requirements/5.0.0/approval.json` remains `status: PENDING` with `signer: null` and `signature: null`, and `baseline.json` records `formal_approval: PENDING` in the `FORMAL_APPROVAL` vocabulary. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
 
-The owner stated: “Nothing is draft. I reviewed everything and APPROVED”. The machine-readable decision in [baseline.json](baseline.json) identifies the reviewed commit, tree, requirements manifest and scope. It records maintainer approval of the reviewed deliverables, not an independent verdict, cryptographic signature, resolution of every open finding or a claim that implementation and verification are complete. Existing review evidence and release gates are retained.
+The owner stated: “Nothing is draft. I reviewed everything and APPROVED”. The machine-readable decision in [baseline.json](baseline.json) identifies the reviewed commit, tree, requirements manifest and scope. It records the maintainer's owner direction on the reviewed deliverables, not a formal baseline approval, independent verdict, cryptographic signature, resolution of every open finding or a claim that implementation and verification are complete. Existing review evidence and release gates are retained.
 
 ## 10. Independent review handoff and changed-snapshot control
 

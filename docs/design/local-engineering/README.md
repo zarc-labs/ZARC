@@ -1,6 +1,6 @@
 # H0 detailed design register
 
-Status: **Maintainer APPROVED** for the reviewed snapshot; formal independent review remains outstanding. See the [decision record](../../architecture/5.0.0/baseline.json).
+Status: **Maintainer owner direction confirmed** (`OWNER_DIRECTION_CONFIRMED`) for the reviewed snapshot; formal approval and independent review remain outstanding. See the [decision record](../../architecture/5.0.0/baseline.json).
 Baseline: ZARC requirements 5.0.0 (formal signature pending); architecture 5.0.0-draft.1 (independent review outstanding).
 Scope: Phase A, H0 local engineering interoperability prototype only.
 

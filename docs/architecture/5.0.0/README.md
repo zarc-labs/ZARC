@@ -1,8 +1,8 @@
 # ZARC 5.0.0 System Architecture and High-Level Design
 
-Status: **Maintainer APPROVED**; formal architecture baseline `5.0.0-draft.1` remains pending independent review and freeze.
+Status: **Maintainer owner direction confirmed** (`OWNER_DIRECTION_CONFIRMED`); the formal architecture baseline `5.0.0-draft.1` remains pending formal approval, independent review and freeze.
 
-Maintainer decision: **APPROVED** on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner approved the active requirements, architecture and design deliverables. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
+Maintainer decision: **`OWNER_DIRECTION_CONFIRMED`** (decision class `OWNER_DIRECTION`) on 2026-12-08 for the reviewed source snapshot `73ff514c03e1590d2449a8dddcc411dbf565546c`. The owner's recorded statement is unchanged: “Nothing is draft. I reviewed everything and APPROVED”. That direction stands as the owner's decision on the active requirements, architecture and design deliverables; it is a decision class, not a formal baseline approval. The controlled `docs/requirements/5.0.0/approval.json` remains `status: PENDING` with `signer: null` and `signature: null`, and `baseline.json` records `formal_approval: PENDING` in the `FORMAL_APPROVAL` vocabulary. Formal requirements signing, independent review and formal baseline freeze remain separate outstanding gates; product acceptance remains NOT RUN.
 Requirements revision: **`requirements-v5.0.0-terminology-draft.1`, PENDING, acceptance NOT RUN** (see [baseline.json](baseline.json)).
 Architecture recorded against commit `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`; merged in draft state as `d0545e1` (PR #309). Merge is not approval.
 

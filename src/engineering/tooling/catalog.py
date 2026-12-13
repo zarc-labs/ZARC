@@ -68,6 +68,7 @@ TOOLS = {
     "native_evidence": Tool("evidence", "engineering.tooling.evidence.native_evidence", True),
     "governance_review": Tool("governance", "engineering.tooling.governance.governance_review", True),
     "baseline_approval": Tool("governance", "engineering.tooling.governance.baseline_approval", True),
+    "approval_vocabulary": Tool("governance", "engineering.tooling.governance.approval_vocabulary", True),
     "technology_change_review": Tool("governance", "engineering.tooling.governance.technology_change_review", True),
     "project_work_plan": Tool("governance", "engineering.tooling.governance.project_work_plan", True),
     "wp_closure": Tool("governance", "engineering.tooling.governance.wp_closure", True),

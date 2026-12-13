@@ -71,8 +71,8 @@ def publication_meta(site: Site) -> str:
 def status_tags(site: Site) -> str:
     decision = site.approval["decision"]
     owner_status = (
-        '<span class="status-chip status-approved">Maintainer decision: APPROVED</span>'
-        if site.maintainer_status == "APPROVED" else ""
+        f'<span class="status-chip">Maintainer decision: {e(site.maintainer_status)}</span>'
+        if site.maintainer_decision_class == "OWNER_DIRECTION" else ""
     )
     return (
         owner_status

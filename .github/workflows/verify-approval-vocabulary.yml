@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+name: Verify approval vocabulary consistency
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  approval-vocabulary:
+    name: Baseline approval state against the controlled approval record
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select supported verification Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fail closed when the gate is absent
+        run: |
+          test -f src/engineering/tooling/governance/approval_vocabulary.py \
+            || { echo "REJECTED: approval_vocabulary gate is missing; the check cannot pass by absence"; exit 1; }
+      - name: Assert the approval vocabulary is defined and disjoint
+        run: python3 -m engineering governance approval-vocabulary --describe
+      - name: Assert the baseline approval state never contradicts approval.json
+        run: python3 -m engineering governance approval-vocabulary
+      - name: Exercise the gate regressions and their negative cases
+        run: python3 -m unittest -v tests.test_approval_vocabulary
+      - name: Confirm the owner direction record and the signing route still hold
+        run: python3 -m unittest -v tests.test_portal_claims tests.test_owner_decisions
+      - name: Record scope and failure mode
+        if: always()
+        run: |
+          {
+            echo "## Approval vocabulary gate"
+            echo "Scope: \`docs/architecture/5.0.0/baseline.json\` maintainer decision against \`docs/requirements/5.0.0/approval.json\`."
+            echo "PASS means the owner direction and the formal approval use disjoint defined vocabularies and neither record implies an act the other withholds."
+            echo "FAIL means one record implies a formal baseline approval the controlled record does not carry, an unmapped status token, or a signed approval.json with no matching baseline state."
+            echo "This gate does not approve anything. Independent review, formal freeze and product acceptance remain separate acts."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
