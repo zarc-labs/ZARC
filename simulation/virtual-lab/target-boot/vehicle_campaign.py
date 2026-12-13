@@ -155,7 +155,7 @@ def main():
         raise SystemExit("incorrect Zephyr revision")
     os.environ["ZEPHYR_SDK_INSTALL_DIR"]=str(sdk)
     os.environ["ZEPHYR_BASE"]=str(workspace/"zephyr")
-    profile=Profile.from_mapping(read_json(Path(__file__).with_name("vehicle-profile.json")))
+    profile=Profile.from_mapping(read_json(ROOT / "simulation/virtual-lab/models/vehicle-plant/p01-profile.json"))
     try:
         report=campaign(targets,workspace,sdk,out,args.commit,profile)
         code=0
