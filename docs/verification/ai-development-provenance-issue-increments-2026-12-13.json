@@ -1,0 +1,96 @@
+{
+  "schema": "zarc.ai-assisted-contribution-disclosure/1",
+  "date": "2026-12-13",
+  "scope": "Only the eight identified PR contributions in this AI-assisted engineering session; not entire files or historical tree",
+  "observed_base": "dc4eb4506ed887630a243dbcc34a31e1e9bd425d",
+  "contributions": [
+    {
+      "pr": 1172,
+      "head": "0aedba7e6bd17e03747a739a5c0e6fe8beffccde",
+      "scope": "Ubuntu compatibility CI draft",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1176,
+      "head": "d08a431446083e525f765e8f5049c5ac995cb46d",
+      "scope": "Environmental sensor candidate",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1177,
+      "head": "b37b7268e62092b5e7b069707ea9ea167fa1c23f",
+      "scope": "Offline diagnostic decoder candidate",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1178,
+      "head": "fbe3825c166afb1878b53f63b93d0b6c23f3dbc0",
+      "scope": "Staged migration independent DBC comparison",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1179,
+      "head": "db9d4192b76055a171ffe6d2d664a979607633e0",
+      "scope": "MDF retained-source boundary",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1180,
+      "head": "b2aa0d80578bb332f3503a22315c090de3711e11",
+      "scope": "RK3588 provenance inventory",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1181,
+      "head": "ac9e73ad14087153a9735df91d64f66d612d1f8c",
+      "scope": "CPU reference measurement candidate",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "pr": 1183,
+      "head": "7578c1260aa503e5af565879b0ba7c526a50322b",
+      "scope": "Six physical qualification increments",
+      "origin": "AI_ASSISTED",
+      "human_accountability": "Maintainer decision requested/recorded separately; exact review NOT RUN",
+      "license": "Project source markers observed; artifact-level rights review pending",
+      "independent_review": "NOT RUN",
+      "acceptance": "NOT RUN"
+    }
+  ],
+  "prior_disclosure": {
+    "path": "docs/verification/ai-development-provenance.md",
+    "blob": "2ecc0e55884f80c60336b28a55ff6148acf015e0"
+  },
+  "classification_of_other_history": "UNKNOWN unless separately attributable evidence",
+  "private_prompts_included": false,
+  "publication_approval": "PENDING",
+  "whole_tree_origin_reconciliation": "OPEN"
+}

@@ -1,0 +1,7 @@
+milestone,scope,owner_role,dependency,exit_evidence,effort_hours,external_cost_eur,secured_funding_eur,personal_spend_limit_eur,status
+M0,H0 controlled baseline and exact revision review,Architecture Owner,#822 #823 #824,Approved scope and independent review,,,,0,HOLD external review
+M1,H1 bounded interchange and independent recipient,Tooling Owner,#828 #842,Recipient verdict and reproducible controlled change,,,,0,HOLD independent recipient
+M2,LAB1 approved benign timing bench,Verification Owner,#831 #832 #866 #878,DD-009 admission and calibrated complete capture,,,,0,HOLD equipment and instrument access
+M3,EDGE and ZONE reference expansion,Program Owner,#831 #833 #883,Admitted physical configurations and independent peer results,,,,0,HOLD external sourcing
+M4,Optional HOST/HET acceleration,Program Owner,#887 #888 #889 #890,Target-specific evidence and lawful package disposition,,,,0,DEFER optional scope
+M5,Publication maintenance and recipient support,Release Owner,#812 #824 #864,Reviewed release rights and exact gate results,,,,0,HOLD release gates

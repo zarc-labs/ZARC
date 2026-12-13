@@ -1,0 +1,16 @@
+# Issue #863 — targeted discovery and evidence collection increment
+
+Source basis dc4eb4506ed887630a243dbcc34a31e1e9bd425d: controlled needs.csv blob 6791f76f6362de2fc360db328b20dd532c4cab67, worldwide-register-revision-1.json blob 7cb345330e17559a332c0b60444e29419a9e2b25. Parsed revision 1: 110 coverage rows, 0 evidence records. No confirmed partner, interest, endorsement or representative sampling. Keep the existing 54-need/11-region queue unchanged; this is a prioritization proposal, not a change to controlled needs or a new evidence snapshot.
+
+Initial concrete selected row examples from the register: Europe / vehicle / OEM engineering / N01 repeated non-differentiating software work, N03 architecture fragmentation, N05 customer-specific variants and supplier integration, N09 repeated validation; North America / vehicle / OEM engineering / N02 hardware coupling and silicon migration, N13 migration and coexistence risk. Use the existing roles for supplier, tool vendor and independent assessor discovery; validate the exact coverage key before recording evidence.
+
+Neutral question guide (internal preparation only; no contact authorized):
+1. Describe a recent nonconfidential integration task and how it was verified. Which parts were repeated or specific to hardware/toolchain?
+2. Which interface/variant changes cause rework, and how is their impact measured? What counterexamples would challenge the proposed need?
+3. What inputs, lawful export formats and independent checks would a recipient require to reproduce the task? Which cannot be shared?
+4. Which current tools meet the task adequately, and what would make a replacement worse? What constraints block migration or adoption?
+5. What evidence would justify a bounded pilot, what acceptance criteria would you select, and who has authority to decide? Is there no interest or no decision yet?
+
+Use role-neutral questions, avoid pitching endorsement or requesting private data. Respect permanent outreach exclusions and obtain separate owner authorization and participant consent before any contact, recording, attribution or disclosure. Log refusals without repeated contact. Retain dated source reference/digest and explicit scope, limitations, consent, attribution and accountable reviewer under authorized access. Public evidence can support DOCUMENTED_PAIN or BENCHMARK_INFERENCE with correct attribution; hypotheses remain ENGINEERING_HYPOTHESIS. Only real specific authorized partner evidence can support PARTNER_CONFIRMATION and even that is not authenticated by the validator. If unavailable, record UNAVAILABLE with null source identity/date as required. Do not publish private partner records.
+
+For a real new revision, retain original snapshot, exact controlled needs pin and consecutive revision; run existing ENG-029 validator with --previous, --needs and --as-of. Exit 1 for selected open gaps is expected for an empty initial evidence register, not a passing validation of stakeholders. Reconcile results with #828 and #849 and separate independent H1 recipient criteria. Pilot/funding go/no-go remains HOLD for genuine corroboration, authorized scope and reviewers. No outreach, fabricated evidence, new stakeholder record or acceptance.
