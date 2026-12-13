@@ -29,12 +29,13 @@ def advance(parameters, state, *, wheelbase_m, steering_rad, drive_n, brake_n, g
     curvature = tan(steering_rad)/wheelbase_m
     delta = distance*curvature
     heading = state.heading_rad+delta
-    if abs(delta)<1e-8:
-        x = state.x_m+distance*cos(state.heading_rad+delta/2)
-        y = state.y_m+distance*sin(state.heading_rad+delta/2)
-    else:
-        x = state.x_m+(sin(heading)-sin(state.heading_rad))/curvature
-        y = state.y_m+(cos(state.heading_rad)-cos(heading))/curvature
+    # The midpoint chord is the same constant-curvature arc without
+    # subtracting nearly equal trigonometric values at small steering angles.
+    half_delta = delta/2
+    chord = distance if half_delta == 0 else distance*sin(half_delta)/half_delta
+    midpoint = state.heading_rad+half_delta
+    x = state.x_m+chord*cos(midpoint)
+    y = state.y_m+chord*sin(midpoint)
     if not all(isfinite(v) for v in (x,y,heading)):
         raise ValueError("Nonfinite planar state")
     return PlanarState(updated.speed_m_s,updated.position_m,x,y,heading)
