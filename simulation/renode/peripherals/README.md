@@ -7,6 +7,18 @@ integrated ZARC product. Each ELF is eligible for later identical-image comparis
 only after physical board admission. No real network, external actuator or target
 hardware is connected.
 
+## Evidence retention
+
+Every hosted run number in this file (47445354965, 47449360810, 47450467935 and the
+job inside it) is a GitHub Actions reference. None of their logs, Robot results or
+firmware artifacts is retained in this repository, and except for the single binding
+declared under "Post-integration corrections", the source revision each ran from was not
+recorded when the note was written. Treat those numbers as a historical narrative of
+failures and partial results, never as reproducible evidence. The controlled register is
+`simulation/evidence-claims.json`; the enforcing gate is
+`src/engineering/tooling/simulation/simulation_evidence_claims.py`, and
+`docs/verification/emulator-evidence-scope.md` states what remains unproven.
+
 | Job | Actual oracle | Limits |
 | --- | --- | --- |
 | gpio | independently observed LED changes, ordered UART records, second node remains unchanged until its own input | no timing or electrical claim |
@@ -15,6 +27,16 @@ hardware is connected.
 | can | three received native classic-CAN loopback counters | not CAN FD framing, arbitration or physical bus |
 | adc | pinned upstream ADC API suite reports successful completion | no injected voltage oracle, ADC calibration or accuracy claim |
 | ethernet | two isolated virtual machines exchange and compare echo payload | provisional PHY, no external traffic, TSN or physical link validation |
+
+Retained observation artifacts: the gpio, dac and adc-voltage fixtures append one row per
+UART-asserted record to `build/matrix-evidence/<case>-observed.tsv` in the run output directory,
+and the native case reporter derives its reported samples from that digested file. Every reported
+observation record names the artifact that carries it, and the reporter refuses a record whose
+artifact is absent, outside the admitted location, or no longer digests to the recorded value. A
+Robot PASS is an oracle outcome, never value provenance: pwm-duty, smoke and watchdog report
+`samples: null` alongside the assertion they retain, bound to the digested Robot report. A case
+that did not execute therefore cannot report plausible-looking captured counts. No physical
+voltage, duty cycle or reset timing is implied by any of these records.
 
 GPIO telemetry is an illustrative sequence, not a stable twin schema. Actual
 timestamped VSS signal mapping, deterministic time/seed replay, independent evidence
@@ -135,8 +157,9 @@ embedded SDK. Failed simulator log files are preserved alongside Robot results.
 
 ## Post-integration corrections
 
-The integrated source was merged into main as 9e6e723 after required CodeQL and
-requirements verification passed. Combined CI 47449360810 confirmed 13 of 16
+The integrated source was merged into main as `9e6e7239995d88e165051017489410f5c2741d06`
+after required CodeQL and
+requirements verification passed. Combined CI 47449360810 at that revision confirmed 13 of 16
 peripheral jobs passed, with SPI and watchdog failed and Ethernet still running
 at the review checkpoint. SPI returned -EINVAL before moving bytes. The Zephyr
 board PLL1_Q is 480 MHz and the SPI divider range cannot produce the original
@@ -147,6 +170,16 @@ was not observed. Set Cortex-M initial vector table explicitly to the physical
 flash base, require the model's watchdog expiry log AND the subsequent native
 boot marker. No manual reset or synthetic success is introduced. This is a
 candidate correction; the revised jobs must pass before closure.
+
+<!-- zarc-evidence-binding: verify-renode-peripherals-47449360810 -->
+Evidence status of the run named above: RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE.
+The job logs and artifacts live only in the hosted Actions run
+<https://github.com/zarc-labs/ZARC/actions/runs/47449360810> for workflow
+`.github/workflows/verify-renode-peripherals.yml` at revision
+`9e6e7239995d88e165051017489410f5c2741d06`; no artifact digest from it is recorded in
+this repository, so the 13-of-16 figure is a historical report and not in-tree evidence.
+`simulation/evidence-claims.json` carries the binding that
+`src/engineering/tooling/simulation/simulation_evidence_claims.py` checks.
 
 Sources: [SPI driver](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/spi/spi_ll_stm32.c), [board clock](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/boards/st/nucleo_h743zi/nucleo_h743zi.dts), [watchdog model](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Timers/STM32_IndependentWatchdog.cs).
 

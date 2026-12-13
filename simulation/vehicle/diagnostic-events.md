@@ -1,7 +1,9 @@
 # VDC diagnostic event and offline console candidate
 
-Historical increment: 11 isolated host tests passed on the then-current four
-source/test files. Fresh regression on the persistence and session changes,
+Historical increment: 11 isolated host tests passed with no retained artifact of that run
+recorded in-tree. They ran against the then-current four source/test files, so the count
+is a narration of the authoring session rather than evidence.
+Fresh regression on the persistence and session changes,
 full integrated regression and native execution remain to be demonstrated.
 Acceptance NOT RUN.
 

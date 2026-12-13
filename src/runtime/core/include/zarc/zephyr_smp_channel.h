@@ -1,4 +1,10 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: candidate (ZARC-RT-022)
+ * No translation unit includes this header and it is not in the installed
+ * native SDK set. Held SMP affinity and message-channel adapter awaiting the
+ * target configuration, AMP provider and interference campaign; obligations
+ * are recorded in
+ * docs/design/engineering-services/candidate-implementation-links.json. */
 #ifndef ZARC_ZEPHYR_SMP_CHANNEL_H
 #define ZARC_ZEPHYR_SMP_CHANNEL_H
 #include <zephyr/kernel.h>

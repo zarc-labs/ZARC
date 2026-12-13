@@ -22,6 +22,12 @@ This directory contains tooling that supports the 12-point virtual hardware lab 
 - Checks count accuracy, cross-references, and schema compliance
 - Usage: `python -m engineering.tooling.simulation.validate_vhl_inventory --inventory-dir <dir> --topology-dir <dir> --out <report.json>`
 
+### Model Scope Verification
+**`src/engineering/tooling/simulation/verify_model_scope.py`**
+- Re-derives which files outside `simulation/virtual-lab/models/` reach each subtree and compares that with `models/SCOPE.json`
+- Reports `HOLD` when a subtree declared unintegrated gains a production importer, when a subtree declared integrated has none, when the documentation-only `models/processors/` directory gains source code, when the CAN stand-in thresholds drift from their declaration, when a `MODEL_SCOPE` designation is removed, or when the recorded ECU instance count (6) or the recorded consumers of `src/engineering/simulation/virtual_lab.py` change
+- Usage: `python -m engineering.tooling.simulation.verify_model_scope --root .`
+
 ### Evidence Collection
 **`src/engineering/tooling/evidence/collect_vhl_evidence.py`**
 - Collects and organizes execution evidence from virtual lab runs
