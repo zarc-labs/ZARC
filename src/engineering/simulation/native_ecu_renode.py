@@ -12,7 +12,8 @@ from ._utilities import require
 from .native_ecu import inspect_image, _windows, MAX_ELF
 from .qemu_native_evidence import file_identity, hex_value
 from .virtual_lab import FunctionalVehicleLab
-from .native_ecu_scenario import default_scenario, validate_scenario, plan_tsv, observations
+from .native_ecu_scenario import (MAX_CAPTURE, default_scenario, observations, plan_tsv,
+                                  validate_scenario)
 
 _PROFILE = {"isa": "arm", "cpu": "cortex-m7", "board": "nucleo_h743zi",
             "elf_machine": 40, "memory": {"flash": [0x08000000, 2 * 1024**2],
@@ -28,6 +29,27 @@ _CASES = {"gpio": {"button": "gpio", "led": "gpio"},
                          "dac1": "dac", "pwm-led": "pwm", "wake": "timer"}}
 _MODEL = "simulation/renode/nucleo_h743zi.repl"
 _UPSTREAM = ("platforms/cpus/stm32h743.repl", "platforms/cpus/stm32h7.repl")
+# Evidence bases an origin label may claim: admitted artifact location, size bound and the exact
+# provenance fields. ROBOT_RESULT is a suite outcome, never the provenance of a reported value.
+_CAPTURE_FIELDS = ("basis", "artifact", "artifact_sha256")
+_BASES = {"OBSERVED_ROWS": ("build/matrix-evidence/", 1024, _CAPTURE_FIELDS),
+          "GUEST_UART_CAPTURE": ("build/matrix-evidence/", MAX_CAPTURE, _CAPTURE_FIELDS),
+          "ROBOT_RESULT": ("robot_output.xml", 32 * 1024**2, ("basis", "artifact"))}
+_VALUE_BASES = ("OBSERVED_ROWS", "GUEST_UART_CAPTURE")
+# Declared origin vocabulary: label -> bases that may back it. A new case or label has to be
+# registered here before any record can assert a capture, so a capture-flavoured origin cannot
+# be attached to numbers no retained artifact carries (ZARC-REV-000002).
+_ORIGINS = {"RENODE_GPIO_UART": ("OBSERVED_ROWS",),
+            "RENODE_LED_ASSERTION": ("OBSERVED_ROWS", "GUEST_UART_CAPTURE"),
+            "RENODE_DAC_OUTPUT_REGISTER_ASSERTION": ("OBSERVED_ROWS", "GUEST_UART_CAPTURE"),
+            "GUEST_ADC_READ": ("GUEST_UART_CAPTURE",),
+            "GUEST_GPIO_READ": ("GUEST_UART_CAPTURE",),
+            "GUEST_PWM_COMMAND_AND_RENODE_LED_ASSERTION": ("GUEST_UART_CAPTURE",),
+            "GUEST_THREAD_STACK_SPACE": ("GUEST_UART_CAPTURE",),
+            "GUEST_UPTIME_OBSERVATION": ("GUEST_UART_CAPTURE",),
+            "GUEST_UART_ASSERTION": ("OBSERVED_ROWS", "ROBOT_RESULT"),
+            "RENODE_LED_TIMING_ASSERTION": ("ROBOT_RESULT",),
+            "RENODE_LOG_AND_UART_ASSERTION": ("ROBOT_RESULT",)}
 
 
 def renode_profile():
@@ -52,37 +74,116 @@ def _source(root, commit, relative):
     return data
 
 
-def _case_samples(case, root):
+def _observed_tsv(root, name, oracle):
+    """Digest one fixture-recorded observation table and require it to match the case oracle."""
+    relative = _BASES["OBSERVED_ROWS"][0] + name + "-observed.tsv"
+    path = root / relative
+    digest = file_identity(path, _BASES["OBSERVED_ROWS"][1])[0]
+    rows = path.read_text().splitlines()
+    require(digest and rows == oracle, f"{name.upper()} observations do not match oracle")
+    return relative, digest, rows
+
+
+def _rows_provenance(relative, digest):
+    return {"basis": "OBSERVED_ROWS", "artifact": relative, "artifact_sha256": digest}
+
+
+def _robot_provenance(robot):
+    """Bind an assertion-only record to the Robot report identity of the run that produced it."""
+    require(type(robot) is tuple and len(robot) == 2 and robot[0] == _BASES["ROBOT_RESULT"][0]
+            and hex_value(robot[1], 64), "digested Robot report identity required")
+    return {"basis": "ROBOT_RESULT", "artifact": robot[0]}
+
+
+def _bound(records, provenance):
+    """Attach one digested run artifact to every observation record derived from it."""
+    return {name: {**record, "provenance": dict(provenance)} for name, record in records.items()}
+
+
+def validate_samples(samples, root, robot=None):
+    """Require every native observation record to name an artifact digested from this run.
+
+    ZARC-REV-000002: an origin label that asserts a guest or model capture is only admissible
+    with the retained artifact that carries those values. The gate re-digests the named artifact
+    under an admitted location, so a record cannot cite a file the run never produced or one that
+    changed afterwards. A Robot PASS is an oracle outcome rather than value provenance, therefore
+    a record bound to ROBOT_RESULT must report no samples, and a record that reports samples needs
+    a value-bearing artifact. Undeclared origins, unknown bases, unmapped locations and digests
+    that no longer match are refused, which also covers cases and labels added later.
+    """
+    require(type(samples) is dict and samples, "native observation records required")
+    for name, record in samples.items():
+        require(type(record) is dict, f"{name}: invalid native observation record")
+        origin = record.get("origin")
+        require(type(origin) is str and origin in _ORIGINS,
+                f"{name}: undeclared observation origin")
+        provenance = record.get("provenance")
+        require(type(provenance) is dict,
+                f"{name}: origin {origin} asserts a capture with no digested artifact")
+        basis = provenance.get("basis")
+        require(basis in _BASES and basis in _ORIGINS[origin],
+                f"{name}: evidence basis {basis!r} does not admit origin {origin}")
+        prefix, limit, fields = _BASES[basis]
+        require(set(provenance) == set(fields),
+                f"{name}: {basis} provenance must carry exactly {list(fields)}")
+        artifact = provenance.get("artifact")
+        require(type(artifact) is str and (artifact == prefix or artifact.startswith(prefix)),
+                f"{name}: artifact {artifact!r} outside the admitted location for {basis}")
+        if basis == "ROBOT_RESULT":
+            require(record.get("samples") is None,
+                    f"{name}: a Robot PASS is not value provenance for {origin}")
+            require(robot is not None and robot[0] == artifact and robot[1] ==
+                    file_identity(root / artifact, limit)[0], f"{name}: Robot report not digested")
+            continue
+        require(record.get("samples") is None or basis in _VALUE_BASES,
+                f"{name}: {origin} reports samples without a value-bearing artifact")
+        digest = provenance.get("artifact_sha256")
+        require(hex_value(digest, 64) and file_identity(root / artifact, limit)[0] == digest,
+                f"{name}: {origin} cites an artifact that was not digested from this run")
+    return samples
+
+
+def _case_records(case, root, robot=None):
     """Distinguish retained assertions from nominal values and unobserved metrics."""
     if case == "gpio":
-        path = root / "build/matrix-evidence/gpio-observed.tsv"
-        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
-                ["0\t0\t0", "1\t1\t1", "2\t0\t0"], "GPIO observations do not match oracle")
-        return {"button": {"samples": [0, 1, 0], "origin": "RENODE_GPIO_UART"},
-                "led": {"samples": [0, 1, 0], "origin": "RENODE_LED_ASSERTION"}}
+        relative, digest, rows = _observed_tsv(root, "gpio", ["0\t0\t0", "1\t1\t1", "2\t0\t0"])
+        provenance = _rows_provenance(relative, digest)
+        return {"button": {"samples": [int(row.split("\t")[1]) for row in rows],
+                           "origin": "RENODE_GPIO_UART", "provenance": provenance},
+                "led": {"samples": [int(row.split("\t")[2]) for row in rows],
+                        "origin": "RENODE_LED_ASSERTION", "provenance": provenance}}
     if case == "dac":
-        path = root / "build/matrix-evidence/dac-observed.tsv"
-        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
-                ["0\t0", "1\t2048", "2\t4095"], "DAC observations do not match oracle")
-        codes = [0, 2048, 4095]
+        relative, digest, rows = _observed_tsv(root, "dac", ["0\t0", "1\t2048", "2\t4095"])
+        codes = [int(row.split("\t")[1]) for row in rows]
         return {"dac1": {"raw_codes": codes, "resolution_bits": 12,
                          "samples": [(value * 65535 + 2047) // 4095 for value in codes],
-                         "origin": "RENODE_DAC_OUTPUT_REGISTER_ASSERTION"}}
+                         "origin": "RENODE_DAC_OUTPUT_REGISTER_ASSERTION",
+                         "provenance": _rows_provenance(relative, digest)}}
     if case == "adc-voltage":
-        path = root / "build/matrix-evidence/adc-observed.tsv"
-        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
-                ["0\t0", "1\t32768", "2\t65535"], "ADC observations do not match oracle")
-        return {"adc15": {"samples": [int(line.split("\t")[1]) for line in
-                                      path.read_text().splitlines()],
-                          "origin": "GUEST_UART_ASSERTION"}}
+        relative, digest, rows = _observed_tsv(root, "adc", ["0\t0", "1\t32768", "2\t65535"])
+        return {"adc15": {"samples": [int(row.split("\t")[1]) for row in rows],
+                          "origin": "GUEST_UART_ASSERTION",
+                          "provenance": _rows_provenance(relative, digest)}}
     if case == "pwm-duty":
         return {"pwm-led": {"samples": None, "asserted_duty_basis_points": 5000,
-                            "origin": "RENODE_LED_TIMING_ASSERTION"}}
+                            "origin": "RENODE_LED_TIMING_ASSERTION",
+                            "provenance": _robot_provenance(robot)}}
     if case == "smoke":
         return {"wake": {"samples": None, "asserted_wake_sequence": [1, 2, 3],
-                         "origin": "GUEST_UART_ASSERTION"}}
+                         "origin": "GUEST_UART_ASSERTION", "provenance": _robot_provenance(robot)}}
+    require(case == "watchdog", f"native case {case} declares no observation oracle")
     return {"watchdog": {"samples": None, "reset_event": "OBSERVED",
-                         "origin": "RENODE_LOG_AND_UART_ASSERTION"}}
+                         "origin": "RENODE_LOG_AND_UART_ASSERTION",
+                         "provenance": _robot_provenance(robot)}}
+
+
+def _case_samples(case, root, robot=None):
+    """One peripheral case as gated observation records.
+
+    Every branch of ``_case_records`` passes through validate_samples here, so a case added later
+    cannot report a captured value or assertion that no digested artifact in ``root`` backs.
+    """
+    return validate_samples(_case_records(case, root, robot), root, robot)
 
 
 class RenodeECU:
@@ -203,6 +304,7 @@ class RenodeECU:
             identities()
             report = output / "robot_output.xml"
             tests = robot_result(report, robot_case_names(suite))
+            robot = (_BASES["ROBOT_RESULT"][0], file_identity(report, _BASES["ROBOT_RESULT"][1])[0])
             scenario_report = None
             if case == "io-control":
                 require((evidence / "io-plan.tsv").read_bytes() == plan, "scenario plan changed during run")
@@ -210,13 +312,19 @@ class RenodeECU:
                 captured_hash = file_identity(capture, 1024**2)[0]
                 scenario_report = observations(self.configuration["scenario"], capture.read_bytes())
                 require(captured_hash == scenario_report["uart_sha256"], "scenario capture changed")
-                samples = scenario_report["ports"]
+                records = validate_samples(_bound(dict(
+                    scenario_report["ports"],
+                    runtime_memory=scenario_report["runtime_memory"]), {
+                    "basis": "GUEST_UART_CAPTURE", "artifact": capture.relative_to(output).as_posix(),
+                    "artifact_sha256": captured_hash}), output, robot)
+                samples = {name: records[name] for name in scenario_report["ports"]}
+                scenario_report["runtime_memory"] = records.pop("runtime_memory")
             else:
-                samples = _case_samples(case, output)
+                samples = _case_samples(case, output, robot)
             self._report = {"schema": "zarc.renode-ecu-run/1", "configuration": self.configuration,
                             "generation": self._generation, "build": metadata, "image": static,
                             "source_sha256": {p: hashlib.sha256(d).hexdigest() for p, d in sources.items()},
-                            "robot_sha256": file_identity(report, 32 * 1024**2)[0], "tests": tests,
+                            "robot_sha256": robot[1], "tests": tests,
                             "mapped_ports": {name: {"channel": channel, "status": "CASE_ORACLE_PASS",
                                                     **deepcopy(samples[channel])} if channel is not None else
                                              {"channel": None, "status": "UNAVAILABLE",
