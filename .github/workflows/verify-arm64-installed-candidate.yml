@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+name: Verify ARM64 CPU-only installed native candidate
+on:
+  pull_request:
+    paths:
+      - 'src/runtime/core/**'
+      - '.github/workflows/verify-arm64-installed-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euxo pipefail
+          mkdir -p build/arm64-evidence
+          test "$(uname -m)" = aarch64
+          { git rev-parse HEAD; uname -a; cat /etc/os-release; cc --version; cmake --version; } > build/arm64-evidence/host.txt
+          cmake -S src/runtime/core -B build/arm64-core -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DZARC_NATIVE_OPENSSL_TRUST=OFF
+          cmake --build build/arm64-core --parallel 2
+          ctest --test-dir build/arm64-core --output-on-failure --no-tests=error | tee build/arm64-evidence/core-tests.txt
+          cmake --install build/arm64-core --prefix "$RUNNER_TEMP/zarc-sdk"
+          cmake -S src/runtime/core/sdk/consumer -B build/arm64-consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/zarc-sdk" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/arm64-consumer --parallel 2
+          ctest --test-dir build/arm64-consumer --output-on-failure --no-tests=error | tee build/arm64-evidence/consumer-tests.txt
+          find "$RUNNER_TEMP/zarc-sdk" -type f -print0 | sort -z | xargs -0 sha256sum > build/arm64-evidence/installed.sha256
+          file build/arm64-consumer/zarc_sdk_consumer > build/arm64-evidence/consumer-architecture.txt
+          sha256sum build/arm64-consumer/zarc_sdk_consumer > build/arm64-evidence/consumer.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: arm64-cpu-candidate-${{ github.sha }}
+          path: build/arm64-evidence/

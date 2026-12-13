@@ -1,0 +1,70 @@
+{
+  "schema": "zarc.lin-zone-bench-candidate/1",
+  "issue": 883,
+  "scope": "VIRTUAL_ORACLE_ONLY_PHYSICAL_NOT_ADMITTED",
+  "physical": {
+    "dut": null,
+    "peer": null,
+    "driver": null,
+    "firmware": null,
+    "electrical_design": null,
+    "clock": null,
+    "uncertainty_ns": null,
+    "rate": null,
+    "admission": "HOLD"
+  },
+  "existing_test": "tests/simulation/test_lin_cluster.py",
+  "source_basis": "dc4eb4506ed887630a243dbcc34a31e1e9bd425d",
+  "cases": [
+    {
+      "id": "LIN-NOMINAL",
+      "expect": "RECEIVED",
+      "payload_hex": "05",
+      "physical_result": "NOT RUN"
+    },
+    {
+      "id": "LIN-MISSING",
+      "expect": "NO_RESPONSE",
+      "payload_hex": null,
+      "physical_result": "NOT RUN"
+    },
+    {
+      "id": "LIN-LATE",
+      "expect": "LATE_RESPONSE",
+      "payload_hex": null,
+      "physical_result": "NOT RUN"
+    },
+    {
+      "id": "LIN-SLEEP-WAKE",
+      "expect": "NO_RESPONSE",
+      "note": "pending discarded across sleep",
+      "physical_result": "NOT RUN"
+    },
+    {
+      "id": "LIN-WRONG-ROLE",
+      "expect": "REFUSED",
+      "physical_result": "NOT RUN"
+    },
+    {
+      "id": "LIN-INVALID-SCHEDULE",
+      "expect": "REFUSED",
+      "physical_result": "NOT RUN"
+    }
+  ],
+  "raw_capture_fields": [
+    "timestamp_ns",
+    "clock_id",
+    "uncertainty_ns",
+    "role",
+    "frame_id",
+    "protected_id",
+    "payload_hex",
+    "checksum_mode",
+    "checksum",
+    "schedule_slot",
+    "response_status",
+    "loss_count"
+  ],
+  "simultaneous_can_lin": "NOT RUN",
+  "acceptance": "NOT RUN"
+}
