@@ -10,7 +10,9 @@ def studio(site):
         "Open ZARC-Studio",
         '<p>The ZARC publication retains the product requirements, reference architecture, and verification records. '
         'The engineering workspace is maintained separately.</p>'
-        '<p><a class="tool" href="https://github.com/zarc-labs/ZARC-Studio">ZARC-Studio repository and local setup</a></p>'
+        '<p><a class="tool" href="https://github.com/zarc-labs/ZARC-Studio">ZARC-Studio repository and local setup</a> '
+        '<a class="tool" href="https://zarc-labs.github.io/ZARC-Studio/">Studio public information site</a></p>'
+        '<p>The Studio product surface is a browser workspace and optional trusted local host. The Electron shell remains a candidate requiring a separately admitted runtime; it is not a clean-checkout desktop product. The public information site does not execute the workspace.</p>'
         '<p>For projects using the previous browser editor schemas, see the '
         '<a href="https://github.com/zarc-labs/ZARC-Studio/tree/9ba97ed85997a7c002fce5f4be40e25dc737a5fb/legacy/portal">legacy authoring compatibility editor</a>. '
         'Native project execution requires a provisioned local runner. No hardware or product acceptance is asserted.</p>',
