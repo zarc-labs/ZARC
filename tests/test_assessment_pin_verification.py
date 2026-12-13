@@ -262,6 +262,29 @@ class AssessmentPinGateTests(unittest.TestCase):
             findings = gate.verify(root)["findings"]
             self.assertTrue(any("drift ledger" in message for message in findings), findings)
 
+    def test_ledger_refresh_requires_a_clean_checkout_and_never_rewrites_the_register(self):
+        """The workflow refreshes the ledger on a dirty tree, so the refusal is load-bearing.
+
+        A ledger regenerated from uncommitted bytes would report drift that no revision
+        contains, which is the same class of false evidence as a refreshed pin. The register
+        itself is reviewer-owned and must survive a refresh untouched.
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            root, _base, _records = self.fixture(folder)
+            register = (root / gate.ASSESSMENT_PATH).read_bytes()
+            (root / "src/observed.py").write_bytes(b"value = 3 without a reviewer record\n")
+            with self.assertRaises(ValueError) as caught:
+                gate.write_ledger(root)
+            self.assertIn("clean tracked checkout", str(caught.exception))
+            self.assertEqual((root / "src/observed.py").read_bytes(),
+                             b"value = 3 without a reviewer record\n",
+                             "a refused refresh must not repair the tree it rejected")
+            git(root, "restore", "--", "src/observed.py")
+            _ledger, changed = gate.write_ledger(root)
+            self.assertFalse(changed, "a refresh over unchanged committed bytes writes nothing new")
+            self.assertEqual((root / gate.ASSESSMENT_PATH).read_bytes(), register,
+                             "the gate never rewrites the controlled assessment register")
+
 
 if __name__ == "__main__":
     unittest.main()
