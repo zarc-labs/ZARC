@@ -38,29 +38,39 @@ def run_observed(demo, path, input_sha256, interval=.5):
         raise ValueError("short observation profile required")
     done = threading.Event()
 
+    previous = []
+
+    def observe_once():
+        nonlocal previous
+        try:
+            view = demo.snapshot()
+            frames = view.get("frames", [])
+            if view.get("quality") == "NATIVE_CAPTURE_MATCHED" and (
+                    len(previous) < len(frames) <= count and frames[:len(previous)] == previous
+                    and all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames)):
+                publish(path, {"schema": "zarc.p01-live-observation/1",
+                               "project_input_sha256": input_sha256,
+                               "requested_grants": count, "frames": frames,
+                               "acceptance": "NOT RUN"})
+                previous = frames
+        except (OSError, ValueError, TypeError, KeyError):
+            # Temporary incomplete captures must not fabricate a frame.
+            pass
+
     def follow():
-        previous = []
         while not done.is_set():
-            try:
-                view = demo.snapshot()
-                frames = view.get("frames", [])
-                if view.get("quality") == "NATIVE_CAPTURE_MATCHED" and (
-                        len(previous) < len(frames) <= count and frames[:len(previous)] == previous
-                        and all(f["outputs"]["body"] and f["outputs"]["power"] for f in frames)):
-                    publish(path, {"schema": "zarc.p01-live-observation/1",
-                                   "project_input_sha256": input_sha256,
-                                   "requested_grants": count, "frames": frames,
-                                   "acceptance": "NOT RUN"})
-                    previous = frames
-            except (OSError, ValueError, TypeError, KeyError):
-                # Temporary incomplete captures must not fabricate a frame.
-                pass
+            observe_once()
             done.wait(interval)
 
     observer = threading.Thread(target=follow, name="p01-provisional-observer", daemon=True)
     observer.start()
     try:
-        return demo.run()
+        result = demo.run()
     finally:
         done.set()
         observer.join()
+    # The runner can finish between polling intervals. Drain its final matched
+    # projection only after the observer has stopped, without sealing evidence.
+    if result.get("state") == "COMPLETED":
+        observe_once()
+    return result
