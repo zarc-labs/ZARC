@@ -106,7 +106,7 @@ the runtime review and expected canonical digests of the timestamped plan
 and observations. The latter must reference the identical source, ELF
 and reservation-list digest. Region names, kinds, limits and ordered
 sample values must match the retained capture. The existing timed profile
-supports stack and pool reservations only; unsupported kinds are not
+supports stack, heap and pool reservations; unsupported kinds are not
 silently converted or omitted. The scoped combined budget result requires
 both the existing selected accounting check and complete, within-budget
 sampling windows. Incomplete windows, exceeded limits and missing evidence
