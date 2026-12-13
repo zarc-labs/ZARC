@@ -1,6 +1,8 @@
 # VDC four-run diagnostic evidence campaign
 
-Status: 39 isolated host unit tests PASS; one full-repository synthetic envelope
+Status: 39 isolated host unit tests PASS; no retained artifact of that run is recorded
+in-tree, so the count narrates the authoring session rather than evidencing a campaign.
+One full-repository synthetic envelope
 integration test authored but SKIPPED in the partial checkout. Native execution,
 independent protocol peers, full CI and acceptance NOT RUN.
 

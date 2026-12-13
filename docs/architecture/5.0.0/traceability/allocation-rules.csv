@@ -90,7 +90,7 @@ R-088,85,ZARC-RT,budget,CAP-06,SYS-RT,CMP-005,INT-007,ADR-0002,COMPONENT,Resourc
 R-089,85,ZARC-RT,interference,CAP-06,SYS-RT,CMP-005,INT-007,ADR-0002,COMPONENT,Interference analysis.
 R-090,85,ZARC-RT,supervision,CAP-06,SYS-RT,CMP-005,INT-007,ADR-0002,COMPONENT,Deadline and liveness supervision.
 R-091,85,ZARC-RT,watchdog,CAP-06,SYS-RT,CMP-005,INT-007,ADR-0002,COMPONENT,Watchdog service policy.
-R-092,10,ZARC-RT,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,"Scheduler, contexts and budgets."
+R-092,10,ZARC-RT,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,"Scheduler, contexts and budgets. DELEGATED TO ZEPHYR for run-time enforcement; ZARC native code provides response-time analysis and scheduling observation only."
 R-093,86,ZARC-SYS,descriptor,CAP-08,SYS-PL,CMP-007,INT-005,ADR-0006,COMPONENT,Placement-independent descriptor.
 R-094,86,ZARC-SYS,engineering graph,CAP-08,SYS-PL,CMP-007,INT-005,ADR-0006,COMPONENT,Machine-readable engineering graph.
 R-095,85,ZARC-SYS,zonal deployment,CAP-08,SYS-PL,CMP-007,INT-005,ADR-0006,COMPONENT,Machine-readable zonal deployment.
@@ -228,7 +228,7 @@ R-320,96,ZARC-ADOPT,LIN,CAP-09,SYS-NET,CMP-010,INT-025,ADR-0007,COMPONENT,LIN bi
 R-321,96,ZARC-ADOPT,Ethernet,CAP-09,SYS-NET,CMP-011,INT-026,ADR-0007,COMPONENT,Ethernet PHY profile.
 R-322,96,ZARC-ADOPT,10BASE-T1S,CAP-09,SYS-NET,CMP-011,INT-026,ADR-0007,COMPONENT,10BASE-T1S profile.
 R-323,96,ZARC-ADOPT,camera,CAP-14,SYS-HOST,CMP-019,INT-015,ADR-0013,COMPONENT,Perception data placement.
-R-324,96,ZARC-ADOPT,time together with uncertainty,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Time quality and sync loss.
+R-324,96,ZARC-ADOPT,time together with uncertainty,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Time quality and sync loss. DELEGATED TO ZEPHYR for run-time enforcement.
 R-325,99,ZARC-ASR-004,,CAP-12,SYS-SEC,CMP-016,INT-012,ADR-0011,COMPONENT,Approved intents only.
 R-326,99,ZARC-ASR-006,,CAP-13,SYS-UPD,CMP-017,INT-013,ADR-0012,COMPONENT,Update admission.
 R-327,99,ZARC-ASR-007,,CAP-13,SYS-UPD,CMP-017,INT-013,ADR-0012,COMPONENT,Update recovery validation.
@@ -244,7 +244,7 @@ R-336,99,ZARC-ENG-022,,CAP-18,SYS-GOV,CMP-029,INT-024,ADR-0017,COMPONENT,Depende
 R-337,99,ZARC-ENG-025,,CAP-08,SYS-PL,CMP-007,INT-005,ADR-0006,COMPONENT,Multistage component identity.
 R-338,99,ZARC-ENG-033,,CAP-13,SYS-UPD,CMP-017,INT-013,ADR-0012,COMPONENT,Activation acceptance distinct from install.
 R-339,99,ZARC-ENG-034,,CAP-09,SYS-NET,CMP-011,INT-026,ADR-0007,COMPONENT,Capability disclosure by protocol profile.
-R-340,99,ZARC-SYS-001,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Autonomous behavior without host.
+R-340,99,ZARC-SYS-001,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Autonomous behavior without host. DELEGATED TO ZEPHYR for run-time enforcement.
 R-341,99,ZARC-SYS-003,,CAP-04,SYS-CON,CMP-002,INT-003,ADR-0003,COMPONENT,Typed intent instead of hardware access.
 R-342,99,ZARC-SYS-006,,CAP-08,SYS-PL,CMP-008,INT-006,ADR-0006,COMPONENT,Readiness blocked by failed admission.
 R-343,99,ZARC-SYS-010,,CAP-08,SYS-PL,CMP-007,INT-005,ADR-0006,COMPONENT,Core/profile dependency catalog.
@@ -261,7 +261,7 @@ R-353,99,ZARC-STD-008,,CAP-19,SYS-GOV,CMP-028,-,ADR-0016,PROCESS,Recognition sub
 R-354,99,ZARC-STD-012,,CAP-03,SYS-SPEC,CMP-026,INT-023,ADR-0018,DOCUMENT,Normative/non-normative separation.
 R-355,99,ZARC-STD-064,,CAP-19,SYS-GOV,CMP-028,-,ADR-0016,PROCESS,Sourced recognition claims.
 R-356,99,ZARC-SUP-014,,CAP-02,SYS-ENG,CMP-025,INT-021,ADR-0015,COMPONENT,Stable identifiers across exchange versions.
-R-357,99,ZARC-ADOPT-014,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Synchronized time with uncertainty.
+R-357,99,ZARC-ADOPT-014,,CAP-06,SYS-RT,CMP-004,INT-028,ADR-0002,COMPONENT,Synchronized time with uncertainty. DELEGATED TO ZEPHYR for run-time enforcement.
 R-358,99,ZARC-ADOPT-015,,CAP-09,SYS-NET,CMP-011,INT-026,ADR-0007,COMPONENT,TSN bandwidth and scheduling.
 R-360,99,ZARC-ASR-017,,CAP-13,SYS-UPD,CMP-017,INT-013,ADR-0012,COMPONENT,Anti-rollback and version separation.
 R-361,99,ZARC-STD-005,,CAP-19,SYS-GOV,CMP-028,-,ADR-0016,PROCESS,"Separate rights for spec, schemas, code and marks."

@@ -24,6 +24,9 @@ with GCC maybe-uninitialized diagnostics promoted to errors by upstream flags.
 Use Debug for this isolated feasibility build and preserve all upstream -Werror
 flags. This is not a disposition of possible upstream defects or optimized
 production admission; execution and dependency review remain required.
+That run number is a GitHub Actions reference only: its log and inputs are not
+retained in this repository and the revision it ran from was not recorded here, so
+it is a historical failure note rather than evidence of any current state.
 
 ## Candidate synchronized data increment
 
