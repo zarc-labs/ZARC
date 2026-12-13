@@ -1,0 +1,9650 @@
+{
+ "cases": [
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_single_task",
+   "native_representable": true,
+   "note": "no interference at all",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1000000,
+     "execution_ns": 500000,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000000,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_two_task_interference",
+   "native_representable": true,
+   "note": "same numbers as the existing native regression",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 8,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_three_task_chain",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 18,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 20,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "boundary",
+   "domain": "shared",
+   "name": "sched_response_equals_deadline",
+   "native_representable": true,
+   "note": "converged bound equals the deadline",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 4,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 8,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "boundary",
+   "domain": "shared",
+   "name": "sched_blocking_at_deadline",
+   "native_representable": true,
+   "note": "execution plus blocking equals the deadline",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 3,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_eight_tasks_at_native_task_ceiling",
+   "native_representable": true,
+   "note": "exactly the native ZARC_MAX_SERVICES task count",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 30,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 30,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 40,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 40,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 50,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 50,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 60,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 60,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 70,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 70,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 80,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 80,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_uint32_maximum_period",
+   "native_representable": true,
+   "note": "fields at the native uint32 ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4294967295,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4294967295,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_near_native_iteration_ceiling",
+   "native_representable": true,
+   "note": "127 fixed-point iterations: one below the native ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 16,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 32,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 64,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 960,
+     "execution_ns": 10,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 1024,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "schedulable",
+   "domain": "shared",
+   "name": "sched_two_tasks_harmonic_periods",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 3,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 12,
+     "execution_ns": 4,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 12,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_base_exceeds_deadline",
+   "native_representable": true,
+   "note": "execution plus blocking already exceeds the deadline",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 3,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_interference_exceeds_deadline",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 4,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_low_priority_starved_by_load",
+   "native_representable": true,
+   "note": "schedulable near-ceiling chain with a shortened deadline",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 16,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 32,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 64,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 200,
+     "execution_ns": 10,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 1024,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_utilization_equals_capacity",
+   "native_representable": true,
+   "note": "higher-priority demand equals the processor capacity",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 40,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 64,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_second_row_fails_first_row_passes",
+   "native_representable": true,
+   "note": "native engine stops at the first failing row",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 4,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 40,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 40,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "deadline_miss",
+   "domain": "shared",
+   "name": "miss_uint32_maximum_demand",
+   "native_representable": true,
+   "note": "accumulation above the uint32 field ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4294967295,
+     "execution_ns": 4294967294,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4294967295,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "divergent_iteration_ceiling",
+   "domain": "shared",
+   "name": "limit_native_iteration_ceiling_exceeded",
+   "native_representable": true,
+   "note": "130 fixed-point iterations: above the native ceiling, below the Python one",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 16,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 32,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 64,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 1024,
+     "execution_ns": 15,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 1024,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "non_converging",
+   "domain": "shared",
+   "name": "limit_both_engines_exhaust_iterations",
+   "native_representable": true,
+   "note": "unit utilization with a maximal deadline: neither engine converges",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4294967295,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4294967295,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "non_converging",
+   "domain": "shared",
+   "name": "limit_multi_row_reasons",
+   "native_representable": true,
+   "note": "platform reports a ceiling row and a deadline row; native returns one code",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4294967295,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4294967295,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 16,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "above_native_task_ceiling",
+   "domain": "python_only",
+   "name": "ceiling_nine_tasks",
+   "native_representable": true,
+   "note": "native engine refuses count>ZARC_MAX_SERVICES before analysing",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 30,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 30,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 40,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 40,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 50,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 50,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 60,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 60,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 70,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 70,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 80,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 80,
+     "priority": 7
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 90,
+     "execution_ns": 1,
+     "id": "t9",
+     "jitter_ns": 0,
+     "native_id": 9,
+     "period_ns": 90,
+     "priority": 8
+    }
+   ]
+  },
+  {
+   "class": "above_native_task_ceiling",
+   "domain": "python_only",
+   "name": "ceiling_sixty_four_tasks",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 100,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 100,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 200,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 200,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 300,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 300,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 400,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 400,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 500,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 600,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 600,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 700,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 700,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 800,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 800,
+     "priority": 7
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 900,
+     "execution_ns": 1,
+     "id": "t9",
+     "jitter_ns": 0,
+     "native_id": 9,
+     "period_ns": 900,
+     "priority": 8
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1000,
+     "execution_ns": 1,
+     "id": "t10",
+     "jitter_ns": 0,
+     "native_id": 10,
+     "period_ns": 1000,
+     "priority": 9
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1100,
+     "execution_ns": 1,
+     "id": "t11",
+     "jitter_ns": 0,
+     "native_id": 11,
+     "period_ns": 1100,
+     "priority": 10
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1200,
+     "execution_ns": 1,
+     "id": "t12",
+     "jitter_ns": 0,
+     "native_id": 12,
+     "period_ns": 1200,
+     "priority": 11
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1300,
+     "execution_ns": 1,
+     "id": "t13",
+     "jitter_ns": 0,
+     "native_id": 13,
+     "period_ns": 1300,
+     "priority": 12
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1400,
+     "execution_ns": 1,
+     "id": "t14",
+     "jitter_ns": 0,
+     "native_id": 14,
+     "period_ns": 1400,
+     "priority": 13
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1500,
+     "execution_ns": 1,
+     "id": "t15",
+     "jitter_ns": 0,
+     "native_id": 15,
+     "period_ns": 1500,
+     "priority": 14
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1600,
+     "execution_ns": 1,
+     "id": "t16",
+     "jitter_ns": 0,
+     "native_id": 16,
+     "period_ns": 1600,
+     "priority": 15
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1700,
+     "execution_ns": 1,
+     "id": "t17",
+     "jitter_ns": 0,
+     "native_id": 17,
+     "period_ns": 1700,
+     "priority": 16
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1800,
+     "execution_ns": 1,
+     "id": "t18",
+     "jitter_ns": 0,
+     "native_id": 18,
+     "period_ns": 1800,
+     "priority": 17
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1900,
+     "execution_ns": 1,
+     "id": "t19",
+     "jitter_ns": 0,
+     "native_id": 19,
+     "period_ns": 1900,
+     "priority": 18
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2000,
+     "execution_ns": 1,
+     "id": "t20",
+     "jitter_ns": 0,
+     "native_id": 20,
+     "period_ns": 2000,
+     "priority": 19
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2100,
+     "execution_ns": 1,
+     "id": "t21",
+     "jitter_ns": 0,
+     "native_id": 21,
+     "period_ns": 2100,
+     "priority": 20
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2200,
+     "execution_ns": 1,
+     "id": "t22",
+     "jitter_ns": 0,
+     "native_id": 22,
+     "period_ns": 2200,
+     "priority": 21
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2300,
+     "execution_ns": 1,
+     "id": "t23",
+     "jitter_ns": 0,
+     "native_id": 23,
+     "period_ns": 2300,
+     "priority": 22
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2400,
+     "execution_ns": 1,
+     "id": "t24",
+     "jitter_ns": 0,
+     "native_id": 24,
+     "period_ns": 2400,
+     "priority": 23
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2500,
+     "execution_ns": 1,
+     "id": "t25",
+     "jitter_ns": 0,
+     "native_id": 25,
+     "period_ns": 2500,
+     "priority": 24
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2600,
+     "execution_ns": 1,
+     "id": "t26",
+     "jitter_ns": 0,
+     "native_id": 26,
+     "period_ns": 2600,
+     "priority": 25
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2700,
+     "execution_ns": 1,
+     "id": "t27",
+     "jitter_ns": 0,
+     "native_id": 27,
+     "period_ns": 2700,
+     "priority": 26
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2800,
+     "execution_ns": 1,
+     "id": "t28",
+     "jitter_ns": 0,
+     "native_id": 28,
+     "period_ns": 2800,
+     "priority": 27
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2900,
+     "execution_ns": 1,
+     "id": "t29",
+     "jitter_ns": 0,
+     "native_id": 29,
+     "period_ns": 2900,
+     "priority": 28
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3000,
+     "execution_ns": 1,
+     "id": "t30",
+     "jitter_ns": 0,
+     "native_id": 30,
+     "period_ns": 3000,
+     "priority": 29
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3100,
+     "execution_ns": 1,
+     "id": "t31",
+     "jitter_ns": 0,
+     "native_id": 31,
+     "period_ns": 3100,
+     "priority": 30
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3200,
+     "execution_ns": 1,
+     "id": "t32",
+     "jitter_ns": 0,
+     "native_id": 32,
+     "period_ns": 3200,
+     "priority": 31
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3300,
+     "execution_ns": 1,
+     "id": "t33",
+     "jitter_ns": 0,
+     "native_id": 33,
+     "period_ns": 3300,
+     "priority": 32
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3400,
+     "execution_ns": 1,
+     "id": "t34",
+     "jitter_ns": 0,
+     "native_id": 34,
+     "period_ns": 3400,
+     "priority": 33
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3500,
+     "execution_ns": 1,
+     "id": "t35",
+     "jitter_ns": 0,
+     "native_id": 35,
+     "period_ns": 3500,
+     "priority": 34
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3600,
+     "execution_ns": 1,
+     "id": "t36",
+     "jitter_ns": 0,
+     "native_id": 36,
+     "period_ns": 3600,
+     "priority": 35
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3700,
+     "execution_ns": 1,
+     "id": "t37",
+     "jitter_ns": 0,
+     "native_id": 37,
+     "period_ns": 3700,
+     "priority": 36
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3800,
+     "execution_ns": 1,
+     "id": "t38",
+     "jitter_ns": 0,
+     "native_id": 38,
+     "period_ns": 3800,
+     "priority": 37
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3900,
+     "execution_ns": 1,
+     "id": "t39",
+     "jitter_ns": 0,
+     "native_id": 39,
+     "period_ns": 3900,
+     "priority": 38
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4000,
+     "execution_ns": 1,
+     "id": "t40",
+     "jitter_ns": 0,
+     "native_id": 40,
+     "period_ns": 4000,
+     "priority": 39
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4100,
+     "execution_ns": 1,
+     "id": "t41",
+     "jitter_ns": 0,
+     "native_id": 41,
+     "period_ns": 4100,
+     "priority": 40
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4200,
+     "execution_ns": 1,
+     "id": "t42",
+     "jitter_ns": 0,
+     "native_id": 42,
+     "period_ns": 4200,
+     "priority": 41
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4300,
+     "execution_ns": 1,
+     "id": "t43",
+     "jitter_ns": 0,
+     "native_id": 43,
+     "period_ns": 4300,
+     "priority": 42
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4400,
+     "execution_ns": 1,
+     "id": "t44",
+     "jitter_ns": 0,
+     "native_id": 44,
+     "period_ns": 4400,
+     "priority": 43
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4500,
+     "execution_ns": 1,
+     "id": "t45",
+     "jitter_ns": 0,
+     "native_id": 45,
+     "period_ns": 4500,
+     "priority": 44
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4600,
+     "execution_ns": 1,
+     "id": "t46",
+     "jitter_ns": 0,
+     "native_id": 46,
+     "period_ns": 4600,
+     "priority": 45
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4700,
+     "execution_ns": 1,
+     "id": "t47",
+     "jitter_ns": 0,
+     "native_id": 47,
+     "period_ns": 4700,
+     "priority": 46
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4800,
+     "execution_ns": 1,
+     "id": "t48",
+     "jitter_ns": 0,
+     "native_id": 48,
+     "period_ns": 4800,
+     "priority": 47
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4900,
+     "execution_ns": 1,
+     "id": "t49",
+     "jitter_ns": 0,
+     "native_id": 49,
+     "period_ns": 4900,
+     "priority": 48
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5000,
+     "execution_ns": 1,
+     "id": "t50",
+     "jitter_ns": 0,
+     "native_id": 50,
+     "period_ns": 5000,
+     "priority": 49
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5100,
+     "execution_ns": 1,
+     "id": "t51",
+     "jitter_ns": 0,
+     "native_id": 51,
+     "period_ns": 5100,
+     "priority": 50
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5200,
+     "execution_ns": 1,
+     "id": "t52",
+     "jitter_ns": 0,
+     "native_id": 52,
+     "period_ns": 5200,
+     "priority": 51
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5300,
+     "execution_ns": 1,
+     "id": "t53",
+     "jitter_ns": 0,
+     "native_id": 53,
+     "period_ns": 5300,
+     "priority": 52
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5400,
+     "execution_ns": 1,
+     "id": "t54",
+     "jitter_ns": 0,
+     "native_id": 54,
+     "period_ns": 5400,
+     "priority": 53
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5500,
+     "execution_ns": 1,
+     "id": "t55",
+     "jitter_ns": 0,
+     "native_id": 55,
+     "period_ns": 5500,
+     "priority": 54
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5600,
+     "execution_ns": 1,
+     "id": "t56",
+     "jitter_ns": 0,
+     "native_id": 56,
+     "period_ns": 5600,
+     "priority": 55
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5700,
+     "execution_ns": 1,
+     "id": "t57",
+     "jitter_ns": 0,
+     "native_id": 57,
+     "period_ns": 5700,
+     "priority": 56
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5800,
+     "execution_ns": 1,
+     "id": "t58",
+     "jitter_ns": 0,
+     "native_id": 58,
+     "period_ns": 5800,
+     "priority": 57
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5900,
+     "execution_ns": 1,
+     "id": "t59",
+     "jitter_ns": 0,
+     "native_id": 59,
+     "period_ns": 5900,
+     "priority": 58
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6000,
+     "execution_ns": 1,
+     "id": "t60",
+     "jitter_ns": 0,
+     "native_id": 60,
+     "period_ns": 6000,
+     "priority": 59
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6100,
+     "execution_ns": 1,
+     "id": "t61",
+     "jitter_ns": 0,
+     "native_id": 61,
+     "period_ns": 6100,
+     "priority": 60
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6200,
+     "execution_ns": 1,
+     "id": "t62",
+     "jitter_ns": 0,
+     "native_id": 62,
+     "period_ns": 6200,
+     "priority": 61
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6300,
+     "execution_ns": 1,
+     "id": "t63",
+     "jitter_ns": 0,
+     "native_id": 63,
+     "period_ns": 6300,
+     "priority": 62
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6400,
+     "execution_ns": 1,
+     "id": "t64",
+     "jitter_ns": 0,
+     "native_id": 64,
+     "period_ns": 6400,
+     "priority": 63
+    }
+   ]
+  },
+  {
+   "class": "at_python_task_ceiling",
+   "domain": "python_only",
+   "name": "ceiling_one_hundred_twenty_eight_tasks",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1000,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1001,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 1001,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1002,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1002,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1003,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1003,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1004,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1004,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1005,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 1005,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1006,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 1006,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1007,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 1007,
+     "priority": 7
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1008,
+     "execution_ns": 1,
+     "id": "t9",
+     "jitter_ns": 0,
+     "native_id": 9,
+     "period_ns": 1008,
+     "priority": 8
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1009,
+     "execution_ns": 1,
+     "id": "t10",
+     "jitter_ns": 0,
+     "native_id": 10,
+     "period_ns": 1009,
+     "priority": 9
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1010,
+     "execution_ns": 1,
+     "id": "t11",
+     "jitter_ns": 0,
+     "native_id": 11,
+     "period_ns": 1010,
+     "priority": 10
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1011,
+     "execution_ns": 1,
+     "id": "t12",
+     "jitter_ns": 0,
+     "native_id": 12,
+     "period_ns": 1011,
+     "priority": 11
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1012,
+     "execution_ns": 1,
+     "id": "t13",
+     "jitter_ns": 0,
+     "native_id": 13,
+     "period_ns": 1012,
+     "priority": 12
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1013,
+     "execution_ns": 1,
+     "id": "t14",
+     "jitter_ns": 0,
+     "native_id": 14,
+     "period_ns": 1013,
+     "priority": 13
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1014,
+     "execution_ns": 1,
+     "id": "t15",
+     "jitter_ns": 0,
+     "native_id": 15,
+     "period_ns": 1014,
+     "priority": 14
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1015,
+     "execution_ns": 1,
+     "id": "t16",
+     "jitter_ns": 0,
+     "native_id": 16,
+     "period_ns": 1015,
+     "priority": 15
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1016,
+     "execution_ns": 1,
+     "id": "t17",
+     "jitter_ns": 0,
+     "native_id": 17,
+     "period_ns": 1016,
+     "priority": 16
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1017,
+     "execution_ns": 1,
+     "id": "t18",
+     "jitter_ns": 0,
+     "native_id": 18,
+     "period_ns": 1017,
+     "priority": 17
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1018,
+     "execution_ns": 1,
+     "id": "t19",
+     "jitter_ns": 0,
+     "native_id": 19,
+     "period_ns": 1018,
+     "priority": 18
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1019,
+     "execution_ns": 1,
+     "id": "t20",
+     "jitter_ns": 0,
+     "native_id": 20,
+     "period_ns": 1019,
+     "priority": 19
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1020,
+     "execution_ns": 1,
+     "id": "t21",
+     "jitter_ns": 0,
+     "native_id": 21,
+     "period_ns": 1020,
+     "priority": 20
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1021,
+     "execution_ns": 1,
+     "id": "t22",
+     "jitter_ns": 0,
+     "native_id": 22,
+     "period_ns": 1021,
+     "priority": 21
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1022,
+     "execution_ns": 1,
+     "id": "t23",
+     "jitter_ns": 0,
+     "native_id": 23,
+     "period_ns": 1022,
+     "priority": 22
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1023,
+     "execution_ns": 1,
+     "id": "t24",
+     "jitter_ns": 0,
+     "native_id": 24,
+     "period_ns": 1023,
+     "priority": 23
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1024,
+     "execution_ns": 1,
+     "id": "t25",
+     "jitter_ns": 0,
+     "native_id": 25,
+     "period_ns": 1024,
+     "priority": 24
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1025,
+     "execution_ns": 1,
+     "id": "t26",
+     "jitter_ns": 0,
+     "native_id": 26,
+     "period_ns": 1025,
+     "priority": 25
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1026,
+     "execution_ns": 1,
+     "id": "t27",
+     "jitter_ns": 0,
+     "native_id": 27,
+     "period_ns": 1026,
+     "priority": 26
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1027,
+     "execution_ns": 1,
+     "id": "t28",
+     "jitter_ns": 0,
+     "native_id": 28,
+     "period_ns": 1027,
+     "priority": 27
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1028,
+     "execution_ns": 1,
+     "id": "t29",
+     "jitter_ns": 0,
+     "native_id": 29,
+     "period_ns": 1028,
+     "priority": 28
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1029,
+     "execution_ns": 1,
+     "id": "t30",
+     "jitter_ns": 0,
+     "native_id": 30,
+     "period_ns": 1029,
+     "priority": 29
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1030,
+     "execution_ns": 1,
+     "id": "t31",
+     "jitter_ns": 0,
+     "native_id": 31,
+     "period_ns": 1030,
+     "priority": 30
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1031,
+     "execution_ns": 1,
+     "id": "t32",
+     "jitter_ns": 0,
+     "native_id": 32,
+     "period_ns": 1031,
+     "priority": 31
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1032,
+     "execution_ns": 1,
+     "id": "t33",
+     "jitter_ns": 0,
+     "native_id": 33,
+     "period_ns": 1032,
+     "priority": 32
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1033,
+     "execution_ns": 1,
+     "id": "t34",
+     "jitter_ns": 0,
+     "native_id": 34,
+     "period_ns": 1033,
+     "priority": 33
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1034,
+     "execution_ns": 1,
+     "id": "t35",
+     "jitter_ns": 0,
+     "native_id": 35,
+     "period_ns": 1034,
+     "priority": 34
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1035,
+     "execution_ns": 1,
+     "id": "t36",
+     "jitter_ns": 0,
+     "native_id": 36,
+     "period_ns": 1035,
+     "priority": 35
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1036,
+     "execution_ns": 1,
+     "id": "t37",
+     "jitter_ns": 0,
+     "native_id": 37,
+     "period_ns": 1036,
+     "priority": 36
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1037,
+     "execution_ns": 1,
+     "id": "t38",
+     "jitter_ns": 0,
+     "native_id": 38,
+     "period_ns": 1037,
+     "priority": 37
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1038,
+     "execution_ns": 1,
+     "id": "t39",
+     "jitter_ns": 0,
+     "native_id": 39,
+     "period_ns": 1038,
+     "priority": 38
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1039,
+     "execution_ns": 1,
+     "id": "t40",
+     "jitter_ns": 0,
+     "native_id": 40,
+     "period_ns": 1039,
+     "priority": 39
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1040,
+     "execution_ns": 1,
+     "id": "t41",
+     "jitter_ns": 0,
+     "native_id": 41,
+     "period_ns": 1040,
+     "priority": 40
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1041,
+     "execution_ns": 1,
+     "id": "t42",
+     "jitter_ns": 0,
+     "native_id": 42,
+     "period_ns": 1041,
+     "priority": 41
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1042,
+     "execution_ns": 1,
+     "id": "t43",
+     "jitter_ns": 0,
+     "native_id": 43,
+     "period_ns": 1042,
+     "priority": 42
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1043,
+     "execution_ns": 1,
+     "id": "t44",
+     "jitter_ns": 0,
+     "native_id": 44,
+     "period_ns": 1043,
+     "priority": 43
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1044,
+     "execution_ns": 1,
+     "id": "t45",
+     "jitter_ns": 0,
+     "native_id": 45,
+     "period_ns": 1044,
+     "priority": 44
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1045,
+     "execution_ns": 1,
+     "id": "t46",
+     "jitter_ns": 0,
+     "native_id": 46,
+     "period_ns": 1045,
+     "priority": 45
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1046,
+     "execution_ns": 1,
+     "id": "t47",
+     "jitter_ns": 0,
+     "native_id": 47,
+     "period_ns": 1046,
+     "priority": 46
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1047,
+     "execution_ns": 1,
+     "id": "t48",
+     "jitter_ns": 0,
+     "native_id": 48,
+     "period_ns": 1047,
+     "priority": 47
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1048,
+     "execution_ns": 1,
+     "id": "t49",
+     "jitter_ns": 0,
+     "native_id": 49,
+     "period_ns": 1048,
+     "priority": 48
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1049,
+     "execution_ns": 1,
+     "id": "t50",
+     "jitter_ns": 0,
+     "native_id": 50,
+     "period_ns": 1049,
+     "priority": 49
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1050,
+     "execution_ns": 1,
+     "id": "t51",
+     "jitter_ns": 0,
+     "native_id": 51,
+     "period_ns": 1050,
+     "priority": 50
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1051,
+     "execution_ns": 1,
+     "id": "t52",
+     "jitter_ns": 0,
+     "native_id": 52,
+     "period_ns": 1051,
+     "priority": 51
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1052,
+     "execution_ns": 1,
+     "id": "t53",
+     "jitter_ns": 0,
+     "native_id": 53,
+     "period_ns": 1052,
+     "priority": 52
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1053,
+     "execution_ns": 1,
+     "id": "t54",
+     "jitter_ns": 0,
+     "native_id": 54,
+     "period_ns": 1053,
+     "priority": 53
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1054,
+     "execution_ns": 1,
+     "id": "t55",
+     "jitter_ns": 0,
+     "native_id": 55,
+     "period_ns": 1054,
+     "priority": 54
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1055,
+     "execution_ns": 1,
+     "id": "t56",
+     "jitter_ns": 0,
+     "native_id": 56,
+     "period_ns": 1055,
+     "priority": 55
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1056,
+     "execution_ns": 1,
+     "id": "t57",
+     "jitter_ns": 0,
+     "native_id": 57,
+     "period_ns": 1056,
+     "priority": 56
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1057,
+     "execution_ns": 1,
+     "id": "t58",
+     "jitter_ns": 0,
+     "native_id": 58,
+     "period_ns": 1057,
+     "priority": 57
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1058,
+     "execution_ns": 1,
+     "id": "t59",
+     "jitter_ns": 0,
+     "native_id": 59,
+     "period_ns": 1058,
+     "priority": 58
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1059,
+     "execution_ns": 1,
+     "id": "t60",
+     "jitter_ns": 0,
+     "native_id": 60,
+     "period_ns": 1059,
+     "priority": 59
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1060,
+     "execution_ns": 1,
+     "id": "t61",
+     "jitter_ns": 0,
+     "native_id": 61,
+     "period_ns": 1060,
+     "priority": 60
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1061,
+     "execution_ns": 1,
+     "id": "t62",
+     "jitter_ns": 0,
+     "native_id": 62,
+     "period_ns": 1061,
+     "priority": 61
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1062,
+     "execution_ns": 1,
+     "id": "t63",
+     "jitter_ns": 0,
+     "native_id": 63,
+     "period_ns": 1062,
+     "priority": 62
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1063,
+     "execution_ns": 1,
+     "id": "t64",
+     "jitter_ns": 0,
+     "native_id": 64,
+     "period_ns": 1063,
+     "priority": 63
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1064,
+     "execution_ns": 1,
+     "id": "t65",
+     "jitter_ns": 0,
+     "native_id": 65,
+     "period_ns": 1064,
+     "priority": 64
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1065,
+     "execution_ns": 1,
+     "id": "t66",
+     "jitter_ns": 0,
+     "native_id": 66,
+     "period_ns": 1065,
+     "priority": 65
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1066,
+     "execution_ns": 1,
+     "id": "t67",
+     "jitter_ns": 0,
+     "native_id": 67,
+     "period_ns": 1066,
+     "priority": 66
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1067,
+     "execution_ns": 1,
+     "id": "t68",
+     "jitter_ns": 0,
+     "native_id": 68,
+     "period_ns": 1067,
+     "priority": 67
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1068,
+     "execution_ns": 1,
+     "id": "t69",
+     "jitter_ns": 0,
+     "native_id": 69,
+     "period_ns": 1068,
+     "priority": 68
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1069,
+     "execution_ns": 1,
+     "id": "t70",
+     "jitter_ns": 0,
+     "native_id": 70,
+     "period_ns": 1069,
+     "priority": 69
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1070,
+     "execution_ns": 1,
+     "id": "t71",
+     "jitter_ns": 0,
+     "native_id": 71,
+     "period_ns": 1070,
+     "priority": 70
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1071,
+     "execution_ns": 1,
+     "id": "t72",
+     "jitter_ns": 0,
+     "native_id": 72,
+     "period_ns": 1071,
+     "priority": 71
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1072,
+     "execution_ns": 1,
+     "id": "t73",
+     "jitter_ns": 0,
+     "native_id": 73,
+     "period_ns": 1072,
+     "priority": 72
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1073,
+     "execution_ns": 1,
+     "id": "t74",
+     "jitter_ns": 0,
+     "native_id": 74,
+     "period_ns": 1073,
+     "priority": 73
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1074,
+     "execution_ns": 1,
+     "id": "t75",
+     "jitter_ns": 0,
+     "native_id": 75,
+     "period_ns": 1074,
+     "priority": 74
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1075,
+     "execution_ns": 1,
+     "id": "t76",
+     "jitter_ns": 0,
+     "native_id": 76,
+     "period_ns": 1075,
+     "priority": 75
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1076,
+     "execution_ns": 1,
+     "id": "t77",
+     "jitter_ns": 0,
+     "native_id": 77,
+     "period_ns": 1076,
+     "priority": 76
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1077,
+     "execution_ns": 1,
+     "id": "t78",
+     "jitter_ns": 0,
+     "native_id": 78,
+     "period_ns": 1077,
+     "priority": 77
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1078,
+     "execution_ns": 1,
+     "id": "t79",
+     "jitter_ns": 0,
+     "native_id": 79,
+     "period_ns": 1078,
+     "priority": 78
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1079,
+     "execution_ns": 1,
+     "id": "t80",
+     "jitter_ns": 0,
+     "native_id": 80,
+     "period_ns": 1079,
+     "priority": 79
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1080,
+     "execution_ns": 1,
+     "id": "t81",
+     "jitter_ns": 0,
+     "native_id": 81,
+     "period_ns": 1080,
+     "priority": 80
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1081,
+     "execution_ns": 1,
+     "id": "t82",
+     "jitter_ns": 0,
+     "native_id": 82,
+     "period_ns": 1081,
+     "priority": 81
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1082,
+     "execution_ns": 1,
+     "id": "t83",
+     "jitter_ns": 0,
+     "native_id": 83,
+     "period_ns": 1082,
+     "priority": 82
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1083,
+     "execution_ns": 1,
+     "id": "t84",
+     "jitter_ns": 0,
+     "native_id": 84,
+     "period_ns": 1083,
+     "priority": 83
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1084,
+     "execution_ns": 1,
+     "id": "t85",
+     "jitter_ns": 0,
+     "native_id": 85,
+     "period_ns": 1084,
+     "priority": 84
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1085,
+     "execution_ns": 1,
+     "id": "t86",
+     "jitter_ns": 0,
+     "native_id": 86,
+     "period_ns": 1085,
+     "priority": 85
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1086,
+     "execution_ns": 1,
+     "id": "t87",
+     "jitter_ns": 0,
+     "native_id": 87,
+     "period_ns": 1086,
+     "priority": 86
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1087,
+     "execution_ns": 1,
+     "id": "t88",
+     "jitter_ns": 0,
+     "native_id": 88,
+     "period_ns": 1087,
+     "priority": 87
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1088,
+     "execution_ns": 1,
+     "id": "t89",
+     "jitter_ns": 0,
+     "native_id": 89,
+     "period_ns": 1088,
+     "priority": 88
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1089,
+     "execution_ns": 1,
+     "id": "t90",
+     "jitter_ns": 0,
+     "native_id": 90,
+     "period_ns": 1089,
+     "priority": 89
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1090,
+     "execution_ns": 1,
+     "id": "t91",
+     "jitter_ns": 0,
+     "native_id": 91,
+     "period_ns": 1090,
+     "priority": 90
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1091,
+     "execution_ns": 1,
+     "id": "t92",
+     "jitter_ns": 0,
+     "native_id": 92,
+     "period_ns": 1091,
+     "priority": 91
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1092,
+     "execution_ns": 1,
+     "id": "t93",
+     "jitter_ns": 0,
+     "native_id": 93,
+     "period_ns": 1092,
+     "priority": 92
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1093,
+     "execution_ns": 1,
+     "id": "t94",
+     "jitter_ns": 0,
+     "native_id": 94,
+     "period_ns": 1093,
+     "priority": 93
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1094,
+     "execution_ns": 1,
+     "id": "t95",
+     "jitter_ns": 0,
+     "native_id": 95,
+     "period_ns": 1094,
+     "priority": 94
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1095,
+     "execution_ns": 1,
+     "id": "t96",
+     "jitter_ns": 0,
+     "native_id": 96,
+     "period_ns": 1095,
+     "priority": 95
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1096,
+     "execution_ns": 1,
+     "id": "t97",
+     "jitter_ns": 0,
+     "native_id": 97,
+     "period_ns": 1096,
+     "priority": 96
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1097,
+     "execution_ns": 1,
+     "id": "t98",
+     "jitter_ns": 0,
+     "native_id": 98,
+     "period_ns": 1097,
+     "priority": 97
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1098,
+     "execution_ns": 1,
+     "id": "t99",
+     "jitter_ns": 0,
+     "native_id": 99,
+     "period_ns": 1098,
+     "priority": 98
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1099,
+     "execution_ns": 1,
+     "id": "t100",
+     "jitter_ns": 0,
+     "native_id": 100,
+     "period_ns": 1099,
+     "priority": 99
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1100,
+     "execution_ns": 1,
+     "id": "t101",
+     "jitter_ns": 0,
+     "native_id": 101,
+     "period_ns": 1100,
+     "priority": 100
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1101,
+     "execution_ns": 1,
+     "id": "t102",
+     "jitter_ns": 0,
+     "native_id": 102,
+     "period_ns": 1101,
+     "priority": 101
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1102,
+     "execution_ns": 1,
+     "id": "t103",
+     "jitter_ns": 0,
+     "native_id": 103,
+     "period_ns": 1102,
+     "priority": 102
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1103,
+     "execution_ns": 1,
+     "id": "t104",
+     "jitter_ns": 0,
+     "native_id": 104,
+     "period_ns": 1103,
+     "priority": 103
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1104,
+     "execution_ns": 1,
+     "id": "t105",
+     "jitter_ns": 0,
+     "native_id": 105,
+     "period_ns": 1104,
+     "priority": 104
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1105,
+     "execution_ns": 1,
+     "id": "t106",
+     "jitter_ns": 0,
+     "native_id": 106,
+     "period_ns": 1105,
+     "priority": 105
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1106,
+     "execution_ns": 1,
+     "id": "t107",
+     "jitter_ns": 0,
+     "native_id": 107,
+     "period_ns": 1106,
+     "priority": 106
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1107,
+     "execution_ns": 1,
+     "id": "t108",
+     "jitter_ns": 0,
+     "native_id": 108,
+     "period_ns": 1107,
+     "priority": 107
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1108,
+     "execution_ns": 1,
+     "id": "t109",
+     "jitter_ns": 0,
+     "native_id": 109,
+     "period_ns": 1108,
+     "priority": 108
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1109,
+     "execution_ns": 1,
+     "id": "t110",
+     "jitter_ns": 0,
+     "native_id": 110,
+     "period_ns": 1109,
+     "priority": 109
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1110,
+     "execution_ns": 1,
+     "id": "t111",
+     "jitter_ns": 0,
+     "native_id": 111,
+     "period_ns": 1110,
+     "priority": 110
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1111,
+     "execution_ns": 1,
+     "id": "t112",
+     "jitter_ns": 0,
+     "native_id": 112,
+     "period_ns": 1111,
+     "priority": 111
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1112,
+     "execution_ns": 1,
+     "id": "t113",
+     "jitter_ns": 0,
+     "native_id": 113,
+     "period_ns": 1112,
+     "priority": 112
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1113,
+     "execution_ns": 1,
+     "id": "t114",
+     "jitter_ns": 0,
+     "native_id": 114,
+     "period_ns": 1113,
+     "priority": 113
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1114,
+     "execution_ns": 1,
+     "id": "t115",
+     "jitter_ns": 0,
+     "native_id": 115,
+     "period_ns": 1114,
+     "priority": 114
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1115,
+     "execution_ns": 1,
+     "id": "t116",
+     "jitter_ns": 0,
+     "native_id": 116,
+     "period_ns": 1115,
+     "priority": 115
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1116,
+     "execution_ns": 1,
+     "id": "t117",
+     "jitter_ns": 0,
+     "native_id": 117,
+     "period_ns": 1116,
+     "priority": 116
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1117,
+     "execution_ns": 1,
+     "id": "t118",
+     "jitter_ns": 0,
+     "native_id": 118,
+     "period_ns": 1117,
+     "priority": 117
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1118,
+     "execution_ns": 1,
+     "id": "t119",
+     "jitter_ns": 0,
+     "native_id": 119,
+     "period_ns": 1118,
+     "priority": 118
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1119,
+     "execution_ns": 1,
+     "id": "t120",
+     "jitter_ns": 0,
+     "native_id": 120,
+     "period_ns": 1119,
+     "priority": 119
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1120,
+     "execution_ns": 1,
+     "id": "t121",
+     "jitter_ns": 0,
+     "native_id": 121,
+     "period_ns": 1120,
+     "priority": 120
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1121,
+     "execution_ns": 1,
+     "id": "t122",
+     "jitter_ns": 0,
+     "native_id": 122,
+     "period_ns": 1121,
+     "priority": 121
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1122,
+     "execution_ns": 1,
+     "id": "t123",
+     "jitter_ns": 0,
+     "native_id": 123,
+     "period_ns": 1122,
+     "priority": 122
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1123,
+     "execution_ns": 1,
+     "id": "t124",
+     "jitter_ns": 0,
+     "native_id": 124,
+     "period_ns": 1123,
+     "priority": 123
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1124,
+     "execution_ns": 1,
+     "id": "t125",
+     "jitter_ns": 0,
+     "native_id": 125,
+     "period_ns": 1124,
+     "priority": 124
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1125,
+     "execution_ns": 1,
+     "id": "t126",
+     "jitter_ns": 0,
+     "native_id": 126,
+     "period_ns": 1125,
+     "priority": 125
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1126,
+     "execution_ns": 1,
+     "id": "t127",
+     "jitter_ns": 0,
+     "native_id": 127,
+     "period_ns": 1126,
+     "priority": 126
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1127,
+     "execution_ns": 1,
+     "id": "t128",
+     "jitter_ns": 0,
+     "native_id": 128,
+     "period_ns": 1127,
+     "priority": 127
+    }
+   ]
+  },
+  {
+   "class": "above_python_task_ceiling",
+   "domain": "both_refused",
+   "name": "ceiling_one_hundred_twenty_nine_tasks",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1000,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1001,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 1001,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1002,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1002,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1003,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1003,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1004,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1004,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1005,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 1005,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1006,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 1006,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1007,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 1007,
+     "priority": 7
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1008,
+     "execution_ns": 1,
+     "id": "t9",
+     "jitter_ns": 0,
+     "native_id": 9,
+     "period_ns": 1008,
+     "priority": 8
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1009,
+     "execution_ns": 1,
+     "id": "t10",
+     "jitter_ns": 0,
+     "native_id": 10,
+     "period_ns": 1009,
+     "priority": 9
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1010,
+     "execution_ns": 1,
+     "id": "t11",
+     "jitter_ns": 0,
+     "native_id": 11,
+     "period_ns": 1010,
+     "priority": 10
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1011,
+     "execution_ns": 1,
+     "id": "t12",
+     "jitter_ns": 0,
+     "native_id": 12,
+     "period_ns": 1011,
+     "priority": 11
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1012,
+     "execution_ns": 1,
+     "id": "t13",
+     "jitter_ns": 0,
+     "native_id": 13,
+     "period_ns": 1012,
+     "priority": 12
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1013,
+     "execution_ns": 1,
+     "id": "t14",
+     "jitter_ns": 0,
+     "native_id": 14,
+     "period_ns": 1013,
+     "priority": 13
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1014,
+     "execution_ns": 1,
+     "id": "t15",
+     "jitter_ns": 0,
+     "native_id": 15,
+     "period_ns": 1014,
+     "priority": 14
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1015,
+     "execution_ns": 1,
+     "id": "t16",
+     "jitter_ns": 0,
+     "native_id": 16,
+     "period_ns": 1015,
+     "priority": 15
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1016,
+     "execution_ns": 1,
+     "id": "t17",
+     "jitter_ns": 0,
+     "native_id": 17,
+     "period_ns": 1016,
+     "priority": 16
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1017,
+     "execution_ns": 1,
+     "id": "t18",
+     "jitter_ns": 0,
+     "native_id": 18,
+     "period_ns": 1017,
+     "priority": 17
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1018,
+     "execution_ns": 1,
+     "id": "t19",
+     "jitter_ns": 0,
+     "native_id": 19,
+     "period_ns": 1018,
+     "priority": 18
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1019,
+     "execution_ns": 1,
+     "id": "t20",
+     "jitter_ns": 0,
+     "native_id": 20,
+     "period_ns": 1019,
+     "priority": 19
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1020,
+     "execution_ns": 1,
+     "id": "t21",
+     "jitter_ns": 0,
+     "native_id": 21,
+     "period_ns": 1020,
+     "priority": 20
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1021,
+     "execution_ns": 1,
+     "id": "t22",
+     "jitter_ns": 0,
+     "native_id": 22,
+     "period_ns": 1021,
+     "priority": 21
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1022,
+     "execution_ns": 1,
+     "id": "t23",
+     "jitter_ns": 0,
+     "native_id": 23,
+     "period_ns": 1022,
+     "priority": 22
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1023,
+     "execution_ns": 1,
+     "id": "t24",
+     "jitter_ns": 0,
+     "native_id": 24,
+     "period_ns": 1023,
+     "priority": 23
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1024,
+     "execution_ns": 1,
+     "id": "t25",
+     "jitter_ns": 0,
+     "native_id": 25,
+     "period_ns": 1024,
+     "priority": 24
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1025,
+     "execution_ns": 1,
+     "id": "t26",
+     "jitter_ns": 0,
+     "native_id": 26,
+     "period_ns": 1025,
+     "priority": 25
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1026,
+     "execution_ns": 1,
+     "id": "t27",
+     "jitter_ns": 0,
+     "native_id": 27,
+     "period_ns": 1026,
+     "priority": 26
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1027,
+     "execution_ns": 1,
+     "id": "t28",
+     "jitter_ns": 0,
+     "native_id": 28,
+     "period_ns": 1027,
+     "priority": 27
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1028,
+     "execution_ns": 1,
+     "id": "t29",
+     "jitter_ns": 0,
+     "native_id": 29,
+     "period_ns": 1028,
+     "priority": 28
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1029,
+     "execution_ns": 1,
+     "id": "t30",
+     "jitter_ns": 0,
+     "native_id": 30,
+     "period_ns": 1029,
+     "priority": 29
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1030,
+     "execution_ns": 1,
+     "id": "t31",
+     "jitter_ns": 0,
+     "native_id": 31,
+     "period_ns": 1030,
+     "priority": 30
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1031,
+     "execution_ns": 1,
+     "id": "t32",
+     "jitter_ns": 0,
+     "native_id": 32,
+     "period_ns": 1031,
+     "priority": 31
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1032,
+     "execution_ns": 1,
+     "id": "t33",
+     "jitter_ns": 0,
+     "native_id": 33,
+     "period_ns": 1032,
+     "priority": 32
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1033,
+     "execution_ns": 1,
+     "id": "t34",
+     "jitter_ns": 0,
+     "native_id": 34,
+     "period_ns": 1033,
+     "priority": 33
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1034,
+     "execution_ns": 1,
+     "id": "t35",
+     "jitter_ns": 0,
+     "native_id": 35,
+     "period_ns": 1034,
+     "priority": 34
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1035,
+     "execution_ns": 1,
+     "id": "t36",
+     "jitter_ns": 0,
+     "native_id": 36,
+     "period_ns": 1035,
+     "priority": 35
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1036,
+     "execution_ns": 1,
+     "id": "t37",
+     "jitter_ns": 0,
+     "native_id": 37,
+     "period_ns": 1036,
+     "priority": 36
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1037,
+     "execution_ns": 1,
+     "id": "t38",
+     "jitter_ns": 0,
+     "native_id": 38,
+     "period_ns": 1037,
+     "priority": 37
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1038,
+     "execution_ns": 1,
+     "id": "t39",
+     "jitter_ns": 0,
+     "native_id": 39,
+     "period_ns": 1038,
+     "priority": 38
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1039,
+     "execution_ns": 1,
+     "id": "t40",
+     "jitter_ns": 0,
+     "native_id": 40,
+     "period_ns": 1039,
+     "priority": 39
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1040,
+     "execution_ns": 1,
+     "id": "t41",
+     "jitter_ns": 0,
+     "native_id": 41,
+     "period_ns": 1040,
+     "priority": 40
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1041,
+     "execution_ns": 1,
+     "id": "t42",
+     "jitter_ns": 0,
+     "native_id": 42,
+     "period_ns": 1041,
+     "priority": 41
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1042,
+     "execution_ns": 1,
+     "id": "t43",
+     "jitter_ns": 0,
+     "native_id": 43,
+     "period_ns": 1042,
+     "priority": 42
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1043,
+     "execution_ns": 1,
+     "id": "t44",
+     "jitter_ns": 0,
+     "native_id": 44,
+     "period_ns": 1043,
+     "priority": 43
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1044,
+     "execution_ns": 1,
+     "id": "t45",
+     "jitter_ns": 0,
+     "native_id": 45,
+     "period_ns": 1044,
+     "priority": 44
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1045,
+     "execution_ns": 1,
+     "id": "t46",
+     "jitter_ns": 0,
+     "native_id": 46,
+     "period_ns": 1045,
+     "priority": 45
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1046,
+     "execution_ns": 1,
+     "id": "t47",
+     "jitter_ns": 0,
+     "native_id": 47,
+     "period_ns": 1046,
+     "priority": 46
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1047,
+     "execution_ns": 1,
+     "id": "t48",
+     "jitter_ns": 0,
+     "native_id": 48,
+     "period_ns": 1047,
+     "priority": 47
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1048,
+     "execution_ns": 1,
+     "id": "t49",
+     "jitter_ns": 0,
+     "native_id": 49,
+     "period_ns": 1048,
+     "priority": 48
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1049,
+     "execution_ns": 1,
+     "id": "t50",
+     "jitter_ns": 0,
+     "native_id": 50,
+     "period_ns": 1049,
+     "priority": 49
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1050,
+     "execution_ns": 1,
+     "id": "t51",
+     "jitter_ns": 0,
+     "native_id": 51,
+     "period_ns": 1050,
+     "priority": 50
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1051,
+     "execution_ns": 1,
+     "id": "t52",
+     "jitter_ns": 0,
+     "native_id": 52,
+     "period_ns": 1051,
+     "priority": 51
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1052,
+     "execution_ns": 1,
+     "id": "t53",
+     "jitter_ns": 0,
+     "native_id": 53,
+     "period_ns": 1052,
+     "priority": 52
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1053,
+     "execution_ns": 1,
+     "id": "t54",
+     "jitter_ns": 0,
+     "native_id": 54,
+     "period_ns": 1053,
+     "priority": 53
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1054,
+     "execution_ns": 1,
+     "id": "t55",
+     "jitter_ns": 0,
+     "native_id": 55,
+     "period_ns": 1054,
+     "priority": 54
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1055,
+     "execution_ns": 1,
+     "id": "t56",
+     "jitter_ns": 0,
+     "native_id": 56,
+     "period_ns": 1055,
+     "priority": 55
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1056,
+     "execution_ns": 1,
+     "id": "t57",
+     "jitter_ns": 0,
+     "native_id": 57,
+     "period_ns": 1056,
+     "priority": 56
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1057,
+     "execution_ns": 1,
+     "id": "t58",
+     "jitter_ns": 0,
+     "native_id": 58,
+     "period_ns": 1057,
+     "priority": 57
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1058,
+     "execution_ns": 1,
+     "id": "t59",
+     "jitter_ns": 0,
+     "native_id": 59,
+     "period_ns": 1058,
+     "priority": 58
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1059,
+     "execution_ns": 1,
+     "id": "t60",
+     "jitter_ns": 0,
+     "native_id": 60,
+     "period_ns": 1059,
+     "priority": 59
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1060,
+     "execution_ns": 1,
+     "id": "t61",
+     "jitter_ns": 0,
+     "native_id": 61,
+     "period_ns": 1060,
+     "priority": 60
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1061,
+     "execution_ns": 1,
+     "id": "t62",
+     "jitter_ns": 0,
+     "native_id": 62,
+     "period_ns": 1061,
+     "priority": 61
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1062,
+     "execution_ns": 1,
+     "id": "t63",
+     "jitter_ns": 0,
+     "native_id": 63,
+     "period_ns": 1062,
+     "priority": 62
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1063,
+     "execution_ns": 1,
+     "id": "t64",
+     "jitter_ns": 0,
+     "native_id": 64,
+     "period_ns": 1063,
+     "priority": 63
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1064,
+     "execution_ns": 1,
+     "id": "t65",
+     "jitter_ns": 0,
+     "native_id": 65,
+     "period_ns": 1064,
+     "priority": 64
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1065,
+     "execution_ns": 1,
+     "id": "t66",
+     "jitter_ns": 0,
+     "native_id": 66,
+     "period_ns": 1065,
+     "priority": 65
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1066,
+     "execution_ns": 1,
+     "id": "t67",
+     "jitter_ns": 0,
+     "native_id": 67,
+     "period_ns": 1066,
+     "priority": 66
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1067,
+     "execution_ns": 1,
+     "id": "t68",
+     "jitter_ns": 0,
+     "native_id": 68,
+     "period_ns": 1067,
+     "priority": 67
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1068,
+     "execution_ns": 1,
+     "id": "t69",
+     "jitter_ns": 0,
+     "native_id": 69,
+     "period_ns": 1068,
+     "priority": 68
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1069,
+     "execution_ns": 1,
+     "id": "t70",
+     "jitter_ns": 0,
+     "native_id": 70,
+     "period_ns": 1069,
+     "priority": 69
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1070,
+     "execution_ns": 1,
+     "id": "t71",
+     "jitter_ns": 0,
+     "native_id": 71,
+     "period_ns": 1070,
+     "priority": 70
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1071,
+     "execution_ns": 1,
+     "id": "t72",
+     "jitter_ns": 0,
+     "native_id": 72,
+     "period_ns": 1071,
+     "priority": 71
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1072,
+     "execution_ns": 1,
+     "id": "t73",
+     "jitter_ns": 0,
+     "native_id": 73,
+     "period_ns": 1072,
+     "priority": 72
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1073,
+     "execution_ns": 1,
+     "id": "t74",
+     "jitter_ns": 0,
+     "native_id": 74,
+     "period_ns": 1073,
+     "priority": 73
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1074,
+     "execution_ns": 1,
+     "id": "t75",
+     "jitter_ns": 0,
+     "native_id": 75,
+     "period_ns": 1074,
+     "priority": 74
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1075,
+     "execution_ns": 1,
+     "id": "t76",
+     "jitter_ns": 0,
+     "native_id": 76,
+     "period_ns": 1075,
+     "priority": 75
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1076,
+     "execution_ns": 1,
+     "id": "t77",
+     "jitter_ns": 0,
+     "native_id": 77,
+     "period_ns": 1076,
+     "priority": 76
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1077,
+     "execution_ns": 1,
+     "id": "t78",
+     "jitter_ns": 0,
+     "native_id": 78,
+     "period_ns": 1077,
+     "priority": 77
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1078,
+     "execution_ns": 1,
+     "id": "t79",
+     "jitter_ns": 0,
+     "native_id": 79,
+     "period_ns": 1078,
+     "priority": 78
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1079,
+     "execution_ns": 1,
+     "id": "t80",
+     "jitter_ns": 0,
+     "native_id": 80,
+     "period_ns": 1079,
+     "priority": 79
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1080,
+     "execution_ns": 1,
+     "id": "t81",
+     "jitter_ns": 0,
+     "native_id": 81,
+     "period_ns": 1080,
+     "priority": 80
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1081,
+     "execution_ns": 1,
+     "id": "t82",
+     "jitter_ns": 0,
+     "native_id": 82,
+     "period_ns": 1081,
+     "priority": 81
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1082,
+     "execution_ns": 1,
+     "id": "t83",
+     "jitter_ns": 0,
+     "native_id": 83,
+     "period_ns": 1082,
+     "priority": 82
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1083,
+     "execution_ns": 1,
+     "id": "t84",
+     "jitter_ns": 0,
+     "native_id": 84,
+     "period_ns": 1083,
+     "priority": 83
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1084,
+     "execution_ns": 1,
+     "id": "t85",
+     "jitter_ns": 0,
+     "native_id": 85,
+     "period_ns": 1084,
+     "priority": 84
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1085,
+     "execution_ns": 1,
+     "id": "t86",
+     "jitter_ns": 0,
+     "native_id": 86,
+     "period_ns": 1085,
+     "priority": 85
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1086,
+     "execution_ns": 1,
+     "id": "t87",
+     "jitter_ns": 0,
+     "native_id": 87,
+     "period_ns": 1086,
+     "priority": 86
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1087,
+     "execution_ns": 1,
+     "id": "t88",
+     "jitter_ns": 0,
+     "native_id": 88,
+     "period_ns": 1087,
+     "priority": 87
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1088,
+     "execution_ns": 1,
+     "id": "t89",
+     "jitter_ns": 0,
+     "native_id": 89,
+     "period_ns": 1088,
+     "priority": 88
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1089,
+     "execution_ns": 1,
+     "id": "t90",
+     "jitter_ns": 0,
+     "native_id": 90,
+     "period_ns": 1089,
+     "priority": 89
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1090,
+     "execution_ns": 1,
+     "id": "t91",
+     "jitter_ns": 0,
+     "native_id": 91,
+     "period_ns": 1090,
+     "priority": 90
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1091,
+     "execution_ns": 1,
+     "id": "t92",
+     "jitter_ns": 0,
+     "native_id": 92,
+     "period_ns": 1091,
+     "priority": 91
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1092,
+     "execution_ns": 1,
+     "id": "t93",
+     "jitter_ns": 0,
+     "native_id": 93,
+     "period_ns": 1092,
+     "priority": 92
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1093,
+     "execution_ns": 1,
+     "id": "t94",
+     "jitter_ns": 0,
+     "native_id": 94,
+     "period_ns": 1093,
+     "priority": 93
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1094,
+     "execution_ns": 1,
+     "id": "t95",
+     "jitter_ns": 0,
+     "native_id": 95,
+     "period_ns": 1094,
+     "priority": 94
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1095,
+     "execution_ns": 1,
+     "id": "t96",
+     "jitter_ns": 0,
+     "native_id": 96,
+     "period_ns": 1095,
+     "priority": 95
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1096,
+     "execution_ns": 1,
+     "id": "t97",
+     "jitter_ns": 0,
+     "native_id": 97,
+     "period_ns": 1096,
+     "priority": 96
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1097,
+     "execution_ns": 1,
+     "id": "t98",
+     "jitter_ns": 0,
+     "native_id": 98,
+     "period_ns": 1097,
+     "priority": 97
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1098,
+     "execution_ns": 1,
+     "id": "t99",
+     "jitter_ns": 0,
+     "native_id": 99,
+     "period_ns": 1098,
+     "priority": 98
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1099,
+     "execution_ns": 1,
+     "id": "t100",
+     "jitter_ns": 0,
+     "native_id": 100,
+     "period_ns": 1099,
+     "priority": 99
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1100,
+     "execution_ns": 1,
+     "id": "t101",
+     "jitter_ns": 0,
+     "native_id": 101,
+     "period_ns": 1100,
+     "priority": 100
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1101,
+     "execution_ns": 1,
+     "id": "t102",
+     "jitter_ns": 0,
+     "native_id": 102,
+     "period_ns": 1101,
+     "priority": 101
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1102,
+     "execution_ns": 1,
+     "id": "t103",
+     "jitter_ns": 0,
+     "native_id": 103,
+     "period_ns": 1102,
+     "priority": 102
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1103,
+     "execution_ns": 1,
+     "id": "t104",
+     "jitter_ns": 0,
+     "native_id": 104,
+     "period_ns": 1103,
+     "priority": 103
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1104,
+     "execution_ns": 1,
+     "id": "t105",
+     "jitter_ns": 0,
+     "native_id": 105,
+     "period_ns": 1104,
+     "priority": 104
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1105,
+     "execution_ns": 1,
+     "id": "t106",
+     "jitter_ns": 0,
+     "native_id": 106,
+     "period_ns": 1105,
+     "priority": 105
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1106,
+     "execution_ns": 1,
+     "id": "t107",
+     "jitter_ns": 0,
+     "native_id": 107,
+     "period_ns": 1106,
+     "priority": 106
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1107,
+     "execution_ns": 1,
+     "id": "t108",
+     "jitter_ns": 0,
+     "native_id": 108,
+     "period_ns": 1107,
+     "priority": 107
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1108,
+     "execution_ns": 1,
+     "id": "t109",
+     "jitter_ns": 0,
+     "native_id": 109,
+     "period_ns": 1108,
+     "priority": 108
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1109,
+     "execution_ns": 1,
+     "id": "t110",
+     "jitter_ns": 0,
+     "native_id": 110,
+     "period_ns": 1109,
+     "priority": 109
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1110,
+     "execution_ns": 1,
+     "id": "t111",
+     "jitter_ns": 0,
+     "native_id": 111,
+     "period_ns": 1110,
+     "priority": 110
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1111,
+     "execution_ns": 1,
+     "id": "t112",
+     "jitter_ns": 0,
+     "native_id": 112,
+     "period_ns": 1111,
+     "priority": 111
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1112,
+     "execution_ns": 1,
+     "id": "t113",
+     "jitter_ns": 0,
+     "native_id": 113,
+     "period_ns": 1112,
+     "priority": 112
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1113,
+     "execution_ns": 1,
+     "id": "t114",
+     "jitter_ns": 0,
+     "native_id": 114,
+     "period_ns": 1113,
+     "priority": 113
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1114,
+     "execution_ns": 1,
+     "id": "t115",
+     "jitter_ns": 0,
+     "native_id": 115,
+     "period_ns": 1114,
+     "priority": 114
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1115,
+     "execution_ns": 1,
+     "id": "t116",
+     "jitter_ns": 0,
+     "native_id": 116,
+     "period_ns": 1115,
+     "priority": 115
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1116,
+     "execution_ns": 1,
+     "id": "t117",
+     "jitter_ns": 0,
+     "native_id": 117,
+     "period_ns": 1116,
+     "priority": 116
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1117,
+     "execution_ns": 1,
+     "id": "t118",
+     "jitter_ns": 0,
+     "native_id": 118,
+     "period_ns": 1117,
+     "priority": 117
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1118,
+     "execution_ns": 1,
+     "id": "t119",
+     "jitter_ns": 0,
+     "native_id": 119,
+     "period_ns": 1118,
+     "priority": 118
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1119,
+     "execution_ns": 1,
+     "id": "t120",
+     "jitter_ns": 0,
+     "native_id": 120,
+     "period_ns": 1119,
+     "priority": 119
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1120,
+     "execution_ns": 1,
+     "id": "t121",
+     "jitter_ns": 0,
+     "native_id": 121,
+     "period_ns": 1120,
+     "priority": 120
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1121,
+     "execution_ns": 1,
+     "id": "t122",
+     "jitter_ns": 0,
+     "native_id": 122,
+     "period_ns": 1121,
+     "priority": 121
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1122,
+     "execution_ns": 1,
+     "id": "t123",
+     "jitter_ns": 0,
+     "native_id": 123,
+     "period_ns": 1122,
+     "priority": 122
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1123,
+     "execution_ns": 1,
+     "id": "t124",
+     "jitter_ns": 0,
+     "native_id": 124,
+     "period_ns": 1123,
+     "priority": 123
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1124,
+     "execution_ns": 1,
+     "id": "t125",
+     "jitter_ns": 0,
+     "native_id": 125,
+     "period_ns": 1124,
+     "priority": 124
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1125,
+     "execution_ns": 1,
+     "id": "t126",
+     "jitter_ns": 0,
+     "native_id": 126,
+     "period_ns": 1125,
+     "priority": 125
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1126,
+     "execution_ns": 1,
+     "id": "t127",
+     "jitter_ns": 0,
+     "native_id": 127,
+     "period_ns": 1126,
+     "priority": 126
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1127,
+     "execution_ns": 1,
+     "id": "t128",
+     "jitter_ns": 0,
+     "native_id": 128,
+     "period_ns": 1127,
+     "priority": 127
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1128,
+     "execution_ns": 1,
+     "id": "t129",
+     "jitter_ns": 0,
+     "native_id": 129,
+     "period_ns": 1128,
+     "priority": 128
+    }
+   ]
+  },
+  {
+   "class": "python_only_field",
+   "domain": "python_only",
+   "name": "domain_jitter_release_offset",
+   "native_representable": false,
+   "note": "the native struct has no release-jitter field at all",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 12,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 4,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "python_only_field",
+   "domain": "python_only",
+   "name": "domain_jitter_higher_priority_interference",
+   "native_representable": false,
+   "note": "jitter on the higher-priority task reaches the lower task only through the interference term; the zero-jitter projection is schedulable",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 100,
+     "execution_ns": 40,
+     "id": "t1",
+     "jitter_ns": 60,
+     "native_id": 1,
+     "period_ns": 100,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 100,
+     "execution_ns": 30,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 100,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "python_only_range",
+   "domain": "python_only",
+   "name": "domain_period_above_uint32",
+   "native_representable": false,
+   "note": "above the native uint32 field ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1099511627776,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1099511627776,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "python_only_range",
+   "domain": "python_only",
+   "name": "domain_priority_above_uint32",
+   "native_representable": false,
+   "note": "priority above the native uint32 field ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 4294967296
+    }
+   ]
+  },
+  {
+   "class": "python_only_range",
+   "domain": "python_only",
+   "name": "domain_blocking_above_uint32",
+   "native_representable": false,
+   "note": "blocking above the native uint32 field ceiling",
+   "tasks": [
+    {
+     "blocking_ns": 4294967296,
+     "deadline_ns": 100,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 100,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "invalid_input",
+   "domain": "both_refused",
+   "name": "refuse_empty_task_set",
+   "native_representable": true,
+   "note": "native engine refuses count==0",
+   "tasks": []
+  },
+  {
+   "class": "invalid_input",
+   "domain": "both_refused",
+   "name": "refuse_zero_period",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 0,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 0,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "invalid_input",
+   "domain": "both_refused",
+   "name": "refuse_zero_execution",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 0,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "invalid_input",
+   "domain": "both_refused",
+   "name": "refuse_deadline_above_period",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 11,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "invalid_input",
+   "domain": "both_refused",
+   "name": "refuse_execution_above_deadline",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "conflicting_input",
+   "domain": "both_refused",
+   "name": "refuse_duplicate_priority",
+   "native_representable": true,
+   "note": "",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "conflicting_input",
+   "domain": "both_refused",
+   "name": "refuse_duplicate_identity",
+   "native_representable": true,
+   "note": "native ZARC_CONFLICT, Python ValueError",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 20,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_000",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 120,
+     "execution_ns": 13,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 500,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 31,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 32,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 35,
+     "execution_ns": 5,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 160,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 5,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 27,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 32,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_001",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 16,
+     "execution_ns": 7,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 128,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_002",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 8,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 16,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 128,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 19,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 20,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_003",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 294,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 7,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 32,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 17,
+     "deadline_ns": 69,
+     "execution_ns": 6,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 80,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 20,
+     "execution_ns": 5,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 64,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 103,
+     "deadline_ns": 412,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 500,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 138,
+     "execution_ns": 3,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 320,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_004",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 4,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 15,
+     "deadline_ns": 63,
+     "execution_ns": 5,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 241,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 800,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 4,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_005",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 195,
+     "execution_ns": 7,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 200,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 220,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 400,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_006",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 26,
+     "execution_ns": 13,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 95,
+     "deadline_ns": 380,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 500,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_007",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 134,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 12,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 32,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 75,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 200,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 76,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 800,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 86,
+     "execution_ns": 7,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 100,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 32,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_008",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 16,
+     "execution_ns": 4,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 80,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 22,
+     "execution_ns": 6,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 128,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 4,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 4,
+     "deadline_ns": 19,
+     "execution_ns": 9,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 800,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 4,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_009",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 33,
+     "deadline_ns": 133,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 200,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 40,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 21,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 250,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_010",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 9,
+     "execution_ns": 9,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_011",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 54,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 80,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 12,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_012",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 6,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 12,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 12,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_013",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 8,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 23,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 40,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 14,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 200,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_014",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 24,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 128,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 135,
+     "deadline_ns": 540,
+     "execution_ns": 8,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 800,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 7,
+     "deadline_ns": 30,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 40,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_015",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 9,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 50,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_016",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 7,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 16,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 62,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 128,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 29,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 5,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 40,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_017",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 31,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 160,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 191,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 250,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 13,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 32,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 12,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 64,
+     "execution_ns": 10,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 128,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 10,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 8,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 12,
+     "execution_ns": 4,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 16,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_018",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 30,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 396,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 800,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 9,
+     "deadline_ns": 39,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 320,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 20,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 20,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 231,
+     "execution_ns": 4,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 28,
+     "execution_ns": 3,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 100,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 35,
+     "execution_ns": 5,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 40,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_019",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 24,
+     "execution_ns": 6,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 80,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 55,
+     "deadline_ns": 223,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 400,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 822,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_020",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 141,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 92,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 160,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 333,
+     "execution_ns": 6,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 640,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 863,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1000,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_021",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 2,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 22,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 32,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 6,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 118,
+     "execution_ns": 13,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 200,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_022",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 3,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 4,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 4,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 3,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_023",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 12,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 126,
+     "execution_ns": 7,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 160,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 12,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 27,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 400,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 33,
+     "deadline_ns": 132,
+     "execution_ns": 4,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_024",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 104,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 160,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 5,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 4,
+     "deadline_ns": 16,
+     "execution_ns": 12,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 20,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 34,
+     "execution_ns": 8,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 64,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 18,
+     "execution_ns": 6,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 25,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_025",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 258,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 2,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 17,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 4,
+     "execution_ns": 4,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 6,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_026",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_027",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 6,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_028",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 64,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_029",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 130,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 160,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 98,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 800,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 447,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 640,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_030",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 26,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 17,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 40,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 14,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 4,
+     "deadline_ns": 18,
+     "execution_ns": 3,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 40,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_031",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 437,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 640,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 20,
+     "deadline_ns": 80,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 800,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 8,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1000,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 4,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 12,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_032",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 372,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 235,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 320,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 37,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 50,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_033",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 391,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 800,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 546,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 800,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 10,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_034",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 297,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 252,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 320,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 43,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 50,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 62,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 80,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 18,
+     "deadline_ns": 73,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_035",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 11,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 12,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_036",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 16,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 16,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 7,
+     "deadline_ns": 30,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 400,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 13,
+     "execution_ns": 5,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 50,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 3,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 222,
+     "execution_ns": 7,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 250,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 37,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 50,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 16,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_037",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 467,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 500,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 53,
+     "deadline_ns": 215,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 500,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 3,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 40,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 160,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 77,
+     "deadline_ns": 310,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 12,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 5,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_038",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 30,
+     "execution_ns": 7,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 3,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_039",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 135,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 160,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 2,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_040",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 9,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 64,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_041",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 178,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 125,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 320,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 3,
+     "deadline_ns": 13,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 16,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 3,
+     "deadline_ns": 13,
+     "execution_ns": 13,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 32,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 10,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 12,
+     "execution_ns": 10,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 12,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 3,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_042",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 18,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 25,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 67,
+     "deadline_ns": 269,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 1000,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 12,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 16,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 385,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1000,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 200,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 83,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 640,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_043",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 8,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 102,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 128,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 142,
+     "execution_ns": 8,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 250,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 3,
+     "deadline_ns": 12,
+     "execution_ns": 7,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 12,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 136,
+     "execution_ns": 2,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 400,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 14,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 16,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_044",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 186,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 4,
+     "execution_ns": 4,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 27,
+     "execution_ns": 9,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 50,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 450,
+     "execution_ns": 9,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 16,
+     "execution_ns": 2,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 32,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 564,
+     "execution_ns": 12,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 640,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 22,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 25,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_045",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 242,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 250,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 897,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1000,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 40,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_046",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 16,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 32,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_047",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 898,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 44,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 500,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 63,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 100,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 52,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 160,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 26,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 32,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 173,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 640,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_048",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 32,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 80,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 20,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 7,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 12,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_049",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 201,
+     "execution_ns": 6,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 891,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1000,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 6,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 25,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_050",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 10,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 51,
+     "execution_ns": 4,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 100,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 122,
+     "execution_ns": 5,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 128,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 3,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 16,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_051",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 108,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 9,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 12,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 2,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 5,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 40,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_052",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 25,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 51,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 128,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 111,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 160,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 19,
+     "execution_ns": 4,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 25,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 8,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 121,
+     "deadline_ns": 484,
+     "execution_ns": 7,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 500,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 2,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 20,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_053",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 17,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 64,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 218,
+     "execution_ns": 9,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1000,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 79,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 250,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 41,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 160,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_054",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 335,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 3,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 11,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 12,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_055",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 110,
+     "execution_ns": 8,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 400,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 6,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_056",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 7,
+     "execution_ns": 6,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 8,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 29,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 32,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 6,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_057",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 15,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 50,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 181,
+     "execution_ns": 6,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 250,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_058",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 214,
+     "execution_ns": 11,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 209,
+     "execution_ns": 10,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 250,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 829,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1000,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 188,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 1000,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 730,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 39,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 64,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 15,
+     "execution_ns": 3,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 32,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 35,
+     "execution_ns": 2,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 80,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_059",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 47,
+     "deadline_ns": 188,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 200,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 31,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 40,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 110,
+     "execution_ns": 13,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 160,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 4,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 29,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 100,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 120,
+     "execution_ns": 4,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 160,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_060",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 42,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 640,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 417,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 640,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 4,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 7,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 20,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 267,
+     "execution_ns": 5,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 320,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 11,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 40,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 6,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_061",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 243,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_062",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 373,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 500,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 21,
+     "execution_ns": 7,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 32,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 39,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 320,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 10,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 9,
+     "deadline_ns": 37,
+     "execution_ns": 5,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 80,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_063",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 15,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 128,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 22,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 64,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_064",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 419,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 640,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 944,
+     "execution_ns": 6,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 1000,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_065",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 430,
+     "execution_ns": 4,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 1000,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 2,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 26,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 7,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 8,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 159,
+     "deadline_ns": 638,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 800,
+     "priority": 4
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_066",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 5,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 295,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 320,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 11,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 50,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_067",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 604,
+     "execution_ns": 8,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 640,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 10,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 10,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 10,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_068",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 51,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 2,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 3,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_069",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 89,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 128,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 12,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 400,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 400,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 12,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 76,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 200,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 5,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 40,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 128,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 2,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_070",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 8,
+     "execution_ns": 8,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 4,
+     "deadline_ns": 19,
+     "execution_ns": 6,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 50,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 18,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 20,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 65,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 160,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 269,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 43,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 100,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 11,
+     "execution_ns": 5,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 16,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_071",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 122,
+     "execution_ns": 6,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 33,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 40,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 6,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 10,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_072",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 4,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 462,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 500,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 3,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 41,
+     "execution_ns": 10,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 50,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 56,
+     "deadline_ns": 224,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 80,
+     "execution_ns": 13,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 800,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_073",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 26,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 40,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 75,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 160,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 4,
+     "execution_ns": 3,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 10,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 18,
+     "execution_ns": 4,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 50,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 5,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 10,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 11,
+     "execution_ns": 2,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 20,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 15,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 20,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_074",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 5,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 20,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 11,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 16,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 262,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 640,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_075",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 19,
+     "execution_ns": 5,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 20,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 5,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 12,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 12,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 315,
+     "execution_ns": 5,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 640,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 3,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 4,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 4,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 64,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_076",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 8,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 405,
+     "execution_ns": 5,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 640,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_077",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 210,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 15,
+     "execution_ns": 6,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 200,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_078",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 2,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 6,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 3,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 16,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 796,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 800,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_079",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 59,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 8,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 12,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 16,
+     "deadline_ns": 67,
+     "execution_ns": 9,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 160,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_080",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 22,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 62,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 160,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 888,
+     "execution_ns": 5,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1000,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 633,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 800,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 10,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 23,
+     "deadline_ns": 94,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 160,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_081",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 10,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 20,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 31,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 40,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 716,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 1000,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 10,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 10,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_082",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 27,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 32,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 13,
+     "deadline_ns": 53,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 100,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 131,
+     "deadline_ns": 527,
+     "execution_ns": 12,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 22,
+     "execution_ns": 5,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 64,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 9,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 40,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 8,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_083",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 188,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 3,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 67,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 400,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 15,
+     "execution_ns": 7,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 200,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 9,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 12,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 45,
+     "execution_ns": 3,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 200,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 30,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 40,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 10,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_084",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 57,
+     "deadline_ns": 230,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 400,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 59,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 80,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_085",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 73,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 194,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 250,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 2,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 65,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 500,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 706,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 1000,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 101,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 200,
+     "priority": 5
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_086",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 7,
+     "deadline_ns": 29,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 64,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 8,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 6,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 41,
+     "execution_ns": 2,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 160,
+     "priority": 3
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_087",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 3,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 19,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 25,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 5,
+     "execution_ns": 5,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 7,
+     "execution_ns": 1,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 40,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 140,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 500,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 2,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 2,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 6,
+     "priority": 6
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_088",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 23,
+     "execution_ns": 4,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 64,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 6,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 6,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 32,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 50,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 140,
+     "execution_ns": 7,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 640,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 529,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 800,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 141,
+     "execution_ns": 5,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 250,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 6,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 201,
+     "execution_ns": 2,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 400,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_089",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 3,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 4,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 60,
+     "execution_ns": 7,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 400,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 3,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 25,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 303,
+     "execution_ns": 12,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 320,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 15,
+     "deadline_ns": 62,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 128,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 20,
+     "execution_ns": 9,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 20,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 56,
+     "execution_ns": 3,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 80,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 93,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 100,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_090",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 7,
+     "execution_ns": 1,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 12,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 87,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 320,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 5,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 5,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 11,
+     "execution_ns": 5,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 16,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 54,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 250,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 498,
+     "execution_ns": 1,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 500,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 17,
+     "execution_ns": 8,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 25,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 17,
+     "execution_ns": 9,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 80,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_091",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 442,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 800,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 3,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 8,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 13,
+     "execution_ns": 3,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 80,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 12,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 5,
+     "execution_ns": 5,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 5,
+     "priority": 5
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 82,
+     "execution_ns": 1,
+     "id": "t7",
+     "jitter_ns": 0,
+     "native_id": 7,
+     "period_ns": 128,
+     "priority": 6
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 121,
+     "execution_ns": 1,
+     "id": "t8",
+     "jitter_ns": 0,
+     "native_id": 8,
+     "period_ns": 250,
+     "priority": 7
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_092",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 165,
+     "execution_ns": 3,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 250,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 3,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 32,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 2,
+     "execution_ns": 2,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 2,
+     "priority": 2
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_093",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 4,
+     "execution_ns": 4,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 4,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 1,
+     "execution_ns": 1,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 3,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_094",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 162,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 320,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 1,
+     "deadline_ns": 4,
+     "execution_ns": 2,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 4,
+     "priority": 1
+    }
+   ]
+  },
+  {
+   "class": "randomised",
+   "domain": "shared",
+   "name": "random_shared_095",
+   "native_representable": true,
+   "note": "seeded sample inside the shared input domain",
+   "tasks": [
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 10,
+     "execution_ns": 2,
+     "id": "t1",
+     "jitter_ns": 0,
+     "native_id": 1,
+     "period_ns": 10,
+     "priority": 0
+    },
+    {
+     "blocking_ns": 2,
+     "deadline_ns": 5,
+     "execution_ns": 4,
+     "id": "t2",
+     "jitter_ns": 0,
+     "native_id": 2,
+     "period_ns": 5,
+     "priority": 1
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 6,
+     "execution_ns": 1,
+     "id": "t3",
+     "jitter_ns": 0,
+     "native_id": 3,
+     "period_ns": 64,
+     "priority": 2
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 12,
+     "execution_ns": 4,
+     "id": "t4",
+     "jitter_ns": 0,
+     "native_id": 4,
+     "period_ns": 50,
+     "priority": 3
+    },
+    {
+     "blocking_ns": 5,
+     "deadline_ns": 98,
+     "execution_ns": 1,
+     "id": "t5",
+     "jitter_ns": 0,
+     "native_id": 5,
+     "period_ns": 200,
+     "priority": 4
+    },
+    {
+     "blocking_ns": 0,
+     "deadline_ns": 114,
+     "execution_ns": 7,
+     "id": "t6",
+     "jitter_ns": 0,
+     "native_id": 6,
+     "period_ns": 400,
+     "priority": 5
+    }
+   ]
+  }
+ ],
+ "declared_limits": {
+  "native_field_maximum": 4294967295,
+  "native_max_iterations": 128,
+  "native_max_tasks": 8,
+  "python_field_maximum": 9223372036854775807,
+  "python_max_iterations": 10000,
+  "python_max_tasks": 128
+ },
+ "purpose": "Single machine-readable task-set corpus for the differential conformance test between the native zarc_schedule_analyze candidate in src/runtime/core/include/zarc/scheduling.h and the engineering-platform response_time_analysis candidate. Inputs only: no engine verdict is recorded here, so neither engine is graded against its own output.",
+ "schema": "zarc.response-time-task-set-corpus/1",
+ "shared_input_domain": {
+  "agreement": "Within this domain both engines must report the same schedulability verdict and the same per-task response bound for every case whose recurrence reaches a fixed point or a provable deadline exceedance within the native ZARC_SCHEDULE_MAX_ITERATIONS ceiling.",
+  "excluded": "Cases whose iteration requirement exceeds the native ceiling are outside the agreement region because the two iteration ceilings differ; they are characterised instead of asserted equal.",
+  "max_tasks": 8,
+  "ordering": "cases are supplied in ascending priority order, smaller number is higher",
+  "release_jitter": "all jitter_ns are zero; the native struct has no jitter field",
+  "task_count_minimum": 1,
+  "timing_field_maximum": 4294967295,
+  "timing_field_minimum": 1
+ },
+ "verdict_mapping": {
+  "ZARC_CONFLICT": "ValueError raised by analyze",
+  "ZARC_INVALID": "ValueError raised by analyze",
+  "ZARC_OK": "result PASS with every row reason CONVERGED",
+  "ZARC_UNAVAILABLE": "first failing row reason BOUND_EXCEEDS_DEADLINE",
+  "ZARC_UNKNOWN": "first failing row reason ITERATION_LIMIT"
+ }
+}

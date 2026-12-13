@@ -53,9 +53,20 @@ The formal maturity column below is distinct from the maintainer decision, which
 python docs/verify_requirements_5.py
 python -m engineering.tooling.architecture.gen_architecture_traceability --check
 python -m engineering.tooling.architecture.verify_architecture
+python -m engineering architecture verify-allocation-review
 ```
 
 `gen_architecture_traceability.py` regenerates [traceability/requirements-traceability.csv](traceability/requirements-traceability.csv) from the active requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and requirement-artifact hashes. Neither script changes requirement content.
+
+Each allocation row also records its provenance: `Allocation_Rule_ID` (which rule won)
+and `Allocation_Basis`. A basis of `SEMANTIC_KEYWORD` means a keyword of that rule
+actually occurred in the requirement; `BLANKET_DEFAULT` means the rule carries no
+keyword at all and allocated the requirement from its identity prefix alone. The
+report lists both counts separately. `verify-allocation-review` requires a recorded
+review disposition for every `BLANKET_DEFAULT` requirement in
+[review/allocation-review.csv](review/allocation-review.csv); those rows are seeded
+`UNREVIEWED`, so the gate is red until a named reviewer disposition is recorded.
+Neither the attribution nor a passing gate claims that an allocation is correct.
 
 ## Scope boundary
 

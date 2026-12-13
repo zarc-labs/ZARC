@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: MIT
+"""The public runtime header surface must record a status for every header.
+
+Positive and negative cases are mutation-verified against a synthetic tree, so
+a gate that stops reporting cannot pass silently. The real-tree case asserts
+today's recorded designations; it does not claim any target behaviour works.
+"""
+from pathlib import Path, PurePosixPath
+import json
+import re
+import shutil
+import tempfile
+import unittest
+
+from engineering.tooling.verification.header_status_surface import (
+    CANDIDATE_PATH, INCLUDE_DIR, inspect)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+HEADER = "zarc_widget.h"
+REQUIREMENT = "ZARC-RT-999"
+CONSUMER = "src/runtime/core/zephyr-tests/rt-999/src/main.c"
+
+
+def _write(root, relative, text):
+    path = root / Path(*relative.split("/"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path
+
+
+def _candidate_record(header, requirement=REQUIREMENT):
+    return {"schema": 1, "links": [{
+        "requirement_id": requirement, "design": "docs/design/x.md",
+        "source_paths": [f"{INCLUDE_DIR.as_posix()}/{header}"],
+        "test_paths": [], "native_source_anchors": [
+            {"path": f"{INCLUDE_DIR.as_posix()}/{header}", "symbol": "zarc_widget_f",
+             "anchor": "static inline int zarc_widget_f(void)", "scope": "held design"}]}]}
+
+
+def _tree(test, header_text, consumers=(), safety_adjacent=(), extras=None, record=None):
+    """Build a minimal repository-shaped tree, classify it, and schedule removal.
+
+    A baseline translation unit keeps the support header genuinely consumed,
+    so a test only reports the condition it is about to mutate. ``extras``
+    adds further headers under test without disturbing that baseline.
+    """
+    root = Path(tempfile.mkdtemp())
+    test.addCleanup(shutil.rmtree, root, True)
+    _write(root, INCLUDE_DIR.as_posix() + "/core.h",
+           "/* SPDX-License-Identifier: MIT */\n#ifndef ZARC_CORE_H\n#endif\n")
+    _write(root, INCLUDE_DIR.as_posix() + "/" + HEADER, header_text)
+    _write(root, "src/runtime/core/src/core.c", '#include "zarc/core.h"\nint zarc_core(void);\n')
+    for name, text in (extras or {}).items():
+        _write(root, INCLUDE_DIR.as_posix() + "/" + name, text)
+    _write(root, CANDIDATE_PATH.as_posix(),
+           json.dumps(record if record is not None else _candidate_record(HEADER),
+                      indent=2) + "\n")
+    for consumer in consumers:
+        _write(root, consumer,
+               '#include "zarc/%s"\n' % HEADER)
+    return inspect(root, safety_adjacent=frozenset(safety_adjacent))
+
+
+def _header(marker=""):
+    guard = "#ifndef ZARC_WIDGET_H\n#define ZARC_WIDGET_H\n"
+    return ("/* SPDX-License-Identifier: MIT */\n" + marker + guard
+            + "static inline int zarc_widget_f(void);\n#endif\n")
+
+
+def _findings(report, header=HEADER):
+    return [f for f in report["findings"] if f.startswith(header + ":")]
+
+
+def _row(report, header):
+    return next(row for row in report["rows"] if row["header"] == header)
+
+
+class HeaderStatusSurfaceTests(unittest.TestCase):
+    CANDIDATE = "/* ZARC-SURFACE: candidate (%s) */\n" % REQUIREMENT
+    CONSUMED = "/* ZARC-SURFACE: consumed (%s) */\n" % REQUIREMENT
+
+    def test_recorded_candidate_without_consumer_passes(self):
+        report = _tree(self, _header(self.CANDIDATE))
+        self.assertEqual(_findings(report), [])
+        self.assertEqual(_row(report, HEADER)["status"], "candidate")
+        self.assertEqual(report["verdict"], "PASS")
+
+    def test_new_header_with_no_status_is_rejected(self):
+        # This is the audit's condition: nobody includes it, nobody designated
+        # it. Adding a status marker is the only way to clear the finding.
+        report = _tree(self, _header())
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("no recorded status and no consumer", findings[0])
+        self.assertEqual(report["verdict"], "FAIL")
+        self.assertEqual(_row(report, HEADER)["status"], "unrecorded")
+
+    def test_candidate_header_that_gains_a_consumer_is_flagged(self):
+        quiet = _tree(self, _header(self.CANDIDATE))
+        self.assertEqual(_findings(quiet), [])
+        report = _tree(self, _header(self.CANDIDATE), consumers=(CONSUMER,))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("declared candidate but now included by", findings[0])
+        self.assertIn(CONSUMER, findings[0])
+
+    def test_declared_consumed_header_without_consumer_is_rejected(self):
+        report = _tree(self, _header(self.CONSUMED))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("declared consumed but no tracked source includes it", findings[0])
+        self.assertEqual(report["verdict"], "FAIL")
+
+    def test_consumed_declaration_is_accepted_with_a_consumer(self):
+        report = _tree(self, _header(self.CONSUMED), consumers=(CONSUMER,))
+        self.assertEqual(_findings(report), [])
+        self.assertEqual(_row(report, HEADER)["status"], "consumed")
+
+    def test_candidate_citation_outside_the_implementation_links_is_rejected(self):
+        report = _tree(self, _header("/* ZARC-SURFACE: candidate (ZARC-RT-777) */\n"))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("candidate citation not in the implementation links", findings[0])
+
+    def test_anchor_only_link_is_not_a_candidate_designation(self):
+        # The register refuses a candidate source path that is not tracked, so
+        # only a source_paths entry holds a header open. An anchor alone does
+        # not make the designation safe to rely on.
+        record = _candidate_record(HEADER)
+        record["links"][0]["source_paths"] = []
+        report = _tree(self, _header(self.CANDIDATE), record=record)
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("source_paths", findings[0])
+
+    def test_candidate_status_without_requirement_ids_is_rejected(self):
+        report = _tree(self, _header("/* ZARC-SURFACE: candidate */\n"))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("must cite the requirement ids", findings[0])
+
+    def test_retired_header_must_be_withdrawn_from_the_record(self):
+        # Retiring while a candidate link still names the header is a
+        # contradiction: the design obligation has not been closed.
+        report = _tree(self, _header("/* ZARC-SURFACE: retired (%s) */\n" % REQUIREMENT))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("still carries a candidate implementation link", findings[0])
+
+    def test_retired_header_still_included_is_rejected(self):
+        # old.h is withdrawn from the record but zarc_widget.h includes it.
+        retired = "/* ZARC-SURFACE: retired (ZARC-RT-001) */\n#ifndef ZARC_OLD_H\n#endif\n"
+        report = _tree(self, _header(self.CANDIDATE).replace(
+            "#ifndef ZARC_WIDGET_H", '#include "zarc/old.h"\n#ifndef ZARC_WIDGET_H'),
+            extras={"old.h": retired})
+        findings = [f for f in report["findings"] if f.startswith("old.h:")]
+        self.assertEqual(len(findings), 1)
+        self.assertIn("declared retired but still included by", findings[0])
+
+    def test_retired_header_with_no_consumers_and_no_link_passes(self):
+        retired = "/* ZARC-SURFACE: retired (ZARC-RT-001) */\n#ifndef ZARC_OLD_H\n#endif\n"
+        report = _tree(self, _header(self.CANDIDATE), extras={"old.h": retired})
+        self.assertEqual(report["verdict"], "PASS", report["findings"])
+        self.assertEqual(_row(report, "old.h")["status"], "retired")
+
+    def test_consumption_alone_is_enough_for_an_ordinary_header(self):
+        # core.h carries no marker at all and must not be reported: the
+        # baseline translation unit includes it.
+        report = _tree(self, _header(self.CANDIDATE))
+        self.assertEqual(_findings(report, "core.h"), [])
+        self.assertEqual(_row(report, "core.h")["status"], "consumed")
+        self.assertEqual(report["verdict"], "PASS", report["findings"])
+
+    def test_safety_adjacent_header_still_needs_a_status_when_consumed(self):
+        # Without designation an ordinary consumed header is quiet; naming the
+        # header safety-adjacent must reopen the finding.
+        text = _header()
+        ordinary = _tree(self, text, consumers=(CONSUMER,))
+        self.assertEqual(_findings(ordinary), [])
+        report = _tree(self, text, consumers=(CONSUMER,), safety_adjacent=(HEADER,))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("safety-adjacent header needs an explicit", findings[0])
+        self.assertEqual(_row(report, HEADER)["status"], "unrecorded")
+
+    def test_duplicate_markers_are_rejected(self):
+        marker = ("/* ZARC-SURFACE: candidate (%s) */\n"
+                  "/* ZARC-SURFACE: retired (%s) */\n" % (REQUIREMENT, REQUIREMENT))
+        report = _tree(self, _header(marker))
+        findings = _findings(report)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("multiple ZARC-SURFACE markers", findings[0])
+
+    def test_missing_candidate_record_is_an_error_not_a_skip(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        _write(root, INCLUDE_DIR.as_posix() + "/core.h", "#ifndef ZARC_CORE_H\n#endif\n")
+        with self.assertRaisesRegex(ValueError, "candidate implementation links"):
+            inspect(root)
+
+
+class DeliveredSurfaceTests(unittest.TestCase):
+    """The audited headers are designated; no target behaviour is claimed."""
+
+    CANDIDATE_HEADERS = {
+        "zephyr_dma_boundary.h": "ZARC-RT-023",
+        "zephyr_pm_guard.h": "ZARC-RT-021",
+        "zephyr_progress_watchdog.h": "ZARC-RT-016",
+        "zephyr_smp_channel.h": "ZARC-RT-022",
+        "zephyr_timing_marker.h": "ZARC-RT-010",
+        "zephyr_trigger_capture.h": "ZARC-RT-024",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = inspect(REPO_ROOT)
+
+    def test_public_include_surface_is_fully_recorded(self):
+        self.assertEqual(self.report["verdict"], "PASS", self.report["findings"])
+        self.assertEqual(self.report["counts"].get("unrecorded", 0), 0)
+        self.assertEqual(self.report["acceptance"], "NOT RUN")
+
+    def test_six_audit_headers_are_candidates_without_consumers(self):
+        for header, requirement in self.CANDIDATE_HEADERS.items():
+            with self.subTest(header=header):
+                row = _row(self.report, header)
+                self.assertEqual(row["status"], "candidate")
+                self.assertEqual(row["consumers"], [])
+                self.assertIn(requirement, row["requirements"])
+                self.assertIn(requirement, row["candidate_source_requirements"])
+
+    def test_five_of_six_are_also_symbol_pinned(self):
+        # The timing marker is held as a whole file only; its laboratory-only
+        # role needs no per-symbol anchor. The others are anchor-pinned.
+        for header in self.CANDIDATE_HEADERS.keys() - {"zephyr_timing_marker.h"}:
+            with self.subTest(header=header):
+                self.assertTrue(_row(self.report, header)["candidate_anchor_requirements"])
+
+    def test_readme_table_matches_the_gate(self):
+        # The prose table is documentation of recorded state, so bind it to the
+        # classification instead of trusting a hand-maintained count.
+        text = (REPO_ROOT / "docs/design/engineering-services/README.md").read_text(
+            encoding="utf-8")
+        rows = re.findall(r"^\| `(zephyr_\w+\.h)` \| (\w+) \| (.+?) \|$", text, re.M)
+        self.assertEqual(len(rows), len(self.CANDIDATE_HEADERS) + 1, rows)
+        for header, status, cited in rows:
+            with self.subTest(header=header):
+                row = _row(self.report, header)
+                self.assertEqual(row["status"], status)
+                self.assertEqual(sorted(cited.replace(" ", "").split(",")),
+                                 sorted(row["requirements"]))
+
+    def test_deleting_a_designated_header_would_break_the_register(self):
+        # The candidate record lists each header under source_paths, which
+        # generate_implementation_register rejects when untracked. This is the
+        # migration requirement that rules out quiet removal.
+        record = json.loads((REPO_ROOT / Path(*CANDIDATE_PATH.parts)).read_text(encoding="utf-8"))
+        linked = {PurePosixPath(p).name
+                  for link in record["links"] for p in link.get("source_paths") or []}
+        for header in self.CANDIDATE_HEADERS:
+            self.assertIn(header, linked, header + " is not held by the register")
+
+    def test_health_header_is_consumed_and_still_recorded(self):
+        row = _row(self.report, "zephyr_health.h")
+        self.assertEqual(row["status"], "consumed")
+        self.assertTrue(row["consumers"])
+
+    def test_designated_candidates_are_outside_the_installed_sdk(self):
+        installed = (REPO_ROOT / "src" / "runtime" / "core" / "CMakeLists.txt").read_text(
+            encoding="utf-8")
+        block = installed[installed.index("set(native_headers"):]
+        block = block[:block.index(")")]
+        for header in self.CANDIDATE_HEADERS:
+            self.assertNotIn(header, block, header + " is SDK-exposed; revisit status")
+
+
+if __name__ == "__main__":
+    unittest.main()
