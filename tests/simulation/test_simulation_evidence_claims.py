@@ -54,6 +54,12 @@ def write_tree(run, root, document, body, register, artifacts=None):
     return subprocess.check_output(("git", "rev-parse", "HEAD"), cwd=str(root), text=True).strip()
 
 
+def strip_lines(register):
+    """The register as authored, ignoring the derived line numbers."""
+    return {**register, "claims": [{k: v for k, v in entry.items() if k != "line"}
+                                   for entry in register.get("claims", [])]}
+
+
 def register_for(binding, claim, scope="docs/**/*.md"):
     return {"schema": gate.SCHEMA, "status": "ACTIVE", "scope": [scope],
             "bindings": [binding], "claims": [claim]}
@@ -280,6 +286,103 @@ class GateFixtureTests(unittest.TestCase):
         report = gate.check(self.root)
         self.assertFalse(report["valid"])
         self.assertTrue(any("stale register entry" in e for e in report["errors"]), report["errors"])
+
+    def test_shipped_register_needs_no_relocation_and_stays_byte_clean(self):
+        # Proves the committed register is line-consistent without touching it: the
+        # refresh runs against a copy, so a drifted register fails the test rather than
+        # quietly repairing the working tree during a test run.
+        root = gate.ROOT
+        with TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "evidence-claims.json"
+            original = (root / gate.REGISTER).read_bytes()
+            probe.write_bytes(original)
+            refresh = gate.refresh_lines(root, probe)
+            self.assertEqual(refresh["relocated"], [],
+                             "register lines drifted; run: " + gate.REFRESH_COMMAND)
+            self.assertEqual(refresh["unmatched"], [],
+                             "a register anchor no longer matches exactly one detected claim")
+            self.assertFalse(refresh["changed"])
+            self.assertEqual(probe.read_bytes(), original)
+
+    def test_refresh_relocates_a_moved_anchor_and_changes_no_other_field(self):
+        binding = external_binding("")
+        claim = completion_claim()
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, claim)
+        self.assertTrue(gate.check(self.root)["valid"], gate.check(self.root)["errors"])
+        # Two prose lines above the claim move it; the claim itself is untouched.
+        shifted = DOC_WITH_BINDING.replace(
+            "\nRenode campaign passed",
+            "\nContext added above the claim.\nMore context.\n\nRenode campaign passed", 1)
+        (self.root / "docs/lab.md").write_text(shifted, encoding="utf-8", newline="\n")
+        drifted = gate.check(self.root)
+        self.assertFalse(drifted["valid"])
+        self.assertEqual(drifted["line_drifts"], 1)
+        self.assertTrue(any(gate.DRIFT_TOKEN in e for e in drifted["errors"]), drifted["errors"])
+
+        before = json.loads((self.root / gate.REGISTER).read_text(encoding="utf-8"))
+        refresh = gate.refresh_lines(self.root)
+        self.assertEqual(refresh["relocated"], ["C-001: 3 -> 6"], refresh)
+        self.assertEqual(refresh["unmatched"], [])
+        self.assertTrue(refresh["changed"])
+        after = json.loads((self.root / gate.REGISTER).read_text(encoding="utf-8"))
+        self.assertEqual(strip_lines(before), strip_lines(after),
+                         "a refresh may only relocate lines, never reword, reclassify or rebind a claim")
+        self.assertEqual(after["claims"][0]["line"], 6)
+        self.assertEqual(
+            shifted.splitlines().index("Renode campaign passed on the pinned target.") + 1, 6,
+            "the refreshed line must be where the anchor actually sits")
+        self.assertNotIn(b"\r\n", (self.root / gate.REGISTER).read_bytes(),
+                         "the controlled register stays LF-only through a refresh")
+        self.assertTrue(gate.check(self.root)["valid"], gate.check(self.root)["errors"])
+        # And it converges: a second refresh has nothing left to move.
+        again = gate.refresh_lines(self.root)
+        self.assertEqual(again["relocated"], [])
+        self.assertFalse(again["changed"])
+
+    def test_refresh_refuses_an_anchor_it_cannot_match_exactly_once(self):
+        binding = external_binding("")
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
+        (self.root / "docs/lab.md").write_text("# Lab\n\nNothing asserted here.\n",
+                                               encoding="utf-8", newline="\n")
+        before = (self.root / gate.REGISTER).read_bytes()
+        refresh = gate.refresh_lines(self.root)
+        self.assertEqual(refresh["relocated"], [])
+        self.assertEqual(refresh["unmatched"], ["C-001"])
+        self.assertFalse(refresh["changed"])
+        self.assertEqual((self.root / gate.REGISTER).read_bytes(), before,
+                         "a refused entry must not be rewritten, not even its line")
+        report = gate.check(self.root)
+        self.assertFalse(report["valid"])
+        self.assertTrue(any("stale register entry" in e for e in report["errors"]), report["errors"])
+
+    def test_refresh_cannot_launder_a_claim_whose_wording_changed(self):
+        # A prose edit can move a claim AND change what it asserts. Relocating the line
+        # must never rewrite the classification to agree with the new wording, or the
+        # derivation check becomes escapable.
+        binding = external_binding("")
+        self.build("docs/lab.md", DOC_WITH_BINDING, binding, completion_claim())
+        reworded = DOC_WITH_BINDING.replace(
+            "# Lab\n\nRenode campaign passed",
+            "# Lab\n\n# Acceptance criteria\n\nRenode campaign passed", 1)
+        (self.root / "docs/lab.md").write_text(reworded, encoding="utf-8", newline="\n")
+        drifted = gate.check(self.root)
+        self.assertFalse(drifted["valid"])
+        self.assertEqual(drifted["line_drifts"], 1)
+        self.assertTrue(any("current wording is 'not_a_completion_claim'" in e
+                            for e in drifted["errors"]), drifted["errors"])
+
+        refresh = gate.refresh_lines(self.root)
+        self.assertEqual(refresh["relocated"], ["C-001: 3 -> 5"], refresh)
+        after = json.loads((self.root / gate.REGISTER).read_text(encoding="utf-8"))
+        self.assertEqual(after["claims"][0]["classification"], "completion_claim",
+                         "a refresh may move a line but may not re-decide what the claim asserts")
+        self.assertEqual(after["claims"][0]["resolution"], "external_ci_run")
+        rechecked = gate.check(self.root)
+        self.assertEqual(rechecked["line_drifts"], 0)
+        self.assertFalse(rechecked["valid"],
+                         "the reworded claim must still fail the gate after a refresh")
+        self.assertTrue(any("current wording is 'not_a_completion_claim'" in e
+                            for e in rechecked["errors"]), rechecked["errors"])
 
     def test_prescriptive_checklist_wording_is_not_a_completion_claim(self):
         self.assertEqual(
