@@ -51,6 +51,15 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Confirm the pinned Studio revision is still merged into its main branch
+        run: |
+          set -euo pipefail
+          git -C studio fetch --no-tags https://github.com/zarc-labs/ZARC-Studio.git main
+          # Pinning an unmerged or abandoned branch would let this journey certify a
+          # revision that no longer exists on any protected line of development.
+          git -C studio merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
+          lag="$(git -C studio rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
+          echo "pinned Studio revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
