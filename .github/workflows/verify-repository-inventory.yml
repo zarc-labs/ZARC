@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
-      STUDIO_COMMIT: b17ef63015e46511b83b067d95fb3cb9c5a49cdc
+      STUDIO_COMMIT: f965f7511e36a333e616dba54592cec12d973144
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
