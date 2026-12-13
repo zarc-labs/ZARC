@@ -109,6 +109,62 @@ class RuntimeContextsTests(unittest.TestCase):
         self.assertEqual(record["context_reconciliation"]["reconciliation"], "REFUSED")
         self.assertEqual(record["acceptance"], "NOT RUN")
 
+    def cli_fixture(self, directory):
+        import json
+        from pathlib import Path
+        args = ["--build-sha256", self.build]
+        pins = self.pinned_inputs()
+        for name, value in zip(("approved", "startup", "steady", "memory"), (*self.docs, self.memory)):
+            path = Path(directory) / (name + ".json")
+            path.write_text(json.dumps(value), encoding="utf-8")
+            args += ["--" + name, str(path), "--" + name + "-sha256", pins[name]]
+        return args
+
+    def test_cli_retained_records_and_refusal_status(self):
+        import io
+        import json
+        from contextlib import redirect_stdout, redirect_stderr
+        from tempfile import TemporaryDirectory
+        from engineering.platform.runtime_contexts import main
+        with TemporaryDirectory() as directory:
+            args = self.cli_fixture(directory)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(args), 0)
+            self.assertEqual(json.loads(output.getvalue()), self.run_pinned(self.pinned_inputs()))
+            self.docs[2]["contexts"].pop(0)
+            args = self.cli_fixture(directory)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(args), 1)
+            self.assertEqual(json.loads(output.getvalue())["record"]["context_reconciliation"]["reconciliation"],
+                             "REFUSED")
+            args[-1] = "0" * 64
+            output = io.StringIO()
+            error = io.StringIO()
+            with redirect_stdout(output), redirect_stderr(error):
+                self.assertEqual(main(args), 2)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("input digest mismatch", error.getvalue())
+
+    def test_cli_refuses_duplicate_and_oversized_input(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from engineering.platform.runtime_contexts import MAX_INPUT_BYTES, main
+        with TemporaryDirectory() as directory:
+            args = self.cli_fixture(directory)
+            path = Path(directory) / "approved.json"
+            for raw in (b'{"phase":"approved","phase":"startup"}', b" " * (MAX_INPUT_BYTES + 1)):
+                path.write_bytes(raw)
+                output = io.StringIO()
+                error = io.StringIO()
+                with redirect_stdout(output), redirect_stderr(error):
+                    self.assertEqual(main(args), 2)
+                self.assertEqual(output.getvalue(), "")
+                self.assertIn("refused", error.getvalue())
+
     def test_bad_types_and_bounds(self):
         original = copy.deepcopy(self.docs)
         for value in (True, -1, 0, 1 << 63):
