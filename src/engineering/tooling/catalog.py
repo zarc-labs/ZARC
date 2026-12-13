@@ -32,6 +32,7 @@ TOOLS = {
     "check_ctest_scope": Tool("verification", "engineering.tooling.verification.check_ctest_scope", True),
     "compare_release_artifacts": Tool("verification", "engineering.tooling.verification.compare_release_artifacts", True),
     "declaration_conformance_fixtures": Tool("verification", "engineering.tooling.verification.declaration_conformance_fixtures", True),
+    "header_status_surface": Tool("verification", "engineering.tooling.verification.header_status_surface", True),
     "test_category_gate": Tool("verification", "engineering.tooling.verification.test_category_gate", True),
     "verify_source_syntax": Tool("verification", "engineering.tooling.verification.verify_source_syntax", True),
     "verify_workflow_actions": Tool("verification", "engineering.tooling.verification.verify_workflow_actions", True),
