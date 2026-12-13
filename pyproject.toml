@@ -13,7 +13,15 @@ zarc = "engineering.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+# The installed surface is the engineering and website trees only. src/runtime
+# is native runtime source built outside pip, so it is excluded by name rather
+# than left to fall out of a missing package marker. Namespaces stay disabled:
+# a directory without __init__.py is never installed silently. The boundary is
+# documented in docs/guides/python-packaging-boundary.md and enforced by
+# tests/test_distribution_packaging.py.
 include = ["engineering*", "website*"]
+exclude = ["runtime*"]
+namespaces = false
 
 [tool.coverage.run]
 branch = true

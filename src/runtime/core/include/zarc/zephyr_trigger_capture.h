@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: candidate (ZARC-RT-024)
+ * No translation unit includes this header and it is not in the installed
+ * native SDK set. Held synchronized capture adapter awaiting the hardware
+ * timestamp provider and calibrated timing; obligations are recorded in
+ * docs/design/engineering-services/candidate-implementation-links.json. */
 #ifndef ZARC_ZEPHYR_TRIGGER_CAPTURE_H
 #define ZARC_ZEPHYR_TRIGGER_CAPTURE_H
 #include <zephyr/kernel.h>

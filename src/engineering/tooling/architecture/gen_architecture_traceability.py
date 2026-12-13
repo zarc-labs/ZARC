@@ -3,8 +3,11 @@
 
 The generator never changes requirement content. It applies reviewed allocation
 rules to every requirement and clause and writes deterministic CSV/report files.
-The controlled tables are written only with an explicit --apply from a clean tracked
-checkout; the default run is a dry run that writes the same artefacts under build/.
+Each row records which rule won and whether that rule matched a keyword or was a
+blanket family catch-all, so allocation provenance is visible without re-deriving
+it. The controlled tables are written only with an explicit --apply from a clean
+tracked checkout; the default run is a dry run that writes the same artefacts
+under build/.
 """
 
 from __future__ import annotations
@@ -26,7 +29,13 @@ RULES = BASE / "traceability" / "allocation-rules.csv"
 OUT = BASE / "traceability" / "requirements-traceability.csv"
 CL_OUT = BASE / "traceability" / "clause-traceability.csv"
 REPORT = BASE / "traceability" / "traceability-report.md"
+ALLOCATION_REVIEWS = BASE / "review" / "allocation-review.csv"
 DRY_RUN_OUT = Path("build") / "architecture-traceability"
+
+# How a winning rule earned the allocation. A rule with an empty Any_Keyword
+# matches its whole family, so it decides by identity prefix and nothing else.
+SEMANTIC_KEYWORD = "SEMANTIC_KEYWORD"
+BLANKET_DEFAULT = "BLANKET_DEFAULT"
 
 INPUT_HEADERS = {
     "requirements.csv": ("ID", "Parent", "Scope", "Gate", "Owner", "Profile",
@@ -40,7 +49,8 @@ INPUT_HEADERS = {
     "capabilities.csv": ("Capability_ID", "Name", "Description", "Owner_Subsystem",
                          "Components", "Primary_Requirements", "Gate_Profiles"),
     "components.csv": ("Component_ID", "Name", "Subsystem", "Type", "Responsibility",
-                       "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision"),
+                       "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision",
+                       "Implementation_Status", "Delegation_Qualifier"),
     "interfaces.csv": ("Interface_ID", "Name", "Provider", "Consumer", "Purpose", "Data_Content",
                        "Protocol_Binding", "Interaction_Pattern", "Timing", "Error_Behaviour",
                        "Security", "Compatibility", "Availability", "Verification",
@@ -52,12 +62,31 @@ TRACE_HEADER = [
     "Requirement_ID", "Scope", "Gate", "Profile", "Capability_ID", "Subsystem",
     "Component_ID", "Interface_IDs", "ADR_IDs", "Disposition",
     "Verification_Strategy", "Evidence_Plan", "Review_Note",
+    "Allocation_Rule_ID", "Allocation_Basis",
 ]
 CL_HEADER = [
     "Clause_ID", "Parent_ID", "Scope", "Capability_ID", "Subsystem", "Component_ID",
     "Interface_IDs", "ADR_IDs", "Disposition", "Verification_Strategy",
-    "Evidence_Plan", "Review_Note",
+    "Evidence_Plan", "Review_Note", "Allocation_Rule_ID", "Allocation_Basis",
 ]
+
+# One review record per blanket-allocated requirement. `Reviewed_Basis` binds the
+# sign-off to the requirement text and the allocation it was written against, so a
+# rule or requirement change invalidates the sign-off instead of leaving it stale.
+REVIEW_HEADER = [
+    "Requirement_ID", "Winning_Rule_ID", "Rule_Family", "Allocation_Basis", "Blanket_Kind",
+    "Disposition", "Component_ID", "Reviewed_Basis", "Review_Disposition",
+    "Reviewer", "Review_Date", "Change_Request", "Review_Note",
+]
+UNREVIEWED = "UNREVIEWED"
+FAMILY_DEFAULT = "FAMILY_DEFAULT"
+IDENTITY_DEFAULT = "IDENTITY_DEFAULT"
+REVIEWED_DISPOSITIONS = ("CONFIRMED_BY_SEMANTIC_REVIEW", "DEFERRED_CHANGE_REQUEST")
+
+
+def blanket_kind(rule: dict, requirement_id: str) -> str:
+    """Whether the catch-all covers a family or only names this one requirement."""
+    return IDENTITY_DEFAULT if rule["Family"] == requirement_id else FAMILY_DEFAULT
 
 
 def read_csv(path: Path, header=None) -> list[dict]:
@@ -95,25 +124,44 @@ def adr_exists(adr: str) -> bool:
     return len(list((BASE / "adr").glob(f"{adr}-*.md"))) == 1
 
 
+def keywords(rule: dict) -> list[str]:
+    """The literal Any_Keyword terms of a rule; empty means a family catch-all."""
+    return [k.strip().lower() for k in rule["Any_Keyword"].split(";") if k.strip()]
+
+
+def is_blanket(rule: dict) -> bool:
+    """True when the rule carries no keyword, so it allocates every family member."""
+    return not keywords(rule)
+
+
+def keyword_matches(rule: dict, req: dict) -> list[str]:
+    """Keywords of `rule` that actually occur in `req`; never infers from the Note."""
+    text = req["Requirement"].lower()
+    hits = []
+    for kw in keywords(rule):
+        if kw.startswith("profile:"):
+            if kw[len("profile:"):].replace(" ", "") in req["Profile"].lower().replace(" ", ""):
+                hits.append(kw)
+        elif len(kw) <= 3 and kw.isalnum():
+            if re.search(rf"\b{re.escape(kw)}\b", text):
+                hits.append(kw)
+        elif kw in text:
+            hits.append(kw)
+    return hits
+
+
+def match_basis(rule: dict) -> str:
+    return BLANKET_DEFAULT if is_blanket(rule) else SEMANTIC_KEYWORD
+
+
 def matches(rule: dict, req: dict) -> bool:
     rid = req["ID"]
     family = rule["Family"]
     if not (rid == family or rid.startswith(family + "-")):
         return False
-    kws = [k.strip().lower() for k in rule["Any_Keyword"].split(";") if k.strip()]
-    if not kws:
+    if is_blanket(rule):
         return True
-    text = req["Requirement"].lower()
-    for kw in kws:
-        if kw.startswith("profile:"):
-            if kw[len("profile:"):].replace(" ", "") in req["Profile"].lower().replace(" ", ""):
-                return True
-        elif len(kw) <= 3 and kw.isalnum():
-            if re.search(rf"\b{re.escape(kw)}\b", text):
-                return True
-        elif kw in text:
-            return True
-    return False
+    return bool(keyword_matches(rule, req))
 
 
 def choose_rule(rules: list[dict], req: dict) -> dict | None:
@@ -150,6 +198,8 @@ def allocate(req: dict, rule: dict) -> dict:
         ("Verification_Strategy", req["Verification_method"]),
         ("Evidence_Plan", evidence_plan(req)),
         ("Review_Note", f"{rule['Note']} (rule {rule['Rule_ID']})"),
+        ("Allocation_Rule_ID", rule["Rule_ID"]),
+        ("Allocation_Basis", match_basis(rule)),
     ])
 
 
@@ -224,14 +274,40 @@ def build() -> tuple[list[dict], list[dict], dict]:
             ("Verification_Strategy", parent["Verification_method"]),
             ("Evidence_Plan", f"Scope {cl['Scope']}: clause evidence planned; parent gate {parent['Gate']} is contextual only; acceptance NOT RUN."),
             ("Review_Note", f"Inherits parent allocation {rule['Rule_ID']}."),
+            ("Allocation_Rule_ID", rule["Rule_ID"]),
+            ("Allocation_Basis", match_basis(rule)),
         ]))
 
+    blanket_rows = [r for r in rows if r["Allocation_Basis"] == BLANKET_DEFAULT]
+    blanket_clause_rows = [r for r in cl_rows if r["Allocation_Basis"] == BLANKET_DEFAULT]
+    blanket_wins = Counter(r["Allocation_Rule_ID"] for r in blanket_rows)
+    # A keyword-free rule whose Family is the requirement itself still decides with
+    # no textual evidence, but it is an identity default, not a family catch-all.
+    rule_of_id = {rule["Rule_ID"]: rule for rule in rules}
+    blanket_singleton = sum(
+        1 for r in blanket_rows
+        if blanket_kind(rule_of_id[r["Allocation_Rule_ID"]], r["Requirement_ID"]) == IDENTITY_DEFAULT)
     stats = {
         "requirements": len(reqs),
         "clauses": len(clauses),
         "rows": len(rows),
         "clause_rows": len(cl_rows),
         "rules": len(rules),
+        "blanket_rules": sum(1 for rule in rules if is_blanket(rule)),
+        "blanket_rows": len(blanket_rows),
+        "blanket_clause_rows": len(blanket_clause_rows),
+        "blanket_component_rows": sum(1 for r in blanket_rows if r["Disposition"] == "COMPONENT"),
+        "blanket_singleton": blanket_singleton,
+        "blanket_family": len(blanket_rows) - blanket_singleton,
+        "blanket_ids": [r["Requirement_ID"] for r in blanket_rows],
+        "blanket_by_rule": blanket_wins,
+        "blanket_rule_detail": sorted(
+            ((rule["Rule_ID"], rule["Family"], blanket_wins[rule["Rule_ID"]])
+             for rule in rules if is_blanket(rule) and blanket_wins[rule["Rule_ID"]]),
+            key=lambda item: (-item[2], item[0])),
+        "review_dispositions": Counter(
+            r["Review_Disposition"] for r in read_csv(ALLOCATION_REVIEWS, REVIEW_HEADER)
+        ) if ALLOCATION_REVIEWS.is_file() else Counter(),
         "used_rules": len(used_rules),
         "by_disposition": Counter(r["Disposition"] for r in rows),
         "by_capability": Counter(r["Capability_ID"] for r in rows),
@@ -273,6 +349,10 @@ def tracked_checkout_is_clean() -> bool:
 
 
 def render_report(stats: dict) -> str:
+    semantic_rows = stats["rows"] - stats["blanket_rows"]
+    semantic_clauses = stats["clause_rows"] - stats["blanket_clause_rows"]
+    reviewed = sum(v for k, v in stats["review_dispositions"].items() if k != UNREVIEWED)
+    unreviewed = stats["review_dispositions"].get(UNREVIEWED, 0)
     lines = [
         "# Traceability analysis report",
         "",
@@ -287,6 +367,38 @@ def render_report(stats: dict) -> str:
         f"- Clauses allocated: **{stats['clause_rows']}**",
         f"- Unallocated requirements/clauses: **{len(stats['errors'])}**",
         f"- Allocation rules: {stats['rules']} (used: {stats['used_rules']})",
+        "",
+        "## Allocation provenance",
+        "",
+        "Two classes of allocation are reported separately. `SEMANTIC_KEYWORD` means a",
+        "`Any_Keyword` term of the winning rule actually occurred in the requirement text",
+        "or profile. `BLANKET_DEFAULT` means the winning rule carries no keyword at all, so",
+        "it decided the allocation from the requirement identity alone. A BLANKET_DEFAULT",
+        "row is **not** evidence that the allocation matches the requirement's semantics.",
+        "",
+        "| Basis | Requirements | Clauses |",
+        "| --- | --- | --- |",
+        f"| SEMANTIC_KEYWORD | {semantic_rows} | {semantic_clauses} |",
+        f"| BLANKET_DEFAULT | {stats['blanket_rows']} | {stats['blanket_clause_rows']} |",
+        "",
+        f"- Keyword-free rules in `allocation-rules.csv`: **{stats['blanket_rules']} of {stats['rules']}**",
+        f"- Blanket-allocated requirements with `Disposition=COMPONENT`: **{stats['blanket_component_rows']}**",
+        f"- Of the blanket rows, **{stats['blanket_family']}** come from a family default (the rule's `Family` covers several requirements) and **{stats['blanket_singleton']}** come from an identity default (`Family` names that one requirement). Neither reads the requirement text.",
+        f"- Blanket-allocated requirements needing review sign-off: **{stats['blanket_rows']}** (reviewed: {reviewed}, UNREVIEWED: {unreviewed})",
+        "",
+        "Review records live in `../review/allocation-review.csv` and are enforced by",
+        "`python -m engineering architecture verify-allocation-review`.",
+        "",
+        "### Catch-all rules that decided an allocation",
+        "",
+        "| Rule | Family | Requirements decided |",
+        "| --- | --- | --- |",
+    ]
+    lines += [
+        f"| {rule_id} | {family} | {count} |"
+        for rule_id, family, count in stats["blanket_rule_detail"]
+    ]
+    lines += [
         "",
         "## Disposition distribution",
         "",
@@ -360,6 +472,15 @@ def check_generated(expected, report_path: Path, report_text: str) -> list[str]:
     return changed
 
 
+def render_basis_summary(stats: dict) -> str:
+    return (f"Allocation basis: semantic {stats['rows'] - stats['blanket_rows']}, "
+            f"blanket catch-all {stats['blanket_rows']} "
+            f"(family default {stats['blanket_family']}, identity default "
+            f"{stats['blanket_singleton']}; of which COMPONENT "
+            f"{stats['blanket_component_rows']}); "
+            f"keyword-free rules {stats['blanket_rules']}/{stats['rules']}.")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if generated files differ; writes nothing")
@@ -398,6 +519,7 @@ def main(argv=None) -> int:
             print("OUT OF DATE:", ", ".join(changed), file=sys.stderr)
             return 1
         print(f"PASS: {len(rows)} requirements, {len(cl_rows)} clauses allocated; traceability is current.")
+        print(render_basis_summary(stats))
         return 0
 
     if args.apply:
@@ -411,6 +533,7 @@ def main(argv=None) -> int:
         print(f"Applied: wrote {len(rows)} requirement rows and {len(cl_rows)} clause rows to the "
               f"controlled tables and the report to {report_path.relative_to(ROOT).as_posix()}.")
         print("Disposition:", dict(sorted(stats["by_disposition"].items())))
+        print(render_basis_summary(stats))
         return 0
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -425,6 +548,7 @@ def main(argv=None) -> int:
     if stale:
         print("Re-run with --apply from a clean tracked checkout to update the controlled tables.")
     print("Disposition:", dict(sorted(stats["by_disposition"].items())))
+    print(render_basis_summary(stats))
     return 0
 
 

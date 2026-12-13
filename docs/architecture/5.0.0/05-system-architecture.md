@@ -21,7 +21,19 @@ ZARC is a **layered, contract-centric embedded platform** with optional profile 
 +--------------------------------------------------------------+
 ```
 
-The layering is enforced by dependency direction: portable domain logic depends on contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support. Profile services depend on the same contracts and never bypass the runtime. Tool-side components are offline and have no runtime dependency.
+The layering above is the intended direction for the target runtime, not a measured property of
+the Python packages in this repository. For the target: portable domain logic depends on
+contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support.
+Profile services depend on the same contracts and never bypass the runtime. Tool-side components
+are offline and have no runtime dependency. That rule is checked where it is mechanically visible,
+as include direction in `src/runtime/` (ZARC-TEC-001, ZARC-PL-002).
+
+For `src/engineering/`, import direction is generated from the tree and gated rather than asserted
+here. Measured on the current baseline, several package pairs import each other (`services` and
+`local_exchange`, `platform` and `services`, `platform` and `simulation`, among others), so no
+downward layer order holds at package level; the packages are collaborative. Module-level imports
+are acyclic. See the [package layering model](package-layering.md) for the exhaustive declared
+edge list and the CI gate that keeps this view honest.
 
 ## 2. Functional decomposition
 
@@ -31,7 +43,7 @@ The layering is enforced by dependency direction: portable domain logic depends 
 | F-02 Contract execution | typed invoke/event, version checks | CMP-002 | CAP-04 |
 | F-03 Composition and admission | manifest resolution, rule validation, identity reconciliation | CMP-007, CMP-008 | CAP-08 |
 | F-04 Lifecycle | registration, ordered start/stop, fault policy | CMP-003 | CAP-05 |
-| F-05 Real-time execution | scheduling, partitioning, deadline classes | CMP-004 | CAP-06 |
+| F-05 Real-time execution | scheduling, partitioning, deadline classes — run-time enforcement DELEGATED TO ZEPHYR; ZARC supplies analysis and observation | CMP-004 | CAP-06 |
 | F-06 Timing observation | misses, headroom, queue occupancy | CMP-005 | CAP-06 |
 | F-07 Resource ownership | single owner, arbitration, authority phases | CMP-006 | CAP-07 |
 | F-08 Transport | binding-neutral send/event plus CAN/Ethernet adapters | CMP-009..011 | CAP-09 |
@@ -74,6 +86,23 @@ Components and their requirement load (rows in `traceability.csv`):
 
 Requirements with no component (19) are process, document or portfolio obligations allocated through CMP-028/- or the programme; see `traceability.csv`.
 
+**CMP-004 delegation of scope.** CMP-004 carries `Implementation_Status = EXTERNAL_DELEGATED`
+in `components.csv`. CPU and memory partitioning, deadline-class enforcement and the
+isolation of critical from non-critical work are performed by the Zephyr kernel scheduler
+and memory partition subsystem at run time; they are not provided by the ZARC native
+library. What ZARC itself implements is limited to the static analysis and observation
+helpers in `src/runtime/core/include/zarc/scheduling.h` (`zarc_schedule_analyze` is a
+fixed-point response-time recurrence for one preemptive fixed-priority core and
+`zarc_schedule_observe` accumulates per-epoch deadline-miss and overrun samples) plus the
+reserved-versus-bulk route selection with a bounded core burst in
+`zarc_native_run_next` (`src/runtime/core/src/native_queue.c`), which orders dispatch among
+already-admitted local routes and reserves no processor or memory for the target. The 20
+requirement allocations to CMP-004 state this in their `Review_Note`. No part of the
+delegated behaviour has been demonstrated on hardware or in a Zephyr build from this
+revision; `HARDWARE_DEMONSTRATION` is recorded as `NOT RUN`. The
+`verify_component_delegation` gate keeps the component record and those allocations
+consistent.
+
 Dependency rules:
 
 - CMP-002/009/010/011 never depend upward on services; bindings are leaves.
@@ -102,7 +131,7 @@ Profile names map to concrete component and interface selections in ARC-030. VIE
 
 **H0 local input check:** native export → CMP-024 read-only import → contract/fact mapping → CMP-025 package assembly → CMP-013 verification → CMP-012 evidence. Runs offline; no kernel or board required (ZARC-ENG-017, ZARC-R3-AD-01).
 
-**LAB execution:** manifest → CMP-008 admission → CMP-007 resolution → CMP-003 service start → CMP-004 scheduling; CMP-005 records timing; CMP-012 records configuration/evidence; CMP-013 verifies the bundle.
+**LAB execution:** manifest → CMP-008 admission → CMP-007 resolution → CMP-003 service start → CMP-004 scheduling (run-time dispatch DELEGATED TO ZEPHYR; ZARC contributes the response-time analysis and observation helpers only); CMP-005 records timing; CMP-012 records configuration/evidence; CMP-013 verifies the bundle.
 
 **Exchange handoff (H1):** supplier package → recipient CMP-013 verification → matched comparison → decision record. Source evidence and recipient acceptance remain separate (ZARC-ENG-009).
 

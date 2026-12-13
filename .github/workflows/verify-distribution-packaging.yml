@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT
+# Packaging boundary gate for audit finding ZARC-REV-000007. Added as its own
+# workflow so the declared installed surface is checked on every build
+# configuration change; see docs/guides/python-packaging-boundary.md.
+name: Verify distribution packaging boundary
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'pyproject.toml'
+      - 'src/**'
+      - 'tests/test_distribution_packaging.py'
+      - 'docs/guides/python-packaging-boundary.md'
+      - '.github/workflows/verify-distribution-packaging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  boundary:
+    # Pin the supported Ubuntu LTS rather than the rolling runner image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install the declared build backend
+        run: python3 -m pip install --disable-pip-version-check "setuptools==84.1.0"
+      - name: Record the revision and build tooling under test
+        run: |
+          git rev-parse HEAD
+          python3 --version
+          python3 -c 'import setuptools; print("setuptools", setuptools.__version__)'
+      - name: Build the wheel and source distribution against the declared surface
+        run: python3 -B -m unittest tests.test_distribution_packaging -v
+      - name: Check the annotations and workflow conventions this gate adds
+        run: python3 -B -m unittest tests.test_reuse_coverage tests.test_workflow_triggers tests.test_workflow_actions tests.test_tooling_layout -v
+      - name: Record packaging boundary scope
+        if: always()
+        run: |
+          {
+            echo "## Distribution packaging boundary"
+            echo "Revision: $(git rev-parse HEAD)"
+            echo "Scope: built wheel and source distribution contents versus the declared installed surface."
+            echo "Installation, runtime behaviour, independent qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
