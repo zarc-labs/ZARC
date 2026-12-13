@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import platform
 
+from engineering.local_exchange import serialization
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform import signal_migration
 from . import can_observation, ldf, lin, lin_cluster
@@ -16,6 +17,7 @@ LDF_PIN = "33685a1b983a90db2ea7460acb944c8c0b4781117add4f6769ffe22b1fb4d188"
 RIGHTS_PIN = "8446ea1f42951ca27041a8ca95a1202d7610f5fb71ac848a845da6399dabd541"
 PEER_PIN = "0e8ca9c2eb8366f96ec03ac2fc59f556c90ff2fcd3ece6f24f84f7dbbc21ba47"
 CONFIG_PIN = "b79c5357dafbab9c971453bfab1d9e5436791961b4ca1ce7456adb786e47d183"
+ALLOCATION_PIN = "991b3d7e35ca64d8f47c929b5570d683ec740e3b7cb2fd49ec0773bb52471a14"
 ALLOCATION = {"schema": "zarc.dbc-migration-allocation/1",
               "edition": "DBC-DECLARED-LE-INTEGER-SUBSET/1",
               "receiver": "Sink", "rights": {"basis": "SYNTHETIC", "review_sha256": RIGHTS_PIN},
@@ -40,7 +42,7 @@ def admit(dbc, ldf_bytes, *, dbc_pin=DBC_PIN, ldf_pin=LDF_PIN):
     try:
         can = signal_migration.migrate_dbc(
             dbc, expected_source_sha256=dbc_pin, allocation=ALLOCATION,
-            expected_allocation_sha256=sha256_object(ALLOCATION))
+            expected_allocation_sha256=ALLOCATION_PIN)
     except ValueError as exc:
         return None, {"status": "REFUSED", "description": "DBC", "reason": str(exc)}
     if can["translation_result"] != "CANDIDATE":
@@ -84,10 +86,13 @@ def migrated_read(can_frame, lin_payload, mapping, cluster, tick):
 def golden():
     """Predeclared independent oracle; never calculated from the imported mappings."""
     rows = []
-    for tick, can, reading in ((0, "2.0", "3"), (5_000_000, "4.0", "7"), (10_000_000, None, None)):
-        for transport, identifier, value in (("CAN", 42, can), ("LIN", 16, reading)):
+    for tick, can, reading, can_hex, lin_hex in ((0, "2.0", "3", "0600", "03"),
+                                               (5_000_000, "4.0", "7", "0a00", "07"),
+                                               (10_000_000, None, None, None, None)):
+        for transport, identifier, value, raw in (("CAN", 42, can, can_hex), ("LIN", 16, reading, lin_hex)):
             rows.append({"sequence": len(rows), "clock": "bench-logical", "tick_ns": tick,
                          "transport": transport, "identifier": identifier, "unit": "count",
+                         "observed_identifier": identifier if raw is not None else None, "payload_hex": raw,
                          "value": value, "quality": "VALID" if value is not None else "MISSING"})
     return rows
 
@@ -120,10 +125,19 @@ def stage(name):
         can_value, lin_value = (
             migrated_read(can_frame, delivery.result.payload, mapping, definition, tick)
             if name == "replacement" else fixture.legacy_read(can_frame, delivery.result.payload))
-        for transport, identifier, value in (("CAN", mapping["frame_id"], can_value),
-                                             ("LIN", delivery.result.frame_id, lin_value)):
+        observed = None if can_frame is None else can_observation.decode_observation(
+            can_frame, timestamp_ns=tick, clock_id=fixture.CONFIG["clock"])
+        can_id = 42 if name != "replacement" else mapping["frame_id"]
+        can_unit = "count" if name != "replacement" else mapping["unit"]
+        for transport, identifier, value, actual_id, raw, unit in (
+                ("CAN", can_id, can_value, observed.identifier if observed else None,
+                 observed.payload if observed else None, can_unit),
+                ("LIN", delivery.result.frame_id, lin_value,
+                 delivery.result.frame_id if delivery.result.payload is not None else None,
+                 delivery.result.payload, fixture.CONFIG["lin_unit"])):
             rows.append({"sequence": len(rows), "clock": fixture.CONFIG["clock"], "tick_ns": tick,
-                         "transport": transport, "identifier": identifier, "unit": mapping["unit"] if transport == "CAN" else fixture.CONFIG["lin_unit"],
+                         "transport": transport, "identifier": identifier, "unit": unit,
+                         "observed_identifier": actual_id, "payload_hex": raw.hex() if raw is not None else None,
                          "value": value, "quality": "VALID" if value is not None else "MISSING"})
     return {"stage": name, "peer_sha256": source_digest(fixture), "configuration_sha256": sha256_object(fixture.CONFIG),
             "receiver_sha256": digest(Path(__file__).read_bytes()) if name == "replacement" else source_digest(fixture),
@@ -146,6 +160,7 @@ def run():
                     all(row["value"] is None and row["quality"] == "MISSING" for row in result["actual"][-2:])
                     for result in stages) else "FAIL"}}
     success = (all(result["verdict"] == "PASS_SCOPED" for result in stages)
+               and all(result["peer_sha256"] == PEER_PIN and result["configuration_sha256"] == CONFIG_PIN for result in stages)
                and stages[0]["receiver_sha256"] == stages[2]["receiver_sha256"]
                and all(negative[name]["status"] == "REFUSED" for name in
                        ("mismatched_description", "unsupported_dbc", "unsupported_ldf"))
@@ -153,9 +168,9 @@ def run():
     report = {"schema": "zarc.staged-reference-migration/1", "scope": "IN_PROCESS_REFERENCE",
               "fixture_sha256": {"dbc": DBC_PIN, "ldf": LDF_PIN, "rights": RIGHTS_PIN,
                                  "peer_and_legacy": PEER_PIN, "configuration": CONFIG_PIN,
-                                 "dbc_allocation": sha256_object(ALLOCATION)},
+                                 "dbc_allocation": ALLOCATION_PIN},
               "source_sha256": {module.__name__: source_digest(module) for module in
-                                (fixture, signal_migration, can_observation, ldf, lin, lin_cluster)},
+                                (fixture, serialization, signal_migration, can_observation, ldf, lin, lin_cluster)},
               "runner_sha256": digest(Path(__file__).read_bytes()), "python": platform.python_version(),
               "expected": golden(), "stages": stages, "negative_cases": negative,
               "result": "PASS_SCOPED" if success else "FAIL",
