@@ -108,6 +108,27 @@ class Unrelated:
         self.assertEqual([name for _, name in schema_property_issues(document)],
                          ["vehicleState", "bad-key"])
 
+    def test_schema_naming_distinguishes_declarations_from_instance_data(self):
+        document = {
+            "properties": {"properties": {"type": "string"}, "badName": {}},
+            "examples": [{"properties": {"notASchema": 1}}],
+            "default": {"properties": {"alsoNotASchema": 2}},
+            "const": {"properties": {"notADeclaration": 3}},
+            "$defs": {"record": {"properties": {"nestedName": {}}}},
+            "allOf": [{"properties": {"combinedName": {}}}],
+            "items": [{"properties": {"tupleName": {}}}],
+            "prefixItems": [{"properties": {"prefixName": {}}}],
+            "dependentSchemas": {"trigger": {"properties": {"dependentName": {}}}},
+            "dependencies": {"trigger": {"properties": {"legacyName": {}}}},
+            "patternProperties": {"^[A-Z]": {"properties": {"patternName": {}}}},
+            "additionalProperties": {"properties": {"additionalName": {}}},
+        }
+        self.assertEqual(
+            {name for _, name in schema_property_issues(document)},
+            {"badName", "nestedName", "combinedName", "tupleName", "prefixName",
+             "dependentName", "legacyName", "patternName", "additionalName"},
+        )
+
     def test_glb_metadata_is_scanned(self):
         payload = b'{"asset":{"version":"2.0","generator":"Test model"}} '
         header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(payload), len(payload), b"JSON")
