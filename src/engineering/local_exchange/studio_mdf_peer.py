@@ -61,7 +61,7 @@ def verify(recording, folder):
         raw = stream.read(1024 * 1024 + 1)
     rec.require(len(raw) <= 1024 * 1024, "MDF manifest too large")
     manifest = json.loads(raw)
-    rec.require(type(manifest) is dict and manifest.get("schema") == "zarc.studio-mdf-candidate/1"
+    rec.require(type(manifest) is dict and manifest.get("schema") in ("zarc.studio-mdf-candidate/1", "zarc.studio-mdf-candidate/2")
                 and manifest.get("version") == "4.10" and manifest.get("writer") == "asammdf==" + rec.MDF_PACKAGE
                 and manifest.get("clock") == "DEVICE_UPTIME_MS_TO_SECONDS"
                 and manifest.get("acceptance") == "NOT RUN" and manifest.get("conformance") == "NOT ASSERTED",
@@ -71,6 +71,12 @@ def verify(recording, folder):
                          "value_type": type(rows[0]["value"]).__name__} for signal, rows in channels.items()}
     rec.require(manifest.get("recording") == metadata and manifest.get("channels") == expected,
                 "MDF manifest does not describe this recording")
+    retained = rec.mdf_retained_metadata(channels)
+    if manifest["schema"] == "zarc.studio-mdf-candidate/2":
+        rec.require(manifest.get("retained_source") == retained,
+                    "MDF retained-source metadata mismatch")
+    else:
+        rec.require("retained_source" not in manifest, "Unexpected metadata in historical MDF manifest")
     initial = digest(path)
     rec.require(initial == manifest.get("sha256"), "MDF file digest mismatch")
     with path.open("rb") as stream:
@@ -90,6 +96,8 @@ def verify(recording, folder):
             "writer": manifest["writer"], "mdf_sha256": initial, "manifest_sha256": hashlib.sha256(raw).hexdigest(),
             "recording_sha256": metadata["sha256"], "channels": checked,
             "selected_profile_verdict": "PASS", "independent_review": "NOT RUN",
+            "retained_source": retained if manifest["schema"].endswith("/2") else None,
+            "quality_verified_from_mdf": False, "synchronized_replay": "NOT RUN",
             "acceptance": "NOT RUN", "conformance": "NOT ASSERTED"}
 
 
