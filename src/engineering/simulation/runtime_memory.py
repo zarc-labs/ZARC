@@ -64,7 +64,7 @@ def summarize_runtime_memory(plan, observations, *, expected_plan_sha256,
         if name in regions or region["kind"] not in ("stack", "heap", "pool"):
             raise ValueError("duplicate or unsupported memory region")
         regions[name] = (region["kind"], _integer(region["allocated_bytes"], 1, MAX_BYTES))
-    if type(observations["samples"]) is not list or not 1 <= len(observations["samples"]) <= MAX_SAMPLES:
+    if type(observations["samples"]) is not list or len(observations["samples"]) > MAX_SAMPLES:
         raise ValueError("invalid sample inventory")
     if (sha256_object(plan) != expected_plan_sha256
             or observations["plan_sha256"] != expected_plan_sha256

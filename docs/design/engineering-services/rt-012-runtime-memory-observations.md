@@ -23,6 +23,9 @@ region's timestamps must strictly increase; samples must lie within the
 declared window. Unknown regions, duplicate inventory and malformed values are
 refused. A missing region, missing endpoint or excessive sampling gap produces
 INCOMPLETE; an observed peak over the declared limit takes precedence.
+An explicitly empty, digest-matched sample list retains every declared region
+as INCOMPLETE with unknown peaks and timestamps, never zero measured usage.
+Malformed inventories and mismatched digests are still refused.
 The output includes each region's observed peak, sample count, first and last
 sample, maximum gap and declared limit, and is bound by a canonical digest.
 No input is changed.
