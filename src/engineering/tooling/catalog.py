@@ -22,6 +22,7 @@ TOOLS = {
     "gen_architecture_traceability": Tool("architecture", "engineering.tooling.architecture.gen_architecture_traceability", True),
     "verify_architecture": Tool("architecture", "engineering.tooling.architecture.verify_architecture", True),
     "verify_clause_review": Tool("architecture", "engineering.tooling.architecture.verify_clause_review", True),
+    "verify_allocation_review": Tool("architecture", "engineering.tooling.architecture.verify_allocation_review", True),
     "verify_component_delegation": Tool("architecture", "engineering.tooling.architecture.verify_component_delegation", True),
     "check_detailed_design_trace": Tool("architecture", "engineering.tooling.architecture.check_detailed_design_trace", True),
     "architecture_relationships": Tool("architecture", "engineering.tooling.architecture.architecture_relationships", False),

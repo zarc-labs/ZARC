@@ -69,3 +69,8 @@ and non-placeholder:
 3. Deleting an ADR requires that no trace row references it.
 4. Documents referenced from `README.md` must exist; links are validated.
 5. Allocating a requirement to a delegated component requires the rule `Note` to carry the component's `ALLOCATION_MARKER`; both are checked by `verify_component_delegation`.
+6. A rule whose `Any_Keyword` is empty allocates its whole family without reading any
+   requirement. Every requirement it decides is recorded in
+   `review/allocation-review.csv` and needs a named review disposition before
+   `verify-allocation-review` passes. Seeding a row as `UNREVIEWED` is not a sign-off,
+   and a sign-off must not be entered without a reviewer who read the requirement.

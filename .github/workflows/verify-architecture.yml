@@ -36,6 +36,8 @@ jobs:
         run: python3 -m engineering architecture gen-architecture-traceability --check
       - name: Exercise allocation trace validation regressions
         run: python3 -m unittest -v tests.test_architecture_trace_report
+      - name: Exercise blanket allocation review regressions
+        run: python3 -m unittest -v tests.test_allocation_review_gate
       - name: Verify architecture package consistency
         run: python3 -m engineering architecture verify
       - name: Verify component delegation records
@@ -51,7 +53,8 @@ jobs:
         run: |
           {
             echo "## Architecture gate"
-            echo "Scope: requirements register, allocation traceability, architecture package consistency, component delegation records and the aggregate gate inventory."
+            echo "Scope: requirements register, allocation traceability, component delegation records, architecture package consistency and the aggregate gate inventory."
+            echo "Allocation provenance and blanket review sign-off: see docs/architecture/5.0.0/traceability/traceability-report.md and 'python3 -m engineering architecture verify-allocation-review' (RED until every blanket-allocated requirement is dispositioned)."
             echo "Delegated component behaviour (CMP-004 to Zephyr) is not demonstrated on a target: HARDWARE_DEMONSTRATION NOT RUN."
             echo "Independent review, physical validation and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
