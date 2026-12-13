@@ -65,3 +65,30 @@ native ECU binary, physical wire timing or control is used. Native/independent
 restbus execution, authorized ARXML, H1 substitution, physical fidelity and
 independent integrator acceptance remain open. No general DBC/LDF standards
 conformance, rights authentication, or controlled acceptance is claimed.
+
+### Compiled host replacement stage
+
+The same fixed peer, schedule, baseline/fallback receiver and predeclared
+oracle can now exercise the existing generated C99 DBC decoder instead of
+the Python CAN decoder during replacement. The LIN path continues to use
+the existing LDF functional reference. A fresh temporary host build is
+required; missing compiler, build failure or native execution failure
+refuses the campaign without reverting to the reference decoder. No
+external bus or real ECU is accessed.
+
+```sh
+export PYTHONPATH=src:.
+python -B -m unittest -v tests.simulation.test_staged_migration tests.simulation.test_staged_migration_native
+python -B -m engineering.simulation.staged_migration_native
+```
+
+The host report retains the compiler digest/version/flags, generated header,
+harness, receiver binary and source identities, all three stages and six
+additional cases (invalid sentinel, wrong ID, wrong length, missing update,
+zero raw and upper valid raw). The original reference report remains
+available unchanged in scope; an injected receiver is explicitly identified.
+The CI job compares two fresh native report runs on the same host and
+retains them alongside the reference reports. This is host-compiled
+replacement execution with a reference LIN cluster, not a native target,
+independently provisioned virtual bus, physical protocol or integrator
+qualification. Acceptance remains NOT RUN.
