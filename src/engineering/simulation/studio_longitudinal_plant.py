@@ -7,7 +7,12 @@ G = 9.80665
 
 
 def finite(value):
-    return type(value) in (float,int) and isfinite(value)
+    if type(value) not in (float,int):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
 
 
 @dataclass(frozen=True)
@@ -54,4 +59,7 @@ def step(parameters, state, *, drive_n, brake_n, grade_rad, dt_s):
     if speed > 150:
         raise ValueError("Plant outside declared speed range")
     distance=(state.speed_m_s+speed)*moving_dt/2
-    return State(speed,state.position_m+distance)
+    position=state.position_m+distance
+    if position > 1e12:
+        raise ValueError("Plant outside declared position range")
+    return State(speed,position)
