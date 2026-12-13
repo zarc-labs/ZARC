@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: candidate (ZARC-RT-023)
+ * No translation unit includes this header and it is not in the installed
+ * native SDK set. Held cache/barrier adapter awaiting the selected DMA
+ * device and coherency evidence; obligations are recorded in
+ * docs/design/engineering-services/candidate-implementation-links.json. */
 #ifndef ZARC_ZEPHYR_DMA_BOUNDARY_H
 #define ZARC_ZEPHYR_DMA_BOUNDARY_H
 #include <zephyr/kernel.h>

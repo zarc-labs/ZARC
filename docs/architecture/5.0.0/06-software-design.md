@@ -14,14 +14,14 @@ Status: draft. This is design intent, not production code. No source module in t
 | Evidence and observability | evidence recorder, timing monitor, diagnostics | contract runtime, time API | control path (record-only) |
 | Offline tooling | registry, manifest validator, verifier, kit, adapter | files/schemas | target runtime |
 
-The dependency rule is testable: a header include from a portable module to Zephyr or a vendor SDK is a defect (ZARC-TEC-001, ZARC-PL-002).
+The dependency rule is testable: a header include from a portable module to Zephyr or a vendor SDK is a defect (ZARC-TEC-001, ZARC-PL-002). The table constrains the target modules above; it is not a statement about import direction between the packages under `src/engineering/`, which is measured in the [package layering model](package-layering.md).
 
 ## 2. Execution model
 
 - Static composition: threads, stacks, queues and priorities are allocated at build time from the manifest and linked configuration. No heap allocation on critical paths; bounded pools only where required (ZARC-RT-005).
 - Runnable inventory: ISRs, kernel threads, work-queue items and vendor callbacks are declared with trigger, period and budget (ZARC-RT-002). Undeclared contexts fail admission.
 - ISR work is short and deferred; ISRs never block on transport or persistence (ZARC-RT-003).
-- Critical partition reserves CPU and memory; bulk work runs in a separate partition with quotas (ZARC-RT-014, ZARC-RT-026).
+- Critical partition reserves CPU and memory; bulk work runs in a separate partition with quotas (ZARC-RT-014, ZARC-RT-026). This reservation is enforced by the Zephyr kernel, not by ZARC native code: CMP-004 is recorded `EXTERNAL_DELEGATED` in `components.csv`. ZARC contributes `zarc_schedule_analyze` (a fixed-point response-time recurrence over declared budgets) and `zarc_schedule_observe` (per-epoch miss and overrun accumulation) in `src/runtime/core/include/zarc/scheduling.h`, plus the bounded reserved-versus-bulk route order in `zarc_native_run_next`; the build-time resource claim itself belongs to CMP-006 and CMP-008.
 - Locking: fixed acquisition order, bounded hold time, priority inheritance where shared locks are allowed; blocking in ISR context is prohibited (ZARC-RT-007).
 - Time base: monotonic counter with defined wrap, synchronisation status exposed with uncertainty (ZARC-RT-008, ZARC-ADOPT-014).
 

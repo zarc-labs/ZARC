@@ -24,6 +24,65 @@ candidate design inputs, not approved interface specifications. The generator do
 
 The [candidate implementation links](candidate-implementation-links.json) identify specific partial functions and tests outside the original H0 scope, including native core, configuration, policy, signed update and simulation. The implementation register validates tracked source, design, test and workflow references. A link is not a full requirement assessment; each link records its remaining obligations. Do not infer clause completion from parent links or treat a workflow reference as an executed result. Issue #378 tracks the outstanding complete assessment and revision-bound test trace.
 
+## Runtime header surface status
+
+Every header under `src/runtime/core/include/zarc/` resolves to exactly one
+surface status: derived from consumption when something includes it, or declared
+in a machine-readable `ZARC-SURFACE:` marker when nothing does. The check is:
+
+```sh
+python -m engineering verification header-status-surface
+```
+
+`consumed` means a tracked C or C++ source includes the header. `candidate`
+means nothing includes it yet and it is held deliberately, with the remaining
+obligation recorded in [candidate implementation links](candidate-implementation-links.json)
+under the requirement ids the marker cites. `retired` means nothing includes it
+and no candidate link retains it, so it waits only on removal. A header with no
+consumers and no marker is a failure: silence is no longer a status. Safety-adjacent
+headers must carry a marker even when consumed, so a supervision interface
+cannot leave the record by quietly acquiring an includer. Because a marker
+records agreement with the tree rather than intent, a `candidate` header that
+later gains a consumer is reported so the designation is updated, and a header
+claiming `consumed` with no consumer is reported too.
+
+| Header | Status | Cited |
+| --- | --- | --- |
+| `zephyr_dma_boundary.h` | candidate | ZARC-RT-023 |
+| `zephyr_pm_guard.h` | candidate | ZARC-RT-021 |
+| `zephyr_progress_watchdog.h` | candidate | ZARC-RT-016 |
+| `zephyr_smp_channel.h` | candidate | ZARC-RT-022 |
+| `zephyr_timing_marker.h` | candidate | ZARC-RT-010, ZARC-RT-022 |
+| `zephyr_trigger_capture.h` | candidate | ZARC-RT-024 |
+| `zephyr_health.h` | consumed | ZARC-RT-015, ZARC-RT-034 |
+
+These are the six safety-adjacent supervision headers named by audit finding
+ARCH-REV-000003, plus `zephyr_health.h`. None of the seven is in the installed
+native SDK header set, so none is delivered SDK surface. `zephyr_health.h` is
+consumed by the `rt-015` Zephyr ztest application, which exercises its report and
+independent supervisor, and by `zephyr_indicator_probes.h` and
+`zephyr_progress_watchdog.h`. That application is gated to
+`native_sim/native/64`, so the designation records a source consumer, not an
+executed target verdict; ZARC-RT-034 keeps the approved physical response bound
+open.
+
+The designations were not changed to removal because each header is named in
+`source_paths` of a candidate link, and `generate_implementation_register`
+refuses to run when a candidate source path is not tracked. Five of the six also
+carry per-symbol `native_source_anchors` pinning their definition text; the
+timing marker is held as a whole file only. Deleting one would therefore break a
+recorded requirement obligation rather than clean up dead code. A genuine
+retirement goes through an entry in the
+[architecture decision records](../../architecture/5.0.0/adr/) plus
+`CHANGELOG.md`, and the marker must be changed to `retired` first.
+
+This section records which headers are wired, not whether supervision works.
+Consumption is counted as direct inclusion, so a header pulled in only by another
+candidate header still reads as consumed; proving reachability from a compiled
+translation unit belongs to the native build graph, not this check. No
+Zephyr-capable build, Renode or QEMU run was available where the designation was
+made, so no target behaviour of these wrappers is demonstrated here.
+
 ## Development authorization
 
 Development authorization and review decisions are governed by the [architecture review record](../../architecture/5.0.0/review-record.md) and [coordination issue](https://github.com/zarc-labs/ZARC/issues/406). Development authorization does not constitute a completed or independently verified ICD, design worklist, implementation or product acceptance verdict. All requirement-specific verification and change-control obligations remain in force.

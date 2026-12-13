@@ -32,9 +32,22 @@ definition states what must hold without asserting that it holds.
 
 The `Observation` column below is measured, not declared: it is the recorder's `steps_bound` count
 over the retained evidence of the last run whose three jobs all passed (`verify-renode` run
-48257431978 at `94e0b3ff`), where 36 of the 83 defined steps resolve against a retained artifact.
+48257431978 at `94e0b3ffa70f94bb5d8bc482fd13b1732c792625`), where 36 of the 83 defined steps
+resolve against a retained artifact.
 One scenario, P01-S02, has every step observed that way; its `acceptance` and
 `verification_disposition` are still `NOT RUN` because observing steps is not granting acceptance.
+
+<!-- zarc-evidence-binding: verify-renode-48257431978 -->
+**Where that evidence is retained:** RETAINED EXTERNALLY - NOT REPRODUCIBLE IN-TREE. The
+artifacts the recorder read are hosted Actions artifacts of
+`.github/workflows/verify-renode.yml` run 48257431978
+(<https://github.com/zarc-labs/ZARC/actions/runs/48257431978>) at the revision above. None of
+them is committed to this repository: no `build/` directory and no `.jsonl`, `.tsv`, `.mf4` or
+`.dat` artifact is tracked under `simulation/`. The step counts in this document therefore
+resolve to an externally retained run, not to an archived in-tree artifact digest, and they are
+not reproducible from a clean checkout. `simulation/evidence-claims.json` records the binding and
+`src/engineering/tooling/simulation/simulation_evidence_claims.py` fails if the run id or
+revision binding is removed.
 
 | Scenario | Name | Category | Definition | Observation |
 |----------|------|----------|------------|-------------|

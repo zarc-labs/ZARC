@@ -1,5 +1,12 @@
 # Virtual lab processor models
 
+MODEL_SCOPE: documentation-only. This directory contains **no model source at all**,
+only this README, and nothing imports it. It is neither integrated into a campaign nor
+a candidate implementation; it is a planning record. Recorded in
+`../SCOPE.json` as `integration: documentation-only` and enforced by
+`python -m engineering.tooling.simulation.verify_model_scope`, which fails if a Python
+file appears here while the directory is still declared documentation-only.
+
 Candidate virtual processor models for each selected physical processor family.
 
 ## Proposed processor models

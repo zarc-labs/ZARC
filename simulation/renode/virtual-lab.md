@@ -14,9 +14,21 @@ more Actions minutes and artifact storage than a single suite. No simulator is
 installed on the user's workstation for this route.
 
 The campaign is finite CI execution, not a persistent interactive virtual
-machine. A green run demonstrates only the checks actually completed; the report
+machine. A green run demonstrates only the checks actually completed, and no retained
+artifact of a green campaign is recorded in-tree at this revision; the report
 continues to mark requirement acceptance NOT RUN and does not claim physical
 vehicle equivalence.
+
+**Supported platform and prerequisites.** `simulation/renode/lab.py` refuses any host
+whose `sys.platform` is not `linux`, then requires a pre-provisioned Renode 1.17.1
+portable distribution with `renode-test`, a Zephyr v4.2.0 workspace, Zephyr SDK 0.17.2
+(`arm-zephyr-eabi`) and `west` on `PATH`. The five-node campaign additionally needs
+`qemu-system-aarch64`, SIL Kit 5.0.8, Buildroot, `ip`, `sudo` and `sha256sum`. None of
+those tools was available on the audit host, which is Windows, so the local lab path is
+unexercised here and no in-tree artifact evidences a completed campaign. The exact
+version pins, the guard locations and the unresolved blocker are recorded in
+[the Renode README](README.md) and in
+[docs/verification/emulator-evidence-scope.md](../../docs/verification/emulator-evidence-scope.md).
 
 Use a Linux host or Linux virtual machine, a clean Git checkout, the Zephyr v4.2.0 workspace, SDK 0.17.2 (arm-zephyr-eabi), and the Renode 1.17.1 portable distribution with its Robot dependencies installed. Follow the pinned installation in [the smoke workflow](../../.github/workflows/verify-renode.yml). Use paths without spaces. The runner does not provision external dependencies, use sudo, flash devices or connect to a physical vehicle.
 

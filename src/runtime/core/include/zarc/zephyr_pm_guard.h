@@ -1,4 +1,9 @@
 /* SPDX-License-Identifier: MIT */
+/* ZARC-SURFACE: candidate (ZARC-RT-021)
+ * No translation unit includes this header and it is not in the installed
+ * native SDK set. Held runtime-PM guard awaiting device integration,
+ * transition and timing evidence; obligations are recorded in
+ * docs/design/engineering-services/candidate-implementation-links.json. */
 #ifndef ZARC_ZEPHYR_PM_GUARD_H
 #define ZARC_ZEPHYR_PM_GUARD_H
 #include <zephyr/kernel.h>
