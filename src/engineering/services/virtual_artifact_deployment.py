@@ -9,7 +9,10 @@ SQLite FULL durability assumes a trusted local filesystem and owner.
 from contextlib import contextmanager
 from dataclasses import asdict
 
-from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes
+import re
+import sqlite3
+
+from engineering.local_exchange.serialization import canonical_bytes, sha256_bytes, sha256_object
 from .deployment import State, activate, health
 from .deployment_journal import DeploymentJournal, _transition, _validate
 from .update_admission import admit_update
@@ -190,3 +193,48 @@ class VirtualArtifactDeployment:
                     "pending_digest": state.pending_digest,
                     "artifact_integrity": "PASS",
                     "native_execution": "NOT RUN", "acceptance": "NOT RUN"}
+
+    def observation(self, *, source_commit):
+        """Export a coherent, integrity-checked local virtual deployment snapshot.
+
+        The trusted owner selects this existing store and declares the source
+        revision. The read-only transaction cannot initialize the store, stage,
+        activate or confirm recovery. Selected bytes are not observed execution.
+        The export contains identities only, never payloads, keys or paths.
+        """
+        if not isinstance(source_commit, str) or not re.fullmatch(r"[a-f0-9]{40}", source_commit):
+            raise ValueError("full declared source revision required")
+        path = self._journal.path
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("existing trusted deployment store required")
+        db = sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro",
+                             uri=True, isolation_level=None, timeout=5)
+        try:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN")
+            sequence, state = self._read(db)
+            selected = (None if state.phase == "RECOVERY_BLOCKED" else
+                        state.pending_digest if state.phase == "HEALTH_PENDING" else state.active_digest)
+            record = {
+                "schema": "zarc.virtual-deployment-observation/1",
+                "scope": "LOCAL_VIRTUAL_ARTIFACT_STORE",
+                "unit": self._journal.unit,
+                "configuration_sha256": self._journal.configuration,
+                "declared_source_commit": source_commit,
+                "source_identity_verification": "CALLER_DECLARED",
+                "sequence": sequence,
+                "phase": state.phase,
+                "accepted_digest": state.active_digest,
+                "accepted_counter": state.active_counter,
+                "pending_digest": state.pending_digest,
+                "pending_counter": state.pending_counter,
+                "selected_digest": selected,
+                "artifact_integrity": "PASS",
+                "observed_runtime_digest": None,
+                "native_execution": "NOT RUN",
+                "physical_activation_authority": False,
+                "acceptance": "NOT RUN",
+            }
+            return {"record": record, "record_sha256": sha256_object(record)}
+        finally:
+            db.close()
