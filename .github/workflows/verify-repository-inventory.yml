@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
-      STUDIO_COMMIT: 8baf341b6b614348aefee63bf735c9f14df7c0ad
+      STUDIO_COMMIT: 833ff7c65e90905cc239ced9e5c4b2f1057e8e9f
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -33,7 +33,13 @@ jobs:
           set -euo pipefail
           python3 -m unittest tests.test_repository_inventory -v
           git clone --no-checkout https://github.com/zarc-labs/ZARC-Studio.git "$RUNNER_TEMP/audit-studio"
+          git -C "$RUNNER_TEMP/audit-studio" fetch --no-tags origin main
           git -C "$RUNNER_TEMP/audit-studio" checkout --detach "$STUDIO_COMMIT"
+          # A pin that no longer reaches main audits a revision nobody can build
+          # on, so the pairing is reported against the revision it was made from.
+          git -C "$RUNNER_TEMP/audit-studio" merge-base --is-ancestor "$STUDIO_COMMIT" FETCH_HEAD
+          lag="$(git -C "$RUNNER_TEMP/audit-studio" rev-list --count "$STUDIO_COMMIT"..FETCH_HEAD)"
+          echo "pinned paired revision $STUDIO_COMMIT is merged into main, which is $lag commits ahead"
           mkdir -p "$RUNNER_TEMP/repository-inventory"
           python3 -m engineering.tooling.verification.repository_inventory --root . --commit "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/repository-inventory/zarc.json"
           python3 -m engineering.tooling.verification.repository_inventory --root "$RUNNER_TEMP/audit-studio" --commit "$STUDIO_COMMIT" --output "$RUNNER_TEMP/repository-inventory/studio.json"
