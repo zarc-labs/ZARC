@@ -14,7 +14,7 @@ in runtime_memory.summarize_runtime_memory.
 The caller supplies a plan with schema zarc.runtime-memory-plan/1, exact
 source commit, image, allocation and workload digests, a clock identifier,
 start/end timestamps in milliseconds, maximum sampling gap, and a named
-inventory of stack and pool regions with allocated byte limits.
+inventory of stack, heap and pool regions with allocated byte limits.
 
 The observation object uses schema zarc.runtime-memory-observations/1 and
 contains the plan digest and a list of region_id, time_ms, used_bytes samples.
@@ -36,7 +36,7 @@ Run from a full checkout with the documented PYTHONPATH:
 ## Remaining RT-012 obligations
 
 This function neither measures a target nor establishes the authority of the
-caller-supplied plan. Actual target stack/pool collectors, continuous or
+caller-supplied plan. Actual target stack/heap/pool collectors, continuous or
 appropriately qualified peak instrumentation, clock correlation, approved
 allocation/linker-map provenance, physical reference budget measurement and
 independent verification remain open. The observed maxima are not guaranteed

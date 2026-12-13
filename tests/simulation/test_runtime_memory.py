@@ -54,6 +54,29 @@ class RuntimeMemoryTests(unittest.TestCase):
         self.assertEqual(report["result"], "OBSERVED_OVER_BUDGET")
         self.assertEqual(report["acceptance"], "NOT RUN")
 
+    def test_heap_window_uses_same_budget_and_coverage_rules(self):
+        plan = deepcopy(self.plan)
+        plan["regions"].append({"id": "heap0", "kind": "heap", "allocated_bytes": 64})
+        heap = [{"region_id": "heap0", "time_ms": t, "used_bytes": used}
+                for t, used in ((0, 0), (10, 64), (20, 32))]
+        record = self.run_summary(plan=plan, samples=self.samples + heap)["record"]
+        row = next(r for r in record["rows"] if r["region_id"] == "heap0")
+        self.assertEqual(row["kind"], "heap")
+        self.assertEqual(row["observed_peak_bytes"], 64)
+        self.assertTrue(row["sampling_window_complete"])
+        self.assertEqual(record["result"], "OBSERVED_WITHIN_BUDGET")
+        self.assertEqual(record["acceptance"], "NOT RUN")
+        for samples in (self.samples, self.samples + heap[::2]):
+            with self.subTest(samples=samples):
+                self.assertEqual(self.run_summary(plan=plan, samples=samples)["record"]["result"],
+                                 "INCOMPLETE")
+        heap[1]["used_bytes"] = 65
+        self.assertEqual(self.run_summary(plan=plan, samples=self.samples + heap)["record"]["result"],
+                         "OBSERVED_OVER_BUDGET")
+        plan["regions"][-1]["kind"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "unsupported memory region"):
+            self.run_summary(plan=plan, samples=self.samples + heap)
+
     def test_bad_samples_refused(self):
         for samples in (
             self.samples + [self.samples[0]],

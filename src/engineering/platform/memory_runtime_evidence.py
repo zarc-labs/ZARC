@@ -144,7 +144,7 @@ def reconcile_timed_memory_runtime(review, *, expected_review_sha256, expected_s
                                    expected_profile, expected_image):
     """Join independently pinned sampled windows to the same selected reservations.
 
-    Only stack and pool reservations are admitted by the existing timed
+    Stack, heap and pool reservations are admitted by the timed
     observation contract. The untimed capture and timestamped observations
     must contain the same per-region sample sequences. This is a scoped
     accounting check, not verification of the collector or clock.

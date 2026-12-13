@@ -1,4 +1,4 @@
-"""Summarize supplied stack and pool high-water observations for ZARC-RT-012."""
+"""Summarize supplied stack, heap and pool high-water observations for ZARC-RT-012."""
 # SPDX-License-Identifier: MIT
 from engineering.local_exchange.serialization import sha256_object
 
@@ -61,7 +61,7 @@ def summarize_runtime_memory(plan, observations, *, expected_plan_sha256,
     for region in plan["regions"]:
         _fields(region, ("id", "kind", "allocated_bytes"))
         name = _identity(region["id"])
-        if name in regions or region["kind"] not in ("stack", "pool"):
+        if name in regions or region["kind"] not in ("stack", "heap", "pool"):
             raise ValueError("duplicate or unsupported memory region")
         regions[name] = (region["kind"], _integer(region["allocated_bytes"], 1, MAX_BYTES))
     if type(observations["samples"]) is not list or not 1 <= len(observations["samples"]) <= MAX_SAMPLES:
