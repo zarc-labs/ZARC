@@ -69,7 +69,12 @@ def _case_samples(case, root):
                          "samples": [(value * 65535 + 2047) // 4095 for value in codes],
                          "origin": "RENODE_DAC_OUTPUT_REGISTER_ASSERTION"}}
     if case == "adc-voltage":
-        return {"adc15": {"samples": [0, 32768, 65535], "origin": "GUEST_UART_ASSERTION"}}
+        path = root / "build/matrix-evidence/adc-observed.tsv"
+        require(file_identity(path, 1024)[0] and path.read_text().splitlines() ==
+                ["0\t0", "1\t32768", "2\t65535"], "ADC observations do not match oracle")
+        return {"adc15": {"samples": [int(line.split("\t")[1]) for line in
+                                      path.read_text().splitlines()],
+                          "origin": "GUEST_UART_ASSERTION"}}
     if case == "pwm-duty":
         return {"pwm-led": {"samples": None, "asserted_duty_basis_points": 5000,
                             "origin": "RENODE_LED_TIMING_ASSERTION"}}
