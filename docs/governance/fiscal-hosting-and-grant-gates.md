@@ -1,0 +1,11 @@
+# Issues #820 and #819 — fiscal hosting and pending grant controls
+
+Status HOLD, proposed owner disposition. Public tracker records are not authority to contract, collect contributions or spend. Private application records, decision correspondence, identifiers, payment and tax details stay in the restricted owner register; no such data published here.
+
+## Fiscal hosting (#820)
+
+Reconcile the existing onboarding/inquiry with the complete written agreement and applicable protocols before activation or receipt of contributions. Verify legal contracting and payment authority, fees (including processing, FX, administration and exit), funds availability and expense/invoice approval, supplier direct-payment procedure, equipment title/warranty/insurance/disposal, reporting, accounting and tax/VAT treatment with authorized local professional assessment, contributor compensation/conflicts and disbursements, handling of grants/in-kind support, data retention and exit/remaining funds. No personal guarantee, negative balance liability, automatic charges, prefinancing or unfunded order. Require unique cost allocation and written owner approval against actually available eligible funds. Approval of an initial application alone is not confirmation of contractual terms or legal eligibility. No activated hosting/collection/payment authority established here. Preserve no-spend local development fallback.
+
+## Pending grant (#819)
+
+Existing application remains on hold pending reconciliation of actual decision and any previous owner deferral instruction. Record acknowledgement separately from award, decision deadline/checkpoint and prior hold in restricted register. If written decision received, verify exact scope, amount, eligible deliverables, reporting, IP, payment milestones, conditions and cash coverage before recognizing funds. If negative or no decision by stated deadline, mark disposition according to documented programme terms rather than invent a rejection or guarantee. No duplicate submission, external contact, acceptance, grant-funded deliverable or expenditure. Do not publish application identifiers or correspondence. Current secured grant amount is UNKNOWN; no amount credited to budget. Reuse #865, #820 and #831 gates. All commitments require explicit authorized approval.
