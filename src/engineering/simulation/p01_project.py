@@ -62,14 +62,21 @@ def read(path, source, revision):
     path = Path(path)
     require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= 256 * 1024 + 32768,
             "invalid native project file")
+    with path.open("rb") as stream:
+        raw = stream.read(256 * 1024 + 32768 + 1)
+    return parse_bytes(raw, source, revision)
+
+
+def parse_bytes(raw, source, revision):
+    """Validate the exact bounded project bytes supplied by the caller."""
+    require(type(raw) is bytes and 0 < len(raw) <= 256 * 1024 + 32768,
+            "native project exceeds bound")
     def unique(pairs):
         result = {}
         for key, value in pairs:
             require(key not in result, "duplicate native project key")
             result[key] = value
         return result
-    raw = path.read_bytes()
-    require(len(raw) <= 256 * 1024 + 32768, "native project exceeds bound")
     value = validate(json.loads(raw, object_pairs_hook=unique), source, revision)
     if (value["scenario"] or {}).get("schema") != "zarc.p01-sustained-demand/1":
         require(len(raw) <= 32768, "short native project exceeds bound")
