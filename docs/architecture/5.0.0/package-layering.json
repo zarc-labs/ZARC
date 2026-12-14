@@ -20,6 +20,11 @@
       "note": "",
       "role": "mutual_debt"
     },
+    "pipeline->tooling": {
+      "count": 3,
+      "note": "",
+      "role": "mutual_debt"
+    },
     "platform->local_exchange": {
       "count": 14,
       "note": "",
@@ -73,7 +78,7 @@
     "tooling->pipeline": {
       "count": 9,
       "note": "",
-      "role": "downward"
+      "role": "mutual_debt"
     },
     "tooling->platform": {
       "count": 2,
@@ -91,8 +96,8 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "353d9036",
-  "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. Module-level imports remain acyclic.",
+  "measured_at_revision": "0000eea5",
+  "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. The gated absolute module import graph remains acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
     {
@@ -125,6 +130,17 @@
       "packages": [
         "local_exchange",
         "simulation"
+      ],
+      "status": "acknowledged_debt"
+    },
+    {
+      "counts": [
+        3,
+        9
+      ],
+      "packages": [
+        "pipeline",
+        "tooling"
       ],
       "status": "acknowledged_debt"
     },

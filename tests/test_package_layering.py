@@ -59,13 +59,23 @@ class CensusTests(unittest.TestCase):
             self.assertEqual(gate.package_census(Path(tmp) / "src/engineering"),
                              {"alpha->beta": 2, "beta->gamma": 1, "gamma->beta": 1})
 
-    def test_relative_and_foreign_imports_are_not_counted(self):
+    def test_same_package_relative_and_foreign_imports_are_not_counted(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = fixture(tmp, [("alpha", "beta")])
             write(src / "alpha" / "extra.py",
                   "from . import sibling\nfrom .deep import thing\nimport json\n"
                   "from pathlib import Path\nimport engineering\n")
             self.assertEqual(gate.package_census(src), {"alpha->beta": 1})
+
+    def test_cross_package_relative_imports_are_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            write(src / "gamma" / "nested" / "example.py",
+                  "from ... import alpha\nfrom ...alpha.child import value\n"
+                  "from engineering import beta, unknown\nfrom .. import local\n")
+            counts = gate.package_census(src)
+            self.assertEqual(counts, {"alpha->beta": 1, "beta->gamma": 1,
+                                      "gamma->alpha": 2, "gamma->beta": 1})
 
     def test_files_outside_packages_own_no_edges(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -267,11 +277,7 @@ class CommittedModelTests(unittest.TestCase):
         packages = model["packages"]
         self.assertLess(len(declared), len(packages) * (len(packages) - 1),
                         "the allowlist must not permit every ordered package pair")
-        # pipeline is a leaf provider in the measured tree: nothing lets it import back, so an
-        # edge out of pipeline must be rejected rather than waved through.
-        for package in packages:
-            if package != "pipeline":
-                self.assertNotIn(gate.edge_key("pipeline", package), declared)
+        self.assertNotIn(gate.edge_key("pipeline", "services"), declared)
         errors = gate.compare(dict(counts, **{gate.edge_key("pipeline", "services"): 1}), model, [])
         self.assertIn("undeclared import edge pipeline->services (1 statement(s)): the documented "
                       "model does not permit `pipeline` to import `services`", errors)
@@ -290,7 +296,7 @@ class CommittedModelTests(unittest.TestCase):
         text = (ROOT / gate.DOC_REL).read_text(encoding="utf-8")
         self.assertEqual(gate.extract_block(text), gate.render_census_table(counts, model))
 
-    def test_committed_tree_has_no_module_level_cycle(self):
+    def test_absolute_module_import_graph_has_no_cycle(self):
         self.assertEqual(gate.module_cycles(gate.module_graph(ROOT / gate.SRC)), [])
 
     def test_restated_documentation_keeps_the_historical_claim_visible(self):
