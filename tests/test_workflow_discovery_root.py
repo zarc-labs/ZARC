@@ -7,6 +7,8 @@ read. Substituted text a runner resolves at execution time (`${{ ... }}`, `$(...
 not resolved: such a value cannot be compared with the repository layout here, so it is reported as
 an unusable declaration rather than silently accepted or ignored.
 """
+import argparse
+import posixpath
 import re
 import shlex
 from pathlib import Path
@@ -21,74 +23,38 @@ UNRESOLVED = re.compile(r"\$\{{.*?\}\}|\$\([^)]*\)")
 UNRESOLVED_VALUE = "<unresolved runner value>"
 
 
-def unquote(value):
-    """Return one shell argument without quotes, including paths that contain spaces."""
-    if not value:
-        return value
-    try:
-        parsed = shlex.split(value, comments=False, posix=True)
-    except ValueError:
-        return value
-    return parsed[0] if len(parsed) == 1 else value
+class DiscoveryParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
 
 
 def discovery_options(argument_text):
     """Return (start_dir, top_level_dir) for one discover invocation."""
-    # Preserve runner substitutions as opaque arguments so they are rejected by the gate,
-    # rather than split on their internal spaces and mistaken for ordinary paths.
-    substitutions = []
-
-    def preserve(match):
-        substitutions.append(match.group(0))
-        return f"ZARC_UNRESOLVED_{len(substitutions) - 1}"
-
-    normalized = UNRESOLVED.sub(preserve, argument_text)
+    # Substitutions can contain spaces; keep them as one opaque token.
+    normalized = UNRESOLVED.sub("ZARC_UNRESOLVED_VALUE", argument_text)
     try:
-        arguments = shlex.split(normalized, comments=False, posix=True)
-    except ValueError:
+        arguments = shlex.split(normalized, comments=True, posix=True)
+        parser = DiscoveryParser(add_help=False, allow_abbrev=False)
+        parser.add_argument("-s", "--start-directory", dest="start")
+        parser.add_argument("-p", "--pattern", dest="pattern")
+        parser.add_argument("-t", "--top-level-directory", dest="top")
+        parser.add_argument("-v", "--verbose", "-q", "--quiet", "-f", "--failfast",
+                            "-c", "--catch", "-b", "--buffer", action="store_true")
+        parser.add_argument("-k", action="append")
+        for name in ("start", "pattern", "top"):
+            parser.add_argument(name, nargs="?", default=argparse.SUPPRESS)
+        options = parser.parse_args(arguments)
+    except (ValueError, argparse.ArgumentError):
         return (UNRESOLVED_VALUE, UNRESOLVED_VALUE)
 
-    def restore(value):
-        match = re.fullmatch(r"ZARC_UNRESOLVED_(\d+)", value or "")
-        if match and int(match.group(1)) < len(substitutions):
-            return substitutions[int(match.group(1))]
-        return value
+    def directory(value):
+        if value is None:
+            return None
+        if not value or "$" in value or "`" in value or "ZARC_UNRESOLVED_VALUE" in value:
+            return UNRESOLVED_VALUE
+        return posixpath.normpath(value)
 
-    start = None
-    top = None
-    positional_seen = False
-    index = 0
-    while index < len(arguments):
-        argument = arguments[index]
-        if argument in ("-s", "--start-directory"):
-            if index + 1 >= len(arguments):
-                start = UNRESOLVED_VALUE
-                break
-            start = restore(arguments[index + 1])
-            index += 2
-            positional_seen = True
-            continue
-        if argument.startswith("--start-directory="):
-            start = restore(argument.split("=", 1)[1])
-        elif argument.startswith("-s="):
-            start = restore(argument.split("=", 1)[1])
-        elif argument in ("-t", "--top-level-directory"):
-            if index + 1 >= len(arguments):
-                top = UNRESOLVED_VALUE
-                break
-            top = restore(arguments[index + 1])
-            index += 2
-            continue
-        elif argument.startswith("--top-level-directory="):
-            top = restore(argument.split("=", 1)[1])
-        elif argument.startswith("-t="):
-            top = restore(argument.split("=", 1)[1])
-        elif not argument.startswith("-") and not positional_seen and start is None:
-            # `unittest discover tests/simulation` sets the start directory positionally.
-            start = restore(argument)
-            positional_seen = True
-        index += 1
-    return start, top
+    return directory(options.start), directory(options.top)
 
 
 def logical_lines(text):
@@ -187,6 +153,28 @@ class DiscoveryOptionParsingTests(unittest.TestCase):
                 self.assertEqual(
                     root_package_discoveries([("w.yml", 2, *options)]),
                     [("w.yml", 2, UNRESOLVED_VALUE, None)])
+
+    def test_relative_paths_and_positional_top_level(self):
+        for command, expected in (
+            ("-s ./tests -p test_a.py", ("tests", None)),
+            ("-s tests/../tests/simulation", ("tests/simulation", None)),
+            ("tests test_a.py .", ("tests", ".")),
+            ("-p test_a.py tests", ("tests", None)),
+            ("-s tests -t ./ # comment", ("tests", ".")),
+            ("-stests -t.", ("tests", ".")),
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(discovery_options(command), expected)
+
+    def test_missing_and_dynamic_directory_arguments_fail_closed(self):
+        for command in (
+            '-s "$GITHUB_WORKSPACE/tests"', '-s "prefix/${{ matrix.dir }}"',
+            '-s `pwd`/tests', '-s ""', '-s', '-s -v', '-t', '-s tests --unknown',
+        ):
+            with self.subTest(command=command):
+                options = discovery_options(command)
+                self.assertIn(UNRESOLVED_VALUE, options)
+                self.assertTrue(root_package_discoveries([("w.yml", 2, *options)]))
 
     def test_flags_a_missing_root(self):
         discoveries = [("w.yml", 3, "tests", None), ("w.yml", 4, "tests/simulation", None),
