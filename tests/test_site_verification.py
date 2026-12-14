@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 from engineering.tooling.publication import verify_site as site_check
+from website import architecture_sections as atlas
 from website import build as portal
 from website import layout
 from website.data import Site
@@ -164,6 +165,48 @@ class RouteTests(unittest.TestCase):
     def test_requirement_records_are_routes(self):
         site = type("Site", (), {"requirements": [{"ID": "ZARC-X-001"}]})()
         self.assertIn("requirements/ZARC-X-001.html", portal.routes(site))
+
+
+class AtlasRegisterCompletenessTests(unittest.TestCase):
+    """The explorers publish registers, not a curated subset of them.
+
+    `verify_site` compares every component cell against the rendered page, but a full
+    portal build is the only thing that exercises that path, and the check itself had no
+    test. A renderer that quietly drops a column would therefore have been caught only by
+    the slow build, and a deleted check by nothing at all.
+    """
+    COLUMNS = ("Component_ID", "Name", "Subsystem", "Type", "Responsibility",
+               "Capability_IDs", "Interface_IDs", "Applicable_Profiles", "Decision",
+               "Implementation_Status", "Delegation_Qualifier")
+
+    def site(self, row):
+        # No allocation rows: this checks field publication, and the requirement-link
+        # projection is covered by the traceability tests.
+        return make_site(checkout="0123456789abcdef0123456789abcdef01234567",
+                         components=[row], allocations=[])
+
+    def test_the_component_explorer_publishes_every_register_column(self):
+        row = {name: f"SENTINEL-{name}" for name in self.COLUMNS}
+        rendered = atlas.components(self.site(row))
+        for column, value in row.items():
+            with self.subTest(column=column):
+                self.assertTrue(site_check._renders(value, rendered),
+                                f"{column} is not published by the component explorer")
+
+    def test_a_column_the_renderer_omits_is_reported_not_passed(self):
+        # Anti-vacuity: the assertion above only means something if an unpublished cell
+        # actually fails the predicate the site verifier uses. Same row, one published and
+        # one unpublished field, so a predicate that always returned True would be caught.
+        row = {name: f"SENTINEL-{name}" for name in (*self.COLUMNS, "Not_Rendered")}
+        rendered = atlas.components(self.site(row))
+        self.assertTrue(site_check._renders("SENTINEL-Delegation_Qualifier", rendered))
+        self.assertFalse(site_check._renders("SENTINEL-Not_Rendered", rendered))
+
+    def test_the_expected_columns_are_the_active_component_register(self):
+        header = (Path(__file__).resolve().parents[1] / "docs" / "architecture" / "5.0.0"
+                  / "components.csv").read_text(encoding="utf-8-sig").splitlines()[0]
+        self.assertEqual(tuple(header.split(",")), self.COLUMNS,
+                         "a register column needs a published field and this list")
 
 
 if __name__ == "__main__":
