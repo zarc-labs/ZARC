@@ -21,6 +21,8 @@ static int selftest(void) {
     ZARC_TEST_CHECK(!zarc_qg_apply(&s,in,out)); return 0;
 }
 /* Test-only diagnostics. Keep stdout reserved for the guest protocol. */
+/* Observe the allocator's real return value, even in an optimized test build. */
+static void *(*volatile allocate_for_limit_test)(size_t) = malloc;
 static int check_limit(int resource,const char *name,rlim_t expected,int check_hard) {
     struct rlimit limit;
     if (getrlimit(resource,&limit)) {
@@ -42,11 +44,15 @@ int main(int argc,char **argv) {
             !check_limit(RLIMIT_NOFILE,"file descriptors",32,0) ||
             !check_limit(RLIMIT_FSIZE,"file size",4096,0) ||
             !check_limit(RLIMIT_CORE,"core dump",0,0)) return 1;
-        volatile size_t size=128u*1024u*1024u;
-        void *allocation=malloc(size);
+        errno=0;
+        void *allocation=allocate_for_limit_test(128u*1024u*1024u);
         if (allocation) {
             free(allocation);
             fputs("host guest: over-budget allocation was not refused\n",stderr);
+            return 1;
+        }
+        if (errno!=ENOMEM) {
+            fprintf(stderr,"host guest: allocation failed unexpectedly: %s\n",strerror(errno));
             return 1;
         }
     }
