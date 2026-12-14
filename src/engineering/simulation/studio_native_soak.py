@@ -259,6 +259,30 @@ def run(root, revision, output, count=None, timeout=10800, *, project=None,
     return report
 
 
+def qualification_exit_code(report, require_wall_clock_hour=False):
+    """Distinguish a valid recording from a full native endurance result."""
+    if report.get("integrity") != "PASS_SCOPED" or report.get("native_execution") != "PASS_SCOPED":
+        return 1
+    if not require_wall_clock_hour:
+        return 0
+    timing = report.get("grant_host_timing")
+    if not isinstance(timing, dict):
+        return 1
+    elapsed = timing.get("elapsed_ns")
+    return 0 if (
+        report.get("requested_grants") == 3600
+        and report.get("observed_grants") == 3600
+        and report.get("observed_application_ms") == 3600000
+        and report.get("rows") == 68400
+        and report.get("one_hour_wall_clock_window") == "PASS_SCOPED"
+        and timing.get("grants") == 3600
+        and timing.get("clock") == "HOST_MONOTONIC_NS"
+        and timing.get("scope") == "AFTER_ECU_READY_TO_FINAL_COMMITTED_GRANT"
+        and type(elapsed) is int and elapsed >= 3600 * 10**9
+        and report.get("acceptance") == "NOT RUN"
+    ) else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
@@ -269,13 +293,17 @@ def main():
     selection.add_argument("--project", type=Path, help="Exact-revision native project with explicit demands")
     parser.add_argument("--project-sha256", help="Independent SHA-256 of exact Studio project export bytes")
     parser.add_argument("--timeout", type=int, default=10800)
+    parser.add_argument("--require-wall-clock-hour", action="store_true",
+                        help="Return failure unless 3600 native grants span at least 3600 host seconds")
     args = parser.parse_args()
+    if args.require_wall_clock_hour and args.grants not in (None, 3600):
+        parser.error("--require-wall-clock-hour requires 3600 grants")
     if args.project_sha256 and not args.project:
         parser.error("--project-sha256 requires --project")
     result = run(args.source, args.commit, args.output, args.grants, args.timeout,
                  project=args.project, project_sha256=args.project_sha256)
     print(json.dumps(result, indent=2, sort_keys=True))
-    return 0 if result["integrity"] == result["native_execution"] == "PASS_SCOPED" else 1
+    return qualification_exit_code(result, args.require_wall_clock_hour)
 
 
 if __name__ == "__main__":
