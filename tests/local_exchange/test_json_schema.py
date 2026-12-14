@@ -31,6 +31,26 @@ class JsonSchemaTests(unittest.TestCase):
         self.assertIn("is not one of", messages)
         self.assertIn("greater than maximum", messages)
 
+    def test_exclusive_numeric_bounds(self):
+        schema = {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 2}
+        for value in (0.001, 1, 1.999):
+            with self.subTest(value=value):
+                self.assertEqual(validate(value, schema), [])
+        for value in (-1, 0, 2, 3):
+            with self.subTest(value=value):
+                self.assertTrue(validate(value, schema))
+        self.assertIn("expected type", " ".join(validate(True, schema)))
+        self.assertEqual(validate("unconstrained", {"exclusiveMinimum": 0}), [])
+        self.assertEqual(validate(0, {"minimum": 0}), [])
+        self.assertEqual(validate(2, {"maximum": 2}), [])
+
+    def test_malformed_exclusive_bounds_are_schema_errors(self):
+        for keyword in ("exclusiveMinimum", "exclusiveMaximum"):
+            for bound in (True, False, None, "0", [], {}, float("inf"), float("nan")):
+                with self.subTest(keyword=keyword, bound=bound):
+                    with self.assertRaises(SchemaDefinitionError):
+                        validate({}, {"properties": {"x": {keyword: bound}}})
+
     def test_ref_and_one_of(self):
         schema = {
             "$defs": {"small": {"type": "integer", "maximum": 3}},

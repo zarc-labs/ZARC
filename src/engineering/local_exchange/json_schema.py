@@ -7,6 +7,7 @@ This keeps the prototype dependency-free and offline.
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import date, datetime
 from typing import Any, Iterable
@@ -38,6 +39,8 @@ _ALLOWED = {
     "maxLength",
     "minimum",
     "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
     "minItems",
     "maxItems",
     "uniqueItems",
@@ -99,6 +102,12 @@ def _check_schema_keywords(schema: Any, where: str = "$") -> None:
     unknown = set(schema) - _ALLOWED
     if unknown:
         raise SchemaDefinitionError(f"{where}: unsupported keywords {sorted(unknown)}")
+    for key in ("exclusiveMinimum", "exclusiveMaximum"):
+        if key in schema:
+            bound = schema[key]
+            if (isinstance(bound, bool) or not isinstance(bound, (int, float))
+                    or (isinstance(bound, float) and not math.isfinite(bound))):
+                raise SchemaDefinitionError(f"{where}/{key}: must be a finite number")
     for key in ("properties", "$defs", "definitions"):
         if key in schema:
             if not isinstance(schema[key], dict):
@@ -176,6 +185,10 @@ def _validate(
             errors.append(f"{path}: less than minimum {schema['minimum']}")
         if "maximum" in schema and value > schema["maximum"]:
             errors.append(f"{path}: greater than maximum {schema['maximum']}")
+        if "exclusiveMinimum" in schema and not value > schema["exclusiveMinimum"]:
+            errors.append(f"{path}: not above exclusive minimum {schema['exclusiveMinimum']}")
+        if "exclusiveMaximum" in schema and not value < schema["exclusiveMaximum"]:
+            errors.append(f"{path}: not below exclusive maximum {schema['exclusiveMaximum']}")
 
     if isinstance(value, list):
         if "minItems" in schema and len(value) < schema["minItems"]:

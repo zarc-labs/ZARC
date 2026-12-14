@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from engineering.local_exchange.json_schema import validate
 from engineering.local_exchange.one_to_many import (
     CHECKS, FIXTURES, PROFILES, _observe, _profiles, run_demo, verify_record,
 )
@@ -66,6 +67,24 @@ class OneToManyTests(unittest.TestCase):
         modified = json.loads(json.dumps(self.recipients["OEM-B"]))
         modified["record"]["checks"][0]["observation"]["record"]["result"] = "PASS"
         self.assertFalse(verify_record(modified))
+
+    def test_published_delivery_schema_admits_recipient_records_and_refuses_zero_limit(self):
+        schema_path = (Path(__file__).resolve().parents[2] / "interfaces" / "schemas"
+                       / "engineering-exchange" / "delivery.json")
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        for recipient, envelope in self.recipients.items():
+            delivery = {
+                "schema": "synthetic.one-to-many-delivery/1",
+                "required_capabilities": [
+                    "declared-limit-check", "sha256-pin", "scoped-synthetic-observation",
+                ],
+                "record_envelope": envelope,
+            }
+            with self.subTest(recipient=recipient):
+                self.assertEqual(validate(delivery, schema), [])
+                modified = json.loads(json.dumps(delivery))
+                modified["record_envelope"]["record"]["checks"][0]["observation"]["record"]["limit"] = 0
+                self.assertIn("not above exclusive minimum", " ".join(validate(modified, schema)))
 
     def test_reproducibility_and_read_only_source(self):
         self.assertTrue(self.summary["source_unchanged"])

@@ -205,7 +205,7 @@
       "schema_id": null,
       "record_summary": "Recipient-scoped one-to-many delivery record for the Studio preview exchange",
       "in_schema_registry": false,
-      "platform_validator": "declared-dialect-gap",
+      "platform_validator": "supported",
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
       "basis": "docs/design/local-engineering/candidate-exchange-contract.md names this schema as the shape of the recipient-side delivery file and ZARC writes one per recipient as recipients/<RECIPIENT>/delivery.json. ZARC-Studio loads the vendored copy under contracts/ and validates the record against it instead of restating the shape.",
@@ -643,7 +643,7 @@
       "id": "IFC-DEF-001",
       "severity": "P2",
       "record_type": "synthetic.one-to-many-delivery",
-      "description": "interfaces/schemas/engineering-exchange/delivery.json uses the keyword exclusiveMinimum, which the platform subset validator in src/engineering/local_exchange/json_schema.py refuses as unsupported, so the published exchange schema cannot be validated by the validator the package documents. ZARC-Studio supports exclusiveMinimum and exclusiveMaximum as a declared extension of the shared subset (IFC-EXT-001) rather than dropping the bound silently. Either the schema loses the keyword or the platform validator gains it; that decision is not taken here."
+      "description": "The published delivery schema previously used exclusiveMinimum without platform subset support. The platform validator now implements both exclusive numeric bounds and candidate boundary and producer-record regression tests. Retain the finding until these tests and the consumer package refresh are verified; registry and semantic verification gaps remain separate."
     },
     {
       "id": "IFC-DEF-002",
@@ -683,7 +683,7 @@
         "exclusiveMinimum",
         "exclusiveMaximum"
       ],
-      "reason": "Required by the published exchange schema (see IFC-DEF-001). Declared on both sides so that a further keyword cannot be added by either repository without amending this manifest."
+      "reason": "Both exclusive numeric bounds are now implemented by the platform subset. Retain the declaration for compatibility with the current pinned Studio package until coordinated refresh and verification."
     }
   ],
   "coverage_claim": {
