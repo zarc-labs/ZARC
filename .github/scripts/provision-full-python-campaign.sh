@@ -36,7 +36,8 @@ python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all
     --extra-index-url https://download.pytorch.org/whl/cpu \
     --report "$output/resolution.json" -r "$output/roots.txt"
 # Restrict every selected wheel's origin, including entries whose report
-# already includes a hash. Only the CPU inference wheel comes from PyTorch.
+# already includes a hash. The CPU inference wheel must come from PyTorch;
+# other wheel selections from these approved origins remain candidate inputs.
 python - "$output/resolution.json" <<'PYTHON'
 import json
 import re
@@ -48,7 +49,9 @@ report = json.loads(Path(sys.argv[1]).read_text())
 for item in report["install"]:
     name = re.sub(r"[-_.]+", "-", item["metadata"]["name"]).lower()
     url = urlsplit(item["download_info"]["url"])
-    hosts = {"download.pytorch.org", "download-r2.pytorch.org"} if name == "torch" else {"files.pythonhosted.org"}
+    hosts = {"download.pytorch.org", "download-r2.pytorch.org"}
+    if name != "torch":
+        hosts.add("files.pythonhosted.org")
     if (url.scheme != "https" or url.hostname not in hosts
             or url.username or url.password or url.port not in (None, 443)
             or url.fragment):
