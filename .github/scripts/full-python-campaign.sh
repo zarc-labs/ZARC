@@ -67,6 +67,7 @@ printf '%s\n' "$status" > "$output/test-exit-code.txt"
 cat "$output/tests.log"
 if [[ "$status" -eq 0 ]] && ! grep -Eq '^Ran [1-9][0-9]* tests? in ' "$output/tests.log"; then
     echo "No nonempty test execution summary found" >&2
-    exit 1
+    status=1
 fi
+printf '%s\n' "$status" > "$output/campaign-exit-code.txt"
 exit "$status"
