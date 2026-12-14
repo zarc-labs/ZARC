@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Run the full Python discovery suite without suppressing provider failures.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+export PYTHONPATH="$PWD/src:$PWD"
+mkdir -p build
+output=build/full-python-campaign
+mkdir "$output"
+git rev-parse HEAD > "$output/source-commit.txt"
+git status --porcelain --untracked-files=no > "$output/tracked-worktree-status.txt"
+uname -a > "$output/runner.txt"
+python --version > "$output/python-version.txt" 2>&1
+python -m pip freeze > "$output/packages.txt"
+
+{
+    chromium --version
+python - <<'PYTHON'
+import shutil
+import socket
+import tempfile
+from pathlib import Path
+
+import torch
+from playwright.sync_api import sync_playwright
+
+if str(torch.__version__) != "2.10.0+cpu":
+    raise RuntimeError("The full campaign requires the declared PyTorch CPU runtime")
+
+with tempfile.TemporaryDirectory() as root:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.bind(str(Path(root) / "stream"))
+        listener.listen(1)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.connect(str(Path(root) / "stream"))
+            connection, _ = listener.accept()
+            connection.close()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
+        receiver.bind(str(Path(root) / "datagram"))
+    pair = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+    for endpoint in pair:
+        endpoint.close()
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+    listener.bind(("127.0.0.1", 0))
+
+executable = shutil.which("chromium")
+if executable is None:
+    raise RuntimeError("A working chromium executable is required")
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=executable, headless=True,
+        args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader"])
+    browser.close()
+PYTHON
+
+} 2>&1 | tee "$output/prerequisites.log"
+
+status=0
+python -m unittest discover -s tests -t . -v > "$output/tests.log" 2>&1 || status=$?
+printf '%s\n' "$status" > "$output/test-exit-code.txt"
+cat "$output/tests.log"
+exit "$status"
