@@ -1,30 +1,122 @@
 # SPDX-License-Identifier: MIT
-"""Keep workflow test discovery resolving module names from the repository root."""
+"""Keep workflow test discovery resolving module names from the repository root.
+
+Supported command syntax is a single shell line, optionally continued with a backslash, in which
+`unittest discover` is followed by flags or by a positional start directory. Quoted values are
+read. Substituted text a runner resolves at execution time (`${{ ... }}`, `$(...)`) is deliberately
+not resolved: such a value cannot be compared with the repository layout here, so it is reported as
+an unusable declaration rather than silently accepted or ignored.
+"""
 import re
+import shlex
 from pathlib import Path
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 DISCOVERY = re.compile(r"unittest\s+discover\b([^\n]*)")
-START_DIR = re.compile(r"(?:^|\s)-{1,2}(?:s|start-directory)(?:=|\s+)(\S+)")
-TOP_LEVEL = re.compile(r"(?:^|\s)-{1,2}(?:t|top-level-directory)(?:=|\s+)(\S+)")
+UNRESOLVED = re.compile(r"\$\{{.*?\}\}|\$\([^)]*\)")
+UNRESOLVED_VALUE = "<unresolved runner value>"
+
+
+def unquote(value):
+    """Return one shell argument without quotes, including paths that contain spaces."""
+    if not value:
+        return value
+    try:
+        parsed = shlex.split(value, comments=False, posix=True)
+    except ValueError:
+        return value
+    return parsed[0] if len(parsed) == 1 else value
 
 
 def discovery_options(argument_text):
     """Return (start_dir, top_level_dir) for one discover invocation."""
-    start = START_DIR.search(argument_text)
-    top = TOP_LEVEL.search(argument_text)
-    return (start.group(1) if start else None, top.group(1) if top else None)
+    # Preserve runner substitutions as opaque arguments so they are rejected by the gate,
+    # rather than split on their internal spaces and mistaken for ordinary paths.
+    substitutions = []
+
+    def preserve(match):
+        substitutions.append(match.group(0))
+        return f"ZARC_UNRESOLVED_{len(substitutions) - 1}"
+
+    normalized = UNRESOLVED.sub(preserve, argument_text)
+    try:
+        arguments = shlex.split(normalized, comments=False, posix=True)
+    except ValueError:
+        return (UNRESOLVED_VALUE, UNRESOLVED_VALUE)
+
+    def restore(value):
+        match = re.fullmatch(r"ZARC_UNRESOLVED_(\d+)", value or "")
+        if match and int(match.group(1)) < len(substitutions):
+            return substitutions[int(match.group(1))]
+        return value
+
+    start = None
+    top = None
+    positional_seen = False
+    index = 0
+    while index < len(arguments):
+        argument = arguments[index]
+        if argument in ("-s", "--start-directory"):
+            if index + 1 >= len(arguments):
+                start = UNRESOLVED_VALUE
+                break
+            start = restore(arguments[index + 1])
+            index += 2
+            positional_seen = True
+            continue
+        if argument.startswith("--start-directory="):
+            start = restore(argument.split("=", 1)[1])
+        elif argument.startswith("-s="):
+            start = restore(argument.split("=", 1)[1])
+        elif argument in ("-t", "--top-level-directory"):
+            if index + 1 >= len(arguments):
+                top = UNRESOLVED_VALUE
+                break
+            top = restore(arguments[index + 1])
+            index += 2
+            continue
+        elif argument.startswith("--top-level-directory="):
+            top = restore(argument.split("=", 1)[1])
+        elif argument.startswith("-t="):
+            top = restore(argument.split("=", 1)[1])
+        elif not argument.startswith("-") and not positional_seen and start is None:
+            # `unittest discover tests/simulation` sets the start directory positionally.
+            start = restore(argument)
+            positional_seen = True
+        index += 1
+    return start, top
+
+
+def logical_lines(text):
+    """Yield (lineno, command) with backslash continuations folded into one command."""
+    command, first = "", 0
+    for number, line in enumerate(text.splitlines(), 1):
+        body = line.rstrip()
+        if not body.strip():
+            continue
+        continued = body.rstrip().endswith("\\")
+        piece = body.rstrip()[:-1] if continued else body
+        if not command:
+            first = number
+        command = f"{command} {piece.strip()}".strip()
+        if not continued:
+            yield (first, command)
+            command = ""
+    if command:
+        yield (first, command)
 
 
 def workflow_discoveries(path=None):
     """Yield (workflow, lineno, start_dir, top_level_dir) for every discovery command."""
-    files = [path] if path and path.is_file() else sorted(WORKFLOWS.glob("*.yml"))
+    files = [path] if path and Path(path).is_file() else sorted(
+        (*WORKFLOWS.glob("*.yml"), *WORKFLOWS.glob("*.yaml")))
     for workflow in files:
-        for number, line in enumerate(workflow.read_text(encoding="utf-8").splitlines(), 1):
-            for match in DISCOVERY.finditer(line):
+        for number, command in logical_lines(workflow.read_text(encoding="utf-8")):
+            for match in DISCOVERY.finditer(command):
                 start, top = discovery_options(match.group(1))
                 yield (workflow.name, number, start, top)
 
@@ -33,6 +125,10 @@ def root_package_discoveries(discoveries):
     """Discoveries whose start directory sits inside the tests package need an explicit root."""
     offenders = []
     for workflow, number, start, top in discoveries:
+        if (start == UNRESOLVED_VALUE or top == UNRESOLVED_VALUE
+                or UNRESOLVED.search(start or "") or UNRESOLVED.search(top or "")):
+            offenders.append((workflow, number, start, top))
+            continue
         if start and (start == "tests" or start.startswith("tests/")) and top != ".":
             offenders.append((workflow, number, start, top))
     return offenders
@@ -48,6 +144,50 @@ class DiscoveryOptionParsingTests(unittest.TestCase):
         self.assertEqual(discovery_options("--start-directory tests --top-level-directory ."),
                          ("tests", "."))
 
+    def test_accepts_long_forms_with_an_equals_sign(self):
+        self.assertEqual(discovery_options("--start-directory=tests --top-level-directory=."),
+                         ("tests", "."))
+
+    def test_quoted_directories_are_read_as_directories(self):
+        for source in ('-s "tests" -p "test_a.py"', "-s 'tests' -p 'test_a.py'"):
+            with self.subTest(source=source):
+                self.assertEqual(discovery_options(source)[0], "tests")
+
+    def test_a_quoted_rootless_discovery_is_still_an_offender(self):
+        # Leaving the quotes in the value would make `-s "tests"` compare unequal to `tests`,
+        # so the quoting style alone could hide the defect this gate exists to catch.
+        for source in ('-s "tests"', "-s 'tests'", "--start-directory='tests'"):
+            with self.subTest(source=source):
+                self.assertEqual(
+                    root_package_discoveries([("w.yml", 2, *discovery_options(source))]),
+                    [("w.yml", 2, "tests", None)])
+
+    def test_positional_start_directory_is_read(self):
+        self.assertEqual(discovery_options(" tests -p test_a.py"), ("tests", None))
+        self.assertEqual(discovery_options(" tests/simulation"), ("tests/simulation", None))
+
+    def test_flags_are_not_read_as_a_positional_directory(self):
+        self.assertEqual(discovery_options(" -p test_a.py -v"), (None, None))
+
+    def test_a_continued_command_is_one_discovery(self):
+        lines = ["      run: |", "        python -m unittest \\",
+                 "          discover -s tests -p test_a.py -v"]
+        parsed = [(number, match.group(1)) for number, command in logical_lines("\n".join(lines))
+                  for match in DISCOVERY.finditer(command)]
+        self.assertEqual(len(parsed), 1, parsed)
+        self.assertEqual(discovery_options(parsed[0][1]), ("tests", None))
+
+    def test_an_unresolved_value_is_not_silently_accepted(self):
+        # Runner substitutions cannot be measured from static workflow text. The gate must
+        # classify the declaration as unusable instead of silently treating it as a safe path.
+        for value in ('-s "${{ matrix.dir }}"', "-s $(ls tests)"):
+            with self.subTest(value=value):
+                options = discovery_options(value)
+                self.assertIn(UNRESOLVED_VALUE, options)
+                self.assertEqual(
+                    root_package_discoveries([("w.yml", 2, *options)]),
+                    [("w.yml", 2, UNRESOLVED_VALUE, None)])
+
     def test_flags_a_missing_root(self):
         discoveries = [("w.yml", 3, "tests", None), ("w.yml", 4, "tests/simulation", None),
                        ("w.yml", 5, "tests", "."), ("w.yml", 6, "simulation/virtual-lab", None)]
@@ -60,6 +200,31 @@ class DiscoveryOptionParsingTests(unittest.TestCase):
 
     def test_absent_start_directory_is_reported_not_crashed(self):
         self.assertEqual(root_package_discoveries([("w.yml", 1, None, None)]), [])
+
+
+class WorkflowFileParsingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+
+    def write(self, name, *lines):
+        path = self.dir / name
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
+
+    def test_a_yaml_workflow_is_scanned_like_a_yaml_free_one(self):
+        for name in ("w.yml", "w.yaml"):
+            with self.subTest(name=name):
+                found = list(workflow_discoveries(self.write(
+                    name, "jobs:", "  t:", "    steps:",
+                    "      - run: python -m unittest discover -s tests -v")))
+                self.assertEqual(found, [(name, 4, "tests", None)])
+
+    def test_line_number_points_at_the_first_continued_line(self):
+        path = self.write("w.yml", "run: |", "  python -m unittest discover \\",
+                          "    -s tests -t . -v")
+        self.assertEqual(list(workflow_discoveries(path)), [("w.yml", 2, "tests", ".")])
 
 
 class WorkflowDiscoveryTests(unittest.TestCase):
@@ -75,6 +240,18 @@ class WorkflowDiscoveryTests(unittest.TestCase):
         found = list(workflow_discoveries())
         self.assertGreater(len(found), 15, "no discovery commands were parsed from the workflows")
 
+    def test_a_reintroduced_rootless_discovery_is_found_end_to_end(self):
+        # Without this, the repository assertion above could pass because the wider parsing
+        # changes silently stopped matching any command at all.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "regression.yaml"
+        path.write_text("jobs:\n  t:\n    steps:\n"
+                        "      - run: python -m unittest discover \\\n          -s 'tests' -v\n",
+                        encoding="utf-8")
+        self.assertEqual(root_package_discoveries(list(workflow_discoveries(path))),
+                         [("regression.yaml", 4, "tests", None)])
+
     def test_tests_is_a_package_so_root_relative_module_names_are_valid(self):
         self.assertTrue((ROOT / "tests" / "__init__.py").is_file())
         self.assertTrue((ROOT / "tests" / "platform" / "__init__.py").is_file())
@@ -88,3 +265,4 @@ class WorkflowDiscoveryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
