@@ -191,6 +191,8 @@ jobs:
         env:
           ZARC_REQUIRE_PROTOBUF: '1'
         run: python3 -m unittest -v tests.simulation.test_observation_native
+      - name: Execute the complete resource high-water regression module
+        run: python3 -m unittest -v tests.platform.test_resource_high_water
       - name: Record linked unit outcomes
         run: python3 -m engineering.pipeline.record_unit_execution --linked-only --output build/candidate-units.json
       - name: Retain exact-revision unit evidence

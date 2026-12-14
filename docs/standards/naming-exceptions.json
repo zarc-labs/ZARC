@@ -14,7 +14,7 @@
     {"path": "REUSE.toml", "reason": "REUSE configuration filename consumed by the REUSE tool", "owner": "repository maintainers", "requirement": "license-metadata"},
     {"path": "LICENSES/MIT.txt", "reason": "SPDX licence text filename inside the REUSE licence directory", "owner": "repository maintainers", "requirement": "license-metadata"},
     {"path": ".github/PULL_REQUEST_TEMPLATE.md", "reason": "GitHub pull request template filename", "owner": "repository maintainers", "requirement": "exact"},
-    {"path": ".github/ISSUE_TEMPLATE/", "reason": "GitHub issue template directory", "owner": "repository maintainers", "requirement": "exact"},
+    {"path": "CODEOWNERS", "reason": "Root CODEOWNERS metadata filename recognised by GitHub code ownership discovery", "owner": "repository maintainers", "requirement": "exact"},
     {"path": "src/runtime/core/applications/p01-network/Kconfig", "reason": "Kconfig filename required by the Zephyr build system", "owner": "runtime core maintainers", "requirement": "exact"},
     {"path": "simulation/renode/nucleo_h743zi.repl", "reason": "Renode board definition filename that Renode resolves by this exact name", "owner": "simulation maintainers", "requirement": "exact"},
     {"path": "simulation/os-profiles/freertos-mps2/FreeRTOSConfig.h", "reason": "FreeRTOS kernel configuration include name", "owner": "OS profile maintainers", "requirement": "exact"},
@@ -25,6 +25,7 @@
     {"path": "src/runtime/core/bindings/native-app/native_configuration.json", "reason": "Configuration filename referenced by the native application contract and its fixtures", "owner": "native binding maintainers", "requirement": "exact"}
   ],
   "directories": [
+    {"path": ".github/ISSUE_TEMPLATE", "reason": "GitHub issue template directory", "owner": "repository maintainers", "requirement": "exact"},
     {"path": ".github", "reason": "GitHub platform metadata directory", "owner": "repository maintainers", "requirement": "exact"},
     {"path": "LICENSES", "reason": "REUSE licence directory name", "owner": "repository maintainers", "requirement": "exact"},
     {"path": "simulation/vehicle/ros-service/zarc_micro_service_peer", "reason": "Directory matches the declared ROS peer package name", "owner": "ROS service fixture maintainers", "requirement": "package-name"},

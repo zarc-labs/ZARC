@@ -72,10 +72,7 @@ No package may import a package that is absent from the table. There is no wildc
 
 - Module-level acyclicity inside `src/engineering/` is asserted by this gate (`module_cycles`
   in `src/engineering/tooling/architecture/package_layering.py`).
-- `src/engineering/__init__.py`, `__main__.py` and `cli.py` hold no cross-package `import`
-  statement; the CLI reaches other packages through subprocess argument strings, so it contributes
-  no edge to the census. The gate ignores files directly under `src/engineering/` for that reason,
-  which is only true while those dispatch surfaces stay import-free.
+- The census excludes files directly under `src/engineering/` and counts absolute cross-package imports only. The root `__main__.py` dispatches through `from .cli import main`; `cli.py` imports `ALIASES` and `TOOLS` from `.tooling.catalog` and runs registered commands via subprocess argument lists. These relative dispatcher dependencies are outside the measured census, not proof of an import-free dispatch surface. Retain the current measurement scope; review dispatcher imports separately before claiming stronger dependency enforcement.
 - The target-product layering described in [ARC-005](05-system-architecture.md) and
   [ARC-006](06-software-design.md) applies to the C runtime, contract and transport layers. That
   rule is about include direction in `src/runtime/`, is still intended, and is unaffected by the
