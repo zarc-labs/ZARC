@@ -30,7 +30,7 @@ def digest(path):
 
 
 def stage(root, artifacts=()):
-    """Write the named matrix-evidence artifacts and a Robot report; return its identity."""
+    """Write the named retained measurement files and a Robot report; return its identity."""
     folder = root / "build/matrix-evidence"
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in artifacts:
