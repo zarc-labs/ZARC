@@ -110,14 +110,18 @@ class NativeObservationTests(unittest.TestCase):
         self.assertEqual(wire.decode(peer.stdout, "protobuf"), FIXTURE)
 
     def test_native_wire_refusals(self):
-        proto = wire.encode(FIXTURE, "protobuf")
         cbor = wire.encode(FIXTURE, "cbor")
         json_wire = wire.encode(FIXTURE, "json")
         unlabelled = {key: value for key, value in FIXTURE.items() if key != "origin"}
-        for binding, good, bad in (
-            ("protobuf", proto, (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
+        protobuf_vector = ()
+        if HAS_PROTO:
+            proto = wire.encode(FIXTURE, "protobuf")
+            protobuf_vector = (("protobuf", proto,
+                                (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
                                  proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:],
-                                 LEGACY_PROTO, proto[:len(proto)-9]+b"\x42\x04live")),
+                                 LEGACY_PROTO, proto[:len(proto)-9]+b"\x42\x04live")),)
+        for binding, good, bad in (
+            *protobuf_vector,
             ("cbor", cbor, (b"\xbf"+cbor[1:]+b"\xff", b"\xb8\x07"+cbor[1:],
                             typed_cbor.encode({**FIXTURE,"quality":3}), typed_cbor.encode({**FIXTURE,"value":2**31}),
                             typed_cbor.encode({**FIXTURE,"producer":"bad!"}), typed_cbor.encode({**FIXTURE,"extra":1}),
@@ -160,11 +164,12 @@ class NativeObservationTests(unittest.TestCase):
         json_wire, cbor = wire.encode(FIXTURE, "json"), wire.encode(FIXTURE, "cbor")
         unlabelled = {key: value for key, value in FIXTURE.items() if key != "origin"}
         vectors = (
-            ("protobuf", LEGACY_PROTO, LEGACY_PROTO + b"\x42\x07runtime"),
             ("cbor", typed_cbor.encode(unlabelled), cbor.replace(b"fixture", b"runtime")),
             ("json", json_wire.replace(b',"origin":"fixture"', b""),
              json_wire.replace(b'"origin":"fixture"', b'"origin":"runtime"')),
         )
+        if HAS_PROTO:
+            vectors = (("protobuf", LEGACY_PROTO, LEGACY_PROTO + b"\x42\x07runtime"),) + vectors
         for binding, legacy, labelled in vectors:
             with self.subTest(binding=binding):
                 self.assertEqual(wire.encode({**FIXTURE, "origin": "runtime"}, binding), labelled)
