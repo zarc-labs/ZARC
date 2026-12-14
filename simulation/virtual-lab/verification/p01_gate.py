@@ -53,7 +53,11 @@ BLOCKERS=[
     "Physical board identity, independent measurements and physical correlation not established",
 ]
 def digest(p):
-    with p.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+    sha = hashlib.sha256()
+    with p.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
 def bounded(p, limit):
     if not p.is_file() or p.stat().st_size==0 or p.stat().st_size>limit:
         raise ValueError(f"missing, empty or oversized evidence: {p}")

@@ -303,5 +303,93 @@ class CommittedModelTests(unittest.TestCase):
         self.assertIn("ARCH-REV-000005", layering)
 
 
+class ReproducibilityTests(unittest.TestCase):
+    """The committed artifacts must follow from the tree, whatever revision is checked out.
+
+    The CI gate used to run `--update` and then require a clean `git diff`. `--update` stamps
+    `measured_at_revision` with HEAD, so the regenerated file differed from the committed one on
+    every commit that is not the stamped revision, which includes every merge commit. The gate
+    therefore failed on work it existed to permit.
+    """
+    def model(self, tmp):
+        return Path(tmp, *gate.MODEL_REL.split("/"))
+
+    def test_the_measurement_revision_is_not_part_of_the_artifact_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta"), ("beta", "gamma")])
+            self.assertEqual(gate.reproducibility_findings(tmp), [])
+            gate.update(tmp, "revision-before-merge")
+            self.assertEqual(gate.reproducibility_findings(tmp), [])
+            gate.update(tmp, "revision-after-merge")
+            self.assertEqual(gate.reproducibility_findings(tmp), [])
+            stamped = [json.loads(gate.render_artifacts(tmp, revision)[gate.MODEL_REL])
+                       [gate.PROVENANCE] for revision in ("first", "second")]
+            self.assertEqual(stamped, ["first", "second"], "the provenance field must stay visible")
+
+    def test_a_hand_edited_edge_count_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            document = json.loads(self.model(tmp).read_text(encoding="utf-8"))
+            document["edges"]["alpha->beta"]["count"] = 9
+            write(self.model(tmp), json.dumps(document, indent=2, sort_keys=True) + "\n")
+            self.assertEqual(gate.reproducibility_findings(tmp),
+                             [f"{gate.MODEL_REL}: committed model disagrees with the measured "
+                              "census; run `package-layering --update`"])
+
+    def test_the_provenance_exclusion_does_not_widen_to_other_fields(self):
+        # `scope` sits beside `measured_at_revision`. Excluding one key must not excuse the rest
+        # of the document, or the gate would prove nothing about the committed model.
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            document = json.loads(self.model(tmp).read_text(encoding="utf-8"))
+            document["scope"] = "a claim about some other tree"
+            write(self.model(tmp), json.dumps(document, indent=2, sort_keys=True) + "\n")
+            self.assertTrue(gate.reproducibility_findings(tmp))
+
+    def test_a_stale_generated_block_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, doc = checkout(tmp, [("alpha", "beta")])
+            doc.write_text(doc.read_text(encoding="utf-8").replace("beta", "gamma", 1),
+                           encoding="utf-8", newline="\n")
+            self.assertEqual(gate.reproducibility_findings(tmp),
+                             [f"{gate.DOC_REL}: generated block disagrees with the measured "
+                              "census; run `package-layering --update`"])
+
+    def test_a_missing_generated_block_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, doc = checkout(tmp, [("alpha", "beta")])
+            doc.unlink()
+            self.assertEqual(gate.reproducibility_findings(tmp),
+                             [f"{gate.DOC_REL}: committed artifact is missing"])
+
+    def test_existing_document_with_invalid_markers_is_reported(self):
+        for text in ("# no markers", gate.MARK_END + "\n" + gate.MARK_BEGIN,
+                     gate.MARK_BEGIN + "\n" + gate.MARK_BEGIN + "\n" + gate.MARK_END):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                _, _, doc = checkout(tmp, [("alpha", "beta")])
+                doc.write_text(text, encoding="utf-8")
+                self.assertTrue(any("marker" in item for item in gate.reproducibility_findings(tmp)))
+
+    def test_missing_provenance_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            document = json.loads(self.model(tmp).read_text(encoding="utf-8"))
+            document.pop(gate.PROVENANCE)
+            write(self.model(tmp), json.dumps(document, indent=2, sort_keys=True) + "\n")
+            self.assertTrue(any(gate.PROVENANCE in item for item in gate.reproducibility_findings(tmp)))
+
+    def test_an_unreadable_committed_model_is_reported_rather_than_raising(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            write(self.model(tmp), "{not json")
+            findings = gate.reproducibility_findings(tmp)
+            self.assertEqual(len(findings), 1, findings)
+            self.assertIn("committed model is unreadable", findings[0])
+
+    def test_the_repository_checkout_satisfies_the_replacement_gate(self):
+        self.assertEqual(gate.reproducibility_findings(ROOT), [])
+        self.assertEqual(gate.main(["--verify-reproducible"], repo_root=ROOT), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

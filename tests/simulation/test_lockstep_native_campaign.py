@@ -133,9 +133,13 @@ Path("robot_output.xml").write_text('<robot><suite><test name="{campaign.CASE}">
 
 class HostRequirementTests(unittest.TestCase):
     def test_non_posix_host_is_refused_by_name(self):
+        # Built outside the patch: CPython selects the path flavour from `os.name` at call time
+        # below 3.12, so `Path(...)` written inside the patched scope became a WindowsPath and the
+        # test proved a pathlib detail instead of reaching the host requirement it asserts.
+        root, commit = Path("."), "a" * 40
         with patch.object(campaign.os, "name", "nt"):
             with self.assertRaisesRegex(ValueError, "requires a POSIX host"):
-                campaign.run(Path("."), "a" * 40, Path("."), Path("."), Path("."))
+                campaign.run(root, commit, root, root, root)
 
 
 class NamespaceAdmissionTests(unittest.TestCase):

@@ -258,18 +258,25 @@ def render_block(counts, model):
 
 
 def extract_block(text):
-    if MARK_BEGIN not in text or MARK_END not in text:
+    if (text.count(MARK_BEGIN) != 1 or text.count(MARK_END) != 1 or
+            text.index(MARK_BEGIN) >= text.index(MARK_END)):
         return None
     body = text.split(MARK_BEGIN, 1)[1].split(MARK_END, 1)[0]
     return body.strip("\n").split("\n")
 
 
-def render_document(document, counts, model):
-    path = Path(document)
-    text = path.read_text(encoding="utf-8")
+def replace_block(text, counts, model):
+    if text.count(MARK_BEGIN) != 1 or text.count(MARK_END) != 1:
+        raise ValueError(f"{DOC_REL}: expected exactly one generated census marker pair")
     start = text.index(MARK_BEGIN)
-    end = text.index(MARK_END) + len(MARK_END)
-    return text[:start] + render_block(counts, model) + text[end:]
+    end = text.index(MARK_END)
+    if end <= start:
+        raise ValueError(f"{DOC_REL}: generated census markers are out of order")
+    return text[:start] + render_block(counts, model) + text[end + len(MARK_END):]
+
+
+def render_document(document, counts, model):
+    return replace_block(Path(document).read_text(encoding="utf-8"), counts, model)
 
 
 def compare(counts, model, cycles):
@@ -341,23 +348,87 @@ def check(repo_root=ROOT, model_path=None, doc_path=None):
     return errors, counts, model
 
 
-def update(repo_root=ROOT, revision="unrecorded"):
-    """Rewrite the model and the generated documentation block from the measured tree."""
+def render_artifacts(repo_root=ROOT, revision="unrecorded"):
+    """Both generated files exactly as `update` would write them, without writing anything.
+
+    The documentation file is only rendered when it already exists; a missing one is reported
+    by the caller rather than created as a side effect of a read.
+    """
     repo_root = Path(repo_root)
     src = repo_root / SRC
     counts = package_census(src)
     model_path = repo_root / MODEL_REL
     prior = load_model(model_path) if model_path.is_file() else None
     model = build_model(counts, package_names(src), revision, prior)
-    model_path.parent.mkdir(parents=True, exist_ok=True)
-    model_path.write_text(json.dumps(model, indent=2, sort_keys=True) + "\n",
-                          encoding="utf-8", newline="\n")
-    path = repo_root / DOC_REL
-    if not path.is_file():
-        path.write_text("# Package layering model\n\n%s\n%s\n" % (MARK_BEGIN, MARK_END),
-                        encoding="utf-8", newline="\n")
-    path.write_text(render_document(path, counts, model), encoding="utf-8", newline="\n")
-    return model
+    rendered = {MODEL_REL: json.dumps(model, indent=2, sort_keys=True) + "\n"}
+    document = repo_root / DOC_REL
+    if document.is_file():
+        rendered[DOC_REL] = replace_block(document.read_text(encoding="utf-8"), counts, model)
+    return rendered
+
+
+def update(repo_root=ROOT, revision="unrecorded"):
+    """Rewrite the model and the generated documentation block from the measured tree."""
+    repo_root = Path(repo_root)
+    document = repo_root / DOC_REL
+    if not document.is_file():
+        document.parent.mkdir(parents=True, exist_ok=True)
+        document.write_text("# Package layering model\n\n%s\n%s\n" % (MARK_BEGIN, MARK_END),
+                            encoding="utf-8", newline="\n")
+    for relative, text in render_artifacts(repo_root, revision).items():
+        path = repo_root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    return load_model(repo_root / MODEL_REL)
+
+
+PROVENANCE = "measured_at_revision"
+
+
+def _without_provenance(text):
+    """The model document with its measurement provenance removed, for byte comparison."""
+    document = json.loads(text)
+    document.pop(PROVENANCE, None)
+    return json.dumps(document, indent=2, sort_keys=True) + "\n"
+
+
+def reproducibility_findings(repo_root=ROOT):
+    """Check generated content against measured source and retained edge annotations.
+
+    `measured_at_revision` is excluded because it records the checkout of the last deliberate
+    refresh. Requiring it to match HEAD makes the check unsatisfiable for any commit that is not
+    the stamped one, which is every commit created by a merge, so the gate could only ever report
+    a difference the repository is allowed to have.
+    """
+    repo_root = Path(repo_root)
+    try:
+        rendered = render_artifacts(repo_root, "provenance-excluded")
+    except json.JSONDecodeError as failure:
+        return [f"{MODEL_REL}: committed model is unreadable ({failure})"]
+    except (OSError, ValueError, TypeError, AttributeError, KeyError) as failure:
+        return [f"Cannot render layering artifacts: {failure}"]
+    errors = []
+    for relative, expected in sorted(rendered.items()):
+        path = repo_root / relative
+        if not path.is_file():
+            errors.append(f"{relative}: committed artifact is missing")
+            continue
+        actual = path.read_text(encoding="utf-8")
+        if relative == MODEL_REL:
+            # The committed file already parsed in `render_artifacts`, so only formatting can
+            # differ here; the comparison is on canonical content, not on byte layout.
+            recorded = json.loads(actual).get(PROVENANCE)
+            if not isinstance(recorded, str) or not recorded.strip():
+                errors.append(f"{MODEL_REL}: missing or invalid {PROVENANCE}")
+            if _without_provenance(actual) != _without_provenance(expected):
+                errors.append(f"{relative}: committed model disagrees with the measured census; "
+                              "run `package-layering --update`")
+        elif actual != expected:
+            errors.append(f"{relative}: generated block disagrees with the measured census; "
+                          "run `package-layering --update`")
+    missing = sorted({MODEL_REL, DOC_REL} - set(rendered))
+    errors.extend(f"{relative}: committed artifact is missing" for relative in missing)
+    return errors
 
 
 def measured_revision(repo_root=ROOT):
@@ -374,10 +445,24 @@ def measured_revision(repo_root=ROOT):
 def main(argv=None, repo_root=ROOT):
     parser = argparse.ArgumentParser(
         description="Compare the src/engineering package import census with the documented model.")
-    parser.add_argument("--check", action="store_true", help="compare tree with model (default)")
-    parser.add_argument("--update", action="store_true",
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--check", action="store_true", help="compare tree with model (default)")
+    operation.add_argument("--update", action="store_true",
                         help="rewrite the model and documentation block from the tree")
+    operation.add_argument("--verify-reproducible", action="store_true",
+                        help="fail unless the committed artifacts follow from the tree, ignoring "
+                             "the recorded measurement revision")
     args = parser.parse_args(argv)
+    if args.verify_reproducible:
+        errors = reproducibility_findings(repo_root)
+        for message in errors:
+            print(f"FINDING: {message}")
+        if errors:
+            print(f"REJECTED: {len(errors)} non-reproducible layering artifact(s)")
+            return 1
+        print(f"PASS: {MODEL_REL} and {DOC_REL} follow from the measured tree; "
+              f"{PROVENANCE} is excluded because it records the checkout of the last refresh")
+        return 0
     if args.update:
         model = update(repo_root, measured_revision(repo_root))
         print(f"model updated: {len(model['edges'])} edge(s) and "
