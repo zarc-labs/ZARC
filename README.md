@@ -61,13 +61,10 @@ mkdir -p build
 python3.12 -m venv build/venv-verification
 . build/venv-verification/bin/activate
 export PYTHONPATH="$PWD/src:$PWD"
-python -m pip install --require-hashes --only-binary=:all: --report build/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
-python -m pip install --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
-python -m pip install --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
-python -m pip install --report build/playwright-install.json playwright==1.58.2
+bash .github/scripts/provision-full-python-campaign.sh
 ```
 
-Install the host build tools using [the CI provisioning script](.github/scripts/install-native-host-tools.sh) on its supported host. Provision a working Chromium executable discoverable as `chromium` (the Python browser tests explicitly use that name); a Playwright-managed browser download alone does not satisfy this lookup. Record the browser and Python package versions. The platform and Playwright installation reports record resolved versions and hashes; they are not a fully locked dependency set.
+Install the host build tools using [the CI provisioning script](.github/scripts/install-native-host-tools.sh) on its supported host. Provision a working Chromium executable discoverable as `chromium` (the Python browser tests explicitly use that name); a Playwright-managed browser download alone does not satisfy this lookup. Record the browser and Python package versions. The provisioning script resolves the full set of direct and transitive wheels together, records the candidate lock and resolver report, preserves the existing native wheel hashes, downloads the exact hashed wheel set, and installs it from the wheelhouse without index access. It retains the replay installation report and package check. The generated lock is a review candidate for this runner and revision; it is not an admitted or permanently pinned release lock. Keep the candidate lock and wheelhouse to reproduce that resolution rather than resolving again.
 
 Run this prerequisite check and full test command from a clean repository checkout in the activated environment:
 
