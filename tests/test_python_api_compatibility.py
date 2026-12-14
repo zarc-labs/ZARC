@@ -119,6 +119,11 @@ def scan_source(text, name="<source>"):
         yield (name, lineno, required, description)
 
 
+def workflow_files(directory):
+    """Every workflow file, whichever extension the host directory happens to use."""
+    return sorted((*Path(directory).glob("*.yml"), *Path(directory).glob("*.yaml")))
+
+
 def workflow_python_versions(path):
     """Every CPython major.minor a workflow file advertises."""
     return {tuple(int(part) for part in match)
@@ -138,7 +143,7 @@ def verified_floor(workflow_dir=None):
     """The lowest interpreter CI actually proves against."""
     directory = Path(workflow_dir) if workflow_dir else WORKFLOWS
     versions = set()
-    for workflow in sorted(directory.glob("*.yml")):
+    for workflow in workflow_files(directory):
         text = workflow.read_text(encoding="utf-8")
         if DYNAMIC_VERSION.search(text):
             raise AssertionError(f"{workflow.name} selects a python-version from an expression; "
@@ -152,11 +157,9 @@ def verified_floor(workflow_dir=None):
 def advertised_versions(workflow_dir=None):
     directory = Path(workflow_dir) if workflow_dir else WORKFLOWS
     versions = set()
-    for workflow in sorted(directory.glob("*.yml")):
+    for workflow in workflow_files(directory):
         versions.update(workflow_python_versions(workflow))
     return versions
-
-
 
 
 def tracked_python(root=ROOT, dirs=SCAN_ROOTS):
@@ -175,7 +178,6 @@ def scan_tree(root=ROOT, dirs=SCAN_ROOTS):
         findings.extend(scan_source(path.read_text(encoding="utf-8-sig"),
                                      path.relative_to(root).as_posix()))
     return findings
-
 
 
 class FloorPolicyTests(unittest.TestCase):
@@ -250,6 +252,18 @@ class VerifiedFloorTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "gate is blind"):
             verified_floor(self.dir)
 
+    def test_a_yaml_workflow_is_not_skipped_by_the_floor_scan(self):
+        # GitHub accepts either extension, so reading only one side would report a floor
+        # that omits the interpreter a `.yaml` job actually proves against.
+        self.write("old.yml", "python-version: 3.11")
+        self.write("floor.yaml", "python-version: 3.10")
+        self.assertEqual(verified_floor(self.dir), (3, 10))
+        self.assertEqual(advertised_versions(self.dir), {(3, 10), (3, 11)})
+
+    def test_an_expression_in_a_yaml_workflow_is_also_refused(self):
+        self.write("floor.yaml", "python-version: ${{ matrix.python }}")
+        with self.assertRaisesRegex(AssertionError, "expression"):
+            verified_floor(self.dir)
 
 
 class DetectorTests(unittest.TestCase):
