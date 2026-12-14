@@ -3,7 +3,7 @@
 import json
 from engineering.local_exchange.serialization import sha256_object
 from engineering.services.trust import verify_detached
-from .physical_campaign import digest, exact, identity, require
+from .physical_records import digest, exact, identity, require
 
 REQUIREMENTS = ("RT-010", "RT-012", "RT-013", "SVC-028", "SVC-029")
 

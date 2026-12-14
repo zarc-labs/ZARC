@@ -5,7 +5,7 @@ import unittest
 
 from engineering.local_exchange.serialization import sha256_object
 from engineering.platform.physical_campaign import DAY_NS, DOMAINS, assessment
-from engineering.platform.continuous_indicators import canonical_row
+from engineering.platform.physical_records import canonical_row
 
 
 class PhysicalCampaignTests(unittest.TestCase):
