@@ -196,11 +196,25 @@ class InterfacePackageTests(unittest.TestCase):
         claim = self.manifest["coverage_claim"]
         self.assertEqual(claim["published_schemas_consumed_by_studio"], len(consumed))
         self.assertEqual(claim["published_schemas_checked_by_studio_tests"],
-                         sum(row["studio_execution_scope"] == "test-only" for row in consumed))
+                         sum(any(c.startswith("tests/") for c in row["studio_consumers"])
+                             for row in consumed))
         self.assertEqual(claim["published_schemas_confirmed_in_studio_product"],
                          sum(row["studio_execution_scope"] == "product" for row in consumed))
         delivery = self.entries["interfaces/schemas/engineering-exchange/delivery.json"]
-        self.assertEqual(delivery["studio_execution_scope"], "test-only")
+        self.assertEqual(delivery["studio_execution_scope"], "product")
+        entry = delivery["studio_product_entrypoint"]
+        self.assertEqual(entry["source_files"], ["cli/main.mjs", "cli/delivery-preview.mjs"])
+        self.assertEqual(entry["scope"], "SYNTHETIC STRUCTURAL PREVIEW ONLY")
+        self.assertEqual(entry["acceptance"], "NOT RUN")
+        evidence = delivery["studio_product_evidence"]
+        self.assertRegex(evidence["studio_head"], r"^[0-9a-f]{40}$")
+        self.assertRegex(evidence["zarc_source"], r"^[0-9a-f]{40}$")
+        self.assertGreater(evidence["workflow_run"], 0)
+        self.assertGreater(evidence["artifact_id"], 0)
+        self.assertEqual(evidence["recipients"], 3)
+        self.assertEqual(evidence["structural_validation"], "PASS")
+        self.assertEqual(evidence["semantic_verification"], "NOT RUN")
+        self.assertEqual(evidence["acceptance"], "NOT RUN")
         self.assertIn("tests/zarc-contract-package.test.mjs", delivery["studio_consumers"])
         for row in self.entries.values():
             self.assertNotIn("tests/zarc-contract-consumption.test.mjs",
