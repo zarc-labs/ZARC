@@ -29,7 +29,11 @@ Run Configured Native IO Steps With Independent Model Assertions
         END
         Execute Command    sysbus.adcM1S2 SetVoltage ${uv} 15
         ${adc}=    Evaluate    {0:0,1650000:32768,3300000:65535}[int($uv)]
-        Write Line To Uart    ${seq} ${dac} ${pwm} ${delay}    waitForEcho=false
+        # Renode Write Line To Uart appends CR, but the firmware commits a command only on LF.
+        # Pace bytes across the guest's 1 ms polling interval instead of injecting a burst.
+        Write Char Delay    0.002
+        Write To Uart    ${seq} ${dac} ${pwm} ${delay}
+        Write Code On Uart    10
         Wait For Line On Uart    ZARC-IO RESULT ${seq} ${button} ${adc} ${dac} ${pwm} [0-9]+ (UNUSED [0-9]+|UNAVAILABLE -?[0-9]+)    treatAsRegex=true    timeout=30
         ${expected_led}=    Evaluate    bool(int($button))
         Assert LED State    ${expected_led}    testerId=${led}

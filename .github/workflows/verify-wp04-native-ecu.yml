@@ -78,6 +78,9 @@ jobs:
               status=1
               printf 'Native peripheral case failed: %s\n' "$case"
               tail -n 100 "$RUNNER_TEMP/wp04-native-cases/$case.log"
+              if [[ -f "$RUNNER_TEMP/wp04-native-cases/$case/console.log" ]]; then
+                tail -n 100 "$RUNNER_TEMP/wp04-native-cases/$case/console.log"
+              fi
             }
           done
           exit "$status"

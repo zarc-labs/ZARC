@@ -45,7 +45,10 @@ docs/
 
 ## Quick Verification
 
-Run these commands to verify the workspace:
+Run these commands to verify the workspace. Keep `-t .` on every discovery command and run them from
+the repository root: discovering without it puts `tests/` itself first on the module search path,
+where `tests/platform` hides the standard library module of that name and the suite fails in a way
+the individual test never caused.
 
 ```bash
 # Set up environment
