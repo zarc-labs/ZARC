@@ -12,6 +12,8 @@ on:
       - 'tests/local_exchange/test_json_schema.py'
       - 'tests/test_interfaces_schema_package.py'
       - 'interfaces/schemas/**'
+      - 'docs/oaif-review-pin.json'
+      - 'docs/oaif-review-manifest.json'
       - 'tests/local_exchange/test_recipient_review.py'
       - 'tests/local_exchange/test_recipient_decision.py'
   push:
@@ -26,6 +28,8 @@ on:
       - 'tests/local_exchange/test_json_schema.py'
       - 'tests/test_interfaces_schema_package.py'
       - 'interfaces/schemas/**'
+      - 'docs/oaif-review-pin.json'
+      - 'docs/oaif-review-manifest.json'
       - 'tests/local_exchange/test_recipient_review.py'
       - 'tests/local_exchange/test_recipient_decision.py'
   workflow_dispatch:

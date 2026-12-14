@@ -77,6 +77,29 @@ class InterfacePackageTests(unittest.TestCase):
                 self.assertTrue(all(c.startswith("contracts/") or c.startswith("tests/")
                                     for c in row["studio_consumers"]), path)
 
+    def test_oaif_review_candidate_matches_local_delivery_bytes(self):
+        pin = load(ROOT / "docs" / "oaif-review-pin.json")
+        manifest_path = ROOT / "docs" / "oaif-review-manifest.json"
+        candidate = load(manifest_path)
+        self.assertEqual(pin["schema"], "oaif.consumer-review-pin/1")
+        self.assertEqual(pin["candidate_repository"], "zarc-labs/OAIF")
+        self.assertRegex(pin["candidate_commit"], r"^[0-9a-f]{40}$")
+        self.assertEqual(pin["status"], "REVIEW_ONLY")
+        self.assertIs(pin["normative_admission"], False)
+        self.assertEqual(blob(manifest_path), pin["manifest_git_blob"])
+        self.assertEqual(candidate["version"], pin["candidate_version"])
+        self.assertEqual(candidate["authority"], pin["authority"])
+        self.assertEqual(pin["authority"], "zarc-labs/ZARC")
+        self.assertIs(candidate["normative_admission"], False)
+        self.assertEqual(len(candidate["contracts"]), 1)
+        contract = candidate["contracts"][0]
+        self.assertEqual(contract["id"], "synthetic.one-to-many-delivery/1")
+        self.assertEqual(contract["license"], "MIT")
+        target = PACKAGE / "engineering-exchange" / "delivery.json"
+        self.assertEqual(contract["git_blob"], blob(target))
+        self.assertEqual(contract["sha256"], hashlib.sha256(target.read_bytes()).hexdigest())
+        self.assertEqual(contract["bytes"], target.stat().st_size)
+
     def test_recorded_digests_match_the_committed_bytes(self):
         for path, row in self.entries.items():
             if path in SELF_DIGESTED:
