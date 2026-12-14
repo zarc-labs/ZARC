@@ -51,6 +51,28 @@ class BenchmarkReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_run(corrupted)
 
+    def test_mixed_measurement_formats_and_tick_rates_refused(self):
+        accounting = ("profile_enabled=0 cpu_clock_ticks=2 cpu_ticks_per_second=1000 "
+                      "trace_storage_bytes=0 collection_bytes=0\n")
+        current = ("benchmark_repetitions=5 compiler=gcc 16.2.0 cplusplus=201703 pointer_bytes=8 "
+                   "assertions=enabled revision_and_environment=external_runner_metadata\n"
+                   + (accounting + OUTPUT) * 5
+                   + "min_elapsed_ns=1000000 median_elapsed_ns=1000000 max_elapsed_ns=1000000\n")
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(temp) / "benchmark"
+            binary.touch()
+            for other in (OUTPUT, current.replace("cpu_ticks_per_second=1000", "cpu_ticks_per_second=2000")):
+                results = [subprocess.CompletedProcess([], 0, text.encode(), b"")
+                           for text in (current, other)]
+                with patch("engineering.tooling.evidence.execution_benchmark_report.subprocess.run",
+                           side_effect=results), self.assertRaises(ValueError):
+                    measure(binary, "a" * 40, "b" * 64, repeats=2)
+
+    def test_nonintegral_timeout_refused(self):
+        for timeout in (True, 1.5):
+            with self.assertRaises(ValueError):
+                measure("unused", "a" * 40, "b" * 64, timeout=timeout)
+
     def test_process_failure_propagates(self):
         with tempfile.TemporaryDirectory() as temp:
             binary = Path(temp) / "benchmark"
