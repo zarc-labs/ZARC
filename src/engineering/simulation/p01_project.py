@@ -6,13 +6,13 @@ from pathlib import Path
 import re
 import runpy
 
-from .p01_build_inventory import build_inventory, verify_build_inventory
+from .p01_build_inventory import ROLES, build_inventory, verify_build_inventory
 
 SCHEMA = "zarc.studio-native-vehicle-project/1"
 NODES = [
     {"role": role, "provider": "renode", "board": "nucleo_h743zi",
      "firmware": f"build/p01-network/{role}/zephyr/zephyr.elf"}
-    for role in ("front", "rear", "body", "power")
+    for role in ROLES
 ] + [{"role": "hpc", "provider": "qemu", "board": "arm64-virt",
       "firmware": "build/p01-hpc/buildroot/images/Image",
       "rootfs": "build/p01-hpc/buildroot/images/rootfs.ext4"}]
