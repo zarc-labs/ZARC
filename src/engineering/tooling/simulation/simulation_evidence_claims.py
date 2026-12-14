@@ -79,7 +79,10 @@ DRIFT_TOKEN = "drifted from"
 
 
 def _text(path):
-    return path.read_text(encoding="utf-8", newline="")
+    # pathlib only accepts newline on read_text from 3.13; the verified CI floor is lower,
+    # so the newline is requested through open() to keep CRLF verbatim on every host.
+    with open(path, encoding="utf-8", newline="") as stream:
+        return stream.read()
 
 
 def derive_classification(line, prescriptive_context=False):
