@@ -11,6 +11,8 @@ permissions:
   contents: read
 
 jobs:
+  approval-vocabulary:
+    uses: ./.github/workflows/verify-approval-vocabulary.yml
   layering:
     name: Generated import census against the documented model
     runs-on: ubuntu-24.04
