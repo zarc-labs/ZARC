@@ -185,6 +185,40 @@ class SustainedNativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             soak.select_campaign(ROOT, REVISION, 0, 10800, None)
 
+    def test_strict_endurance_requires_complete_native_wall_clock_evidence(self):
+        timing = {"clock": "HOST_MONOTONIC_NS",
+                  "scope": "AFTER_ECU_READY_TO_FINAL_COMMITTED_GRANT",
+                  "grants": 3600, "elapsed_ns": 3600 * 10**9}
+        report = {"integrity": "PASS_SCOPED", "native_execution": "PASS_SCOPED",
+                  "requested_grants": 3600, "observed_grants": 3600,
+                  "observed_application_ms": 3600000, "rows": 68400,
+                  "one_hour_wall_clock_window": "PASS_SCOPED",
+                  "grant_host_timing": timing, "acceptance": "NOT RUN"}
+        self.assertEqual(soak.qualification_exit_code(report, True), 0)
+        for key, wrong in (
+            ("integrity", "FAILED"), ("native_execution", "FAILED"),
+            ("requested_grants", 3599), ("observed_grants", 3599),
+            ("observed_application_ms", 3599000), ("rows", 68381),
+            ("one_hour_wall_clock_window", "INSUFFICIENT_DURATION"),
+            ("grant_host_timing", None), ("acceptance", "PASS"),
+        ):
+            with self.subTest(key=key):
+                self.assertEqual(soak.qualification_exit_code(dict(report, **{key: wrong}), True), 1)
+        for key, wrong in (
+            ("elapsed_ns", 3600 * 10**9 - 1), ("elapsed_ns", "3600000000000"),
+            ("grants", 3599), ("clock", "LOGICAL_MS"), ("scope", "INCLUDING_BUILD"),
+        ):
+            with self.subTest(timing=key):
+                altered = dict(report, grant_host_timing=dict(timing, **{key: wrong}))
+                self.assertEqual(soak.qualification_exit_code(altered, True), 1)
+
+    def test_scoped_recording_exit_remains_backward_compatible(self):
+        report = {"integrity": "PASS_SCOPED", "native_execution": "PASS_SCOPED",
+                  "one_hour_wall_clock_window": "INSUFFICIENT_DURATION"}
+        self.assertEqual(soak.qualification_exit_code(report), 0)
+        self.assertEqual(soak.qualification_exit_code(report, True), 1)
+        self.assertEqual(soak.qualification_exit_code(dict(report, integrity="FAILED")), 1)
+
     def test_full_hour_logical_fixture_and_recording_integrity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
