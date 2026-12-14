@@ -362,6 +362,22 @@ class ReproducibilityTests(unittest.TestCase):
             self.assertEqual(gate.reproducibility_findings(tmp),
                              [f"{gate.DOC_REL}: committed artifact is missing"])
 
+    def test_existing_document_with_invalid_markers_is_reported(self):
+        for text in ("# no markers", gate.MARK_END + "\n" + gate.MARK_BEGIN,
+                     gate.MARK_BEGIN + "\n" + gate.MARK_BEGIN + "\n" + gate.MARK_END):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                _, _, doc = checkout(tmp, [("alpha", "beta")])
+                doc.write_text(text, encoding="utf-8")
+                self.assertTrue(any("marker" in item for item in gate.reproducibility_findings(tmp)))
+
+    def test_missing_provenance_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout(tmp, [("alpha", "beta")])
+            document = json.loads(self.model(tmp).read_text(encoding="utf-8"))
+            document.pop(gate.PROVENANCE)
+            write(self.model(tmp), json.dumps(document, indent=2, sort_keys=True) + "\n")
+            self.assertTrue(any(gate.PROVENANCE in item for item in gate.reproducibility_findings(tmp)))
+
     def test_an_unreadable_committed_model_is_reported_rather_than_raising(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout(tmp, [("alpha", "beta")])

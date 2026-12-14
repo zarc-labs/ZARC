@@ -258,16 +258,21 @@ def render_block(counts, model):
 
 
 def extract_block(text):
-    if MARK_BEGIN not in text or MARK_END not in text:
+    if (text.count(MARK_BEGIN) != 1 or text.count(MARK_END) != 1 or
+            text.index(MARK_BEGIN) >= text.index(MARK_END)):
         return None
     body = text.split(MARK_BEGIN, 1)[1].split(MARK_END, 1)[0]
     return body.strip("\n").split("\n")
 
 
 def replace_block(text, counts, model):
+    if text.count(MARK_BEGIN) != 1 or text.count(MARK_END) != 1:
+        raise ValueError(f"{DOC_REL}: expected exactly one generated census marker pair")
     start = text.index(MARK_BEGIN)
-    end = text.index(MARK_END) + len(MARK_END)
-    return text[:start] + render_block(counts, model) + text[end:]
+    end = text.index(MARK_END)
+    if end <= start:
+        raise ValueError(f"{DOC_REL}: generated census markers are out of order")
+    return text[:start] + render_block(counts, model) + text[end + len(MARK_END):]
 
 
 def render_document(document, counts, model):
@@ -388,7 +393,7 @@ def _without_provenance(text):
 
 
 def reproducibility_findings(repo_root=ROOT):
-    """Every way the committed artifacts fail to be a pure function of the measured tree.
+    """Check generated content against measured source and retained edge annotations.
 
     `measured_at_revision` is excluded because it records the checkout of the last deliberate
     refresh. Requiring it to match HEAD makes the check unsatisfiable for any commit that is not
@@ -400,6 +405,8 @@ def reproducibility_findings(repo_root=ROOT):
         rendered = render_artifacts(repo_root, "provenance-excluded")
     except json.JSONDecodeError as failure:
         return [f"{MODEL_REL}: committed model is unreadable ({failure})"]
+    except (OSError, ValueError, TypeError, AttributeError, KeyError) as failure:
+        return [f"Cannot render layering artifacts: {failure}"]
     errors = []
     for relative, expected in sorted(rendered.items()):
         path = repo_root / relative
@@ -410,6 +417,9 @@ def reproducibility_findings(repo_root=ROOT):
         if relative == MODEL_REL:
             # The committed file already parsed in `render_artifacts`, so only formatting can
             # differ here; the comparison is on canonical content, not on byte layout.
+            recorded = json.loads(actual).get(PROVENANCE)
+            if not isinstance(recorded, str) or not recorded.strip():
+                errors.append(f"{MODEL_REL}: missing or invalid {PROVENANCE}")
             if _without_provenance(actual) != _without_provenance(expected):
                 errors.append(f"{relative}: committed model disagrees with the measured census; "
                               "run `package-layering --update`")
@@ -435,10 +445,11 @@ def measured_revision(repo_root=ROOT):
 def main(argv=None, repo_root=ROOT):
     parser = argparse.ArgumentParser(
         description="Compare the src/engineering package import census with the documented model.")
-    parser.add_argument("--check", action="store_true", help="compare tree with model (default)")
-    parser.add_argument("--update", action="store_true",
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--check", action="store_true", help="compare tree with model (default)")
+    operation.add_argument("--update", action="store_true",
                         help="rewrite the model and documentation block from the tree")
-    parser.add_argument("--verify-reproducible", action="store_true",
+    operation.add_argument("--verify-reproducible", action="store_true",
                         help="fail unless the committed artifacts follow from the tree, ignoring "
                              "the recorded measurement revision")
     args = parser.parse_args(argv)

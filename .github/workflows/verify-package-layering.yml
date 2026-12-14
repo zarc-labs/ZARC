@@ -37,7 +37,7 @@ jobs:
           # stamps `measured_at_revision` with HEAD, so the regenerated file differed from
           # the committed one on every commit that is not the stamped revision, which is
           # every commit a merge produces. The verifier excludes that one provenance field,
-          # compares every other field of the model and every byte of the generated block, and
+          # compares canonical model content and normalized generated block text, and
           # leaves the checkout untouched.
           python3 -m engineering architecture package-layering --verify-reproducible
       - name: Record the measured direction in the job summary
@@ -45,7 +45,7 @@ jobs:
         run: |
           {
             echo "## Package layering gate"
-            echo "Measured checkout: $(git rev-parse --short HEAD)"
+            echo "Measured checkout: $(git rev-parse HEAD)"
             echo "Scope: package-level import direction across \`src/engineering/\`, module-level acyclicity, and the agreement between the generated census, \`package-layering.json\` and \`package-layering.md\`."
             echo "Import direction is not reordered by this gate; reciprocal pairs are declared debt."
             echo "Product acceptance, independent review and physical validation: NOT RUN."
