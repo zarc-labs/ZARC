@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import platform
 import re
@@ -34,7 +35,8 @@ def parse_output(raw):
             or values["queue_high_water"] != 1 or values["elapsed_ns"] <= 0):
         raise ValueError("unexpected benchmark workload")
     exact = values["elapsed_ns"] / values["grants"]
-    if abs(values["ns_per_submit_grant"] - exact) > max(0.00001, exact * 0.00001):
+    if (not math.isfinite(values["ns_per_submit_grant"])
+            or abs(values["ns_per_submit_grant"] - exact) > max(0.00001, exact * 0.00001)):
         raise ValueError("inconsistent reported rate")
     values["ns_per_submit_grant"] = exact
     return values
@@ -81,18 +83,33 @@ def digest(path):
 def measure(executable, revision, config, repeats=5, timeout=30):
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{64}", config):
         raise ValueError("exact declared source and configuration identity required")
-    if type(repeats) is not int or not 2 <= repeats <= 20 or not 1 <= timeout <= 120:
+    if (type(repeats) is not int or not 2 <= repeats <= 20
+            or type(timeout) is not int or not 1 <= timeout <= 120):
         raise ValueError("invalid repetition or timeout limit")
     executable = Path(executable).resolve(strict=True)
     if not executable.is_file():
         raise ValueError("benchmark executable must be a regular file")
     sha = digest(executable)
     samples = []
+    run_sample_count = None
+    tick_frequency = None
     for _ in range(repeats):
         run = subprocess.run([str(executable)], capture_output=True, timeout=timeout, check=True)
         if run.stderr:
             raise ValueError("unexpected benchmark stderr")
-        samples.extend(parse_run(run.stdout.decode("ascii")))
+        batch = parse_run(run.stdout.decode("ascii"))
+        if run_sample_count is None:
+            run_sample_count = len(batch)
+        if len(batch) != run_sample_count:
+            raise ValueError("benchmark output format changed across runs")
+        for sample in batch:
+            if "cpu_ticks_per_second" in sample:
+                frequency = sample["cpu_ticks_per_second"]
+                if tick_frequency is None:
+                    tick_frequency = frequency
+                if frequency != tick_frequency:
+                    raise ValueError("CPU tick frequency changed across samples")
+        samples.extend(batch)
         if digest(executable) != sha:
             raise ValueError("benchmark binary changed during measurement")
     if len({s["object_bytes"] for s in samples}) != 1:
