@@ -9,13 +9,19 @@ mkdir -p build
 output=build/full-python-campaign
 mkdir "$output"
 git rev-parse HEAD > "$output/source-commit.txt"
-git status --porcelain --untracked-files=no > "$output/tracked-worktree-status.txt"
+git status --porcelain --untracked-files=normal > "$output/worktree-status.txt"
+if [[ -s "$output/worktree-status.txt" ]]; then
+    echo "Full campaign requires a clean source checkout" >&2
+    exit 1
+fi
 uname -a > "$output/runner.txt"
 python --version > "$output/python-version.txt" 2>&1
 python -m pip freeze > "$output/packages.txt"
+python -m pip check > "$output/package-check.txt" 2>&1
+export ZARC_REQUIRE_PROTOBUF=1
 
 {
-    chromium --version
+    chromium --version || exit 1
 python - <<'PYTHON'
 import shutil
 import socket
@@ -53,11 +59,14 @@ with sync_playwright() as playwright:
               "--enable-unsafe-swiftshader"])
     browser.close()
 PYTHON
-
 } 2>&1 | tee "$output/prerequisites.log"
 
 status=0
 python -m unittest discover -s tests -t . -v > "$output/tests.log" 2>&1 || status=$?
 printf '%s\n' "$status" > "$output/test-exit-code.txt"
 cat "$output/tests.log"
+if [[ "$status" -eq 0 ]] && ! grep -Eq '^Ran [1-9][0-9]* tests? in ' "$output/tests.log"; then
+    echo "No nonempty test execution summary found" >&2
+    exit 1
+fi
 exit "$status"
