@@ -72,11 +72,11 @@ class NativeSdkSurfaceTests(unittest.TestCase):
             target.mkdir(parents=True)
             declared = gate.install_listed(CORE)
             for name in declared - gate.OPTIONAL_HEADERS:
-                (target / name).touch()
+                (target / name).write_bytes((CORE / "include/zarc" / name).read_bytes())
             self.assertEqual(gate.check(CORE, folder), 0)
             self.assertEqual(gate.check(CORE, folder, openssl_trust=True), 1)
             for name in gate.OPTIONAL_HEADERS:
-                (target / name).touch()
+                (target / name).write_bytes((CORE / "include/zarc" / name).read_bytes())
             self.assertEqual(gate.check(CORE, folder, openssl_trust=True), 0)
             self.assertEqual(gate.check(CORE, folder), 1)
             for name in gate.OPTIONAL_HEADERS:
@@ -87,8 +87,16 @@ class NativeSdkSurfaceTests(unittest.TestCase):
             (target / missing).mkdir()
             self.assertEqual(gate.check(CORE, folder), 1)
             (target / missing).rmdir()
-            (target / missing).touch()
+            (target / missing).write_bytes(b"changed")
+            self.assertEqual(gate.check(CORE, folder), 1)
+            (target / missing).write_bytes((CORE / "include/zarc" / missing).read_bytes())
+            self.assertEqual(gate.check(CORE, folder), 0)
             (target / "unexpected.h").touch()
+            self.assertEqual(gate.check(CORE, folder), 1)
+            (target / "unexpected.h").unlink()
+            duplicate = Path(folder) / "other/zarc"
+            duplicate.mkdir(parents=True)
+            (duplicate / "core.h").touch()
             self.assertEqual(gate.check(CORE, folder), 1)
 
     def test_the_install_list_names_existing_headers(self):
