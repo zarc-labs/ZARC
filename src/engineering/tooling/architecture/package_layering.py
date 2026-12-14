@@ -115,8 +115,8 @@ def mutual_pairs(counts):
 def module_graph(src, packages=None):
     """Module-level import graph restricted to modules under src/engineering.
 
-    This gate follows explicit absolute imports. The separate Python dependency
-    cycle report also follows relative imports and package initialization.
+    This gate follows explicit absolute and relative imports. The separate Python
+    dependency cycle report also models implicit package initialization.
     Targets resolve to the longest known module prefix, so `engineering.services.foo` lands on
     the module when it exists and on the package `__init__` when it does not. Package-level
     reciprocity is deliberately not treated as a module cycle here.
@@ -133,7 +133,9 @@ def module_graph(src, packages=None):
     graph = {}
     for origin in sorted(origins):
         nodes = set()
-        for module in import_targets(origins[origin]):
+        path = origins[origin]
+        package = origin if path.name == "__init__.py" else origin.rsplit(".", 1)[0]
+        for module in import_targets(path, package):
             target = resolve_module(module, origins, known)
             if target is not None and target != origin:
                 nodes.add(target)

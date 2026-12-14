@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from engineering.simulation import p01_demo
+from engineering.simulation.p01_build_inventory import build_inventory
 from engineering.simulation.lockstep_native_campaign import digest
 
 from engineering.simulation import p01_project as project
@@ -38,7 +38,7 @@ class NativeProjectTests(unittest.TestCase):
     def test_exact_project_build_inventory_and_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
-            for folder, paths in p01_demo.build_inventory().items():
+            for folder, paths in build_inventory().items():
                 evidence = source / "build" / folder
                 evidence.mkdir(parents=True)
                 (evidence / "source-commit.txt").write_text(REVISION)

@@ -4,7 +4,8 @@ import copy
 from collections import Counter
 import unittest
 
-from engineering.pipeline.generate_implementation_register import ROOT, make, make_test_trace
+from engineering.pipeline.generate_independent_review_pack import ROOT
+from engineering.pipeline.generate_implementation_register import make, make_test_trace
 from engineering.pipeline.record_unit_execution import join_outcomes
 from engineering.pipeline.reconcile_completion import reconcile
 
