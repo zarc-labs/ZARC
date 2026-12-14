@@ -161,15 +161,14 @@ def check(core, prefix=None, *, openssl_trust=False):
 
     if prefix is not None:
         prefix = Path(prefix).resolve()
-        installed_dir = None
-        for candidate in prefix.rglob("zarc"):
-            if candidate.is_dir() and any(candidate.glob("core.h")):
-                installed_dir = candidate
-                break
-        if installed_dir is None:
+        candidates = [candidate for candidate in prefix.rglob("zarc")
+                      if candidate.is_dir() and not candidate.is_symlink()
+                      and (candidate / "core.h").is_file()]
+        if len(candidates) != 1:
             failed = True
-            print("\nFAIL: no installed include/zarc tree under %s" % prefix)
+            print("\nFAIL: expected exactly one installed include/zarc tree under %s" % prefix)
         else:
+            installed_dir = candidates[0]
             present = {p.name for p in installed_dir.iterdir()}
             print("  headers physically present in prefix:   %d (%s)"
                   % (len(present), installed_dir))
@@ -181,6 +180,13 @@ def check(core, prefix=None, *, openssl_trust=False):
             if nonregular:
                 failed = True
                 print("\nFAIL: nonregular installed header entries: " + ", ".join(nonregular))
+            changed = sorted(name for name in (expected & present) - set(nonregular)
+                             if not (core / "include" / "zarc" / name).is_file()
+                             or (installed_dir / name).read_bytes() !=
+                             (core / "include" / "zarc" / name).read_bytes())
+            if changed:
+                failed = True
+                print("\nFAIL: installed header bytes differ: " + ", ".join(changed))
             if absent:
                 failed = True
                 print("\nFAIL: required headers missing from the installed tree:")
