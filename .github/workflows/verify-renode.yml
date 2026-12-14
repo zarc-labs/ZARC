@@ -61,13 +61,13 @@ jobs:
           python3 simulation/virtual-lab/verification/test_p01_replay.py
           python3 simulation/virtual-lab/verification/test_p01_physical.py
           python3 simulation/virtual-lab/verification/test_p01_observations.py
-          python3 -m unittest discover -s tests -p test_vhl_infrastructure.py -v
-          python3 -m unittest discover -s tests -p test_vhl_trace.py -v
-          python3 -m unittest discover -s tests -p test_vhl_observation.py -v
-          python3 -m unittest discover -s tests -p test_vhl_orchestrator.py -v
+          python3 -m unittest discover -s tests -t . -p test_vhl_infrastructure.py -v
+          python3 -m unittest discover -s tests -t . -p test_vhl_trace.py -v
+          python3 -m unittest discover -s tests -t . -p test_vhl_observation.py -v
+          python3 -m unittest discover -s tests -t . -p test_vhl_orchestrator.py -v
           bash -n simulation/renode/run-p01-hpc.sh
           python3 -m unittest tests.simulation.test_p01_demo tests.simulation.test_p01_vehicle_view tests.simulation.test_p01_project -v
-          python3 -m unittest discover -s tests -p test_vhl_integrity.py -v
+          python3 -m unittest discover -s tests -t . -p test_vhl_integrity.py -v
           python3 -m engineering.tooling.simulation.trace_vhl_verification --scenarios simulation/virtual-lab/scenarios --out build/vhl-trace.json
       - name: Preserve scenario context trace
         if: always()
