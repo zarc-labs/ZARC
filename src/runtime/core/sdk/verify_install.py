@@ -23,13 +23,14 @@ def run(core, *, openssl_trust=False):
                 "-DZARC_NATIVE_OPENSSL_TRUST="+("ON" if openssl_trust else "OFF"))
         execute("cmake", "--build", str(build), "--config", "Release")
         if openssl_trust:
-            execute("ctest", "--test-dir", str(build), "-C", "Release", "--output-on-failure")
+            execute("ctest", "--test-dir", str(build), "-C", "Release", "--output-on-failure", "--no-tests=error")
         execute("cmake", "--install", str(build), "--config", "Release")
         shutil.move(prefix, relocated)
         # Re-check against the bytes on disk in the relocated tree, so a rule that
         # names a header but installs it elsewhere also fails.
         execute(sys.executable, str(core / "sdk" / "verify_install_surface.py"),
-                "--core", str(core), "--prefix", str(relocated))
+                "--core", str(core), "--prefix", str(relocated),
+                *(["--openssl-trust"] if openssl_trust else []))
         consumer = root/"consumer"
         shutil.copytree(core/"sdk/consumer", consumer)
         execute("cmake", "-S", str(consumer), "-B", str(root/"consumer-build"),
