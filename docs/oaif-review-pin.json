@@ -1,0 +1,16 @@
+{
+  "schema": "oaif.consumer-review-pin/1",
+  "candidate_repository": "zarc-labs/OAIF",
+  "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+  "candidate_version": "0.1.0-candidate.1",
+  "manifest_path": "candidates/0.1.0-candidate.1/manifest.json",
+  "manifest_git_blob": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+  "status": "REVIEW_ONLY",
+  "authority": "zarc-labs/ZARC",
+  "qualification": {
+    "workflow_run": 49344120191,
+    "scope": "standalone non-normative structural checks",
+    "tests_passed": 20
+  },
+  "normative_admission": false
+}
