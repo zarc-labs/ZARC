@@ -45,6 +45,8 @@ class DuplicationReviewTests(unittest.TestCase):
                              {"one", "two"})
             self.assertEqual(report["repositories"]["ZARC-Studio"]["coverage"]["python_parsed"], 2)
             self.assertEqual(report["acceptance"], "NOT RUN")
+            self.assertTrue(report["python_function_groups"][0]["cross_repository"])
+            self.assertIn(["ZARC-Studio/schema.json", "ZARC/schema.json"], report["cross_repository_exact_groups"])
             self.assertEqual(report["parse_errors"], [])
 
     def test_parse_errors_and_dirty_checkout(self):
@@ -59,3 +61,13 @@ class DuplicationReviewTests(unittest.TestCase):
             (studio / "good.py").write_text("changed = True\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "not clean"):
                 review(platform, studio)
+
+    def test_intra_repository_and_nonmatching_functions(self):
+        with TemporaryDirectory() as tmp:
+            platform = self.checkout(Path(tmp), "a", {"a.py": BODY.format(name="one"),
+                                                        "b.py": BODY.format(name="two"),
+                                                        "tiny.py": "def tiny(): return 0\n"})
+            studio = self.checkout(Path(tmp), "b", {"different.py": BODY.format(name="three").replace("value * 2", "value * 3")})
+            groups = review(platform, studio)["python_function_groups"]
+            self.assertEqual(len(groups), 1)
+            self.assertFalse(groups[0]["cross_repository"])
