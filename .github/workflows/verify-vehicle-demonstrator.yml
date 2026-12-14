@@ -33,6 +33,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          # The simulation suite validates simulation/evidence-claims.json, which resolves every
+          # recorded revision with git. The default depth-1 checkout has not fetched them, so the
+          # register gate would fail for want of history rather than for a real defect. The other
+          # workflows that run these suites already fetch the full history.
+          fetch-depth: 0
       - run: python3 -m unittest discover -s tests/simulation -t . -v
       - run: bash -n simulation/vehicle/build.sh && bash -n simulation/vehicle/run-native.sh && bash -n simulation/vehicle/run-exchange.sh
   native:

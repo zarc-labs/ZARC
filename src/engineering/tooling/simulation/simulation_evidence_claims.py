@@ -167,6 +167,16 @@ def revision_resolves(root, revision, seen):
     return ok
 
 
+def shallow_checkout(root):
+    """Whether history is truncated, which makes an unresolved revision inconclusive."""
+    try:
+        completed = subprocess.run(("git", "rev-parse", "--is-shallow-repository"),
+                                   cwd=str(root), capture_output=True, text=True, encoding="utf-8")
+    except OSError:
+        return False
+    return completed.stdout.strip() == "true"
+
+
 def validate_binding(binding, root, register, seen):
     """Check one binding record; return a list of errors."""
     errors = []
@@ -181,7 +191,12 @@ def validate_binding(binding, root, register, seen):
     if not HEX_REVISION.match(str(revision)):
         errors.append(f"{binding_id}: malformed revision {revision!r} (expected 7-40 hex)")
     elif not revision_resolves(root, revision, seen):
-        errors.append(f"{binding_id}: revision {revision} does not resolve to a commit in this repository")
+        # A truncated checkout cannot answer this question. Naming the cause keeps a gate
+        # misconfiguration from being recorded as a claim about a missing commit.
+        caveat = ("; this checkout is shallow, so recorded revisions may be unfetched rather "
+                  "than absent" if shallow_checkout(root) else "")
+        errors.append(f"{binding_id}: revision {revision} does not resolve to a commit in this "
+                      f"repository{caveat}")
     elif not _git(root, "merge-base", "--is-ancestor", revision, "HEAD"):
         errors.append(f"{binding_id}: revision {revision} is outside the lineage of this checkout")
     if RUN_ID.match(str(run_id)):
