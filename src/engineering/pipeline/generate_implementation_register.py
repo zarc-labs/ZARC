@@ -8,7 +8,7 @@ import json
 import subprocess
 from collections import Counter
 from pathlib import Path
-from .generate_independent_review_pack import ARC, ROOT, pack, read
+from .generate_independent_review_pack import ARC, REQ, ROOT, pack, read
 from .workflow_test_refs import validate_candidate_workflow, validate_workflow_test_refs
 from .workflow_test_refs import validate_native_source_anchors
 from ..tooling.pipeline.bidirectional_trace import build_trace
@@ -238,6 +238,16 @@ def explicit_mapping_summary(rows):
             "unmapped_ids": unmapped, "acceptance": "NOT RUN"}
 
 
+def make_bidirectional_trace(root, register):
+    """Build the controlled trace used by the register CLI and Studio."""
+    return build_trace(
+        register, read(root, REQ / "needs.csv", "ID"),
+        read(root, REQ / "requirements.csv", "ID"),
+        read(root, REQ / "clauses.csv", "Clause_ID"),
+        read(root, REQ / "trace.csv", "Requirement_ID"),
+    )
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
@@ -253,13 +263,7 @@ def main():
     trace = make_test_trace(result)
     (args.out / "requirement-test-trace.json").write_text(
         json.dumps(trace, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    controlled = Path("docs/requirements/5.0.0")
-    bidirectional = build_trace(
-        result, read(ROOT, controlled / "needs.csv", "ID"),
-        read(ROOT, controlled / "requirements.csv", "ID"),
-        read(ROOT, controlled / "clauses.csv", "Clause_ID"),
-        read(ROOT, controlled / "trace.csv", "Requirement_ID"),
-    )
+    bidirectional = make_bidirectional_trace(ROOT, result)
     (args.out / "bidirectional-trace.json").write_text(
         json.dumps(bidirectional, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8")

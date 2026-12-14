@@ -8,10 +8,7 @@ import subprocess
 from . import studio_project as studio
 from .evidence_validity import assess_dependency_change, identifier as valid_identity
 from .serialization import canonical_bytes, sha256_object
-from engineering.pipeline.generate_implementation_register import make, read
-from engineering.tooling.pipeline.bidirectional_trace import build_trace
-
-CONTROLLED = Path("docs/requirements/5.0.0")
+from engineering.pipeline.generate_implementation_register import make, make_bidirectional_trace
 
 
 def require_revision(root, revision):
@@ -46,12 +43,7 @@ def trace_view(project, root, identifier):
     revision = studio.project(project)["source_commit"]
     require_revision(root, revision)
     register = make(root)
-    report = build_trace(
-        register, read(root, CONTROLLED / "needs.csv", "ID"),
-        read(root, CONTROLLED / "requirements.csv", "ID"),
-        read(root, CONTROLLED / "clauses.csv", "Clause_ID"),
-        read(root, CONTROLLED / "trace.csv", "Requirement_ID"),
-    )
+    report = make_bidirectional_trace(root, register)
     require_revision(root, revision)
     if report["source_commit"] != revision or report["acceptance"] != "NOT RUN":
         raise ValueError("Trace report revision or scope differs")
