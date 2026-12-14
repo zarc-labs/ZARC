@@ -24,7 +24,7 @@ evidence. Recorded divergences for the CAN stand-in:
 `simulation/virtual-lab/verification/test_protocol_validation.py` exercises these
 stand-ins and is a model-level consistency suite, not protocol conformance. The
 integration status of this directory is declared in
-`simulation/virtual-lab/models/SCOPE.json` and checked by
+`simulation/virtual-lab/models/model-scope.json` and checked by
 `python -m engineering.tooling.simulation.verify_model_scope`.
 
 ## Proposed peripheral categories

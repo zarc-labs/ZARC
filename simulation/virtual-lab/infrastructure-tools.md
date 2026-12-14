@@ -24,7 +24,7 @@ This directory contains tooling that supports the 12-point virtual hardware lab 
 
 ### Model Scope Verification
 **`src/engineering/tooling/simulation/verify_model_scope.py`**
-- Re-derives which files outside `simulation/virtual-lab/models/` reach each subtree and compares that with `models/SCOPE.json`
+- Re-derives which files outside `simulation/virtual-lab/models/` reach each subtree and compares that with `models/model-scope.json`
 - Reports `HOLD` when a subtree declared unintegrated gains a production importer, when a subtree declared integrated has none, when the documentation-only `models/processors/` directory gains source code, when the CAN stand-in thresholds drift from their declaration, when a `MODEL_SCOPE` designation is removed, or when the recorded ECU instance count (6) or the recorded consumers of `src/engineering/simulation/virtual_lab.py` change
 - Excludes generated packaging output from the census (unpack-info directories, `build`/`dist`, cached bytecode and virtual environments), because a build performed in the same tree enumerates authored paths as plain text and would otherwise be counted as a consumer; a scope record that cites such a path is refused by name, so a dirty tree cannot be presented as evidence
 - Usage: `python -m engineering.tooling.simulation.verify_model_scope --root .`

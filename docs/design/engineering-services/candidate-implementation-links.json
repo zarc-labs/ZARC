@@ -11382,7 +11382,7 @@
         "tests/engineering_services/test_maintenance_turnaround.py"
       ],
       "workflow": ".github/workflows/native-review.yml",
-      "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
+      "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, resolution of supporting files, accountable authorization and qualification remain open.",
       "workflow_test_refs": [],
       "unit_test_ids": [
         "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",

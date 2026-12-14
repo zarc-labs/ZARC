@@ -3,7 +3,7 @@
 Every negative case below mutates one fact in an otherwise consistent fixture and
 asserts the specific finding that appears, so the gate is shown to fail on drift
 rather than merely passing on the current tree. The last case runs the gate against
-this repository's real ``simulation/virtual-lab/models/SCOPE.json``.
+this repository's real ``simulation/virtual-lab/models/model-scope.json``.
 """
 # SPDX-License-Identifier: MIT
 import copy
@@ -104,14 +104,14 @@ def build(root, manifest=None):
     write(root, "simulation/virtual-lab/inventory/ecu-instances.json",
           json.dumps(ECU_INVENTORY, indent=2) + "\n")
     write(root, "simulation/virtual-lab/README.md",
-          "See models/SCOPE.json and src/engineering/simulation/virtual_lab.py.\n")
+          "See models/model-scope.json and src/engineering/simulation/virtual_lab.py.\n")
     write(root, "src/engineering/simulation/virtual_lab.py", "class FunctionalVehicleLab: pass\n")
     write(root, "src/engineering/simulation/native_ecu.py",
           "from .virtual_lab import FunctionalVehicleLab\n")
     write(root, "src/engineering/simulation/p01_demo.py",
           "import runpy\n"
           "runpy.run_path('simulation/virtual-lab/models/vehicle-plant/p01_thermal.py')\n")
-    write(root, "simulation/virtual-lab/models/SCOPE.json",
+    write(root, "simulation/virtual-lab/models/model-scope.json",
           json.dumps(manifest, indent=2) + "\n")
     return manifest
 
@@ -311,7 +311,7 @@ class ModelScopeGateTests(unittest.TestCase):
 
     def test_absent_manifest_is_refused(self):
         build(self.root)
-        (self.root / "simulation/virtual-lab/models/SCOPE.json").unlink()
+        (self.root / "simulation/virtual-lab/models/model-scope.json").unlink()
         with self.assertRaises(ValueError):
             check(self.root)
 
@@ -380,7 +380,7 @@ class ModelScopeGateTests(unittest.TestCase):
         self.assertTrue(TOOLS["verify_model_scope"].executable)
 
     def test_real_repository_record_matches_the_real_repository(self):
-        result = check(ROOT)  # the shipped SCOPE.json must describe the shipped tree
+        result = check(ROOT)  # the shipped model-scope.json must describe the shipped tree
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["verdict"], "RECORDS_COMPLETE")
         self.assertEqual(result["declared_ecu_instances"], 6)

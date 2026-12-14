@@ -28,7 +28,7 @@ model or as protocol-timing evidence. Concrete divergences from the standard:
   the oldest frame; a real controller reports overrun and keeps the frame.
 
 Integration status of this directory is recorded in
-``simulation/virtual-lab/models/SCOPE.json`` and enforced by
+``simulation/virtual-lab/models/model-scope.json`` and enforced by
 ``python -m engineering.tooling.simulation.verify_model_scope``.
 """
 # SPDX-License-Identifier: MIT
