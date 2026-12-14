@@ -74,6 +74,13 @@ class NativeSdkSurfaceTests(unittest.TestCase):
             for name in declared - gate.OPTIONAL_HEADERS:
                 (target / name).touch()
             self.assertEqual(gate.check(CORE, folder), 0)
+            self.assertEqual(gate.check(CORE, folder, openssl_trust=True), 1)
+            for name in gate.OPTIONAL_HEADERS:
+                (target / name).touch()
+            self.assertEqual(gate.check(CORE, folder, openssl_trust=True), 0)
+            self.assertEqual(gate.check(CORE, folder), 1)
+            for name in gate.OPTIONAL_HEADERS:
+                (target / name).unlink()
             missing = sorted(declared - gate.OPTIONAL_HEADERS - {"core.h"})[0]
             (target / missing).unlink()
             self.assertEqual(gate.check(CORE, folder), 1)
