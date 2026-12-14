@@ -25,7 +25,6 @@ that is named in the install rules but lands in the wrong place also fails.
 import argparse
 from pathlib import Path
 import re
-import sys
 
 # Roots the host projects compile. applications/p01-hpc/main.c and
 # bindings/canfd/src/main.c are deliberately absent: they are the Zephyr/P01

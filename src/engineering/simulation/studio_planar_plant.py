@@ -6,7 +6,7 @@ All values are simulated, not calibrated vehicle measurements.
 """
 from dataclasses import dataclass
 from math import sin, cos, tan, isfinite
-from .studio_longitudinal_plant import Parameters, State, step, finite
+from .studio_longitudinal_plant import State, step, finite
 
 
 @dataclass(frozen=True)

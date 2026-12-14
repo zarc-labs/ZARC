@@ -10,8 +10,10 @@ import binascii
 import json
 import math
 import struct
+from pathlib import Path
 
 from .reference_twin import VERTICES, INDICES
+from .reference_vehicle_view import geometry_profiles, validate_geometry
 
 SCHEMA = "zarc.vehicle-gltf-geometry/1"
 PREFIX = "data:application/octet-stream;base64,"
@@ -96,8 +98,6 @@ def _unpack(raw, format_):
 
 def import_geometry(raw, format_, baseline):
     """Read static indexed triangle primitives, map IDs, validate finite bounds."""
-    from .reference_vehicle_view import validate_geometry
-
     def indexed(items, index):
         if type(items) is not list or type(index) is not int or not 0 <= index < len(items):
             raise ValueError("invalid geometry index")
@@ -185,3 +185,19 @@ def import_geometry(raw, format_, baseline):
     except (KeyError, TypeError, IndexError, AttributeError, UnicodeError, struct.error,
             binascii.Error, OverflowError) as error:
         raise ValueError("invalid mapped geometry") from error
+
+
+def read_geometry(path, baseline=None):
+    path = Path(path)
+    baseline = geometry_profiles()[0] if baseline is None else baseline
+    if not path.is_file() or path.is_symlink() or path.stat().st_size > LIMIT:
+        raise ValueError("geometry unavailable or oversized")
+    with path.open("rb") as stream:
+        raw = stream.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("geometry oversized")
+    if path.suffix.lower() in (".gltf", ".glb"):
+        return import_geometry(raw, path.suffix.lower()[1:], baseline)
+    if path.suffix.lower() != ".json":
+        raise ValueError("unsupported geometry extension")
+    return validate_geometry(json.loads(raw.decode("utf-8")), baseline)

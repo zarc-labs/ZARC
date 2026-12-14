@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 import copy
 import unittest
-from pathlib import Path
 
 from engineering.tooling.requirements.check_need_review import exit_status, reconcile
 

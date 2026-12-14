@@ -72,10 +72,10 @@ No package may import a package that is absent from the table. There is no wildc
 - The package census counts static absolute and relative imports between named packages.
   Files directly under `src/engineering/`, including the root dispatcher and its CLI,
   sit outside the package census.
-- The module-cycle gate measures explicit absolute imports within `src/engineering/`.
+- The module-cycle gate follows explicit absolute and relative imports within
+  `src/engineering/`, including imports inside functions.
   Run `python -m engineering dependencies report-python-dependency-cycles --out <report>`
-  for the broader static graph, including relative imports, package initialization and
-  imports inside functions. Deferred import cycles are tracked in [#1257](https://github.com/zarc-labs/ZARC/issues/1257).
+  for the broader static graph, including implicit package initialization.
 - The target-product layering described in [ARC-005](05-system-architecture.md) and
   [ARC-006](06-software-design.md) applies to the C runtime, contract and transport layers. That
   rule is about include direction in `src/runtime/`, is still intended, and is unaffected by the

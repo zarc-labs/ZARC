@@ -16,8 +16,8 @@ from uuid import uuid4
 
 from .lockstep_native_campaign import (
     canonical, check_source, digest, hash_file, require, require_loopback, robot_pass, write_new)
+from .p01_build_inventory import ROLES, verify_build_inventory
 from .p01_vehicle_view import P01NativeView
-from .p01_project import ROLES, verify_build_inventory
 
 SCHEMA = "zarc.studio-p01-demo/1"
 RUNNER = "simulation/renode/run-p01-hpc.sh"

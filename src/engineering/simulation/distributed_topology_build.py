@@ -5,9 +5,7 @@ binding has been qualified. Building or staging an image is not deployment.
 """
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
