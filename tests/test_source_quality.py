@@ -37,6 +37,19 @@ class SourceQualityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not clean"):
             inventory(self.root)
 
+    def test_inventory_retains_blob_size_and_git_mode(self):
+        rows = {row["path"]: row for row in self.files}
+        self.assertEqual(rows["a.py"]["bytes"], len(b"value = 1\n"))
+        self.assertEqual(rows["a.py"]["git_mode"], "100644")
+        self.assertEqual(rows["image.bin"]["bytes"], 2)
+
+    def test_invalid_attestation_container_or_category_refused(self):
+        for value in (None, {"source_commit": self.revision, "unexpected": []},
+                      {"source_commit": self.revision, "manual": {}},
+                      {"source_commit": self.revision, "manual": [None]}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                attestations(self.revision, self.files, value)
+
     def test_cleanup_rules(self):
         for name in ("build/report.json", "website/local-assets/car.glb",
                      "src/__pycache__/module.pyc", ".venv/bin/python",
