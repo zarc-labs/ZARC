@@ -125,7 +125,7 @@ def reachable_headers(core):
     return reached, len(seen)
 
 
-def check(core, prefix=None):
+def check(core, prefix=None, *, openssl_trust=False):
     core = core.resolve()
     delivered = install_listed(core)
     reachable, root_count = reachable_headers(core)
@@ -146,7 +146,7 @@ def check(core, prefix=None):
     if missing:
         failed = True
         print("\nFAIL: CI compiles a translation unit that includes these headers,")
-        print("      but the package install rules deliver them and they are not")
+        print("      but the package install rules do not deliver them and they are not")
         print("      documented as excluded. Add them to the install set, or add a")
         print("      justified entry to EXCLUDED in this script:")
         for name in missing:
@@ -160,23 +160,32 @@ def check(core, prefix=None):
 
     if prefix is not None:
         prefix = Path(prefix).resolve()
-        installed_dir = None
-        for candidate in prefix.rglob("zarc"):
-            if candidate.is_dir() and any(candidate.glob("core.h")):
-                installed_dir = candidate
-                break
-        if installed_dir is None:
+        candidates = [candidate for candidate in prefix.rglob("zarc")
+                      if candidate.is_dir() and not candidate.is_symlink()
+                      and (candidate / "core.h").is_file()]
+        if len(candidates) != 1:
             failed = True
-            print("\nFAIL: no installed include/zarc tree under %s" % prefix)
+            print("\nFAIL: expected exactly one installed include/zarc tree under %s" % prefix)
         else:
+            installed_dir = candidates[0]
             present = {p.name for p in installed_dir.iterdir()}
             print("  headers physically present in prefix:   %d (%s)"
                   % (len(present), installed_dir))
-            absent = sorted(
-                name for name in (reachable - set(EXCLUDED))
-                if name not in present and name not in OPTIONAL_HEADERS)
-            unlisted = sorted(name for name in present if name not in reachable
-                              and name not in delivered)
+            expected = delivered if openssl_trust else delivered - OPTIONAL_HEADERS
+            absent = sorted(expected - present)
+            unlisted = sorted(present - expected)
+            nonregular = sorted(p.name for p in installed_dir.iterdir()
+                                if p.is_symlink() or not p.is_file())
+            if nonregular:
+                failed = True
+                print("\nFAIL: nonregular installed header entries: " + ", ".join(nonregular))
+            changed = sorted(name for name in (expected & present) - set(nonregular)
+                             if not (core / "include" / "zarc" / name).is_file()
+                             or (installed_dir / name).read_bytes() !=
+                             (core / "include" / "zarc" / name).read_bytes())
+            if changed:
+                failed = True
+                print("\nFAIL: installed header bytes differ: " + ", ".join(changed))
             if absent:
                 failed = True
                 print("\nFAIL: required headers missing from the installed tree:")
@@ -199,5 +208,7 @@ if __name__ == "__main__":
     parser.add_argument("--core", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--prefix", type=Path,
                         help="installed tree to verify, e.g. CMAKE_INSTALL_PREFIX")
+    parser.add_argument("--openssl-trust", action="store_true",
+                        help="require the selected optional trust install surface")
     args = parser.parse_args()
-    raise SystemExit(check(args.core, args.prefix))
+    raise SystemExit(check(args.core, args.prefix, openssl_trust=args.openssl_trust))
