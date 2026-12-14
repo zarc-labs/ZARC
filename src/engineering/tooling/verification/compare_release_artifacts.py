@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -41,10 +42,13 @@ def inventory(root):
                 h.update(block)
         after = path.stat()
         if (before.st_size != size or before.st_mtime_ns != after.st_mtime_ns
-                or before.st_ino != after.st_ino or after.st_size != size):
+                or before.st_ino != after.st_ino or after.st_size != size
+                or before.st_mode != after.st_mode):
             raise ValueError("artifact changed during comparison")
         total += size
-        entries[path.relative_to(root).as_posix()] = {"size": size, "sha256": h.hexdigest()}
+        entries[path.relative_to(root).as_posix()] = {
+            "size": size, "sha256": h.hexdigest(),
+            "executable": bool(before.st_mode & 0o111) if os.name != "nt" else None}
     return entries
 
 
@@ -77,7 +81,8 @@ def compare(left, right, expected_paths, source_commit, configuration_sha256):
     return {"schema": "zarc.release-artifact-comparison/1", "source_commit": source_commit,
             "configuration_sha256": configuration_sha256, "artifacts": rows,
             "verdict": "MATCH" if all(row["state"] == "MATCH" for row in rows) else "HOLD",
-            "acceptance": "NOT RUN", "identity_scope": "CALLER DECLARED; build provenance not verified"}
+            "acceptance": "NOT RUN", "identity_scope": "CALLER DECLARED; build provenance not verified",
+            "executable_mode_scope": "POSIX_EXECUTABLE_BITS" if os.name != "nt" else "NOT ASSESSED"}
 
 
 def main():
