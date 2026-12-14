@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MIT
 import subprocess
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from engineering.tooling.evidence.execution_benchmark_report import measure, parse_output, parse_run
+from engineering.tooling.evidence.execution_benchmark_report import assess_budget, measure, parse_output, parse_run
 
 OUTPUT = "object_bytes=1024 grants=100000 queue_high_water=1 elapsed_ns=1000000 ns_per_submit_grant=10\n"
 
@@ -72,6 +74,34 @@ class BenchmarkReportTests(unittest.TestCase):
         for timeout in (True, 1.5):
             with self.assertRaises(ValueError):
                 measure("unused", "a" * 40, "b" * 64, timeout=timeout)
+
+
+    def test_pinned_host_budget_accepts_bounds_and_holds_insufficient_or_exceeded_samples(self):
+        report = {"source_commit": "a"*40, "configuration_sha256": "b"*64,
+                  "binary_sha256": "c"*64, "host": {"system": "fixture"},
+                  "samples": [parse_output(OUTPUT), parse_output(OUTPUT)],
+                  "budget_verdict": "NOT ASSESSED", "acceptance": "NOT RUN"}
+        budget = {key: report[key] for key in
+                  ("source_commit", "configuration_sha256", "binary_sha256", "host")}
+        budget.update(schema="zarc.execution-benchmark-budget/1", min_samples=2,
+                      max_median_ns=10, max_sample_ns=10)
+
+        def evaluate(value):
+            raw = json.dumps(value).encode()
+            return assess_budget(report, raw, hashlib.sha256(raw).hexdigest())
+
+        result = evaluate(budget)
+        self.assertEqual(result["budget_verdict"], "WITHIN_DECLARED_LIMITS")
+        self.assertEqual(result["acceptance"], "NOT RUN")
+        self.assertEqual(evaluate(dict(budget, min_samples=3))["budget_verdict"], "INCOMPLETE")
+        self.assertEqual(evaluate(dict(budget, max_median_ns=9))["budget_verdict"], "EXCEEDS_DECLARED_LIMITS")
+        self.assertEqual(report["budget_verdict"], "NOT ASSESSED")
+        for changed in (dict(budget, binary_sha256="d"*64), dict(budget, min_samples=True),
+                        dict(budget, max_median_ns=11)):
+            with self.assertRaises(ValueError):
+                evaluate(changed)
+        with self.assertRaises(ValueError):
+            assess_budget(report, json.dumps(budget).encode(), "0"*64)
 
     def test_process_failure_propagates(self):
         with tempfile.TemporaryDirectory() as temp:
