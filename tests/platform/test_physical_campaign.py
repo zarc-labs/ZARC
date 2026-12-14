@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MIT
 import hashlib
 import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
 import unittest
 
 from engineering.local_exchange.serialization import sha256_object
-from engineering.platform.physical_campaign import DAY_NS, DOMAINS, assessment
+from engineering.platform.physical_campaign import DAY_NS, DOMAINS, assessment, review_campaign
+from engineering.platform.physical_approval import REQUIREMENTS
+from engineering.platform.physical_artifacts import PLAN_ARTIFACTS, EVIDENCE_ITEMS
+from engineering.services.trust import openssl, sign_development
 from engineering.platform.physical_records import canonical_row
 
 
@@ -46,7 +52,7 @@ class PhysicalCampaignTests(unittest.TestCase):
             "timestamp_ns": 100, "independent_timestamp_ns": 101,
             "value": 20, "independent_value": 21, "drops": 0}
 
-    def run_assessment(self, placement_observation=None):
+    def run_assessment(self, placement_observation=None, review_inputs=None):
         rows = [dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=0),
                 dict(self.evidence["indicators"]["cpu"], domain="cpu", sequence=1)]
         if rows[0]["validity"] != "VALID":
@@ -63,10 +69,13 @@ class PhysicalCampaignTests(unittest.TestCase):
         queue_rows = self.resource_rows("local", self.plan["queues"]["local"], self.evidence["queues"].get("local", 0))
         for kind, stream in (("memory", memory_rows), ("queue", queue_rows)):
             self.evidence[kind+"_trace_sha256"] = hashlib.sha256(b"".join(map(canonical_row, stream))).hexdigest()
+        kwargs = dict(principal="reader", indicator_rows=iter(rows),
+                      memory_rows=iter(memory_rows), queue_rows=iter(queue_rows),
+                      placement_observation=placement_observation)
+        if review_inputs is not None:
+            return review_campaign(self.plan, self.evidence, iter(self.rows), **kwargs, **review_inputs)
         return assessment(self.plan, self.evidence, iter(self.rows),
-                          reviewed_plan_sha256=sha256_object(self.plan), principal="reader", indicator_rows=iter(rows),
-                          memory_rows=iter(memory_rows), queue_rows=iter(queue_rows),
-                          placement_observation=placement_observation)
+                          reviewed_plan_sha256=sha256_object(self.plan), **kwargs)
 
     @staticmethod
     def resource_rows(resource, capacity, peak):
@@ -81,6 +90,68 @@ class PhysicalCampaignTests(unittest.TestCase):
         for key in ("RT-010", "RT-012", "RT-013", "SVC-029"):
             self.assertEqual(result["results"][key]["result"], "PASS")
         self.assertEqual(result["results"]["SVC-028"]["catalog"]["descriptors"][0]["state"], "UNKNOWN")
+
+    def test_assessment_retains_exact_evidence_for_external_review(self):
+        first = self.run_assessment()
+        self.assertEqual(first["source_commit"], self.plan["source_commit"])
+        self.assertEqual(first["configuration_sha256"], self.plan["configuration_sha256"])
+        self.assertEqual(first["evidence_sha256"], sha256_object(self.evidence))
+        # A different retained calibration identity must change the review
+        # input even when arithmetic outcomes happen to be identical.
+        self.evidence["instrument_calibration_sha256"] = "f"*64
+        second = self.run_assessment()
+        self.assertEqual(first["results"], second["results"])
+        self.assertNotEqual(first["evidence_sha256"], second["evidence_sha256"])
+        self.assertEqual(second["evidence_sha256"], sha256_object(self.evidence))
+        self.assertEqual(second["acceptance"], "NOT RUN")
+
+
+    @unittest.skipUnless(shutil.which("openssl"), "OpenSSL provider required")
+    def test_combined_review_requires_signed_plan_actual_artifacts_and_trace(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = {name: root / name for name in PLAN_ARTIFACTS + EVIDENCE_ITEMS}
+            for path in paths.values():
+                path.write_bytes(b"synthetic fixture bytes")
+            analysis = {"schema": "zarc.fixed-priority-response-input/1", "task_id": "local",
+                        "tasks": [{"id": "local", "priority": 1, "execution_ns": 2,
+                                   "blocking_ns": 1, "jitter_ns": 0,
+                                   "period_ns": self.plan["period_ns"],
+                                   "deadline_ns": self.plan["deadline_ns"]}]}
+            key = root / "fixture-key.pem"
+            openssl("genpkey", "-algorithm", "ED25519", "-out", key)
+            public = openssl("pkey", "-in", key, "-pubout")
+
+            def inputs():
+                paths["response_time_analysis"].write_bytes(json.dumps(analysis).encode())
+                for name, path in paths.items():
+                    target = self.plan if name in PLAN_ARTIFACTS else self.evidence
+                    target[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+                self.evidence["plan_sha256"] = sha256_object(self.plan)
+                decision = json.dumps({
+                    "schema": "zarc.g1-plan-approval/1", "decision": "APPROVED",
+                    "authority": "synthetic-fixture", "plan_sha256": self.evidence["plan_sha256"],
+                    "configuration_sha256": self.plan["configuration_sha256"],
+                    "target": self.plan["target"], "requirements": list(REQUIREMENTS)}).encode()
+                return {"decision_bytes": decision, "signature": sign_development(decision, key),
+                        "public_key": public, "trusted_key_sha256": hashlib.sha256(public).hexdigest(),
+                        "supporting_paths": paths}
+
+            selected = inputs()
+            result = self.run_assessment(review_inputs=selected)
+            self.assertEqual(result["assessment"]["results"]["RT-010"]["result"], "PASS")
+            self.assertEqual(result["assessment_sha256"], sha256_object(result["assessment"]))
+            self.assertEqual(result["independent_review"], "NOT RECORDED")
+            self.assertEqual(result["acceptance"], "NOT RUN")
+            with self.assertRaises(ValueError):
+                self.run_assessment(review_inputs=dict(selected, trusted_key_sha256="0"*64))
+            paths["instrument_calibration"].write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "supporting artifact mismatch"):
+                self.run_assessment(review_inputs=selected)
+            analysis["tasks"][0]["blocking_ns"] = self.plan["deadline_ns"]
+            result = self.run_assessment(review_inputs=inputs())
+            self.assertEqual(result["assessment"]["results"]["RT-010"]["result"], "HOLD")
+            self.assertEqual(result["acceptance"], "NOT RUN")
 
     def test_placement_is_bound_to_retained_observation_bytes(self):
         self.plan["placement"] = {"board_serial": "fixture-001", "firmware_sha256": "e"*64,
