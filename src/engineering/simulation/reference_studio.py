@@ -396,7 +396,7 @@ def main():
     parser.add_argument("--recording", type=Path, help="Verified host or retained transport recording to compare/replay")
     parser.add_argument("--recording-sha256", help="Externally supplied host record digest")
     parser.add_argument("--virtual-trace", type=Path, help="Optional retained virtual-lab JSONL trace")
-    parser.add_argument("--native-bundle", type=Path, help="Verified native evidence bundle")
+    parser.add_argument("--native-bundle", type=Path, help="Verified native evidence package")
     parser.add_argument("--native-sha256", help="Externally supplied native manifest SHA-256")
     parser.add_argument("--native-variant", choices=("baseline", "revised"), default="baseline")
     parser.add_argument("--native-run", choices=("first", "second"), default="first")
