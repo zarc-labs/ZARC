@@ -1,5 +1,6 @@
 """Regression tests for the portal verifier's structural rules."""
 # SPDX-License-Identifier: MIT
+import csv
 from pathlib import Path
 import unittest
 from unittest import mock
@@ -202,10 +203,26 @@ class AtlasRegisterCompletenessTests(unittest.TestCase):
         self.assertTrue(site_check._renders("SENTINEL-Delegation_Qualifier", rendered))
         self.assertFalse(site_check._renders("SENTINEL-Not_Rendered", rendered))
 
+    def test_a_cell_in_another_card_does_not_satisfy_record_verification(self):
+        rows = [{"Component_ID": "CMP-A", "Implementation_Status": "NOT_ASSESSED"},
+                {"Component_ID": "CMP-B", "Implementation_Status": "NOT_ASSESSED"}]
+        parsed = site_check.Page(Path("fixture.html"), "fixture.html")
+        parsed.feed('<article id="CMP-A" data-arc-record>CMP-A NOT_ASSESSED</article>'
+                    '<article id="CMP-B" data-arc-record>CMP-B</article>')
+        self.assertEqual(site_check._omitted_atlas_cells(rows, "Component_ID", parsed),
+                         ["CMP-B.Implementation_Status"])
+
+    def test_missing_card_is_reported_even_when_identity_is_elsewhere(self):
+        parsed = site_check.Page(Path("fixture.html"), "fixture.html")
+        parsed.feed('<p>CMP-A NOT_ASSESSED</p>')
+        rows = [{"Component_ID": "CMP-A", "Implementation_Status": "NOT_ASSESSED"}]
+        self.assertEqual(site_check._omitted_atlas_cells(rows, "Component_ID", parsed),
+                         ["CMP-A.Component_ID"])
+
     def test_the_expected_columns_are_the_active_component_register(self):
         header = (Path(__file__).resolve().parents[1] / "docs" / "architecture" / "5.0.0"
                   / "components.csv").read_text(encoding="utf-8-sig").splitlines()[0]
-        self.assertEqual(tuple(header.split(",")), self.COLUMNS,
+        self.assertEqual(tuple(next(csv.reader([header]))), self.COLUMNS,
                          "a register column needs a published field and this list")
 
 
