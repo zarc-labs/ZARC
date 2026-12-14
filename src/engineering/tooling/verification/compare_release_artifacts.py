@@ -48,7 +48,8 @@ def inventory(root):
         total += size
         entries[path.relative_to(root).as_posix()] = {
             "size": size, "sha256": h.hexdigest(),
-            "executable": bool(before.st_mode & 0o111) if os.name != "nt" else None}
+            "executable": bool(before.st_mode & 0o111) if os.name != "nt" else None,
+            "execute_mode": format(before.st_mode & 0o111, "03o") if os.name != "nt" else None}
     return entries
 
 
