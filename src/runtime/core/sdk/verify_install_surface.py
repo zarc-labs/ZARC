@@ -147,7 +147,7 @@ def check(core, prefix=None):
     if missing:
         failed = True
         print("\nFAIL: CI compiles a translation unit that includes these headers,")
-        print("      but the package install rules deliver them and they are not")
+        print("      but the package install rules do not deliver them and they are not")
         print("      documented as excluded. Add them to the install set, or add a")
         print("      justified entry to EXCLUDED in this script:")
         for name in missing:
@@ -173,11 +173,13 @@ def check(core, prefix=None):
             present = {p.name for p in installed_dir.iterdir()}
             print("  headers physically present in prefix:   %d (%s)"
                   % (len(present), installed_dir))
-            absent = sorted(
-                name for name in (reachable - set(EXCLUDED))
-                if name not in present and name not in OPTIONAL_HEADERS)
-            unlisted = sorted(name for name in present if name not in reachable
-                              and name not in delivered)
+            absent = sorted((delivered - OPTIONAL_HEADERS) - present)
+            unlisted = sorted(present - delivered)
+            nonregular = sorted(p.name for p in installed_dir.iterdir()
+                                if p.is_symlink() or not p.is_file())
+            if nonregular:
+                failed = True
+                print("\nFAIL: nonregular installed header entries: " + ", ".join(nonregular))
             if absent:
                 failed = True
                 print("\nFAIL: required headers missing from the installed tree:")
