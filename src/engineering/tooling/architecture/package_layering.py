@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter
+from importlib.util import resolve_name
 import json
 from pathlib import Path
 import subprocess
@@ -30,13 +31,24 @@ DOWNWARD = "downward"
 MUTUAL_DEBT = "mutual_debt"
 
 
-def absolute_imports(path):
-    """Dotted module names imported by one file, ignoring relative imports."""
+def import_targets(path, package=None):
+    """Resolve relative imports when the caller provides the owning package."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            if not node.level and node.module:
-                yield node.module
+            module = node.module
+            if node.level:
+                if package is None:
+                    continue
+                try:
+                    module = resolve_name("." * node.level + (module or ""), package)
+                except ImportError:
+                    continue
+            if package is not None and module == "engineering":
+                for alias in node.names:
+                    yield f"engineering.{alias.name}"
+            elif module:
+                yield module
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 yield alias.name
@@ -79,7 +91,8 @@ def package_census(src, packages=None):
         source = owner_package(path, src)
         if source is None or source not in known:
             continue
-        for module in absolute_imports(path):
+        package = ".".join(("engineering", *path.relative_to(src).parts[:-1]))
+        for module in import_targets(path, package):
             parts = module.split(".")
             if len(parts) < 2 or parts[0] != "engineering" or parts[1] not in known:
                 continue
@@ -102,6 +115,8 @@ def mutual_pairs(counts):
 def module_graph(src, packages=None):
     """Module-level import graph restricted to modules under src/engineering.
 
+    This gate follows explicit absolute imports. The separate Python dependency
+    cycle report also follows relative imports and package initialization.
     Targets resolve to the longest known module prefix, so `engineering.services.foo` lands on
     the module when it exists and on the package `__init__` when it does not. Package-level
     reciprocity is deliberately not treated as a module cycle here.
@@ -118,7 +133,7 @@ def module_graph(src, packages=None):
     graph = {}
     for origin in sorted(origins):
         nodes = set()
-        for module in absolute_imports(origins[origin]):
+        for module in import_targets(origins[origin]):
             target = resolve_module(module, origins, known)
             if target is not None and target != origin:
                 nodes.add(target)
@@ -199,7 +214,7 @@ def build_model(counts, packages, revision, prior=None):
         "scope": f"{SRC} package-level import direction, measured from the tree",
         "model": ("collaborative rather than layered: package-level import direction is mutual "
                   "for every pair in mutual_pairs, so no downward layer order is claimed. "
-                  "Module-level imports remain acyclic."),
+                  "The gated absolute module import graph remains acyclic."),
         "measured_at_revision": revision,
         "packages": sorted(set(packages) | edge_packages(counts)),
         "module_cycles_permitted": False,
