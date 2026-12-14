@@ -26,6 +26,7 @@
         "src/engineering/simulation/p01_project.py"
       ],
       "test_importers": [
+        "simulation/virtual-lab/target-boot/test_run.py",
         "simulation/virtual-lab/tests/test_integrated_vehicle.py",
         "simulation/virtual-lab/verification/test_protocol_validation.py",
         "simulation/virtual-lab/visualization/test_vehicle_live_view.py",
@@ -39,7 +40,8 @@
       "documentation_references": [
         "docs/vehicle-physics-review-phase-f.md",
         "docs/verification/vhl-physical-replacement-review.md",
-        "simulation/virtual-lab/README.md"
+        "simulation/virtual-lab/README.md",
+        "simulation/virtual-lab/target-boot/README.md"
       ],
       "in_tree_dependents": [],
       "note": "Reached by path only: p01_demo.py and p01_project.py use runpy.run_path on vehicle-plant/p01_thermal.py, not a package import of this model layer. Fixed logical STEP_MS, no clock."
