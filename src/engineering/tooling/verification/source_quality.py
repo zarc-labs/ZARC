@@ -92,7 +92,8 @@ def inventory(root):
             lines = None
         suffix = path.suffix
         findings = coding_findings(raw, suffix) if suffix in CODE and name not in VENDOR else []
-        files.append({"path": name, "blob": blob, "lines": lines, "native": suffix in NATIVE,
+        files.append({"path": name, "blob": blob, "git_mode": mode, "bytes": len(raw),
+                      "lines": lines, "native": suffix in NATIVE,
                       "coding": "EXTERNAL" if name in VENDOR else
                       ("FAIL" if findings else "PASS") if suffix in CODE else "NOT APPLICABLE",
                       "coding_findings": findings, "cleanup_findings": cleanup_findings(name)})
@@ -137,14 +138,21 @@ def nonempty(value):
 
 def attestations(revision, files, supplied):
     """Validate declared attestations, not reviewer identity or underlying evidence."""
-    if supplied.get("source_commit") != revision:
+    if not isinstance(supplied, dict) or supplied.get("source_commit") != revision:
         raise ValueError("attestation revision mismatch")
+    if set(supplied) - {"source_commit", "manual", "misra"}:
+        raise ValueError("unknown attestation category")
     result = {}
     for category in ("manual", "misra"):
         expected = {row["path"]: row for row in files if category == "manual" or row["native"]}
         accepted = set()
         seen = set()
-        for row in supplied.get(category, []):
+        records = supplied.get(category, [])
+        if not isinstance(records, list):
+            raise ValueError(f"{category}: attestation list required")
+        for row in records:
+            if not isinstance(row, dict) or not isinstance(row.get("path"), str):
+                raise ValueError(f"{category}: invalid attestation record")
             path = row["path"]
             if path not in expected or path in seen or row.get("blob") != expected[path]["blob"]:
                 raise ValueError(f"{category}: invalid or stale record: {path}")
