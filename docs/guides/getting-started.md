@@ -28,24 +28,27 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 
 ```
 docs/
-├── requirements/5.0.0/     # WHAT must be done (controlled baseline)
-├── architecture/5.0.0/     # HOW it's structured (draft)
-├── design/                 # Detailed implementation designs
-│   ├── local-engineering/  # H0 prototype designs
-│   └── engineering-services/
-├── overview/               # Plans and status
-│   ├── development-plan.md # H0 engineering plan
-│   └── project-plan.md     # Overall project plan
-├── verification/           # V&V methodology
-│   ├── qualification-plan.md
-│   └── release-plan.md
-├── standards/              # Naming and terminology
-└── guides/                 # Operational guides
+��� requirements/5.0.0/     # WHAT must be done (controlled baseline)
+��� architecture/5.0.0/     # HOW it's structured (draft)
+��� design/                 # Detailed implementation designs
+�   ��� local-engineering/  # H0 prototype designs
+�   ��� engineering-services/
+��� overview/               # Plans and status
+�   ��� development-plan.md # H0 engineering plan
+�   ��� project-plan.md     # Overall project plan
+��� verification/           # V&V methodology
+�   ��� qualification-plan.md
+�   ��� release-plan.md
+��� standards/              # Naming and terminology
+��� guides/                 # Operational guides
 ```
 
 ## Quick Verification
 
-Run these commands to verify the workspace:
+Run these commands to verify the workspace. Keep `-t .` on every discovery command and run them from
+the repository root: discovering without it puts `tests/` itself first on the module search path,
+where `tests/platform` hides the standard library module of that name and the suite fails in a way
+the individual test never caused.
 
 ```bash
 # Set up environment
@@ -239,3 +242,4 @@ python -m coverage report
 ---
 
 *Welcome to ZARC! We appreciate your interest in improving automotive engineering evidence exchange.*
+
