@@ -111,7 +111,7 @@ GPIO, ADC, DAC, PWM and watchdog cases, retaining per-case outputs even on failu
 
 The `io-control` Renode case binds six channels (GPIO button/LED, ADC1 input,
 DAC1 output, PWM LED and guest timer) to a single Cortex-M7 firmware image.
-A caller can supply 1–16 ordered JSON steps using `--scenario` with run-renode.py.
+A caller can supply 1–16 ordered JSON steps using `--scenario` with run_renode.py.
 Each step contains exactly `button` (0/1), `adc_uv` (0/1650000/3300000),
 `dac_code` (0–4095), `pwm_bp` (0/2500/5000/7500), and `timer_ms` (10–500).
 These are scoped supported model domains, not unrestricted hardware ranges.

@@ -5,7 +5,7 @@ MODEL_SCOPE: behavioural-approximation, not protocol-conformant.
 This directory holds host-side Python stand-ins written for the P01 virtual
 hardware lab scenarios. Most of it is **not** wired into any admitted campaign,
 and none of it is a protocol-conformant model. This file states that plainly;
-`SCOPE.json` in this directory records the same facts in machine-readable form and
+`model-scope.json` in this directory records the same facts in machine-readable form and
 `python -m engineering.tooling.simulation.verify_model_scope` fails when the two
 drift away from what the repository actually imports.
 
@@ -78,5 +78,5 @@ word "provider" is defined out of existence in
   image and is not evidence about target behaviour.
 - `simulation/virtual-lab/verification/protocol_validation_report.json` is
   forbidden tooling; see `tests/test_vhl_integrity.py`.
-- Changing what imports anything under this tree requires updating `SCOPE.json`
+- Changing what imports anything under this tree requires updating `model-scope.json`
   and the table above in the same change; the gate reports the mismatch otherwise.

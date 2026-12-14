@@ -36,7 +36,7 @@ must not be cited for each other:
 
 | Component | What it is | Integration |
 | --- | --- | --- |
-| `simulation/virtual-lab/models/` | candidate host-side Python model tree (vehicle plant, sensors, actuators, peripheral stand-ins, a processors README) | only `models/vehicle-plant/` is reached from outside, and by file path; `models/sensors/`, `models/actuators/`, `models/peripherals/` have no production importer, `models/processors/` is documentation-only and `models/fault_injection.py` is referenced by nothing. Declared per subtree in `models/SCOPE.json` |
+| `simulation/virtual-lab/models/` | candidate host-side Python model tree (vehicle plant, sensors, actuators, peripheral stand-ins, a processors README) | only `models/vehicle-plant/` is reached from outside, and by file path; `models/sensors/`, `models/actuators/`, `models/peripherals/` have no production importer, `models/processors/` is documentation-only and `models/fault_injection.py` is referenced by nothing. Declared per subtree in `models/model-scope.json` |
 | `src/engineering/simulation/virtual_lab.py` | the `FunctionalVehicleLab` module — integer logical ticks, declared resources, no CPU emulation, no native firmware or timing claim | imported by `native_ecu.py`, `native_ecu_live.py`, `native_ecu_renode.py`, `provider_session.py` and `local_exchange/studio_desktop.py` |
 
 `python -m engineering.tooling.simulation.verify_model_scope` re-derives both facts

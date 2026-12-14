@@ -9223,7 +9223,7 @@
       "requirement": "ZARC shall measure allocated diagnostic and maintenance turnaround and restoration behavior for a selected commercial or off-highway service workflow.",
       "acceptance_criteria": "Predefine benign maintenance scenario, responsible roles, target identity, scoped availability and timing budgets; independently measure diagnosis, authorized replacement/recovery, unavailable states and elapsed restoration time; no whole-vehicle uptime guarantee.",
       "disposition": "PARTIAL",
-      "finding": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
+      "finding": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, resolution of supporting files, accountable authorization and qualification remain open.",
       "review_method": "AI-assisted scoped source and test inspection; five focused synthetic unit tests passed in isolated runtime on exact Git blobs; integrated CI and independent measurement NOT RUN.",
       "reviewed_base": "a2c9e05d03ce01745157f5cefdbb44ce8fa4001a",
       "candidate_link": {
@@ -9236,7 +9236,7 @@
           "tests/engineering_services/test_maintenance_turnaround.py"
         ],
         "workflow": ".github/workflows/native-review.yml",
-        "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, evidence artifact resolution, accountable authorization and qualification remain open.",
+        "scope": "Bounded offline host evaluator measures supplied, plan-bound milestone records for diagnosis, recovery and restoration using one declared observer clock, target and role allocations. Reports per-stage and total budget overruns, incomplete and unavailable states without claiming restoration. Five focused synthetic tests passed locally on exact source and test Git blobs. Actual commercial/off-highway workflow selection, independently measured target timestamps, resolution of supporting files, accountable authorization and qualification remain open.",
         "workflow_test_refs": [],
         "unit_test_ids": [
           "tests.engineering_services.test_maintenance_turnaround.MaintenanceTurnaroundTests.test_exact_budget_and_deterministic_digest",
