@@ -1,0 +1,28 @@
+{
+  "schema": "oaif.review-candidate/1",
+  "version": "0.1.0-candidate.1",
+  "status": "REVIEW_CANDIDATE",
+  "normative_admission": false,
+  "authority": "zarc-labs/ZARC",
+  "scope": "Experimental synthetic recipient delivery record; no physical, production or independent acceptance",
+  "contracts": [
+    {
+      "id": "synthetic.one-to-many-delivery/1",
+      "path": "delivery.json",
+      "license": "MIT",
+      "bytes": 6547,
+      "git_blob": "d7fc54c0f0013a63def86912b30d84865991aadb",
+      "sha256": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa",
+      "source": {
+        "repository": "zarc-labs/ZARC",
+        "commit": "2b24eb595767c30564c66170c4a2079c87a6d35b",
+        "path": "interfaces/schemas/engineering-exchange/delivery.json"
+      },
+      "consumer_reference": {
+        "repository": "zarc-labs/ZARC-Studio",
+        "commit": "ef51dc4d5440927f44810d00b790e247c32b73bd",
+        "path": "contracts/zarc-interfaces/engineering-exchange/delivery.json"
+      }
+    }
+  ]
+}
