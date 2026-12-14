@@ -53,5 +53,42 @@ class ResourceHighWaterTests(unittest.TestCase):
         self.rows[1]["drops"] = 1
         self.assertEqual(self.check()["result"], "HOLD")
 
+    def test_exact_capacity_and_overflow(self):
+        self.rows[-1]["peak"] = 10
+        self.assertEqual(self.check(10)["result"], "PASS")
+        self.rows[-1]["peak"] = 11
+        report = self.check(11)
+        self.assertEqual(report["result"], "HOLD")
+        self.assertEqual(report["resources"]["queue"]["peak"], 11)
+        self.assertEqual(report["acceptance"], "NOT RUN")
+
+    def test_partial_final_slot_requires_terminal_snapshot(self):
+        self.rows[-1]["timestamp_ns"] = 20
+        self.rows.append({**self.rows[-1], "sequence": 3, "timestamp_ns": 25})
+        def run():
+            return reconcile(
+                {"queue": 10}, {"queue": 4}, self.rows,
+                start=0, stop=25, interval=10, epoch=1,
+                expected_sha256=hashlib.sha256(
+                    b"".join(map(canonical_row, self.rows))).hexdigest())
+        self.assertEqual(run()["expected_per_resource"], 4)
+        self.assertEqual(run()["result"], "PASS")
+        self.rows.pop()
+        self.assertEqual(run()["result"], "HOLD")
+
+    def test_multiple_resources_isolate_loss(self):
+        other = [{**row, "resource": "pool", "capacity": 20}
+                 for row in self.rows]
+        other[1]["drops"] = 1
+        rows = [row for pair in zip(self.rows, other) for row in pair]
+        report = reconcile(
+            {"queue": 10, "pool": 20}, {"queue": 4, "pool": 4}, rows,
+            start=0, stop=20, interval=10, epoch=1,
+            expected_sha256=hashlib.sha256(
+                b"".join(map(canonical_row, rows))).hexdigest())
+        self.assertEqual(report["resources"]["queue"]["result"], "PASS")
+        self.assertEqual(report["resources"]["pool"]["result"], "HOLD")
+        self.assertEqual(report["result"], "HOLD")
+
 if __name__ == "__main__":
     unittest.main()
