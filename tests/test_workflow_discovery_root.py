@@ -18,7 +18,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
-DISCOVERY = re.compile(r"unittest\s+discover\b([^\n]*)")
+DISCOVERY = re.compile(r"unittest\s+discover\b([^\n]*?)(?=unittest\s+discover\b|$)")
 UNRESOLVED = re.compile(r"\$\{{.*?\}\}|\$\([^)]*\)")
 UNRESOLVED_VALUE = "<unresolved runner value>"
 
@@ -33,7 +33,16 @@ def discovery_options(argument_text):
     # Substitutions can contain spaces; keep them as one opaque token.
     normalized = UNRESOLVED.sub("ZARC_UNRESOLVED_VALUE", argument_text)
     try:
-        arguments = shlex.split(normalized, comments=True, posix=True)
+        lexer = shlex.shlex(normalized, posix=True, punctuation_chars=";&|<>")
+        lexer.whitespace_split = True
+        arguments = []
+        for token in lexer:
+            if token and all(char in ";&|<>" for char in token):
+                # Redirection can carry an adjacent file-descriptor operand.
+                if token[0] in "<>" and arguments and arguments[-1].isdigit():
+                    arguments.pop()
+                break
+            arguments.append(token)
         parser = DiscoveryParser(add_help=False, allow_abbrev=False)
         parser.add_argument("-s", "--start-directory", dest="start")
         parser.add_argument("-p", "--pattern", dest="pattern")
@@ -154,6 +163,16 @@ class DiscoveryOptionParsingTests(unittest.TestCase):
                     root_package_discoveries([("w.yml", 2, *options)]),
                     [("w.yml", 2, UNRESOLVED_VALUE, None)])
 
+    def test_shell_tail_cannot_override_discovery_options(self):
+        for command, expected in (
+            ("-s tests -t . && echo ok", ("tests", ".")),
+            ("-s tests ; echo ok", ("tests", None)),
+            ("-s tests -v 2>&1 | tee log", ("tests", None)),
+            ("-s tests -t . > report.txt", ("tests", ".")),
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(discovery_options(command), expected)
+
     def test_relative_paths_and_positional_top_level(self):
         for command, expected in (
             ("-s ./tests -p test_a.py", ("tests", None)),
@@ -208,6 +227,13 @@ class WorkflowFileParsingTests(unittest.TestCase):
                     name, "jobs:", "  t:", "    steps:",
                     "      - run: python -m unittest discover -s tests -v")))
                 self.assertEqual(found, [(name, 4, "tests", None)])
+
+    def test_each_discovery_in_a_compound_command_is_checked(self):
+        path = self.write("w.yml", "run: |",
+                          "  python -m unittest discover -s tests -t . && python -m unittest discover -s tests/simulation")
+        found = list(workflow_discoveries(path))
+        self.assertEqual(found, [("w.yml", 2, "tests", "."), ("w.yml", 2, "tests/simulation", None)])
+        self.assertEqual(root_package_discoveries(found), [("w.yml", 2, "tests/simulation", None)])
 
     def test_line_number_points_at_the_first_continued_line(self):
         path = self.write("w.yml", "run: |", "  python -m unittest discover \\",
