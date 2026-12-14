@@ -27,7 +27,7 @@ if not pins or any(not re.fullmatch(
     raise ValueError("Unexpected native verification pin format")
 roots = [pin.split()[0] for pin in pins]
 roots.extend(platform.read_text().splitlines())
-roots.extend(["torch==2.10.0+cpu", "playwright==1.58.2"])
+roots.extend(["torch==2.10.0+cpu", "playwright==1.58.0"])
 output.write_text("\n".join(roots) + "\n", encoding="utf-8")
 PYTHON
 
