@@ -36,7 +36,6 @@ hand-counting. The refresh only moves lines that still match exactly one detecte
 claim - it can never register, reword, or reclassify a claim.
 """
 import argparse
-import fnmatch
 import hashlib
 import json
 import re
@@ -273,7 +272,6 @@ def check(root=ROOT, register_path=None):
         by_anchor.setdefault((entry.get("document"), anchor), []).append(entry)
 
     for document in documents:
-        text = _text(root / document)
         for claim in (c for c in claims if c["document"] == document):
             matches = by_anchor.get((document, claim["text"]), [])
             if not matches:

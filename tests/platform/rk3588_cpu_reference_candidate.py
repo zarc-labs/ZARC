@@ -4,7 +4,6 @@ import hashlib
 import json
 import platform
 import resource
-import statistics
 import time
 from pathlib import Path
 

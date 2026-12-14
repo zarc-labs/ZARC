@@ -1,7 +1,6 @@
 """GPIO peripheral model for virtual hardware lab."""
 # SPDX-License-Identifier: MIT
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass

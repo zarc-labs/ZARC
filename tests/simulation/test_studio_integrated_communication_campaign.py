@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from unittest.mock import patch
 
 from engineering.simulation.communication_console import observations
 from engineering.simulation.reference_studio import StudioRun

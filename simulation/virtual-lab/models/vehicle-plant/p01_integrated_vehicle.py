@@ -3,8 +3,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
 # Add paths for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -12,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from models.sensors import TemperatureSensor, VoltageSensor, CurrentSensor, PositionSensor
 from models.actuators import LightingActuator, MotorActuator, FanActuator
 from models.peripherals.gpio import GPIOPort
-from models.peripherals.can import CANController, CANBus, CANMessage
+from models.peripherals.can import CANController, CANBus
 
 
 @dataclass

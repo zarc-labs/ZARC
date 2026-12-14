@@ -32,7 +32,6 @@ Protocols covered:
 """
 import struct
 import unittest
-from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
 # 1. CAN / CAN FD
@@ -125,7 +124,7 @@ class CANProtocolValidation(unittest.TestCase):
 # ---------------------------------------------------------------------------
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src'))
 from engineering.simulation.communication_canopen import (
-    Monitor, decode, Observation, STATES
+    Monitor, decode, STATES
 )
 
 
@@ -386,7 +385,7 @@ class ISOTPProtocolValidation(unittest.TestCase):
 # 6. J1939
 # ---------------------------------------------------------------------------
 from engineering.simulation.communication_j1939 import (
-    decode as j1939_decode, match, Observation as J1939Observation
+    decode as j1939_decode, match
 )
 
 
@@ -448,7 +447,7 @@ class J1939ProtocolValidation(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # 7. ISOBUS
 # ---------------------------------------------------------------------------
-from engineering.simulation.isobus_gateway import Gateway, Mapping, observe_record
+from engineering.simulation.isobus_gateway import Gateway, Mapping
 
 
 class ISOBUSProtocolValidation(unittest.TestCase):
@@ -599,7 +598,7 @@ class TAPRIOProtocolValidation(unittest.TestCase):
 # ---------------------------------------------------------------------------
 from engineering.simulation.service_someip import (
     packet, parse, sd_entry, sd_packet, parse_sd,
-    SERVICE, INSTANCE, MAJOR, MINOR, METHOD, EVENT, GROUP, HEADER
+    SERVICE, MAJOR, MINOR, METHOD, EVENT, GROUP
 )
 from engineering.simulation.someip_discovery import Discovery
 
