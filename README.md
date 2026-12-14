@@ -57,10 +57,10 @@ The commands above verify the controlled workspace and publication; they do not 
 Use a dedicated Python environment and the same dependency inputs as [native review](.github/workflows/native-review.yml) and [requirement execution recording](.github/workflows/record-requirement-execution.yml). Keep installation reports with the test log:
 
 ```sh
-python3.12 -m venv .venv-verification
-. .venv-verification/bin/activate
-export PYTHONPATH="$PWD/src:$PWD"
 mkdir -p build
+python3.12 -m venv build/venv-verification
+. build/venv-verification/bin/activate
+export PYTHONPATH="$PWD/src:$PWD"
 python -m pip install --require-hashes --only-binary=:all: --report build/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
 python -m pip install --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
 python -m pip install --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
@@ -69,13 +69,13 @@ python -m pip install --report build/playwright-install.json playwright==1.58.2
 
 Install the host build tools using [the CI provisioning script](.github/scripts/install-native-host-tools.sh) on its supported host. Provision a working Chromium executable discoverable as `chromium` (the Python browser tests explicitly use that name); a Playwright-managed browser download alone does not satisfy this lookup. Record the browser and Python package versions. The platform and Playwright installation reports record resolved versions and hashes; they are not a fully locked dependency set.
 
-Run this prerequisite check and full test command from the repository root in the activated environment:
+Run this prerequisite check and full test command from a clean repository checkout in the activated environment:
 
 ```sh
 bash .github/scripts/full-python-campaign.sh
 ```
 
-The shared campaign script retains the exact source revision, tracked worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
+The shared campaign script retains the exact source revision, clean worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
 
 Use an empty output directory for each portal build; if `build/requirements-site` already contains a generated site, choose a new output directory and use that same path for verification and serving. Open [the local engineering portal](http://127.0.0.1:8760/).
 
