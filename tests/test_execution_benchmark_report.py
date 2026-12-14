@@ -63,7 +63,12 @@ class BenchmarkReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             binary = Path(temp) / "benchmark"
             binary.touch()
-            for other in (OUTPUT, current.replace("cpu_ticks_per_second=1000", "cpu_ticks_per_second=2000")):
+            for other in (OUTPUT,
+                          current.replace("cpu_ticks_per_second=1000", "cpu_ticks_per_second=2000"),
+                          current.replace("compiler=gcc 16.2.0", "compiler=gcc 16.3.0"),
+                          current.replace("cplusplus=201703", "cplusplus=202002"),
+                          current.replace("pointer_bytes=8", "pointer_bytes=4"),
+                          current.replace("assertions=enabled", "assertions=disabled")):
                 results = [subprocess.CompletedProcess([], 0, text.encode(), b"")
                            for text in (current, other)]
                 with patch("engineering.tooling.evidence.execution_benchmark_report.subprocess.run",

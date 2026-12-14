@@ -93,15 +93,21 @@ def measure(executable, revision, config, repeats=5, timeout=30):
     samples = []
     run_sample_count = None
     tick_frequency = None
+    repetition_header = None
     for _ in range(repeats):
         run = subprocess.run([str(executable)], capture_output=True, timeout=timeout, check=True)
         if run.stderr:
             raise ValueError("unexpected benchmark stderr")
-        batch = parse_run(run.stdout.decode("ascii"))
+        raw = run.stdout.decode("ascii")
+        batch = parse_run(raw)
+        header = raw.splitlines()[0] if len(batch) > 1 else None
         if run_sample_count is None:
             run_sample_count = len(batch)
+            repetition_header = header
         if len(batch) != run_sample_count:
             raise ValueError("benchmark output format changed across runs")
+        if header != repetition_header:
+            raise ValueError("benchmark build metadata changed across runs")
         for sample in batch:
             if "cpu_ticks_per_second" in sample:
                 frequency = sample["cpu_ticks_per_second"]
