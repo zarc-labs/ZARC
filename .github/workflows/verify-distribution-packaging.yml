@@ -75,6 +75,7 @@ jobs:
       - name: Record actual runner and test relocated release SDK
         shell: pwsh
         run: |
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/src$([IO.Path]::PathSeparator)$env:GITHUB_WORKSPACE"
           New-Item -ItemType Directory -Path build/release-sdk-evidence | Out-Null
           git rev-parse HEAD > build/release-sdk-evidence/revision.txt
           python --version > build/release-sdk-evidence/python.txt
