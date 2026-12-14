@@ -1,6 +1,7 @@
 """Compile the independent C implementation and compare exact host wire bytes."""
 # SPDX-License-Identifier: MIT
 import importlib.util
+import os
 from pathlib import Path
 import random
 import shutil
@@ -21,12 +22,21 @@ try:
     HAS_PROTO = importlib.util.find_spec("google.protobuf") is not None
 except ModuleNotFoundError:
     HAS_PROTO = False
+# The wire bindings are compared over whichever encodings this interpreter can actually load, so a
+# host without protobuf reports a stated skip instead of a silent pass. In the job that installs the
+# declared runtime that is not good enough: the flag turns a missing dependency into a failure, so
+# protobuf coverage cannot disappear because a wheel stopped being delivered.
+REQUIRE_PROTO = os.environ.get("ZARC_REQUIRE_PROTOBUF") == "1"
 
 
 @unittest.skipUnless(shutil.which("cc"), "C compiler unavailable")
 class NativeObservationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if REQUIRE_PROTO and not HAS_PROTO:
+            raise AssertionError(
+                "ZARC_REQUIRE_PROTOBUF=1 but google.protobuf is not importable; this job is "
+                "expected to install .github/dependencies/native-verification-requirements.txt")
         cls.directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.directory.cleanup)
         cls.peer = Path(cls.directory.name) / "peer"
