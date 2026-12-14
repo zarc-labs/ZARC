@@ -49,7 +49,7 @@ jobs:
         run: python3 -m compileall -q src tests docs/verify_requirements_5.py
 
       - name: Run selected Python regression tests
-        run: python3 -m unittest -v tests.test_dependency_review tests.test_assess_stakeholder_needs tests.test_requirement_volatility tests.test_tooling_layout tests.test_python_api_compatibility tests.test_workflow_discovery_root tests.test_gap_analysis_report tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_model_scope_gate tests.test_vhl_observation tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.test_implementation_register tests.test_wp_completion_register tests.simulation.test_native_e2e tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers tests.test_baseline_approval tests.simulation.test_studio_communication tests.simulation.test_studio_provider_inputs tests.simulation.test_studio_recorded_can tests.simulation.test_studio_integrated_communication_campaign tests.simulation.test_studio_headless tests.simulation.test_reference_integrated_studio
+        run: python3 -m unittest -v tests.test_dependency_review tests.test_assess_stakeholder_needs tests.test_requirement_volatility tests.test_tooling_layout tests.test_python_api_compatibility tests.test_workflow_discovery_root tests.test_workflow_history_depth tests.test_gap_analysis_report tests.test_allocation_candidate_generator tests.test_vhl_infrastructure tests.test_model_scope_gate tests.test_vhl_observation tests.test_vhl_orchestrator tests.test_studio_portable tests.simulation.test_vss_mapping tests.test_quality_gate_cli tests.test_vhl_integrity tests.test_source_discovery_inventory tests.test_workflow_test_refs tests.test_implementation_register tests.test_wp_completion_register tests.simulation.test_native_e2e tests.simulation.test_clock_sdk_preflight tests.simulation.test_lockstep_native_campaign tests.simulation.test_virtual_lab tests.simulation.test_qemu_provider tests.test_architecture_views tests.test_publication_consistency tests.test_workflow_actions tests.test_reuse_coverage tests.test_site_verification tests.test_verify_source_syntax tests.test_workflow_triggers tests.test_baseline_approval tests.simulation.test_studio_communication tests.simulation.test_studio_provider_inputs tests.simulation.test_studio_recorded_can tests.simulation.test_studio_integrated_communication_campaign tests.simulation.test_studio_headless tests.simulation.test_reference_integrated_studio
 
       - name: Run existing virtual-lab model suites
         run: |
@@ -96,5 +96,44 @@ jobs:
             echo "Revision: $(git rev-parse HEAD)"
             echo "Scope: Python syntax, selected Python tests, native host C/C++ tests."
             echo "Full requirements verification, virtual target qualification and product acceptance: NOT RUN."
+            echo "Job status: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # `pyproject.toml` declares 3.10 as the supported floor and DD-008 repeats it in the developer
+  # guide, so the claim is only worth an interpreter that actually runs it. A newer local
+  # interpreter hides newer-than-floor standard-library calls; that is how a 3.13-only pathlib
+  # keyword and several 3.11-only digest calls reached the repository.
+  declared_python_floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Select the declared minimum interpreter
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.10'
+
+      - name: Run the repository self-checks on the floor
+        run: python3 -m unittest -v tests.test_python_api_compatibility tests.test_workflow_discovery_root tests.test_workflow_history_depth tests.test_package_layering tests.test_tooling_layout tests.test_workflow_test_refs tests.test_workflow_actions tests.test_workflow_triggers tests.test_source_discovery_inventory tests.test_publication_consistency tests.test_architecture_views tests.test_site_verification tests.test_dependency_review tests.test_gap_analysis_report
+
+      - name: Compile every tracked module with the floor interpreter
+        run: |
+          git ls-files -z 'src/*.py' 'tests/*.py' 'simulation/*.py' 'docs/*.py' 'website/*.py' \
+            | xargs -0 --no-run-if-empty python3 -m py_compile
+
+      - name: Record the measured floor
+        if: always()
+        run: |
+          {
+            echo "## Declared Python floor"
+            echo "Interpreter: $(python3 --version 2>&1)"
+            echo "Contract: \`requires-python\` in \`pyproject.toml\`, enforced by tests.test_python_api_compatibility."
+            echo "Requirements verification, virtual target qualification and product acceptance: NOT RUN."
             echo "Job status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"

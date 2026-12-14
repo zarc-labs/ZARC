@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 import re
 from pathlib import Path
+from unittest import mock
 import unittest
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
@@ -120,8 +121,8 @@ class WorkflowHistoryDepthTests(unittest.TestCase):
 class ShallowCheckoutMessageTests(unittest.TestCase):
     def test_an_unresolved_revision_names_the_checkout_as_a_possible_cause(self):
         from engineering.tooling.simulation import simulation_evidence_claims as register
-        with unittest.mock.patch.object(register, "revision_resolves", return_value=False), \
-                unittest.mock.patch.object(register, "shallow_checkout", return_value=True):
+        with mock.patch.object(register, "revision_resolves", return_value=False), \
+                mock.patch.object(register, "shallow_checkout", return_value=True):
             errors = register.validate_binding(
                 {"id": "b1", "retention": "external", "run_id": "123456",
                  "revision": "0123456789abcdef0123456789abcdef01234567",
@@ -132,8 +133,8 @@ class ShallowCheckoutMessageTests(unittest.TestCase):
 
     def test_a_full_checkout_is_still_reported_without_a_shallow_caveat(self):
         from engineering.tooling.simulation import simulation_evidence_claims as register
-        with unittest.mock.patch.object(register, "revision_resolves", return_value=False), \
-                unittest.mock.patch.object(register, "shallow_checkout", return_value=False):
+        with mock.patch.object(register, "revision_resolves", return_value=False), \
+                mock.patch.object(register, "shallow_checkout", return_value=False):
             errors = register.validate_binding(
                 {"id": "b2", "retention": "external", "run_id": "123456",
                  "revision": "0123456789abcdef0123456789abcdef01234567",
