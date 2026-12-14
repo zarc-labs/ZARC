@@ -20,11 +20,6 @@
       "note": "",
       "role": "mutual_debt"
     },
-    "local_exchange->tooling": {
-      "count": 1,
-      "note": "",
-      "role": "mutual_debt"
-    },
     "platform->local_exchange": {
       "count": 14,
       "note": "",
@@ -73,7 +68,7 @@
     "tooling->local_exchange": {
       "count": 6,
       "note": "",
-      "role": "mutual_debt"
+      "role": "downward"
     },
     "tooling->pipeline": {
       "count": 9,
@@ -96,7 +91,7 @@
       "role": "downward"
     }
   },
-  "measured_at_revision": "bf3535e5",
+  "measured_at_revision": "353d9036",
   "model": "collaborative rather than layered: package-level import direction is mutual for every pair in mutual_pairs, so no downward layer order is claimed. Module-level imports remain acyclic.",
   "module_cycles_permitted": false,
   "mutual_pairs": [
@@ -130,17 +125,6 @@
       "packages": [
         "local_exchange",
         "simulation"
-      ],
-      "status": "acknowledged_debt"
-    },
-    {
-      "counts": [
-        1,
-        6
-      ],
-      "packages": [
-        "local_exchange",
-        "tooling"
       ],
       "status": "acknowledged_debt"
     },
