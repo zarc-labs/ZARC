@@ -120,6 +120,9 @@ class NativeObservationTests(unittest.TestCase):
                                 (b"\x08\x81\x00"+proto[2:], proto+b"\x40\x01", b"\x08\x02"+proto[2:],
                                  proto[:-1]+b"\x03", b"\x08\xff\xff\xff\xff\x10"+proto[2:],
                                  LEGACY_PROTO, proto[:len(proto)-9]+b"\x42\x04live")),)
+        else:
+            with self.subTest(binding="protobuf"):
+                self.skipTest("Python protobuf runtime absent; refusal vectors not exercised")
         for binding, good, bad in (
             *protobuf_vector,
             ("cbor", cbor, (b"\xbf"+cbor[1:]+b"\xff", b"\xb8\x07"+cbor[1:],
@@ -170,6 +173,9 @@ class NativeObservationTests(unittest.TestCase):
         )
         if HAS_PROTO:
             vectors = (("protobuf", LEGACY_PROTO, LEGACY_PROTO + b"\x42\x07runtime"),) + vectors
+        else:
+            with self.subTest(binding="protobuf"):
+                self.skipTest("Python protobuf runtime absent; origin vectors not exercised")
         for binding, legacy, labelled in vectors:
             with self.subTest(binding=binding):
                 self.assertEqual(wire.encode({**FIXTURE, "origin": "runtime"}, binding), labelled)

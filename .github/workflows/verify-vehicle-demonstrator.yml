@@ -32,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0 # Historical evidence verification resolves pinned commits.
           persist-credentials: false
       - run: python3 -m unittest discover -s tests/simulation -t . -v
       - run: bash -n simulation/vehicle/build.sh && bash -n simulation/vehicle/run-native.sh && bash -n simulation/vehicle/run-exchange.sh
