@@ -58,7 +58,7 @@ def test_can_controller_transmit():
     """Test CAN controller transmit."""
     controller = CANController(controller_id="CAN1")
     msg = CANMessage(message_id=0x123, data=bytes([0x01, 0x02]))
-    
+
     controller.transmit(msg)
     assert len(controller.tx_buffer) == 1
 
@@ -67,7 +67,7 @@ def test_can_controller_receive():
     """Test CAN controller receive."""
     controller = CANController(controller_id="CAN1")
     msg = CANMessage(message_id=0x123, data=bytes([0x01, 0x02]))
-    
+
     controller.inject_message(msg)
     received = controller.receive()
     assert received is not None
@@ -84,7 +84,7 @@ def test_can_bus_connect_controller():
     """Test CAN bus controller connection."""
     bus = CANBus(bus_id="CANFD_1")
     controller = CANController(controller_id="CAN1")
-    
+
     bus.connect_controller(controller)
     assert len(bus.controllers) == 1
 

@@ -71,32 +71,32 @@ class CANController:
     rx_buffer: deque = field(default_factory=lambda: deque(maxlen=BUFFER_DEPTH))
     error_count: int = 0
     bus_state: str = "ACTIVE"  # ACTIVE, PASSIVE, BUS_OFF (label approximations)
-    
+
     def transmit(self, message: CANMessage) -> bool:
         """Transmit CAN message."""
         if self.bus_state == "BUS_OFF":
             return False
         self.tx_buffer.append(message)
         return True
-    
+
     def receive(self) -> Optional[CANMessage]:
         """Receive CAN message from buffer."""
         if self.rx_buffer:
             return self.rx_buffer.popleft()
         return None
-    
+
     def inject_message(self, message: CANMessage) -> None:
         """Inject message into receive buffer (from bus)."""
         self.rx_buffer.append(message)
-    
+
     def get_pending_tx(self) -> list[CANMessage]:
         """Get pending transmit messages."""
         return list(self.tx_buffer)
-    
+
     def clear_tx(self) -> None:
         """Clear transmit buffer."""
         self.tx_buffer.clear()
-    
+
     def inject_error(self) -> None:
         """Relabel the state from a single counter; no CAN error frame is modelled.
 
@@ -108,7 +108,7 @@ class CANController:
             self.bus_state = "PASSIVE"
         if self.error_count > MODEL_BUS_OFF_ABOVE:
             self.bus_state = "BUS_OFF"
-    
+
     def clear_errors(self) -> None:
         """Instantly relabel as ACTIVE; CAN 2.0A bus-off recovery is not modelled."""
         self.error_count = 0
@@ -126,23 +126,23 @@ class CANBus:
     bus_id: str
     controllers: dict[str, CANController] = field(default_factory=dict)
     message_log: list[CANMessage] = field(default_factory=list)
-    
+
     def connect_controller(self, controller: CANController) -> None:
         """Connect controller to bus."""
         self.controllers[controller.controller_id] = controller
-    
+
     def broadcast(self, message: CANMessage, source_id: str) -> None:
         """Broadcast message to all connected controllers."""
         if source_id not in self.controllers:
             return
-        
+
         self.message_log.append(message)
-        
+
         # Deliver to all other controllers
         for ctrl_id, controller in self.controllers.items():
             if ctrl_id != source_id:
                 controller.inject_message(message)
-    
+
     def process_transmissions(self, current_time: float) -> None:
         """Relabel pending frames and fan them out in the same call.
 
