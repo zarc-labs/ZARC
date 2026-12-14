@@ -8,6 +8,8 @@ from engineering.local_exchange.serialization import sha256_object
 from engineering.services.observation_catalog import observation_catalog
 
 from .continuous_indicators import compare_stream
+from .physical_approval import verify_plan_decision
+from .physical_artifacts import verify_supporting_items
 from .physical_records import digest, exact, identity, integer, require
 from .resource_high_water import reconcile
 
@@ -250,3 +252,33 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal,
                             "Response-time analysis and RT-005 saturation disposition need separate review.",
                             "Continuous coverage depends on the reviewed sampling schedule and authentic source artifacts.",
                             "Inventory completeness and observer authority require independent inspection."]}
+
+
+def review_campaign(plan, evidence, timing_rows, *, decision_bytes, signature,
+                    public_key, trusted_key_sha256, supporting_paths, principal,
+                    indicator_rows=None, memory_rows=None, queue_rows=None,
+                    placement_observation=None):
+    """Compose the existing independent plan, artifact and trace checks.
+
+    The caller must provision the trusted decision key independently. The
+    returned record is a review input, not a physical-origin or acceptance
+    decision. In particular a signed plan does not sign the captured evidence.
+    """
+    approved = verify_plan_decision(
+        plan, decision_bytes, signature, public_key,
+        trusted_key_sha256=trusted_key_sha256)
+    artifacts = verify_supporting_items(plan, evidence, supporting_paths)
+    report = assessment(
+        plan, evidence, timing_rows,
+        reviewed_plan_sha256=approved["plan_sha256"], principal=principal,
+        indicator_rows=indicator_rows, memory_rows=memory_rows, queue_rows=queue_rows,
+        placement_observation=placement_observation)
+    # A passing observed timing trace cannot replace required response analysis.
+    analysis = artifacts["response_time_analysis"]
+    if analysis["result"] != "PASS":
+        report["results"]["RT-010"]["result"] = "HOLD"
+    return {"schema": "zarc.g1-physical-review-input/1",
+            "plan_decision": approved, "supporting_items": artifacts,
+            "assessment": report, "assessment_sha256": sha256_object(report),
+            "physical_origin": "NOT VERIFIED", "independent_review": "NOT RECORDED",
+            "acceptance": "NOT RUN"}
