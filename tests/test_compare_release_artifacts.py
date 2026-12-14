@@ -60,6 +60,15 @@ class ReleaseComparisonTests(unittest.TestCase):
         self.assertEqual(result["artifacts"][0]["state"], "DIFFERENT")
         self.assertFalse(result["artifacts"][0]["left"]["executable"])
         self.assertTrue(result["artifacts"][0]["right"]["executable"])
+        (self.left / "bin/app").chmod(0o744)
+        result = self.compare()
+        self.assertEqual(result["verdict"], "HOLD")
+        self.assertEqual(result["artifacts"][0]["left"]["execute_mode"], "100")
+        self.assertEqual(result["artifacts"][0]["right"]["execute_mode"], "111")
+        self.assertTrue(result["artifacts"][0]["left"]["executable"])
+        self.assertTrue(result["artifacts"][0]["right"]["executable"])
+        (self.left / "bin/app").chmod(0o755)
+        self.assertEqual(self.compare()["verdict"], "MATCH")
 
     def test_missing_and_unexpected(self):
         (self.right / "bin/app").unlink()
