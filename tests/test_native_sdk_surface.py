@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Keep the installed native SDK complete for what it actually ships."""
 import re
+import importlib.util
+import tempfile
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import unittest
 
@@ -57,6 +61,28 @@ class NativeSdkSurfaceTests(unittest.TestCase):
                 else:
                     queue.add(dependency)
         self.assertEqual(sorted(missing), [])
+
+    def test_actual_prefix_requires_all_declared_regular_headers(self):
+        spec = importlib.util.spec_from_file_location(
+            "verify_install_surface", CORE / "sdk/verify_install_surface.py")
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            target = Path(folder) / "include/zarc"
+            target.mkdir(parents=True)
+            declared = gate.install_listed(CORE)
+            for name in declared - gate.OPTIONAL_HEADERS:
+                (target / name).touch()
+            self.assertEqual(gate.check(CORE, folder), 0)
+            missing = sorted(declared - gate.OPTIONAL_HEADERS - {"core.h"})[0]
+            (target / missing).unlink()
+            self.assertEqual(gate.check(CORE, folder), 1)
+            (target / missing).mkdir()
+            self.assertEqual(gate.check(CORE, folder), 1)
+            (target / missing).rmdir()
+            (target / missing).touch()
+            (target / "unexpected.h").touch()
+            self.assertEqual(gate.check(CORE, folder), 1)
 
     def test_the_install_list_names_existing_headers(self):
         absent = sorted(n for n in self.installed
