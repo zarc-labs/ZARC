@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "../../../src/runtime/core/tests/test_check.h"
 #include <string.h>
-#include <stdlib.h>
+#include <sys/mman.h>
 #include <sys/resource.h>
 #include <errno.h>
 static int selftest(void) {
@@ -42,11 +42,16 @@ int main(int argc,char **argv) {
             !check_limit(RLIMIT_NOFILE,"file descriptors",32,0) ||
             !check_limit(RLIMIT_FSIZE,"file size",4096,0) ||
             !check_limit(RLIMIT_CORE,"core dump",0,0)) return 1;
-        volatile size_t size=128u*1024u*1024u;
-        void *allocation=malloc(size);
-        if (allocation) {
-            free(allocation);
-            fputs("host guest: over-budget allocation was not refused\n",stderr);
+        /* Probe the kernel's address-space limit without allocator policy. */
+        const size_t size = 128u * 1024u * 1024u;
+        void *mapping = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (mapping != MAP_FAILED) {
+            munmap(mapping, size);
+            fputs("host guest: over-budget address mapping was not refused\n", stderr);
+            return 1;
+        }
+        if (errno != ENOMEM) {
+            perror("host guest: unexpected address mapping error");
             return 1;
         }
     }
