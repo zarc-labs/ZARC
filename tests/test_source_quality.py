@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from engineering.tooling.verification.source_quality import (analysis_commands, analyze, attestations, cleanup_findings,
-                                  coding_findings, coverage, identical_blob_groups, inventory, load_json)
+                                  coding_findings, coverage, identical_blob_groups, inventory, load_json, review_dispositions)
 
 
 class SourceQualityTests(unittest.TestCase):
@@ -49,6 +49,28 @@ class SourceQualityTests(unittest.TestCase):
                       {"source_commit": self.revision, "manual": [None]}):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 attestations(self.revision, self.files, value)
+
+
+    def test_disposition_review_is_exact_complete_and_never_implicit(self):
+        def row(source):
+            return {**{key: source[key] for key in ("path", "blob", "git_mode", "bytes")},
+                    "disposition": "RETAIN", "owner": "fixture",
+                    "evidence": "synthetic fixture", "reason": "fixture scope", "decision": "CLOSED"}
+        records = [row(source) for source in self.files]
+        supplied = {"source_commit": self.revision, "dispositions": records}
+        self.assertTrue(review_dispositions(self.revision, self.files, supplied)["dispositions_complete"])
+        missing = review_dispositions(self.revision, self.files, dict(supplied, dispositions=records[:-1]))
+        self.assertFalse(missing["dispositions_complete"])
+        self.assertEqual(missing["missing"], [self.files[-1]["path"]])
+        records[0]["decision"] = "OPEN"
+        self.assertEqual(review_dispositions(self.revision, self.files, supplied)["unresolved"],
+                         [records[0]["path"]])
+        for bad in (dict(records[0], blob="0"*40), dict(records[0], bytes=True),
+                    dict(records[0], git_mode="100755"), dict(records[0], disposition="UNKNOWN")):
+            with self.assertRaises(ValueError):
+                review_dispositions(self.revision, self.files, dict(supplied, dispositions=[bad]))
+        with self.assertRaises(ValueError):
+            review_dispositions(self.revision, self.files, dict(supplied, dispositions=records + records))
 
     def test_cleanup_rules(self):
         for name in ("build/report.json", "website/local-assets/car.glb",
