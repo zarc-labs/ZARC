@@ -411,6 +411,7 @@
       "requirement_id": "ZARC-RT-010",
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h",
         "src/engineering/platform/independent_timing_capture.py",
@@ -518,6 +519,7 @@
       "requirement_id": "ZARC-RT-013",
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/runtime/core/src/core.c",
         "src/runtime/core/include/zarc/core.h",
         "src/engineering/platform/physical_campaign.py",
@@ -1514,6 +1516,7 @@
       "requirement_id": "ZARC-RT-012",
       "design": "simulation/vehicle/ecu-resources.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/simulation/ecu_resources.py",
         "src/engineering/simulation/runtime_memory.py",
         "src/engineering/platform/physical_campaign.py",
@@ -2397,6 +2400,7 @@
       "requirement_id": "ZARC-SVC-028",
       "design": "docs/design/engineering-services/svc-028-system-observation-catalog.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/simulation/diagnostic_session.py",
         "src/engineering/services/observation_catalog.py",
         "src/engineering/platform/physical_campaign.py",
@@ -2485,6 +2489,7 @@
       "requirement_id": "ZARC-SVC-029",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/simulation/ecu_resources.py",
         "src/engineering/platform/continuous_indicators.py",
         "src/engineering/platform/physical_campaign.py",
@@ -9074,6 +9079,7 @@
       "requirement_id": "ZARC-PL-001.1",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/physical_campaign.py"
       ],
       "test_paths": [
@@ -9451,6 +9457,7 @@
       "requirement_id": "ZARC-ADOPT-049",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/physical_campaign.py",
         "src/engineering/platform/continuous_indicators.py"
       ],
@@ -9476,6 +9483,7 @@
       "requirement_id": "ZARC-ADOPT-053",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/physical_campaign.py",
         "src/engineering/platform/profile_budget.py"
       ],
@@ -10769,6 +10777,7 @@
       "requirement_id": "ZARC-ADOPT-048",
       "design": "docs/design/engineering-services/g1-physical-campaign.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/physical_campaign.py",
         "src/engineering/platform/profiling_comparison.py",
         "src/engineering/platform/profiling_trace.py"
@@ -11481,6 +11490,7 @@
       "requirement_id": "ZARC-ADOPT-004",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
         "src/engineering/platform/dependency_inventory.py",
         "src/engineering/platform/native_inventory_evidence.py",
@@ -11531,6 +11541,7 @@
       "requirement_id": "ZARC-ADOPT-006",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
         "src/engineering/platform/dependency_inventory.py",
         "src/engineering/platform/native_inventory_evidence.py",
@@ -11579,6 +11590,7 @@
       "requirement_id": "ZARC-ADOPT-045",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
         "src/engineering/platform/dependency_inventory.py",
         "src/engineering/platform/native_inventory_evidence.py",
@@ -11630,6 +11642,7 @@
       "requirement_id": "ZARC-ADOPT-024",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
@@ -11649,6 +11662,7 @@
       "requirement_id": "ZARC-ADOPT-025",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
@@ -11830,6 +11844,7 @@
       "requirement_id": "ZARC-ADOPT-032",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -11980,6 +11995,7 @@
       "requirement_id": "ZARC-ADOPT-039.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -12252,6 +12268,7 @@
       "requirement_id": "ZARC-RT-022",
       "design": "docs/design/engineering-services/native-core.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/response_time_analysis.py",
         "src/engineering/platform/independent_timing_capture.py",
         "src/runtime/core/include/zarc/zephyr_timing_marker.h",
@@ -12300,6 +12317,7 @@
       "requirement_id": "ZARC-PL-014",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/platform/platform_inventory.py",
         "src/engineering/platform/dependency_inventory.py",
         "src/engineering/platform/native_inventory_evidence.py",
@@ -12436,6 +12454,7 @@
       "requirement_id": "ZARC-ASR-001",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
@@ -12525,6 +12544,7 @@
       "requirement_id": "ZARC-ASR-010",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py",
         "src/runtime/core/src/safety_monitor.c",
@@ -12589,6 +12609,7 @@
       "requirement_id": "ZARC-ASR-012",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py",
         "src/runtime/core/src/safety_monitor.c",
@@ -12646,6 +12667,7 @@
       "requirement_id": "ZARC-ASR-013",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py",
         "src/runtime/core/src/safety_monitor.c",
@@ -12736,6 +12758,7 @@
       "requirement_id": "ZARC-ASR-028",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py",
         "src/runtime/core/src/safety_monitor.c",
@@ -12775,6 +12798,7 @@
       "requirement_id": "ZARC-SAF-001",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
@@ -12937,6 +12961,7 @@
       "requirement_id": "ZARC-STD-004",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -12964,6 +12989,7 @@
       "requirement_id": "ZARC-STD-005",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13045,6 +13071,7 @@
       "requirement_id": "ZARC-STD-036",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13072,6 +13099,7 @@
       "requirement_id": "ZARC-STD-059",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13222,6 +13250,7 @@
       "requirement_id": "ZARC-OUT-011",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/services/lifecycle_supervision.py",
         "src/engineering/platform/physical_approval.py"
       ],
@@ -13282,6 +13311,7 @@
       "requirement_id": "ZARC-GOV-003",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13309,6 +13339,7 @@
       "requirement_id": "ZARC-STD-008",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13355,6 +13386,7 @@
       "requirement_id": "ZARC-STD-062",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13382,6 +13414,7 @@
       "requirement_id": "ZARC-STD-063",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13409,6 +13442,7 @@
       "requirement_id": "ZARC-STD-064",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13436,6 +13470,7 @@
       "requirement_id": "ZARC-R3-GV-05.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13463,6 +13498,7 @@
       "requirement_id": "ZARC-R3-GV-06.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",
@@ -13513,6 +13549,7 @@
       "requirement_id": "ZARC-GOV-003.1",
       "design": "docs/architecture/5.0.0/06-software-design.md",
       "source_paths": [
+        "src/engineering/platform/physical_records.py",
         "src/engineering/pipeline/generate_implementation_register.py",
         "src/engineering/pipeline/reconcile_completion.py",
         "src/engineering/platform/supply_chain_statement.py",

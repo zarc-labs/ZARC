@@ -3,7 +3,7 @@
 import hashlib
 from itertools import zip_longest
 
-from .physical_campaign import digest, integer, require
+from .physical_records import digest, integer, require
 
 MAX_LINE = 128
 
