@@ -39,7 +39,14 @@ def verified_floor(workflow_dir=None):
 
 def declared_floor(root=ROOT):
     """Read the explicit minimum from the project metadata; reject an unknown policy."""
-    match = re.search(r'(?m)^requires-python\s*=\s*"\s*>=\s*(\d+)\.(\d+)\s*"\s*
+    match = re.search(r'(?m)^requires-python\s*=\s*"\s*>=\s*(\d+)\.(\d+)\s*"\s*$',
+                      (root / "pyproject.toml").read_text(encoding="utf-8"))
+    if not match:
+        raise AssertionError("requires-python must declare an explicit minimum; review compatibility policy")
+    return tuple(map(int, match.groups()))
+
+
+def scan_source(text, name="<source>"):
     """Yield (name, lineno, required_version, description) per versioned signature used."""
     tree = ast.parse(text, filename=name)
     for node in ast.walk(tree):
