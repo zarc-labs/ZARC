@@ -53,6 +53,11 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("No live connection or control", html)
         self.assertIn("script-src 'sha256-", html)
         self.assertNotIn("FIXTURE_MALFORMED_INPUT_REJECTED", html)
+        self.assertEqual(html, dashboard.render(result, pin))
+        self.assertIn("RECORDED REPLAY", html)
+        self.assertIn("Acceptance NOT RUN", html)
+        self.assertIn("ECU clocks are not synchronized", html)
+        self.assertEqual(set(dashboard.project(result, pin)["roles"]), {"sensor"})
         with TemporaryDirectory() as directory:
             output = Path(directory) / "dashboard"
             dashboard.write(output, result, pin)
