@@ -30,7 +30,7 @@ def test_base_actuator_duty_cycle():
         actuator_type="GENERIC",
         max_power_watts=100.0
     )
-    
+
     actuator.set_duty_cycle(0.5)
     state = actuator.get_state()
     assert isinstance(state, ActuatorState)
@@ -43,7 +43,7 @@ def test_lighting_actuator():
         actuator_id="headlight_left",
         max_power_watts=55.0
     )
-    
+
     # Turn on
     light.set_duty_cycle(1.0)
     light.update(0.1)
@@ -59,7 +59,7 @@ def test_motor_actuator():
         max_power_watts=50.0,
         max_speed_rpm=100.0
     )
-    
+
     # Drive motor
     motor.set_duty_cycle(0.8)
     motor.update(0.1)
@@ -74,12 +74,12 @@ def test_motor_position_feedback():
         max_power_watts=50.0,
         max_speed_rpm=100.0
     )
-    
+
     # Drive motor for some time
     motor.set_duty_cycle(0.8)
     for _ in range(10):
         motor.update(0.1)
-    
+
     state = motor.get_state()
     # Motor should have some feedback
     assert state.feedback_value is not None
@@ -92,7 +92,7 @@ def test_fan_actuator():
         max_power_watts=30.0,
         max_speed_rpm=3000.0
     )
-    
+
     # Turn on fan
     fan.set_duty_cycle(0.7)
     fan.update(0.1)
@@ -107,15 +107,15 @@ def test_actuator_thermal_simulation():
         actuator_type="GENERIC",
         max_power_watts=100.0
     )
-    
+
     # Run at high duty cycle
     actuator.set_duty_cycle(1.0)
     initial_temp = actuator.get_state().temperature
-    
+
     # Update for some time
     for _ in range(20):
         actuator.update(0.1)
-    
+
     final_temp = actuator.get_state().temperature
     assert final_temp > initial_temp  # Should have heated up
 
@@ -127,12 +127,12 @@ def test_actuator_fault_injection():
         actuator_type="GENERIC",
         max_power_watts=100.0
     )
-    
+
     # Inject fault
     actuator.inject_fault("STUCK")
     actuator.set_duty_cycle(0.5)
     actuator.update(0.1)
-    
+
     # Fault should be tracked
     assert actuator._fault_injected
 
@@ -144,7 +144,7 @@ def test_actuator_power_calculation():
         actuator_type="GENERIC",
         max_power_watts=100.0
     )
-    
+
     actuator.set_duty_cycle(0.5)
     state = actuator.get_state()
     # Current draw should be proportional to duty cycle

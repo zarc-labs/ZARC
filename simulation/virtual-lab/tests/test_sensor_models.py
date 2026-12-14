@@ -79,7 +79,7 @@ def test_sensor_fault_injection():
         max_value=100.0,
         resolution=0.1
     )
-    
+
     # Inject fault
     sensor.inject_fault("OPEN_CIRCUIT")
     reading = sensor.read(0.0)
@@ -96,11 +96,11 @@ def test_sensor_statistics():
         max_value=100.0,
         resolution=0.1
     )
-    
+
     # Take multiple readings
     for _ in range(10):
         sensor.read(0.0)
-    
+
     stats = sensor.get_statistics()
     assert stats['count'] == 10
 
