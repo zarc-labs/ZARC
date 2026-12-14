@@ -277,6 +277,9 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build/full-python-prerequisites
+          python -m venv "$RUNNER_TEMP/full-python-venv"
+          source "$RUNNER_TEMP/full-python-venv/bin/activate"
+          printf '%s\n' "$RUNNER_TEMP/full-python-venv/bin" >> "$GITHUB_PATH"
           bash .github/scripts/install-native-host-tools.sh synchronized
           sudo apt-get install -y --no-install-recommends poppler-utils libssl-dev openssh-client
           cp "$RUNNER_TEMP/native-host-packages.tsv" build/full-python-prerequisites/
@@ -292,7 +295,9 @@ jobs:
           ln -s "$executable" "$RUNNER_TEMP/browser-bin/chromium"
           printf '%s\n' "$RUNNER_TEMP/browser-bin" >> "$GITHUB_PATH"
       - name: Execute full Python discovery
-        run: bash .github/scripts/full-python-campaign.sh
+        run: |
+          bash -n .github/scripts/full-python-campaign.sh
+          bash .github/scripts/full-python-campaign.sh
       - name: Retain actual prerequisite and test records
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
