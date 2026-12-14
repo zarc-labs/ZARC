@@ -1,7 +1,6 @@
 """Run the existing native CommonAPI fixture with mandatory evidence and no skips."""
 # SPDX-License-Identifier: MIT
 import argparse
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -9,6 +8,8 @@ import platform
 import subprocess
 import sys
 import unittest
+
+from engineering.local_exchange.serialization import sha256_file
 
 REQUIRED = ("SDK_ROOT", "CORE_GENERATOR", "SOMEIP_GENERATOR", "CORE_SHA256", "SOMEIP_SHA256")
 
@@ -30,9 +31,7 @@ def main():
         result["generator_hashes"] = {}
         for name in ("CORE", "SOMEIP"):
             file = Path(os.environ[f"ZARC_COMMONAPI_{name}_GENERATOR"])
-            with file.open("rb") as stream:
-                from hashlib import file_digest
-                digest = file_digest(stream, sha256).hexdigest()
+            digest = sha256_file(file)
             if digest != os.environ[f"ZARC_COMMONAPI_{name}_SHA256"]:
                 raise ValueError("generator hash mismatch: " + name)
             result["generator_hashes"][name] = digest

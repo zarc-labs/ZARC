@@ -22,7 +22,7 @@ This guide helps new contributors and external reviewers navigate the ZARC repos
 | `src/engineering/` | Python engineering services | [Services overview](#engineering-services) |
 | `src/runtime/` | Portable C runtime | [Runtime README](../../src/runtime/core/README.md) |
 | `simulation/` | Verification fixtures | [Renode README](../../simulation/renode/README.md) |
-| `tests/` | Test suite | Run with `python -m unittest discover` |
+| `tests/` | Test suite | Run with `python -m unittest discover -s tests -t .` |
 
 ### Documentation Hierarchy
 

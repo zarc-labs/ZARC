@@ -25,4 +25,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -B -m unittest discover -s tests -p test_physical_sourcing_inventory.py -v
+      - run: python3 -B -m unittest discover -s tests -t . -p test_physical_sourcing_inventory.py -v

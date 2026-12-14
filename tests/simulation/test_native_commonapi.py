@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MIT
-from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -7,16 +6,19 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
+from engineering.local_exchange.serialization import sha256_file
+
 
 def generator(kind):
     binary = Path(os.environ[f'ZARC_COMMONAPI_{kind}_GENERATOR']).resolve(strict=True)
     expected = os.environ[f'ZARC_COMMONAPI_{kind}_SHA256']
     if re.fullmatch(r'[0-9a-f]{64}', expected) is None:
         raise ValueError('owner-approved generator SHA-256 required')
-    with binary.open('rb') as stream:
-        from hashlib import file_digest
-        if file_digest(stream, sha256).hexdigest() != expected:
-            raise ValueError('generator digest mismatch')
+    # The env-declared digest stands in for an independently attested binary hash until runtime
+    # admission (#1225); it verifies the selected file matches the approved digest, not that the
+    # digest itself is authentic.
+    if sha256_file(binary) != expected:
+        raise ValueError('generator digest mismatch')
     version = subprocess.run([str(binary), '-v'], capture_output=True, text=True,
                              check=True, timeout=30)
     if re.search(r'(?<![0-9.])3\.2\.15(?![0-9.])', version.stdout + version.stderr) is None:
