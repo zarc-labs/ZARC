@@ -10,7 +10,11 @@ import re
 
 ROLES=("front","rear","body","power","hpc")
 def digest(p):
-    with p.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+    sha = hashlib.sha256()
+    with p.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
 def local(root,name):
     # Reject absolute and traversal forms on every host: a POSIX-looking path is
     # not absolute under Windows ntpath rules but still escapes the evidence root.

@@ -81,9 +81,16 @@ class Page(HTMLParser):
         self._button_text = False
         self._button_has_text = False
         self._text: list[str] = []
+        self._atlas_records: dict[str, list[str]] = {}
+        self._atlas_article_stack: list[str | None] = []
 
     def handle_starttag(self, tag: str, attrs) -> None:
         attributes = {key.lower(): value or "" for key, value in attrs}
+        if tag == "article":
+            record = attributes.get("id") if "data-arc-record" in attributes else None
+            self._atlas_article_stack.append(record)
+            if record:
+                self._atlas_records.setdefault(record, [])
         if tag == "html":
             self.lang = attributes.get("lang", "")
         elif tag == "title":
@@ -143,6 +150,8 @@ class Page(HTMLParser):
     handle_startendtag = handle_starttag
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "article" and self._atlas_article_stack:
+            self._atlas_article_stack.pop()
         if tag == "title":
             self._in_title = False
         elif tag in {"script", "style"} and self._in_script:
@@ -160,8 +169,15 @@ class Page(HTMLParser):
             return
         else:
             self._text.append(data)
+            for record in self._atlas_article_stack:
+                if record:
+                    self._atlas_records[record].append(data)
             if self._button_text and data.strip():
                 self._button_has_text = True
+
+    def atlas_record_text(self, identifier: str) -> str | None:
+        fragments = self._atlas_records.get(identifier)
+        return None if fragments is None else " ".join(" ".join(fragments).split())
 
     @property
     def text(self) -> str:
@@ -222,6 +238,20 @@ def _renders(value: str, content: str) -> bool:
     if len(parts) > 1:
         return all(part in content for part in parts)
     return value in content
+
+
+def _omitted_atlas_cells(rows, identity_field, page):
+    """Check each register row inside its own rendered article, never the whole page."""
+    omitted = []
+    for row in rows:
+        identity = row[identity_field]
+        content = page.atlas_record_text(identity)
+        if content is None:
+            omitted.append(f"{identity}.{identity_field}")
+            continue
+        omitted.extend(f"{identity}.{column}" for column, value in row.items()
+                       if not _renders(value, content))
+    return sorted(omitted)
 
 
 def verify(output: Path) -> list[str]:
@@ -413,9 +443,7 @@ def verify(output: Path) -> list[str]:
         explorer_page = pages.get(url(key))
         if explorer_page is None:
             continue                      # reported by the atlas route check above
-        content = explorer_page.text
-        omitted = sorted(f"{row[field]}.{column}" for row in rows for column, value in row.items()
-                         if not _renders(value, content))
+        omitted = _omitted_atlas_cells(rows, field, explorer_page)
         if omitted:
             errors.append(f"architecture atlas: {url(key)} does not publish {omitted[:10]}")
         if "not run" not in explorer_page.text.lower():

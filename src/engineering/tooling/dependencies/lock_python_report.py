@@ -8,7 +8,6 @@ is inferred from an arbitrary input report.
 """
 # SPDX-License-Identifier: MIT
 import argparse
-import hashlib
 import json
 import subprocess
 import sys
@@ -16,6 +15,8 @@ import tempfile
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
+
+from engineering.local_exchange.serialization import sha256_file
 
 # Explicitly admitted wheel download origins for resolving absent index hashes.
 WHEEL_HOSTS = frozenset({"download.pytorch.org", "download-r2.pytorch.org", "files.pythonhosted.org"})
@@ -43,8 +44,7 @@ def materialize_missing(item, directory):
         files = list(Path(temp).iterdir())
         if len(files) != 1 or files[0].name != name or not files[0].is_file():
             raise ValueError("materialized wheel differs from resolver selection")
-        with files[0].open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        digest = sha256_file(files[0])
         dest = Path(directory) / name
         if dest.exists():
             raise ValueError("duplicate materialized wheel")

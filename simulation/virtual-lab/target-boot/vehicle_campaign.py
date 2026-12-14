@@ -136,6 +136,11 @@ def campaign(targets,workspace,sdk,out,commit,profile):
             "full_virtual_acceptance":"BLOCKED","physical_acceptance":"NOT RUN"}
 
 
+def load_vehicle_profile():
+    """Load the vehicle model's canonical P01 profile, independent of working directory."""
+    return Profile.from_mapping(read_json(ROOT / "simulation/virtual-lab/models/vehicle-plant/p01-profile.json"))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("targets","workspace","sdk","out"):
@@ -155,8 +160,8 @@ def main():
         raise SystemExit("incorrect Zephyr revision")
     os.environ["ZEPHYR_SDK_INSTALL_DIR"]=str(sdk)
     os.environ["ZEPHYR_BASE"]=str(workspace/"zephyr")
-    profile=Profile.from_mapping(read_json(Path(__file__).with_name("vehicle-profile.json")))
     try:
+        profile=load_vehicle_profile()
         report=campaign(targets,workspace,sdk,out,args.commit,profile)
         code=0
     except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError) as error:

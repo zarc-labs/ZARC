@@ -33,8 +33,11 @@ def read(path, limit=8 * 1024 * 1024):
 
 def digest(path):
     require(path.is_file() and not path.is_symlink(), f'missing regular artifact: {path}')
+    result = hashlib.sha256()
     with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            result.update(chunk)
+    return result.hexdigest()
 
 
 def clock_grants(log):

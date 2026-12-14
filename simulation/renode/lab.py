@@ -60,7 +60,7 @@ def digest(path):
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Required regular file is missing: {path}")
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest() if hasattr(hashlib, "file_digest") else _digest_stream(stream)
+        return _digest_stream(stream)
 
 
 def _digest_stream(stream):

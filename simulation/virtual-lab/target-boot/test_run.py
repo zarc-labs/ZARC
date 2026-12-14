@@ -8,6 +8,15 @@ from run import ARTIFACTS, capture, marker, run_roles, verify_identity
 
 
 class BootEvidenceTests(unittest.TestCase):
+    def test_vehicle_campaign_loads_canonical_model_profile(self):
+        import vehicle_campaign
+        canonical = vehicle_campaign.ROOT / "simulation/virtual-lab/models/vehicle-plant/p01-profile.json"
+        with patch.object(vehicle_campaign, "read_json", wraps=vehicle_campaign.read_json) as read:
+            profile = vehicle_campaign.load_vehicle_profile()
+        read.assert_called_once_with(canonical)
+        self.assertIsInstance(profile, vehicle_campaign.Profile)
+        self.assertFalse(Path(vehicle_campaign.__file__).with_name("vehicle-profile.json").exists())
+
     def test_parallel_roles_preserve_order_and_distinct_directories(self):
         roles = ["body", "power", "safety"]
         barrier = Barrier(len(roles), timeout=5)

@@ -39,6 +39,7 @@ TOOLS = {
     "verify_workflow_actions": Tool("verification", "engineering.tooling.verification.verify_workflow_actions", True),
     "virtual_lab_campaign_verdict": Tool("verification", "engineering.tooling.verification.virtual_lab_campaign_verdict", True),
     "source_quality": Tool("verification", "engineering.tooling.verification.source_quality", True),
+    "duplication_review": Tool("verification", "engineering.tooling.verification.duplication_review", True),
     "requirements_quality": Tool("verification", "engineering.tooling.verification.requirements_quality", True),
     "licensing_inventory": Tool("verification", "engineering.tooling.verification.licensing_inventory", True),
     "repository_inventory": Tool("verification", "engineering.tooling.verification.repository_inventory", True),

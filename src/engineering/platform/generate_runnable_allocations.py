@@ -9,11 +9,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from engineering.platform.runnable_allocations import validate_runnables
-from engineering.local_exchange.serialization import sha256_object, write_json
-
-def sha(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+from engineering.local_exchange.serialization import sha256_file, sha256_object, write_json
 
 def compile_source(source):
     with source.open("rb") as stream:
@@ -82,12 +78,12 @@ def retain_results(source, results):
     if (-int(cfg["CONFIG_NUM_COOP_PRIORITIES"])!=data["priority_min"] or
             int(cfg["CONFIG_NUM_PREEMPT_PRIORITIES"])-1!=data["priority_max"]):
         raise ValueError("native priority configuration differs from allocation")
-    build_hash=sha(elf)
+    build_hash=sha256_file(elf)
     manifest=dict(data,schema="zarc.runnable-allocations/1",build_sha256=build_hash)
     report=validate_runnables(manifest,expected_build_sha256=build_hash)
     record={"schema":"zarc.native-runnable-build-binding/1",
-            "source_sha256":source_hash,"header_sha256":sha(generated),
-            "executable_sha256":build_hash,"config_sha256":sha(config),
+            "source_sha256":source_hash,"header_sha256":sha256_file(generated),
+            "executable_sha256":build_hash,"config_sha256":sha256_file(config),
             "allocation_validation":report["validation"],
             "manifest_sha256":sha256_object(manifest),
             "approval_authenticity":"NOT ASSESSED","acceptance":"NOT RUN"}

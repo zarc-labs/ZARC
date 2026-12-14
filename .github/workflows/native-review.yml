@@ -184,6 +184,13 @@ jobs:
           python -m pip install --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
       - name: Test trace validators
         run: python3 -m unittest -v tests.test_native_source_anchors tests.test_unit_execution_record tests.test_bidirectional_trace tests.test_native_sdk_surface tests.test_header_status_surface
+      - name: Execute the protobuf wire binding coverage
+        # This is the job that installs the declared protobuf runtime, so here the protobuf cases
+        # are required rather than optional. Without the flag the suite reports a stated skip when
+        # the wheel is missing and the wire binding goes unverified while the job stays green.
+        env:
+          ZARC_REQUIRE_PROTOBUF: '1'
+        run: python3 -m unittest -v tests.simulation.test_observation_native
       - name: Record linked unit outcomes
         run: python3 -m engineering.pipeline.record_unit_execution --linked-only --output build/candidate-units.json
       - name: Retain exact-revision unit evidence

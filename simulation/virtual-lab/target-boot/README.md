@@ -67,7 +67,9 @@ on the same checkout and pinned workspace:
 
 The first campaign runs all three native firmware sessions concurrently and
 compares their real UART observations against a fixed independent scenario.
-The second feeds prior electrical/network model observations to those same
+The second loads the single canonical vehicle-plant `p01-profile.json` under
+`simulation/virtual-lab/models/vehicle-plant/`; no target-boot copy is maintained.
+It feeds prior electrical/network model observations to those same
 native applications, retaining role status and gating only simulated window
 load. It covers initial hold, fresh-zero rearm, maintenance, LIN observation
 loss and recovery. The R5 application is a read-only observer. The existing

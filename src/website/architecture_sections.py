@@ -180,9 +180,9 @@ def components(site):
     for row in site.components:
         ident=row["Component_ID"]
         allocated=[r["Requirement_ID"] for r in site.allocations if r["Component_ID"]==ident]
-        details=facts([("Subsystem",e(row["Subsystem"])),("Type",e(row["Type"])),("Applicable profiles",e(row["Applicable_Profiles"])),("Capabilities",capability_links(site,row["Capability_IDs"])),("Interfaces",interface_links(site,row["Interface_IDs"])),("Draft decision",e(row["Decision"])),("Primary allocated requirements",req_list(site,";".join(allocated)) or "None")])
+        details=facts([("Subsystem",e(row["Subsystem"])),("Type",e(row["Type"])),("Applicable profiles",e(row["Applicable_Profiles"])),("Capabilities",capability_links(site,row["Capability_IDs"])),("Interfaces",interface_links(site,row["Interface_IDs"])),("Draft decision",e(row["Decision"])),("Implementation status",e(row["Implementation_Status"])),("Delegation qualifier",e(row["Delegation_Qualifier"])),("Primary allocated requirements",req_list(site,";".join(allocated)) or "None")])
         cards.append(f'<article class="arc-record" id="{e(ident)}" data-arc-record><p class="arc-index">{e(ident)} / {e(row["Subsystem"])}</p><h3>{e(row["Name"])}</h3><p>{e(row["Responsibility"])}</p>{details}</article>')
-    return section("Logical component register",explorer_filter("components",len(cards))+'<div class="arc-record-grid">'+''.join(cards)+'</div><p class="note">Logical components are not necessarily separate binaries. Requirement links are generated from the exact primary allocation rows; process, document and outcome rows remain in the traceability register.</p>'+chapter(site,["components.csv","traceability/requirements-traceability.csv"]),anchor="component-register")
+    return section("Logical component register",explorer_filter("components",len(cards))+'<div class="arc-record-grid">'+''.join(cards)+'</div><p class="note">Logical components are not necessarily separate binaries. Requirement links are generated from the exact primary allocation rows; process, document and outcome rows remain in the traceability register. Implementation status and delegation qualifier are register claims about allocation, not verification results.</p>'+chapter(site,["components.csv","traceability/requirements-traceability.csv"]),anchor="component-register")
 
 def interfaces(site):
     cards=[]

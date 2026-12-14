@@ -39,7 +39,7 @@ new mutual pair, or a module-level cycle all fail the gate.
 | `simulation` | `local_exchange` | 33 | `mutual debt` |
 | `simulation` | `platform` | 6 | `mutual debt` |
 | `simulation` | `services` | 7 | `mutual debt` |
-| `tooling` | `local_exchange` | 4 | `mutual debt` |
+| `tooling` | `local_exchange` | 6 | `mutual debt` |
 | `tooling` | `pipeline` | 9 | `downward` |
 | `tooling` | `platform` | 2 | `downward` |
 | `tooling` | `services` | 1 | `downward` |
@@ -50,7 +50,7 @@ Acknowledged mutual pairs, recorded as debt rather than permission:
 - `local_exchange` <-> `platform`: 2 measured imports `local_exchange` -> `platform`, 14 measured imports `platform` -> `local_exchange` (acknowledged_debt).
 - `local_exchange` <-> `services`: 9 measured imports `local_exchange` -> `services`, 29 measured imports `services` -> `local_exchange` (acknowledged_debt).
 - `local_exchange` <-> `simulation`: 34 measured imports `local_exchange` -> `simulation`, 33 measured imports `simulation` -> `local_exchange` (acknowledged_debt).
-- `local_exchange` <-> `tooling`: 1 measured imports `local_exchange` -> `tooling`, 4 measured imports `tooling` -> `local_exchange` (acknowledged_debt).
+- `local_exchange` <-> `tooling`: 1 measured imports `local_exchange` -> `tooling`, 6 measured imports `tooling` -> `local_exchange` (acknowledged_debt).
 - `platform` <-> `services`: 11 measured imports `platform` -> `services`, 6 measured imports `services` -> `platform` (acknowledged_debt).
 - `platform` <-> `simulation`: 4 measured imports `platform` -> `simulation`, 6 measured imports `simulation` -> `platform` (acknowledged_debt).
 - `services` <-> `simulation`: 2 measured imports `services` -> `simulation`, 7 measured imports `simulation` -> `services` (acknowledged_debt).
