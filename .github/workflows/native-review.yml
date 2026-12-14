@@ -284,10 +284,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils libssl-dev openssh-client
           cp "$RUNNER_TEMP/native-host-packages.tsv" build/full-python-prerequisites/
           dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | sort > build/full-python-prerequisites/host-packages.tsv
-          python -m pip install --require-hashes --only-binary=:all: --report build/full-python-prerequisites/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
-          python -m pip install --only-binary=:all: --report build/full-python-prerequisites/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
-          python -m pip install --only-binary=:all: --report build/full-python-prerequisites/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
-          python -m pip install --only-binary=:all: --report build/full-python-prerequisites/playwright-install.json playwright==1.58.2
+          bash -n .github/scripts/provision-full-python-campaign.sh
+          bash .github/scripts/provision-full-python-campaign.sh
           python -m playwright install --with-deps chromium
           mkdir "$RUNNER_TEMP/browser-bin"
           executable=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
@@ -305,5 +303,6 @@ jobs:
           name: full-python-campaign
           path: |
             build/full-python-prerequisites/
+            !build/full-python-prerequisites/wheelhouse/**
             build/full-python-campaign/
           if-no-files-found: warn
