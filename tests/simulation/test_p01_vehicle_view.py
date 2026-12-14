@@ -232,7 +232,7 @@ class P01NativeViewTests(unittest.TestCase):
                     self.assertIn('"observed_value": 0', page.locator("#vehicleComponentDetail").inner_text())
                     self.assertIn("producer liveness unverified", page.locator("#vehicleMode").inner_text())
                     self.append(self.guest, "ZARC-P01-HPC FAIL test\n")
-                    page.wait_for_function("document.getElementById('vehicleCanvas').hidden")
+                    page.locator("#vehicleCanvas[hidden]").wait_for(state="attached")
                 finally:
                     browser.close()
         finally:
