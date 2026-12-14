@@ -242,6 +242,9 @@ def assessment(plan, evidence, timing_rows, *, reviewed_plan_sha256, principal,
         expected_policy_sha256=plan["observation_policy_sha256"], principal=principal)
     results["SVC-028"] = {"result": "REVIEW_REQUIRED", "catalog": catalog}
     return {"schema": "zarc.g1-physical-campaign/1", "plan_sha256": reviewed_plan_sha256,
+            "source_commit": plan["source_commit"],
+            "configuration_sha256": plan["configuration_sha256"],
+            "evidence_sha256": sha256_object(evidence),
             "results": results, "placement_binding": placement, "acceptance": "NOT RUN",
             "limitations": ["Arithmetic and input consistency only; physical origin and authority not authenticated.",
                             "Response-time analysis and RT-005 saturation disposition need separate review.",
