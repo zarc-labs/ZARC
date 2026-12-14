@@ -1,7 +1,7 @@
 {
   "schema": "zarc.interface-coverage-manifest/1.0.0",
   "package": "zarc.interfaces/schemas",
-  "package_commit": "88b4c24d6cc326a2728a52a55839cb502b414cfc",
+  "package_commit": "923972b09ee1bc4521e9ac8781caed6195a28d1b",
   "purpose": "Machine-readable coverage statement for the published interface package. Every file in the package carries exactly one status and every record type the two repositories genuinely share carries an entry. It is authored rather than derived from code, so a change to the package has to be recorded deliberately and a gate refuses an unrecorded change.",
   "status_definitions": {
     "authoritative-schema-consumed": "ZARC-Studio loads the vendored file mechanically, verifies its integrity pin, and validates records or policy against it. The Studio gate refuses drift. This legacy status counts contract-level consumption; a record marked test-only does not count as a verified product workflow.",
@@ -12,7 +12,7 @@
     "vendor_directory": "contracts/zarc-interfaces",
     "integrity_pin": "contracts/integrity.json",
     "validator": "contracts/schema-subset.mjs mirrors the keyword subset and the semantics of src/engineering/local_exchange/json_schema.py so both repositories apply one dialect.",
-    "refresh": "Copy the package into contracts/zarc-interfaces, re-record contracts/integrity.json from a ZARC checkout, then update this manifest and its pins. Studio continuous verification has no ZARC checkout, so it verifies the pins rather than fetching."
+    "refresh": "Use package_commit as the immutable non-manifest schema basis. Copy all package files from an exact published ZARC revision whose non-manifest blob pins match that basis. Record the actual published revision and manifest digest separately from the schema basis in Studio integrity pins. Verify offline against both the manifest and the pins; no Studio network fetch is required."
   },
   "published_files": [
     {
@@ -208,16 +208,36 @@
       "platform_validator": "supported",
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
-      "basis": "ZARC writes one delivery per recipient. Studio's contract loader and named tests validate candidate records against the vendored schema. No application import entry point or runtime execution is established by these checks. This is test-only candidate compatibility, not product consumption.",
-      "studio_execution_scope": "test-only",
+      "basis": "ZARC writes one delivery per recipient. The Studio CLI delivery preview uses the byte-pinned schema through the contract loader. The recorded paired native workflow exercised actual producer output for all three recipients at the listed revisions. This establishes only read-only synthetic structural preview, not source authentication, canonical digest verification, semantic verification, recipient acceptance or conformance.",
+      "studio_execution_scope": "product",
       "studio_consumers": [
         "contracts/contract-package.mjs",
-        "tests/zarc-contract-package.test.mjs"
-      ]
+        "tests/zarc-contract-package.test.mjs",
+        "tests/cli.test.mjs"
+      ],
+      "studio_product_entrypoint": {
+        "command": "node cli/main.mjs delivery preview FILE FILE_SHA256 SOURCE_SHA256",
+        "source_files": [
+          "cli/main.mjs",
+          "cli/delivery-preview.mjs"
+        ],
+        "scope": "SYNTHETIC STRUCTURAL PREVIEW ONLY",
+        "acceptance": "NOT RUN"
+      },
+      "studio_product_evidence": {
+        "studio_head": "c53adda43870c8309ecdd1459e2dee9a3d89fb9e",
+        "zarc_source": "353d903663424fcceaa754cdfd54f242d41afa13",
+        "workflow_run": 49403382540,
+        "artifact_id": 16816890415,
+        "recipients": 3,
+        "structural_validation": "PASS",
+        "semantic_verification": "NOT RUN",
+        "acceptance": "NOT RUN"
+      }
     },
     {
       "path": "interfaces/schemas/coverage-manifest.json",
-      "bytes": 31071,
+      "bytes": 34916,
       "git_blob": null,
       "sha256": null,
       "kind": "governance-manifest",
@@ -229,7 +249,7 @@
       "status": "authoritative-schema-consumed",
       "studio_handles_record": true,
       "self_digest": "not recorded here: a file cannot pin its own committed bytes; ZARC-Studio records the git blob and sha256 of this manifest in contracts/integrity.json",
-      "basis": "ZARC-Studio vendors this manifest byte-identically and its gate refuses a vendored package whose file set, status or pin differs from it.",
+      "basis": "ZARC-Studio pins the exact published manifest bytes independently of the schema basis. The offline gate checks that the package file set, status and digest pins agree.",
       "studio_consumers": [
         "contracts/contract-package.mjs",
         "tests/zarc-contract-package.test.mjs"
@@ -688,9 +708,9 @@
   "coverage_claim": {
     "published_schemas_consumed_by_studio": 1,
     "published_schemas_checked_by_studio_tests": 1,
-    "published_schemas_confirmed_in_studio_product": 0,
+    "published_schemas_confirmed_in_studio_product": 1,
     "published_files_in_package": 16,
     "shared_record_types_unified": "1 of 23",
-    "statement": "One published record schema is exercised by the Studio contract tests. No product-level recipient delivery import is established by that evidence. The 22 ad-hoc shared record types remain defects."
+    "statement": "One shared record schema is exercised by Studio contract tests and the read-only CLI structural preview of actual synthetic ZARC producer deliveries. The product count covers only this scoped preview; source authentication, semantics and recipient acceptance are not established. The 22 ad-hoc shared record types remain defects."
   }
 }
