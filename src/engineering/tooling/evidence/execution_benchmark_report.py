@@ -124,6 +124,48 @@ def measure(executable, revision, config, repeats=5, timeout=30):
             "budget_verdict": "NOT ASSESSED", "acceptance": "NOT RUN"}
 
 
+
+def assess_budget(report, budget_bytes, expected_sha256):
+    """Compare measured host samples to separately supplied, exact-scope limits."""
+    if (type(expected_sha256) is not str
+            or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)
+            or type(budget_bytes) is not bytes or not 0 < len(budget_bytes) <= 16384
+            or hashlib.sha256(budget_bytes).hexdigest() != expected_sha256):
+        raise ValueError("benchmark budget identity mismatch")
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate benchmark budget field")
+            result[key] = value
+        return result
+
+    budget = json.loads(budget_bytes.decode("utf-8"), object_pairs_hook=unique)
+    identity_fields = ("source_commit", "configuration_sha256", "binary_sha256", "host")
+    if (type(budget) is not dict
+            or set(budget) != {"schema", *identity_fields, "min_samples", "max_median_ns", "max_sample_ns"}
+            or budget["schema"] != "zarc.execution-benchmark-budget/1"
+            or any(budget[key] != report[key] for key in identity_fields)):
+        raise ValueError("benchmark budget scope mismatch")
+    minimum = budget["min_samples"]
+    median_limit, sample_limit = budget["max_median_ns"], budget["max_sample_ns"]
+    if (type(minimum) is not int or not 2 <= minimum <= 100
+            or any(type(value) is not int or not 1 <= value <= 10**15
+                   for value in (median_limit, sample_limit))
+            or median_limit > sample_limit):
+        raise ValueError("invalid benchmark budget limits")
+    rates = [sample["ns_per_submit_grant"] for sample in report["samples"]]
+    enough = len(rates) >= minimum
+    verdict = "INCOMPLETE" if not enough else (
+        "WITHIN_DECLARED_LIMITS" if statistics.median(rates) <= median_limit
+        and max(rates) <= sample_limit else "EXCEEDS_DECLARED_LIMITS")
+    return {**report, "budget_verdict": verdict,
+            "budget_sha256": expected_sha256, "budget": budget,
+            "budget_scope": "Observed host samples only; budget authority and host equivalence not authenticated"}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable")
@@ -131,13 +173,20 @@ def main():
     parser.add_argument("--configuration-sha256", required=True)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--budget", type=Path, help="Separately reviewed host budget JSON")
+    parser.add_argument("--budget-sha256", help="Independent expected SHA-256 of budget bytes")
     args = parser.parse_args()
+    if (args.budget is None) != (args.budget_sha256 is None):
+        parser.error("--budget and --budget-sha256 must be supplied together")
     try:
         report = measure(args.executable, args.source_commit, args.configuration_sha256, args.repeats, args.timeout)
+        if args.budget is not None:
+            with args.budget.open("rb") as stream:
+                report = assess_budget(report, stream.read(16385), args.budget_sha256)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f"measurement refused: {error}\n")
     print(json.dumps(report, indent=2, sort_keys=True, allow_nan=False))
-    return 0
+    return int(report["budget_verdict"] not in ("NOT ASSESSED", "WITHIN_DECLARED_LIMITS"))
 
 
 if __name__ == "__main__":
