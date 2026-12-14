@@ -180,6 +180,13 @@ class ModelTests(unittest.TestCase):
             src = fixture(tmp, [("alpha", "beta"), ("beta", "alpha")])
             self.assertEqual(gate.module_cycles(gate.module_graph(src)), [])
 
+    def test_deferred_relative_module_cycle_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = fixture(tmp, [("alpha", "beta.loop")])
+            write(src / "beta" / "loop.py", "def use_it():\n    from ..alpha.m0 import thing\n")
+            self.assertEqual(gate.module_cycles(gate.module_graph(src)),
+                             [("engineering.alpha.m0", "engineering.beta.loop")])
+
     def test_acyclic_module_graph_reports_no_cycle(self):
         with tempfile.TemporaryDirectory() as tmp:
             src = fixture(tmp, [("alpha", "beta"), ("beta", "gamma"), ("alpha", "gamma")])
