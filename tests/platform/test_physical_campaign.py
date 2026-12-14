@@ -82,6 +82,20 @@ class PhysicalCampaignTests(unittest.TestCase):
             self.assertEqual(result["results"][key]["result"], "PASS")
         self.assertEqual(result["results"]["SVC-028"]["catalog"]["descriptors"][0]["state"], "UNKNOWN")
 
+    def test_assessment_retains_exact_evidence_for_external_review(self):
+        first = self.run_assessment()
+        self.assertEqual(first["source_commit"], self.plan["source_commit"])
+        self.assertEqual(first["configuration_sha256"], self.plan["configuration_sha256"])
+        self.assertEqual(first["evidence_sha256"], sha256_object(self.evidence))
+        # A different retained calibration identity must change the review
+        # input even when arithmetic outcomes happen to be identical.
+        self.evidence["instrument_calibration_sha256"] = "f"*64
+        second = self.run_assessment()
+        self.assertEqual(first["results"], second["results"])
+        self.assertNotEqual(first["evidence_sha256"], second["evidence_sha256"])
+        self.assertEqual(second["evidence_sha256"], sha256_object(self.evidence))
+        self.assertEqual(second["acceptance"], "NOT RUN")
+
     def test_placement_is_bound_to_retained_observation_bytes(self):
         self.plan["placement"] = {"board_serial": "fixture-001", "firmware_sha256": "e"*64,
                                   "services": ["local", "observer"]}
