@@ -23,10 +23,16 @@ export ZARC_REQUIRE_PROTOBUF=1
 {
     chromium --version || exit 1
 python - <<'PYTHON'
+import platform
 import shutil
 import socket
+import sys
 import tempfile
 from pathlib import Path
+
+if (sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 12)
+        or sys.platform != "linux" or platform.machine() != "x86_64"):
+    raise RuntimeError("The full campaign requires CPython 3.12 on Linux x86-64")
 
 import torch
 from playwright.sync_api import sync_playwright
@@ -36,19 +42,46 @@ if str(torch.__version__) != "2.10.0+cpu":
 
 with tempfile.TemporaryDirectory() as root:
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.settimeout(5)
         listener.bind(str(Path(root) / "stream"))
         listener.listen(1)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(5)
             client.connect(str(Path(root) / "stream"))
             connection, _ = listener.accept()
-            connection.close()
+            with connection:
+                connection.settimeout(5)
+                client.sendall(b"x")
+                if connection.recv(1) != b"x":
+                    raise RuntimeError("Unix stream round trip failed")
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
+        receiver.settimeout(5)
         receiver.bind(str(Path(root) / "datagram"))
-    pair = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
-    for endpoint in pair:
-        endpoint.close()
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+            sender.settimeout(5)
+            sender.sendto(b"x", str(Path(root) / "datagram"))
+            if receiver.recv(1) != b"x":
+                raise RuntimeError("Unix datagram round trip failed")
+    first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+    with first, second:
+        first.settimeout(5)
+        second.settimeout(5)
+        first.send(b"x")
+        if second.recv(1) != b"x":
+            raise RuntimeError("Unix datagram socketpair round trip failed")
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+    listener.settimeout(5)
     listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+        client.settimeout(5)
+        client.connect(listener.getsockname())
+        connection, _ = listener.accept()
+        with connection:
+            connection.settimeout(5)
+            client.sendall(b"x")
+            if connection.recv(1) != b"x":
+                raise RuntimeError("TCP loopback round trip failed")
 
 executable = shutil.which("chromium")
 if executable is None:

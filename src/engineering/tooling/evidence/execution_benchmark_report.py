@@ -124,6 +124,7 @@ def measure(executable, revision, config, repeats=5, timeout=30):
     return {"schema": "zarc.execution-benchmark/1", "source_commit": revision,
             "configuration_sha256": config, "binary_sha256": sha,
             "host": {"system": platform.system(), "machine": platform.machine(), "release": platform.release()},
+            "benchmark_build_metadata": repetition_header,
             "samples": samples, "ns_per_submit_grant": {"min": min(rates), "median": statistics.median(rates),
                 "max": max(rates), "sample_stdev": statistics.stdev(rates)},
             "scope": "trusted host executable; source/configuration caller-declared; no WCET or firmware RAM claim",
