@@ -126,7 +126,7 @@ def reachable_headers(core):
     return reached, len(seen)
 
 
-def check(core, prefix=None):
+def check(core, prefix=None, *, openssl_trust=False):
     core = core.resolve()
     delivered = install_listed(core)
     reachable, root_count = reachable_headers(core)
@@ -173,8 +173,9 @@ def check(core, prefix=None):
             present = {p.name for p in installed_dir.iterdir()}
             print("  headers physically present in prefix:   %d (%s)"
                   % (len(present), installed_dir))
-            absent = sorted((delivered - OPTIONAL_HEADERS) - present)
-            unlisted = sorted(present - delivered)
+            expected = delivered if openssl_trust else delivered - OPTIONAL_HEADERS
+            absent = sorted(expected - present)
+            unlisted = sorted(present - expected)
             nonregular = sorted(p.name for p in installed_dir.iterdir()
                                 if p.is_symlink() or not p.is_file())
             if nonregular:
@@ -202,5 +203,7 @@ if __name__ == "__main__":
     parser.add_argument("--core", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--prefix", type=Path,
                         help="installed tree to verify, e.g. CMAKE_INSTALL_PREFIX")
+    parser.add_argument("--openssl-trust", action="store_true",
+                        help="require the selected optional trust install surface")
     args = parser.parse_args()
-    raise SystemExit(check(args.core, args.prefix))
+    raise SystemExit(check(args.core, args.prefix, openssl_trust=args.openssl_trust))
