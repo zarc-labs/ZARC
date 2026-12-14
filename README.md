@@ -64,7 +64,7 @@ mkdir -p build
 python -m pip install --require-hashes --only-binary=:all: --report build/protobuf-install.json -r .github/dependencies/native-verification-requirements.txt
 python -m pip install --only-binary=:all: --report build/platform-install.json -r .github/dependencies/platform-verification-requirements.txt
 python -m pip install --only-binary=:all: --report build/inference-install.json --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
-python -m pip install --report build/playwright-install.json playwright
+python -m pip install --report build/playwright-install.json playwright==1.58.2
 ```
 
 Install the host build tools using [the CI provisioning script](.github/scripts/install-native-host-tools.sh) on its supported host. Provision a working Chromium executable discoverable as `chromium` (the Python browser tests explicitly use that name); a Playwright-managed browser download alone does not satisfy this lookup. Record the browser and Python package versions. The platform and Playwright installation reports record resolved versions and hashes; they are not a fully locked dependency set.
@@ -72,55 +72,10 @@ Install the host build tools using [the CI provisioning script](.github/scripts/
 Run this prerequisite check and full test command from the repository root in the activated environment:
 
 ```sh
-set -e
-python --version
-chromium --version
-python -m pip freeze > build/full-python-packages.txt
-python - <<'PYTHON'
-import shutil
-import socket
-import tempfile
-from pathlib import Path
-
-import torch
-from playwright.sync_api import sync_playwright
-
-if str(torch.__version__) != "2.10.0+cpu":
-    raise RuntimeError("The full campaign requires the declared PyTorch CPU runtime")
-
-with tempfile.TemporaryDirectory() as root:
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
-        listener.bind(str(Path(root) / "stream"))
-        listener.listen(1)
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-            client.connect(str(Path(root) / "stream"))
-            connection, _ = listener.accept()
-            connection.close()
-    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
-        receiver.bind(str(Path(root) / "datagram"))
-    pair = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
-    for endpoint in pair:
-        endpoint.close()
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-    listener.bind(("127.0.0.1", 0))
-
-executable = shutil.which("chromium")
-if executable is None:
-    raise RuntimeError("A working chromium executable is required")
-with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=executable, headless=True,
-        args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
-              "--enable-unsafe-swiftshader"])
-    browser.close()
-PYTHON
-python -m unittest discover -s tests -t . -v > build/full-python-tests.log 2>&1 || {
-    cat build/full-python-tests.log
-    exit 1
-}
-cat build/full-python-tests.log
+bash .github/scripts/full-python-campaign.sh
 ```
 
-Retain the exact source revision, runner details, dependency reports, browser version, and complete test log. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
+The shared campaign script retains the exact source revision, tracked worktree status, runner details, browser version, package versions, prerequisite log and complete test log in a new `build/full-python-campaign` directory. The [native review workflow](.github/workflows/native-review.yml) provisions and runs the same script and retains its dependency installation reports. A prerequisite failure means the full campaign was not run; a skipped test is not a passed test. Additional native/provider campaigns use their dedicated verification workflows and toolchain provisioning. This command is not a substitute for those campaigns or for independent qualification.
 
 Use an empty output directory for each portal build; if `build/requirements-site` already contains a generated site, choose a new output directory and use that same path for verification and serving. Open [the local engineering portal](http://127.0.0.1:8760/).
 
