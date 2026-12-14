@@ -34,6 +34,7 @@ class BenchmarkReportTests(unittest.TestCase):
                 report = measure(binary, "a" * 40, "b" * 64, repeats=2)
             self.assertEqual(run.call_count, 2)
             self.assertEqual(report["ns_per_submit_grant"]["median"], 15)
+            self.assertIsNone(report["benchmark_build_metadata"])
             self.assertEqual(report["budget_verdict"], "NOT ASSESSED")
             self.assertEqual(report["acceptance"], "NOT RUN")
 
@@ -63,6 +64,11 @@ class BenchmarkReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             binary = Path(temp) / "benchmark"
             binary.touch()
+            results = [subprocess.CompletedProcess([], 0, current.encode(), b"") for _ in range(2)]
+            with patch("engineering.tooling.evidence.execution_benchmark_report.subprocess.run", side_effect=results):
+                report = measure(binary, "a" * 40, "b" * 64, repeats=2)
+            self.assertEqual(report["benchmark_build_metadata"], current.splitlines()[0])
+            self.assertEqual(len(report["samples"]), 10)
             for other in (OUTPUT,
                           current.replace("cpu_ticks_per_second=1000", "cpu_ticks_per_second=2000"),
                           current.replace("compiler=gcc 16.2.0", "compiler=gcc 16.3.0"),
